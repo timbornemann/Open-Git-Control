@@ -1,20 +1,33 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IpcChannel } from '../../../../../src/types/ipcContract';
 import { registerGitFileHandlers } from '../registerGitFileHandlers';
 
-const { handleMock, openPathMock, showItemInFolderMock } = vi.hoisted(() => ({
+const { handleMock, openPathMock, openExternalMock, showItemInFolderMock } = vi.hoisted(() => ({
   handleMock: vi.fn(),
   openPathMock: vi.fn(),
+  openExternalMock: vi.fn(),
   showItemInFolderMock: vi.fn(),
 }));
 
 vi.mock('electron', () => ({
   ipcMain: { handle: handleMock },
-  shell: { openPath: openPathMock, showItemInFolder: showItemInFolderMock },
+  shell: { openPath: openPathMock, openExternal: openExternalMock, showItemInFolder: showItemInFolderMock },
 }));
+
+const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform')!;
+
+function expectOpenedPath(targetPath: string) {
+  const resolved = fs.realpathSync(targetPath);
+  if (process.platform === 'linux') {
+    expect(openExternalMock).toHaveBeenCalledWith(pathToFileURL(resolved).href);
+  } else {
+    expect(openPathMock).toHaveBeenCalledWith(resolved);
+  }
+}
 
 // These integration tests launch PowerShell and compile the native ACL helper
 // twice on Windows (creation and collision). Cold starts on busy CI runners
@@ -32,12 +45,14 @@ describe('registerGitFileHandlers repository path opening', () => {
     handlers.clear();
     handleMock.mockReset();
     openPathMock.mockReset().mockResolvedValue('');
+    openExternalMock.mockReset().mockResolvedValue(undefined);
     showItemInFolderMock.mockReset();
     handleMock.mockImplementation((channel: string, handler: (...args: any[]) => Promise<any>) => handlers.set(channel, handler));
     registerGitFileHandlers({ gitService: { getRepoPath: () => repoPath } as any });
   });
 
   afterEach(() => {
+    Object.defineProperty(process, 'platform', originalPlatform);
     fs.rmSync(repoPath, { recursive: true, force: true });
   });
 
@@ -254,7 +269,31 @@ describe('registerGitFileHandlers repository path opening', () => {
     const result = await handlers.get(IpcChannel.GitOpenRepositoryPath)!({}, { action: 'open', repoPath });
 
     expect(result).toEqual({ success: true });
-    expect(openPathMock).toHaveBeenCalledWith(fs.realpathSync(repoPath));
+    expectOpenedPath(repoPath);
+  });
+
+  it('uses the completing Linux opener and encodes special characters in filenames', async () => {
+    Object.defineProperty(process, 'platform', { value: 'linux' });
+    const file = 'src/Notiz #100%.txt';
+    fs.writeFileSync(path.join(repoPath, file), 'notes');
+    const url = pathToFileURL(fs.realpathSync(path.join(repoPath, file))).href;
+
+    for (const action of ['open', 'openWith']) {
+      const result = await handlers.get(IpcChannel.GitOpenRepositoryPath)!({}, { path: file, action, repoPath });
+
+      expect(result).toEqual({ success: true });
+    }
+    expect(openPathMock).not.toHaveBeenCalled();
+    expect(openExternalMock.mock.calls).toEqual([[url], [url]]);
+  });
+
+  it('returns a structured failure if the Linux opener rejects', async () => {
+    Object.defineProperty(process, 'platform', { value: 'linux' });
+    openExternalMock.mockRejectedValueOnce(new Error('Failed to launch the system opener.'));
+
+    const result = await handlers.get(IpcChannel.GitOpenRepositoryPath)!({}, { action: 'open', repoPath });
+
+    expect(result).toEqual({ success: false, error: 'Failed to launch the system opener.' });
   });
 
   it('opens a stored inactive repository root without changing the active repository', async () => {
@@ -267,7 +306,7 @@ describe('registerGitFileHandlers repository path opening', () => {
     const result = await handlers.get(IpcChannel.GitOpenRepositoryPath)!({}, { action: 'open', repoPath });
 
     expect(result).toEqual({ success: true });
-    expect(openPathMock).toHaveBeenCalledWith(fs.realpathSync(repoPath));
+    expectOpenedPath(repoPath);
   });
 
   it('does not authorize a file inside an inactive stored repository', async () => {
@@ -286,12 +325,14 @@ describe('registerGitFileHandlers repository path opening', () => {
   it('opens submodule directories but never hands a file to the shell', async () => {
     const opened = await handlers.get(IpcChannel.GitOpenSubmodule)!({}, 'src', repoPath);
     expect(opened).toEqual({ success: true });
-    expect(openPathMock).toHaveBeenCalledWith(fs.realpathSync(path.join(repoPath, 'src')));
+    expectOpenedPath(path.join(repoPath, 'src'));
 
     openPathMock.mockClear();
+    openExternalMock.mockClear();
     const file = await handlers.get(IpcChannel.GitOpenSubmodule)!({}, 'src/app.ts', repoPath);
     expect(file).toEqual({ success: false, error: 'Submodule path is not a directory.' });
     expect(openPathMock).not.toHaveBeenCalled();
+    expect(openExternalMock).not.toHaveBeenCalled();
   });
 
   it('rejects traversal before interacting with the operating system', async () => {
@@ -300,13 +341,14 @@ describe('registerGitFileHandlers repository path opening', () => {
     expect(result).toMatchObject({ success: false, error: expect.stringContaining('repository-relative') });
     expect(showItemInFolderMock).not.toHaveBeenCalled();
     expect(openPathMock).not.toHaveBeenCalled();
+    expect(openExternalMock).not.toHaveBeenCalled();
   });
 
   it('reveals an existing parent when a historical file is absent from the current checkout', async () => {
     const result = await handlers.get(IpcChannel.GitOpenRepositoryPath)!({}, { path: 'src/deleted.ts', action: 'reveal', repoPath });
 
     expect(result).toEqual({ success: true });
-    expect(openPathMock).toHaveBeenCalledWith(fs.realpathSync(path.join(repoPath, 'src')));
+    expectOpenedPath(path.join(repoPath, 'src'));
   });
 
   it('adds an ignore rule by replacing a regular .gitignore atomically', async () => {

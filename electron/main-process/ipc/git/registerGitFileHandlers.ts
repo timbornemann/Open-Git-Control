@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto';
 import { ipcMain, shell } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
+import { pathToFileURL } from 'node:url';
 import type { GitService, RepositoryFileSource } from '../../../GitService';
 import { resolveExistingRepositoryPath, resolveRepositoryPathForCreate } from '../../../git/RepositoryPathSafety';
 import { repositoryPathKey, requireActiveRepositoryPath } from '../../activeRepositoryAuthorization';
@@ -134,14 +135,19 @@ const publishReplacement = async (preparedPath: string, targetPath: string, over
   }
 };
 
-const openWithSystemChooser = async (targetPath: string): Promise<void> => {
-  if (process.platform !== 'win32') {
-    const openError = await shell.openPath(targetPath);
-    if (openError) throw new Error(openError);
+async function openInDefaultApplication(absolutePath: string): Promise<void> {
+  if (process.platform === 'linux') {
+    // Electron 43 leaves shell.openPath pending on Linux. For a file URL,
+    // openExternal uses the same xdg-open and completes after launching it.
+    await shell.openExternal(pathToFileURL(absolutePath).href);
     return;
   }
+  const openError = await shell.openPath(absolutePath);
+  if (openError) throw new Error(openError);
+}
 
-  await new Promise<void>((resolve, reject) => {
+const openWithWindowsChooser = (targetPath: string): Promise<void> =>
+  new Promise((resolve, reject) => {
     const child = spawn(windowsSystemExecutable('rundll32.exe'), ['shell32.dll,OpenAs_RunDLL', targetPath], {
       detached: true,
       stdio: 'ignore',
@@ -153,7 +159,6 @@ const openWithSystemChooser = async (targetPath: string): Promise<void> => {
       resolve();
     });
   });
-};
 
 export function registerGitFileHandlers({
   gitService,
@@ -401,13 +406,11 @@ export function registerGitFileHandlers({
         return { success: true };
       }
 
-      if (action === 'openWith') {
-        await openWithSystemChooser(targetPath);
-        return { success: true };
+      if (action === 'openWith' && process.platform === 'win32') {
+        await openWithWindowsChooser(targetPath);
+      } else {
+        await openInDefaultApplication(targetPath);
       }
-
-      const openError = await shell.openPath(targetPath);
-      if (openError) throw new Error(openError);
       return { success: true };
     } catch (error: unknown) {
       // A file from historical commit details can legitimately be absent in
@@ -418,8 +421,8 @@ export function registerGitFileHandlers({
         try {
           const repoPath = requireActiveRepositoryPath(params.repoPath, gitService.getRepoPath(), IpcChannel.GitOpenRepositoryPath);
           const candidatePath = resolveRepositoryPathForCreate(repoPath, asRepositoryFilePath(params.path), 'Repository path');
-          const openError = await shell.openPath(findExistingParentPath(path.dirname(candidatePath)));
-          if (!openError) return { success: true };
+          await openInDefaultApplication(findExistingParentPath(path.dirname(candidatePath)));
+          return { success: true };
         } catch {
           // Return the original error below so traversal or authorization
           // failures are never masked by the fallback.
@@ -445,10 +448,7 @@ export function registerGitFileHandlers({
         return { success: false, error: 'Submodule path is not a directory.' };
       }
 
-      const openError = await shell.openPath(resolvedPath);
-      if (openError) {
-        return { success: false, error: openError };
-      }
+      await openInDefaultApplication(resolvedPath);
 
       return { success: true };
     } catch (error: unknown) {
