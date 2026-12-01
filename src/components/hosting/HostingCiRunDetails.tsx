@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Box, ChevronRight, Download, ExternalLink, FileText, Layers, Loader2, Play, RotateCw, Square } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { appClient } from '@/services/appClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { useI18n } from '@/i18n';
 import { formatDateTime } from '@/utils/dateTime';
 import type { HostingArtifact, HostingCapabilities, HostingJob, HostingLog, HostingPage, HostingRun } from '@/types/hostingDtos';
@@ -35,6 +35,7 @@ const formatArtifactSize = (size: number, locale: string) => {
 
 function CiArtifact({ artifact, busy, onDownload }: { artifact: HostingArtifact; busy: boolean; onDownload: (id: string) => void }) {
   const { tr, locale } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   return (
     <div className="hosting-ci-artifact">
       <Box size={15} aria-hidden="true" />
@@ -54,7 +55,7 @@ function CiArtifact({ artifact, busy, onDownload }: { artifact: HostingArtifact;
           {tr('Herunterladen', 'Download')}
         </Button>
       ) : artifact.htmlUrl ? (
-        <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void appClient.openExternalUrl(artifact.htmlUrl!)}>
+        <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(artifact.htmlUrl!)}>
           {tr('Im Browser öffnen', 'Open in browser')}
         </Button>
       ) : null}
@@ -82,6 +83,7 @@ export function HostingCiRunDetails({
   onManualJob,
 }: Props) {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const titleId = useId();
   const active = isHostingRunActive(run);
   return (
@@ -97,7 +99,7 @@ export function HostingCiRunDetails({
         </div>
         <div className="hosting-ci-detail__actions">
           <HostingStateBadge state={run.conclusion ?? run.status} />
-          <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void appClient.openExternalUrl(run.htmlUrl)}>
+          <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(run.htmlUrl)}>
             {tr('Im Browser öffnen', 'Open in browser')}
           </Button>
           {capabilities.cancelRun && active && (
@@ -164,7 +166,7 @@ export function HostingCiRunDetails({
         {!capabilities.artifacts && (
           <div className="hosting-ci-unavailable">
             <p className="hosting-ci-help">{tr('Artefakte sind über diese API nicht verfügbar.', 'Artifacts are unavailable through this API.')}</p>
-            <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void appClient.openExternalUrl(run.htmlUrl)}>
+            <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(run.htmlUrl)}>
               {tr('Im Browser öffnen', 'Open in browser')}
             </Button>
           </div>
@@ -192,13 +194,14 @@ export function HostingCiRunDetails({
 
 function CiLog({ log, name, url, busy, onMore }: { log: HostingLog; name: string; url: string; busy: boolean; onMore: () => void }) {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   return (
     <section className="hosting-ci-log" aria-label={tr('Lauf-Logs', 'Run logs')}>
       <header>
         <FileText size={14} aria-hidden="true" />
         <h4>Logs</h4>
         <span>{name}</span>
-        <Button size="xs" variant="ghost" icon={<ExternalLink size={13} />} onClick={() => void appClient.openExternalUrl(url)}>
+        <Button size="xs" variant="ghost" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(url)}>
           {tr('Im Browser öffnen', 'Open in browser')}
         </Button>
       </header>
@@ -230,6 +233,7 @@ function CiJob({
   onManualJob,
 }: { job: HostingJob } & Pick<Props, 'capabilities' | 'busy' | 'actionBusy' | 'onLog' | 'onManualJob'>) {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   return (
     <div className="hosting-job">
       <div className="hosting-job__header">
@@ -243,7 +247,7 @@ function CiJob({
             </Button>
           )}
           {job.htmlUrl && (
-            <Button size="xs" variant="ghost" icon={<ExternalLink size={13} />} onClick={() => void appClient.openExternalUrl(job.htmlUrl)}>
+            <Button size="xs" variant="ghost" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(job.htmlUrl)}>
               {tr('Öffnen', 'Open')}
             </Button>
           )}

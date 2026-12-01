@@ -267,7 +267,7 @@ remote: https://github.com/acme/repo/security/secret-scanning/unblock-secret/tok
     vi.spyOn(gitClient, 'isAvailable').mockReturnValue(true);
     vi.spyOn(gitClient, 'runGitCommandForRepo').mockResolvedValue({ success: false, error: githubPushProtectionError });
     vi.spyOn(appClient, 'isAvailable').mockReturnValue(true);
-    const openExternalUrl = vi.spyOn(appClient, 'openExternalUrl').mockResolvedValue(undefined as never);
+    const openExternalUrl = vi.spyOn(appClient, 'openExternalUrl').mockResolvedValue({ success: true });
     const setConfirmDialog = vi.fn();
     const setGitActionToast = vi.fn();
     const hook = renderHook(() =>

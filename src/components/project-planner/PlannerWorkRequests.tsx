@@ -1,5 +1,5 @@
 import { useI18n } from '@/i18n';
-import { appClient } from '@/services/appClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { plannerWorkReferenceKey } from '@/shared/plannerWork';
 import type { PlannerChangeRequestReference } from '@/types/projectPlanner';
 import type { PlannerWorkDetails } from '@/types/plannerWork';
@@ -18,6 +18,7 @@ export function PlannerWorkRequests({
   onDetach(id: string): void;
 }) {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const candidates = details?.requests.filter((entry) => !references.some((ref) => plannerWorkReferenceKey(ref) === plannerWorkReferenceKey(entry))) || [];
   const labels = { open: tr('offen', 'open'), closed: tr('geschlossen', 'closed'), merged: tr('zusammengeführt', 'merged') };
   return (
@@ -28,7 +29,7 @@ export function PlannerWorkRequests({
           const checked = details?.requests.find((entry) => plannerWorkReferenceKey(entry) === plannerWorkReferenceKey(reference));
           return (
             <li key={plannerWorkReferenceKey(reference)}>
-              <button type="button" onClick={() => void appClient.openExternalUrl(reference.url)}>
+              <button type="button" onClick={() => void openExternalUrl(reference.url)}>
                 #{reference.number} {checked?.title || reference.fullPath}
               </button>{' '}
               · {checked ? labels[checked.state] : tr('gespeicherter Link', 'saved link')}{' '}

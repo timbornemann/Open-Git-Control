@@ -203,7 +203,8 @@ export const useGitCommandWorkflow = ({
             const openUrl = async (url: string, fallbackMessage: string) => {
               try {
                 if (!appClient.isAvailable()) throw new Error();
-                await appClient.openExternalUrl(url);
+                const result = await appClient.openExternalUrl(url);
+                if (!result.success) throw new Error();
               } catch {
                 setGitActionToast({ msg: fallbackMessage, isError: true });
               }

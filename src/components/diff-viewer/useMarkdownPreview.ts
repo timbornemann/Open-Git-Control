@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { DiffRequest } from '@/types/diff';
 import { gitClient } from '@/services/gitClient';
-import { handleMarkdownPreviewClick } from '@/components/ui/markdownPreviewNavigation';
+import { useMarkdownPreviewNavigation } from '@/components/ui/markdownPreviewNavigation';
 import {
   applyMarkdownPreviewImageDataUrls,
   collectMarkdownPreviewImageSources,
@@ -33,6 +33,7 @@ const EMPTY_MARKDOWN_PREVIEW: MarkdownPreviewState = {
 };
 
 export const useMarkdownPreview = ({ repoPath, request, isActive, t, markdownText }: UseMarkdownPreviewParams) => {
+  const handleMarkdownPreviewClick = useMarkdownPreviewNavigation();
   const [markdownPreview, setMarkdownPreview] = useState<MarkdownPreviewState>(EMPTY_MARKDOWN_PREVIEW);
   const requestGenerationRef = useRef(0);
 

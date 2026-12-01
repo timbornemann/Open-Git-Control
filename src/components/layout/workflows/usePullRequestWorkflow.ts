@@ -6,6 +6,7 @@ import { parsePrOwnerRepoFromRemote } from '@/hooks/usePullRequests';
 import type { RepoOwnerRef } from '@/types/git';
 import type { RunGitCommandOptions } from '@/components/layout/state/appStateShared';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
+import { ipcActionError } from '@/utils/ipcActionError';
 
 type Toast = { msg: string; isError: boolean };
 
@@ -68,10 +69,14 @@ export const usePullRequestWorkflow = ({
     });
   }, [createPullRequest, currentBranch, newPRBase, newPRBody, newPRHead, newPRTitle]);
 
-  const handleOpenPR = useCallback((url: string) => {
-    if (!githubClient.isAvailable()) return;
-    void githubClient.openExternalUrl(url);
-  }, []);
+  const handleOpenPR = useCallback(
+    async (url: string) => {
+      if (!githubClient.isAvailable()) return;
+      const error = await ipcActionError(() => githubClient.openExternalUrl(url), tr('Der Link konnte nicht geöffnet werden.', 'Could not open the link.'));
+      if (error) setGitActionToast({ msg: error, isError: true });
+    },
+    [setGitActionToast, tr],
+  );
 
   const handleCopyPRUrl = useCallback(
     async (url: string) => {

@@ -25,6 +25,7 @@ vi.mock('@/contexts/AppStateContext', () => ({
   useSettingsStore: (selector: (state: typeof settingsState) => unknown) => selector(settingsState),
   useUIStore: (selector: (state: typeof uiState) => unknown) => selector(uiState),
   useGitHubStore: (selector: (state: typeof githubState) => unknown) => selector(githubState),
+  useOptionalRepositoryContext: () => null,
 }));
 
 describe('FeedbackReportProvider', () => {

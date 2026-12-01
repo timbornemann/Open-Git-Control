@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Download, FolderGit2, GitPullRequest, LockKeyhole, Workflow } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { githubClient } from '@/legacy/github/githubClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import type { GitHubRepositoryDetailsDto, GitHubRepositoryDto } from '@/types/githubDtos';
 import { toRepoIdentity } from '@/components/layout/sidebar/useGithubRepoOriginMap';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
@@ -37,6 +38,7 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
   onOpenReleaseCreator,
 }) => {
   const { tr, locale } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const [owner, repo] = repository.fullName.split('/');
   const [tab, setTab] = useState<'overview' | 'prs' | 'actions'>('overview');
   const [details, setDetails] = useResourceState<GitHubRepositoryDetailsDto | null>('github', 'getRepository', [owner, repo], null);
@@ -129,7 +131,7 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
           </div>
         </div>
         <div className="github-detail__hero-actions">
-          <button onClick={() => void githubClient.openExternalUrl(repository.htmlUrl)}>
+          <button onClick={() => void openExternalUrl(repository.htmlUrl)}>
             <ArrowUpRight size={16} /> GitHub
           </button>
           {online && !localPaths.length && (
@@ -222,7 +224,7 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
               <p>{tr('Dieses Repository ist noch nicht lokal geklont.', 'This repository has not been cloned locally.')}</p>
             )}
             <div className="github-detail__release">
-              <button onClick={online && activeLocalPath ? onOpenReleaseCreator : () => void githubClient.openExternalUrl(`${repository.htmlUrl}/releases`)}>
+              <button onClick={online && activeLocalPath ? onOpenReleaseCreator : () => void openExternalUrl(`${repository.htmlUrl}/releases`)}>
                 {tr('Releases', 'Releases')} <ArrowUpRight size={14} />
               </button>
               <span>

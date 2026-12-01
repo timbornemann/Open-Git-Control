@@ -10,9 +10,10 @@ import { usePlannerCompletion } from './usePlannerCompletion';
 import type { PlannerItem } from '@/types/projectPlanner';
 import type { PlannerWorkDetails } from '@/types/plannerWork';
 
-const mocks = vi.hoisted(() => ({ navigate: vi.fn(), close: vi.fn(), setup: vi.fn(), updated: vi.fn(), transfer: vi.fn(), create: vi.fn() }));
+const mocks = vi.hoisted(() => ({ navigate: vi.fn(), close: vi.fn(), setup: vi.fn(), updated: vi.fn(), transfer: vi.fn(), create: vi.fn(), toast: vi.fn() }));
 vi.mock('@/contexts/AppStateContext', () => ({
   useGitStore: (select: (state: unknown) => unknown) => select({ onNavigateToCommit: mocks.navigate }),
+  useOptionalRepositoryContext: () => ({ onToast: mocks.toast }),
 }));
 vi.mock('@/components/hosting/remoteTransferDialogState', () => ({ requestRemoteTransfer: mocks.transfer }));
 vi.mock('@/components/hosting/HostingCreateChangeRequest', () => ({
@@ -99,6 +100,7 @@ describe('planner work details and completion', () => {
     root = createRoot(host);
     vi.mocked(plannerClient.getWork).mockResolvedValue({ success: true, data: details() });
     vi.mocked(plannerClient.updateWork).mockResolvedValue({ success: true, data: item });
+    vi.mocked(appClient.openExternalUrl).mockReset().mockResolvedValue({ success: true });
   });
   afterEach(() => {
     act(() => root.unmount());
@@ -114,6 +116,19 @@ describe('planner work details and completion', () => {
     expect(mocks.close).toHaveBeenCalled();
     act(() => button('The PR').click());
     expect(appClient.openExternalUrl).toHaveBeenCalledWith(pr.url);
+  });
+
+  it('reports browser failures for a user-opened link in the app toast', async () => {
+    await render();
+    const open = vi.mocked(appClient.openExternalUrl);
+    open.mockResolvedValueOnce({ success: false, error: 'Could not start the browser.' });
+    await act(async () => button('The PR').click());
+    expect(mocks.toast).toHaveBeenCalledExactlyOnceWith('Could not start the browser.', true);
+
+    mocks.toast.mockClear();
+    open.mockRejectedValueOnce(new Error('IPC transport failed.'));
+    await act(async () => button('The PR').click());
+    expect(mocks.toast).toHaveBeenCalledExactlyOnceWith('IPC transport failed.', true);
   });
   it('keeps the only archived assignment and its cached history accessible without a server refresh', async () => {
     await render({ ...item, references: { ...item.references!, activeWorkflowId: undefined } });

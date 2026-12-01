@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { useAppToast } from '@/hooks/useAppToast';
 import { useI18n } from '@/i18n';
 import { hostingClient } from '@/services/hostingClient';
-import { appClient } from '@/services/appClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { useHostingConnections } from '@/components/hosting/useHostingConnections';
 import { useHostingState } from '@/components/hosting/hostingState';
 import type { HostingConnection } from '@/types/hostingDtos';
@@ -100,6 +100,7 @@ function PublicationSession({
   refresh: () => Promise<void>;
 }) {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const key = publicationDraftKey(repoPath, connection);
   const [initial] = useState(() => newPublicationSelection(repoPath, connection, context));
   const selection = usePublicationDraftState((state) => state.drafts[key]) || initial;
@@ -198,7 +199,7 @@ function PublicationSession({
                 'The selected revisions are verified at the new endpoint. Other existing connections are preserved.',
               )}
             </p>
-            <Button icon={<ExternalLink size={14} />} onClick={() => void appClient.openExternalUrl(record.repository!.htmlUrl)}>
+            <Button icon={<ExternalLink size={14} />} onClick={() => void openExternalUrl(record.repository!.htmlUrl)}>
               {tr('Repository öffnen', 'Open repository')}
             </Button>
             <Button onClick={newPublication}>{tr('Weiteres Repository veröffentlichen', 'Publish another repository')}</Button>

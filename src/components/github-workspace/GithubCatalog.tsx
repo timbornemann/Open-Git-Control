@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Download, LockKeyhole, Plus, Search, Star, FolderGit2 } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import type { GitHubRepositoryDto } from '@/types/githubDtos';
-import { githubClient } from '@/legacy/github/githubClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { toRepoIdentity } from '@/components/layout/sidebar/useGithubRepoOriginMap';
 import { selectGithubCatalogRepos } from './githubCatalogSelectors';
 import { GithubRepoContextMenu, type GithubRepoContextMenuState } from './GithubRepoContextMenu';
@@ -38,6 +38,7 @@ export const GithubCatalog: React.FC<Props> = ({
   onCreate,
 }) => {
   const { tr, locale } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const intent = usePreloadIntent();
   const [search, setSearch] = useState('');
   const [location, setLocation] = useState<'all' | 'local' | 'remote'>('all');
@@ -180,7 +181,7 @@ export const GithubCatalog: React.FC<Props> = ({
                     <button
                       aria-label={tr(`${repo.name} auf GitHub öffnen`, `Open ${repo.name} on GitHub`)}
                       title={tr('Auf GitHub öffnen', 'Open on GitHub')}
-                      onClick={() => void githubClient.openExternalUrl(repo.htmlUrl)}
+                      onClick={() => void openExternalUrl(repo.htmlUrl)}
                     >
                       <ArrowUpRight size={16} />
                     </button>

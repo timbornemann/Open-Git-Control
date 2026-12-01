@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { hostingClient } from '@/services/hostingClient';
-import { appClient } from '@/services/appClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { useGitStore } from '@/contexts/AppStateContext';
 import { useI18n } from '@/i18n';
 import type { HostedRepository, HostingCapabilities } from '@/types/hostingDtos';
@@ -33,6 +33,7 @@ export function HostingRepositoryDetail({
   onActivateLocal?: (path: string) => void;
 }) {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const state = useHostingState();
   const activeRepo = useGitStore((s) => s.activeRepo);
   const local = useRepositoryHosting(activeRepo);
@@ -80,7 +81,7 @@ export function HostingRepositoryDetail({
           </div>
         </div>
         <div className="hosting-header-actions">
-          <Button variant="ghost" icon={<ExternalLink size={14} />} onClick={() => void appClient.openExternalUrl(repository.htmlUrl)}>
+          <Button variant="ghost" icon={<ExternalLink size={14} />} onClick={() => void openExternalUrl(repository.htmlUrl)}>
             {tr('Im Browser öffnen', 'Open in browser')}
           </Button>
           {onClone && (

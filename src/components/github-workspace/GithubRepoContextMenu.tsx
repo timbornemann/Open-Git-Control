@@ -4,7 +4,7 @@ import { ArrowUpRight, Copy, Download, FolderGit2, FolderOpen, Info, Star } from
 import { useAppToast } from '@/hooks/useAppToast';
 import { useI18n } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
-import { githubClient } from '@/legacy/github/githubClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import type { GitHubRepositoryDto } from '@/types/githubDtos';
 import { copyTextToClipboard } from '@/utils/clipboard';
 
@@ -26,6 +26,7 @@ const MENU_MARGIN = 8;
 
 export const GithubRepoContextMenu: React.FC<Props> = ({ menu, localPaths, online, pinned, onClose, onOpenDetails, onOpenLocalTab, onClone, onTogglePin }) => {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const showToast = useAppToast();
   const menuRef = useRef<HTMLDivElement>(null);
   const [placement, setPlacement] = useState<{ left: number; top: number } | null>(null);
@@ -123,12 +124,7 @@ export const GithubRepoContextMenu: React.FC<Props> = ({ menu, localPaths, onlin
           );
         })}
         <div className="repo-list-context-separator" role="separator" />
-        <button
-          type="button"
-          role="menuitem"
-          className="repo-list-context-action"
-          onClick={() => runAction(() => void githubClient.openExternalUrl(repo.htmlUrl))}
-        >
+        <button type="button" role="menuitem" className="repo-list-context-action" onClick={() => runAction(() => void openExternalUrl(repo.htmlUrl))}>
           <ArrowUpRight size={14} /> {tr('Auf GitHub öffnen', 'Open on GitHub')}
         </button>
         <button type="button" role="menuitem" className="repo-list-context-action" onClick={() => runAction(() => void copyUrl())}>

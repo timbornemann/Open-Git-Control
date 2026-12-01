@@ -4,11 +4,7 @@ import { useI18n } from '@/i18n';
 import type { GithubAuthHelpMethod } from '@/app/state/contracts';
 import { Button, Toolbar } from '@/components/ui';
 import { appClient } from '@/services/appClient';
-
-const openExternal = (url: string) => {
-  if (!appClient.isAvailable()) return;
-  void appClient.openExternalUrl(url);
-};
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 
 type CopyableValueRowProps = {
   label: string;
@@ -54,6 +50,7 @@ type GuideContent = {
 
 export const GithubAuthGuide: React.FC<GithubAuthGuideProps> = ({ method, onClose }) => {
   const { t } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
 
   const guideByMethod: Record<Exclude<GithubAuthHelpMethod, null>, GuideContent> = {
     pat: {
@@ -170,7 +167,12 @@ export const GithubAuthGuide: React.FC<GithubAuthGuideProps> = ({ method, onClos
 
       <Toolbar className="github-auth-guide__actions">
         {guide.links.map((link) => (
-          <Button key={link.url} variant="secondary" icon={<ExternalLink size={12} />} onClick={() => openExternal(link.url)}>
+          <Button
+            key={link.url}
+            variant="secondary"
+            icon={<ExternalLink size={12} />}
+            onClick={() => appClient.isAvailable() && void openExternalUrl(link.url)}
+          >
             {link.label}
           </Button>
         ))}

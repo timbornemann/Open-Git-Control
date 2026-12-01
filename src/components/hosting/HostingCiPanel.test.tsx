@@ -10,7 +10,10 @@ import { hostedRepositoryKey, useHostingState } from './hostingState';
 const mocks = vi.hoisted(() => ({ request: vi.fn(), toast: vi.fn(), openExternal: vi.fn() }));
 vi.mock('@/services/hostingClient', () => ({ hostingClient: { request: mocks.request } }));
 vi.mock('@/services/appClient', () => ({ appClient: { openExternalUrl: mocks.openExternal } }));
-vi.mock('@/contexts/AppStateContext', () => ({ useGitStore: (selector: (state: unknown) => unknown) => selector({ onToast: mocks.toast }) }));
+vi.mock('@/contexts/AppStateContext', () => ({
+  useGitStore: (selector: (state: unknown) => unknown) => selector({ onToast: mocks.toast }),
+  useOptionalRepositoryContext: () => ({ onToast: mocks.toast }),
+}));
 
 const repository: HostedRepository = {
   ref: { connectionId: 'github-backup', repositoryId: '42', fullPath: 'team/app' },

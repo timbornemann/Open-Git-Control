@@ -2,7 +2,7 @@ import { DialogFrame } from '@/components/DialogFrame';
 import { Button } from '@/components/ui/Button';
 import { ClipboardCopy, ExternalLink } from 'lucide-react';
 import { useI18n } from '@/i18n';
-import { appClient } from '@/services/appClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { closeSystemTools, installSystemTool, reviewSystemTool, toolInstallationRunning, useSystemTools } from '@/app/state/systemToolsStore';
 import { SystemToolsList } from './SystemToolsList';
 import { toolName } from './toolLabels';
@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 
 export function SystemToolsDialog() {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const state = useSystemTools();
   useEffect(() => {
     if (!state.dialogOpen) return;
@@ -101,7 +102,7 @@ export function SystemToolsDialog() {
                 'The operating system requests administrator rights when needed. Closing this dialog does not stop an installation in progress.',
               )}
             </p>
-            <Button icon={<ExternalLink size={13} />} onClick={() => void appClient.openExternalUrl(installationTool.instructionsUrl)}>
+            <Button icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(installationTool.instructionsUrl)}>
               {tr('Offizielle Anleitung', 'Official instructions')}
             </Button>
           </div>

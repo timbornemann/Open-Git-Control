@@ -2,7 +2,7 @@ import { useId, useMemo, useState } from 'react';
 import { Eye, FileText } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
-import { handleMarkdownPreviewClick } from '@/components/ui/markdownPreviewNavigation';
+import { useMarkdownPreviewNavigation } from '@/components/ui/markdownPreviewNavigation';
 import { MarkdownPreviewPane } from '@/components/diff-viewer/MarkdownPreviewPane';
 import { applyMarkdownPreviewImageDataUrls, renderMarkdownToSanitizedHtml } from '@/utils/markdownPreview';
 import '@/styles/markdown-preview.css';
@@ -16,6 +16,7 @@ type Props = {
 
 export function ReleaseNotesEditor({ body, disabled, onChange }: Props) {
   const { t, tr } = useI18n();
+  const handleMarkdownPreviewClick = useMarkdownPreviewNavigation();
   const editorId = useId();
   const [preview, setPreview] = useState(false);
   const html = useMemo(() => (preview ? applyMarkdownPreviewImageDataUrls(renderMarkdownToSanitizedHtml(body), {}, true) : ''), [body, preview]);

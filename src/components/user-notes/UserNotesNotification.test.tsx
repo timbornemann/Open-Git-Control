@@ -27,7 +27,10 @@ const { api, updateSettings, settingsState } = vi.hoisted(() => ({
 }));
 vi.mock('@/services/appClient', () => ({ appClient: api }));
 vi.mock('@/hooks/useAppToast', () => ({ useAppToast: () => vi.fn() }));
-vi.mock('@/contexts/AppStateContext', () => ({ useSettingsStore: (selector: (state: typeof settingsState) => unknown) => selector(settingsState) }));
+vi.mock('@/contexts/AppStateContext', () => ({
+  useSettingsStore: (selector: (state: typeof settingsState) => unknown) => selector(settingsState),
+  useOptionalRepositoryContext: () => null,
+}));
 
 const first = { id: '2026-10-20-info.md', revision: 'a'.repeat(64), title: 'Latest information', acknowledged: false };
 const second = { id: '2026-10-19-info.md', revision: 'b'.repeat(64), title: 'Earlier information', acknowledged: false };

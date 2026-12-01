@@ -3,6 +3,7 @@ import { FeedbackReportDialog, type FeedbackDialogRequest } from '@/components/f
 import { useUIStore } from '@/contexts/AppStateContext';
 import { useHostingState } from '@/components/hosting/hostingState';
 import { appClient } from '@/services/appClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import type { FeedbackReportAreaDto, FeedbackReportCapabilityDto, FeedbackReportCategoryDto } from '@/types/feedbackDtos';
 import { notificationCopyText } from '@/utils/gitFailure';
 
@@ -27,6 +28,7 @@ const areaForTab = (tab: string): FeedbackReportAreaDto => {
 };
 
 export const FeedbackReportProvider = ({ children }: { children: React.ReactNode }) => {
+  const openExternalUrl = useOpenExternalUrl();
   const activeTab = useUIStore((state) => state.activeTab);
   const hostingConnections = useHostingState((state) => state.connections);
   const appDialogOpen = useUIStore((state) => Boolean(state.confirmDialog || state.inputDialog));
@@ -66,12 +68,12 @@ export const FeedbackReportProvider = ({ children }: { children: React.ReactNode
     (toast: FeedbackToast) => {
       const status = toastStatuses[toast.id];
       if (status?.state === 'reported' && status.htmlUrl) {
-        void appClient.openExternalUrl(status.htmlUrl);
+        void openExternalUrl(status.htmlUrl);
         return;
       }
       openManualReport('bug', { source: 'error-toast', errorMessage: notificationCopyText(toast), toastId: toast.id, area: areaForTab(activeTab) });
     },
-    [activeTab, openManualReport, toastStatuses],
+    [activeTab, openExternalUrl, openManualReport, toastStatuses],
   );
 
   const value = React.useMemo<FeedbackReportContextValue>(

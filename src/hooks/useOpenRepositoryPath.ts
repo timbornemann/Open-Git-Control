@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useI18n } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
 import type { OpenRepositoryPathParamsDto } from '@/shared/ipc/contracts/git';
+import { ipcActionError } from '@/utils/ipcActionError';
 import { useAppToast } from './useAppToast';
 
 export function useOpenRepositoryPath() {
@@ -10,13 +11,8 @@ export function useOpenRepositoryPath() {
 
   return useCallback(
     async (request: OpenRepositoryPathParamsDto) => {
-      const fallback = tr('Der Pfad konnte nicht geöffnet werden.', 'Could not open the path.');
-      try {
-        const result = await gitClient.openRepositoryPath(request);
-        if (!result.success) showToast(result.error || fallback, true);
-      } catch (error) {
-        showToast((error instanceof Error && error.message) || fallback, true);
-      }
+      const error = await ipcActionError(() => gitClient.openRepositoryPath(request), tr('Der Pfad konnte nicht geöffnet werden.', 'Could not open the path.'));
+      if (error) showToast(error, true);
     },
     [showToast, tr],
   );

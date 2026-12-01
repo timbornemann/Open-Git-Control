@@ -2,11 +2,12 @@ import { useMemo } from 'react';
 import { useI18n } from '@/i18n';
 import type { FeedbackReportPreviewDto } from '@/types/feedbackDtos';
 import { renderMarkdownToSanitizedHtml } from '@/utils/markdownPreview';
-import { handleMarkdownPreviewClick } from '@/components/ui/markdownPreviewNavigation';
+import { useMarkdownPreviewNavigation } from '@/components/ui/markdownPreviewNavigation';
 import '@/styles/markdown-preview.css';
 
 export function FeedbackReportReview({ preview }: { preview: FeedbackReportPreviewDto }) {
   const { tr } = useI18n();
+  const handleMarkdownPreviewClick = useMarkdownPreviewNavigation();
   const html = useMemo(() => renderMarkdownToSanitizedHtml(preview.body, { dataUrls: {}, missingLabel: tr('Bild', 'Image') }), [preview.body, tr]);
   return (
     <div className="feedback-report-review">

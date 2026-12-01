@@ -1,6 +1,6 @@
 import { CheckCircle2, GitBranch, Upload } from 'lucide-react';
 import { useI18n } from '@/i18n';
-import { appClient } from '@/services/appClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { activePlannerBranch, plannerWorkReferenceKey } from '@/shared/plannerWork';
 import type { PlannerItem } from '@/types/projectPlanner';
 import type { PlannerWorkDetails } from '@/types/plannerWork';
@@ -19,6 +19,7 @@ type SummaryProps = {
 
 function WorkActions({ item, details, currentBranch, busy, loading, onSetup, onPublish, onCreatePr }: SummaryProps) {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const branch = activePlannerBranch(item);
   const refs = item.references?.pullRequests.filter((entry) => entry.workflowId === branch?.id) || [];
   const openPr = refs.find((ref) =>
@@ -35,7 +36,7 @@ function WorkActions({ item, details, currentBranch, busy, loading, onSetup, onP
     );
   if (!openPr && mergedPr && details?.completion !== 'new-work')
     return (
-      <button type="button" className="planner-btn planner-btn-secondary" onClick={() => void appClient.openExternalUrl(mergedPr.url)}>
+      <button type="button" className="planner-btn planner-btn-secondary" onClick={() => void openExternalUrl(mergedPr.url)}>
         {tr('Zusammengeführten PR öffnen', 'Open merged PR')}
       </button>
     );
@@ -57,12 +58,12 @@ function WorkActions({ item, details, currentBranch, busy, loading, onSetup, onP
         {tr('Branch veröffentlichen …', 'Publish branch …')}
       </button>
       {mergedPr && !openPr && (
-        <button type="button" className="planner-btn planner-btn-secondary" onClick={() => void appClient.openExternalUrl(mergedPr.url)}>
+        <button type="button" className="planner-btn planner-btn-secondary" onClick={() => void openExternalUrl(mergedPr.url)}>
           {tr('Zusammengeführten PR öffnen', 'Open merged PR')}
         </button>
       )}
       {openPr ? (
-        <button type="button" className="planner-btn planner-btn-primary" onClick={() => void appClient.openExternalUrl(openPr.url)}>
+        <button type="button" className="planner-btn planner-btn-primary" onClick={() => void openExternalUrl(openPr.url)}>
           {tr('PR öffnen', 'Open PR')}
         </button>
       ) : (

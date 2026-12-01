@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/Button';
 import { ChevronRight, ExternalLink, Paperclip, Tag } from 'lucide-react';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useId, useState } from 'react';
-import { appClient } from '@/services/appClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { useI18n } from '@/i18n';
 import type { HostedRepositoryRef, HostingRelease } from '@/types/hostingDtos';
 import { formatDate, formatDateTime } from '@/utils/dateTime';
@@ -27,6 +27,7 @@ function ReleaseAttachments({ repository, releaseId }: { repository: HostedRepos
 
 function ReleaseEntry({ repository, release, showAssets }: { repository: HostedRepositoryRef; release: HostingRelease; showAssets: boolean }) {
   const { tr, locale } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const titleId = useId();
   const hasDate = Boolean(release.publishedAt && Number.isFinite(new Date(release.publishedAt).getTime()) && !release.draft);
   return (
@@ -49,7 +50,7 @@ function ReleaseEntry({ repository, release, showAssets }: { repository: HostedR
       <div className="hosting-release__content">
         <header className="hosting-release__header">
           <h3 id={titleId}>{release.name || release.tagName}</h3>
-          <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void appClient.openExternalUrl(release.htmlUrl)}>
+          <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(release.htmlUrl)}>
             {tr('Im Browser öffnen', 'Open in browser')}
           </Button>
         </header>

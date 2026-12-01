@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useI18n } from '@/i18n';
-import { appClient } from '@/services/appClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { plannerClient } from '@/services/plannerClient';
 import type { PlannerItem } from '@/types/projectPlanner';
 import type { PlannerWorkDetails } from '@/types/plannerWork';
@@ -18,6 +18,7 @@ export function PlannerWorkArchive({
   onOpen(sha: string): void;
 }) {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const [history, setHistory] = useState<Record<string, PlannerWorkDetails>>({});
   const [error, setError] = useState('');
   const branches = item.references?.branches.filter((entry) => entry.id !== activeId) || [];
@@ -49,7 +50,7 @@ export function PlannerWorkArchive({
               .filter((entry) => entry.workflowId === branch.id)
               .map((reference) => (
                 <li key={reference.url}>
-                  <button type="button" onClick={() => void appClient.openExternalUrl(reference.url)}>
+                  <button type="button" onClick={() => void openExternalUrl(reference.url)}>
                     #{reference.number} {reference.fullPath}
                   </button>
                 </li>

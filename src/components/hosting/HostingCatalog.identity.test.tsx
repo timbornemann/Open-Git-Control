@@ -15,6 +15,7 @@ import type { useHostingCatalog } from './useHostingCatalog';
 const mocks = vi.hoisted(() => ({ activeRepo: null as string | null, request: vi.fn(), activateLocal: vi.fn() }));
 vi.mock('@/contexts/AppStateContext', () => ({
   useGitStore: (selector: (state: { activeRepo: string | null }) => unknown) => selector({ activeRepo: mocks.activeRepo }),
+  useOptionalRepositoryContext: () => null,
 }));
 vi.mock('@/services/hostingClient', () => ({ hostingClient: { request: mocks.request } }));
 vi.mock('./useRepositoryHosting', () => ({

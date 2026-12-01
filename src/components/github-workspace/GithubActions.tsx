@@ -7,6 +7,7 @@ import { ArrowUpRight, Ban, ChevronDown, ChevronRight, RefreshCw, RotateCcw, Wor
 import { useI18n } from '@/i18n';
 import { useUIContext } from '@/contexts/AppStateContext';
 import { githubClient } from '@/legacy/github/githubClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import type { GithubWorkflowJobDto, GithubWorkflowRunDto } from '@/types/githubDtos';
 
 type Props = { owner: string; repo: string };
@@ -14,6 +15,7 @@ const POLL_INTERVAL_MS = 45_000;
 
 export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
   const { tr, locale } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const ui = useUIContext();
   const [branches, setBranches] = useResourceState<string[]>('github', 'getBranches', [owner, repo], []);
   const [branch, setBranch] = useState('');
@@ -250,7 +252,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
                 <button
                   aria-label={tr('Auf GitHub öffnen', 'Open on GitHub')}
                   title={tr('Logs auf GitHub', 'Logs on GitHub')}
-                  onClick={() => void githubClient.openExternalUrl(run.htmlUrl)}
+                  onClick={() => void openExternalUrl(run.htmlUrl)}
                 >
                   <ArrowUpRight size={15} />
                 </button>
@@ -276,7 +278,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
                             <div className="github-job__head">
                               <strong>{job.name}</strong>
                               <span>{job.conclusion || job.status}</span>
-                              <button onClick={() => void githubClient.openExternalUrl(job.htmlUrl || run.htmlUrl)}>
+                              <button onClick={() => void openExternalUrl(job.htmlUrl || run.htmlUrl)}>
                                 <ArrowUpRight size={14} /> {tr('Logs auf GitHub', 'Logs on GitHub')}
                               </button>
                             </div>

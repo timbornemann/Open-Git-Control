@@ -3,7 +3,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { GitPullRequest, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { hostingClient } from '@/services/hostingClient';
-import { appClient } from '@/services/appClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { checkoutHostedChange } from './checkoutHostedChange';
 import { useGitStore } from '@/contexts/AppStateContext';
 import { useI18n } from '@/i18n';
@@ -24,6 +24,7 @@ export function HostingChangeRequests({
   repoPath: string | null;
 }) {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const revision = useHostingState((s) => s.revision);
   const refresh = useGitStore((s) => s.triggerRefresh);
   const currentBranch = useGitStore((s) => s.currentBranch);
@@ -85,7 +86,7 @@ export function HostingChangeRequests({
           <code>{change.headSha}</code>
           <HostingChangeRequestChecks key={change.headSha} change={change} />
           <div className="hosting-actions">
-            <Button onClick={() => void appClient.openExternalUrl(change.htmlUrl)}>{tr('Öffnen', 'Open')}</Button>
+            <Button onClick={() => void openExternalUrl(change.htmlUrl)}>{tr('Öffnen', 'Open')}</Button>
             <Button onClick={() => void navigator.clipboard.writeText(change.htmlUrl)}>{tr('Link kopieren', 'Copy link')}</Button>
             {repoPath && (
               <Button

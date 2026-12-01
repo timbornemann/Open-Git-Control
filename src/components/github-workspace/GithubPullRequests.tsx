@@ -7,6 +7,7 @@ import { ArrowUpRight, GitMerge, GitPullRequest, RefreshCw } from 'lucide-react'
 import { useI18n } from '@/i18n';
 import { useSettingsContext, useUIContext, useWorkflowContext } from '@/contexts/AppStateContext';
 import { githubClient } from '@/legacy/github/githubClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { gitClient } from '@/services/gitClient';
 import type { PullRequestDto } from '@/types/githubDtos';
 
@@ -24,6 +25,7 @@ const PAGE_SIZE = 10;
 
 export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, sourceRepo, defaultBranch, activeLocalPath, repositoryUrl }) => {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const ui = useUIContext();
   const workflow = useWorkflowContext();
   const settings = useSettingsContext();
@@ -327,7 +329,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
                 <button
                   title={tr('Auf GitHub öffnen', 'Open on GitHub')}
                   aria-label={tr(`PR #${pr.number} öffnen`, `Open PR #${pr.number}`)}
-                  onClick={() => void githubClient.openExternalUrl(pr.htmlUrl)}
+                  onClick={() => void openExternalUrl(pr.htmlUrl)}
                 >
                   <ArrowUpRight size={15} />
                 </button>

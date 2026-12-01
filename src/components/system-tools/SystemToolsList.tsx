@@ -1,6 +1,6 @@
 import { Download, ExternalLink, RefreshCw, Terminal } from 'lucide-react';
 import { useI18n } from '@/i18n';
-import { appClient } from '@/services/appClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { Button } from '@/components/ui/Button';
 import { ActionRequirement } from '@/components/ui/ActionRequirement';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -9,6 +9,7 @@ import { toolName, toolPurpose, toolStateLabel } from './toolLabels';
 
 export function SystemToolsList() {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const { status, checking } = useSystemTools();
   const busy = toolInstallationRunning(status?.installation);
   return (
@@ -61,7 +62,7 @@ export function SystemToolsList() {
                   </Button>
                 </ActionRequirement>
               )}
-              <Button icon={<ExternalLink size={13} />} onClick={() => void appClient.openExternalUrl(tool.downloadUrl)}>
+              <Button icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(tool.downloadUrl)}>
                 {tr('Offizieller Download', 'Official download')}
               </Button>
             </div>

@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { appClient } from '@/services/appClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { useI18n } from '@/i18n';
 import { formatDateTime } from '@/utils/dateTime';
 import type { HostingRun, HostingStatus } from '@/types/hostingDtos';
@@ -97,6 +97,7 @@ export function HostingCiRunList({ runs, selected, onSelect }: { runs: HostingRu
 
 export function HostingCiBuildStatus({ status, busy, error }: { status: HostingStatus | null; busy: boolean; error: string | null }) {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   return (
     <section className="hosting-ci-builds">
       <p className="hosting-ci-help">
@@ -114,7 +115,7 @@ export function HostingCiBuildStatus({ status, busy, error }: { status: HostingS
           </div>
           <HostingStateBadge state={check.status} />
           {check.htmlUrl && (
-            <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void appClient.openExternalUrl(check.htmlUrl!)}>
+            <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(check.htmlUrl!)}>
               {tr('Build öffnen', 'Open build')}
             </Button>
           )}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { DialogFrame } from '@/components/DialogFrame';
 import { Button } from '@/components/ui/Button';
-import { handleMarkdownPreviewClick } from '@/components/ui/markdownPreviewNavigation';
+import { useMarkdownPreviewNavigation } from '@/components/ui/markdownPreviewNavigation';
 import { useI18n } from '@/i18n';
 import { appClient } from '@/services/appClient';
 import type { UserNoteSummaryDto } from '@/shared/userNotes';
@@ -14,6 +14,7 @@ type Props = { open: boolean; pages: UserNoteSummaryDto[]; initialId?: string; o
 
 export function UserNotesDialog({ open, pages, initialId, onClose }: Props) {
   const { tr } = useI18n();
+  const handleMarkdownPreviewClick = useMarkdownPreviewNavigation();
   const [index, setIndex] = useState(0);
   const [html, setHtml] = useState('');
   const [loading, setLoading] = useState(false);

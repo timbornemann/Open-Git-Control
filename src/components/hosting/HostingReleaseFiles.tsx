@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/Button';
 import { Download, ExternalLink, File, Loader2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { appClient } from '@/services/appClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { hostingClient } from '@/services/hostingClient';
 import type { HostedRepositoryRef, HostingPage, HostingReleaseAsset } from '@/types/hostingDtos';
 import { useI18n } from '@/i18n';
@@ -11,6 +11,7 @@ import './hosting-releases.css';
 
 export function HostingReleaseFiles({ repository, releaseId, embedded = false }: { repository: HostedRepositoryRef; releaseId?: string; embedded?: boolean }) {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const revision = useHostingState((state) => state.revision);
   const task = useHostingTask(`${repository.connectionId}:${repository.repositoryId}:${repository.fullPath}:files:${releaseId ?? 'downloads'}`);
   const [page, setPage] = useState<HostingPage<HostingReleaseAsset>>({ items: [], nextCursor: null });
@@ -35,13 +36,7 @@ export function HostingReleaseFiles({ repository, releaseId, embedded = false }:
             <File size={14} aria-hidden="true" />
             <span title={asset.name}>{asset.name}</span>
           </span>
-          <Button
-            size="xs"
-            aria-label={asset.name}
-            icon={<ExternalLink size={13} />}
-            variant="ghost"
-            onClick={() => void appClient.openExternalUrl(asset.htmlUrl)}
-          >
+          <Button size="xs" aria-label={asset.name} icon={<ExternalLink size={13} />} variant="ghost" onClick={() => void openExternalUrl(asset.htmlUrl)}>
             {tr('Öffnen', 'Open')}
           </Button>
         </div>

@@ -15,7 +15,11 @@ const { refresh, activate, changed, git } = vi.hoisted(() => ({
   git: { currentBranch: 'main', onNavigateToCommit: vi.fn() },
 }));
 vi.mock('@/contexts/ProjectPlannerContext', () => ({ useProjectPlanner: () => ({ data: { items: [] }, refresh, activateRepositoryProject: activate }) }));
-vi.mock('@/contexts/AppStateContext', () => ({ useGitStore: (select: (state: unknown) => unknown) => select(git), useWorkflowStore: () => vi.fn() }));
+vi.mock('@/contexts/AppStateContext', () => ({
+  useGitStore: (select: (state: unknown) => unknown) => select(git),
+  useWorkflowStore: () => vi.fn(),
+  useOptionalRepositoryContext: () => null,
+}));
 vi.mock('@/services/plannerClient', () => ({
   plannerClient: { inspectWork: vi.fn(), startWork: vi.fn(), getWork: vi.fn(), updateWork: vi.fn(), onDataChanged: vi.fn(() => () => {}) },
 }));

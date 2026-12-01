@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n';
 import { useUIStore } from '@/contexts/AppStateContext';
 import { providerLabels } from '@/components/hosting/hostingState';
-import { appClient } from '@/services/appClient';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import type { HostingConnection } from '@/types/hostingDtos';
 import type { PublicationSelection, RepositoryPublication } from '@/types/repositoryPublication';
 import { APPLICATION_OPEN_STAGING_COMMIT_EVENT } from '@/utils/layoutPreferences';
@@ -16,6 +16,7 @@ type Props = {
 };
 export function PublicationSummary({ record, selection, connection, busy, publish }: Props) {
   const { tr } = useI18n();
+  const openExternalUrl = useOpenExternalUrl();
   const onOpenRemoteConfig = useUIStore((s) => s.onOpenRemoteConfig);
   const created = Boolean(record.repository);
   return (
@@ -104,7 +105,7 @@ export function PublicationSummary({ record, selection, connection, busy, publis
         </Button>
       )}
       {created && (
-        <Button variant="ghost" icon={<ExternalLink size={14} />} onClick={() => void appClient.openExternalUrl(record.repository!.htmlUrl)}>
+        <Button variant="ghost" icon={<ExternalLink size={14} />} onClick={() => void openExternalUrl(record.repository!.htmlUrl)}>
           {tr('Repository beim Anbieter öffnen', 'Open hosted repository')}
         </Button>
       )}
