@@ -7,7 +7,7 @@ import { TagPanel } from '@/components/sidebar/TagPanel';
 import { SubmodulePanel } from '@/components/sidebar/SubmodulePanel';
 import { RepositoryLicensePanel } from '@/components/sidebar/RepositoryLicensePanel';
 import { HostingSidebar } from '@/components/hosting/HostingSidebar';
-import { gitClient } from '@/services/gitClient';
+import { useOpenRepositoryPath } from '@/hooks/useOpenRepositoryPath';
 import { useI18n } from '@/i18n';
 import { requestRemoteTransfer } from '@/components/hosting/remoteTransferDialogState';
 import { BranchCleanupDialog } from '@/components/branch-cleanup/BranchCleanupDialog';
@@ -16,6 +16,7 @@ export const RepoSidebarContainer: React.FC = React.memo(() => {
   const ui = useUIContext();
   const repository = useRepositoryContext();
   const { tr } = useI18n();
+  const openRepositoryPath = useOpenRepositoryPath();
   const [cleanupRepo, setCleanupRepo] = useState<string | null>(null);
   useEffect(() => setCleanupRepo(null), [repository.activeRepo]);
   if (!repository.activeRepo) return <button onClick={() => ui.setActiveTab('localRepos')}>{tr('Lokales Repository öffnen', 'Open local repository')}</button>;
@@ -33,7 +34,7 @@ export const RepoSidebarContainer: React.FC = React.memo(() => {
             size="xs"
             aria-label={tr('Projektordner öffnen', 'Open project folder')}
             icon={<FolderOpen size={14} />}
-            onClick={() => void gitClient.openRepositoryPath({ action: 'open', repoPath: repository.activeRepo! })}
+            onClick={() => void openRepositoryPath({ action: 'open', repoPath: repository.activeRepo! })}
           />
           <IconButton
             size="xs"

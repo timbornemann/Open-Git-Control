@@ -1,7 +1,7 @@
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import { viewModules } from '@/data/viewModules';
-import { gitClient } from '@/services/gitClient';
+import { useOpenRepositoryPath } from '@/hooks/useOpenRepositoryPath';
 import { useI18n } from '@/i18n';
 import { isHtmlFilePath } from '@/utils/htmlPreview';
 import { isMarkdownFilePath } from '@/utils/markdownPreview';
@@ -46,6 +46,7 @@ export function FileViewerContent({
   onOpenStagedDiff,
 }: Props) {
   const { t, tr } = useI18n();
+  const openRepositoryPath = useOpenRepositoryPath();
   const { path, repoPath } = context;
   const { preview, text, update, save, loading } = document;
   const markdown = useMarkdownPreview({
@@ -113,14 +114,14 @@ export function FileViewerContent({
         )}
         {context.source === 'unstaged' && (
           <div className="working-file-viewer__binary-actions">
-            <button className="working-file-viewer__button" onClick={() => void gitClient.openRepositoryPath({ repoPath, path, action: 'reveal' })}>
+            <button className="working-file-viewer__button" onClick={() => void openRepositoryPath({ repoPath, path, action: 'reveal' })}>
               {tr('Im Dateisystem anzeigen', 'Show in file system')}
             </button>
-            <button className="working-file-viewer__button" onClick={() => void gitClient.openRepositoryPath({ repoPath, path, action: 'open' })}>
+            <button className="working-file-viewer__button" onClick={() => void openRepositoryPath({ repoPath, path, action: 'open' })}>
               <ExternalLink size={15} />
               {tr('Extern öffnen', 'Open externally')}
             </button>
-            <button className="working-file-viewer__button" onClick={() => void gitClient.openRepositoryPath({ repoPath, path, action: 'openWith' })}>
+            <button className="working-file-viewer__button" onClick={() => void openRepositoryPath({ repoPath, path, action: 'openWith' })}>
               {tr('Öffnen mit', 'Open with')}
             </button>
           </div>

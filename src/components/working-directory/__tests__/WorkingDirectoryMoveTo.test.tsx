@@ -16,7 +16,10 @@ vi.mock('@/contexts/AppStateContext', () => ({
   useUIContext: () => ({ setConfirmDialog: setConfirmDialogMock, setInputDialog: setInputDialogMock }),
   useOptionalRepositoryContext: () => null,
 }));
-vi.mock('@/hooks/useAppToast', () => ({ useAppToastSetter: () => setToastMock }));
+vi.mock(import('@/hooks/useAppToast'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  useAppToastSetter: () => setToastMock,
+}));
 
 let root: Root | null = null;
 

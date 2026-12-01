@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { File, Folder, FolderOpen, MoreHorizontal, Search, X } from 'lucide-react';
 import { useUIContext } from '@/contexts/AppStateContext';
 import { useAppToastSetter } from '@/hooks/useAppToast';
+import { useOpenRepositoryPath } from '@/hooks/useOpenRepositoryPath';
 import { gitClient } from '@/services/gitClient';
 import type { WorkingDirectoryEntryDto } from '@/shared/ipc/contracts/git';
 import { getAvailableWorkingDirectoryCopyPath } from '@/utils/workingDirectoryCopyName';
@@ -79,6 +80,7 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
 }) => {
   const { setConfirmDialog, setInputDialog } = useUIContext();
   const setToast = useAppToastSetter();
+  const openRepositoryPath = useOpenRepositoryPath();
   const intent = usePreloadIntent();
   const cachedRoot = useCallback((): Record<string, WorkingDirectoryEntryDto[]> => {
     const result = peekResource<IpcResult<WorkingDirectoryEntryDto[]>>('git', 'listWorkingDirectory', [repoPath, '']);
@@ -578,7 +580,7 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
           }}
           onDelete={remove}
           onExternal={(path, action) => {
-            void gitClient.openRepositoryPath({ path, action, repoPath: repoPath! });
+            if (repoPath) void openRepositoryPath({ path, action, repoPath });
           }}
         />
       )}
