@@ -342,7 +342,7 @@ describe('useGithubDomain StrictMode bootstrap', () => {
     hook.unmount();
   });
 
-  it('fully resets an active device flow when the GitHub host changes', async () => {
+  it.each([null, 'response', 'rejection'])('keeps device polling active until switching hosts (%s)', async (failure) => {
     vi.spyOn(githubClient, 'getSavedAuthStatus').mockResolvedValue({
       hasSavedToken: false,
       authenticated: false,
@@ -359,13 +359,16 @@ describe('useGithubDomain StrictMode bootstrap', () => {
         interval: 30,
       },
     });
-    vi.spyOn(appClient, 'openExternalUrl').mockResolvedValue(true);
+    const openBrowser = vi.spyOn(appClient, 'openExternalUrl').mockResolvedValue({ success: true });
+    if (failure === 'response') openBrowser.mockResolvedValueOnce({ success: false, error: 'Could not start the browser.' });
+    if (failure === 'rejection') openBrowser.mockRejectedValueOnce(new Error('Could not start the browser.'));
     const hook = renderStrictHook();
     await flush();
 
     await act(async () => hook.current.handleStartDeviceFlowLogin());
     expect(hook.current.isDeviceFlowRunning).toBe(true);
     expect(hook.current.deviceFlow?.deviceCode).toBe('device-code');
+    expect(hook.current.deviceFlowError).toBe(failure ? 'Could not start the browser.' : null);
 
     hook.rerenderHost('github.enterprise.test');
 

@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { HostingDialog } from './HostingDialog';
 import { hostingClient } from '@/services/hostingClient';
 import { appClient } from '@/services/appClient';
+import { ipcActionError } from '@/utils/ipcActionError';
 import { useI18n } from '@/i18n';
 import type { HostingConnection, HostingProvider } from '@/types/hostingDtos';
 import { providerLabels, useHostingState } from './hostingState';
@@ -189,7 +190,11 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
           interval: flow.interval,
           expires: Date.now() + flow.expiresIn * 1000,
         });
-        await appClient.openExternalUrl(flow.verificationUri);
+        const browserError = await ipcActionError(
+          () => appClient.openExternalUrl(flow.verificationUri),
+          tr('Die Anmeldeseite konnte nicht geöffnet werden.', 'Could not open the sign-in page.'),
+        );
+        if (browserError && generation === auth.current.generation) showToast(browserError, true);
       }
       if (generation === auth.current.generation) {
         await reload(generation);
@@ -346,9 +351,15 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
         </div>
       </form>
       {device && (
-        <p>
-          {tr('Code im Browser eingeben:', 'Enter this code in the browser:')} <strong>{device.userCode}</strong>
-        </p>
+        <div className="hosting-form">
+          <p>
+            {tr('Code im Browser eingeben:', 'Enter this code in the browser:')} <strong>{device.userCode}</strong>
+          </p>
+          <label>
+            {tr('Adresse der Anmeldeseite', 'Sign-in page address')}
+            <input type="url" readOnly value={device.url} onFocus={(event) => event.currentTarget.select()} />
+          </label>
+        </div>
       )}
       {cliPreview && (
         <div className="hosting-card">

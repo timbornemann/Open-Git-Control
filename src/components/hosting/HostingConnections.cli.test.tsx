@@ -6,9 +6,10 @@ import type { HostingConnection } from '@/types/hostingDtos';
 import { HostingConnections } from './HostingConnections';
 import { useHostingState } from './hostingState';
 
-const mocks = vi.hoisted(() => ({ request: vi.fn<(operation: string, input?: unknown) => Promise<unknown>>() }));
+const mocks = vi.hoisted(() => ({ request: vi.fn<(operation: string, input?: unknown) => Promise<unknown>>(), openBrowser: vi.fn(), toast: vi.fn() }));
 vi.mock('@/services/hostingClient', () => ({ hostingClient: { request: mocks.request } }));
-vi.mock('@/services/appClient', () => ({ appClient: { openExternalUrl: vi.fn() } }));
+vi.mock('@/services/appClient', () => ({ appClient: { openExternalUrl: mocks.openBrowser } }));
+vi.mock('@/hooks/useAppToast', () => ({ useAppToast: () => mocks.toast }));
 vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en }) }));
 
 const account: HostingConnection = {
@@ -53,6 +54,8 @@ describe('GitHub CLI account preview', () => {
     document.body.appendChild(host);
     root = createRoot(host);
     accounts = [{ ...account }];
+    mocks.openBrowser.mockReset().mockResolvedValue({ success: true });
+    mocks.toast.mockReset();
     useHostingState.setState({ connections: [], selected: null, section: 'connections', connectionFilter: '', revision: 0 });
     mocks.request.mockReset().mockImplementation(async (operation, input) => {
       if (operation === 'connections') return accounts;
@@ -101,13 +104,16 @@ describe('GitHub CLI account preview', () => {
     expect(mocks.request.mock.calls.map(([operation]) => operation)).toEqual(['connections']);
   });
 
-  it('closes a successful Device Flow dialog and retains the newly verified account', async () => {
+  it.each([null, 'response', 'rejection'])('completes device login even with a browser failure (%s)', async (failure) => {
     vi.useFakeTimers();
+    const url = account.baseUrl + '/login/device';
+    if (failure === 'response') mocks.openBrowser.mockResolvedValueOnce({ success: false, error: 'Could not start the browser.' });
+    if (failure === 'rejection') mocks.openBrowser.mockRejectedValueOnce(new Error('Could not start the browser.'));
     accounts = [{ ...account, oauth: { clientId: 'desktop-client', redirectUri: 'http://127.0.0.1:42873/oauth/callback' } }];
     const normal = mocks.request.getMockImplementation()!;
     mocks.request.mockImplementation(async (operation, input) => {
       if (operation === 'startDeviceLogin')
-        return { deviceCode: 'temporary-device-code', userCode: 'ABCD-1234', verificationUri: account.baseUrl + '/login/device', interval: 5, expiresIn: 600 };
+        return { deviceCode: 'temporary-device-code', userCode: 'ABCD-1234', verificationUri: url, interval: 5, expiresIn: 600 };
       if (operation === 'pollDeviceLogin') {
         accounts = [{ ...accounts[0], username: identity.username, authenticated: true, hasCredentials: true }];
         return { status: 'success' };
@@ -118,6 +124,9 @@ describe('GitHub CLI account preview', () => {
     await click(button('Edit'));
     await click(button('Sign in in browser'));
     expect(document.body.textContent).toContain('ABCD-1234');
+    expect(mocks.openBrowser).toHaveBeenCalledExactlyOnceWith(url);
+    if (failure) expect(mocks.toast).toHaveBeenCalledExactlyOnceWith('Could not start the browser.', true);
+    expect(document.querySelector<HTMLInputElement>('input[type="url"][readonly]')?.value).toBe(url);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5000);
     });

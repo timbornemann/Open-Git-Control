@@ -10,6 +10,7 @@ import { githubClient } from '@/legacy/github/githubClient';
 import { useGithubCloneWorkflow } from './github/useGithubCloneWorkflow';
 import { useGithubRepositoryPages } from './github/useGithubRepositoryPages';
 import { confirmWorkingDirectoryNavigation } from '@/components/working-directory/workingDirectoryNavigationGuard';
+import { ipcActionError } from '@/utils/ipcActionError';
 
 type Params = {
   onRepoCloned: (repoPath: string) => Promise<boolean | void>;
@@ -42,7 +43,7 @@ export const useGithubDomain = ({ onRepoCloned, setActiveTab, language, githubOa
   const oauthStatusRequestRef = useRef(0);
   const reportedAuthFeedbackRef = useRef({ auth: null as string | null, device: null as string | null, web: null as string | null });
 
-  const { t } = useLanguageTranslations(language);
+  const { t, tr } = useLanguageTranslations(language);
   const repositoryPages = useGithubRepositoryPages({ isAuthenticated, username: githubUser, host: githubHost, t });
   const cloneWorkflow = useGithubCloneWorkflow({ onRepoCloned, setActiveTab, t });
   const { resetRepositoryPages } = repositoryPages;
@@ -300,8 +301,12 @@ export const useGithubDomain = ({ onRepoCloned, setActiveTab, language, githubOa
       const flow = startResult.data;
       setDeviceFlow(flow);
 
-      await appClient.openExternalUrl(flow.verificationUri);
+      const browserError = await ipcActionError(
+        () => appClient.openExternalUrl(flow.verificationUri),
+        tr('Die Anmeldeseite konnte nicht geöffnet werden.', 'Could not open the sign-in page.'),
+      );
       if (!isCurrentAuthRun(run)) return;
+      if (browserError) setDeviceFlowError(browserError);
       schedulePoll(flow.deviceCode, flow.interval, run);
     } catch (error: any) {
       if (isCurrentAuthRun(run)) {
