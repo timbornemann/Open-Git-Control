@@ -6,7 +6,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { GitSubmoduleInfo } from '@/types/git';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { parseGitSubmoduleStatus } from '@/utils/gitParsing';
-import { getElectronApi } from '@/services/electronApi';
 import { gitClient } from '@/services/gitClient';
 import type { GitActionToast } from './repositoryDomainTypes';
 import type { RunGitCommandOptions } from '@/app/state/contracts';
@@ -99,14 +98,16 @@ export const useRepositorySubmodules = ({ activeRepo, refreshTrigger, language, 
   };
 
   const handleOpenSubmodule = async (submodulePath: string) => {
-    const electronApi = getElectronApi();
     const repoAtStart = activeRepo;
-    if (!electronApi || !repoAtStart) return;
-    const result = await electronApi.openSubmodule(submodulePath, repoAtStart);
-    if (activeRepoRef.current !== repoAtStart) return;
-    if (!result.success) {
+    if (!repoAtStart || !gitClient.isAvailable()) return;
+    const fallback = t('generated.components.layout.hooks.userepositorydomain.could_not_open_submodule_39e4c0fb');
+    try {
+      const result = await gitClient.openSubmodule(submodulePath, repoAtStart);
+      if (!result.success) throw new Error(result.error || fallback);
+    } catch (error) {
+      if (activeRepoRef.current !== repoAtStart) return;
       setGitActionToast({
-        msg: result.error || t('generated.components.layout.hooks.userepositorydomain.could_not_open_submodule_39e4c0fb'),
+        msg: (error instanceof Error && error.message) || fallback,
         isError: true,
       });
     }
