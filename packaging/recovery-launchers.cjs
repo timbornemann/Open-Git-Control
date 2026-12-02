@@ -42,4 +42,4 @@ function recoveryLaunchers(registry, catalogs) {
   return { 'recovery.desktop': desktop.join('\n'), 'recovery-names.rc': windows.join('\n') };
 }
 
-module.exports = { recoveryLaunchers };
+module.exports = { desktopValue, recoveryLaunchers };

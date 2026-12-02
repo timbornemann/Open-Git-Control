@@ -202,7 +202,12 @@
       ],
       "icon": "logo.png",
       "category": "Development",
-      "syncDesktopName": true
+      "syncDesktopName": true,
+      "desktop": {
+        "entry": {
+          "Comment[de]": "Desktop-Anwendung zum Organisieren und Verwalten von Git-Repositories."
+        }
+      }
     },
     "mac": {
       "target": [

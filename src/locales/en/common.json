@@ -1,4 +1,5 @@
 {
+  "applicationDescription": "Desktop app for organizing and controlling Git repositories.",
   "sidebar": {
     "currentRepository": "Current repository",
     "localRepos": "Local repositories",

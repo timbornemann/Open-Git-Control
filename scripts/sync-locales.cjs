@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { visit } = require('jsonc-parser');
-const { recoveryLaunchers } = require('../packaging/recovery-launchers.cjs');
+const { desktopValue, recoveryLaunchers } = require('../packaging/recovery-launchers.cjs');
 const { checkMessageKeys } = require('./check-message-keys.cjs');
 
 const root = path.join(__dirname, '../src/locales');
@@ -68,6 +68,25 @@ function checkCatalog(file, expected) {
   for (const key of actual.keys()) if (!expected.has(key)) throw new Error(file + ': unexpected key ' + key);
 }
 
+function syncApplicationDescription(languages) {
+  const file = path.join(__dirname, '../package.json');
+  const manifest = readJson(file);
+  const original = JSON.stringify(manifest);
+  const linux = manifest.build.linux;
+  const entry = linux.desktop?.entry ?? {};
+  // Keep the English package description and desktop translations in sync with the catalogs.
+  const metadata = Object.fromEntries(Object.entries(entry).filter(([key]) => !/^Comment\[.+\]$/.test(key)));
+  for (const language of languages) {
+    const { applicationDescription } = readJson(path.join(root, language, 'common.json'));
+    if (language === 'en') manifest.description = applicationDescription;
+    else metadata['Comment[' + language.replaceAll('-', '_') + ']'] = desktopValue(applicationDescription);
+  }
+  linux.desktop = { ...linux.desktop, entry: metadata };
+  if (original === JSON.stringify(manifest)) return;
+  if (checkOnly) throw new Error('Package descriptions are out of date. Run npm run i18n:generate.');
+  fs.writeFileSync(file, JSON.stringify(manifest, null, 2) + '\n');
+}
+
 function syncLocales() {
   const registry = readJson(path.join(root, 'languages.json'));
   const languages = Object.keys(registry);
@@ -106,6 +125,7 @@ function syncLocales() {
     fs.mkdirSync(target, { recursive: true });
     fs.writeFileSync(output, source);
   }
+  syncApplicationDescription(languages);
   const recovery = Object.fromEntries(languages.map((code) => [code, readJson(path.join(root, code, 'recovery.json'))]));
   for (const [filename, source] of Object.entries(recoveryLaunchers(registry, recovery))) {
     const output = path.join(__dirname, '../packaging', filename);
