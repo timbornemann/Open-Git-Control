@@ -1,6 +1,7 @@
 import type { AppLanguage } from '@/shared/languages';
 import { tutorialText } from '@/shared/tutorial/types';
 import { tutorialCatalogs } from '@/shared/localization/tutorialCatalogs';
+import { previousSource } from '@/shared/tutorial/demoSourceExamples';
 import { practiceCommitHash } from '@/shared/tutorial/exampleGitIds';
 import type { DemoCommit } from './demoRepository';
 import { getDemoBlob, type DemoFiles } from './demoBlob';
@@ -15,7 +16,7 @@ export function createDemoHistory(head: DemoFiles, time: number, language: AppLa
   const app = structuredClone(initial);
   app['README.md'] = historyText('app', language);
   if (getDemoBlob(head, 'package.json') !== undefined) app['package.json'] = structuredClone(head['package.json']);
-  if (getDemoBlob(head, 'src/app.ts') !== undefined) app['src/app.ts'] = 'export const greeting = "Hallo";\n';
+  if (getDemoBlob(head, 'src/app.ts') !== undefined) app['src/app.ts'] = tutorialText(previousSource, language);
   const described = structuredClone(head);
   described['README.md'] = historyText('description', language);
   if (getDemoBlob(head, 'src/app.ts') !== undefined) described['src/app.ts'] = app['src/app.ts'];

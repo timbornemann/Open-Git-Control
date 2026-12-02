@@ -55,11 +55,10 @@ export function inspectDemoParkedChanges(repo: DemoRepository, id: string, revie
   const snapshot = session.stashOid && repo.stashSnapshots.get(session.stashOid);
   if (!snapshot) throw Error(practiceText('theSavedStashIsMissing', repo.language));
   const blocks = [];
-  if (session.worktree !== repo.activeRepo) blocks.push('Restore these changes in their original worktree.');
-  if (repo.conflicted || repo.mergeState) blocks.push('Finish or abort the pending practice merge first.');
-  if (repo.changeCount()) blocks.push('Commit or park the current changes before restoring.');
-  if (['applied', 'applying', 'conflict'].includes(session.phase) && !reviewed)
-    blocks.push('Review the previous restoration before applying these changes again.');
+  if (session.worktree !== repo.activeRepo) blocks.push(practiceText('originalWorktree', repo.language));
+  if (repo.conflicted || repo.mergeState) blocks.push(practiceText('pendingMerge', repo.language));
+  if (repo.changeCount()) blocks.push(practiceText('commitOrParkTheCurrentChangesBeforeRestoring', repo.language));
+  if (['applied', 'applying', 'conflict'].includes(session.phase) && !reviewed) blocks.push(practiceText('reviewPrevious', repo.language));
   return {
     repoPath: repo.activeRepo,
     sourceBranch: repo.branch,

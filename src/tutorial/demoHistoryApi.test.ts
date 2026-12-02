@@ -57,13 +57,13 @@ it('serves historical contents, file changes and parent diffs from the selected 
         .sort(),
   ).toEqual(['README.md', 'package.json', 'src/app.ts']);
   expect(await git.runGitCommand('show', '-s', '--format=%H', hashFor(2))).toEqual({ success: true, data: hashFor(2) });
-  expect(await git.runGitCommand('show', hashFor(2) + ':src/app.ts')).toEqual({ success: true, data: 'export const greeting = "Hallo";\n' });
+  expect(await git.runGitCommand('show', hashFor(2) + ':src/app.ts')).toEqual({ success: true, data: 'export const greeting = "Hello";\n' });
   const preview = await git.getRepositoryFilePreview({ repoPath: DEMO_REPO, path: 'README.md', source: 'commit', commitHash: hashFor(2) });
   expect(preview).toMatchObject({ success: true, data: { text: '# OGC-Lernprojekt\n\nA small example project.\n', editable: false } });
   const diff = await git.getDiffPreview([hashFor(4) + '^', hashFor(4), '--', 'src/app.ts']);
-  expect(diff.success && diff.data.text).toContain('-export const greeting = "Hallo";');
-  expect(diff.success && diff.data.text).toContain('+export const greeting = "Hallo Welt!";');
-  expect(repo.files['src/app.ts']).toBe('export const greeting = "Hallo Welt!";\n');
+  expect(diff.success && diff.data.text).toContain('-export const greeting = "Hello";');
+  expect(diff.success && diff.data.text).toContain('+export const greeting = "Hello world!";');
+  expect(repo.files['src/app.ts']).toBe('export const greeting = "Hello world!";\n');
   expect((await git.runGitCommand('show', '-s', '--format=%B', 'missing')).success).toBe(false);
 });
 it('serves the actual commit viewer show request against the parent, even with a clean working tree', async () => {

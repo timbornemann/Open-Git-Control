@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { ElectronRemoteTransferAPI } from '@/shared/ipc/contracts/remoteTransfers';
 import type { RemoteTransferOperation, RemoteTransferOperations, RemotePreferences, GitPushPlanDto } from '@/types/remoteTransfers';
 import { ok, unavailable, type DemoRepository } from './demoRepository';
@@ -27,11 +28,11 @@ export function createDemoTransferApi(repo: DemoRepository): ElectronRemoteTrans
     cancel: () => true,
     fetch: (input) => {
       if (!input.background) repo.mark('fetched');
-      return { output: 'Already up to date.', refsChanged: false };
+      return { output: practiceText('upToDate', repo.language), refsChanged: false };
     },
     pull: () => {
       repo.mark('pulled');
-      return { output: 'Already up to date.' };
+      return { output: practiceText('upToDate', repo.language) };
     },
     planPush: (input) => {
       plan = {
@@ -54,7 +55,7 @@ export function createDemoTransferApi(repo: DemoRepository): ElectronRemoteTrans
         repoPath: repo.activeRepo,
         sourceOid: repo.commits[0].hash,
         state: 'success',
-        targets: (plan?.targets || []).map((target) => ({ ...target, status: 'success', message: 'Published in the exercise.' })),
+        targets: (plan?.targets || []).map((target) => ({ ...target, status: 'success', message: practiceText('exercisePublished', repo.language) })),
       };
     },
   };

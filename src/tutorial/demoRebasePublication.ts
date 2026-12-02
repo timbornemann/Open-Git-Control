@@ -73,5 +73,5 @@ export function publishDemoRebase(repo: DemoRepository, plan: DemoRebasePlan, or
     /* Observer failures cannot undo a confirmed practice segment. */
   }
   if (state?.phase === 'conflict') return { success: false as const, error: practiceText('thePracticeRebaseStoppedAtAConflictResolve', repo.language) };
-  return { success: true as const, data: state ? 'Stopped for editing the practice commit.' : 'Successfully rebased the practice branch.' };
+  return { success: true as const, data: state ? practiceText('rebaseEditPause', repo.language) : practiceText('rebaseComplete', repo.language) };
 }

@@ -2,6 +2,8 @@ const assert = require('node:assert/strict');
 const examples = require('./tutorial-localized-fixtures.cjs')('history-readme');
 const hash = (number) => (Math.imul(number, 0x9e3779b1) >>> 0).toString(16).padStart(8, '0') + number.toString(16).padStart(32, '0');
 module.exports = async function verifyHistoryStep({ chapter, step, run, waitFor, tutorial, languageIndex }) {
+  const source = languageIndex ? require('../src/locales/en/tutorial.json').demoHistory : require('../src/locales/de/tutorial.json').demoHistory;
+  const sourceLine = (current) => source.sourceLine.replace('{greeting}', current ? source.sourceGreetingFull : source.sourceGreeting).trimEnd();
   const version =
     chapter.id === 'history' && step.id === 'read-only'
       ? 'latest'
@@ -76,6 +78,8 @@ module.exports = async function verifyHistoryStep({ chapter, step, run, waitFor,
     );
   }
   if (chapter.id === 'history-sources') {
+    const source = languageIndex ? require('../src/locales/en/tutorial.json').demoHistory : require('../src/locales/de/tutorial.json').demoHistory;
+    const sourceLine = (current) => source.sourceLine.replace('{greeting}', current ? source.sourceGreetingFull : source.sourceGreeting).trimEnd();
     const version = { 'working-content': 'work', 'index-content': 'index', detailed: 'latest' }[step.id];
     if (version) {
       assert.equal(
@@ -125,7 +129,9 @@ module.exports = async function verifyHistoryStep({ chapter, step, run, waitFor,
     if (step.id === 'close-source')
       await waitFor(
         tutorial,
-        'Array.from(document.querySelectorAll(".file-viewer-diff .add .diff-code"),node=>node.textContent).join("\\n").includes(\'export const greeting = "Hallo";\')',
+        'Array.from(document.querySelectorAll(".file-viewer-diff .add .diff-code"),node=>node.textContent).join("\\n").includes(' +
+          JSON.stringify(sourceLine(false)) +
+          ')',
         'The selected forensic commit adds the actual source file.',
       );
   }
@@ -156,7 +162,7 @@ module.exports = async function verifyHistoryStep({ chapter, step, run, waitFor,
       assert.deepEqual(await run('Array.from(document.querySelectorAll("[data-forensic-hash]"),node=>node.dataset.forensicHash)'), matches.map(hash));
     if (step.id === 'before' || step.id === 'after') {
       const kind = step.id === 'before' ? 'del' : 'add',
-        text = step.id === 'before' ? 'export const greeting = "Hallo";' : 'export const greeting = "Hallo Welt!";';
+        text = sourceLine(step.id !== 'before');
       await waitFor(
         tutorial,
         'Array.from(document.querySelectorAll(' +

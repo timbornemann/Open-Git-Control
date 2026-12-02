@@ -1,3 +1,4 @@
+import type { AppLanguage } from '@/shared/languages';
 import { practiceText } from './practiceText';
 import type { ElectronHostingAPI, HostingOperation, HostingOperations } from '@/shared/ipc/contracts/hosting';
 import type { HostedRepository, HostingCapabilities, HostingChangeRequest, HostingConnection } from '@/types/hostingDtos';
@@ -25,36 +26,34 @@ export const DEMO_CAPABILITIES: HostingCapabilities = {
   draftRelease: true,
   prerelease: true,
 };
-export const DEMO_CONNECTION: HostingConnection = {
+const practiceConnection = (language: AppLanguage): HostingConnection => ({
   id: 'demo-hosting',
   provider: 'github',
-  get label() {
-    return practiceText('practiceAccount');
-  },
+  label: practiceText('practiceAccount', language),
   baseUrl: 'https://git.example.invalid',
   apiBaseUrl: 'https://git.example.invalid/api',
   username: 'alex-beispiel',
   userId: 'demo-user',
   authenticated: true,
   hasCredentials: true,
-};
-export const DEMO_HOSTED_REPO: HostedRepository = {
+});
+export const practiceHostingRepository = (language: AppLanguage): HostedRepository => ({
   ref: { connectionId: 'demo-hosting', repositoryId: 'demo-project', fullPath: 'lernen/OGC-Lernprojekt' },
   name: 'OGC-Lernprojekt',
   fullName: 'lernen/OGC-Lernprojekt',
   private: false,
   cloneUrl: DEMO_URL,
   htmlUrl: 'https://git.example.invalid/lernen/OGC-Lernprojekt',
-  get description() {
-    return practiceText('aProjectWithSampleData');
-  },
+  description: practiceText('aProjectWithSampleData', language),
   defaultBranch: 'main',
   fork: false,
   updatedAt: new Date(DEMO_TIME).toISOString(),
   capabilities: DEMO_CAPABILITIES,
-};
+});
 
 export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
+  const repository = practiceHostingRepository(repo.language);
+  const connection = practiceConnection(repo.language);
   const date = new Date(DEMO_TIME).toISOString();
   const changes: HostingChangeRequest[] = [
     {
@@ -64,23 +63,23 @@ export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
       body: practiceText('thisSampleChangeAddsAWelcome', repo.language),
       state: 'open',
       author: 'alex-beispiel',
-      source: DEMO_HOSTED_REPO.ref,
+      source: repository.ref,
       sourceBranch: 'feature/begruessung',
       headSha: hashFor(4),
-      target: DEMO_HOSTED_REPO.ref,
+      target: repository.ref,
       targetBranch: 'main',
       draft: false,
-      htmlUrl: `${DEMO_HOSTED_REPO.htmlUrl}/pull/1`,
+      htmlUrl: `${repository.htmlUrl}/pull/1`,
       createdAt: date,
       updatedAt: date,
     },
   ];
   const page = <T>(items: T[]) => ({ items, nextCursor: null });
   const handlers: { [K in HostingOperation]?: (input: HostingOperations[K]['input']) => HostingOperations[K]['output'] } = {
-    connections: () => [DEMO_CONNECTION],
+    connections: () => [connection],
     capabilities: () => DEMO_CAPABILITIES,
-    repositories: () => page([DEMO_HOSTED_REPO]),
-    cachedRepositories: () => page([DEMO_HOSTED_REPO]),
+    repositories: () => page([repository]),
+    cachedRepositories: () => page([repository]),
     creationTargets: () => ({
       ...page([
         { id: 'demo-user', namespace: 'alex-beispiel', label: 'Alex Beispiel', kind: 'personal' as const, visibility: ['private' as const, 'public' as const] },
@@ -98,9 +97,9 @@ export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
     cancelPublication: () => true,
     repository: () => {
       repo.mark('hosting-inspected');
-      return DEMO_HOSTED_REPO;
+      return repository;
     },
-    resolveRepository: () => DEMO_HOSTED_REPO,
+    resolveRepository: () => repository,
     branches: () => page(repo.branches),
     tags: () => page(repo.tags),
     changeRequests: () => {
@@ -125,12 +124,12 @@ export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
       const change = changes.find((entry) => entry.id === input.id);
       if (change) change.state = 'merged';
       repo.mark('pr-merged');
-      return { merged: true, message: 'Merged in the exercise.', sha: hashFor(4) };
+      return { merged: true, message: practiceText('exerciseMerged', repo.language), sha: hashFor(4) };
     },
     status: () => ({
       sha: hashFor(4),
       state: 'success',
-      checks: [{ id: 'tests', name: 'Tests', status: 'success', htmlUrl: null, description: '3 tests passed' }],
+      checks: [{ id: 'tests', name: 'Tests', status: 'success', htmlUrl: null, description: practiceText('testsPassed', repo.language) }],
     }),
     runs: () =>
       page([
@@ -143,7 +142,7 @@ export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
           branch: 'main',
           headSha: hashFor(4),
           event: 'push',
-          htmlUrl: `${DEMO_HOSTED_REPO.htmlUrl}/actions/12`,
+          htmlUrl: `${repository.htmlUrl}/actions/12`,
           createdAt: date,
           updatedAt: date,
         },
@@ -152,11 +151,11 @@ export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
       page([
         {
           id: 'job-1',
-          name: 'Unit tests',
+          name: practiceText('unitTests', repo.language),
           status: 'completed',
           conclusion: 'success',
-          htmlUrl: DEMO_HOSTED_REPO.htmlUrl,
-          steps: [{ id: 'test', name: 'Run tests', status: 'completed', conclusion: 'success' }],
+          htmlUrl: repository.htmlUrl,
+          steps: [{ id: 'test', name: practiceText('runTests', repo.language), status: 'completed', conclusion: 'success' }],
         },
       ]),
     logs: () => ({ text: '✓ greeting.test.ts (3 tests)\n3 passed\n', truncated: false, nextCursor: null }),
@@ -169,7 +168,7 @@ export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
           name: practiceText('ourFirstVersion', repo.language),
           body: practiceText('aWorkingLearningProject', repo.language),
           publishedAt: date,
-          htmlUrl: `${DEMO_HOSTED_REPO.htmlUrl}/releases/v1.0.0`,
+          htmlUrl: `${repository.htmlUrl}/releases/v1.0.0`,
           draft: false,
           prerelease: false,
         },
@@ -196,7 +195,7 @@ export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
         tagName: input.tagName,
         name: input.name,
         body: input.body,
-        htmlUrl: DEMO_HOSTED_REPO.htmlUrl,
+        htmlUrl: repository.htmlUrl,
         draft: Boolean(input.draft),
         prerelease: Boolean(input.prerelease),
       };
@@ -205,7 +204,7 @@ export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
     releaseContext: () => ({
       existingTags: repo.tags,
       lastReleaseTag: 'v1.0.0',
-      repositoryHtmlUrl: DEMO_HOSTED_REPO.htmlUrl,
+      repositoryHtmlUrl: repository.htmlUrl,
       commitsSinceLastRelease: repo.commits.map((commit) => ({
         hash: commit.hash,
         shortHash: commit.hash.slice(0, 7),
@@ -223,9 +222,9 @@ export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
       files: ['.github/workflows/test.yml'],
       issues: [],
     }),
-    login: () => DEMO_CONNECTION,
-    loginBrowser: () => DEMO_CONNECTION,
-    saveConnection: () => DEMO_CONNECTION,
+    login: () => connection,
+    loginBrowser: () => connection,
+    saveConnection: () => connection,
     logout: () => true,
     removeConnection: () => true,
     cancelAuth: () => true,

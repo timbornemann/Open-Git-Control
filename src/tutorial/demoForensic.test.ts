@@ -28,7 +28,7 @@ it('searches literal occurrence counts rather than every changed line or the wor
   writeDemoFile(repo, 'src/app.ts', 'working-only needle\n');
   writeDemoIndexFile(repo, 'src/app.ts', 'indexed-only needle\n');
   const baseline = structuredClone({ files: repo.files, index: repo.indexFiles, head: repo.headFiles, commits: repo.commits, revision: repo.revision });
-  const result = await git.runGitCommand('forensicHistory', 'string', 'src/app.ts', 'Hallo');
+  const result = await git.runGitCommand('forensicHistory', 'string', 'src/app.ts', 'Hello');
   expect(result.success && parseGitLog(result.data).map((commit) => commit.hash)).toEqual([hashFor(2)]);
   expect(await git.runGitCommand('forensicHistory', 'string', 'src/app.ts', 'needle')).toEqual({ success: true, data: '' });
   expect({ files: repo.files, index: repo.indexFiles, head: repo.headFiles, commits: repo.commits, revision: repo.revision }).toEqual(baseline);

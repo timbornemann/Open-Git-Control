@@ -1,3 +1,5 @@
+import { normalizeAppLanguage } from '@/shared/languages';
+import { tutorialUiText } from '@/shared/tutorial/messages';
 import { getElectronApi } from '@/services/electronApi';
 import type { TutorialLaunchRequest, TutorialProgressDto } from '@/shared/tutorial/types';
 
@@ -9,7 +11,8 @@ export const tutorialProgress = (): Promise<TutorialProgressDto> => {
 };
 export async function launchTutorial(request: TutorialLaunchRequest): Promise<void> {
   const api = getElectronApi()?.app;
-  if (!api?.startTutorial) throw new Error('The tutorial is available in the desktop application.');
+  const language = normalizeAppLanguage(typeof document === 'undefined' ? undefined : document.documentElement.lang);
+  if (!api?.startTutorial) throw new Error(tutorialUiText(language, 'desktopRequired'));
   const result = await api.startTutorial(request);
-  if (!result.success) throw new Error(result.error || 'The tutorial could not be opened.');
+  if (!result.success) throw new Error(result.error || tutorialUiText(language, 'openFailed'));
 }

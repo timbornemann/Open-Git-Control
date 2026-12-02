@@ -14,6 +14,7 @@ const head: DemoFiles = {
 };
 function setup() {
   const repo = new DemoRepository();
+  repo.language = 'en';
   repo.files = structuredClone(head);
   repo.indexFiles = structuredClone(head);
   repo.headFiles = structuredClone(head);

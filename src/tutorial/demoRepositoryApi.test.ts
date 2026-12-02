@@ -33,7 +33,7 @@ describe('practice repository management', () => {
     expect(repo.files['README.md']).toBe('My practice edit');
     expect(repo.modified.has('README.md')).toBe(true);
     expect(repo.commits).toHaveLength(4);
-    await expect(api.git.setRepoPath('C:/personal')).rejects.toThrow('Unknown practice');
+    await expect(api.git.setRepoPath('C:/personal')).rejects.toThrow('Unbekanntes Übungsrepository.');
   });
   it('initializes a sample folder without inventing commits or a remote', async () => {
     const { api, repo } = create();
@@ -64,7 +64,7 @@ describe('practice repository management', () => {
     expect((await api.git.gitClone(PRACTICE_CLONE_URL, 'C:/personal')).success).toBe(false);
     expect((await api.git.gitClone(PRACTICE_CLONE_URL, '/tutorial', 'OGC-Kopie')).success).toBe(true);
     stop();
-    expect(lines.join('\n')).toContain('Receiving objects: 100%');
+    expect(lines.join('\n')).toContain('Objekte empfangen: 100 %');
     await api.git.setRepoPath(DEMO_CLONE_REPO);
     expect(repo.commits).toHaveLength(1);
     expect(await api.git.getRepoOriginUrl(DEMO_CLONE_REPO)).toMatchObject({ data: PRACTICE_CLONE_URL });

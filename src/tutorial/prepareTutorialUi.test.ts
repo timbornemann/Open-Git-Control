@@ -43,5 +43,5 @@ it('keeps unrelated drafts unchanged and refuses normal renderers', () => {
   prepareTutorialUi(commit.steps[0], 'de');
   expect(getCommitFormDraft('C:/personal', '').commitMsg).toBe('Unfinished personal draft');
   delete window.tutorialHost;
-  expect(() => prepareTutorialUi(commit.steps[0], 'de')).toThrow('isolated');
+  expect(() => prepareTutorialUi(commit.steps[0], 'de')).toThrow('geschütztes Fenster');
 });

@@ -17,6 +17,19 @@ const setup = () => createDemoApi(context, { ...TUTORIAL_CHAPTERS.find((chapter)
 const guide = 'guides/Planet.md';
 
 describe('real search and replacement in the practice provider', () => {
+  it.each([
+    ['de', 'Welt'],
+    ['en', 'world'],
+  ] as const)('finds exactly the five replacements after the %s lesson', async (language, replacement) => {
+    const lesson = TUTORIAL_CHAPTERS.find((chapter) => chapter.id === 'search-all')!;
+    const {
+      api: { git },
+    } = createDemoApi({ ...context, language }, lesson.steps[0]);
+    expect(await git.replaceWorkingDirectory({ query: 'planet', replacement, all: true }, DEMO_REPO)).toMatchObject({ success: true });
+    const result = await git.searchWorkingDirectory({ query: replacement, mode: 'content' }, DEMO_REPO);
+    expect(result).toMatchObject({ success: true, data: { totalMatches: 5 } });
+    if (result.success) expect(result.data.files).toHaveLength(3);
+  });
   it('distinguishes ranked filenames from grouped text matches and honors case', async () => {
     const {
       api: { git },

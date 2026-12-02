@@ -1,3 +1,4 @@
+import type { AppLanguage } from '@/shared/languages';
 import { practiceText } from './practiceText';
 import type { GitFileBlameLineDto, GitFileHistoryEntryDto } from '@/types/git';
 import type { CommitStatsDto } from '@/types/gitDtos';
@@ -191,16 +192,17 @@ function annotateBlame(
   commit: DemoCommit | undefined,
   parents: readonly BlameSnapshot[],
   source: 'unstaged' | 'staged',
+  language: AppLanguage,
 ): BlameSnapshot {
   const content = demoGitText(getDemoBlob(files, path));
-  if (content?.includes('\0')) throw new Error(practiceText('binaryPracticeFilesDoNotProvideLineBlame'));
+  if (content?.includes('\0')) throw new Error(practiceText('binaryPracticeFilesDoNotProvideLineBlame', language));
   const text = demoTextLines(content);
   const lines = text.map((line, index) => ({
     commitHash: commit?.hash || '0'.repeat(40),
     abbrevHash: commit?.hash.slice(0, 7) || '0000000',
-    author: commit ? demoCommitAuthor(commit) : 'Not Committed Yet',
+    author: commit ? demoCommitAuthor(commit) : practiceText('uncommitted', language),
     authorTime: commit ? String(Date.parse(commit.date) / 1_000) : '0',
-    summary: commit?.subject || (source === 'staged' ? 'Staged changes' : 'Working tree changes'),
+    summary: commit?.subject || (source === 'staged' ? practiceText('stagedHistory', language) : practiceText('worktreeHistory', language)),
     content: line.text,
     lineNumber: index + 1,
   }));
@@ -251,6 +253,7 @@ export function demoFileBlame(repo: DemoRepository, path: string, reference?: st
           commit,
           parents.map((parent) => saved(parent.commit, parent.path)),
           source,
+          repo.language,
         );
     active.delete(key);
     memo.set(key, result);
@@ -258,5 +261,5 @@ export function demoFileBlame(repo: DemoRepository, path: string, reference?: st
   }
   const selected = reference ? resolveDemoCommit(repo, reference) : repo.commits[0];
   const head = selected ? saved(selected, path) : { text: [], lines: [] };
-  return reference ? head.lines : annotateBlame(source === 'staged' ? repo.indexFiles : repo.files, path, undefined, [head], source).lines;
+  return reference ? head.lines : annotateBlame(source === 'staged' ? repo.indexFiles : repo.files, path, undefined, [head], source, repo.language).lines;
 }

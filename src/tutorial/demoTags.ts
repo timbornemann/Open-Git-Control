@@ -55,7 +55,8 @@ function createTag(repo: DemoRepository, args: readonly string[]): IpcResult<str
     else positional.push(arg);
   }
   const [name, reference = 'HEAD'] = positional;
-  if (positional.length < 1 || positional.length > 2 || !validName(name)) return fail('fatal: ' + JSON.stringify(name || '') + ' is not a valid tag name.');
+  if (positional.length < 1 || positional.length > 2 || !validName(name))
+    return fail('fatal: ' + practiceText('tagNameInvalid', repo.language, { name: JSON.stringify(name || '') }));
   if (repo.tags.some((tag) => tag === name || tag.startsWith(name + '/') || name.startsWith(tag + '/')))
     return fail('fatal: ' + practiceText('fatalThePracticeTagAlreadyExistsOrConflicts', repo.language));
   if (annotated && !message) return fail(practiceText('enterAMessageForAnAnnotatedPracticeTag', repo.language));

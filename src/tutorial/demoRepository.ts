@@ -1,3 +1,6 @@
+import { previousSource } from '@/shared/tutorial/demoSourceExamples';
+import { readmeHead } from '@/shared/tutorial/stagingLessonHelpers';
+import { practiceCatalogs } from '@/shared/localization/practiceCatalogs';
 import { practiceText } from './practiceText';
 import type { AppLanguage } from '@/shared/languages';
 /* eslint-disable complexity -- Small in-memory Git interpreter, restricted to tutorial data. */
@@ -17,22 +20,16 @@ import {
 } from './demoFiles';
 import { demoTextDiff } from './demoDiff';
 import { seedDemoSubmodules, prepareDemoSubmodules, demoSubmoduleStatus, demoSubmoduleCommand, type DemoSubmodule } from './demoSubmodules';
-import { HUNK_CONTENT } from './demoHunkExamples';
-import { resolveTutorialFileContent } from './demoContent';
+import { hunkContent } from './demoHunkExamples';
+import { initialDemoFiles, resolveTutorialFileContent } from './demoContent';
 import { EDITOR_CONTENT } from './demoEditorExamples';
 import { createDemoFileVersions } from './demoFileVersions';
-import { demoFormatFiles } from './demoFormatExamples';
 import { demoBlob, demoBlobText, getDemoBlob, type DemoFiles } from './demoBlob';
 import { demoDiffCommand } from './demoDiffCommand';
 import { toolScenarioText } from './demoToolExamples';
-import { demoStructuredFiles } from './demoStructuredExamples';
-import { demoMarkupFiles } from './demoMarkupExamples';
 import { demoDirectorySet, demoDescendant } from './demoDirectories';
 import { captureDemoProject, type ProjectState } from './demoProjectState';
 export type { ProjectState } from './demoProjectState';
-import { demoTreeFiles } from './demoTreeExamples';
-import { demoSearchFiles } from './demoSearchExamples';
-import { historyText } from './demoHistoryExamples';
 import { practiceCommitHash } from '@/shared/tutorial/exampleGitIds';
 import { createDemoHistory } from './demoHistoryFixture';
 import { demoHistoryCommand, demoHistoryLog } from './demoHistoryCommands';
@@ -129,19 +126,8 @@ export class DemoRepository {
     this.branchProtectionPatterns = [...DEFAULT_CLEANUP_PROTECTION];
     this.tags = ['v1.0.0'];
     this.tagRefs = initialDemoTags();
-    this.files = {
-      'README.md': '# OGC-Lernprojekt\n\nWillkommen in deinem Lernprojekt!\n',
-      LICENSE:
-        'MIT License\n\nCopyright (c) 2026 OGC-Lernprojekt\n\nBeispieldatei für die interaktive Einführung. / Sample file for the interactive introduction.\n',
-      'src/app.ts': 'export const greeting = "Hallo Welt!";\n',
-      'package.json': '{\n  "name": "ogc-lernprojekt",\n  "scripts": { "test": "vitest run" }\n}\n',
-    };
-    if (step.scenario === 'formats') Object.assign(this.files, demoFormatFiles(language));
-    if (step.scenario === 'structured') Object.assign(this.files, demoStructuredFiles(language));
-    if (step.scenario === 'markup') Object.assign(this.files, demoMarkupFiles(language));
-    if (step.scenario === 'tree-files') Object.assign(this.files, demoTreeFiles(language));
-    if (step.scenario === 'search-files') Object.assign(this.files, demoSearchFiles(language));
-    if (step.scenario === 'history' || step.scenario === 'conflict') this.files['README.md'] = historyText('latest', language);
+    const samples = practiceCatalogs[language].files.repository;
+    this.files = initialDemoFiles(step.scenario, language);
     seedDemoSubmodules(this, step.prepare?.submodules);
     const head = structuredClone(this.files);
     this.tracked = new Set(Object.keys(this.files));
@@ -152,7 +138,7 @@ export class DemoRepository {
     this.staged = new Set(step.scenario === 'staged' || step.scenario === 'committed' ? ['README.md'] : []);
     if (this.staged.size) this.modified.clear();
     if (step.scenario === 'mixed' || step.scenario === 'mixed-staged') {
-      this.files['notes.txt'] = 'Eine neue Datei im Lernprojekt. / A new file in the learning project.\n';
+      this.files['notes.txt'] = samples.mixedNote;
       this.untracked.add('notes.txt');
       this.staged.add('src/app.ts');
       if (step.scenario === 'mixed-staged') {
@@ -161,9 +147,12 @@ export class DemoRepository {
       }
     }
     if (step.scenario === 'scope') {
-      this.files['package.json'] = demoBlobText(this.files['package.json'])!.replace('  "scripts"', '  "description": "Das Lernprojekt",\n  "scripts"');
-      this.files['notes.txt'] = 'Ideen für den Einstieg. / Ideas for getting started.\n';
-      this.files['docs/ideas.md'] = '# Ideen\n\nEine weitere neue Datei.\n';
+      this.files['package.json'] = demoBlobText(this.files['package.json'])!.replace(
+        '  "scripts"',
+        '  "description": ' + JSON.stringify(practiceText('learningProject', language)) + ',\n  "scripts"',
+      );
+      this.files['notes.txt'] = samples.ideasNote;
+      this.files['docs/ideas.md'] = samples.ideasDocument;
       this.modified = new Set(['README.md', 'package.json']);
       this.staged = new Set(['src/app.ts']);
       this.untracked = new Set(['notes.txt', 'docs/ideas.md']);
@@ -176,11 +165,11 @@ export class DemoRepository {
       if (this.staged.delete(path)) (this.tracked.has(path) ? this.modified : this.untracked).add(path);
     }
     this.conflicted = false;
-    if (this.staged.has('README.md') || this.modified.has('README.md')) head['README.md'] = '# OGC-Lernprojekt\n\nHallo Welt!\n';
-    if (this.staged.has('src/app.ts') || this.modified.has('src/app.ts')) head['src/app.ts'] = 'export const greeting = "Hallo";\n';
+    if (this.staged.has('README.md') || this.modified.has('README.md')) head['README.md'] = tutorialText(readmeHead, language);
+    if (this.staged.has('src/app.ts') || this.modified.has('src/app.ts')) head['src/app.ts'] = tutorialText(previousSource, language);
     if (step.scenario === 'hunks') {
-      head['README.md'] = HUNK_CONTENT.head;
-      this.files['README.md'] = HUNK_CONTENT.all;
+      head['README.md'] = hunkContent('head', language);
+      this.files['README.md'] = hunkContent('all', language);
     }
     if (step.scenario === 'editor') head['README.md'] = this.files['README.md'] = tutorialText(EDITOR_CONTENT.head, language);
     const toolText = toolScenarioText(step.scenario, language);
@@ -267,7 +256,7 @@ export class DemoRepository {
         ? [
             {
               hash: hashFor(100),
-              subject: 'docs: Beispielprojekt angelegt',
+              subject: practiceText('sampleInitialized', this.language),
               date: new Date(DEMO_TIME).toISOString(),
               parent: '',
               files: structuredClone(files),
@@ -278,7 +267,9 @@ export class DemoRepository {
       stashSnapshots: new Map(),
       parkedChanges: [],
       messageEditBackups: [],
-      reflog: hasHistory ? [{ hash: hashFor(100), subject: 'commit: docs: Beispielprojekt angelegt', date: new Date(DEMO_TIME).toISOString() }] : [],
+      reflog: hasHistory
+        ? [{ hash: hashFor(100), subject: 'commit: ' + practiceText('sampleInitialized', this.language), date: new Date(DEMO_TIME).toISOString() }]
+        : [],
     });
   }
   hasProject(path: string) {
@@ -451,7 +442,7 @@ export class DemoRepository {
         if (!args.includes('--cached') || !args.includes('--')) return unavailable();
         return removeDemoIndexFiles(this, args.slice(args.indexOf('--') + 1));
       case 'commit':
-        return this.commit(args[args.indexOf('-m') + 1] || 'docs: Lernprojekt aktualisieren');
+        return this.commit(args[args.indexOf('-m') + 1] || practiceText('updateLearningProject', this.language));
       case 'diff':
         return ok(this.diffCommand(args));
       case 'commitDetails':
@@ -463,13 +454,13 @@ export class DemoRepository {
         return demoStashCommand(this, args);
       case 'fetch':
         this.mark('fetched');
-        return ok('Already up to date.');
+        return ok(practiceText('upToDate', this.language));
       case 'pull':
         this.mark('pulled');
-        return ok('Already up to date.');
+        return ok(practiceText('upToDate', this.language));
       case 'push':
         this.mark('pushed');
-        return ok('Everything up-to-date.');
+        return ok(practiceText('everythingUpToDate', this.language));
       case 'conflictTakeOurs':
       case 'conflictTakeTheirs':
       case 'conflictTakeDeleted':

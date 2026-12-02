@@ -32,7 +32,7 @@ export function demoSequencerCommand(repo: DemoRepository, name: GitCommandName,
       repo.saveCommit(source.subject, state.targetHash, source.body || '', source, 'commit (cherry-pick)');
     } else repo.saveCommit("Merge branch '" + state.source + "' into " + (repo.branch || 'HEAD'), state.targetHash + ' ' + state.sourceHash);
     repo.mark(picked ? 'cherry-picked' : 'merged');
-    return ok('Practice operation completed.');
+    return ok(practiceText('operationComplete', repo.language));
   }
   const resetPaths = new Set(state.conflicts.keys());
   for (const path of new Set([...Object.keys(repo.indexFiles), ...Object.keys(state.originalIndex)]))

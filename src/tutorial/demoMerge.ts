@@ -31,7 +31,7 @@ export function demoMerge(repo: DemoRepository, args: readonly string[]): IpcRes
     if (!head?.files || !source?.files) return fail(practiceText('theRequestedPracticeRevisionDoesNotExist', repo.language));
     if (repo.rebaseState || repo.conflicted || repo.mergeState)
       return fail(practiceText('finishOrAbortThePendingPracticeOperationBeforeMergingAgain', repo.language));
-    if (contained(repo, head.hash, source.hash)) return ok('Already up to date.');
+    if (contained(repo, head.hash, source.hash)) return ok(practiceText('upToDate', repo.language));
     const fastForward = contained(repo, source.hash, head.hash);
     if (!fastForward && mode === 'ffOnly')
       return fail('fatal: ' + practiceText('fatalNotPossibleToFastForwardThePractice', repo.language, { reason: FAST_FORWARD_FAILURE }));
@@ -66,7 +66,7 @@ export function demoMerge(repo: DemoRepository, args: readonly string[]): IpcRes
     }
     repo.mark('merged');
     repo.emitChannel('tree', repo.activeRepo);
-    return ok(mode === 'squash' ? 'Squash changes prepared. Create a practice commit to save them.' : 'Practice merge completed.');
+    return ok(mode === 'squash' ? practiceText('mergeSquashed', repo.language) : practiceText('mergeComplete', repo.language));
   } catch (cause) {
     return failure(cause);
   }

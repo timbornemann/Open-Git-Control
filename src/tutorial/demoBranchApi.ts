@@ -49,7 +49,7 @@ export function createDemoBranchApi(repo: DemoRepository): BranchChangeApi {
             target: structuredClone(request.target),
             targetSha: target.commit.hash,
             files: describeDemoChanges(repo),
-            blocks: repo.conflicted || repo.mergeState ? ['Finish or abort the pending practice merge first.'] : [],
+            blocks: repo.conflicted || repo.mergeState ? [practiceText('pendingMerge', repo.language)] : [],
             conflicts: [...(repo.mergeState?.conflicts.keys() || [])],
             suggestedName: practiceText('practiceChanges', repo.language),
           };

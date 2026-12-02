@@ -10,6 +10,7 @@ import {
   searchResult as result,
   searchReplace as replace,
   searchValue as value,
+  replacementText,
   searchAll as all,
   searchViewer as viewer,
   c,
@@ -42,20 +43,20 @@ export const TUTORIAL_SEARCH_ONE: TutorialChapter = {
     }),
     s('replacement', lessonText('searchOne', 'replacementTitle'), lessonText('searchOne', 'replacementDescription'), replacement, {
       prepare: seed(),
-      completion: all(value(replacement, 'world'), state()),
+      completion: all(value(replacement, replacementText), state()),
     }),
     s('scope', lessonText('searchOne', 'scopeTitle'), lessonText('searchOne', 'scopeDescription'), replace(), {
-      prepare: seed('base', { replacement: 'world' }),
+      prepare: seed('base', { replacement: replacementText }),
     }),
     s('replace', lessonText('searchOne', 'replaceTitle'), lessonText('searchOne', 'replaceDescription'), replace(), {
-      prepare: seed('base', { replacement: 'world' }),
+      prepare: seed('base', { replacement: replacementText }),
       completion: all(state('one'), element(results(4, 3))),
     }),
     s('result-count', lessonText('searchOne', 'resultCountTitle'), lessonText('searchOne', 'resultCountDescription'), c('file-search-summary'), {
-      prepare: seed('one', { replacement: 'world' }),
+      prepare: seed('one', { replacement: replacementText }),
     }),
     s('open-file', lessonText('searchOne', 'openFileTitle'), lessonText('searchOne', 'openFileDescription'), `${result()} .working-search-result-group__file`, {
-      prepare: seed('one', { replacement: 'world' }),
+      prepare: seed('one', { replacement: replacementText }),
       completion: element(viewer),
     }),
     s('read', lessonText('searchOne', 'readTitle'), lessonText('searchOne', 'readDescription'), editor, { prepare: seed('one', { file: true }) }),

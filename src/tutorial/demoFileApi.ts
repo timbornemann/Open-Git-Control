@@ -1,3 +1,4 @@
+import { localizeUtilityError } from '@/shared/utilityMessages';
 import { practiceText } from './practiceText';
 import type { ElectronGitAPI } from '@/shared/ipc/contracts/git';
 import type { RepositoryFileContextDto, RepositoryFilePreviewDto } from '@/shared/ipc/repositoryFiles';
@@ -57,7 +58,7 @@ export function createDemoFileApi(repo: DemoRepository): Partial<ElectronGitAPI>
       if (!valid(request) || preview(request).version !== file.version) return error(practiceText('theFileSourceChangedPleaseRetry', repo.language));
       return ok({ ...file, path: request.path, hashes });
     } catch (cause) {
-      return error(cause instanceof Error ? cause.message : 'Hash calculation failed.');
+      return error(cause instanceof Error ? localizeUtilityError(cause, repo.language) : practiceText('hashFailed', repo.language));
     }
   };
   return {
@@ -106,7 +107,7 @@ export function createDemoFileApi(repo: DemoRepository): Partial<ElectronGitAPI>
       try {
         readDemoBlob(blob);
       } catch (cause) {
-        return error(cause instanceof Error ? cause.message : 'Unsupported text encoding.');
+        return error(cause instanceof Error ? localizeUtilityError(cause, repo.language) : practiceText('unsupportedTextEncoding', repo.language));
       }
       if (request.source === 'staged') writeDemoIndexFile(repo, request.path, blob);
       else writeDemoFile(repo, request.path, blob);

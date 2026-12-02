@@ -1,3 +1,6 @@
+import type { AppLanguage } from '../languages';
+import { formatJsonSchemaIssue } from '../jsonSchemaIssues';
+import { forTutorialLanguages } from './types';
 import { parserFeedback } from './parserFeedback';
 import { expectedUiText } from './expectedUiText';
 import { lessonText } from './messages';
@@ -8,13 +11,14 @@ export { dialog, confirmDialog, cancelDialog } from './stagingLessonHelpers';
 export const schemaField = '[data-dialog-field="schema"] textarea';
 const confirm = '.dialog-modal [data-dialog-action="confirm"]';
 export const schemaIssue = (index: number) => `.dialog-modal .dialog-context-list dd:nth-of-type(${index})`;
-export const schemaIssues = [
-  '$: must NOT have additional properties',
-  '/name: must be string',
-  '/z: must be >= 0',
-  '/items/0/id: must be >= 1',
-  '/items/0/active: must be boolean',
+const schemaFailures = [
+  { keyword: 'additionalProperties', instancePath: '', params: { additionalProperty: 'extra' } },
+  { keyword: 'type', instancePath: '/name', params: { type: 'string' } },
+  { keyword: 'minimum', instancePath: '/z', params: { comparison: '>=', limit: 0 } },
+  { keyword: 'minimum', instancePath: '/items/0/id', params: { comparison: '>=', limit: 1 } },
+  { keyword: 'type', instancePath: '/items/0/active', params: { type: 'boolean' } },
 ];
+export const schemaIssues = (language: AppLanguage) => schemaFailures.map((failure) => formatJsonSchemaIssue(failure, language));
 export const schemaDialog = (draft?: StructuredExample, schema?: StructuredExample, result = false): NonNullable<TutorialStep['prepare']> => {
   const actions: TutorialPreparationAction[] = [
     ...(draft ? [{ fill: { selector: c('file-editor'), value: jsonContent(draft) } }, { waitFor: '.file-viewer[data-dirty="true"]' }] : []),
@@ -29,7 +33,11 @@ export const schemaDialog = (draft?: StructuredExample, schema?: StructuredExamp
 };
 export const schemaResult: TutorialCompletion = {
   kind: 'all',
-  conditions: schemaIssues.map((text, index) => ({ kind: 'text', selector: schemaIssue(index + 1), value: [text, text] })),
+  conditions: schemaFailures.map((failure, index) => ({
+    kind: 'text',
+    selector: schemaIssue(index + 1),
+    value: forTutorialLanguages((language) => formatJsonSchemaIssue(failure, language)),
+  })),
 };
 export const schemaSuccess: TutorialCompletion = {
   kind: 'all',

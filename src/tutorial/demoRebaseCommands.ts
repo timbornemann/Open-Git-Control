@@ -55,7 +55,7 @@ function abort(repo: DemoRepository, state: DemoRebaseState) {
   recordDemoHead(repo, 'rebase (abort): returning to refs/heads/' + state.originalBranch);
   repo.mark('aborted');
   repo.emitChannel('tree', repo.activeRepo);
-  return { success: true as const, data: 'Aborted the practice rebase.' };
+  return { success: true as const, data: practiceText('rebaseAborted', repo.language) };
 }
 export function demoRebaseCommand(repo: DemoRepository, name: 'rebaseContinue' | 'rebaseAbort', args: readonly string[]) {
   try {

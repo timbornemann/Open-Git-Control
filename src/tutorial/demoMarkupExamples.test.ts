@@ -20,8 +20,8 @@ describe.each(['de', 'en'] as const)('markup examples in %s', (language) => {
       const document = new DOMParser().parseFromString(markupText(version, language), 'text/html');
       expect(document.title).toBe('OGC');
       expect(document.querySelector('h1')?.textContent).toBe('OGC');
-      expect(document.querySelector('p')?.textContent).toBe('Hello world & team.');
-      expect(document.querySelector('pre')?.textContent).toBe('line 1\n  line 2');
+      expect(document.querySelector('p')?.textContent).toBe(language === 'de' ? 'Hallo Welt & Team.' : 'Hello world & team.');
+      expect(document.querySelector('pre')?.textContent).toBe(language === 'de' ? 'Zeile 1\n  Zeile 2' : 'line 1\n  line 2');
       expect(document.querySelector('main')?.getAttribute('class')).toBe('card');
       expect(comments(document)).toBe(version === 'html-minified' ? 0 : 1);
     }
@@ -34,7 +34,7 @@ describe.each(['de', 'en'] as const)('markup examples in %s', (language) => {
       const document = new DOMParser().parseFromString(source, 'application/xml');
       expect(document.querySelector('parsererror')).toBeNull();
       expect(document.documentElement.getAttribute('name')).toBe('OGC');
-      expect(document.querySelector('item')?.textContent).toBe('Café & tea');
+      expect(document.querySelector('item')?.textContent).toBe(language === 'de' ? 'Café & Tee' : 'Café & tea');
       expect(document.querySelector('item')?.getAttribute('id')).toBe('1');
       expect(document.querySelector('script')?.textContent).toBe('a < b && c > d');
       expect(document.querySelector('script')?.firstChild?.nodeType).toBe(Node.CDATA_SECTION_NODE);

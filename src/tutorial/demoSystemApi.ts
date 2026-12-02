@@ -149,7 +149,7 @@ export function createDemoSystemApi(
     },
     aiGenerateCommitMessage: async () => {
       repo.mark('ai-generated');
-      return ok({ title: 'docs: Begrüßung im Lernprojekt verbessern', description: 'Eine freundliche Begrüßung ergänzen.' });
+      return ok({ title: practiceText('practiceCommitTitle', repo.language), description: practiceText('practiceCommitDescription', repo.language) });
     },
     aiListModels: async () => ok(['tutorial-model']),
     aiGenerateReleaseNotes: async () => ok({ markdown: practiceText('addedAFriendlyWelcome', repo.language), source: 'ai' }),
@@ -158,6 +158,6 @@ export function createDemoSystemApi(
     openExternalUrl: async () => unavailable(),
     openRepositoryPath: async () => unavailable(),
     writeClipboardText: async () => ({ success: true }),
-    validateJsonSchema: validateDemoJsonSchema,
+    validateJsonSchema: (request) => validateDemoJsonSchema(request, repo.language),
   };
 }

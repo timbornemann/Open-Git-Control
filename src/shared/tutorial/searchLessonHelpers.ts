@@ -1,3 +1,4 @@
+import { lessonText } from './messages';
 import type { SearchExample, TutorialCompletion, TutorialFileContent, TutorialPreparationAction, TutorialStep, TutorialText } from './types';
 import { fileStep, fileControl as c, editor, element, fileTab } from './fileLessonHelpers';
 export { fileControl as c, editor, element, dialog, confirmDialog, cancelDialog } from './fileLessonHelpers';
@@ -37,14 +38,16 @@ export const searchHit = (path = searchPaths.guide, line = 3, column = 1) =>
 export const searchReplace = (path = searchPaths.guide, line = 3, column = 1) => `${searchHit(path, line, column)} .working-search-match__replace`;
 export const searchViewer = `.file-viewer[data-path=${JSON.stringify(searchPaths.guide)}]`;
 export const searchAll = (...conditions: TutorialCompletion[]): TutorialCompletion => ({ kind: 'all', conditions });
-export const searchValue = (selector: string, value: string, count?: number): TutorialCompletion =>
-  searchAll({ kind: 'value', selector, value: [value, value] }, ...(count === undefined ? [] : [element(searchResults(count))]));
+export const replacementText = lessonText('searchAll', 'replacementText');
+const searchFieldText = (value: string | TutorialText): TutorialText => (typeof value === 'string' ? [value, value] : value);
+export const searchValue = (selector: string, value: string | TutorialText, count?: number): TutorialCompletion =>
+  searchAll({ kind: 'value', selector, value: searchFieldText(value) }, ...(count === undefined ? [] : [element(searchResults(count))]));
 type Options = {
   mode?: 'filename' | 'content';
-  query?: string;
+  query?: string | TutorialText;
   count?: number;
   matchCase?: boolean;
-  replacement?: string;
+  replacement?: string | TutorialText;
   file?: boolean;
   draft?: boolean;
   confirm?: boolean;
@@ -57,11 +60,9 @@ export const searchRecipe = (state: SearchState = 'base', options: Options = {})
     { click: c('file-search-toggle') },
     ...(mode === 'content' ? [{ click: c('file-search-contents') }] : []),
     ...(matchCase ? [{ click: c('file-search-case') }] : []),
-    { fill: { selector: c('file-search-query'), value: [query, query] } },
+    { fill: { selector: c('file-search-query'), value: searchFieldText(query) } },
     { waitFor: searchResults(count) },
-    ...(options.replacement === undefined
-      ? []
-      : [{ fill: { selector: c('file-search-replacement'), value: [options.replacement, options.replacement] as const } }]),
+    ...(options.replacement === undefined ? [] : [{ fill: { selector: c('file-search-replacement'), value: searchFieldText(options.replacement) } }]),
     ...(options.file
       ? [
           { click: mode === 'filename' ? `button${searchResult()}` : `${searchResult()} .working-search-result-group__file` },

@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { ElectronGitAPI } from '@/shared/ipc/contracts/git';
 import type { TutorialStep } from '@/shared/tutorial/types';
 import {
@@ -63,7 +64,7 @@ export function demoSubmoduleCommand(repo: DemoRepository, update: boolean) {
   repo.mark(update ? 'submodules-updated' : 'submodules-synced');
   if (repeated) repo.mark('submodules-update-repeated');
   repo.emitChannel('tree', repo.activeRepo);
-  return ok(update ? 'Practice submodules initialized/updated.' : 'Practice submodule URLs synchronized.');
+  return ok(update ? practiceText('submodulesUpdated', repo.language) : practiceText('submodulesSynced', repo.language));
 }
 export function createDemoSubmoduleApi(repo: DemoRepository): Partial<ElectronGitAPI> {
   return {

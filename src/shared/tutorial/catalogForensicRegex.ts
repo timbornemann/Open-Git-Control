@@ -1,3 +1,4 @@
+import { sourceGreeting } from './demoSourceExamples';
 import { lessonText, tutorialKeywords } from './messages';
 import type { TutorialChapter } from './types';
 import {
@@ -16,10 +17,10 @@ import { commitSearchRecipe } from './commitSearchLessonHelpers';
 const query = c('forensic-query'),
   run = c('forensic-run');
 const anchor = '^export const greeting',
-  removed = '"Hallo";$',
-  current = '"Hallo Welt!";$',
-  group = 'Hallo( Welt!)?',
-  characters = '[Ww]elt';
+  removed = lessonText('forensicRegex', 'removedPattern'),
+  current = lessonText('forensicRegex', 'currentPattern'),
+  group = lessonText('forensicRegex', 'optionalPattern'),
+  characters = lessonText('forensicRegex', 'characterPattern');
 export const TUTORIAL_FORENSIC_REGEX: TutorialChapter = {
   id: 'history-forensic-regex',
   section: 'repo',
@@ -52,7 +53,7 @@ export const TUTORIAL_FORENSIC_REGEX: TutorialChapter = {
     }),
     s('query', lessonText('forensicRegex', 'queryTitle'), lessonText('forensicRegex', 'queryDescription'), query, {
       prepare: seed({ pattern: '' }),
-      completion: value(query, 'Hallo'),
+      completion: value(query, sourceGreeting),
     }),
     s('run', lessonText('forensicRegex', 'runTitle'), lessonText('forensicRegex', 'runDescription'), run, { prepare: seed(), completion: element(state(2)) }),
     s('changed-lines', lessonText('forensicRegex', 'changedLinesTitle'), lessonText('forensicRegex', 'changedLinesDescription'), result(4), {
@@ -107,17 +108,17 @@ export const TUTORIAL_FORENSIC_REGEX: TutorialChapter = {
     }),
     s('lowercase', lessonText('forensicRegex', 'lowercaseTitle'), lessonText('forensicRegex', 'lowercaseDescription'), query, {
       prepare: seed({ pattern: current, run: 1 }),
-      completion: value(query, 'hallo'),
+      completion: value(query, lessonText('forensicRegex', 'lowercasePattern')),
     }),
     s('run-empty', lessonText('forensicRegex', 'runEmptyTitle'), lessonText('forensicRegex', 'runEmptyDescription'), run, {
-      prepare: seed({ pattern: 'hallo' }),
+      prepare: seed({ pattern: lessonText('forensicRegex', 'lowercasePattern') }),
       completion: element(state(0)),
     }),
     s('empty', lessonText('forensicRegex', 'emptyTitle'), lessonText('forensicRegex', 'emptyDescription'), c('forensic-search'), {
-      prepare: seed({ pattern: 'hallo', run: 0 }),
+      prepare: seed({ pattern: lessonText('forensicRegex', 'lowercasePattern'), run: 0 }),
     }),
     s('group', lessonText('forensicRegex', 'groupTitle'), lessonText('forensicRegex', 'groupDescription'), query, {
-      prepare: seed({ pattern: 'hallo', run: 0 }),
+      prepare: seed({ pattern: lessonText('forensicRegex', 'lowercasePattern'), run: 0 }),
       completion: value(query, group),
     }),
     s('run-group', lessonText('forensicRegex', 'runGroupTitle'), lessonText('forensicRegex', 'runGroupDescription'), run, {

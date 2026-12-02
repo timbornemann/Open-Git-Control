@@ -90,7 +90,7 @@ export function TutorialApp({ context, initial }: { context: TutorialLaunchConte
   useEffect(() => {
     const launch = (event: Event) => {
       try {
-        const request = resolveTutorialRequest((event as CustomEvent<TutorialLaunchRequest>).detail);
+        const request = resolveTutorialRequest((event as CustomEvent<TutorialLaunchRequest>).detail, context.language);
         const chapterIndex = TUTORIAL_CHAPTERS.findIndex((chapter) => chapter.id === request.chapterId);
         const stepIndex = Math.max(
           0,

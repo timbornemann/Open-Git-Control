@@ -1,3 +1,5 @@
+import { practiceCatalogs } from '@/shared/localization/practiceCatalogs';
+import { localizeUtilityError } from '@/shared/utilityMessages';
 import { practiceText } from './practiceText';
 import type { ElectronFlatAPI } from '@/shared/ipc/contracts/electronApi';
 import type { TutorialStep } from '@/shared/tutorial/types';
@@ -14,25 +16,26 @@ const SAMPLE_IMAGE =
   );
 export const PRACTICE_CLONE_URL = 'https://git.example.invalid/lernen/OGC-Kopie.git';
 export function createDemoRepositoryApi(repo: DemoRepository, step: TutorialStep) {
+  const samples = practiceCatalogs[repo.language].files.repository;
   const setup = step.prepare?.repositories;
-  repo.registerProject(DEMO_SECOND_REPO, { 'README.md': '# Notizbuch\n\nEin zweites Beispielprojekt.\n', 'notes.md': '# Notizen\n' }, true);
+  repo.registerProject(DEMO_SECOND_REPO, { 'README.md': samples.notebookReadme, 'notes.md': samples.notes }, true);
   if (setup?.initialized)
     repo.registerProject(
       DEMO_NEW_REPO,
       {
-        'README.md': buildOpenGitControlReadme('Neues-Projekt'),
+        'README.md': buildOpenGitControlReadme('Neues-Projekt', repo.language),
         ...Object.fromEntries(
           buildLicenseDocuments('GPL-3.0-only', {
             copyrightHolder: 'Alex Beispiel',
             programName: 'OGC-Testprogramm',
-            programDescription: 'Ein Lernprojekt',
+            programDescription: practiceText('aLearningProject', repo.language),
             year: 2026,
           }).map((document) => [document.path, document.content]),
         ),
       },
       false,
     );
-  if (setup?.cloned) repo.registerProject(DEMO_CLONE_REPO, { 'README.md': '# OGC-Kopie\n\nEin simuliertes geklontes Projekt.\n' }, true);
+  if (setup?.cloned) repo.registerProject(DEMO_CLONE_REPO, { 'README.md': samples.cloneReadme }, true);
   const active =
     setup?.active === 'second' ? DEMO_SECOND_REPO : setup?.active === 'new' ? DEMO_NEW_REPO : setup?.active === 'clone' ? DEMO_CLONE_REPO : DEMO_REPO;
   if (active !== DEMO_REPO) repo.selectProject(active);
@@ -101,12 +104,12 @@ export function createDemoRepositoryApi(repo: DemoRepository, step: TutorialStep
       if (path !== DEMO_NEW_REPO || repo.hasProject(path))
         return { success: false, error: practiceText('onlyTheEmptyPracticeFolderCanBeInitialized', repo.language) };
       const files: Record<string, string> = {};
-      if (options?.createReadme) files['README.md'] = buildOpenGitControlReadme('Neues-Projekt');
+      if (options?.createReadme) files['README.md'] = buildOpenGitControlReadme('Neues-Projekt', repo.language);
       try {
         if (options?.license && options.license !== 'none')
           for (const document of buildLicenseDocuments(options.license, { ...options, year: 2026 })) files[document.path] = document.content;
       } catch (error) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) };
+        return { success: false, error: localizeUtilityError(error, repo.language) };
       }
       repo.registerProject(path, files, false);
       repo.mark('repo-initialized');
@@ -115,9 +118,9 @@ export function createDemoRepositoryApi(repo: DemoRepository, step: TutorialStep
     gitClone: async (url, targetDir, targetName) => {
       if (url !== PRACTICE_CLONE_URL || targetDir !== '/tutorial' || (targetName && targetName !== 'OGC-Kopie'))
         return { success: false, repoPath: '', error: practiceText('useTheSampleUrlAndPracticeFolderShown', repo.language) };
-      repo.emitChannel('clone', 'Cloning into OGC-Kopie (simulated)');
-      repo.registerProject(DEMO_CLONE_REPO, { 'README.md': '# OGC-Kopie\n\nEin simuliertes geklontes Projekt.\n' }, true);
-      repo.emitChannel('clone', 'Receiving objects: 100% (sample data)');
+      repo.emitChannel('clone', practiceText('cloneStarted', repo.language));
+      repo.registerProject(DEMO_CLONE_REPO, { 'README.md': samples.cloneReadme }, true);
+      repo.emitChannel('clone', practiceText('cloneReceived', repo.language));
       repo.mark('repo-cloned');
       return { success: true, repoPath: DEMO_CLONE_REPO };
     },

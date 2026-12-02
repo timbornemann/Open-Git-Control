@@ -29,7 +29,7 @@ it.each(['de', 'en'] as const)('creates coherent, independent project revisions 
   }
   expect(commits[3].parent).toBe('');
   expect(getDemoBlob(commits[3].files!, 'src/app.ts')).toBeUndefined();
-  expect(getDemoBlob(commits[2].files!, 'src/app.ts')).toBe('export const greeting = "Hallo";\n');
+  expect(getDemoBlob(commits[2].files!, 'src/app.ts')).toBe(language === 'de' ? 'export const greeting = "Hallo";\n' : 'export const greeting = "Hello";\n');
   expect(getDemoBlob(commits[2].files!, 'docs/guide.md')).toBeUndefined();
   expect(getDemoBlob(commits[1].files!, 'docs/guide.md')).toBe('# Guide\n');
   commits[1].files!['docs/guide.md'] = 'Changed old snapshot\n';

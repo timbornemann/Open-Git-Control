@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parseDiff, buildHunkPatch } from '@/shared/diff/parser';
 import { diffSelectionUnits } from '@/shared/diff/lineSelection';
-import { HUNK_CONTENT } from './demoHunkExamples';
+import { hunkContent } from './demoHunkExamples';
 import type { TutorialLaunchContext, TutorialStep } from '@/shared/tutorial/types';
 import { createDemoApi } from './demoApi';
 import { DEMO_REPO, DEMO_SECOND_REPO } from './demoRepository';
@@ -13,7 +13,7 @@ import { demoTextDiff } from './demoDiff';
 
 const context: TutorialLaunchContext = {
   request: { chapterId: 'diff-hunks' },
-  language: 'de',
+  language: 'en',
   theme: 'copper-night',
   progress: { version: 1, welcomeSeen: true, completedChapters: [] },
 };
@@ -34,8 +34,8 @@ describe('private practice patches', () => {
   it('stages and unstages one hunk without changing the working file or other changes', async () => {
     const { repo, api } = create();
     expect((await api.git.applyPatch(hunk(repo.diff()), { cached: true }, DEMO_REPO)).success).toBe(true);
-    expect(repo.indexFiles['README.md']).toBe(HUNK_CONTENT.first);
-    expect(repo.files['README.md']).toBe(HUNK_CONTENT.all);
+    expect(repo.indexFiles['README.md']).toBe(hunkContent('first', 'en'));
+    expect(repo.files['README.md']).toBe(hunkContent('all', 'en'));
     expect(repo.status()).toContain('MM README.md');
     expect(await api.git.getWorkingTreeStats('demo-' + repo.revision)).toMatchObject({
       success: true,
@@ -45,8 +45,8 @@ describe('private practice patches', () => {
       },
     });
     expect((await api.git.applyPatch(hunk(repo.diff('README.md', true)), { cached: true, reverse: true }, DEMO_REPO)).success).toBe(true);
-    expect(repo.indexFiles['README.md']).toBe(HUNK_CONTENT.head);
-    expect(repo.files['README.md']).toBe(HUNK_CONTENT.all);
+    expect(repo.indexFiles['README.md']).toBe(hunkContent('head', 'en'));
+    expect(repo.files['README.md']).toBe(hunkContent('all', 'en'));
     expect(repo.staged.size).toBe(0);
   });
   it('applies both hunks independently and reverses only the selected worktree hunk', async () => {
@@ -54,11 +54,11 @@ describe('private practice patches', () => {
     const diff = repo.diff();
     await api.git.applyPatch(hunk(diff), { cached: true });
     expect((await api.git.applyPatch(hunk(diff, 1), { cached: true })).success).toBe(true);
-    expect(repo.indexFiles['README.md']).toBe(HUNK_CONTENT.all);
+    expect(repo.indexFiles['README.md']).toBe(hunkContent('all', 'en'));
     await api.git.runGitCommand('reset', 'HEAD', '--', 'README.md');
     expect((await api.git.applyPatch(hunk(repo.diff()), { reverse: true })).success).toBe(true);
-    expect(repo.files['README.md']).toBe(HUNK_CONTENT.last);
-    expect(repo.indexFiles['README.md']).toBe(HUNK_CONTENT.head);
+    expect(repo.files['README.md']).toBe(hunkContent('last', 'en'));
+    expect(repo.indexFiles['README.md']).toBe(hunkContent('head', 'en'));
   });
   it('selects one replacement pair while preserving the other two replacements and distant hunk', async () => {
     const { repo, api } = create();
@@ -68,8 +68,8 @@ describe('private practice patches', () => {
       success: true,
       data: { status: 'applied' },
     });
-    expect(repo.indexFiles['README.md']).toBe(HUNK_CONTENT.greeting);
-    expect(repo.files['README.md']).toBe(HUNK_CONTENT.all);
+    expect(repo.indexFiles['README.md']).toBe(hunkContent('greeting', 'en'));
+    expect(repo.files['README.md']).toBe(hunkContent('all', 'en'));
     expect(diffSelectionUnits(parseDiff(repo.diff()))).toHaveLength(3);
   });
   it('unstages one pair from a fully staged file without restoring its worktree', async () => {
@@ -80,8 +80,8 @@ describe('private practice patches', () => {
     expect((await api.git.applyDiffLineSelection({ repoPath: DEMO_REPO, path: 'README.md', source: 'staged', expectedDiff, selectedUnitIds })).success).toBe(
       true,
     );
-    expect(repo.indexFiles['README.md']).toBe(HUNK_CONTENT.first);
-    expect(repo.files['README.md']).toBe(HUNK_CONTENT.all);
+    expect(repo.indexFiles['README.md']).toBe(hunkContent('first', 'en'));
+    expect(repo.files['README.md']).toBe(hunkContent('all', 'en'));
   });
   it('rejects stale diffs, wrong repositories and invalid units without changing any file', async () => {
     const { repo, api } = create();
@@ -101,15 +101,15 @@ describe('private practice patches', () => {
       false,
     );
     expect(repo.revision).toBe(revision);
-    expect(repo.indexFiles['README.md']).toBe(HUNK_CONTENT.head);
-    expect(repo.files['README.md']).toBe(HUNK_CONTENT.all);
+    expect(repo.indexFiles['README.md']).toBe(hunkContent('head', 'en'));
+    expect(repo.files['README.md']).toBe(hunkContent('all', 'en'));
   });
   it('validates every file and hunk before making an atomic multi-file change', async () => {
     const { repo, api } = create();
     const invalid = demoTextDiff('missing.txt', 'old\n', 'new\n');
     const revision = repo.revision;
     expect((await api.git.applyPatch(hunk(repo.diff()) + invalid, { cached: true })).success).toBe(false);
-    expect(repo.indexFiles['README.md']).toBe(HUNK_CONTENT.head);
+    expect(repo.indexFiles['README.md']).toBe(hunkContent('head', 'en'));
     expect(repo.revision).toBe(revision);
     expect((await api.git.applyPatch(hunk(repo.diff()), { cached: true }, DEMO_SECOND_REPO)).success).toBe(false);
   });
@@ -176,8 +176,8 @@ describe('private practice patches', () => {
     ['duplicate context', 'same\nsame\nlast', 'same\nSAME\nlast'],
     [
       'separate insertion and deletion',
-      HUNK_CONTENT.head,
-      HUNK_CONTENT.head.replace('Author: Team\n', 'Author: Team\nExtra: one\nExtra: two\n').replace('- Create a commit\n', ''),
+      hunkContent('head', 'en'),
+      hunkContent('head', 'en').replace('Author: Team\n', 'Author: Team\nExtra: one\nExtra: two\n').replace('- Create a commit\n', ''),
     ],
   ])('round-trips %s exactly', async (_name, before, after) => {
     const { repo, api } = create();
@@ -211,13 +211,16 @@ it.skipIf(spawnSync('git', ['--version'], { windowsHide: true }).status !== 0)(
     try {
       expect(git('init', '--quiet').status).toBe(0);
       const examples: Array<[string | undefined, string | undefined]> = [
-        [HUNK_CONTENT.head, HUNK_CONTENT.all],
+        [hunkContent('head', 'en'), hunkContent('all', 'en')],
         [undefined, 'new\n'],
         ['old\n', undefined],
         ['one', 'one\n'],
         ['one\n', 'one'],
         ['a\r\nb\r\n', 'a\r\nB\r\n'],
-        [HUNK_CONTENT.head, HUNK_CONTENT.head.replace('Author: Team\n', 'Author: Team\nExtra: one\nExtra: two\n').replace('- Create a commit\n', '')],
+        [
+          hunkContent('head', 'en'),
+          hunkContent('head', 'en').replace('Author: Team\n', 'Author: Team\nExtra: one\nExtra: two\n').replace('- Create a commit\n', ''),
+        ],
       ];
       examples.forEach(([before, after], index) => {
         const file = `example ${index} [ä].txt`;

@@ -102,7 +102,7 @@ export function demoCheckout(repo: DemoRepository, args: readonly string[]): Ipc
     if (choice.create) repo.mark('branch-created');
     repo.mark('branch-switched');
     repo.emitChannel('tree', repo.activeRepo);
-    return ok('Switched to practice branch ' + choice.branch);
+    return ok(practiceText('practiceSwitch', repo.language, { branch: choice.branch }));
   } catch (cause) {
     return fail(cause instanceof Error ? cause.message : String(cause));
   }
@@ -154,7 +154,7 @@ export function demoBranchCommand(repo: DemoRepository, args: readonly string[])
     const name = names[0];
     if (names.length !== 1 || !repo.branches.includes(name)) return fail(practiceText('theRequestedLocalPracticeBranchDoesNotExist', repo.language));
     if (isPrimaryBranchName(name) || repo.branchProtectionPatterns.some((pattern) => cleanupPatternMatches(name, pattern)))
-      return fail(PROTECTED_BRANCH_ERROR + ' The practice branch is protected.');
+      return fail(PROTECTED_BRANCH_ERROR + ' ' + practiceText('protectedBranch', repo.language));
     if (name === repo.branch) return fail(practiceText('cannotDeleteTheCheckedOutPracticeBranch', repo.language));
     const hash = repo.branchHeads.get(name);
     const upstream = repo.branchUpstreams.get(name);

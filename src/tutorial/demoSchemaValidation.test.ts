@@ -25,7 +25,14 @@ describe('offline practice schema validation', () => {
     expect(await check(source)).toEqual({ success: true, data: await validateJsonSchema({ source, schemaSource: contract }) });
   });
   it('reports the five real issue paths used by the lesson', async () => {
-    expect(await check(structuredText('schema-failure', 'en'))).toEqual({ success: true, data: schemaIssues });
+    expect(await check(structuredText('schema-failure', 'en'))).toEqual({ success: true, data: schemaIssues('en') });
+  });
+  it('shows the same localized issues in the German lesson and the native validator', async () => {
+    const input = { source: structuredText('schema-failure', 'de'), schemaSource: contract };
+    const expected = schemaIssues('de');
+    expect(expected).toContain('/name: muss den Typ string haben');
+    expect(await validateDemoJsonSchema(input, 'de')).toEqual({ success: true, data: expected });
+    expect(await validateJsonSchema(input, 'de')).toEqual(expected);
   });
   it('also checks the actual dialog default schema', async () => {
     expect(await check('{}', '{"type":"object"}')).toEqual({ success: true, data: [] });
@@ -53,7 +60,7 @@ describe('offline practice schema validation', () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network is forbidden.'));
     try {
       expect(await check(structuredText('base', 'en'))).toEqual({ success: true, data: [] });
-      expect(await check(structuredText('schema-failure', 'en'))).toEqual({ success: true, data: schemaIssues });
+      expect(await check(structuredText('schema-failure', 'en'))).toEqual({ success: true, data: schemaIssues('en') });
       expect(fetch).not.toHaveBeenCalled();
       expect(code).not.toHaveBeenCalled();
     } finally {
@@ -78,6 +85,6 @@ describe('offline practice schema validation', () => {
   it('does not leak issues between consecutive calls', async () => {
     const invalid = await check(structuredText('schema-failure', 'en'));
     expect(await check(structuredText('base', 'en'))).toEqual({ success: true, data: [] });
-    expect(invalid).toEqual({ success: true, data: schemaIssues });
+    expect(invalid).toEqual({ success: true, data: schemaIssues('en') });
   });
 });

@@ -65,8 +65,8 @@ module.exports = async function verifyTextTools({
           `({heading:document.querySelector('h1')?.textContent, paragraph:document.querySelector('p')?.textContent, pre:document.querySelector('pre')?.textContent, host:typeof window.tutorialHost, api:typeof window.electronAPI})`,
         );
         if (result.heading === 'OGC') {
-          assert.equal(result.paragraph, 'Hello world & team.');
-          assert.equal(result.pre, 'line 1\n  line 2');
+          assert.equal(result.paragraph, !languageIndex ? 'Hallo Welt & Team.' : 'Hello world & team.');
+          assert.equal(result.pre, !languageIndex ? 'Zeile 1\n  Zeile 2' : 'line 1\n  line 2');
           assert.equal(result.host, 'undefined');
           assert.equal(result.api, 'undefined');
           return;

@@ -2,7 +2,7 @@ import { practiceText } from './practiceText';
 import type { ElectronPlannerAPI } from '@/shared/ipc/contracts/planner';
 import type { ProjectPlannerData } from '@/types/projectPlanner';
 import { DEMO_REPO, DEMO_TIME, ok, type DemoRepository } from './demoRepository';
-import { DEMO_HOSTED_REPO } from './demoHostingApi';
+import { practiceHostingRepository } from './demoHostingApi';
 
 export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPlannerAPI> {
   const data: ProjectPlannerData = {
@@ -26,7 +26,7 @@ export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPla
         description: practiceText('welcomeTaskDescription', repo.language),
         priority: 'high',
         status: 'planned',
-        tags: ['Einstieg'],
+        tags: [practiceText('gettingStarted', repo.language)],
         createdAt: DEMO_TIME,
         updatedAt: DEMO_TIME,
       },
@@ -106,7 +106,7 @@ export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPla
         itemId: request.itemId,
         revision: 'demo',
         workflowId: item?.references?.activeWorkflowId,
-        hostingRepository: DEMO_HOSTED_REPO,
+        hostingRepository: practiceHostingRepository(repo.language),
         headSha: repo.commits[0].hash,
         commits: repo.commits.map((commit) => ({ sha: commit.hash, subject: commit.subject, timestamp: Date.parse(commit.date), state: 'current' as const })),
         requests: (item?.references?.pullRequests || []).map((reference) => ({

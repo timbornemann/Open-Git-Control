@@ -1,3 +1,5 @@
+import { DEFAULT_LANGUAGE, type AppLanguage } from '../languages';
+import { tutorialUiText } from './messages';
 import { TUTORIAL_OVERVIEW } from './catalogOverview';
 import { TUTORIAL_SUBMODULES_NAVIGATION } from './catalogSubmodulesNavigation';
 import { TUTORIAL_SUBMODULES_INITIALIZE, TUTORIAL_SUBMODULES_UPDATE } from './catalogSubmodulesUpdate';
@@ -230,10 +232,10 @@ export const TUTORIAL_CHAPTERS: readonly TutorialChapter[] = [
   ...TUTORIAL_TOPIC_CHAPTERS,
 ];
 
-export function resolveTutorialRequest(input: unknown): TutorialLaunchRequest {
-  if (!input || typeof input !== 'object') throw new Error('Invalid tutorial request.');
+export function resolveTutorialRequest(input: unknown, language: AppLanguage = DEFAULT_LANGUAGE): TutorialLaunchRequest {
+  if (!input || typeof input !== 'object') throw new Error(tutorialUiText(language, 'invalidRequest'));
   const { chapterId, stepId } = input as TutorialLaunchRequest;
   const chapter = TUTORIAL_CHAPTERS.find((item) => item.id === chapterId);
-  if (!chapter || (stepId !== undefined && !chapter.steps.some((item) => item.id === stepId))) throw new Error('Unknown tutorial chapter or step.');
+  if (!chapter || (stepId !== undefined && !chapter.steps.some((item) => item.id === stepId))) throw new Error(tutorialUiText(language, 'unknownStep'));
   return { chapterId, ...(stepId === undefined ? {} : { stepId }) };
 }

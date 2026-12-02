@@ -1,3 +1,4 @@
+import { sourceGreeting } from './demoSourceExamples';
 import { lessonText, tutorialKeywords } from './messages';
 import type { TutorialChapter } from './types';
 import {
@@ -20,7 +21,7 @@ const path = c('forensic-path'),
   run = c('forensic-run');
 const lowercase = lessonText('forensicString', 'lowercase');
 const heading = ['# OGC-Lernprojekt', '# OGC-Lernprojekt'] as const;
-const source = { path: 'src/app.ts', term: ['Hallo', 'Hallo'] as const };
+const source = { path: 'src/app.ts', term: sourceGreeting };
 export const TUTORIAL_FORENSIC_STRING: TutorialChapter = {
   id: 'history-forensic-string',
   section: 'repo',

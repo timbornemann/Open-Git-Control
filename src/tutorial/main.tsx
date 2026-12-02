@@ -1,4 +1,5 @@
 import { I18nProvider } from '@/i18n';
+import { tutorialUiText } from '@/shared/tutorial/messages';
 import { practiceText } from './practiceText';
 import ReactDOM from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -17,7 +18,8 @@ async function start() {
   if (!host || window.electronAPI) throw new Error(practiceText('theTutorialMustRunInItsIsolatedHost'));
   const context = await host.getContext();
   document.documentElement.lang = context.language;
-  const request = resolveTutorialRequest(context.request);
+  document.title = tutorialUiText(context.language, 'windowTitle');
+  const request = resolveTutorialRequest(context.request, context.language);
   const chapter = TUTORIAL_CHAPTERS.find((entry) => entry.id === request.chapterId)!;
   const step = chapter.steps.find((entry) => entry.id === request.stepId) || chapter.steps[0];
   const initial = createDemoApi(context, step);

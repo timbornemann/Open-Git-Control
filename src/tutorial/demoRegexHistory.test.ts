@@ -18,10 +18,10 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 it.each([
-  ['src/app.ts', 'Hallo', [4, 2]],
-  ['src/app.ts', '"Hallo";$', [4, 2]],
-  ['src/app.ts', '"Hallo Welt!";$', [4]],
-  ['src/app.ts', 'hallo', []],
+  ['src/app.ts', 'Hello', [4, 2]],
+  ['src/app.ts', '"Hello";$', [4, 2]],
+  ['src/app.ts', '"Hello world!";$', [4]],
+  ['src/app.ts', 'hello', []],
   ['README.md', '^Status:', [4]],
   ['README.md', '^$', [4, 3, 2, 1]],
   ['README.md', 'Project overview', [4, 3]],
@@ -39,14 +39,14 @@ it('retains limits, absence, errors and repository authorization without running
   const {
     api: { git },
   } = setup();
-  const limited = await git.runGitCommand('forensicHistory', 'regex', 'src/app.ts', 'Hallo', '0', '0', '1');
+  const limited = await git.runGitCommand('forensicHistory', 'regex', 'src/app.ts', 'Hello', '0', '0', '1');
   expect(limited.success && parseGitLog(limited.data).map((commit) => commit.hash)).toEqual([hashFor(4)]);
-  expect(await git.runGitCommand('forensicHistory', 'regex', 'never-existed.txt', 'Hallo')).toEqual({ success: true, data: '' });
+  expect(await git.runGitCommand('forensicHistory', 'regex', 'never-existed.txt', 'Hello')).toEqual({ success: true, data: '' });
   const invalid = await git.runGitCommand('forensicHistory', 'regex', 'src/app.ts', '[');
   expect(invalid).toMatchObject({ success: false, error: expect.stringContaining('Invalid regular expression:') });
   vi.mocked(worker.runDemoRegex).mockClear();
-  expect((await git.runGitCommandForRepo(DEMO_SECOND_REPO, 'forensicHistory', 'regex', 'src/app.ts', 'Hallo')).success).toBe(false);
-  expect((await git.runGitCommand('forensicHistory', 'regex', '../src/app.ts', 'Hallo')).success).toBe(false);
+  expect((await git.runGitCommandForRepo(DEMO_SECOND_REPO, 'forensicHistory', 'regex', 'src/app.ts', 'Hello')).success).toBe(false);
+  expect((await git.runGitCommand('forensicHistory', 'regex', '../src/app.ts', 'Hello')).success).toBe(false);
   expect((await git.runGitCommand('forensicHistory', 'regex', 'src/app.ts', '')).success).toBe(false);
   expect(worker.runDemoRegex).not.toHaveBeenCalled();
 });
@@ -62,7 +62,7 @@ it.each(['reset', 'commit', 'switch'] as const)('discards a worker result after 
     api: { git },
     repo,
   } = setup();
-  const pending = git.runGitCommand('forensicHistory', 'regex', 'src/app.ts', 'Hallo');
+  const pending = git.runGitCommand('forensicHistory', 'regex', 'src/app.ts', 'Hello');
   if (change === 'reset') repo.reset(step, 'en');
   else if (change === 'switch') repo.selectProject(DEMO_SECOND_REPO);
   else {

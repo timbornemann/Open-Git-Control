@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import { queryClient } from '@/data/queryClient';
 import { setActiveResourceRepository } from '@/data/clientCache';
 import { useHostingState } from '@/components/hosting/hostingState';
@@ -13,7 +14,7 @@ import { DEMO_REPO, DEMO_SECOND_REPO, DEMO_NEW_REPO, DEMO_CLONE_REPO } from './d
 
 /** All modules here belong to the tutorial renderer's own JavaScript realm. */
 export function resetTutorialUi(): void {
-  if (!window.tutorialHost || window.electronAPI) throw new Error('An isolated tutorial renderer is required.');
+  if (!window.tutorialHost || window.electronAPI) throw new Error(practiceText('isolatedWindow'));
   // A remounted App initially has no active repository. Its null config must
   // be cached at application scope, never over the next repository's config.
   setActiveResourceRepository(null);

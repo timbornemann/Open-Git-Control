@@ -19,7 +19,11 @@ export function inspectDemoMessageEdit(repo: DemoRepository, hash: string): Demo
     blockDetail: '',
   };
   const blocked = (blockReason: CommitMessageEditBlock, detail = ''): DemoMessageInspection => ({
-    inspection: { ...base, blockReason, blockDetail: 'Commit message edit blocked (' + blockReason + ')' + (detail ? ': ' + detail : '.') },
+    inspection: {
+      ...base,
+      blockReason,
+      blockDetail: practiceText(detail ? 'editBlockedDetail' : 'editBlocked', repo.language, { reason: blockReason, detail }),
+    },
     commits: [],
   });
   if (repo.rebaseState || repo.mergeState || repo.conflicted) return blocked('operation');
