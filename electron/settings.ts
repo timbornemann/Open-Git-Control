@@ -1,4 +1,4 @@
-import { normalizeAppLanguage, isAppLanguage, type AppLanguage } from '../src/shared/languages';
+import { DEFAULT_LANGUAGE, normalizeAppLanguage, isAppLanguage, type AppLanguage } from '../src/shared/languages';
 import { normalizeShortcutOverrides, type ShortcutOverrides } from '../src/shared/keyboardShortcuts';
 
 export type AiProvider = 'ollama' | 'gemini' | 'openai';
@@ -53,7 +53,7 @@ export interface AppSettings {
 export const DEFAULT_SETTINGS: AppSettings = {
   keyboardShortcuts: {},
   theme: 'copper-night',
-  language: 'en',
+  language: DEFAULT_LANGUAGE,
   autoFetchIntervalMs: 60_000,
   defaultBranch: 'main',
   confirmDangerousOps: true,

@@ -33,7 +33,7 @@ export function normalizeCommitDescription(value: unknown): string {
 }
 
 export function buildCommitMessageStyleInstruction(style: AiCommitMessageStyle, language: AiCommitMessageLanguage = 'auto'): string {
-  const exampleLanguage = language === 'auto' ? 'en' : language;
+  const exampleLanguage = normalizeAppLanguage(language);
   if (style === 'plain') {
     return [
       'Style: plain.',

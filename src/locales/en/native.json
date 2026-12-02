@@ -164,6 +164,7 @@
     }
   },
   "dialogs": {
+    "artifactArchiveName": "artifact.zip",
     "cloneDestination": "Choose a destination folder for the clone",
     "projectParent": "Choose a location for the new project",
     "chooseLocation": "Choose a location",

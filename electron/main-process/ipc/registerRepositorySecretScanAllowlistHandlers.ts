@@ -19,7 +19,7 @@ export function registerRepositorySecretScanAllowlistHandlers({
   readSettingsWithMigration: () => unknown;
 }): void {
   const watchers = new Map<number, OpenGitControlAssetWatcher>();
-  const requireRepo = (value: unknown) => requireActiveRepositoryPath(value, gitService.getRepoPath(), 'secret-scan allowlist');
+  const requireRepo = (value: unknown) => requireActiveRepositoryPath(value, gitService.getRepoPath(), nativeMessage('fields.secretScanAllowlist'));
   const getWatcher = (sender: WebContents) => {
     const existing = watchers.get(sender.id);
     if (existing) return existing;

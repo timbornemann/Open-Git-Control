@@ -97,6 +97,15 @@ describe('usePullRequests helpers', () => {
     expect(thrownResult).toEqual({ ok: false, error: 'offline' });
   });
 
+  it('uses the active document language when a failed request has no message', async () => {
+    const github = { isAvailable: () => true, getPullRequests: vi.fn().mockResolvedValue({ success: false }) };
+    vi.stubGlobal('document', { documentElement: { lang: 'de' } });
+    const load = () => loadPullRequests({ owner: 'octo', repo: 'repo' }, true, 'open', { github: github as any });
+    expect(await load()).toEqual({ ok: false, error: 'Pull Requests konnten nicht geladen werden.' });
+    document.documentElement.lang = 'en';
+    expect(await load()).toEqual({ ok: false, error: 'Pull requests could not be loaded.' });
+  });
+
   it('erstellt pull request gegen upstream bei fork', async () => {
     const createPullRequest = vi.fn().mockResolvedValue({
       success: true,

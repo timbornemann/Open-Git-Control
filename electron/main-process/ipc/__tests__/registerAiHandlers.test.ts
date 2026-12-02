@@ -168,7 +168,11 @@ describe('registerAiHandlers', () => {
     expect(publish).not.toHaveBeenCalled();
   });
 
-  it('preserves explicit release-note fallback metadata for the renderer', async () => {
+  it.each([
+    ['de', 'en', 'en'],
+    ['en', undefined, 'en'],
+    ['de', 'unsupported', 'de'],
+  ])('preserves release-note fallback metadata with app language %s and requested language %s', async (appLanguage, requestedLanguage, expectedLanguage) => {
     const generated = {
       markdown: '# v1.0.1\n\n## Changelog\n- fix',
       source: 'fallback' as const,
@@ -177,7 +181,7 @@ describe('registerAiHandlers', () => {
     const aiService = { generateReleaseNotes: vi.fn().mockResolvedValue(generated) } as any;
     registerAiHandlers({
       aiService,
-      readSettingsWithMigration: vi.fn(() => ({})) as any,
+      readSettingsWithMigration: vi.fn(() => ({ language: appLanguage })) as any,
       getGeminiApiKeyFromSecureStore: vi.fn(() => ''),
       getOpenAiApiKeyFromSecureStore: vi.fn(() => ''),
       getActiveRepoPath: () => '/tmp/repo',
@@ -190,7 +194,7 @@ describe('registerAiHandlers', () => {
         tagName: 'v1.0.1',
         releaseName: 'v1.0.1',
         commits: [{ hash: 'abc', shortHash: 'abc', subject: 'fix', description: 'Preserve settings and migrate keys.', author: 'A', date: '2026-07-11' }],
-        language: 'en',
+        language: requestedLanguage,
         versionBump: 'patch',
         projectInstructions: '  Keep a friendly tone.  ',
         releaseInstructions: '  Emphasize the new search.  ',
@@ -202,6 +206,7 @@ describe('registerAiHandlers', () => {
       expect.anything(),
       expect.anything(),
       expect.objectContaining({
+        language: expectedLanguage,
         commits: [expect.objectContaining({ description: 'Preserve settings and migrate keys.' })],
         projectInstructions: 'Keep a friendly tone.',
         releaseInstructions: 'Emphasize the new search.',

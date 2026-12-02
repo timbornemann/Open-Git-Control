@@ -1,4 +1,5 @@
 import { nativeText, NativeMessageError } from '../../src/shared/nativeTranslation';
+import { normalizeAppLanguage } from '../../src/shared/languages';
 import type { AutoCommitContext, AutoCommitGroup } from './AutoCommitPlanTypes';
 import { fallbackPlannedMessage, validatePlannedMessage, type CommitPolicy } from './AutoCommitMessagePolicy';
 import { parseJsonFromText } from './jsonResponse';
@@ -61,7 +62,7 @@ export function fallbackAutoCommitPlan(context: AutoCommitContext, policy: Commi
         changeIds: changes.map((change) => change.id),
         ...fallbackPlannedMessage(changes, policy),
         messageSource: 'fallback' as const,
-        rationale: nativeText(policy.aiCommitMessageLanguage === 'auto' ? 'en' : policy.aiCommitMessageLanguage, 'commit.combinedFallback'),
+        rationale: nativeText(normalizeAppLanguage(policy.aiCommitMessageLanguage), 'commit.combinedFallback'),
       },
     ];
   });

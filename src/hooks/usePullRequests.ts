@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CiBadgeStateDto, GithubStatusChecksDto, GithubWorkflowRunDto, PullRequestCiDto, PullRequestDto } from '@/types/githubDtos';
-import { translateFromCatalog, createLanguageTranslations, type AppLanguage } from '@/i18nCore';
+import { translateFromCatalog, createLanguageTranslations, getDocumentLanguage, type AppLanguage } from '@/i18nCore';
 import { gitClient } from '@/services/gitClient';
 import { githubClient } from '@/legacy/github/githubClient';
 import type { RepoOwnerRef } from '@/types/git';
@@ -396,7 +396,7 @@ export const loadPullRequests = async (
   isAuthenticated: boolean,
   prFilter: 'open' | 'closed' | 'all',
   deps?: PullRequestClientDeps,
-  language: AppLanguage = 'de',
+  language: AppLanguage = getDocumentLanguage(),
 ): Promise<{ ok: true; data: PullRequestDto[] } | { ok: false; error: string } | null> => {
   const { github } = getPullRequestClients(deps);
   const { t } = createLanguageTranslations(language);
@@ -420,7 +420,7 @@ export const loadPullRequestCi = async (
   prOwnerRepo: RepoOwnerRef | null,
   pr: PullRequestDto,
   deps?: PullRequestClientDeps,
-  language: AppLanguage = 'en',
+  language: AppLanguage = getDocumentLanguage(),
 ): Promise<PullRequestCiDto | null> => {
   const { github } = getPullRequestClients(deps);
   if (!github.isAvailable() || !prOwnerRepo || !pr.headSha) return null;

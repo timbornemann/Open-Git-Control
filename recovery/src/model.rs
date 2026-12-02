@@ -140,7 +140,7 @@ impl ProgressMessage {
 
 impl std::fmt::Display for ProgressMessage {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(&self.render("en"))
+        formatter.write_str(&self.render(crate::localization::selected_language()))
     }
 }
 

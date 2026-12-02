@@ -1,4 +1,4 @@
-import { createLanguageTranslations } from '@/i18nCore';
+import { getDocumentLanguage, translateFromCatalog } from '@/i18nCore';
 import type { CatalogTranslateFn } from '@/i18n';
 import { useResourceState } from '@/data/resourceHooks';
 import { invalidateResources, resourceKey } from '@/data/clientCache';
@@ -57,7 +57,7 @@ const appendRunOutput = (state: RepositoryRunStateDto, lines: RepositoryRunState
   return newer.length ? { ...state, output: trimRunLines(state.output.concat(newer)) } : state;
 };
 
-const defaultTranslate = createLanguageTranslations('en').t;
+const defaultTranslate: CatalogTranslateFn = (key, variables) => translateFromCatalog(getDocumentLanguage(), key, variables);
 export const useRepositoryRun = ({
   activeRepo,
   triggerRefresh,

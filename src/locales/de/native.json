@@ -163,6 +163,7 @@
     }
   },
   "dialogs": {
+    "artifactArchiveName": "Artefakt.zip",
     "cloneDestination": "Zielordner zum Klonen auswählen",
     "projectParent": "Speicherort für das neue Projekt auswählen",
     "chooseLocation": "Speicherort auswählen",

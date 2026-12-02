@@ -1,4 +1,4 @@
-import type { AppLanguage } from '../../src/shared/languages';
+import { DEFAULT_LANGUAGE, type AppLanguage } from '../../src/shared/languages';
 import { nativeText } from '../../src/shared/nativeTranslation';
 import type { ErrorObject } from 'ajv';
 import { formatJsonSchemaIssue } from '../../src/shared/jsonSchemaIssues';
@@ -6,7 +6,7 @@ import type { JsonSchemaValidationRequest } from '../../src/shared/ipc/jsonSchem
 import { parseJsonText } from '../../src/shared/jsonText';
 
 /** Runtime schemas need Ajv compilation, so this module belongs only in the Node worker. */
-export async function validateJsonSchema({ source, schemaSource }: JsonSchemaValidationRequest, language: AppLanguage = 'en'): Promise<string[]> {
+export async function validateJsonSchema({ source, schemaSource }: JsonSchemaValidationRequest, language: AppLanguage = DEFAULT_LANGUAGE): Promise<string[]> {
   const schema = parseJsonText(schemaSource);
   const data = parseJsonText(source);
   let validate;
