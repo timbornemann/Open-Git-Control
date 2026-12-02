@@ -11,8 +11,16 @@ import { pushFailureDetails, transferFailureContext } from './transferFailureCon
 import { remoteTransferProgressNotification } from './remoteTransferProgressNotification';
 
 const pushOperations = new Set(['git:executePush', 'git:retryPush', 'git:planPush']);
-const notificationTitle = (current: RemoteTransferState) =>
-  `${current.intent?.mode === 'pull' ? 'Pull' : current.intent?.mode === 'fetch' ? 'Fetch' : 'Push'} · ${current.intent?.repoPath.split(/[\\/]/).filter(Boolean).pop() ?? ''}`;
+const notificationTitle = (current: RemoteTransferState, t: CatalogTranslateFn) =>
+  t('ui.useRemoteTransferNotifications.operationRepository', {
+    operation:
+      current.intent?.mode === 'pull'
+        ? t('ui.topbarActions.pull')
+        : current.intent?.mode === 'fetch'
+          ? t('ui.topbarActions.fetch')
+          : t('ui.topbarActions.push'),
+    repository: current.intent?.repoPath.split(/[\\/]/).filter(Boolean).pop() ?? '',
+  });
 
 /** Progress and completion share one entry in the app's central queue. */
 export function useRemoteTransferNotifications(coordinator: RemoteTransferCoordinator, contextKey: string, t: CatalogTranslateFn, locale: string) {
@@ -50,7 +58,7 @@ export function useRemoteTransferNotifications(coordinator: RemoteTransferCoordi
       const canOpen = Boolean(batch || current.failedPull);
       const failedTargets = current.error ? [] : (batch?.targets.filter((target) => ['failed', 'rejected', 'unknown'].includes(target.status)) ?? []);
       const notification: NotificationMessage = {
-        title: notificationTitle(current),
+        title: notificationTitle(current, translate.current),
         msg: message,
         isError,
         kind: cancelled ? (completed ? 'warning' : 'info') : batch?.state === 'partial' ? 'warning' : isError ? 'error' : 'success',
@@ -118,7 +126,7 @@ export function useRemoteTransferNotifications(coordinator: RemoteTransferCoordi
             : translate.current('ui.useRemoteTransferNotifications.preparingPush')
           : translate.current('ui.useRemoteTransferNotifications.transferRunning'));
     const notification: NotificationMessage = {
-      title: notificationTitle(state),
+      title: notificationTitle(state, translate.current),
       msg: message,
       isError: false,
       kind: 'progress',

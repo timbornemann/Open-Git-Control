@@ -4,6 +4,7 @@ import { translateFromCatalog, createLanguageTranslations, type AppLanguage } fr
 import { gitClient } from '@/services/gitClient';
 import { githubClient } from '@/legacy/github/githubClient';
 import type { RepoOwnerRef } from '@/types/git';
+import { formatCount } from '@/utils/numberFormatting';
 
 type CreatePRInput = {
   title: string;
@@ -481,8 +482,11 @@ export function computeCiBadge(workflows: GithubWorkflowRunDto[], checks: Github
 function buildCiSummary(badge: CiBadgeStateDto, workflows: GithubWorkflowRunDto[], checks: GithubStatusChecksDto | null, language: AppLanguage): string {
   const checkCount = checks?.checkRuns.length || 0;
   const statusCount = checks?.statusContexts.length || 0;
-  const { t } = createLanguageTranslations(language);
-  const counts = t('ui.usePullRequests.workflowsCountWorkflowsValueChecks', { workflowsCount: workflows.length, value: checkCount + statusCount });
+  const { t, locale } = createLanguageTranslations(language);
+  const counts = t('ui.usePullRequests.workflowsCountWorkflowsValueChecks', {
+    workflowsCount: formatCount(workflows.length, locale),
+    value: formatCount(checkCount + statusCount, locale),
+  });
   if (badge === 'success') return t('ui.usePullRequests.ciPassedCounts', { counts });
   if (badge === 'failure') return t('ui.usePullRequests.ciFailedCounts', { counts });
   if (badge === 'pending') return t('ui.usePullRequests.ciPendingCounts', { counts });

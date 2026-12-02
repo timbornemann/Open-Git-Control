@@ -51,7 +51,7 @@ export function RepositoryCreationTarget({ connection, creation, onChange, disab
   const cloud = connection?.provider === 'bitbucket-cloud';
   const projects = useTargets(connection?.id || '', creation.namespace, Boolean(cloud && creation.namespace));
   const namespaceLabel = cloud
-    ? 'Workspace'
+    ? t('ui.repositoryCreationTarget.workspace')
     : connection?.provider === 'bitbucket-data-center'
       ? t('ui.repositoryCreationTarget.project')
       : t('ui.repositoryCreationTarget.accountOrganizationOrNamespace');

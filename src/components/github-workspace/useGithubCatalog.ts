@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useSyncExternalStore, type SetStateAction } from 'react';
+import { useI18n } from '@/i18n';
+import { localizeError } from '@/shared/utilityMessages';
 import { githubClient } from '@/legacy/github/githubClient';
 import type { GithubCatalogSnapshotDto, GitHubRepositoryDto } from '@/types/githubDtos';
 import { getGithubResourceScope, setGithubResourceScope, subscribeGithubScope } from '@/data/clientCache';
@@ -10,6 +12,7 @@ import type { ReadPriority } from '@/shared/cache/resource';
 const GITHUB_CATALOG_REFRESH_EVENT = 'ogc:github-catalog-refresh';
 
 export function useGithubCatalog(isAuthenticated: boolean, username: string | null, host?: string, priority: ReadPriority = 'visible') {
+  const { t } = useI18n();
   const sharedScope = useSyncExternalStore(subscribeGithubScope, getGithubResourceScope);
   const configuredHost = (host || sharedScope.split('/')[0]).toLowerCase();
   const scope = username
@@ -63,7 +66,7 @@ export function useGithubCatalog(isAuthenticated: boolean, username: string | nu
     hasData: data !== undefined,
     loading: query.isFetching || (!data && isAuthenticated),
     offline: !isAuthenticated || query.isError,
-    error: query.error?.message || null,
+    error: query.error ? localizeError(query.error, t) : null,
     account: data ? { host: data.host, username: data.username } : null,
     refresh,
     setRepos,

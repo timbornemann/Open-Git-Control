@@ -25,7 +25,7 @@ export function HostingChangeRequestChecks({ change }: { change: HostingChangeRe
           <p>{t('ui.hostingChangeRequestChecks.ciState', { state: hostingResultLabel(status.state, t) })}</p>
           {status.checks.map((check) => (
             <p key={check.id}>
-              {check.name}: {hostingResultLabel(check.status, t)}{' '}
+              {t('ui.common.labelValue', { label: check.name, value: hostingResultLabel(check.status, t) })}{' '}
               {check.htmlUrl && <Button onClick={() => void openExternalUrl(check.htmlUrl!)}>{t('ui.common.open')}</Button>}
             </p>
           ))}

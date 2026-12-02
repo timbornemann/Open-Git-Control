@@ -27,8 +27,12 @@ export function RemoteBranchTracking({
       <strong>{t('ui.remoteBranchTracking.branchTrackingUpstream')}</strong>
       <p>{t('ui.remoteBranchTracking.gitRemembersTheDefaultConnectionForBranch', { branch: snapshot.branch || 'HEAD' })}</p>
       <small>
-        {t('ui.remoteBranchTracking.current')}:{' '}
-        {snapshot.upstream ? `${snapshot.branch} → ${snapshot.upstream.remote}/${snapshot.upstream.branch}` : t('ui.remoteBranchTracking.noUpstreamSet')}
+        {t('ui.common.labelValue', {
+          label: t('ui.remoteBranchTracking.current'),
+          value: snapshot.upstream
+            ? `${snapshot.branch} → ${snapshot.upstream.remote}/${snapshot.upstream.branch}`
+            : t('ui.remoteBranchTracking.noUpstreamSet'),
+        })}
       </small>
       <div className="hosting-actions">
         <ActionRequirement reason={disabled ? null : reason}>

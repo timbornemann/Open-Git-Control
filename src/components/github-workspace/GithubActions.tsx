@@ -6,6 +6,7 @@ import { useResourceState } from '@/data/resourceHooks';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Ban, ChevronDown, ChevronRight, RefreshCw, RotateCcw, Workflow } from 'lucide-react';
 import { useI18n } from '@/i18n';
+import { localizeError } from '@/shared/utilityMessages';
 import { useUIContext } from '@/contexts/AppStateContext';
 import { githubClient } from '@/legacy/github/githubClient';
 import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
@@ -44,7 +45,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
   const [loading, setLoading] = useState(false);
   const [jobsLoading, setJobsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | Error | null>(null);
   const inFlight = useRef(false);
   const requestId = useRef(0);
   const nextAllowedAt = useRef(0);
@@ -111,9 +112,14 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
   }, [loadRuns]);
   useEffect(() => {
     let active = true;
-    void githubClient.getBranches(owner, repo).then((result) => {
-      if (active && result.success) setBranches(result.data);
-    });
+    void githubClient
+      .getBranches(owner, repo)
+      .then((result) => {
+        if (active && result.success) setBranches(result.data);
+      })
+      .catch((failure) => {
+        if (active) setActionError(failure instanceof Error ? failure : String(failure));
+      });
     return () => {
       active = false;
     };
@@ -219,7 +225,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
       )}
       {actionError && (
         <div className="github-workspace__error" role="alert">
-          {actionError}
+          {localizeError(actionError, t)}
         </div>
       )}
       {!hasRunPage && !error ? (
@@ -300,9 +306,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
                       <button disabled={jobsPage <= 1} onClick={() => setJobsPage((value) => value - 1)}>
                         ←
                       </button>
-                      <span>
-                        {t('ui.githubActions.jobsPage')} {jobsPage}
-                      </span>
+                      <span>{t('ui.githubActions.jobsPage', { page: jobsPage.toLocaleString(locale) })}</span>
                       <button disabled={!jobsHasMore} onClick={() => setJobsPage((value) => value + 1)}>
                         →
                       </button>
@@ -316,7 +320,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
       )}
       <div className="github-detail-panel__pagination">
         <span>
-          {totalCount} {t('ui.githubActions.runs')}
+          {t('ui.githubActions.runs', { count: totalCount, value: totalCount.toLocaleString(locale) })}
           {loading ? ' · …' : ''}
         </span>
         <div>

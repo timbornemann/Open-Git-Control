@@ -153,7 +153,7 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
                 required
                 value={repositoryUrl}
                 onChange={(event) => setRepositoryUrl(event.target.value)}
-                placeholder="https://git.example.com/team/project"
+                placeholder={t('ui.inputExamples.hostedProjectUrl')}
               />
             </label>
             <ActionRequirement reason={!task.busy ? requirement : null} remedy={remedy}>

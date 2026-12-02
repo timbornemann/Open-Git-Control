@@ -1,4 +1,5 @@
 import { useI18n } from '@/i18n';
+import { RichMessage } from '@/components/ui/RichMessage';
 import type { GitPushPlanDto, GitPushBatchDto } from '@/types/remoteTransfers';
 import type { SecretScanResultDto } from '@/types/gitDtos';
 import { PushSecretScanReview } from './PushSecretScanReview';
@@ -35,7 +36,8 @@ export function PushTransferReview({
     <>
       <strong>{reviewingRetry ? t('ui.pushTransferReview.reviewedRetry') : t('ui.pushTransferReview.reviewedPushPlan')}</strong>
       <p>
-        {t('ui.pushTransferReview.sourceBranch')}: <strong>{plan.branch}</strong> · <code title={plan.sourceOid}>{plan.sourceOid.slice(0, 12)}</code>
+        <RichMessage messageKey="ui.common.labelValue" values={{ label: t('ui.pushTransferReview.sourceBranch'), value: <strong>{plan.branch}</strong> }} /> ·{' '}
+        <code title={plan.sourceOid}>{plan.sourceOid.slice(0, 12)}</code>
       </p>
       {reviewedTargets.map((target) => (
         <p key={target.id}>

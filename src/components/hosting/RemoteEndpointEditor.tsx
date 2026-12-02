@@ -86,10 +86,10 @@ export function RemoteEndpointEditor(props: Props) {
             <small title={remote.fetchUrls[0]}>{remote.fetchUrls[0]}</small>
             <span className="remote-configuration__remote-roles">
               {[
-                fetchSource === remote.name && 'Fetch',
-                pullSource === remote.name && 'Pull',
-                pushTargets.includes(remote.name) && 'Push',
-                preferences.hostingRemote === remote.name && 'Hosting',
+                fetchSource === remote.name && t('ui.topbarActions.fetch'),
+                pullSource === remote.name && t('ui.topbarActions.pull'),
+                pushTargets.includes(remote.name) && t('ui.topbarActions.push'),
+                preferences.hostingRemote === remote.name && t('ui.hostingWorkspace.hosting'),
               ]
                 .filter(Boolean)
                 .join(' · ') || t('ui.remoteEndpointEditor.additionalConnection')}
@@ -136,7 +136,7 @@ export function RemoteEndpointEditor(props: Props) {
                   value={newUrl}
                   disabled={task.busy}
                   onChange={(event) => setNewUrl(event.target.value)}
-                  placeholder="https://server/team/repository.git"
+                  placeholder={t('ui.inputExamples.remoteRepositoryUrl')}
                 />
               </label>
             </div>

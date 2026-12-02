@@ -17,14 +17,17 @@ export function changeRequestLabel(label: string | undefined, t: CatalogTranslat
 
 export function hostingRepositoryLabels(provider: HostingProvider | undefined, capabilities: HostingCapabilities | null | undefined, t: CatalogTranslateFn) {
   const releases = capabilities?.releases ?? (provider === 'bitbucket-cloud' ? 'downloads' : provider === 'bitbucket-data-center' ? 'tags' : 'native');
+  const ci = capabilities?.ciLabel ?? (provider ? ciLabels[provider] : 'CI');
   return {
     changes:
       changeRequestLabel(capabilities?.changeRequestLabel, t) ??
       (provider === 'gitlab' ? t('ui.hostingLabels.mergeRequests') : t('ui.hostingLabels.pullRequests')),
     ci:
-      capabilities?.ciLabel === 'External CI build status'
+      ci === 'External CI build status'
         ? t('ui.hostingLabels.externalCiStatus')
-        : (capabilities?.ciLabel ?? (provider === 'bitbucket-data-center' ? t('ui.hostingLabels.ciBuildStatus') : provider ? ciLabels[provider] : 'CI')),
+        : ci === ciLabels['bitbucket-data-center']
+          ? t('ui.hostingLabels.ciBuildStatus')
+          : ci,
     releases:
       releases === 'downloads' ? t('ui.hostingLabels.tagsDownloads') : releases === 'tags' ? t('ui.hostingLabels.tagsNotes') : t('ui.hostingLabels.releases'),
   };

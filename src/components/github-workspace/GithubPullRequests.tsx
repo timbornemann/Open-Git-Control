@@ -5,6 +5,7 @@ import { queryClient } from '@/data/queryClient';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, GitMerge, GitPullRequest, RefreshCw } from 'lucide-react';
 import { useI18n } from '@/i18n';
+import { localizeError } from '@/shared/utilityMessages';
 import { useSettingsContext, useUIContext, useWorkflowContext } from '@/contexts/AppStateContext';
 import { githubClient } from '@/legacy/github/githubClient';
 import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
@@ -24,7 +25,7 @@ type Props = {
 const PAGE_SIZE = 10;
 
 export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, sourceRepo, defaultBranch, activeLocalPath, repositoryUrl }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const ui = useUIContext();
   const workflow = useWorkflowContext();
@@ -34,7 +35,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
   const [page, setPage] = useState(1);
   const [prs, setPrs, hasPrs] = useResourceState<PullRequestDto[]>('github', 'getPullRequests', [owner, repo, filter], []);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | Error | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [ci, setCi] = useState<Record<number, string>>({});
   const [showCreate, setShowCreate] = useState(false);
@@ -74,17 +75,21 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
     void Promise.all([
       githubClient.getBranches(sourceOwner, sourceRepo),
       sourceOwner === owner && sourceRepo === repo ? githubClient.getBranches(sourceOwner, sourceRepo) : githubClient.getBranches(owner, repo),
-    ]).then(([source, target]) => {
-      if (!active) return;
-      if (source.success) {
-        setSourceBranches(source.data);
-        setHead(source.data.find((branch) => branch !== defaultBranch) || source.data[0] || '');
-      }
-      if (target.success) {
-        setBaseBranches(target.data);
-        setBase(target.data.includes(defaultBranch) ? defaultBranch : target.data[0] || defaultBranch);
-      }
-    });
+    ])
+      .then(([source, target]) => {
+        if (!active) return;
+        if (source.success) {
+          setSourceBranches(source.data);
+          setHead(source.data.find((branch) => branch !== defaultBranch) || source.data[0] || '');
+        }
+        if (target.success) {
+          setBaseBranches(target.data);
+          setBase(target.data.includes(defaultBranch) ? defaultBranch : target.data[0] || defaultBranch);
+        }
+      })
+      .catch((failure) => {
+        if (active) setError(failure instanceof Error ? failure : String(failure));
+      });
     return () => {
       active = false;
     };
@@ -302,7 +307,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
       </div>
       {error && (
         <div className="github-workspace__error" role="alert">
-          {error}
+          {localizeError(error, t)}
         </div>
       )}
       {!hasPrs && !error ? (
@@ -350,9 +355,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
         </div>
       )}
       <div className="github-detail-panel__pagination">
-        <span>
-          {filtered.length} {t('ui.githubPullRequests.pullRequests2')}
-        </span>
+        <span>{t('ui.githubPullRequests.pullRequests2', { count: filtered.length, value: filtered.length.toLocaleString(locale) })}</span>
         <div>
           <button disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
             ←

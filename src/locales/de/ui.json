@@ -1,4 +1,7 @@
 {
+  "githubAuthGuide": {
+    "deviceClientId": "GitHub OAuth Client ID (Device Flow)"
+  },
   "menuAbbreviations": {
     "checkout": "CO",
     "merge": "MG",
@@ -757,8 +760,12 @@
     "rerunFailedJobs": "Fehlgeschlagene Jobs neu starten",
     "loadingJobs": "Jobs werden geladen …",
     "noJobsAvailable": "Keine Jobs vorhanden.",
-    "jobsPage": "Jobs-Seite",
-    "runs": "Läufe",
+    "jobsPage": "Jobs-Seite {page}",
+    "runs": {
+      "$plural": "count",
+      "one": "{value} Lauf",
+      "other": "{value} Läufe"
+    },
     "workflow": "Workflow",
     "queued": "In Warteschlange",
     "inProgress": "Wird ausgeführt",
@@ -785,8 +792,11 @@
     "sortOrder": "Sortierung",
     "recentlyUpdated": "Zuletzt aktualisiert",
     "nameAZ": "Name A–Z",
-    "of": "von",
-    "repositories2": "Repositories",
+    "repositories2": {
+      "$plural": "count",
+      "one": "{visible} von {total} Repository",
+      "other": "{visible} von {total} Repositories"
+    },
     "repositoryList": "Repository-Liste",
     "noMatchingRepositoriesFound": "Keine passenden Repositories gefunden.",
     "noDescriptionAvailable": "Keine Beschreibung vorhanden.",
@@ -848,7 +858,11 @@
     "activateMatchingLocalClone": "Passenden lokalen Klon aktivieren",
     "checkout": "Checkout",
     "merge": "Mergen",
-    "pullRequests2": "Pull Requests",
+    "pullRequests2": {
+      "$plural": "count",
+      "one": "{value} Pull Request",
+      "other": "{value} Pull Requests"
+    },
     "repository": "Repository",
     "head": "Quellbranch",
     "draft2": " · Entwurf"
@@ -893,7 +907,7 @@
     "releases": "Releases",
     "releaseCreatorInRepositoryTab": "Release Creator im Repo-Tab",
     "openReleasesOnGitHub": "Releases auf GitHub öffnen",
-    "showUpstreamPullRequests": "Pull Requests des Upstreams anzeigen",
+    "showUpstreamPullRequests": "Pull Requests des Upstreams anzeigen ({repository})",
     "actions": " Actions",
     "fork": "Fork",
     "localPathsCountClones": {
@@ -1692,6 +1706,7 @@
     "upstreamSetForTheCurrentBranch": "Upstream für den aktuellen Branch gesetzt."
   },
   "useRemoteTransferNotifications": {
+    "operationRepository": "{operation} · {repository}",
     "completedOfTargetsCountTargetsCompleted": {
       "$plural": "targetsCount",
       "one": "Ziele abgeschlossen: {completed} von {targetsCount}.",
@@ -2823,7 +2838,7 @@
     "patch": "Patch"
   },
   "repositoryReleaseCreator": {
-    "publicationTarget": "Veröffentlichungsziel",
+    "publicationTarget": "Veröffentlichungsziel:",
     "hostingTarget": "Hosting-Ziel",
     "chooseTarget": "Ziel auswählen",
     "loadingHostingTarget": "Hosting-Ziel wird geladen …",
@@ -3319,6 +3334,7 @@
     "repositoryCreationStatus": "Repository erstellt: {name} · {status}"
   },
   "repositoryCreationTarget": {
+    "workspace": "Arbeitsbereich",
     "project": "Projekt",
     "accountOrganizationOrNamespace": "Konto, Organisation oder Namespace",
     "loadingTargets": "Ziele werden geladen …",

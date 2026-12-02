@@ -7,7 +7,7 @@ function configuredBehavior(configuration: GitPullConfigurationDto, t: CatalogTr
   if (fastForward?.value === 'only') return t('ui.remotePullStrategy.fastForwardOnly');
   if (rebase?.value === 'merges') return t('ui.remotePullStrategy.rebasePreservingMergeCommits');
   if (rebase?.value === 'interactive') return t('ui.remotePullStrategy.interactiveRebase');
-  if (rebase?.value === 'true') return 'Rebase';
+  if (rebase?.value === 'true') return t('ui.pullRequestPanel.rebase');
   if (rebase || fastForward?.key === 'pull.ff') {
     return fastForward?.value === 'false' ? t('ui.remotePullStrategy.mergeWithAMergeCommit') : t('ui.remotePullStrategy.mergeFastForwardAllowed');
   }

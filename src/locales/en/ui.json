@@ -1,4 +1,7 @@
 {
+  "githubAuthGuide": {
+    "deviceClientId": "GitHub OAuth Client ID (Device Flow)"
+  },
   "menuAbbreviations": {
     "checkout": "CO",
     "merge": "MG",
@@ -757,8 +760,12 @@
     "rerunFailedJobs": "Rerun failed jobs",
     "loadingJobs": "Loading jobs …",
     "noJobsAvailable": "No jobs available.",
-    "jobsPage": "Jobs page",
-    "runs": "runs",
+    "jobsPage": "Jobs page {page}",
+    "runs": {
+      "$plural": "count",
+      "one": "{value} run",
+      "other": "{value} runs"
+    },
     "workflow": "Workflow",
     "queued": "Queued",
     "inProgress": "In progress",
@@ -785,8 +792,11 @@
     "sortOrder": "Sort order",
     "recentlyUpdated": "Recently updated",
     "nameAZ": "Name A–Z",
-    "of": "of",
-    "repositories2": "repositories",
+    "repositories2": {
+      "$plural": "count",
+      "one": "{visible} of {total} repository",
+      "other": "{visible} of {total} repositories"
+    },
     "repositoryList": "Repository list",
     "noMatchingRepositoriesFound": "No matching repositories found.",
     "noDescriptionAvailable": "No description available.",
@@ -848,7 +858,11 @@
     "activateMatchingLocalClone": "Activate matching local clone",
     "checkout": "Checkout",
     "merge": "Merge",
-    "pullRequests2": "pull requests",
+    "pullRequests2": {
+      "$plural": "count",
+      "one": "{value} pull request",
+      "other": "{value} pull requests"
+    },
     "repository": "Repository",
     "head": "Head",
     "draft2": " · Draft"
@@ -893,7 +907,7 @@
     "releases": "Releases",
     "releaseCreatorInRepositoryTab": "Release Creator in repository tab",
     "openReleasesOnGitHub": "Open releases on GitHub",
-    "showUpstreamPullRequests": "Show upstream pull requests",
+    "showUpstreamPullRequests": "Show upstream pull requests ({repository})",
     "actions": " Actions",
     "fork": "Fork",
     "localPathsCountClones": {
@@ -1692,6 +1706,7 @@
     "upstreamSetForTheCurrentBranch": "Upstream set for the current branch."
   },
   "useRemoteTransferNotifications": {
+    "operationRepository": "{operation} · {repository}",
     "completedOfTargetsCountTargetsCompleted": {
       "$plural": "targetsCount",
       "one": "{completed} of {targetsCount} target completed.",
@@ -2823,7 +2838,7 @@
     "patch": "Patch"
   },
   "repositoryReleaseCreator": {
-    "publicationTarget": "Publication target",
+    "publicationTarget": "Publication target:",
     "hostingTarget": "Hosting target",
     "chooseTarget": "Choose target",
     "loadingHostingTarget": "Loading hosting target …",
@@ -3319,6 +3334,7 @@
     "repositoryCreationStatus": "Repository created: {name} · {status}"
   },
   "repositoryCreationTarget": {
+    "workspace": "Workspace",
     "project": "Project",
     "accountOrganizationOrNamespace": "Account, organization or namespace",
     "loadingTargets": "Loading targets …",

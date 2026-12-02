@@ -110,7 +110,10 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
             )}
             <p className="remote-configuration__effect">
               <strong>
-                {t('ui.remoteConfigurationActions.nextFetch')}: {fetchDefaults.remote || t('ui.remoteConfigurationActions.chooseASource')}
+                {t('ui.common.labelValue', {
+                  label: t('ui.remoteConfigurationActions.nextFetch'),
+                  value: fetchDefaults.remote || t('ui.remoteConfigurationActions.chooseASource'),
+                })}
               </strong>
               <small>{behavior('fetch')}</small>
             </p>
@@ -151,10 +154,12 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
             />
             <p className="remote-configuration__effect">
               <strong>
-                {t('ui.remoteConfigurationActions.nextPull')}:{' '}
-                {pullDefaults.remote
-                  ? `${pullDefaults.remote}/${pullDefaults.branch || '—'} → ${snapshot.branch || 'HEAD'}`
-                  : t('ui.remoteConfigurationActions.chooseASource')}
+                {t('ui.common.labelValue', {
+                  label: t('ui.remoteConfigurationActions.nextPull'),
+                  value: pullDefaults.remote
+                    ? `${pullDefaults.remote}/${pullDefaults.branch || '—'} → ${snapshot.branch || 'HEAD'}`
+                    : t('ui.remoteConfigurationActions.chooseASource'),
+                })}
               </strong>
               <small>{behavior('pull')}</small>
             </p>
@@ -214,10 +219,14 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
             {!soleRemote && mode('push')}
             <p className="remote-configuration__effect">
               <strong>
-                {t('ui.remoteConfigurationActions.nextPush')}:{' '}
-                {selected.length
-                  ? selected.map((name) => `${snapshot.branch || 'HEAD'} → ${name}/${pushDefaults.targetBranches[name] || snapshot.branch || '—'}`).join(' · ')
-                  : t('ui.remoteConfigurationActions.chooseAtLeastOneTarget')}
+                {t('ui.common.labelValue', {
+                  label: t('ui.remoteConfigurationActions.nextPush'),
+                  value: selected.length
+                    ? selected
+                        .map((name) => `${snapshot.branch || 'HEAD'} → ${name}/${pushDefaults.targetBranches[name] || snapshot.branch || '—'}`)
+                        .join(' · ')
+                    : t('ui.remoteConfigurationActions.chooseAtLeastOneTarget'),
+                })}
               </strong>
               <small>{behavior('push')}</small>
             </p>

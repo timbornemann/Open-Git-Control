@@ -119,13 +119,13 @@ function ReleaseSessionView({ draftKey, repoPath, target }: { draftKey: string; 
   const targetLabel = (index: number) => {
     const endpoint = target.choices[index];
     const connection = useHostingState.getState().connections.find((entry) => entry.id === endpoint.repository?.connectionId);
-    return `${endpoint.remoteName} · ${connection ? providerLabels[connection.provider] : 'Hosting'} · ${connection?.baseUrl.replace(/^https?:\/\//, '') || ''} · ${connection?.username || connection?.label || ''} · ${endpoint.repository?.fullPath}`;
+    return `${endpoint.remoteName} · ${connection ? providerLabels[connection.provider] : t('ui.hostingWorkspace.hosting')} · ${connection?.baseUrl.replace(/^https?:\/\//, '') || ''} · ${connection?.username || connection?.label || ''} · ${endpoint.repository?.fullPath}`;
   };
   return (
     <section className="repository-release-page" aria-busy={target.loading || history.loading || locked}>
       <div className="release-target-toolbar">
         <div className="release-target-toolbar__identity">
-          <span className="release-target-label">{t('ui.repositoryReleaseCreator.publicationTarget')}:</span>
+          <span className="release-target-label">{t('ui.repositoryReleaseCreator.publicationTarget')}</span>
           {target.choices.length > 1 ? (
             <select
               className="release-select"

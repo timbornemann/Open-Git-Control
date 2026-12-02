@@ -237,7 +237,7 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
             {details?.fork && details.parent && (
               <label>
                 <input type="checkbox" checked={useUpstream} onChange={(event) => setUseUpstream(event.target.checked)} />{' '}
-                {t('ui.githubRepositoryDetail.showUpstreamPullRequests')} ({details.parent.owner}/{details.parent.repo})
+                {t('ui.githubRepositoryDetail.showUpstreamPullRequests', { repository: details.parent.owner + '/' + details.parent.repo })}
               </label>
             )}
           </div>

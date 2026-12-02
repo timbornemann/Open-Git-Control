@@ -26,9 +26,9 @@ export function PullTransferRecovery({
   const defaultBranch = missingBranch ? recovery.defaultBranch : null;
   const mode =
     failedPull.mode === 'rebase'
-      ? 'Rebase'
+      ? t('ui.pullRequestPanel.rebase')
       : failedPull.mode === 'merge'
-        ? 'Merge'
+        ? t('ui.pullRequestPanel.merge')
         : failedPull.mode === 'ff-only'
           ? t('ui.pullTransferRecovery.fastForwardOnly')
           : failedPull.mode === 'no-ff'

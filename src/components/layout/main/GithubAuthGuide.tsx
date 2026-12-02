@@ -92,7 +92,7 @@ export const GithubAuthGuide: React.FC<GithubAuthGuideProps> = ({ method, onClos
         { label: t('generated.components.layout.main.githubauthguide.callback_url_5d702006'), value: 'http://localhost/callback' },
         {
           label: t('generated.components.layout.main.githubauthguide.settings_field_c180b6ff'),
-          value: 'GitHub OAuth Client ID (Device Flow)',
+          value: t('ui.githubAuthGuide.deviceClientId'),
         },
       ],
       links: [

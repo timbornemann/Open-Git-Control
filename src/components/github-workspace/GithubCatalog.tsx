@@ -97,7 +97,11 @@ export const GithubCatalog: React.FC<Props> = ({
         </select>
       </div>
       <div className="github-workspace__results" role="status">
-        {visible.length} {t('ui.githubCatalog.of')} {repos.length} {t('ui.githubCatalog.repositories2')}
+        {t('ui.githubCatalog.repositories2', {
+          count: repos.length,
+          visible: visible.length.toLocaleString(locale),
+          total: repos.length.toLocaleString(locale),
+        })}
         {loading && hasData ? t('ui.githubCatalog.updatingInBackground2') : ''}
       </div>
       <div className="github-workspace__repo-scroll" role="region" aria-label={t('ui.githubCatalog.repositoryList')} tabIndex={0}>

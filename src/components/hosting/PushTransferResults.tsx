@@ -37,9 +37,7 @@ export function PushTransferResults({
         const binding = preferences?.bindings?.find((item) => item.remoteName === target.remoteName && item.url === target.url);
         return (
           <div key={target.id}>
-            <p>
-              {target.remoteName}: {hostingResultLabel(target.status, t)}
-            </p>
+            <p>{t('ui.common.labelValue', { label: target.remoteName, value: hostingResultLabel(target.status, t) })}</p>
             <small>{target.url}</small>
             {failed ? (
               <GitFailureMessage
@@ -57,7 +55,7 @@ export function PushTransferResults({
             {!failed &&
               target.refResults?.map((ref) => (
                 <small key={ref.destinationRef}>
-                  {ref.destinationRef}: {hostingResultLabel(ref.status, t)} · {ref.message}
+                  {t('ui.common.labelValue', { label: ref.destinationRef, value: hostingResultLabel(ref.status, t) })} · {ref.message}
                 </small>
               ))}
           </div>
