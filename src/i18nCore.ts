@@ -1,5 +1,5 @@
 import { CatalogError, translateCatalog, type CatalogTranslateFn, type TranslationVariables } from './shared/catalogTranslation';
-import { DEFAULT_LANGUAGE, getLocale, mapLanguages, type AppLanguage } from './shared/languages';
+import { DEFAULT_LANGUAGE, getLocale, mapLanguages, normalizeAppLanguage, type AppLanguage } from './shared/languages';
 import { commonCatalogs } from './shared/localization/commonCatalogs';
 import { nativeCatalogs } from './shared/localization/nativeCatalogs';
 import { uiCatalogs } from './shared/localization/uiCatalogs';
@@ -24,6 +24,8 @@ const catalogs = mapLanguages((language) => ({
 export const translateFromCatalog = (language: AppLanguage, key: string, variables?: TranslationVariables): string =>
   translateCatalog(catalogs, language, key, variables);
 
+export const getDocumentLanguage = (): AppLanguage => normalizeAppLanguage(typeof document === 'undefined' ? undefined : document.documentElement?.lang);
+
 export const createLanguageTranslations = (language: AppLanguage = DEFAULT_LANGUAGE): I18nContextValue => ({
   language,
   locale: getLocale(language),
@@ -31,4 +33,4 @@ export const createLanguageTranslations = (language: AppLanguage = DEFAULT_LANGU
 });
 
 export const createMessageError = (key: string, variables?: TranslationVariables): CatalogError =>
-  new CatalogError(key, translateFromCatalog(DEFAULT_LANGUAGE, key, variables), variables);
+  new CatalogError(key, translateFromCatalog(getDocumentLanguage(), key, variables), variables);

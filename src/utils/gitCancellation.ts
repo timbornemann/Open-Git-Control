@@ -1,3 +1,4 @@
+import { commonCatalogs } from '@/shared/localization/commonCatalogs';
 import { nativeCatalogs } from '@/shared/localization/nativeCatalogs';
 
 // IPC also carries rendered error strings. Match complete messages, including those from an earlier language selection.
@@ -14,6 +15,7 @@ const cancellationMessages = new Set(
     output.gitSpawnOperations.gitStreamAborted,
   ]),
 );
+for (const { rendererErrors } of Object.values(commonCatalogs)) cancellationMessages.add(rendererErrors.readCancelled);
 
 /** Match cancellation diagnostics, never words inside branch names or paths. */
 export function isGitCancellation(error: unknown): boolean {

@@ -1,8 +1,9 @@
+import { getDocumentLanguage, translateFromCatalog } from '@/i18nCore';
 import type { ReadPriority } from '@/shared/cache/resource';
 
 const priorities: Record<ReadPriority, number> = { visible: 0, repository: 1, startup: 2, speculative: 3 };
 type Job = { priority: ReadPriority; github: boolean; signal: AbortSignal; key?: string; run: () => void; reject: (reason: Error) => void };
-export const abortError = () => new DOMException('The read was cancelled.', 'AbortError');
+export const abortError = () => new DOMException(translateFromCatalog(getDocumentLanguage(), 'rendererErrors.readCancelled'), 'AbortError');
 
 /** Visible reads bypass background capacity. A catalog releases its slot after
  * every page, allowing navigation to overtake a long paginated download. */

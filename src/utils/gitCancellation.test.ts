@@ -15,6 +15,7 @@ describe('explicit Git cancellation diagnostics', () => {
     'Git stream was aborted.',
     'Git clone was aborted.',
     'The read was cancelled.',
+    'Der Lesevorgang wurde abgebrochen.',
     'This operation was aborted',
     'AbortError: This operation was aborted',
     'Error: Git operation was aborted.',

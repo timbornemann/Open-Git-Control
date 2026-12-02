@@ -1,3 +1,4 @@
+import { createMessageError } from '@/i18nCore';
 import type {
   ElectronAPI,
   ElectronAiAPI,
@@ -11,7 +12,7 @@ import type {
 let isolatedProvider: ElectronAPI | undefined;
 /** Set only by the standalone tutorial entry, before mounting the application. */
 export function setIsolatedElectronApi(api: ElectronAPI): void {
-  if (typeof window !== 'undefined' && window.electronAPI) throw new Error('Cannot replace the native application bridge.');
+  if (typeof window !== 'undefined' && window.electronAPI) throw createMessageError('rendererErrors.bridgeAlreadyInstalled');
   isolatedProvider = api;
 }
 
@@ -23,7 +24,7 @@ export const getElectronApi = (): ElectronAPI | null => {
 export const requireElectronApi = (): ElectronAPI => {
   const api = getElectronApi();
   if (!api) {
-    throw new Error('Electron API is not available.');
+    throw createMessageError('rendererErrors.apiUnavailable');
   }
   return api;
 };

@@ -1,5 +1,12 @@
 {
   "applicationDescription": "Desktop-Anwendung zum Organisieren und Verwalten von Git-Repositories.",
+  "rendererErrors": {
+    "apiUnavailable": "Die Electron-API ist nicht verfügbar.",
+    "bridgeAlreadyInstalled": "Die native Anwendungsschnittstelle kann nicht ersetzt werden.",
+    "legacyGithubUnavailable": "Die frühere GitHub-API ist nicht mehr verfügbar. Verwende die Hosting-API.",
+    "invalidChangeCount": "Die Anzahl der Änderungen im Repository ist ungültig.",
+    "readCancelled": "Der Lesevorgang wurde abgebrochen."
+  },
   "sidebar": {
     "currentRepository": "Aktuelles Repository",
     "localRepos": "Lokale Repositories",

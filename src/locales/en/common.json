@@ -1,5 +1,12 @@
 {
   "applicationDescription": "Desktop app for organizing and controlling Git repositories.",
+  "rendererErrors": {
+    "apiUnavailable": "Electron API is not available.",
+    "bridgeAlreadyInstalled": "Cannot replace the native application bridge.",
+    "legacyGithubUnavailable": "The retired GitHub API is not available. Use the hosting API.",
+    "invalidChangeCount": "Invalid repository change count.",
+    "readCancelled": "The read was cancelled."
+  },
   "sidebar": {
     "currentRepository": "Current repository",
     "localRepos": "Local repositories",

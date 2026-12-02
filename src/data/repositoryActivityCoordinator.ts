@@ -1,3 +1,4 @@
+import { getDocumentLanguage, translateFromCatalog } from '@/i18nCore';
 import { gitClient } from '@/services/gitClient';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
 import { queryClient, readResource } from './queryClient';
@@ -147,9 +148,12 @@ export class RepositoryActivityCoordinator {
           const result = await cancellableRead(signal, 'speculative', (request) => gitClient.getRepositoryChangeSummary(path, request));
           signal.throwIfAborted();
           if (result.success && normalizeRepoPathKey(result.data.repoPath) !== key)
-            return { success: false, error: 'Repository status belongs to another repository.' };
+            return {
+              success: false,
+              error: translateFromCatalog(getDocumentLanguage(), 'ui.useWorkingTreeSnapshot.repositoryStatusBelongsToAnotherRepository'),
+            };
           if (result.success && (!Number.isSafeInteger(result.data.changeCount) || result.data.changeCount < 0))
-            return { success: false, error: 'Invalid repository change count.' };
+            return { success: false, error: translateFromCatalog(getDocumentLanguage(), 'rendererErrors.invalidChangeCount') };
           return result;
         },
         { staleTime: POLL_MS, force: true, priority: 'speculative', automaticRefresh: false },
