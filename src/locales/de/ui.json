@@ -1,4 +1,7 @@
 {
+  "conflictEditorPanel": {
+    "inconsistentMarkers": "Warnung: Unvollständige oder unausgeglichene Konfliktmarker erkannt. Die Vergleichsansicht ist pausiert, bis alle Marker {start} / {separator} / {end} konsistent sind."
+  },
   "githubAuthGuide": {
     "deviceClientId": "GitHub OAuth Client ID (Device Flow)"
   },
@@ -166,7 +169,7 @@
     "currentlyCheckedOut": "Aktuell ausgecheckt:",
     "resolveConflicts": "Konflikte lösen",
     "reviewRestoration": "Wiederherstellung prüfen",
-    "stashName": "Stash: {name} "
+    "stashName": "Stash: {name} {revision}"
   },
   "branchChangeProgress": {
     "finishingCancellation": "Abbruch wird abgeschlossen …",
@@ -244,9 +247,9 @@
     "comparison": "Vergleich",
     "lastCommit": "Letzter Commit",
     "unmergedCommitCountCommitsOutsideTheTargetHistory": {
-      "$plural": "unmergedCommitCount",
-      "one": "{unmergedCommitCount} Commit außerhalb des Zielverlaufs",
-      "other": "{unmergedCommitCount} Commits außerhalb des Zielverlaufs"
+      "$plural": "count",
+      "one": "{value} Commit außerhalb des Zielverlaufs",
+      "other": "{value} Commits außerhalb des Zielverlaufs"
     },
     "upstream": "Upstream: ",
     "upstreamBranch": "Upstream: {branch}"
@@ -262,13 +265,21 @@
     "inspectAgain": "Erneut prüfen",
     "finishingTheActiveOperationAndVerifyingIts": "Laufende Aktion abschließen und Ergebnis prüfen …",
     "saveProtectionChangesAndInspectAgainBefore": "Schutzänderungen vor dem Löschen speichern und erneut prüfen.",
-    "statusBranchesDeleted": "{status} Branches gelöscht.",
+    "statusBranchesDeleted": {
+      "$plural": "count",
+      "one": "{value} Branch gelöscht.",
+      "other": "{value} Branches gelöscht."
+    },
     "local": "Lokal",
     "deleted": "Gelöscht",
     "skipped": "Übersprungen",
     "outcomeUnknownInspectAgain": "Ergebnis ungeklärt – erneut prüfen",
     "theseBranchesContainCommitsOutsideTheComparison": "Diese Branches enthalten Commits außerhalb des Vergleichsziels. Eine Übernahme ihrer Änderungen konnte nicht nachgewiesen werden. Beim Löschen kann Arbeit verloren gehen.",
-    "unmergedCommitCountUnmergedCommits": "{unmergedCommitCount} nicht übernommene Commits",
+    "unmergedCommitCountUnmergedCommits": {
+      "$plural": "count",
+      "one": "{value} nicht übernommener Commit",
+      "other": "{value} nicht übernommene Commits"
+    },
     "iExplicitlyConfirmDeletingTheseBranchesWith": "Ich bestätige ausdrücklich das Löschen dieser Branches mit nicht übernommenen Commits.",
     "comparisonForLocalBranches": "Vergleich für lokale Branches",
     "chooseComparisonTarget": "Vergleichsziel wählen …",
@@ -278,7 +289,8 @@
     "additionalBranchProtection": "Zusätzlicher Branch-Schutz",
     "protectedNamesAndPatternsOneEntryPer": "Geschützte Namen und Muster, ein Eintrag pro Zeile",
     "matchesAnyCharactersMainMasterDevelopAnd": "„*“ steht für beliebige Zeichen. main, master, develop und development bleiben immer geschützt. Die Muster gelten für alle Worktrees dieses Repositorys.",
-    "saveProtectionAndInspectAgain": "Schutz speichern und neu prüfen"
+    "saveProtectionAndInspectAgain": "Schutz speichern und neu prüfen",
+    "unknownUnmergedCommits": "? nicht übernommene Commits"
   },
   "branchCleanupGroups": {
     "localSuggestions": "Lokale Vorschläge",
@@ -335,7 +347,11 @@
     "fileTypeChanged": "Dateityp geändert",
     "changedFiles": "Geänderte Dateien",
     "onlyFilesChangedInThisCommit": "Nur in diesem Commit geänderte Dateien",
-    "filesCountChangedFiles": "{filesCount} geänderte Dateien",
+    "filesCountChangedFiles": {
+      "$plural": "count",
+      "one": "{value} geänderte Datei",
+      "other": "{value} geänderte Dateien"
+    },
     "changed": "Geändert",
     "repository": "Repository",
     "fileStatus": "{title}, {status}"
@@ -2002,7 +2018,7 @@
     "noUnclearDataFound": "Keine unklaren Daten festgestellt.",
     "cleanupReportsAtMost301MiB": "Bereinigungsberichte (höchstens 30 / 1 MiB)",
     "files": "Dateien",
-    "confirmedMissingFor90Days": "Seit 90 Tagen bestätigt fehlend: ",
+    "confirmedMissingFor90Days": "Seit 90 Tagen bestätigt fehlend: {repository}",
     "openRepositoryBackups": "Repository-Sicherungen öffnen",
     "explicitlyCleanRecoveryBackups": "Wiederherstellungssicherungen bewusst bereinigen",
     "openOrUnclearOperationsAreRetainedCompleted": "Offene oder unklare Vorgänge bleiben erhalten. Abgeschlossene Sicherungen werden nur nach deiner Auswahl und Bestätigung entfernt.",
@@ -3664,9 +3680,13 @@
     }
   },
   "conflictFileList": {
-    "blocksForFileBlocks": " - {blocksForFile} Blocke",
-    "n1Block": " - 1 Block",
-    "gitStatusCode": "Git-Status: {code}"
+    "gitStatusCode": "Git-Status: {code}",
+    "statusWithBlocks": {
+      "$plural": "count",
+      "one": "{status} - {value} Block",
+      "other": "{status} - {value} Blöcke"
+    },
+    "statusPending": "{status} - ..."
   },
   "conflictResolverHeader": {
     "visibleConflictCountFiles": {
@@ -3878,8 +3898,8 @@
     "savedBasename": "{basename} gespeichert"
   },
   "useFileOperations": {
-    "theFileStatusCouldNotBeRefreshed": "Der Dateistatus konnte nicht aktualisiert werden.",
-    "gitCompletedButTheFileStatusCould": "Git wurde ausgeführt, aber der Dateistatus konnte nicht aktualisiert werden.",
+    "theFileStatusCouldNotBeRefreshed": "Der Dateistatus konnte nicht aktualisiert werden. {detail}",
+    "gitCompletedButTheFileStatusCould": "Git wurde ausgeführt, aber der Dateistatus konnte nicht aktualisiert werden. {detail}",
     "thePathCouldNotBeOpenedIn": "Der Pfad konnte nicht im Dateisystem geöffnet werden.",
     "gitLfsConversionFailed": "Git-LFS-Umstellung fehlgeschlagen.",
     "lfsRuleAddedStagingUnchanged": "LFS-Regel hinzugefügt; Staging unverändert",
@@ -4229,7 +4249,7 @@
   "folderTreeSelect": {
     "repositoryRoot": "Repository-Stammverzeichnis",
     "destinationFolder": "Zielordner",
-    "selected": "Ausgewählt: ",
+    "selected": "Ausgewählt: {path}",
     "collapseLabel": "{label} einklappen",
     "expandLabel": "{label} ausklappen"
   },

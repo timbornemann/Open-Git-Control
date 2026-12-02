@@ -147,10 +147,7 @@ export const FolderTreeSelect: React.FC<Props> = ({ value, options, loadChildren
         {renderNode(rootOption, 0)}
       </div>
       {selectedOption && !selectedOption.disabled && (
-        <small className="dialog-folder-tree__selection">
-          {t('ui.folderTreeSelect.selected')}
-          {selectedOption.value || selectedOption.label}
-        </small>
+        <small className="dialog-folder-tree__selection">{t('ui.folderTreeSelect.selected', { path: selectedOption.value || selectedOption.label })}</small>
       )}
     </>
   );

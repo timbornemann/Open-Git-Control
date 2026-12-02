@@ -3,6 +3,7 @@ import type { FileEntry, GitStatusDetailed } from '@/utils/gitParsing';
 import type { GitCommandNameDto, WorkingTreeStatsDto } from '@/types/gitDtos';
 import type { DiffRequest } from '@/types/diff';
 import type { ToastMessage } from '@/types/git';
+import { localizeError } from '@/shared/utilityMessages';
 import { useI18n } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
 import type { RepositoryPathOpenActionDto } from '@/shared/ipc/contracts/git';
@@ -118,7 +119,7 @@ export const useFileOperations = ({
     } catch (error) {
       if (repoPath && isCurrentRepoGeneration(generation, repoPath))
         setToast({
-          msg: t('ui.useFileOperations.theFileStatusCouldNotBeRefreshed') + ' ' + (error instanceof Error ? error.message : String(error)),
+          msg: t('ui.useFileOperations.theFileStatusCouldNotBeRefreshed', { detail: localizeError(error, t) }),
           isError: true,
         });
     }
@@ -174,7 +175,7 @@ export const useFileOperations = ({
       } catch (error) {
         if (succeeded && isCurrentRepoGeneration(generation, repo))
           setToast({
-            msg: t('ui.useFileOperations.gitCompletedButTheFileStatusCould') + ' ' + (error instanceof Error ? error.message : String(error)),
+            msg: t('ui.useFileOperations.gitCompletedButTheFileStatusCould', { detail: localizeError(error, t) }),
             isError: true,
           });
       }

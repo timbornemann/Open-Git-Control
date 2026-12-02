@@ -10,7 +10,7 @@ import './branchCleanup.css';
 
 type Props = { repoPath: string; onClose: () => void; onChanged: () => void };
 export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const model = useBranchCleanup(repoPath, onChanged);
   const { inspection, selected, result, busy } = model;
   const [forceReview, setForceReview] = useState(false);
@@ -21,6 +21,7 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
   }, [inspection?.id, selected]);
   const chosen = inspection?.candidates.filter((candidate) => selected.has(candidate.id)) ?? [];
   const forced = chosen.filter((candidate) => candidate.requiresForce);
+  const deletedCount = result?.outcomes.filter((outcome) => outcome.status === 'deleted').length ?? 0;
   const localCount = chosen.filter((candidate) => candidate.kind === 'local').length;
   const serverCount = chosen.length - localCount;
   const protectionDirty = Boolean(inspection && model.patterns !== inspection.protectedPatterns.join('\n'));
@@ -97,7 +98,7 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
           <>
             <p role="status" className="branch-cleanup-summary">
               <CheckCircle2 size={18} />
-              {t('ui.branchCleanupDialog.statusBranchesDeleted', { status: result.outcomes.filter((outcome) => outcome.status === 'deleted').length })}
+              {t('ui.branchCleanupDialog.statusBranchesDeleted', { count: deletedCount, value: deletedCount.toLocaleString(locale) })}
               {result.cancelled && ` ${branchCleanupMessage('cancelled', t)}`}
             </p>
             <ul className="branch-cleanup-results">
@@ -129,7 +130,12 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
                 <li key={candidate.id}>
                   <strong>{candidate.name}</strong> · {candidate.kind === 'local' ? t('ui.branchCleanupDialog.local') : candidate.endpoint}
                   {' · '}
-                  {t('ui.branchCleanupDialog.unmergedCommitCountUnmergedCommits', { unmergedCommitCount: candidate.unmergedCommitCount ?? '?' })}
+                  {candidate.unmergedCommitCount === null
+                    ? t('ui.branchCleanupDialog.unknownUnmergedCommits')
+                    : t('ui.branchCleanupDialog.unmergedCommitCountUnmergedCommits', {
+                        count: candidate.unmergedCommitCount,
+                        value: candidate.unmergedCommitCount.toLocaleString(locale),
+                      })}
                 </li>
               ))}
             </ul>

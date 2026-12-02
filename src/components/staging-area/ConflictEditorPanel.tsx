@@ -1,6 +1,7 @@
 import type React from 'react';
 import { Button, Toolbar } from '@/components/ui';
 import { useI18n } from '@/i18n';
+import { RichMessage } from '@/components/ui/RichMessage';
 import { ConflictEditorToolbar } from './ConflictEditorToolbar';
 import { ConflictManualSection } from './ConflictManualSection';
 import { ConflictStructuredView } from './ConflictStructuredView';
@@ -84,9 +85,10 @@ export const ConflictEditorPanel = ({
           {isStructuredConflictViewLocked && (
             <div className="conflict-editor-notice info conflict-editor-notice--stacked">
               <span>
-                {t('generated.components.staging_area.conflictresolverpanel.warning_incomplete_or_unbalanced_conflict_markers_detect_4ff40db4')}{' '}
-                <code>{'<<<<<<<'}</code> / <code>{'======='}</code> / <code>{'>>>>>>>'}</code>{' '}
-                {t('generated.components.staging_area.conflictresolverpanel.markers_are_consistent_deda7181')}
+                <RichMessage
+                  messageKey="ui.conflictEditorPanel.inconsistentMarkers"
+                  values={{ start: <code>{'<<<<<<<'}</code>, separator: <code>{'======='}</code>, end: <code>{'>>>>>>>'}</code> }}
+                />
               </span>
               <Toolbar gap="md">
                 <Button

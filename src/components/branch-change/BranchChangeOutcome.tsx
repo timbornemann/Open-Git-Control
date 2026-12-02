@@ -1,4 +1,5 @@
 import { useI18n } from '@/i18n';
+import { RichMessage } from '@/components/ui/RichMessage';
 import type { BranchChangeResult } from '@/shared/ipc/branchChange';
 import { branchChangeText } from './branchChangeText';
 import { AlertTriangle, Archive, CheckCircle2, RotateCcw, Wrench } from 'lucide-react';
@@ -31,8 +32,10 @@ export function BranchChangeOutcome({ result, onRestore, onConflicts }: { result
       {result.session && (
         <p className="branch-change-saved-hint">
           <Archive size={15} aria-hidden="true" />
-          {t('ui.branchChangeOutcome.stashName', { name: result.session.name })}
-          <code>{result.session.stashOid?.slice(0, 12)}</code>
+          <RichMessage
+            messageKey="ui.branchChangeOutcome.stashName"
+            values={{ name: result.session.name, revision: <code>{result.session.stashOid?.slice(0, 12)}</code> }}
+          />
         </p>
       )}
       {result.error && (

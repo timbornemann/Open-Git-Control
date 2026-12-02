@@ -58,18 +58,19 @@ export function BranchCleanupCandidates({ candidates, targets, selected, disable
                   </div>
                 )}
                 {candidate.upstream && <div>{t('ui.branchCleanupCandidates.upstreamBranch', { branch: candidate.upstream ?? '' })}</div>}
-                <div>{t('ui.common.labelValue', { label: t('ui.branchCleanupCandidates.comparison'), value: target?.name ?? '—' })}</div>
+                <div>{t('ui.common.labelValue', { label: t('ui.branchCleanupCandidates.comparison'), value: target?.name ?? t('utils.display.noValue') })}</div>
                 <div>
                   {t('ui.common.labelValue', {
                     label: t('ui.branchCleanupCandidates.lastCommit'),
-                    value: candidate.lastCommitAt === null ? '—' : new Date(candidate.lastCommitAt).toLocaleDateString(locale),
+                    value: candidate.lastCommitAt === null ? t('utils.display.noValue') : new Date(candidate.lastCommitAt).toLocaleDateString(locale),
                   })}
                   {candidate.unmergedCommitCount !== null && candidate.unmergedCommitCount > 0 && (
                     <>
                       {' '}
                       ·{' '}
                       {t('ui.branchCleanupCandidates.unmergedCommitCountCommitsOutsideTheTargetHistory', {
-                        unmergedCommitCount: candidate.unmergedCommitCount,
+                        count: candidate.unmergedCommitCount,
+                        value: candidate.unmergedCommitCount.toLocaleString(locale),
                       })}
                     </>
                   )}

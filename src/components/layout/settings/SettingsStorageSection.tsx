@@ -118,7 +118,7 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
                   <tr key={group.category}>
                     <th scope="row">{storageCategoryLabel(group.category, t)}</th>
                     <td>{formatStorageBytes(group.bytes, locale, t)}</td>
-                    <td>{group.budget === null ? '—' : formatStorageBytes(group.budget, locale, t)}</td>
+                    <td>{group.budget === null ? t('utils.display.noValue') : formatStorageBytes(group.budget, locale, t)}</td>
                     <td>{formatStorageBytes(group.reclaimableBytes, locale, t)}</td>
                   </tr>
                 ))}
@@ -190,8 +190,7 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
                   ))}
                   {report.removedRepositories.map((repo) => (
                     <p key={repo}>
-                      {t('ui.settingsStorageSection.confirmedMissingFor90Days')}
-                      <code>{repo}</code>
+                      <RichMessage messageKey="ui.settingsStorageSection.confirmedMissingFor90Days" values={{ repository: <code>{repo}</code> }} />
                     </p>
                   ))}
                   {report.errors.map((failure, i) => (

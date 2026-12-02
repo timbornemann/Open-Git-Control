@@ -177,7 +177,7 @@ describe('branch cleanup review dialog', () => {
         data: { cancelled: true, outcomes: [{ id: 'local-done', name: 'local-done', kind: 'local', status: 'deleted', message: 'deleted' }] },
       }),
     );
-    expect(host.textContent).toContain('1 branches deleted.');
+    expect(host.textContent).toContain('1 branch deleted.');
     expect(host.textContent).toContain('Cancelled');
   });
 

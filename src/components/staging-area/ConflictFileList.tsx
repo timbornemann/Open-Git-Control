@@ -25,20 +25,10 @@ const ConflictFileMeta = ({
   blocksForFile: number;
   isConflictBlockCountPending: boolean;
 }) => {
-  const { t } = useI18n();
-
-  return (
-    <>
-      {getConflictLabelForCode(code, t)}
-      {blocksForFile > 0
-        ? blocksForFile !== 1
-          ? t('ui.conflictFileList.blocksForFileBlocks', { blocksForFile })
-          : t('ui.conflictFileList.n1Block')
-        : isConflictBlockCountPending
-          ? ' - ...'
-          : ''}
-    </>
-  );
+  const { t, locale } = useI18n();
+  const status = getConflictLabelForCode(code, t);
+  if (blocksForFile > 0) return t('ui.conflictFileList.statusWithBlocks', { status, count: blocksForFile, value: blocksForFile.toLocaleString(locale) });
+  return isConflictBlockCountPending ? t('ui.conflictFileList.statusPending', { status }) : status;
 };
 
 export const ConflictFileList = ({

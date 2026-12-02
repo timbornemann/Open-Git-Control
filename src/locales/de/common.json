@@ -953,8 +953,6 @@
           "all_current_version_070e33f1": "Alle: Aktueller Stand",
           "all_incoming_version_24786320": "Alle: Eingehender Stand",
           "mark_as_resolved_da4d2394": "Als gelöst markieren",
-          "warning_incomplete_or_unbalanced_conflict_markers_detect_4ff40db4": "Warnung: Unvollständige oder unbalancierte Konfliktmarker erkannt. Die Vergleichsansicht ist pausiert bis alle",
-          "markers_are_consistent_deda7181": "Marker konsistent sind.",
           "reload_file_and_rerun_marker_analysis_d1995005": "Datei neu einlesen und Marker-Analyse wiederholen",
           "discard_all_manual_edits_and_restore_original_file_c18ae82b": "Alle manuellen Änderungen verwerfen und Originaldatei wiederherstellen",
           "discard_changes_b80ac3bd": "Änderungen verwerfen",

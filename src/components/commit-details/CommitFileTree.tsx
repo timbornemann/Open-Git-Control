@@ -18,7 +18,7 @@ type Props = {
 };
 
 export function CommitFileTree({ repoPath, files, collapsedPaths, onToggleDirectory, onSelectFile, selectedFilePath, revealFilePath }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const nodes = useMemo(() => buildCommitFileTree(files), [files]);
   const rows = useMemo(() => commitFileTreeRows(nodes, collapsedPaths), [nodes, collapsedPaths]);
   const [focusRequest, setFocusRequest] = useState<{ index: number; id: number }>();
@@ -36,8 +36,11 @@ export function CommitFileTree({ repoPath, files, collapsedPaths, onToggleDirect
       <div className="working-tree-root" title={t('ui.commitFileTree.onlyFilesChangedInThisCommit')}>
         <FolderOpen className="working-tree-root__icon" size={16} strokeWidth={1.8} aria-hidden="true" />
         <span className="working-tree-root__label">{repoPath?.split(/[\\/]/).filter(Boolean).at(-1) || t('ui.commitFileTree.repository')}/</span>
-        <span className="commit-file-tree__count" aria-label={t('ui.commitFileTree.filesCountChangedFiles', { filesCount: files.length })}>
-          {files.length}
+        <span
+          className="commit-file-tree__count"
+          aria-label={t('ui.commitFileTree.filesCountChangedFiles', { count: files.length, value: files.length.toLocaleString(locale) })}
+        >
+          {files.length.toLocaleString(locale)}
         </span>
       </div>
       <VirtualList

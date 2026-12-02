@@ -1,4 +1,7 @@
 {
+  "conflictEditorPanel": {
+    "inconsistentMarkers": "Warning: Incomplete or unbalanced conflict markers detected. Comparison view is paused until all {start} / {separator} / {end} markers are consistent."
+  },
   "githubAuthGuide": {
     "deviceClientId": "GitHub OAuth Client ID (Device Flow)"
   },
@@ -166,7 +169,7 @@
     "currentlyCheckedOut": "Currently checked out:",
     "resolveConflicts": "Resolve conflicts",
     "reviewRestoration": "Review restoration",
-    "stashName": "Stash: {name} "
+    "stashName": "Stash: {name} {revision}"
   },
   "branchChangeProgress": {
     "finishingCancellation": "Finishing cancellation …",
@@ -244,9 +247,9 @@
     "comparison": "Comparison",
     "lastCommit": "Last commit",
     "unmergedCommitCountCommitsOutsideTheTargetHistory": {
-      "$plural": "unmergedCommitCount",
-      "one": "{unmergedCommitCount} commit outside the target history",
-      "other": "{unmergedCommitCount} commits outside the target history"
+      "$plural": "count",
+      "one": "{value} commit outside the target history",
+      "other": "{value} commits outside the target history"
     },
     "upstream": "Upstream: ",
     "upstreamBranch": "Upstream: {branch}"
@@ -262,13 +265,21 @@
     "inspectAgain": "Inspect again",
     "finishingTheActiveOperationAndVerifyingIts": "Finishing the active operation and verifying its outcome …",
     "saveProtectionChangesAndInspectAgainBefore": "Save protection changes and inspect again before deleting.",
-    "statusBranchesDeleted": "{status} branches deleted.",
+    "statusBranchesDeleted": {
+      "$plural": "count",
+      "one": "{value} branch deleted.",
+      "other": "{value} branches deleted."
+    },
     "local": "Local",
     "deleted": "Deleted",
     "skipped": "Skipped",
     "outcomeUnknownInspectAgain": "Outcome unknown – inspect again",
     "theseBranchesContainCommitsOutsideTheComparison": "These branches contain commits outside the comparison target. Integration of their changes could not be verified. Deletion may lose work.",
-    "unmergedCommitCountUnmergedCommits": "{unmergedCommitCount} unmerged commits",
+    "unmergedCommitCountUnmergedCommits": {
+      "$plural": "count",
+      "one": "{value} unmerged commit",
+      "other": "{value} unmerged commits"
+    },
     "iExplicitlyConfirmDeletingTheseBranchesWith": "I explicitly confirm deleting these branches with unmerged commits.",
     "comparisonForLocalBranches": "Comparison for local branches",
     "chooseComparisonTarget": "Choose comparison target …",
@@ -278,7 +289,8 @@
     "additionalBranchProtection": "Additional branch protection",
     "protectedNamesAndPatternsOneEntryPer": "Protected names and patterns, one entry per line",
     "matchesAnyCharactersMainMasterDevelopAnd": "“*” matches any characters. main, master, develop and development always remain protected. Patterns apply to every worktree of this repository.",
-    "saveProtectionAndInspectAgain": "Save protection and inspect again"
+    "saveProtectionAndInspectAgain": "Save protection and inspect again",
+    "unknownUnmergedCommits": "? unmerged commits"
   },
   "branchCleanupGroups": {
     "localSuggestions": "Local suggestions",
@@ -335,7 +347,11 @@
     "fileTypeChanged": "File type changed",
     "changedFiles": "Changed files",
     "onlyFilesChangedInThisCommit": "Only files changed in this commit",
-    "filesCountChangedFiles": "{filesCount} changed files",
+    "filesCountChangedFiles": {
+      "$plural": "count",
+      "one": "{value} changed file",
+      "other": "{value} changed files"
+    },
     "changed": "Changed",
     "repository": "Repository",
     "fileStatus": "{title}, {status}"
@@ -2002,7 +2018,7 @@
     "noUnclearDataFound": "No unclear data found.",
     "cleanupReportsAtMost301MiB": "Cleanup reports (at most 30 / 1 MiB)",
     "files": "files",
-    "confirmedMissingFor90Days": "Confirmed missing for 90 days: ",
+    "confirmedMissingFor90Days": "Confirmed missing for 90 days: {repository}",
     "openRepositoryBackups": "Open repository backups",
     "explicitlyCleanRecoveryBackups": "Explicitly clean recovery backups",
     "openOrUnclearOperationsAreRetainedCompleted": "Open or unclear operations are retained. Completed backups are removed only after selection and confirmation.",
@@ -3664,9 +3680,13 @@
     }
   },
   "conflictFileList": {
-    "blocksForFileBlocks": " - {blocksForFile} blocks",
-    "n1Block": " - 1 block",
-    "gitStatusCode": "Git status: {code}"
+    "gitStatusCode": "Git status: {code}",
+    "statusWithBlocks": {
+      "$plural": "count",
+      "one": "{status} - {value} block",
+      "other": "{status} - {value} blocks"
+    },
+    "statusPending": "{status} - ..."
   },
   "conflictResolverHeader": {
     "visibleConflictCountFiles": {
@@ -3878,8 +3898,8 @@
     "savedBasename": "Saved {basename}"
   },
   "useFileOperations": {
-    "theFileStatusCouldNotBeRefreshed": "The file status could not be refreshed.",
-    "gitCompletedButTheFileStatusCould": "Git completed, but the file status could not be refreshed.",
+    "theFileStatusCouldNotBeRefreshed": "The file status could not be refreshed. {detail}",
+    "gitCompletedButTheFileStatusCould": "Git completed, but the file status could not be refreshed. {detail}",
     "thePathCouldNotBeOpenedIn": "The path could not be opened in the file system.",
     "gitLfsConversionFailed": "Git LFS conversion failed.",
     "lfsRuleAddedStagingUnchanged": "LFS rule added; staging unchanged",
@@ -4229,7 +4249,7 @@
   "folderTreeSelect": {
     "repositoryRoot": "Repository root",
     "destinationFolder": "Destination folder",
-    "selected": "Selected: ",
+    "selected": "Selected: {path}",
     "collapseLabel": "Collapse {label}",
     "expandLabel": "Expand {label}"
   },
