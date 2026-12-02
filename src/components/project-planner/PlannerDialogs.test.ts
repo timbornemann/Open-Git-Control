@@ -32,7 +32,7 @@ describe('ItemDialog', () => {
       );
     });
 
-  const tagsField = () => host.querySelector<HTMLInputElement>('input[placeholder="Bug, Feature, UI"]')!;
+  const tagsField = () => host.querySelector<HTMLInputElement>('input[name="tags"]')!;
   const changeInput = (input: HTMLInputElement, value: string) =>
     act(() => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);

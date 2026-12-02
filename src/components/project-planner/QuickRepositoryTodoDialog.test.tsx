@@ -98,7 +98,7 @@ describe('QuickRepositoryTodoDialog', () => {
     });
 
     expect(planner.value.createRepositoryProject).not.toHaveBeenCalled();
-    const confirmButton = Array.from(host.querySelectorAll('button')).find((button) => button.textContent?.includes('Projekt hinzufuegen'));
+    const confirmButton = Array.from(host.querySelectorAll('button')).find((button) => button.textContent?.includes('Projekt hinzufügen'));
     expect(confirmButton).toBeTruthy();
 
     await act(async () => {

@@ -2,18 +2,16 @@ import { useMemo } from 'react';
 import type { PaletteCommand } from '@/components/CommandPalette';
 import type { useAppState } from '@/components/layout/useAppState';
 import { buildCherryPickAbortDialog, buildMergeAbortDialog, buildRebaseAbortDialog } from '@/components/staging-area/conflictAbortDialogs';
-import type { TranslationVariables } from '@/i18n';
+import type { CatalogTranslateFn } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
 import { requestRemoteTransfer } from '@/components/hosting/remoteTransferDialogState';
 import { useHostingState } from '@/components/hosting/hostingState';
 import type { AppRepositoryActions } from './createAppRepositoryActions';
 
 type AppState = ReturnType<typeof useAppState>;
-type Translate = (key: string, variables?: TranslationVariables) => string;
-
 type Params = {
   state: AppState;
-  t: Translate;
+  t: CatalogTranslateFn;
   repositoryActions: AppRepositoryActions;
 };
 

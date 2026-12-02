@@ -21,7 +21,9 @@ export function RepositoryAnalyticsToolbar({ repoPath }: { repoPath: string | nu
           dateTime={new Date(toolbar.savedAt).toISOString()}
           title={t('ui.repositoryAnalyticsToolbar.localReportFromSavedAt', { savedAt: new Date(toolbar.savedAt).toLocaleString(locale) })}
         >
-          {t('ui.repositoryAnalyticsToolbar.updated')} {new Date(toolbar.savedAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
+          {t('ui.repositoryAnalyticsToolbar.lastUpdated', {
+            time: new Date(toolbar.savedAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+          })}
         </time>
       )}
       {toolbar?.running ? (

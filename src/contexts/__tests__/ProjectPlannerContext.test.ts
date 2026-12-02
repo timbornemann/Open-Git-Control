@@ -304,7 +304,7 @@ describe('ProjectPlannerProvider', () => {
     });
 
     expect(created).toEqual(project);
-    expect(provider.onToast).toHaveBeenCalledWith(expect.stringMatching(/Aenderung gespeichert|Change saved/), true);
+    expect(provider.onToast).toHaveBeenCalledWith(expect.stringMatching(/Änderung gespeichert|Change saved/), true);
     provider.unmount();
   });
 

@@ -71,7 +71,10 @@ export function SystemToolsDialog() {
             {installationTool.installation ? (
               <>
                 <p>
-                  {t('ui.systemToolsDialog.packageSource')}: {installationTool.installation.source} · {installationTool.installation.packageName}
+                  {t('ui.systemToolsDialog.packageSourceDetails', {
+                    source: installationTool.installation.source,
+                    packageName: installationTool.installation.packageName,
+                  })}
                 </p>
                 <pre className="system-tool-command">{installationTool.installation.command}</pre>
                 {!installationTool.installation.available && <p>{installationTool.installation.reason}</p>}

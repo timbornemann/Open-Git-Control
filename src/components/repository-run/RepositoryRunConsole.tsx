@@ -78,7 +78,7 @@ export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onO
         <div>
           <div className="repository-run-console__title">
             <Terminal size={17} />
-            {run.action.toUpperCase()}
+            {t('ui.runActions.' + run.action).toLocaleUpperCase(locale)}
           </div>
           <div className="repository-run-console__meta" title={run.repoPath}>
             {run.repoPath}
@@ -148,12 +148,8 @@ export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onO
           </button>
         ))}
         <span className="repository-run-console__counts">
-          <span className="is-error">
-            {errors.length} {t('ui.repositoryRunConsole.errorCount', { count: errors.length })}
-          </span>
-          <span className="is-warning">
-            {warnings.length} {t('ui.repositoryRunConsole.warningCount', { count: warnings.length })}
-          </span>
+          <span className="is-error">{t('ui.counts.errors', { count: errors.length, value: errors.length })}</span>
+          <span className="is-warning">{t('ui.counts.warnings', { count: warnings.length, value: warnings.length })}</span>
         </span>
       </div>
       <div className="repository-run-console__tab-panel" id={`${tabId}-panel`} role="tabpanel" aria-labelledby={`${tabId}-${tab}`}>
@@ -182,7 +178,7 @@ export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onO
             <dl>
               <div>
                 <dt>{t('ui.repositoryRunConsole.action')}</dt>
-                <dd>{run.action}</dd>
+                <dd>{t('ui.runActions.' + run.action)}</dd>
               </div>
               <div>
                 <dt>{t('ui.repositoryRunConsole.status')}</dt>
@@ -200,8 +196,9 @@ export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onO
                 <div>
                   <dt>{t('ui.repositoryRunConsole.duration')}</dt>
                   <dd>
-                    {((run.finishedAt - run.startedAt) / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })}
-                    {t('ui.repositoryRunConsole.s')}
+                    {t('ui.repositoryRunConsole.elapsedSeconds', {
+                      seconds: ((run.finishedAt - run.startedAt) / 1000).toLocaleString(locale, { maximumFractionDigits: 1 }),
+                    })}
                   </dd>
                 </div>
               )}

@@ -57,12 +57,7 @@ export function BranchCleanupCandidates({ candidates, targets, selected, disable
                     {candidate.remoteName} · {candidate.endpoint}
                   </div>
                 )}
-                {candidate.upstream && (
-                  <div>
-                    {t('ui.branchCleanupCandidates.upstream')}
-                    {candidate.upstream}
-                  </div>
-                )}
+                {candidate.upstream && <div>{t('ui.branchCleanupCandidates.upstreamBranch', { branch: candidate.upstream ?? '' })}</div>}
                 <div>
                   {t('ui.branchCleanupCandidates.comparison')}: {target?.name ?? '—'}
                 </div>

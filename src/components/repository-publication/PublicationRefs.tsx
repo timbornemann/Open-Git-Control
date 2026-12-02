@@ -71,9 +71,7 @@ export function PublicationRefs({
         </Button>
       )}
       <details open={advanced} onToggle={(event) => setAdvanced(event.currentTarget.open)}>
-        <summary>
-          {t('ui.publicationRefs.additionalBranchesAndTags')} · {Math.max(0, selection.branches.length - 1)} / {selection.tagNames.length}
-        </summary>
+        <summary>{t('ui.publicationRefs.additionalRefs', { branches: Math.max(0, selection.branches.length - 1), tags: selection.tagNames.length })}</summary>
         <div className="publication-ref-lists">
           <div>
             <strong>{t('ui.publicationRefs.additionalBranches')}</strong>

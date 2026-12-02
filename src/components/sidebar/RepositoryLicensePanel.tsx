@@ -1,3 +1,4 @@
+import { localizeError } from '@/shared/utilityMessages';
 import React from 'react';
 import { useRepositoryContext, useUIContext } from '@/contexts/AppStateContext';
 import { useI18n } from '@/i18n';
@@ -89,7 +90,7 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
         if (!isCurrent()) return;
         setExistingLicenseFile(null);
         setExistingNoticeFile(null);
-        onToast(loadError instanceof Error ? loadError.message : t('ui.repositoryLicensePanel.couldNotCheckTheLicense'), true);
+        onToast(loadError instanceof Error ? localizeError(loadError, t) : t('ui.repositoryLicensePanel.couldNotCheckTheLicense'), true);
       } finally {
         if (isCurrent()) setLoading(false);
       }
@@ -116,7 +117,7 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
     try {
       documents = buildLicenseDocuments(license, { copyrightHolder, programName, programDescription });
     } catch (templateError: unknown) {
-      onToast(templateError instanceof Error ? templateError.message : t('ui.repositoryLicensePanel.couldNotCreateTheLicenseTemplate'), true);
+      onToast(templateError instanceof Error ? localizeError(templateError, t) : t('ui.repositoryLicensePanel.couldNotCreateTheLicenseTemplate'), true);
       return;
     }
 
@@ -175,7 +176,7 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
         triggerRefresh();
         void refreshLicensePresence(repoAtWrite);
       }
-      onToast(writeError instanceof Error ? writeError.message : t('ui.repositoryLicensePanel.couldNotSaveTheLicense'), true);
+      onToast(writeError instanceof Error ? localizeError(writeError, t) : t('ui.repositoryLicensePanel.couldNotSaveTheLicense'), true);
     } finally {
       setApplying(false);
     }

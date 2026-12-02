@@ -1,3 +1,4 @@
+import { createMessageError } from '@/i18nCore';
 import { normalizeAndValidateJsonc, stripJsonComments } from '../../shared/jsonText';
 import { getLocation, parseTree, type Node as JsonNode, type ParseError } from 'jsonc-parser';
 
@@ -158,7 +159,7 @@ const assertJsonTree = (source: string): JsonNode => {
   const tree = parseTree(source, errors, { allowTrailingComma: true, disallowComments: false });
   if (!tree || errors.length > 0) {
     normalizeAndValidateJsonc(source);
-    throw new Error('Invalid JSON/JSONC.');
+    throw createMessageError('ui.failures.jsonInvalid');
   }
   return tree;
 };
@@ -182,7 +183,7 @@ const renderSortedJsonNode = (source: string, node: JsonNode, depth: number, ind
   const values = properties.map((property) => {
     const key = property.children?.[0];
     const value = property.children?.[1];
-    if (!key || !value) throw new Error('Invalid JSON/JSONC object property.');
+    if (!key || !value) throw createMessageError('ui.failures.jsonProperty');
     const rawKey = source.slice(key.offset, key.offset + key.length);
     return `${indent(depth + 1)}${rawKey}: ${renderSortedJsonNode(source, value, depth + 1, indentation)}`;
   });
@@ -192,7 +193,7 @@ const renderSortedJsonNode = (source: string, node: JsonNode, depth: number, ind
 export const sortJsonKeys = (source: string, indentation = 2): string => {
   normalizeAndValidateJsonc(source);
   if (stripJsonComments(source) !== source) {
-    throw new Error('JSONC keys cannot be sorted without removing comments. Remove the comments or use a strict JSON file.');
+    throw createMessageError('ui.failures.jsonSort');
   }
   return renderSortedJsonNode(source, assertJsonTree(source), 0, indentation);
 };

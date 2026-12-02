@@ -105,7 +105,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
               <ChevronLeft size={14} />
             </button>
             <span className="diff-nav-label">
-              {t('generated.components.diff_viewer.difftoolbar.hunk_f10f3416')} {hunkCount === 0 ? 0 : activeHunkIndex + 1}/{hunkCount}
+              {t('ui.diffToolbar.hunkPosition', { position: hunkCount === 0 ? 0 : activeHunkIndex + 1, total: hunkCount })}
             </span>
             <button
               data-tutorial="next-hunk"

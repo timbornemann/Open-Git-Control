@@ -142,26 +142,20 @@ export const CommitGraphRows = ({
               <div className="commit-refs">
                 {workingTreeSummary.conflicts > 0 && (
                   <span className="branch-label working-tree">
-                    {workingTreeSummary.conflicts}
-                    {t('ui.commitGraphRows.conflicts')}
+                    {t('ui.counts.conflicts', { count: workingTreeSummary.conflicts, value: workingTreeSummary.conflicts })}
                   </span>
                 )}
                 {workingTreeSummary.staged > 0 && (
-                  <span className="branch-label tag">
-                    {workingTreeSummary.staged}
-                    {t('ui.commitGraphRows.staged')}
-                  </span>
+                  <span className="branch-label tag">{t('ui.counts.staged', { count: workingTreeSummary.staged, value: workingTreeSummary.staged })}</span>
                 )}
                 {workingTreeSummary.unstaged > 0 && (
                   <span className="branch-label working-tree">
-                    {workingTreeSummary.unstaged}
-                    {t('ui.commitGraphRows.unstaged')}
+                    {t('ui.counts.unstaged', { count: workingTreeSummary.unstaged, value: workingTreeSummary.unstaged })}
                   </span>
                 )}
                 {workingTreeSummary.untracked > 0 && (
                   <span className="branch-label remote">
-                    {workingTreeSummary.untracked}
-                    {t('ui.commitGraphRows.untracked')}
+                    {t('ui.counts.untracked', { count: workingTreeSummary.untracked, value: workingTreeSummary.untracked })}
                   </span>
                 )}
               </div>

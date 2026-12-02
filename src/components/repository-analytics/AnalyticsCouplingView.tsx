@@ -13,7 +13,7 @@ export const AnalyticsCouplingView = memo(function AnalyticsCouplingView({
   snapshot: RepositoryAnalyticsSnapshot;
   onPath: (path: string) => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { rows, pending, loaded, total, error, retry, sessionKey } = useAnalyticsCoupling(snapshot);
   return (
     <div className="analytics-coupling-host">
@@ -36,7 +36,7 @@ export const AnalyticsCouplingView = memo(function AnalyticsCouplingView({
           ) : (
             <span>
               {t('ui.analyticsCouplingView.loadingConnections')}
-              {total !== null ? ` ${count(loaded)} / ${count(total)}` : ''}
+              {total !== null ? ` ${count(loaded, locale)} / ${count(total, locale)}` : ''}
             </span>
           )}
         </div>

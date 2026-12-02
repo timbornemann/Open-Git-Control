@@ -90,12 +90,12 @@ describe('RepositoryLicensePanel', () => {
     act(() => {
       setHolder('Example Organization');
     });
-    const addButton = Array.from(host.querySelectorAll('button')).find((button) => button.textContent?.includes('Lizenz hinzufuegen'));
+    const addButton = Array.from(host.querySelectorAll('button')).find((button) => button.textContent?.includes('Lizenz hinzufügen'));
     await act(async () => addButton?.click());
 
     expect(gitClient.writeRepoFile).toHaveBeenCalledWith('LICENSE', expect.stringContaining('Copyright (c)'), 'C:/Repos/Example');
     expect(triggerRefresh).toHaveBeenCalledTimes(1);
-    expect(onToast).toHaveBeenCalledWith('LICENSE wurde hinzugefuegt.', false);
+    expect(onToast).toHaveBeenCalledWith('LICENSE wurde hinzugefügt.', false);
   });
 
   it('requires confirmation before replacing an existing license', async () => {

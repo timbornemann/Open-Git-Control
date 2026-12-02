@@ -4,28 +4,18 @@ import { escapeGitignoreLiteralPath } from './gitignorePattern';
 
 const CONFLICT_CODES = new Set(['UU', 'AA', 'DD', 'AU', 'UA', 'DU', 'UD']);
 
-const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  A: { label: 'Added', color: 'var(--status-success)' },
-  M: { label: 'Modified', color: 'var(--status-warning)' },
-  D: { label: 'Deleted', color: 'var(--status-danger)' },
-  R: { label: 'Renamed', color: 'var(--status-merged)' },
-  C: { label: 'Copied', color: 'var(--status-info)' },
-  '?': { label: 'Untracked', color: 'var(--status-untracked)' },
-};
-
-export const CONFLICT_LABELS: Record<string, string> = {
-  UU: 'Both modified',
-  AA: 'Both added',
-  DD: 'Both deleted',
-  AU: 'Added by us',
-  UA: 'Added by them',
-  DU: 'Deleted by us',
-  UD: 'Deleted by them',
+const STATUS_COLORS: Record<string, string> = {
+  A: 'var(--status-success)',
+  M: 'var(--status-warning)',
+  D: 'var(--status-danger)',
+  R: 'var(--status-merged)',
+  C: 'var(--status-info)',
+  '?': 'var(--status-untracked)',
 };
 
 export const EMPTY_DIFF_STATS: DiffStats = { files: 0, additions: 0, deletions: 0 };
 
-export const getStatusInfo = (code: string) => STATUS_LABELS[code] || { label: code, color: 'var(--status-untracked)' };
+export const getStatusColor = (code: string) => STATUS_COLORS[code] || 'var(--status-untracked)';
 
 export const basename = (p: string) => p.split(/[\\/]/).pop() || p;
 

@@ -1,3 +1,4 @@
+import { localizeError } from '@/shared/utilityMessages';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui';
 import { viewModules } from '@/data/viewModules';
@@ -16,7 +17,7 @@ export function AnalyticsTimeline({ repoPath, snapshot, filters, running }: Prop
     const data = snapshot && readAnalyticsTimeline(snapshot, filters);
     return data ? { context, data } : null;
   });
-  const [error, setError] = useState('');
+  const [error, setError] = useState<Error | string>('');
   const [loading, setLoading] = useState(false);
   const [retry, setRetry] = useState(0);
   const source = snapshot?.project.oid || snapshot?.head || '';
@@ -38,7 +39,7 @@ export function AnalyticsTimeline({ repoPath, snapshot, filters, running }: Prop
         if (!active) return;
         setLoading(false);
         // A saved main report may not have its filtered details hydrated yet. Retry when analytics becomes ready.
-        if (!running) setError(failure instanceof Error ? failure.message : String(failure));
+        if (!running) setError(failure instanceof Error ? failure : String(failure));
       },
     );
     return () => {
@@ -64,7 +65,7 @@ export function AnalyticsTimeline({ repoPath, snapshot, filters, running }: Prop
           </Button>
           <details>
             <summary>{t('ui.analyticsTimeline.technicalDetails')}</summary>
-            <pre>{error}</pre>
+            <pre>{localizeError(error, t)}</pre>
           </details>
         </div>
       )}

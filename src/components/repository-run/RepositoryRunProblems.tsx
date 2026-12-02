@@ -57,9 +57,7 @@ export function RepositoryRunProblems({
               <RepositoryRunProblemHint problem={problem} />
               {!!problem.details?.length && (
                 <details>
-                  <summary>
-                    {t('ui.repositoryRunProblems.technicalDetails')} ({problem.details.length})
-                  </summary>
+                  <summary>{t('ui.repositoryRunProblems.technicalDetailCount', { count: problem.details.length })}</summary>
                   <pre>
                     <RepositoryRunLinkedText text={problem.details.join('\n')} repoPath={repoPath} onOpenFile={onOpenFile} />
                   </pre>

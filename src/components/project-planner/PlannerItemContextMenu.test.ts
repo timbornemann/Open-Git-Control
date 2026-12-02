@@ -68,7 +68,7 @@ describe('PlannerItemContextMenu', () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       const menu = this.closest<HTMLElement>('.planner-item-context-menu');
       const left = Number.parseFloat(menu?.style.left || '0');
-      const top = Number.parseFloat(menu?.style.top || '0') + (this.textContent?.includes('Status aendern') ? 137 : 107) - (menu?.scrollTop || 0);
+      const top = Number.parseFloat(menu?.style.top || '0') + (this.textContent?.includes('Status ändern') ? 137 : 107) - (menu?.scrollTop || 0);
       return { left, top, right: left + (menu?.offsetWidth || 0), bottom: top + 30 } as DOMRect;
     });
   };
@@ -99,7 +99,7 @@ describe('PlannerItemContextMenu', () => {
 
     expect(getButton('Agent-Prompt kopieren')).toBeTruthy();
     expect(getButton('KI-Commit-Nachricht erstellen')).toBeTruthy();
-    expect(getButton('Todo loeschen')).toBeTruthy();
+    expect(getButton('Todo löschen')).toBeTruthy();
 
     act(() => getButton('Agent-Prompt kopieren')?.click());
     expect(onCopyAgentPrompt).toHaveBeenCalledWith(item);
@@ -109,11 +109,11 @@ describe('PlannerItemContextMenu', () => {
   it('changes priority and status from their flyout menus', () => {
     render();
 
-    act(() => getButton('Prioritaet aendern')?.focus());
+    act(() => getButton('Priorität ändern')?.focus());
     act(() => getButton('Dringend')?.click());
     expect(onChangePriority).toHaveBeenCalledWith(item.id, 'urgent');
 
-    act(() => getButton('Status aendern')?.focus());
+    act(() => getButton('Status ändern')?.focus());
     act(() => getButton('Erledigt')?.click());
     expect(onChangeStatus).toHaveBeenCalledWith(item.id, 'done');
   });
@@ -125,7 +125,7 @@ describe('PlannerItemContextMenu', () => {
   ])('keeps both menus inside a $width x $height window at ($x, $y)', ({ width, height, x, y }) => {
     mockMenuLayout(width, height);
     render({ x, y });
-    act(() => getButton('Status aendern')!.focus());
+    act(() => getButton('Status ändern')!.focus());
 
     const menu = document.querySelector<HTMLElement>('.planner-item-context-menu')!;
     const submenu = document.querySelector<HTMLElement>('.planner-item-context-submenu')!;
@@ -150,13 +150,13 @@ describe('PlannerItemContextMenu', () => {
   it('flips left near the right edge and repositions when switching to a taller submenu', () => {
     mockMenuLayout(500, 350);
     render({ x: 490, y: 340 });
-    act(() => getButton('Prioritaet aendern')!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })));
+    act(() => getButton('Priorität ändern')!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })));
     const menu = document.querySelector<HTMLElement>('.planner-item-context-menu')!;
     const priorityMenu = document.querySelector<HTMLElement>('.planner-item-context-submenu')!;
     expect(Number.parseFloat(priorityMenu.style.left)).toBeLessThan(Number.parseFloat(menu.style.left));
     const priorityTop = Number.parseFloat(priorityMenu.style.top);
 
-    act(() => getButton('Status aendern')!.focus());
+    act(() => getButton('Status ändern')!.focus());
     const statusMenu = document.querySelector<HTMLElement>('.planner-item-context-submenu')!;
     expect(Number.parseFloat(statusMenu.style.top)).toBeLessThan(priorityTop);
     expect(Number.parseFloat(statusMenu.style.top) + statusMenu.offsetHeight).toBe(342);
@@ -167,7 +167,7 @@ describe('PlannerItemContextMenu', () => {
     host.style.overflow = 'hidden';
     mockMenuLayout(500, 600);
     render();
-    act(() => getButton('Status aendern')!.focus());
+    act(() => getButton('Status ändern')!.focus());
     const backdrop = document.querySelector('.planner-item-context-backdrop')!;
     expect(backdrop.parentElement).toBe(document.body);
     expect(host.contains(backdrop)).toBe(false);

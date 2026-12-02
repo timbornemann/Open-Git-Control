@@ -64,7 +64,7 @@ export function CommitRowTooltip({ id, anchor, commit, refs, onMouseEnter, onMou
         <div className="commit-row-tooltip-stats" role="img" aria-label={t('generated.components.commit_graph.commitgraph.change_summary', commit.stats)}>
           <span aria-hidden="true">
             <Files size={14} />
-            {commit.stats.files} {t('ui.commitRowTooltip.files')}
+            {t('ui.counts.files', { count: commit.stats.files, value: commit.stats.files })}
           </span>
           <span className="commit-stats-additions" aria-hidden="true">
             +{commit.stats.additions}

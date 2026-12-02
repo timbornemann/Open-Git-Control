@@ -337,7 +337,10 @@ export const createWorkingDirectoryToolActions = ({ t, repoPath, setConfirmDialo
     }
     const contextItems = emptyFolders.slice(0, 10).map((folderPath) => ({ label: t('ui.workingDirectoryToolActions.emptyFolder'), value: folderPath }));
     if (emptyFolders.length > contextItems.length)
-      contextItems.push({ label: t('ui.workingDirectoryToolActions.more'), value: `${emptyFolders.length - contextItems.length} additional folders` });
+      contextItems.push({
+        label: t('ui.workingDirectoryToolActions.more'),
+        value: t('ui.workingDirectoryToolActions.additionalFolderCount', { count: emptyFolders.length - contextItems.length }),
+      });
     setConfirmDialog({
       variant: 'danger',
       title: t('ui.workingDirectoryToolActions.deleteEmptyFoldersDescription', { count: emptyFolders.length }),

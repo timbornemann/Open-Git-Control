@@ -168,7 +168,7 @@ export const BranchPanel: React.FC<Props> = ({
               <input
                 ref={newBranchInputRef}
                 type="text"
-                placeholder="branch-name"
+                placeholder={t('ui.inputExamples.branchName')}
                 data-tutorial="branch-name"
                 aria-label={t('ui.branchPanel.branchName')}
                 value={newBranchName}
@@ -207,9 +207,7 @@ export const BranchPanel: React.FC<Props> = ({
           <RepoCardContent className="repo-card-scroll">
             <div className="sidebar-group-wrap">
               <div>
-                <div className="sidebar-group-label">
-                  {t('generated.components.layout.sidebar.githubconnectedcontent.local_0a3c619d')} ({localBranches.length})
-                </div>
+                <div className="sidebar-group-label">{t('ui.branchPanel.localBranchCount', { count: localBranches.length })}</div>
                 <div className="sidebar-group-stack">
                   {localBranches.map(renderBranchRow)}
                   {localBranches.length === 0 && (
@@ -221,9 +219,7 @@ export const BranchPanel: React.FC<Props> = ({
               </div>
 
               <div>
-                <div className="sidebar-group-label">
-                  {t('generated.components.sidebar.branchpanel.remote_8a6f1451')} ({remoteBranches.length})
-                </div>
+                <div className="sidebar-group-label">{t('ui.branchPanel.remoteBranchCount', { count: remoteBranches.length })}</div>
                 <div className="sidebar-group-stack">
                   {remoteBranches.map(renderBranchRow)}
                   {remoteBranches.length === 0 && (

@@ -1,3 +1,6 @@
+import { useI18n } from '@/i18n';
+import { localizeError } from '@/shared/utilityMessages';
+import { createMessageError } from '@/i18nCore';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { gitClient } from '@/services/gitClient';
 import type { AnalyticsCoupling, RepositoryAnalyticsSnapshot } from '@/shared/ipc/repositoryAnalytics';
@@ -36,14 +39,14 @@ function loadCoupling(session: CouplingSession, snapshot: RepositoryAnalyticsSna
         limit: 200,
       });
       if (!task.active) return;
-      if (!result.success || !result.data) throw new Error(result.error || 'Unable to load file connections.');
+      if (!result.success || !result.data) throw result.error ? new Error(result.error) : createMessageError('ui.failures.connectionsRead');
       const batch = result.data;
       if (batch.offset !== offset || !Number.isSafeInteger(batch.total) || batch.total < 0 || (Number.isFinite(total) && batch.total !== total))
-        throw new Error('The connection report changed while loading.');
+        throw createMessageError('ui.failures.connectionsChanged');
       total = batch.total;
-      if (!batch.items.length && offset < total) throw new Error('The connection report is incomplete.');
+      if (!batch.items.length && offset < total) throw createMessageError('ui.failures.connectionsIncomplete');
       for (const row of batch.items) {
-        if (!('first' in row)) throw new Error('Invalid file connection data.');
+        if (!('first' in row)) throw createMessageError('ui.failures.connectionInvalid');
         collected.set(couplingPairKey(row), row);
       }
       offset += batch.items.length;
@@ -72,12 +75,13 @@ function loadCoupling(session: CouplingSession, snapshot: RepositoryAnalyticsSna
     task.active = false;
     session.task = undefined;
     session.failedAttempt = attempt;
-    session.data = { ...session.data!, pending: false, error: error instanceof Error ? error.message : String(error) };
+    session.data = { ...session.data!, pending: false, error: error instanceof Error ? error : String(error) };
     publish();
   });
 }
 
 export function useAnalyticsCoupling(snapshot: RepositoryAnalyticsSnapshot) {
+  const { t } = useI18n();
   const sessionKey = couplingContextKey(snapshot);
   const session = couplingSession(sessionKey)!;
   const version = couplingDataVersion(snapshot);
@@ -103,6 +107,7 @@ export function useAnalyticsCoupling(snapshot: RepositoryAnalyticsSnapshot) {
   }, [session, snapshot, retry, state.error]);
   return {
     ...state,
+    error: state.error ? localizeError(state.error, t) : '',
     sessionKey,
     retry: () => {
       session.failedAttempt = undefined;

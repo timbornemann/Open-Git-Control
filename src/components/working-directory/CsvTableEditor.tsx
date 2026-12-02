@@ -38,7 +38,7 @@ const parseForTable = (
 };
 
 export const CsvTableEditor: React.FC<Props> = ({ value, onChange, readOnly = false }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [delimiterOverride, setDelimiterOverride] = useState<CsvDelimiter | undefined>();
   const parsed = useMemo(() => parseForTable(value, t, delimiterOverride), [delimiterOverride, value, t]);
   if (!parsed.document) {
@@ -84,8 +84,8 @@ export const CsvTableEditor: React.FC<Props> = ({ value, onChange, readOnly = fa
     <div className="working-csv-editor">
       <div className="working-csv-editor__toolbar">
         <span className="working-csv-editor__summary">
-          {document.rows.length.toLocaleString()} {t('ui.csvTableEditor.rows')} · {columnCount.toLocaleString()} {t('ui.csvTableEditor.columns')} ·{' '}
-          {t('ui.csvTableEditor.delimiter')}:
+          {t('ui.counts.rows', { count: document.rows.length, value: document.rows.length.toLocaleString(locale) })} ·{' '}
+          {t('ui.counts.columns', { count: columnCount, value: columnCount.toLocaleString(locale) })} · {t('ui.csvTableEditor.delimiter')}:
         </span>
         <select
           data-tutorial="csv-delimiter"
@@ -117,8 +117,8 @@ export const CsvTableEditor: React.FC<Props> = ({ value, onChange, readOnly = fa
       {(rowsTruncated || columnsTruncated) && (
         <div className="working-csv-editor__notice">
           {t('ui.csvTableEditor.forResponsiveRenderingOnlyTheFirstVisibleRowCount', {
-            visibleRowCount: visibleRowCount.toLocaleString(),
-            visibleColumnCount: visibleColumnCount.toLocaleString(),
+            visibleRowCount: visibleRowCount.toLocaleString(locale),
+            visibleColumnCount: visibleColumnCount.toLocaleString(locale),
           })}
         </div>
       )}

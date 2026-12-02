@@ -273,7 +273,7 @@ describe('push secret-scan notification progress', () => {
       checkedLines: 12,
       pushScope: { mode: 'mixed', endpointCount: 2, totalCommits: 4, fallbackReasons: ['Full history scan for backup: remote objects unavailable locally.'] },
     });
-    expect(container.textContent).toContain('4 commits to check across 2 push endpoints');
+    expect(container.textContent).toContain('Commits to check: 4 · Push endpoints: 2');
     expect(container.textContent).toContain('remote objects unavailable locally');
     expect(bar()?.getAttribute('aria-valuenow')).toBe('50');
     expect(container.querySelector('[role="dialog"]')).toBeNull();
@@ -286,7 +286,7 @@ describe('push secret-scan notification progress', () => {
     await flush(() => completeScan({ success: true, data: { ...cleanScan, pushScope, notes: pushScope.fallbackReasons } }));
     await flush(() => completePush({ ...plan, planId: 'plan', state: 'success' }));
     expect(container.textContent).toContain('Remote objects unavailable locally');
-    expect(container.textContent).toContain('1 more explanations in Check details');
+    expect(container.textContent).toContain('1 more explanation in Check details');
     const result = [...container.querySelectorAll('button')].find((button) => button.textContent === 'Open transfer result')!;
     await flush(() => result.click());
     expect(container.querySelector('[role="dialog"]')?.textContent).toContain('Backup is unreachable');

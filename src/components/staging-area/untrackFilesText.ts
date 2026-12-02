@@ -1,3 +1,6 @@
+import { catalogMessageAliases } from '@/components/catalogMessageAliases';
+import { translateFromCatalog } from '@/i18nCore';
+import { APP_LANGUAGES } from '@/shared/languages';
 import type { CatalogTranslateFn } from '@/i18n';
 import type { UntrackBlockReason, UntrackScopeOption } from '@/shared/ipc/untrackFiles';
 
@@ -44,19 +47,27 @@ export function untrackPhaseText(phase: string, t: CatalogTranslateFn): string {
   }
 }
 
+const untrackSourceMessages = catalogMessageAliases({
+  'native.backend.untrackFiles.repositoryChangedInspectFilesAgain': 'ui.untrackFilesText.repositoryChangedInspectTheFilesAgain',
+  'native.backend.untrackFiles.tooManyMatchingFilesChooseSmallerFolderSingle': 'ui.untrackFilesText.tooManyMatchingFilesChooseASmaller',
+  'native.backend.untrackFiles.previewBelongsAnotherWindowRepository': 'ui.untrackFilesText.thisPreviewBelongsToAnotherWindowOr',
+  'native.backend.untrackFiles.selectionContainsUnavailableFile': 'ui.untrackFilesText.theSelectionContainsABlockedOrUnavailable',
+  'native.backend.gitScheduler.gitOperationAborted': 'ui.untrackFilesText.cancelledTheRemovalWasNotPublished',
+  'native.backend.privateIndex.gitIndexChangedOutsideLockYourDraftKept': 'ui.untrackFilesText.anotherProcessChangedTheIndexTheRemoval',
+  'native.backend.untrackFilesSnapshot.incompleteUnsupportedGitResponse': 'ui.untrackFilesText.theGitResponseIsIncompleteOrUnsupported',
+  'native.backend.untrackFilesSnapshot.incompleteGitIndexResponse': 'ui.untrackFilesText.theGitIndexCouldNotBeRead',
+  'native.backend.untrackFilesSnapshot.cannotDetermineCurrentBranchAndHEAD': 'ui.untrackFilesText.cannotDetermineTheCurrentBranchAndHead',
+});
+// Node's AbortError is external and can accompany the application's cancellation response.
+untrackSourceMessages.set('The operation was aborted', 'ui.untrackFilesText.cancelledTheRemovalWasNotPublished');
+const busyMessages = APP_LANGUAGES.map((language) =>
+  translateFromCatalog(language, 'native.backend.privateIndex.gitIndexBusyCloseOtherGitOperationAnd', { detail: '' }).trim(),
+);
+
 export function untrackErrorText(error: string, t: CatalogTranslateFn): string {
-  const messages: Record<string, string> = {
-    'Repository changed. Inspect the files again.': t('ui.untrackFilesText.repositoryChangedInspectTheFilesAgain'),
-    'Too many matching files. Choose a smaller folder or a single file.': t('ui.untrackFilesText.tooManyMatchingFilesChooseASmaller'),
-    'This preview belongs to another window or repository.': t('ui.untrackFilesText.thisPreviewBelongsToAnotherWindowOr'),
-    'The selection contains an unavailable file.': t('ui.untrackFilesText.theSelectionContainsABlockedOrUnavailable'),
-    'Git operation was aborted.': t('ui.untrackFilesText.cancelledTheRemovalWasNotPublished'),
-    'The operation was aborted': t('ui.untrackFilesText.cancelledTheRemovalWasNotPublished'),
-    'The Git index changed outside the lock. Your draft was kept.': t('ui.untrackFilesText.anotherProcessChangedTheIndexTheRemoval'),
-    'Incomplete or unsupported Git response.': t('ui.untrackFilesText.theGitResponseIsIncompleteOrUnsupported'),
-    'Incomplete Git index response.': t('ui.untrackFilesText.theGitIndexCouldNotBeRead'),
-    'Cannot determine the current branch and HEAD.': t('ui.untrackFilesText.cannotDetermineTheCurrentBranchAndHead'),
-  };
-  if (error.startsWith('The Git index is busy.')) return t('ui.untrackFilesText.theGitIndexIsBusyFinishThe');
-  return messages[error] ?? error;
+  const key = untrackSourceMessages.get(error);
+  if (key) return t(key);
+  if (busyMessages.some((prefix) => error.startsWith(prefix)) || error.startsWith('The Git index is busy.'))
+    return t('ui.untrackFilesText.theGitIndexIsBusyFinishThe');
+  return error;
 }

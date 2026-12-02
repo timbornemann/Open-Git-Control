@@ -1,3 +1,4 @@
+import { hostingResultLabel } from '../hosting/hostingLabels';
 import { DataPlaceholder } from '@/components/common/DataPlaceholder';
 import { queryClient } from '@/data/queryClient';
 import { resourceKey } from '@/data/clientCache';
@@ -71,7 +72,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
       try {
         const result = await githubClient.getWorkflowRunsPage({ owner, repo, branch: branch || undefined, status: status || undefined, page, perPage: 20 });
         if (currentRequest !== requestId.current) return;
-        if (!result.success) throw new Error(result.error || 'Actions-Läufe konnten nicht geladen werden.');
+        if (!result.success) throw new Error(result.error || t('ui.failures.actionsRead'));
         setRunPage(result.data);
         setSelectedRun((current) => (current ? result.data.runs.find((run) => run.id === current.id) || null : null));
         retryDelay.current = POLL_INTERVAL_MS;
@@ -89,7 +90,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
         }
       }
     },
-    [owner, repo, branch, status, page, setRunPage],
+    [owner, repo, branch, status, page, t, setRunPage],
   );
 
   useEffect(() => {
@@ -125,7 +126,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
       .getWorkflowJobsPage({ owner, repo, runId: selectedRun.id, page: jobsPage, perPage: 50 })
       .then((result) => {
         if (!active) return;
-        if (!result.success) throw new Error(result.error || 'Jobs konnten nicht geladen werden.');
+        if (!result.success) throw new Error(result.error || t('ui.failures.jobsRead'));
         setJobResult(result.data);
       })
       .catch((caught) => {
@@ -137,7 +138,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
     return () => {
       active = false;
     };
-  }, [owner, repo, selectedRun, jobsPage, setJobResult]);
+  }, [owner, repo, selectedRun, jobsPage, setJobResult, t]);
 
   const controlRun = async (run: GithubWorkflowRunDto, action: 'rerun' | 'cancel') => {
     setActionError(null);
@@ -247,7 +248,9 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
                   </small>
                 </span>
               </button>
-              <span className={`github-run-row__status github-run-row__status--${run.conclusion || run.status}`}>{run.conclusion || run.status}</span>
+              <span className={`github-run-row__status github-run-row__status--${run.conclusion || run.status}`}>
+                {hostingResultLabel(run.conclusion || run.status, t)}
+              </span>
               <div className="github-pr-row__actions">
                 <button
                   aria-label={t('ui.githubActions.openOnGitHub')}
@@ -277,7 +280,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
                           <div className="github-job" key={job.id}>
                             <div className="github-job__head">
                               <strong>{job.name}</strong>
-                              <span>{job.conclusion || job.status}</span>
+                              <span>{hostingResultLabel(job.conclusion || job.status, t)}</span>
                               <button onClick={() => void openExternalUrl(job.htmlUrl || run.htmlUrl)}>
                                 <ArrowUpRight size={14} /> {t('ui.githubActions.logsOnGitHub')}
                               </button>
@@ -286,7 +289,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
                               {job.steps.map((step) => (
                                 <li key={step.number}>
                                   <span>{step.name}</span>
-                                  <span>{step.conclusion || step.status}</span>
+                                  <span>{hostingResultLabel(step.conclusion || step.status, t)}</span>
                                 </li>
                               ))}
                             </ol>

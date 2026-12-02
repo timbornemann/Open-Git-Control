@@ -65,7 +65,7 @@ describe('PlannerProjectContextMenu', () => {
 
     expect(getButton('Todo erstellen')).toBeTruthy();
     expect(getButton('Projekt bearbeiten')).toBeTruthy();
-    expect(getButton('Projektidee loeschen')).toBeTruthy();
+    expect(getButton('Projektidee löschen')).toBeTruthy();
 
     act(() => getButton('Todo erstellen')?.click());
     expect(onCreateItem).toHaveBeenCalledWith(project.id);
@@ -76,7 +76,7 @@ describe('PlannerProjectContextMenu', () => {
     expect(onEdit).toHaveBeenCalledWith(project.id);
 
     render();
-    act(() => getButton('Projektidee loeschen')?.click());
+    act(() => getButton('Projektidee löschen')?.click());
     expect(onDelete).toHaveBeenCalledWith(project.id);
   });
 });

@@ -4,7 +4,7 @@ import { AnalyticsEmpty, AnalyticsTable, count, percent, percentWidth } from './
 import './analyticsContributors.css';
 
 export function AnalyticsContributors({ snapshot, onPerson }: { snapshot: RepositoryAnalyticsSnapshot; onPerson: (id: string) => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { project } = snapshot;
   const activity = new Map(snapshot.contributors.map((person) => [person.id, person]));
   const ownership = new Map(project.ownership.map((person) => [person.id, person]));
@@ -46,12 +46,12 @@ export function AnalyticsContributors({ snapshot, onPerson }: { snapshot: Reposi
                   </button>
                   <small>{person.email}</small>
                 </td>
-                <td>{historyReady ? count(changes?.commits ?? 0) : '—'}</td>
-                <td>{historyReady ? count(changes?.merges ?? 0) : '—'}</td>
-                <td>{historyReady ? count(changes?.files ?? 0) : '—'}</td>
-                <td className="analytics-added">{historyReady ? `+${count(changes?.additions ?? 0)}` : '—'}</td>
-                <td className="analytics-deleted">{historyReady ? `−${count(changes?.deletions ?? 0)}` : '—'}</td>
-                <td>{lines === null ? '—' : count(lines)}</td>
+                <td>{historyReady ? count(changes?.commits ?? 0, locale) : '—'}</td>
+                <td>{historyReady ? count(changes?.merges ?? 0, locale) : '—'}</td>
+                <td>{historyReady ? count(changes?.files ?? 0, locale) : '—'}</td>
+                <td className="analytics-added">{historyReady ? `+${count(changes?.additions ?? 0, locale)}` : '—'}</td>
+                <td className="analytics-deleted">{historyReady ? `−${count(changes?.deletions ?? 0, locale)}` : '—'}</td>
+                <td>{lines === null ? '—' : count(lines, locale)}</td>
                 <td>
                   {share === null ? (
                     '—'
@@ -74,12 +74,12 @@ export function AnalyticsContributors({ snapshot, onPerson }: { snapshot: Reposi
       <p className="analytics-description analytics-contributors-coverage">
         {snapshot.sections.includes('project') && (
           <>
-            {t('ui.analyticsContributors.lineCoverage')}: {count(project.blamedLines)} / {count(project.lines)}
+            {t('ui.analyticsContributors.lineCoverage')}: {count(project.blamedLines, locale)} / {count(project.lines, locale)}
             {project.lines > 0 && ` (${percent(project.blamedLines / project.lines)})`}
             {project.unblamedFiles > 0 && (
               <>
                 {' '}
-                · {count(project.unblamedFiles)} {t('ui.analyticsContributors.unattributedFiles', { count: project.unblamedFiles })}
+                · {count(project.unblamedFiles, locale)} {t('ui.analyticsContributors.unattributedFiles', { count: project.unblamedFiles })}
               </>
             )}
           </>

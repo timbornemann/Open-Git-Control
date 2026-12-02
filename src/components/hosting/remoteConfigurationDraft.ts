@@ -1,3 +1,4 @@
+import { createMessageError } from '@/i18nCore';
 import type { GitRemoteSnapshotDto, RemotePreferences, RemoteTransferAction } from '@/types/remoteTransfers';
 import { getRemoteTransferDefaults, rememberRemoteTransferSelection } from '@/utils/remoteTransferSelection';
 
@@ -99,7 +100,7 @@ export function stampRemoteConfiguration(snapshot: GitRemoteSnapshotDto, prefere
         : [action === 'fetch' ? preferences.fetchRemote : preferences.pullRemote].filter((name): name is string => Boolean(name));
     const mode = preferences.selectionModes?.[action] ?? 'ask';
     const names = configuredNames.length ? configuredNames : mode === 'remember' ? defaults.selectedRemoteNames : [];
-    if (mode === 'remember' && !names.length) throw new Error(`Select ${action === 'push' ? 'push targets' : `a ${action} source`} before saving.`);
+    if (mode === 'remember' && !names.length) throw createMessageError('ui.remoteSelectionRequired.' + action);
     if (names.length) {
       next = rememberRemoteTransferSelection(
         action,

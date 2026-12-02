@@ -1,5 +1,4 @@
 import type { CatalogTranslateFn } from '@/i18n';
-import { CONFLICT_LABELS } from './utils';
 
 export const getConflictLabelForCode = (code: string, t: CatalogTranslateFn) => {
   if (code === 'UU') return t('generated.components.staging_area.conflictresolverpanel.both_modified_8049c5d2');
@@ -9,5 +8,5 @@ export const getConflictLabelForCode = (code: string, t: CatalogTranslateFn) => 
   if (code === 'UA') return t('generated.components.staging_area.conflictresolverpanel.added_by_them_89aa7951');
   if (code === 'DU') return t('generated.components.staging_area.conflictresolverpanel.deleted_by_us_b5e00b54');
   if (code === 'UD') return t('generated.components.staging_area.conflictresolverpanel.deleted_by_them_4bf23bbf');
-  return CONFLICT_LABELS[code] || t('generated.components.staging_area.conflictresolverpanel.conflict_4f6ad783');
+  return t('generated.components.staging_area.conflictresolverpanel.conflict_4f6ad783');
 };

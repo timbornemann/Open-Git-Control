@@ -114,7 +114,7 @@ describe('console problem to editable planner draft', () => {
     expect(description.value).not.toContain('Unrelated preparation');
     expect(description.value).not.toContain('\u001b');
     expect(host.querySelectorAll('.dialog-modal select')[1]).toHaveProperty('value', 'bug');
-    expect(host.querySelector('input[placeholder="Bug, Feature, UI"]')).toHaveProperty('value', 'Bug');
+    expect(host.querySelector('input[name="tags"]')).toHaveProperty('value', 'Bug');
     expect(planner.createItem).not.toHaveBeenCalled();
     expect(planner.createRepositoryProject).not.toHaveBeenCalled();
 

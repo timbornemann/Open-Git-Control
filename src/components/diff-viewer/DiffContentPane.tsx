@@ -58,7 +58,7 @@ export const DiffContentPane: React.FC<DiffContentPaneProps> = ({
   lineSelection,
   lineSelectionReason,
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   if (isLoading) {
     return (
       <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
@@ -117,8 +117,8 @@ export const DiffContentPane: React.FC<DiffContentPaneProps> = ({
         <div className="diff-large-warning">
           <span>
             {t('ui.diffContentPane.largeDiffLengthLinesDisplayTruncatedTo', {
-              length: diffText.split('\n').length.toLocaleString(),
-              maxRenderLines: MAX_RENDER_LINES.toLocaleString(),
+              length: diffText.split('\n').length.toLocaleString(locale),
+              maxRenderLines: MAX_RENDER_LINES.toLocaleString(locale),
             })}
           </span>
           {!sourceTruncated && (

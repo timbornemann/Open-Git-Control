@@ -39,7 +39,7 @@ export function FileViewer({
   onNavigationGuardChange,
   onRequestChange,
 }: FileViewerProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const shortcuts = useKeyboardShortcuts();
   const showToast = useAppToast();
   const [localRequest, setLocalRequest] = useState<{ original: FileViewerRequest; next: FileViewerRequest } | null>(null);
@@ -207,7 +207,7 @@ export function FileViewer({
       )}
       {document.preview?.lfs && (
         <div className="file-viewer-notice">
-          Git LFS · {(document.preview.lfs.bytes / 1024 / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 })} MiB
+          Git LFS · {(document.preview.lfs.bytes / 1024 / 1024).toLocaleString(locale, { maximumFractionDigits: 1 })} MiB
         </div>
       )}
       {textFile && document.preview?.readOnlyReason && tab !== 'diff' && <div className="file-viewer-notice">{document.preview.readOnlyReason}</div>}

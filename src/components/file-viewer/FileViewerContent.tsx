@@ -45,7 +45,7 @@ export function FileViewerContent({
   onNavigateToCommit,
   onOpenStagedDiff,
 }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const openRepositoryPath = useOpenRepositoryPath();
   const { path, repoPath } = context;
   const { preview, text, update, save, loading } = document;
@@ -72,7 +72,7 @@ export function FileViewerContent({
   if (tab === 'history')
     return (
       <div className="file-viewer-panel">
-        <FileHistoryPanel {...history} formatDate={(date) => new Date(date).toLocaleString()} onSelectCommit={onNavigateToCommit} />
+        <FileHistoryPanel {...history} formatDate={(date) => new Date(date).toLocaleString(locale)} onSelectCommit={onNavigateToCommit} />
       </div>
     );
   if (tab === 'blame')
@@ -104,10 +104,7 @@ export function FileViewerContent({
         <p>
           {preview.reason === 'tooLarge' ? t('ui.fileViewerContent.thisFileExceedsThePreviewLimit') : t('ui.fileViewerContent.thisFileCannotBeDisplayedAsText')}
         </p>
-        <p>
-          {preview.bytes.toLocaleString()}
-          {t('ui.fileViewerContent.bytes')}
-        </p>
+        <p>{t('ui.counts.bytes', { count: preview.bytes, value: preview.bytes.toLocaleString(locale) })}</p>
         {preview.canLoadImage && (
           <button className="working-file-viewer__button" disabled={loading} onClick={() => void document.reload(true)}>
             {t('ui.fileViewerContent.showImageAnyway')}

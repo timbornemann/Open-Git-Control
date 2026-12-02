@@ -69,8 +69,8 @@ export function AnalyticsLanguages({ snapshot, compact = false }: { snapshot: Pi
             </span>
             {row.lines !== null && (
               <span className="analytics-language-details">
-                {row.files.toLocaleString(locale)} {t('ui.analyticsLanguages.fileCount', { count: row.files })} · {row.lines.toLocaleString(locale)}{' '}
-                {t('ui.analyticsLanguages.lineCount', { count: row.lines })}
+                {t('ui.counts.files', { count: row.files, value: row.files.toLocaleString(locale) })} ·{' '}
+                {t('ui.counts.lines', { count: row.lines, value: row.lines.toLocaleString(locale) })}
               </span>
             )}
           </div>
@@ -82,9 +82,7 @@ export function AnalyticsLanguages({ snapshot, compact = false }: { snapshot: Pi
               <span className="analytics-language-percent">{shareLabel(row.share)}</span>
             </>
           ) : (
-            <span className="analytics-language-count">
-              {row.files.toLocaleString(locale)} {t('ui.analyticsLanguages.fileCount', { count: row.files })}
-            </span>
+            <span className="analytics-language-count">{t('ui.counts.files', { count: row.files, value: row.files.toLocaleString(locale) })}</span>
           )}
         </li>
       ))}
@@ -107,7 +105,7 @@ export function AnalyticsLanguages({ snapshot, compact = false }: { snapshot: Pi
         {languageList(visible)}
         {limited && (
           <Button size="xs" variant="ghost" onClick={() => setShowAll(true)}>
-            {t('ui.analyticsLanguages.showAllTypes')} ({rows.length})
+            {t('ui.analyticsLanguages.showTypeCount', { count: rows.length })}
           </Button>
         )}
       </div>

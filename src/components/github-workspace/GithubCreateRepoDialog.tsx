@@ -88,7 +88,7 @@ export const GithubCreateRepoDialog: React.FC<Props> = ({ onClose, onCreated }) 
             pattern="[A-Za-z0-9._-]+"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="my-project"
+            placeholder={t('ui.inputExamples.projectName')}
           />
         </label>
         <label>

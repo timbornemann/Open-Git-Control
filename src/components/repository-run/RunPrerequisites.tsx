@@ -1,6 +1,6 @@
 import { AlertCircle, Check, RefreshCw } from 'lucide-react';
 import { useI18n } from '@/i18n';
-import { RUN_PROGRAM_LABELS, getRepositoryRunPrerequisiteIssues, type RepositoryRunPrerequisitesDto } from '@/shared/repositoryRunPrerequisites';
+import { runProgramLabel, getRepositoryRunPrerequisiteIssues, type RepositoryRunPrerequisitesDto } from '@/shared/repositoryRunPrerequisites';
 import type { RepositoryRunStepDto } from '@/types/repositoryRun';
 
 export function RunPrerequisites({
@@ -41,7 +41,7 @@ export function RunPrerequisites({
             return (
               <li key={check.program} data-state={state}>
                 {state === 'available' ? <Check size={13} /> : <AlertCircle size={13} />}
-                <span>{RUN_PROGRAM_LABELS[check.program]}</span>
+                <span>{runProgramLabel(check.program, t)}</span>
                 <small>
                   {state === 'available'
                     ? t('ui.runPrerequisites.available')
@@ -61,7 +61,7 @@ export function RunPrerequisites({
 export function RunPrerequisiteHint({ steps, report }: { steps: Array<Omit<RepositoryRunStepDto, 'id'>>; report?: RepositoryRunPrerequisitesDto }) {
   const { t } = useI18n();
   const { missing, unknown } = getRepositoryRunPrerequisiteIssues(steps, report);
-  const labels = (programs: typeof missing) => programs.map((program) => RUN_PROGRAM_LABELS[program]).join(', ');
+  const labels = (programs: typeof missing) => programs.map((program) => runProgramLabel(program, t)).join(', ');
   if (!missing.length && !unknown.length) return null;
   return (
     <span className="repository-run-prerequisite-hint" role="status">

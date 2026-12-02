@@ -26,9 +26,7 @@ export function AnalyticsChurn({ snapshot, onPeriod }: { snapshot: ChurnSnapshot
     <section className="analytics-section analytics-churn">
       <div className="analytics-churn-heading">
         <h3>{t('ui.analyticsChurn.codeChurn')}</h3>
-        <span>
-          {format.format(snapshot.filteredCommits)} {t('ui.analyticsChurn.commitsInFilter')}
-        </span>
+        <span>{t('ui.counts.filteredCommits', { count: snapshot.filteredCommits, value: format.format(snapshot.filteredCommits) })}</span>
       </div>
       <dl className="analytics-churn-metrics">
         {metrics.map(({ label, value, color }) => (
@@ -40,12 +38,8 @@ export function AnalyticsChurn({ snapshot, onPeriod }: { snapshot: ChurnSnapshot
       </dl>
       <div className="analytics-churn-balance">
         <div className="analytics-churn-balance-labels">
-          <span className="analytics-added">
-            + {t('ui.analyticsChurn.added')} · {percent(addedShare, locale)}
-          </span>
-          <span className="analytics-deleted">
-            − {t('ui.analyticsChurn.deleted')} · {percent(deletedShare, locale)}
-          </span>
+          <span className="analytics-added">{t('ui.analyticsChurn.addedShare', { share: percent(addedShare, locale) })}</span>
+          <span className="analytics-deleted">{t('ui.analyticsChurn.deletedShare', { share: percent(deletedShare, locale) })}</span>
         </div>
         <div
           className="analytics-churn-balance-track"

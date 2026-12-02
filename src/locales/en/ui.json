@@ -50,7 +50,8 @@
     "added": "Added",
     "modified": "Modified",
     "renamed": "Renamed",
-    "commit": "Commit "
+    "commit": "Commit ",
+    "commitPosition": "Commit {position} / {total}"
   },
   "input": {
     "pleaseFillLabel": "Please fill \"{label}\"."
@@ -121,12 +122,17 @@
     "stash": "Stash:",
     "currentlyCheckedOut": "Currently checked out:",
     "resolveConflicts": "Resolve conflicts",
-    "reviewRestoration": "Review restoration"
+    "reviewRestoration": "Review restoration",
+    "stashName": "Stash: {name} "
   },
   "branchChangeProgress": {
     "finishingCancellation": "Finishing cancellation …",
     "checkingFileContents": "Checking file contents",
-    "checkedCompletedOfTotalFiles": "Checked {completed} of {total} files"
+    "checkedCompletedOfTotalFiles": {
+      "$plural": "total",
+      "one": "Checked {completed} of {total} file",
+      "other": "Checked {completed} of {total} files"
+    }
   },
   "branchChangeReviewDialog": {
     "branchSwitch": "Branch switch:",
@@ -194,8 +200,13 @@
     "manualReview": "Manual review",
     "comparison": "Comparison",
     "lastCommit": "Last commit",
-    "unmergedCommitCountCommitsOutsideTheTargetHistory": "{unmergedCommitCount} commits outside the target history",
-    "upstream": "Upstream: "
+    "unmergedCommitCountCommitsOutsideTheTargetHistory": {
+      "$plural": "unmergedCommitCount",
+      "one": "{unmergedCommitCount} commit outside the target history",
+      "other": "{unmergedCommitCount} commits outside the target history"
+    },
+    "upstream": "Upstream: ",
+    "upstreamBranch": "Upstream: {branch}"
   },
   "branchCleanupDialog": {
     "cleanUpBranches": "Clean up branches",
@@ -233,7 +244,9 @@
     "noDeletableSuggestions": "No deletable suggestions.",
     "otherLocalBranchesManualReview": "Other local branches – manual review",
     "theseBranchesAreNotAutomaticSuggestionsYou": "These branches are not automatic suggestions. You can select them individually; deletion requires additional confirmation.",
-    "keepBlocked": "Keep / blocked"
+    "keepBlocked": "Keep / blocked",
+    "blockedBranchCount": "Keep / blocked ({count})",
+    "manualReviewCount": "Other local branches – manual review ({count})"
   },
   "branchCleanupText": {
     "containedInTheComparisonTarget": "Contained in the comparison target",
@@ -267,7 +280,8 @@
   },
   "commitFileDetails": {
     "fileHistoryIncludingNewerCommitsSelectAn": "File history including newer commits. Select an entry to open the change.",
-    "lastChangeToEachLineInThis": "Last change to each line in this revision."
+    "lastChangeToEachLineInThis": "Last change to each line in this revision.",
+    "commitRevision": "Commit {hash}"
   },
   "commitFileTree": {
     "added": "Added",
@@ -289,7 +303,8 @@
   "commitContextMenu": {
     "commitActions": "Commit actions",
     "showsOptionsForMergingCommitsAndBranches": "Shows options for merging commits and branches into your current branch.",
-    "mergesThisPointInHistoryIntoYour": "Merges this point in history into your current branch, creating a merge commit if needed."
+    "mergesThisPointInHistoryIntoYour": "Merges this point in history into your current branch, creating a merge commit if needed.",
+    "mergeCommit": "Merge {hash}"
   },
   "commitGraphContextMenuLayer": {
     "mergeOfShortHashCompleted": "Merge of {shortHash} completed."
@@ -386,7 +401,8 @@
     "parent": "Parent",
     "aNewRevertCommitWillBeCreated": "A new revert commit will be created and any resulting conflicts must be resolved.",
     "revertMerge": "Revert merge",
-    "successfullyRevertedMergeShortHash": "Successfully reverted merge {shortHash}."
+    "successfullyRevertedMergeShortHash": "Successfully reverted merge {shortHash}.",
+    "copiedHash": "Hash: {hash}"
   },
   "commitGraphMenuActions": {
     "editCommitMessage": "Edit commit message …",
@@ -480,7 +496,8 @@
   },
   "diffToolbar": {
     "previousHunk": "Previous hunk",
-    "nextHunk": "Next hunk"
+    "nextHunk": "Next hunk",
+    "hunkPosition": "Hunk {position}/{total}"
   },
   "diffViewerLabels": {
     "minsM": "{mins} m.",
@@ -838,7 +855,11 @@
     "showUpstreamPullRequests": "Show upstream pull requests",
     "actions": " Actions",
     "fork": "Fork",
-    "localPathsCountClones": "{localPathsCount} clones"
+    "localPathsCountClones": {
+      "$plural": "localPathsCount",
+      "one": "{localPathsCount} clone",
+      "other": "{localPathsCount} clones"
+    }
   },
   "hostingAuthenticationActions": {
     "signInWithToken": "Sign in with token",
@@ -882,11 +903,14 @@
     "loadMore": "Load more",
     "updating2": " · Updating …",
     "hosting": "Hosting",
-    "openLocalClonePath": "Open local clone · {path}"
+    "openLocalClonePath": "Open local clone · {path}",
+    "loadMoreFrom": "Load more · {connection}",
+    "openCloneAt": "Open local clone · {path}"
   },
   "hostingChangeRequestChecks": {
     "checkCiAtTheChangeRequestRevision": "Check CI at the change request revision",
-    "ci": "CI: "
+    "ci": "CI: ",
+    "ciState": "CI: {state}"
   },
   "hostingChangeRequests": {
     "thisServerDoesNotSupportAChange": "This server does not support a change request API.",
@@ -903,7 +927,9 @@
     "create": "create",
     "checkout": "Checkout",
     "merge": "Merge",
-    "draft": " · Draft"
+    "draft": " · Draft",
+    "createRequest": "Create {requestType}",
+    "reviewedRevision": "Merge this reviewed revision: #{number}"
   },
   "hostingCiPanel": {
     "runHistory": "Run history",
@@ -943,7 +969,8 @@
     "steps": "Steps",
     "logs": "Logs",
     "jobs": "Jobs",
-    "steps2": "Steps"
+    "steps2": "Steps",
+    "availableUntilDate": "Available until {date}"
   },
   "hostingCiRunList": {
     "branch": "Branch",
@@ -1002,7 +1029,8 @@
     "useThisGitHubCliAccount": "Use this GitHub CLI account:",
     "connectThisAccount": "Connect this account",
     "preparingConnection": "Preparing connection …",
-    "apiUrl": "API URL"
+    "apiUrl": "API URL",
+    "cliAccountPreview": "Use this GitHub CLI account: {username} · {host}"
   },
   "hostingConnections": {
     "hostingOperationFailed": "Hosting operation failed",
@@ -1285,7 +1313,8 @@
     "pushResult": "Push result",
     "checkDetails": "Check details",
     "useSeparateRemotesForUnsuccessfulGroupedEndpoints": "Use separate remotes for unsuccessful grouped endpoints or review a new normal group push. Targeted retry and force are unavailable with this Git version.",
-    "retryUnsuccessfulTargetsOnly": "Retry unsuccessful targets only"
+    "retryUnsuccessfulTargetsOnly": "Retry unsuccessful targets only",
+    "resultState": "Push result: {state}"
   },
   "pushTransferReview": {
     "reviewedRetry": "Reviewed retry",
@@ -1298,7 +1327,8 @@
     "checkDetails": "Check details",
     "retryCheck": "Retry check",
     "confirmForceWithLease": "Confirm force with lease",
-    "pushToTheseTargets": "Push to these targets"
+    "pushToTheseTargets": "Push to these targets",
+    "targetBranches": "Push targets · {branch} → {remotes}"
   },
   "remoteAddressEditor": {
     "remoteName": "Remote name",
@@ -1314,7 +1344,8 @@
     "pushUrlsFor": "Push URLs for ",
     "leaveEmptyToUseTheRepositoryAddress": "Leave empty to use the repository address. For multiple addresses, enter one per line.",
     "applyAddresses": "Apply addresses",
-    "appliesImmediatelyToThisRepositoryDoesNot": "Applies immediately to this repository. Does not start a transfer."
+    "appliesImmediatelyToThisRepositoryDoesNot": "Applies immediately to this repository. Does not start a transfer.",
+    "additionalFetchUrls": "Additional fetch addresses: {urls}"
   },
   "remoteBranchTracking": {
     "chooseAPullSourceFirst": "Choose a pull source first.",
@@ -1324,7 +1355,8 @@
     "current": "Current",
     "noUpstreamSet": "No upstream set",
     "setAsUpstream": "Set as upstream",
-    "newTracking": "New tracking"
+    "newTracking": "New tracking",
+    "newTrackingBranch": "New tracking: {branch} → {remote}/{target}"
   },
   "remoteConfigurationActions": {
     "targetSelectionWhenStarting": "Target selection when starting",
@@ -1366,7 +1398,9 @@
     "pull2": "Pull",
     "push": "Push ",
     "push2": "Push",
-    "actionSelectionMode": "{action} selection mode"
+    "actionSelectionMode": "{action} selection mode",
+    "activeProfileName": "Active profile: {name}",
+    "unavailableRemote": "{name} · no longer available — deselect or reconnect the remote"
   },
   "remoteConfigurationHosting": {
     "repositoryForPrsCiAndReleases": "Repository for PRs, CI and releases",
@@ -1444,7 +1478,8 @@
     "chooseAnAppAccount": "Choose an app account.",
     "enterTheRepositoryWebAddress": "Enter the repository web address.",
     "assignAppAccount": "Assign app account",
-    "removeAccountAssignment": "Remove account assignment"
+    "removeAccountAssignment": "Remove account assignment",
+    "appAccounts": "Signed in to the app: {accounts}"
   },
   "remoteEndpointEditor": {
     "remotesInThisRepository": "Remotes in this repository",
@@ -1486,7 +1521,8 @@
     "replayLocalCommitsOnTopOfThe": "Replay local commits on top of the fetched changes.",
     "combineHistoriesAndCreateAMergeCommit": "Combine histories and create a merge commit when needed.",
     "onlyMoveTheBranchForwardStopThe": "Only move the branch forward. Stop the pull if the branches have diverged.",
-    "appliesToNormalPullsInThisRepository": "Applies to normal pulls in this repository. Choices in the pull dropdown apply only once."
+    "appliesToNormalPullsInThisRepository": "Applies to normal pulls in this repository. Choices in the pull dropdown apply only once.",
+    "effectiveConfiguration": "Effective Git configuration: {behavior}"
   },
   "remoteTransferHost": {
     "secretScanPushPaused": "Secret scan · Push paused",
@@ -1531,7 +1567,9 @@
     "tagsDownloads": "Tags & downloads",
     "tagsNotes": "Tags & notes",
     "mergeRequests": "Merge Requests",
-    "pullRequests": "Pull Requests"
+    "pullRequests": "Pull Requests",
+    "externalCiStatus": "External CI build status",
+    "releases": "Releases"
   },
   "remoteConfigurationValidation": {
     "theActionTargetMissingIsNoLonger": "The {action} target “{missing}” is no longer connected. Choose a valid target or reconnect it.",
@@ -1569,7 +1607,11 @@
   },
   "secretScanNotification": {
     "fullHistoryScan": "Full history scan",
-    "remainingMoreExplanationsInCheckDetails": " · {remaining} more explanations in Check details",
+    "remainingMoreExplanationsInCheckDetails": {
+      "$plural": "remaining",
+      "one": " · {remaining} more explanation in Check details",
+      "other": " · {remaining} more explanations in Check details"
+    },
     "preparingSecretScan": "Preparing secret scan …",
     "secretScanCheckingStagedChanges": "Secret scan · Checking staged changes",
     "secretScanCheckingCommits": "Secret scan · Checking commits",
@@ -1577,11 +1619,23 @@
     "secretScanCheckingLfsContent": "Secret scan · Checking LFS content",
     "secretScanFinalChecks": "Secret scan · Final checks",
     "secretScanCompleted": "Secret scan completed",
-    "checkedLinesLinesChecked": "{checkedLines} lines checked",
+    "checkedLinesLinesChecked": {
+      "$plural": "total",
+      "one": "{checkedLines} line checked",
+      "other": "{checkedLines} lines checked"
+    },
     "noNewCommitsHistoryScanSkipped": "No new commits · History scan skipped",
-    "totalCommitsCommitsToCheckAcrossEndpointCountPush": "{totalCommits} commits to check across {endpointCount} push endpoints",
-    "countCount2CommitsLines": "{count} / {count2} commits · {lines}",
-    "reusedCommitsPreparedCommitChecksReused": "{reusedCommits} prepared commit checks reused",
+    "totalCommitsCommitsToCheckAcrossEndpointCountPush": "Commits to check: {totalCommits} · Push endpoints: {endpointCount}",
+    "countCount2CommitsLines": {
+      "$plural": "total",
+      "one": "{count} / {count2} commit · {lines}",
+      "other": "{count} / {count2} commits · {lines}"
+    },
+    "reusedCommitsPreparedCommitChecksReused": {
+      "$plural": "total",
+      "one": "{reusedCommits} prepared commit check reused",
+      "other": "{reusedCommits} prepared commit checks reused"
+    },
     "commitScanProgress": "Commit scan progress",
     "secretScanProgress": "Secret scan progress"
   },
@@ -1597,7 +1651,11 @@
     "upstreamSetForTheCurrentBranch": "Upstream set for the current branch."
   },
   "useRemoteTransferNotifications": {
-    "completedOfTargetsCountTargetsCompleted": "{completed} of {targetsCount} targets completed.",
+    "completedOfTargetsCountTargetsCompleted": {
+      "$plural": "targetsCount",
+      "one": "{completed} of {targetsCount} target completed.",
+      "other": "{completed} of {targetsCount} targets completed."
+    },
     "openBranchRecovery": "Open branch recovery",
     "resumePull": "Resume pull",
     "openTransferResult": "Open transfer result",
@@ -1708,7 +1766,11 @@
     "connectionFailedError": "Connection failed: {error}",
     "connectedProviderModelDetail": "Connected: {provider} / {model} ({detail})",
     "couldNotLoadModelsError": "Could not load models: {error}",
-    "dataCountModelSLoaded": "{dataCount} model(s) loaded."
+    "dataCountModelSLoaded": {
+      "$plural": "dataCount",
+      "one": "{dataCount} model loaded.",
+      "other": "{dataCount} models loaded."
+    }
   },
   "useWorkspaceDomain": {
     "repositoryLocatedButCouldNotBeOpened": "Repository located, but could not be opened: {message}",
@@ -1788,7 +1850,9 @@
       "$plural": "count",
       "one": "{count} version",
       "other": "{count} versions"
-    }
+    },
+    "lastVerifiedAt": "Last verified · {date}",
+    "versionsAtDestination": "{versions} at this destination"
   },
   "settingsAiSection": {
     "aiOutputLanguage": "AI output language",
@@ -1890,7 +1954,10 @@
     "noCompletedOperationsAvailable": "No completed operations available.",
     "completedJournalWithoutGitBackupReference": "Completed journal without Git backup reference",
     "gitMetadataBeforeBranchRepair": "Git metadata before branch repair",
-    "removeSelectedBackups": "Remove selected backups …"
+    "removeSelectedBackups": "Remove selected backups …",
+    "cleanupResult": "{date} · {size} · {files}",
+    "restorationDeadline": "Return period until {date}",
+    "cleanupBlockedReason": "Cleanup blocked: {reason}"
   },
   "settingsSystemSections": {
     "theIndependentRecoveryUpdaterHasOpened": "The independent recovery updater has opened.",
@@ -1905,7 +1972,8 @@
     "started": "Started",
     "running": "Running",
     "completed": "Completed",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "downloadProgress": "Download: {percent}% ({transferred} / {total})"
   },
   "settingsTutorialSection": {
     "theIntroductionCouldNotBeOpenedPlease": "The introduction could not be opened. Please try again.",
@@ -1947,7 +2015,11 @@
     "lastSuccessfulCheckLastCheckedAt": "Last successful check: {lastCheckedAt}"
   },
   "tutorialLessonRow": {
-    "stepsCountSteps": "{stepsCount} steps",
+    "stepsCountSteps": {
+      "$plural": "stepsCount",
+      "one": "{stepsCount} step",
+      "other": "{stepsCount} steps"
+    },
     "completed": "Completed",
     "practiceAgainTitle": "Practice again: {title}",
     "startLessonTitle": "Start lesson: {title}",
@@ -2100,7 +2172,11 @@
     "theRequestedPushSourceCouldNotBe": "The requested push source could not be fully read. Staged changes and the local HEAD history were still scanned for secrets.",
     "findingValue": "Finding {value}",
     "theRepositoryStateChangedRunTheSecret": "The repository state changed. Run the secret scan again before pushing.",
-    "findingsCountPotentialSecretHitSWereFound": "{findingsCount} potential secret hit(s) were found in changes that would be published.",
+    "findingsCountPotentialSecretHitSWereFound": {
+      "$plural": "findingsCount",
+      "one": "{findingsCount} potential secret was found in the changes to be published.",
+      "other": "{findingsCount} potential secrets were found in the changes to be published."
+    },
     "editAllowlist": "Edit allowlist",
     "allowlistFilesAndPush": "Allowlist files and push",
     "theSecretScanTimedOutAndWas": "The secret scan timed out and was cancelled. Start a fresh scan?",
@@ -2279,7 +2355,13 @@
     "noRepositoriesSavedYet": "No repositories saved yet.",
     "noMatchingRepositories": "No matching repositories.",
     "addRepository2": "Add repository",
-    "localWorkspace": "LOCAL WORKSPACE"
+    "localWorkspace": "LOCAL WORKSPACE",
+    "repositoryOrigin": "Origin: {origin}",
+    "visibleRepositoryCount": {
+      "$plural": "total",
+      "one": "{visible} of {total} repository",
+      "other": "{visible} of {total} repositories"
+    }
   },
   "localRepositoryContextMenu": {
     "couldNotOpenTheFolder": "Could not open the folder.",
@@ -2394,7 +2476,8 @@
     "refreshing": "Refreshing …",
     "commitsAndPrLinks": "Commits and PR links",
     "commits": "Commits",
-    "prs": ") · PRs ("
+    "prs": ") · PRs (",
+    "commitAndRequestCounts": "· Commits ({commits}) · PRs ({requests})"
   },
   "plannerWorkPhaseLabel": {
     "readyToStart": "Ready to start",
@@ -2426,7 +2509,8 @@
     "explicitlyLinkAVerifiedPr": "Explicitly link a verified PR",
     "choosePr": "Choose PR …",
     "lastServerCheck": "Last server check:",
-    "pullMergeRequests": "Pull / Merge Requests"
+    "pullMergeRequests": "Pull / Merge Requests",
+    "lastCheckedAt": "Last server check: {date}"
   },
   "plannerWorkSetupDialog": {
     "switchToTaskBranch": "Switch to task branch",
@@ -2568,7 +2652,11 @@
   },
   "recoveryHistory": {
     "chooseARestorePoint": "Choose a restore point",
-    "filteredCountEntries": "{filteredCount} entries",
+    "filteredCountEntries": {
+      "$plural": "filteredCount",
+      "one": "{filteredCount} entry",
+      "other": "{filteredCount} entries"
+    },
     "searchRecoveryPoints": "Search recovery points",
     "searchMessageCommitOrDate": "Search message, commit or date…",
     "clearSearch": "Clear search",
@@ -2651,7 +2739,8 @@
     "saveForThisProject": "Save for this project",
     "theseInstructionsAreSavedPermanentlyForThis": "These instructions are saved permanently for this repository and used for every AI generation.",
     "customInstructions": "Custom instructions",
-    "eGWriteInAFriendlyDirect": "E.g. write in a friendly, direct tone and describe user benefits before technical details."
+    "eGWriteInAFriendlyDirect": "E.g. write in a friendly, direct tone and describe user benefits before technical details.",
+    "projectInstructionFailure": "Project instructions could not be loaded or saved. {error}"
   },
   "releaseNotesWorkbench": {
     "releaseNotes": "Release notes",
@@ -2669,7 +2758,9 @@
     "earlyPreviewBetaRc": "Early preview (beta/RC).",
     "uploaded": "Uploaded",
     "published": "Published",
-    "createTag": "Create tag"
+    "createTag": "Create tag",
+    "characterCountLabel": "Characters: {count}",
+    "lineCountLabel": "Lines: {count}"
   },
   "releaseSubmitLabel": {
     "createRelease": "Create release",
@@ -2773,7 +2864,9 @@
     "commitsInFilter": "commits in filter",
     "lineChangesExcludeMergeDiffsBinaryFiles": "Line changes exclude merge diffs. Binary files and LFS pointers do not contribute text line counts.",
     "codeChurn": "Code Churn",
-    "percentAddedPercent2Deleted": "{percent} added, {percent2} deleted"
+    "percentAddedPercent2Deleted": "{percent} added, {percent2} deleted",
+    "deletedShare": "− Deleted · {share}",
+    "addedShare": "+ Added · {share}"
   },
   "analyticsChurnChart": {
     "noTextLineChangesForThisSelection": "No text line changes for this selection.",
@@ -2805,7 +2898,8 @@
     "projectRoot": "Project root",
     "otherAreas": "Other areas",
     "files": "files",
-    "additionsAddedDeletionsDeletedLines": "{additions} added, {deletions} deleted lines"
+    "additionsAddedDeletionsDeletedLines": "{additions} added, {deletions} deleted lines",
+    "fileShare": "{files} · {percent}"
   },
   "analyticsContributors": {
     "contributors": "Contributors",
@@ -2904,7 +2998,8 @@
     "weeks": "Weeks",
     "months": "Months",
     "filesTextLinesAndBlameComeFrom": "Files, text lines and blame come from this committed tree.",
-    "projectTree": "Project tree"
+    "projectTree": "Project tree",
+    "unavailableScope": "{scope} (unavailable)"
   },
   "analyticsHotspotHeatmap": {
     "repositoryRoot": "Repository root",
@@ -2936,7 +3031,8 @@
     "binaryLfs": "Binary / LFS",
     "lastChange": "Last change",
     "clickToAnalyzeDirectory": "Click to analyze directory",
-    "clickToOpenFileVersion": "Click to open file version"
+    "clickToOpenFileVersion": "Click to open file version",
+    "previousPath": "Previously: {path}"
   },
   "analyticsLanguages": {
     "other": "Other",
@@ -2958,7 +3054,8 @@
       "$plural": "count",
       "one": "line",
       "other": "lines"
-    }
+    },
+    "showTypeCount": "Show all types ({count})"
   },
   "analyticsNavigation": {
     "analyses": "Analyses"
@@ -2978,7 +3075,11 @@
     "versions": "Versions",
     "compareOtherVersions": "Compare other versions",
     "more": "more",
-    "noLocalVersionTagsAvailable": "No local version tags available."
+    "noLocalVersionTagsAvailable": "No local version tags available.",
+    "additionalTags": "+ {count} more",
+    "activitySummary": "{start} → {end} · {commits} · {merges}",
+    "tags": "Tags",
+    "commits": "Commits"
   },
   "analyticsReleaseComparison": {
     "newCommits": "New commits",
@@ -3021,7 +3122,8 @@
     "coverageNotes": "Coverage notes",
     "updated": "Updated",
     "resume": "Resume",
-    "localReportFromSavedAt": "Local report from {savedAt}"
+    "localReportFromSavedAt": "Local report from {savedAt}",
+    "lastUpdated": "Updated {time}"
   },
   "repositoryAnalyticsView": {
     "openALocalRepositoryToAnalyzeIts": "Open a local repository to analyze its Git data.",
@@ -3098,7 +3200,8 @@
     "additionalBranches": "Additional branches",
     "noLocalTags": "No local tags.",
     "tags": "Tags",
-    "targetBranchForName": "Target branch for {name}"
+    "targetBranchForName": "Target branch for {name}",
+    "additionalRefs": "Additional branches and tags · {branches} / {tags}"
   },
   "publicationSetupFields": {
     "createAnEmptyHostedRepositoryForThis": "Create an empty hosted repository for this local project. README, license and gitignore come from your existing history.",
@@ -3144,8 +3247,9 @@
     "makeFirstCommitInStaging": "Make first commit in Staging",
     "openHostedRepository": "Open hosted repository",
     "remoteConfiguration": "Remote configuration",
-    "contentCounts": "{commitCount} Commits · {branchCount} Branches · {tagCount} Tags",
-    "tagName": "Tag {name}"
+    "contentCounts": "Commits: {commitCount} · Branches: {branchCount} · Tags: {tagCount}",
+    "tagName": "Tag {name}",
+    "repositoryCreationStatus": "Repository created: {name} · {status}"
   },
   "repositoryCreationTarget": {
     "project": "Project",
@@ -3200,7 +3304,11 @@
     "repositoryCreatedAndConnectedMakeTheFirst": "Repository created and connected. Make the first commit in Staging, then resume here."
   },
   "repositoryRunActionEditor": {
-    "stepsCountStepS": "{stepsCount} step(s)",
+    "stepsCountStepS": {
+      "$plural": "stepsCount",
+      "one": "{stepsCount} step",
+      "other": "{stepsCount} steps"
+    },
     "notConfigured": "Not configured",
     "step": "Step",
     "stepName": "Step name",
@@ -3267,7 +3375,8 @@
       "$plural": "count",
       "one": "warning",
       "other": "warnings"
-    }
+    },
+    "elapsedSeconds": "{seconds} s"
   },
   "repositoryRunLinkedText": {
     "openInAppEditorLocation": "Open in app editor: {location}"
@@ -3286,7 +3395,11 @@
     "consoleOutput": "Console output",
     "noMatchingMessages": "No matching messages.",
     "waitingForOutput": "Waiting for output…",
-    "watchingCountPathsForChanges": "Watching {count} paths for changes",
+    "watchingCountPathsForChanges": {
+      "$plural": "count",
+      "one": "Watching {count} path for changes",
+      "other": "Watching {count} paths for changes"
+    },
     "showPaths": "Show paths",
     "updates": "Updates",
     "details": "Details"
@@ -3298,7 +3411,8 @@
     "technicalDetails": "Technical details",
     "showInConsole": "Show in console",
     "addAsBug": "Add as bug",
-    "copyBugInfo": "Copy bug info"
+    "copyBugInfo": "Copy bug info",
+    "technicalDetailCount": "Technical details ({count})"
   },
   "runPrerequisites": {
     "requiredPrograms": "Required programs",
@@ -3345,11 +3459,14 @@
       "$plural": "count",
       "one": "{count} match",
       "other": "{count} matches"
-    }
+    },
+    "riskLevel": "Risk: {level}"
   },
   "branchPanel": {
     "cleanUpBranches": "Clean up branches …",
-    "branchName": "Branch name"
+    "branchName": "Branch name",
+    "remoteBranchCount": "Remote ({count})",
+    "localBranchCount": "Local ({count})"
   },
   "repoList": {
     "couldNotOpenTheFolder": "Could not open the folder.",
@@ -3420,7 +3537,8 @@
       "$plural": "count",
       "one": "file",
       "other": "files"
-    }
+    },
+    "commitPlanProgress": "Commit plan · {completed}/{total}"
   },
   "commitMessageFields": {
     "newFeature": "New feature",
@@ -3467,8 +3585,11 @@
     "gitStatusCode": "Git status: {code}"
   },
   "conflictResolverHeader": {
-    "visibleConflictCountFiles": "{visibleConflictCount} files",
-    "n1File": "1 file",
+    "visibleConflictCountFiles": {
+      "$plural": "visibleConflictCount",
+      "one": "{visibleConflictCount} file",
+      "other": "{visibleConflictCount} files"
+    },
     "fileValueOfConflictPathsCount": "File {value} of {conflictPathsCount}",
     "blockValueOfConflictBlocksCount": " - Block {value} of {conflictBlocksCount}"
   },
@@ -3543,7 +3664,11 @@
     "untracked": "Untracked",
     "stageAllDisplayedUntrackedFiles": "Stage all displayed untracked files",
     "changedFiles": "Changed files",
-    "filesCountOfTotalFiles": "{filesCount} of {total} files"
+    "filesCountOfTotalFiles": {
+      "$plural": "total",
+      "one": "{filesCount} of {total} file",
+      "other": "{filesCount} of {total} files"
+    }
   },
   "stagingToolbar": {
     "searchFilesOrFolders": "Search files or folders",
@@ -3557,12 +3682,20 @@
   },
   "untrackFilesDialog": {
     "stopTrackingFiles": "Stop tracking files",
-    "stopTrackingSelectedCountFiles": "Stop tracking {selectedCount} files",
+    "stopTrackingSelectedCountFiles": {
+      "$plural": "selectedCount",
+      "one": "Stop tracking {selectedCount} file",
+      "other": "Stop tracking {selectedCount} files"
+    },
     "inspectAgain": "Inspect again",
     "cancelling": "Cancelling …",
     "localFilesAreKeptGitignoreIsNot": "Local files are kept. .gitignore is not changed.",
     "cancellingAndCheckingTheActualOutcome": "Cancelling and checking the actual outcome …",
-    "stoppedTrackingResultCountFilesLocalContentsWere": "Stopped tracking {resultCount} files. Local contents were kept.",
+    "stoppedTrackingResultCountFilesLocalContentsWere": {
+      "$plural": "resultCount",
+      "one": "Stopped tracking {resultCount} file. Local contents were kept.",
+      "other": "Stopped tracking {resultCount} files. Local contents were kept."
+    },
     "forPreviouslyCommittedFilesTheRemovalIs": "For previously committed files, the removal is now staged. Commit it to record it in history.",
     "scope": "Scope",
     "onlyFilesAlreadyIgnoredArePreselectedYou": "Only files already ignored are preselected. You can select other files individually.",
@@ -3570,10 +3703,26 @@
     "ignored": "Ignored",
     "notIgnoredWillAppearAsUntracked": "Not ignored · will appear as untracked",
     "noTrackedFilesInThisScope": "No tracked files in this scope.",
-    "selectedCountOfCandidatesCountFilesSelected": "{selectedCount} of {candidatesCount} files selected",
-    "chosenCountPreviouslyCommittedFilesRemovalWillBe": "{chosenCount} previously committed files: removal will be staged.",
-    "addedNewlyStagedFilesWillBeRemoved": "{added} newly staged files: will be removed from the index.",
-    "nonIgnoredFilesAreNotIgnoredAndCan": "{nonIgnored} files are not ignored and can be staged again afterwards."
+    "selectedCountOfCandidatesCountFilesSelected": {
+      "$plural": "candidatesCount",
+      "one": "{selectedCount} of {candidatesCount} file selected",
+      "other": "{selectedCount} of {candidatesCount} files selected"
+    },
+    "chosenCountPreviouslyCommittedFilesRemovalWillBe": {
+      "$plural": "chosenCount",
+      "one": "{chosenCount} previously committed file: removal will be staged.",
+      "other": "{chosenCount} previously committed files: removal will be staged."
+    },
+    "addedNewlyStagedFilesWillBeRemoved": {
+      "$plural": "added",
+      "one": "{added} newly staged file will be removed from the index.",
+      "other": "{added} newly staged files: will be removed from the index."
+    },
+    "nonIgnoredFilesAreNotIgnoredAndCan": {
+      "$plural": "nonIgnored",
+      "one": "{nonIgnored} file is not ignored and can be staged again afterwards.",
+      "other": "{nonIgnored} files are not ignored and can be staged again afterwards."
+    }
   },
   "restoreGuidedStash": {
     "theGuidedStashIsNoLongerAssigned": "The guided stash is no longer assigned. Review the saved changes."
@@ -3606,7 +3755,11 @@
   },
   "useAiCommit": {
     "warningsWarningsCount": " | Warnings: {warningsCount}",
-    "aiCommitSListExtra": "AI commit(s): {list}{extra}"
+    "aiCommitSListExtra": {
+      "$plural": "count",
+      "one": "AI commit: {list}{extra}",
+      "other": "AI commits: {list}{extra}"
+    }
   },
   "useCommitForm": {
     "couldNotStageTheAllowlist": "Could not stage the allowlist.",
@@ -3614,7 +3767,11 @@
     "theSecretScanBeforeTheCommitFailed": "The secret scan before the commit failed.",
     "theRepositoryStateChangedRunTheSecret": "The repository state changed. Run the secret scan again before committing.",
     "potentialSecretsDetectedBeforeCommit": "Potential secrets detected before commit",
-    "findingsCountPotentialSecretHitSWereFound": "{findingsCount} potential secret hit(s) were found in the staged changes.",
+    "findingsCountPotentialSecretHitSWereFound": {
+      "$plural": "findingsCount",
+      "one": "{findingsCount} potential secret was found in the staged changes.",
+      "other": "{findingsCount} potential secrets were found in the staged changes."
+    },
     "findingValue": "Finding {value}",
     "reviewTheFilesBeforeCommittingAllowlistingA": "Review the files before committing. Allowlisting a file suppresses future findings in that file. “Allowlist files and commit” stages the entire updated allowlist and includes it in the same commit.",
     "editAllowlist": "Edit allowlist",
@@ -3695,7 +3852,8 @@
     "noSupportedPackageManagerFoundUseThe": "No supported package manager found. Use the official installation instructions.",
     "theOperatingSystemRequestsAdministratorRightsWhen": "The operating system requests administrator rights when needed. Closing this dialog does not stop an installation in progress.",
     "officialInstructions": "Official instructions",
-    "idInstallation": "{id} installation"
+    "idInstallation": "{id} installation",
+    "packageSourceDetails": "Package source: {source} · {packageName}"
   },
   "systemToolsList": {
     "checkingSystemTools": "Checking system tools …",
@@ -3841,7 +3999,8 @@
     "words": "words",
     "lines": "lines",
     "lastModificationOnDisk": "Last modification on disk",
-    "modified": "Modified"
+    "modified": "Modified",
+    "modifiedAt": "Modified: {date}"
   },
   "workingDirectoryFileTools": {
     "noChangeWasNeeded": "No change was needed.",
@@ -3867,7 +4026,11 @@
     "validate": "Validate",
     "jsonMatchesTheSchema": "JSON matches the schema.",
     "schemaValidationFailed": "Schema validation failed",
-    "errorsCountIssueSFound": "{errorsCount} issue(s) found.",
+    "errorsCountIssueSFound": {
+      "$plural": "errorsCount",
+      "one": "{errorsCount} issue found.",
+      "other": "{errorsCount} issues found."
+    },
     "onlyTheFirst12IssuesAreShown": "Only the first 12 issues are shown.",
     "validationFailed": "Validation failed.",
     "copiedJsonPathJsonPath": "Copied JSON path: {jsonPath}",
@@ -3954,7 +4117,7 @@
   "projectPlannerContext": {
     "changeSavedButRefreshFailedMessage": "Change saved, but refresh failed: {message}",
     "repositoryWasCreatedButCouldNotBe": "Repository was created, but could not be activated: {message}",
-    "dieProjektplanungIstImLaufendenAppProzess": "Die Projektplanung ist im laufenden App-Prozess noch nicht verfuegbar. Bitte Open-Git-Control neu starten."
+    "dieProjektplanungIstImLaufendenAppProzess": "Project planning is not available in the running app yet. Please restart Open-Git-Control."
   },
   "useRepositoryProjectPrompt": {
     "addRepositoryToProjectPlanning": "Add repository to project planning?",
@@ -3972,7 +4135,7 @@
   "usePullRequests": {
     "pullRequestsCouldNotBeLoaded": "Pull requests could not be loaded.",
     "ciStatusIncompleteAtLeastOneGitHub": "CI status incomplete: at least one GitHub query failed.",
-    "workflowsCountWorkflowsValueChecks": "({workflowsCount} Workflows, {value} Checks)",
+    "workflowsCountWorkflowsValueChecks": "(Workflows: {workflowsCount}, checks: {value})",
     "ciPassedCounts": "CI passed {counts}",
     "ciFailedCounts": "CI failed {counts}",
     "ciPendingCounts": "CI pending {counts}",
@@ -3996,9 +4159,9 @@
     "staged": " staged",
     "unstaged": " unstaged",
     "untracked": " untracked",
-    "ladeWeitereCommits": "Lade weitere Commits...",
-    "mehrLaden": "Mehr laden",
-    "tagKonfliktLokalerUndRemoteTagZeigen": "Tag-Konflikt: Lokaler und Remote-Tag zeigen auf unterschiedliche Commits."
+    "ladeWeitereCommits": "Loading more commits…",
+    "mehrLaden": "Load more",
+    "tagKonfliktLokalerUndRemoteTagZeigen": "Tag conflict: the local and remote tags point to different commits."
   },
   "dataPlaceholder": {
     "loading": "Loading"
@@ -4010,8 +4173,8 @@
     "theBrowserFormIsUnavailable": "The browser form is unavailable."
   },
   "fileTimelineTooltip": {
-    "klickenZumAusklappen": "Klicken zum Ausklappen",
-    "klickenZumEinklappen": "Klicken zum Einklappen"
+    "klickenZumAusklappen": "Click to expand",
+    "klickenZumEinklappen": "Click to collapse"
   },
   "useFileBlame": {
     "couldNotLoadBlameData": "Could not load blame data."
@@ -4066,7 +4229,11 @@
   },
   "workingDirectoryContextMenu": {
     "fileActions": "File actions",
-    "entriesCountItemsSelected": "{entriesCount} items selected",
+    "entriesCountItemsSelected": {
+      "$plural": "entriesCount",
+      "one": "{entriesCount} item selected",
+      "other": "{entriesCount} items selected"
+    },
     "deleteSelected": "Delete selected",
     "addFile": "Add file",
     "addFolder": "Add folder",
@@ -4111,7 +4278,14 @@
     "noGitHistoryIsAvailableForThis": "No Git history is available for this file.",
     "latestChange": "Latest change",
     "gitInformationCouldNotBeFullyLoaded": "Git information could not be fully loaded: ",
-    "extensionFile": ".{extension} file"
+    "extensionFile": ".{extension} file",
+    "byteSize": {
+      "$plural": "count",
+      "one": "{value} byte",
+      "other": "{value} bytes"
+    },
+    "gitInfoFailure": "Git information could not be fully loaded: {error}",
+    "hashFailure": "Hashes could not be calculated: {error}"
   },
   "workingDirectorySearchPanel": {
     "couldNotSearchTheWorkingDirectory": "Could not search the working directory.",
@@ -4211,7 +4385,11 @@
     "path": "Path",
     "theRepositoryWorkingTreeWillChange": "The repository working tree will change.",
     "aFileOrFolderWithThatName": "A file or folder with that name already exists.",
-    "deleteTargetsCountEntriesPermanently": "Delete {targetsCount} entries permanently?",
+    "deleteTargetsCountEntriesPermanently": {
+      "$plural": "targetsCount",
+      "one": "Delete {targetsCount} entry permanently?",
+      "other": "Delete {targetsCount} entries permanently?"
+    },
     "deletePermanently": "Delete permanently?",
     "deleteTargetsCountSelectedEntriesFromTheWorking": "Delete {targetsCount} selected entries from the working directory?",
     "deleteValueFromTheWorkingDirectory": "Delete \"{value}\" from the working directory?",
@@ -4238,7 +4416,7 @@
     "aFolderWillBeAddedToThe": "A folder will be added to the working directory.",
     "fileActions": "File actions",
     "delete": "Delete",
-    "repository": "Repository/"
+    "repository": "Repository"
   },
   "useHtmlPreview": {
     "assetsUnavailableInThisVersionMissing": "Assets unavailable in this version: {missing}",
@@ -4392,6 +4570,11 @@
       "$plural": "count",
       "one": "Create an archive containing {count} selected entry.",
       "other": "Create an archive containing {count} selected entries."
+    },
+    "additionalFolderCount": {
+      "$plural": "count",
+      "one": "{count} additional folder",
+      "other": "{count} additional folders"
     }
   },
   "useGitHubAuth": {
@@ -4414,7 +4597,7 @@
     "monoLightGreen": "Mono Light Green"
   },
   "useCommitGraphGitActions": {
-    "unbekannterFehler": "Unbekannter Fehler"
+    "unbekannterFehler": "Unknown error"
   },
   "common": {
     "refresh": "Refresh",
@@ -4503,5 +4686,286 @@
     "contextChanged": "Transfer context changed.",
     "noContext": "No transfer context.",
     "defaultBranchChanged": "The remote default branch changed. Review recovery again."
+  },
+  "feedbackAreas": {
+    "repositoryWorkspace": "Repository workspace",
+    "commitGraph": "Commit graph",
+    "stagingAndCommits": "Staging and commits",
+    "diffViewer": "Diff viewer",
+    "conflictResolver": "Conflict resolver",
+    "githubIntegration": "GitHub integration",
+    "releaseCreator": "Release creator",
+    "projectPlanning": "Project planning",
+    "settings": "Settings",
+    "packagingAndAutoUpdate": "Packaging and auto-update",
+    "other": "Other"
+  },
+  "secretScanRules": {
+    "openaiProjectApiKey": "OpenAI Project API Key",
+    "openaiServiceAccountApiKey": "OpenAI Service Account API Key",
+    "anthropicApiKey": "Anthropic API Key",
+    "googleApiKey": "Google API Key",
+    "groqApiKey": "Groq API Key",
+    "openrouterApiKey": "OpenRouter API Key",
+    "huggingFaceAccessToken": "Hugging Face Access Token",
+    "replicateApiToken": "Replicate API Token",
+    "xaiApiKey": "xAI API Key",
+    "perplexityApiKey": "Perplexity API Key",
+    "togetherAiApiKey": "Together AI API Key",
+    "fireworksAiApiKey": "Fireworks AI API Key",
+    "awsAccessKeyId": "AWS Access Key ID",
+    "githubToken": "GitHub Token",
+    "githubFineGrainedPat": "GitHub Token (fine-grained)",
+    "slackToken": "Slack Token",
+    "stripeLiveKey": "Stripe Live Key",
+    "jwtToken": "JSON Web Token (JWT)"
+  },
+  "runActions": {
+    "run": "run",
+    "test": "test",
+    "format": "format",
+    "start": "start",
+    "build": "build"
+  },
+  "mergeMethods": {
+    "merge": "merge",
+    "squash": "squash",
+    "rebase": "rebase",
+    "fastForward": "fast-forward"
+  },
+  "inputExamples": {
+    "bugFeatureUi": "Bug, Feature, UI",
+    "branchName": "branch-name",
+    "projectName": "my-project",
+    "sharedExceptions": "# Shared exceptions\npath:docs/example.env\nregex:DUMMY_[A-Z]+"
+  },
+  "failures": {
+    "timelineRead": "The timeline could not be read.",
+    "timelineFilters": "The timeline filters could not be read.",
+    "timelineIncomplete": "The timeline filter response is incomplete.",
+    "connectionsRead": "Unable to load file connections.",
+    "connectionsChanged": "The connection report changed while loading.",
+    "connectionsIncomplete": "The connection report is incomplete.",
+    "connectionInvalid": "Invalid file connection data.",
+    "jsonInvalid": "Invalid JSON/JSONC.",
+    "jsonProperty": "Invalid JSON/JSONC object property.",
+    "jsonSort": "JSONC keys cannot be sorted without removing comments. Remove the comments or use a strict JSON file.",
+    "remoteTagsRead": "Remote tag state could not be read.",
+    "invalidPush": "Invalid prepared push.",
+    "branchBusy": "Finish the current branch change first.",
+    "iconSource": "Repository image could not be read.",
+    "iconNotVisible": "Repository logo is not currently displayed.",
+    "iconsRead": "Repository logos could not be loaded.",
+    "iconsUnavailable": "Repository logo API is unavailable.",
+    "branchLimit": "Too many branches to list completely.",
+    "catalogLimit": "Repository catalog exceeds the supported page limit.",
+    "accountChanged": "The hosting account changed. Reload this view.",
+    "fileVersionRead": "Could not load the selected file version.",
+    "fileVersionSave": "Could not save the selected file version.",
+    "setupRemote": "Configure a remote and select its hosting account.",
+    "bindingChanged": "Remote endpoint or account binding changed. Review the remote configuration.",
+    "actionsRead": "Could not load workflow runs.",
+    "jobsRead": "Could not load jobs.",
+    "requestsRead": "Could not load pull requests.",
+    "requestCreate": "Could not create the pull request.",
+    "branchCheck": "Could not check the local branch.",
+    "alreadySigningIn": "A sign-in is already in progress.",
+    "authFlowRunning": "A sign-in flow is already in progress.",
+    "invalidToken": "Invalid token. Check its permissions.",
+    "authFailed": "Authentication failed.",
+    "encryptionUnavailable": "OS encryption is not available; the token was not persisted.",
+    "notesRead": "Could not load saved user notes.",
+    "commitsRead": "Failed to fetch commits.",
+    "remoteTagAdoption": "Remote tag \"{name}\" could not be adopted.",
+    "lfsRead": "Git LFS inspection failed.",
+    "repositoryInactive": "Requested repository is no longer active.",
+    "repositoryDetails": "Could not load repository details."
+  },
+  "remoteSelectionRequired": {
+    "push": "Select push targets before saving.",
+    "pull": "Select a pull source before saving.",
+    "fetch": "Select a fetch source before saving."
+  },
+  "editorPhrases": {
+    "find": "Find",
+    "replaceField": "Replace",
+    "next": "next",
+    "previous": "previous",
+    "all": "all",
+    "matchCase": "match case",
+    "regexp": "regexp",
+    "byWord": "by word",
+    "replace": "replace",
+    "replaceAll": "replace all",
+    "close": "close",
+    "goToLine": "Go to line",
+    "go": "go",
+    "currentMatch": "current match",
+    "onLine": "on line",
+    "replacedMatches": "replaced {count} matches",
+    "replacedMatch": "replaced match on line {line}",
+    "foldedCode": "folded code",
+    "foldLine": "Fold line",
+    "unfoldLine": "Unfold line",
+    "unfold": "unfold",
+    "foldedLines": "Folded lines",
+    "unfoldedLines": "Unfolded lines",
+    "to": "to",
+    "completions": "Completions",
+    "controlCharacter": "Control character",
+    "diagnostics": "Diagnostics",
+    "noDiagnostics": "No diagnostics",
+    "selectionDeleted": "Selection deleted"
+  },
+  "counts": {
+    "files": {
+      "$plural": "count",
+      "one": "{value} file",
+      "other": "{value} files"
+    },
+    "lines": {
+      "$plural": "count",
+      "one": "{value} line",
+      "other": "{value} lines"
+    },
+    "rows": {
+      "$plural": "count",
+      "one": "{value} row",
+      "other": "{value} rows"
+    },
+    "columns": {
+      "$plural": "count",
+      "one": "{value} column",
+      "other": "{value} columns"
+    },
+    "characters": {
+      "$plural": "count",
+      "one": "{value} character",
+      "other": "{value} characters"
+    },
+    "words": {
+      "$plural": "count",
+      "one": "{value} word",
+      "other": "{value} words"
+    },
+    "textFiles": {
+      "$plural": "count",
+      "one": "{value} text file",
+      "other": "{value} text files"
+    },
+    "otherEntries": {
+      "$plural": "count",
+      "one": "{value} other entry",
+      "other": "{value} other entries"
+    },
+    "uncommittedChanges": {
+      "$plural": "count",
+      "one": "{value} uncommitted file change",
+      "other": "{value} uncommitted file changes"
+    },
+    "conflicts": {
+      "$plural": "count",
+      "one": "{value} conflict",
+      "other": "{value} conflicts"
+    },
+    "staged": {
+      "$plural": "count",
+      "one": "{value} staged",
+      "other": "{value} staged"
+    },
+    "unstaged": {
+      "$plural": "count",
+      "one": "{value} unstaged",
+      "other": "{value} unstaged"
+    },
+    "untracked": {
+      "$plural": "count",
+      "one": "{value} untracked",
+      "other": "{value} untracked"
+    },
+    "errors": {
+      "$plural": "count",
+      "one": "{value} error",
+      "other": "{value} errors"
+    },
+    "warnings": {
+      "$plural": "count",
+      "one": "{value} warning",
+      "other": "{value} warnings"
+    },
+    "remotes": {
+      "$plural": "count",
+      "one": "{value} remote",
+      "other": "{value} remotes"
+    },
+    "repositories": {
+      "$plural": "count",
+      "one": "{value} repository",
+      "other": "{value} repositories"
+    },
+    "connections": {
+      "$plural": "count",
+      "one": "{value} connection",
+      "other": "{value} connections"
+    },
+    "filteredCommits": {
+      "$plural": "count",
+      "one": "{value} commit in filter",
+      "other": "{value} commits in filter"
+    },
+    "mergeCommits": {
+      "$plural": "count",
+      "one": "{value} merge commit in history",
+      "other": "{value} merge commits in history"
+    },
+    "bytes": {
+      "$plural": "count",
+      "one": "{value} byte",
+      "other": "{value} bytes"
+    }
+  },
+  "diagnosticsReport": {
+    "rendererCache": "Renderer data cache"
+  },
+  "resultStates": {
+    "success": "success",
+    "successful": "successful",
+    "passed": "passed",
+    "failed": "failed",
+    "failure": "failure",
+    "error": "error",
+    "cancelled": "cancelled",
+    "canceled": "canceled",
+    "declined": "declined",
+    "running": "running",
+    "in_progress": "in_progress",
+    "pending": "pending",
+    "queued": "queued",
+    "waiting": "waiting",
+    "manual": "manual",
+    "completed": "completed",
+    "neutral": "neutral",
+    "skipped": "skipped",
+    "stale": "stale",
+    "unknown": "unknown",
+    "timed_out": "timed_out",
+    "action_required": "action_required",
+    "partial": "partial",
+    "up-to-date": "up-to-date",
+    "rejected": "rejected",
+    "created": "created",
+    "existing": "existing",
+    "conflict": "conflict",
+    "open": "open",
+    "closed": "closed",
+    "merged": "merged"
+  },
+  "plannerDefaultTags": {
+    "idea": "Idea",
+    "bug": "Bug",
+    "planned": "Planned",
+    "in-progress": "In progress",
+    "blocked": "Blocked",
+    "done": "Done"
   }
 }

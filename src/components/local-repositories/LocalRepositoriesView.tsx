@@ -113,9 +113,7 @@ export const LocalRepositoriesView: React.FC = () => {
         </select>
       </div>
       <div className="local-repositories-view__results" role="status">
-        <span>
-          {visible.length} {t('ui.localRepositoriesView.of')} {repository.openRepos.length} {t('ui.localRepositoriesView.repositories')}
-        </span>
+        <span>{t('ui.localRepositoriesView.visibleRepositoryCount', { visible: visible.length, total: repository.openRepos.length })}</span>
         {repository.isRestoringRepos && (
           <span className="local-repositories-view__restoring">
             <Loader2 size={13} className="spin" /> {t('ui.localRepositoriesView.checkingSavedEntries')}
@@ -154,7 +152,7 @@ export const LocalRepositoriesView: React.FC = () => {
                     </span>
                     {origin && (
                       <span className="local-repositories-view__origin" title={origin}>
-                        {t('ui.localRepositoriesView.origin')}: {origin}
+                        {t('ui.localRepositoriesView.repositoryOrigin', { origin })}
                       </span>
                     )}
                   </button>

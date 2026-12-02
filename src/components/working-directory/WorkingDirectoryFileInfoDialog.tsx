@@ -12,8 +12,8 @@ type Props = {
   onClose: () => void;
 };
 
-const formatBytes = (bytes: number): string => {
-  if (bytes < 1024) return `${bytes.toLocaleString()} bytes`;
+const formatBytes = (bytes: number, locale: string, t: CatalogTranslateFn): string => {
+  if (bytes < 1024) return t('ui.workingDirectoryFileInfoDialog.byteSize', { count: bytes, value: bytes.toLocaleString(locale) });
   const units = ['KB', 'MB', 'GB', 'TB'];
   let value = bytes;
   let unitIndex = -1;
@@ -21,13 +21,13 @@ const formatBytes = (bytes: number): string => {
     value /= 1024;
     unitIndex += 1;
   } while (value >= 1024 && unitIndex < units.length - 1);
-  return `${value.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${units[unitIndex]}`;
+  return `${value.toLocaleString(locale, { maximumFractionDigits: 1 })} ${units[unitIndex]}`;
 };
 
-const formatDate = (value: string): string => {
+const formatDate = (value: string, locale: string): string => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' }).format(date);
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'medium' }).format(date);
 };
 
 const getGitStatusLabel = (info: WorkingDirectoryFileInfoDto['git'], t: CatalogTranslateFn): string => {
@@ -41,21 +41,21 @@ const getGitStatusLabel = (info: WorkingDirectoryFileInfoDto['git'], t: CatalogT
 };
 
 const CommitSummary: React.FC<{ label: string; commit: GitFileHistoryEntryDto }> = ({ label, commit }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <div className="working-file-info__commit">
       <span className="working-file-info__commit-label">{label}</span>
       <strong title={commit.hash}>{commit.abbrevHash}</strong>
       <span>{commit.subject || t('ui.workingDirectoryFileInfoDialog.noCommitMessage')}</span>
       <small>
-        {commit.author} · {formatDate(commit.date)}
+        {commit.author} · {formatDate(commit.date, locale)}
       </small>
     </div>
   );
 };
 
 export const WorkingDirectoryFileInfoDialog: React.FC<Props> = ({ repoPath, path, onClose }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [info, setInfo] = useState<WorkingDirectoryFileInfoDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -109,13 +109,13 @@ export const WorkingDirectoryFileInfoDialog: React.FC<Props> = ({ repoPath, path
                   : t('ui.workingDirectoryFileInfoDialog.fileWithoutExtension')}
               </dd>
               <dt>{t('ui.workingDirectoryFileInfoDialog.size')}</dt>
-              <dd>{formatBytes(info.bytes)}</dd>
+              <dd>{formatBytes(info.bytes, locale, t)}</dd>
               <dt>{t('ui.workingDirectoryFileInfoDialog.created')}</dt>
-              <dd>{formatDate(info.createdAt)}</dd>
+              <dd>{formatDate(info.createdAt, locale)}</dd>
               <dt>{t('ui.workingDirectoryFileInfoDialog.modified')}</dt>
-              <dd>{formatDate(info.modifiedAt)}</dd>
+              <dd>{formatDate(info.modifiedAt, locale)}</dd>
               <dt>{t('ui.workingDirectoryFileInfoDialog.lastAccessed')}</dt>
-              <dd>{formatDate(info.accessedAt)}</dd>
+              <dd>{formatDate(info.accessedAt, locale)}</dd>
               <dt>{t('ui.workingDirectoryFileInfoDialog.writable')}</dt>
               <dd>{info.readOnly ? t('ui.workingDirectoryFileInfoDialog.no') : t('ui.workingDirectoryFileInfoDialog.yes')}</dd>
             </dl>
@@ -130,10 +130,7 @@ export const WorkingDirectoryFileInfoDialog: React.FC<Props> = ({ repoPath, path
               </dl>
             )}
             {info.hashError && (
-              <p className="working-file-info__error">
-                {t('ui.workingDirectoryFileInfoDialog.hashesCouldNotBeCalculated')}
-                {info.hashError}
-              </p>
+              <p className="working-file-info__error">{t('ui.workingDirectoryFileInfoDialog.hashFailure', { error: info.hashError ?? '' })}</p>
             )}
           </section>
 
@@ -143,7 +140,7 @@ export const WorkingDirectoryFileInfoDialog: React.FC<Props> = ({ repoPath, path
               <dt>{t('ui.workingDirectoryFileInfoDialog.status')}</dt>
               <dd>{getGitStatusLabel(info.git, t)}</dd>
               <dt>{t('ui.workingDirectoryFileInfoDialog.changesInHistory')}</dt>
-              <dd>{info.git.historyCount.toLocaleString()}</dd>
+              <dd>{info.git.historyCount.toLocaleString(locale)}</dd>
             </dl>
             {info.git.firstCommit ? (
               <CommitSummary label={t('ui.workingDirectoryFileInfoDialog.firstAddedToGit')} commit={info.git.firstCommit} />
@@ -152,10 +149,7 @@ export const WorkingDirectoryFileInfoDialog: React.FC<Props> = ({ repoPath, path
             )}
             {info.git.latestCommit && <CommitSummary label={t('ui.workingDirectoryFileInfoDialog.latestChange')} commit={info.git.latestCommit} />}
             {info.git.error && (
-              <p className="working-file-info__error">
-                {t('ui.workingDirectoryFileInfoDialog.gitInformationCouldNotBeFullyLoaded')}
-                {info.git.error}
-              </p>
+              <p className="working-file-info__error">{t('ui.workingDirectoryFileInfoDialog.gitInfoFailure', { error: info.git.error ?? '' })}</p>
             )}
           </section>
         </>

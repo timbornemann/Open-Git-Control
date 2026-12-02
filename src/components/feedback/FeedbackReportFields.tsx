@@ -6,6 +6,20 @@ import { useI18n } from '@/i18n';
 import { FEEDBACK_DIAGNOSTICS_MAX, FEEDBACK_REPORT_AREAS, FEEDBACK_TEXT_MAX, FEEDBACK_TITLE_MAX, type FeedbackReportAreaDto } from '@/types/feedbackDtos';
 import type { FeedbackReportDraft } from './useFeedbackReportDraft';
 
+const areaLabels: Record<FeedbackReportAreaDto, string> = {
+  'Repository workspace': 'ui.feedbackAreas.repositoryWorkspace',
+  'Commit graph': 'ui.feedbackAreas.commitGraph',
+  'Staging and commits': 'ui.feedbackAreas.stagingAndCommits',
+  'Diff viewer': 'ui.feedbackAreas.diffViewer',
+  'Conflict resolver': 'ui.feedbackAreas.conflictResolver',
+  'GitHub integration': 'ui.feedbackAreas.githubIntegration',
+  'Release creator': 'ui.feedbackAreas.releaseCreator',
+  'Project planning': 'ui.feedbackAreas.projectPlanning',
+  Settings: 'ui.feedbackAreas.settings',
+  'Packaging and auto-update': 'ui.feedbackAreas.packagingAndAutoUpdate',
+  Other: 'ui.feedbackAreas.other',
+};
+
 type Props = { draft: FeedbackReportDraft; disabled: boolean; initialFocusRef: RefObject<HTMLTextAreaElement> };
 
 export function FeedbackReportFields({ draft, disabled, initialFocusRef }: Props) {
@@ -101,7 +115,7 @@ export function FeedbackReportFields({ draft, disabled, initialFocusRef }: Props
             <select value={draft.area} disabled={disabled} onChange={(event) => draft.setArea(event.target.value as FeedbackReportAreaDto)}>
               {FEEDBACK_REPORT_AREAS.map((option) => (
                 <option key={option} value={option}>
-                  {option}
+                  {t(areaLabels[option])}
                 </option>
               ))}
             </select>

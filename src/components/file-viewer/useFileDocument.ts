@@ -1,3 +1,5 @@
+import { createMessageError } from '@/i18nCore';
+import { localizeError } from '@/shared/utilityMessages';
 import { useI18n } from '@/i18n';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { freshRead, peekResource } from '@/data/clientCache';
@@ -23,6 +25,8 @@ const cachedPreview = (context: RepositoryFileContextDto) => {
 
 export function useFileDocument(context: RepositoryFileContextDto, refreshTrigger: number, onSaved: () => void, onError: (message: string) => void) {
   const { t } = useI18n();
+  const translate = useRef(t);
+  translate.current = t;
   const key = fileViewerIdentity(context);
   const keyRef = useRef<string | null>(key);
   keyRef.current = key;
@@ -31,7 +35,7 @@ export function useFileDocument(context: RepositoryFileContextDto, refreshTrigge
   stateRef.current = state;
   const [loading, setLoading] = useState(!state.preview);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | Error | null>(null);
   const generationRef = useRef(0);
   const saveRef = useRef<Promise<boolean> | null>(null);
   const saveGenerationRef = useRef(0);
@@ -46,7 +50,7 @@ export function useFileDocument(context: RepositoryFileContextDto, refreshTrigge
         const result = await freshRead(() => gitClient.getRepositoryFilePreview({ ...context, ...(allowLargeImage ? { allowLargeImage: true } : {}) }));
         if (keyRef.current !== key || generationRef.current !== generation) return;
         if (!result.success) {
-          setError(result.error || 'Could not load the selected file version.');
+          setError(result.error || createMessageError('ui.failures.fileVersionRead'));
           return;
         }
         if (!dirtyDocument(stateRef.current) && !saveRef.current) {
@@ -56,12 +60,12 @@ export function useFileDocument(context: RepositoryFileContextDto, refreshTrigge
         }
       } catch (error) {
         if (keyRef.current === key && generationRef.current === generation)
-          setError(error instanceof Error ? error.message : t('ui.useFileDocument.couldNotLoadFile'));
+          setError(error instanceof Error ? error : createMessageError('ui.useFileDocument.couldNotLoadFile'));
       } finally {
         if (keyRef.current === key && generationRef.current === generation) setLoading(false);
       }
     },
-    [context, key, t],
+    [context, key],
   );
 
   useLayoutEffect(() => {
@@ -113,7 +117,7 @@ export function useFileDocument(context: RepositoryFileContextDto, refreshTrigge
           expectedVersion: captured.preview!.version,
         });
         if (keyRef.current !== key || operation !== saveGenerationRef.current) return false;
-        if (!result.success) throw new Error(result.error || 'Could not save the selected file version.');
+        if (!result.success) throw result.error ? new Error(result.error) : createMessageError('ui.failures.fileVersionSave');
         const current = stateRef.current;
         const next = {
           ...current,
@@ -133,9 +137,9 @@ export function useFileDocument(context: RepositoryFileContextDto, refreshTrigge
         return !dirtyDocument(next);
       } catch (error) {
         if (keyRef.current === key && operation === saveGenerationRef.current) {
-          const message = error instanceof Error ? error.message : t('ui.useFileDocument.couldNotSaveFile');
+          const message = error instanceof Error ? error : createMessageError('ui.useFileDocument.couldNotSaveFile');
           setError(message);
-          onError(message);
+          onError(localizeError(message, translate.current));
         }
         return false;
       } finally {
@@ -147,6 +151,6 @@ export function useFileDocument(context: RepositoryFileContextDto, refreshTrigge
     })();
     saveRef.current = promise;
     return promise;
-  }, [key, context, onSaved, t, onError]);
-  return { ...state, dirty: dirtyDocument(state), loading, saving, error, update, discard, save, reload: load };
+  }, [key, context, onSaved, onError]);
+  return { ...state, dirty: dirtyDocument(state), loading, saving, error: error ? localizeError(error, t) : null, update, discard, save, reload: load };
 }

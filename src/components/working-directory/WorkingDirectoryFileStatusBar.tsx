@@ -1,4 +1,4 @@
-import type { CatalogTranslateFn } from '@/i18n';
+import { useI18n, type CatalogTranslateFn } from '@/i18n';
 import React from 'react';
 import type { TextFileEncodingDto } from '@/shared/ipc/contracts/git';
 import { applyLineEnding, type LineEnding } from '@/utils/lineEndings';
@@ -20,8 +20,8 @@ const ENCODING_LABELS: Record<TextFileEncodingDto, string> = {
   latin1: 'Latin-1',
 };
 
-const formatBytes = (bytes: number): string => {
-  if (bytes < 1024) return `${bytes.toLocaleString()} B`;
+const formatBytes = (bytes: number, locale: string): string => {
+  if (bytes < 1024) return `${bytes.toLocaleString(locale)} B`;
   const units = ['KB', 'MB', 'GB'];
   let value = bytes;
   let index = -1;
@@ -29,13 +29,13 @@ const formatBytes = (bytes: number): string => {
     value /= 1024;
     index += 1;
   } while (value >= 1024 && index < units.length - 1);
-  return `${value.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${units[index]}`;
+  return `${value.toLocaleString(locale, { maximumFractionDigits: 1 })} ${units[index]}`;
 };
 
-const formatDate = (value?: string): string => {
+const formatDate = (value: string, locale: string): string => {
   if (!value) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' }).format(date);
+  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(date);
 };
 
 export const getEncodedTextByteLength = (text: string, encoding: TextFileEncodingDto, lineEnding: LineEnding): number => {
@@ -46,27 +46,22 @@ export const getEncodedTextByteLength = (text: string, encoding: TextFileEncodin
 };
 
 export const WorkingDirectoryFileStatusBar: React.FC<Props> = ({ text, encoding, lineEnding, modifiedAt, t }) => {
+  const { locale } = useI18n();
   const metrics = getTextMetrics(text);
   const bytes = getEncodedTextByteLength(text, encoding, lineEnding);
   return (
     <div className="working-file-viewer__status" aria-label={t('ui.workingDirectoryFileStatusBar.fileInformation')}>
       <span data-file-metric="bytes" title={t('ui.workingDirectoryFileStatusBar.sizeOfTheCurrentEditorContent')}>
-        {formatBytes(bytes)}
+        {formatBytes(bytes, locale)}
       </span>
-      <span data-file-metric="characters">
-        {metrics.characters.toLocaleString()} {t('ui.workingDirectoryFileStatusBar.characters')}
-      </span>
-      <span data-file-metric="words">
-        {metrics.words.toLocaleString()} {t('ui.workingDirectoryFileStatusBar.words')}
-      </span>
-      <span data-file-metric="lines">
-        {metrics.lines.toLocaleString()} {t('ui.workingDirectoryFileStatusBar.lines')}
-      </span>
+      <span data-file-metric="characters">{t('ui.counts.characters', { count: metrics.characters, value: metrics.characters.toLocaleString(locale) })}</span>
+      <span data-file-metric="words">{t('ui.counts.words', { count: metrics.words, value: metrics.words.toLocaleString(locale) })}</span>
+      <span data-file-metric="lines">{t('ui.counts.lines', { count: metrics.lines, value: metrics.lines.toLocaleString(locale) })}</span>
       <span data-file-metric="encoding">{ENCODING_LABELS[encoding]}</span>
       <span data-file-metric="line-ending">{lineEnding === '\r\n' ? 'CRLF' : 'LF'}</span>
       {modifiedAt && (
         <span data-file-metric="modified" title={t('ui.workingDirectoryFileStatusBar.lastModificationOnDisk')}>
-          {t('ui.workingDirectoryFileStatusBar.modified')}: {formatDate(modifiedAt)}
+          {t('ui.workingDirectoryFileStatusBar.modifiedAt', { date: formatDate(modifiedAt, locale) })}
         </span>
       )}
     </div>

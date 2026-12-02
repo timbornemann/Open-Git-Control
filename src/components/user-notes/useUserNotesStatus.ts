@@ -1,10 +1,16 @@
+import { useI18n } from '@/i18n';
 import { useEffect, useState } from 'react';
 import { peekResource } from '@/data/clientCache';
 import { appClient } from '@/services/appClient';
 import type { UserNotesStatusDto } from '@/shared/userNotes';
 
+const unavailableStatus = Symbol('unavailableStatus');
+
 export function useUserNotesStatus() {
-  const [status, setStatus] = useState<UserNotesStatusDto | null>(() => peekResource<UserNotesStatusDto>('app', 'getUserNotesStatus') || null);
+  const { t } = useI18n();
+  const [status, setStatus] = useState<UserNotesStatusDto | typeof unavailableStatus | null>(
+    () => peekResource<UserNotesStatusDto>('app', 'getUserNotesStatus') || null,
+  );
   useEffect(() => {
     if (!appClient.isAvailable()) return;
     let active = true;
@@ -19,12 +25,12 @@ export function useUserNotesStatus() {
         if (active && !receivedEvent) setStatus(next);
       })
       .catch(() => {
-        if (active && !receivedEvent) setStatus({ state: 'error', notes: [], lastCheckedAt: null, error: 'Could not load saved user notes.' });
+        if (active && !receivedEvent) setStatus(unavailableStatus);
       });
     return () => {
       active = false;
       unsubscribe();
     };
   }, []);
-  return status;
+  return status === unavailableStatus ? { state: 'error' as const, notes: [], lastCheckedAt: null, error: t('ui.failures.notesRead') } : status;
 }

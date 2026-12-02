@@ -93,7 +93,7 @@ export const useGitHubAuth = ({ onAuthChanged }: Params = {}) => {
       const success = await githubClient.auth(token);
       if (!isCurrentOperation()) return;
       if (!success.success) {
-        setAuthError('Token ungültig. Bitte prüfe die Berechtigungen.');
+        setAuthError(t('ui.failures.invalidToken'));
         return;
       }
 
@@ -101,7 +101,7 @@ export const useGitHubAuth = ({ onAuthChanged }: Params = {}) => {
       onAuthChanged?.(true);
       setTokenInput('');
       if (success.tokenPersisted === false) {
-        setAuthError(success.error || 'OS encryption is not available; the token was not persisted.');
+        setAuthError(success.error || t('ui.failures.encryptionUnavailable'));
       }
       const status = await githubClient.checkAuthStatus();
       if (!isCurrentOperation()) return;
@@ -110,14 +110,14 @@ export const useGitHubAuth = ({ onAuthChanged }: Params = {}) => {
       if (isCurrentOperation() && result.success) setGithubRepos(result.data.repos || []);
     } catch {
       if (!isCurrentOperation()) return;
-      setAuthError('Fehler bei der Authentifizierung.');
+      setAuthError(t('ui.failures.authFailed'));
     } finally {
       if (isCurrentOperation()) {
         activeAuthOperationRef.current = null;
         setIsAuthenticating(false);
       }
     }
-  }, [onAuthChanged, tokenInput]);
+  }, [onAuthChanged, t, tokenInput]);
 
   const handleLogout = useCallback(async () => {
     const operationId = ++authGenerationRef.current;

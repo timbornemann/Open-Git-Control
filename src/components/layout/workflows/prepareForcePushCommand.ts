@@ -1,3 +1,4 @@
+import { createMessageError } from '@/i18nCore';
 import { isForcePushCommand } from '@/components/layout/state/appStateShared';
 import { gitClient } from '@/services/gitClient';
 
@@ -16,6 +17,6 @@ export async function prepareForcePushCommand(
   if (!isCurrent()) return { result: false };
   if (!prepared.success) return { result: await recover(prepared.error) };
   const pinned: unknown = JSON.parse(prepared.data);
-  if (!Array.isArray(pinned) || pinned[0] !== 'push' || pinned.some((arg) => typeof arg !== 'string')) throw new Error('Invalid prepared push.');
+  if (!Array.isArray(pinned) || pinned[0] !== 'push' || pinned.some((arg) => typeof arg !== 'string')) throw createMessageError('ui.failures.invalidPush');
   return { args: pinned };
 }

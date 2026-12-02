@@ -166,7 +166,13 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
           <>
             <label>
               {t('ui.common.name')}
-              <TextField ref={nameField} required value={name} onChange={(event) => setName(event.target.value)} placeholder="my-project" />
+              <TextField
+                ref={nameField}
+                required
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder={t('ui.inputExamples.projectName')}
+              />
             </label>
             <div ref={targetFields}>
               <RepositoryCreationTarget

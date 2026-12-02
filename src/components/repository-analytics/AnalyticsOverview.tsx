@@ -6,16 +6,16 @@ import { AnalyticsLanguages } from './AnalyticsLanguages';
 import './analyticsOverview.css';
 
 export function AnalyticsMetrics({ snapshot }: { snapshot: RepositoryAnalyticsSnapshot }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const project = snapshot.sections.includes('project');
   const rows = [
-    ['Commits', count(snapshot.totals.commits)],
-    [t('ui.analyticsOverview.contributors'), count(snapshot.totals.contributors)],
-    [t('ui.analyticsOverview.localBranches'), count(snapshot.refs.filter((ref) => !ref.remote).length)],
-    [t('ui.analyticsOverview.remoteBranches'), count(snapshot.refs.filter((ref) => ref.remote).length)],
-    ['Tags', count(snapshot.tags.length)],
-    [t('ui.analyticsOverview.files'), project ? count(snapshot.project.files) : '…'],
-    [t('ui.analyticsOverview.textLines'), project ? count(snapshot.project.lines) : '…'],
+    [t('ui.analyticsOverview.commits'), count(snapshot.totals.commits, locale)],
+    [t('ui.analyticsOverview.contributors'), count(snapshot.totals.contributors, locale)],
+    [t('ui.analyticsOverview.localBranches'), count(snapshot.refs.filter((ref) => !ref.remote).length, locale)],
+    [t('ui.analyticsOverview.remoteBranches'), count(snapshot.refs.filter((ref) => ref.remote).length, locale)],
+    [t('ui.analyticsOverview.tags'), count(snapshot.tags.length, locale)],
+    [t('ui.analyticsOverview.files'), project ? count(snapshot.project.files, locale) : '…'],
+    [t('ui.analyticsOverview.textLines'), project ? count(snapshot.project.lines, locale) : '…'],
   ];
   return (
     <dl className="analytics-metrics analytics-metrics--segments">
@@ -36,7 +36,7 @@ type Props = {
   onFile: (path: string, hash: string) => void;
 };
 export function AnalyticsOverview({ snapshot, onPeriod, onPath, onVersion, onFile }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <div className="analytics-overview">
       <AnalyticsMetrics snapshot={snapshot} />
@@ -44,8 +44,12 @@ export function AnalyticsOverview({ snapshot, onPeriod, onPath, onVersion, onFil
         <div className="analytics-overview-section-heading">
           <h3>{t('ui.analyticsOverview.activity')}</h3>
           <p className="analytics-description">
-            {dateLabel(snapshot.totals.firstActivity)} → {dateLabel(snapshot.totals.lastActivity)} · {count(snapshot.filteredCommits)}{' '}
-            {t('ui.analyticsOverview.commitsInFilter')} · {count(snapshot.totals.merges)} {t('ui.analyticsOverview.mergeCommitsInHistory')}
+            {t('ui.analyticsOverview.activitySummary', {
+              start: dateLabel(snapshot.totals.firstActivity, locale),
+              end: dateLabel(snapshot.totals.lastActivity, locale),
+              commits: t('ui.counts.filteredCommits', { count: snapshot.filteredCommits, value: count(snapshot.filteredCommits, locale) }),
+              merges: t('ui.counts.mergeCommits', { count: snapshot.totals.merges, value: count(snapshot.totals.merges, locale) }),
+            })}
           </p>
         </div>
         <PeriodChart periods={snapshot.periods} interval={periodInterval(snapshot)} onSelect={onPeriod} />
@@ -78,7 +82,7 @@ export function AnalyticsOverview({ snapshot, onPeriod, onPath, onVersion, onFil
               onChange={(event) => onVersion(event.target.value)}
             >
               <option value="">
-                + {count(snapshot.tags.filter((tag) => tag.version).length - 5)} {t('ui.analyticsOverview.more')}
+                {t('ui.analyticsOverview.additionalTags', { count: count(snapshot.tags.filter((tag) => tag.version).length - 5, locale) })}
               </option>
               {snapshot.tags
                 .filter((tag) => tag.version)

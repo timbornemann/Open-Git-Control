@@ -1,3 +1,4 @@
+import { localizeError } from '@/shared/utilityMessages';
 import { useCallback, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { AppSettingsDto } from '@/types/appDtos';
 import type { GitCommandNameDto } from '@/types/gitDtos';
@@ -357,7 +358,7 @@ export const useGitCommandWorkflow = ({
       } catch (error: any) {
         if (isStillActiveRepo()) {
           setGitActionToast({
-            msg: error?.message || t('generated.components.layout.workflows.usegitcommandworkflow.error_while_running_git_69219c3a'),
+            msg: error?.message ? localizeError(error, t) : t('generated.components.layout.workflows.usegitcommandworkflow.error_while_running_git_69219c3a'),
             isError: true,
           });
         }
@@ -382,7 +383,7 @@ export const useGitCommandWorkflow = ({
         if (!isStillActiveRepo()) return false;
         return recoverFromGitCommandFailure(
           e?.message,
-          e?.message || t('generated.components.layout.workflows.usegitcommandworkflow.error_while_running_git_69219c3a'),
+          e?.message ? localizeError(e, t) : t('generated.components.layout.workflows.usegitcommandworkflow.error_while_running_git_69219c3a'),
         );
       } finally {
         // Always clear the run lock (refs + UI state). Previously only React state was

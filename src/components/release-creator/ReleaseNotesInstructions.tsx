@@ -48,7 +48,7 @@ export function ReleaseNotesInstructions({ model, disabled }: { model: ReleaseNo
       </div>
       {project.error && !open && (
         <div className="release-ai-instructions-error" role="alert">
-          {t('ui.releaseNotesInstructions.projectInstructionsCouldNotBeLoadedOr')} {project.error}
+          {t('ui.releaseNotesInstructions.projectInstructionFailure', { error: project.error ?? '' })}
           <button type="button" className="release-ai-instructions-button" onClick={project.reload}>
             {t('ui.releaseNotesInstructions.reload')}
           </button>

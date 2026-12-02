@@ -1,3 +1,4 @@
+import { createMessageError } from '@/i18nCore';
 import { hashKey } from '@tanstack/react-query';
 import { getLegacyGithubApi, requireLegacyGithubApi } from '@/legacy/github/electronApi';
 import type { ReadPriority, ResourceKey } from '@/shared/cache/resource';
@@ -24,5 +25,5 @@ export async function readGithubBranches(key: ResourceKey, owner: string, repo: 
     branches.push(...result.data);
     if (result.data.length < 100) return { success: true as const, data: branches };
   }
-  throw new Error('Too many branches to list completely.');
+  throw createMessageError('ui.failures.branchLimit');
 }

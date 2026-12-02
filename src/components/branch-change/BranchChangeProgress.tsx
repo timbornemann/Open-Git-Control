@@ -35,7 +35,9 @@ export function BranchChangeProgressView({ activity, cancelling = false }: { act
   const counted = typeof total === 'number' && total > 0 && typeof completed === 'number';
   const message = cancelling
     ? t('ui.branchChangeProgress.finishingCancellation')
-    : branchChangeText(activity?.message || 'Reading repository and worktrees', t);
+    : activity?.message
+      ? branchChangeText(activity.message, t)
+      : t('ui.branchChangeText.readingRepositoryAndWorktrees');
   return (
     <div className="branch-change-progress" role="status" aria-live="polite">
       <div className="branch-change-progress-heading">

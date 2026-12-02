@@ -206,7 +206,7 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
                   .map((name) => (
                     <label key={name} className="hosting-checkbox">
                       <input type="checkbox" checked onChange={() => update({ ...preferences, pushRemotes: selected.filter((target) => target !== name) })} />
-                      {name} · {t('ui.remoteConfigurationActions.noLongerAvailableDeselectOrReconnectThe')}
+                      {t('ui.remoteConfigurationActions.unavailableRemote', { name })}
                     </label>
                   ))}
               </div>
@@ -221,11 +221,7 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
               </strong>
               <small>{behavior('push')}</small>
             </p>
-            {activeProfileName && (
-              <small>
-                {t('ui.remoteConfigurationActions.activeProfile')}: {activeProfileName}
-              </small>
-            )}
+            {activeProfileName && <small>{t('ui.remoteConfigurationActions.activeProfileName', { name: activeProfileName ?? '' })}</small>}
             <small>{t('ui.remoteConfigurationActions.tagsAreSelectedSeparatelyPushingToA')}</small>
           </fieldset>
         </section>

@@ -52,7 +52,7 @@ export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHost
         </select>
       </div>
       <div className="hosting-results" role="status">
-        {repositories.length} {t('ui.hostingCatalog.repositories')}
+        {t('ui.counts.repositories', { count: repositories.length, value: repositories.length })}
         {catalog.refreshing && t('ui.hostingCatalog.updating2')}
       </div>
       <div className="hosting-catalog">
@@ -116,9 +116,7 @@ export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHost
                       title={path}
                       onClick={() => activateLocal(path)}
                     >
-                      <span className="hosting-local-clone__path">
-                        {t('ui.hostingCatalog.openLocalClone')} · {path}
-                      </span>
+                      <span className="hosting-local-clone__path">{t('ui.hostingCatalog.openCloneAt', { path })}</span>
                     </Button>
                   ))}
                 </div>
@@ -151,7 +149,7 @@ export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHost
           .filter(([, page]) => page.nextCursor)
           .map(([id, page]) => (
             <Button key={id} disabled={task.busy || catalog.refreshing} onClick={() => loadMore(id, page.nextCursor!)}>
-              {t('ui.hostingCatalog.loadMore')} · {connections.find((c) => c.id === id)?.label}
+              {t('ui.hostingCatalog.loadMoreFrom', { connection: connections.find((c) => c.id === id)?.label ?? '' })}
             </Button>
           ))}
       </div>

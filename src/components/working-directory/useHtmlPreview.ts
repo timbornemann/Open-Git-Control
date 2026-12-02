@@ -1,3 +1,4 @@
+import { localizeError } from '@/shared/utilityMessages';
 import { useI18n } from '@/i18n';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gitClient } from '@/services/gitClient';
@@ -66,7 +67,7 @@ export const useHtmlPreview = ({
         if (isCurrentRequest()) {
           setHtmlPreview({
             loading: false,
-            error: previewError instanceof Error ? previewError.message : t('ui.useHtmlPreview.couldNotPrepareHtmlPreview'),
+            error: previewError instanceof Error ? localizeError(previewError, t) : t('ui.useHtmlPreview.couldNotPrepareHtmlPreview'),
             url: '',
           });
         }

@@ -17,7 +17,7 @@ export function PlannerWorkRequests({
   onAttach(reference: PlannerChangeRequestReference): void;
   onDetach(id: string): void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const candidates = details?.requests.filter((entry) => !references.some((ref) => plannerWorkReferenceKey(ref) === plannerWorkReferenceKey(entry))) || [];
   const labels = { open: t('ui.plannerWorkRequests.open'), closed: t('ui.plannerWorkRequests.closed'), merged: t('ui.plannerWorkRequests.merged') };
@@ -61,9 +61,7 @@ export function PlannerWorkRequests({
         </label>
       )}
       {details?.remoteCheckedAt && (
-        <small>
-          {t('ui.plannerWorkRequests.lastServerCheck')} {new Date(details.remoteCheckedAt).toLocaleString()}
-        </small>
+        <small>{t('ui.plannerWorkRequests.lastCheckedAt', { date: new Date(details.remoteCheckedAt).toLocaleString(locale) })}</small>
       )}
     </>
   );

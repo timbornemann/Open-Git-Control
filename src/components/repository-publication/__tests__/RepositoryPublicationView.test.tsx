@@ -192,7 +192,7 @@ describe('shared publication wizard', () => {
     expect(container.textContent).toContain('origin is the usual first connection');
     expect(mocks.request.mock.calls.some(([op]) => op === 'connectPublication')).toBe(false);
     await click('Review selection');
-    expect(container.textContent).toContain('1 Commits');
+    expect(container.textContent).toContain('Commits: 1 · Branches: 1 · Tags: 0');
     expect(mocks.transfer).not.toHaveBeenCalled();
     await click('Create and publish');
     expect(mocks.transfer).toHaveBeenCalledWith(

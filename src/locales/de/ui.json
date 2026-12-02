@@ -6,7 +6,7 @@
   },
   "createAppRepositoryActions": {
     "pleaseOpenARepositoryFirst": "Bitte zuerst ein Repository öffnen.",
-    "createBranch": "create branch"
+    "createBranch": "Branch erstellen"
   },
   "createAppStateSlicesValue": {
     "checkedOutName": "Ausgecheckt: {name}",
@@ -16,7 +16,7 @@
     "commandCouldNotBeStarted": "Befehl konnte nicht gestartet werden",
     "checkAgainAndStart": "Erneut prüfen und starten",
     "commandCouldNotBeStarted2": "Befehl konnte nicht gestartet werden.",
-    "runConsole": "run console"
+    "runConsole": "Ausführungskonsole"
   },
   "useRepositorySecretScanAllowlist": {
     "nameImportedImportedRulesAllowlistRulesOmittedDiscardedRules": "{name}: {importedRules} Allowlist-Regeln übernommen, {discardedRules} nicht zuordenbare Regeln nicht übernommen."
@@ -50,13 +50,14 @@
     "added": "Neu",
     "modified": "Geändert",
     "renamed": "Umbenannt",
-    "commit": "Commit "
+    "commit": "Commit ",
+    "commitPosition": "Commit {position} / {total}"
   },
   "input": {
     "pleaseFillLabel": "Bitte \"{label}\" ausfüllen."
   },
   "recoveryCenter": {
-    "recoveryCenter": "Recovery Center",
+    "recoveryCenter": "Wiederherstellungscenter",
     "findEarlierCommitsAndContinueWorkingOn": "Frühere Commits wiederfinden und auf einem neuen Branch weiterarbeiten.",
     "repositoryBackups": "Repository-Sicherungen",
     "openARepository": "Repository öffnen",
@@ -121,12 +122,17 @@
     "stash": "Stash:",
     "currentlyCheckedOut": "Aktuell ausgecheckt:",
     "resolveConflicts": "Konflikte lösen",
-    "reviewRestoration": "Wiederherstellung prüfen"
+    "reviewRestoration": "Wiederherstellung prüfen",
+    "stashName": "Stash: {name} "
   },
   "branchChangeProgress": {
     "finishingCancellation": "Abbruch wird abgeschlossen …",
     "checkingFileContents": "Dateiinhalte prüfen",
-    "checkedCompletedOfTotalFiles": "Datei {completed} von {total} geprüft"
+    "checkedCompletedOfTotalFiles": {
+      "$plural": "total",
+      "one": "Datei {completed} von {total} geprüft",
+      "other": "Datei {completed} von {total} geprüft"
+    }
   },
   "branchChangeReviewDialog": {
     "branchSwitch": "Branchwechsel:",
@@ -194,8 +200,13 @@
     "manualReview": "Manuell prüfen",
     "comparison": "Vergleich",
     "lastCommit": "Letzter Commit",
-    "unmergedCommitCountCommitsOutsideTheTargetHistory": "{unmergedCommitCount} Commits außerhalb des Zielverlaufs",
-    "upstream": "Upstream: "
+    "unmergedCommitCountCommitsOutsideTheTargetHistory": {
+      "$plural": "unmergedCommitCount",
+      "one": "{unmergedCommitCount} Commit außerhalb des Zielverlaufs",
+      "other": "{unmergedCommitCount} Commits außerhalb des Zielverlaufs"
+    },
+    "upstream": "Upstream: ",
+    "upstreamBranch": "Upstream: {branch}"
   },
   "branchCleanupDialog": {
     "cleanUpBranches": "Branches aufräumen",
@@ -233,7 +244,9 @@
     "noDeletableSuggestions": "Keine löschbaren Vorschläge.",
     "otherLocalBranchesManualReview": "Weitere lokale Branches – manuell prüfen",
     "theseBranchesAreNotAutomaticSuggestionsYou": "Diese Branches sind keine automatischen Vorschläge. Du kannst sie einzeln auswählen; vor dem Löschen ist eine Zusatzbestätigung erforderlich.",
-    "keepBlocked": "Beibehalten / gesperrt"
+    "keepBlocked": "Beibehalten / gesperrt",
+    "blockedBranchCount": "Beibehalten / gesperrt ({count})",
+    "manualReviewCount": "Weitere lokale Branches – manuell prüfen ({count})"
   },
   "branchCleanupText": {
     "containedInTheComparisonTarget": "Im Vergleichsziel enthalten",
@@ -267,7 +280,8 @@
   },
   "commitFileDetails": {
     "fileHistoryIncludingNewerCommitsSelectAn": "Dateiverlauf inklusive neuerer Commits. Eintrag anklicken, um die Änderung zu öffnen.",
-    "lastChangeToEachLineInThis": "Letzte Änderung je Zeile in diesem Dateistand."
+    "lastChangeToEachLineInThis": "Letzte Änderung je Zeile in diesem Dateistand.",
+    "commitRevision": "Commit {hash}"
   },
   "commitFileTree": {
     "added": "Hinzugefügt",
@@ -289,7 +303,8 @@
   "commitContextMenu": {
     "commitActions": "Commit-Aktionen",
     "showsOptionsForMergingCommitsAndBranches": "Zeigt Optionen zum Zusammenführen von Commits und Branches mit deinem aktuellen Branch.",
-    "mergesThisPointInHistoryIntoYour": "Übernimmt die Änderungen dieses Entwicklungsstands in deinen aktuellen Branch. Bei Bedarf erstellt Git einen Merge-Commit."
+    "mergesThisPointInHistoryIntoYour": "Übernimmt die Änderungen dieses Entwicklungsstands in deinen aktuellen Branch. Bei Bedarf erstellt Git einen Merge-Commit.",
+    "mergeCommit": "Merge {hash}"
   },
   "commitGraphContextMenuLayer": {
     "mergeOfShortHashCompleted": "Merge von {shortHash} abgeschlossen."
@@ -326,13 +341,13 @@
     "cherryPickShortHash": "Cherry-Pick {shortHash}",
     "appliesThisCommitSChangesAsA": "Übernimmt die Änderungen dieses einzelnen Commits als neuen Commit in deinen aktuellen Branch.",
     "successfullyCherryPickedShortHash": "Cherry-Pick von {shortHash} erfolgreich.",
-    "revertShortHash": "Revert {shortHash}",
+    "revertShortHash": "{shortHash} rückgängig machen",
     "createsANewCommitThatUndoesThis": "Erstellt einen neuen Commit, der die Änderungen dieses Commits rückgängig macht. Der ursprüngliche Commit bleibt erhalten.",
     "successfullyRevertedShortHash": "Revert von {shortHash} erfolgreich.",
     "resetSoftToShortHash": "Reset --soft auf {shortHash}",
     "movesYourBranchBackToThisCommit": "Setzt den Branch auf diesen Commit zurück. Deine Dateien und die für den nächsten Commit vorgemerkten Änderungen (Staging) bleiben unverändert.",
-    "performSoftReset": "Soft Reset ausfuehren?",
-    "headWillMoveToThisCommitWhile": "HEAD wird auf den Commit gesetzt, Aenderungen bleiben staged.",
+    "performSoftReset": "Soft Reset ausführen?",
+    "headWillMoveToThisCommitWhile": "HEAD wird auf den Commit gesetzt, Änderungen bleiben staged.",
     "commit": "Commit",
     "resetMode": "Reset-Modus",
     "theLocalCommitHistoryWillBeMoved": "Die Commit-Historie wird lokal verschoben.",
@@ -340,24 +355,24 @@
     "successfullySoftResetToShortHash": "Soft-Reset auf {shortHash} erfolgreich.",
     "resetMixedToShortHash": "Reset --mixed auf {shortHash}",
     "movesYourBranchBackToThisCommitAnd": "Setzt den Branch auf diesen Commit zurück und leert die Staging-Auswahl. Deine Dateien bleiben unverändert; Änderungen kannst du neu vormerken.",
-    "performMixedReset": "Mixed Reset ausfuehren?",
-    "headWillMoveWhileChangesRemainUnstaged": "HEAD wird verschoben, Aenderungen bleiben unstaged im Working Tree.",
-    "theIndexWillBeResetAndLocal": "Index wird zurueckgesetzt. Commit-Historie aendert sich lokal.",
+    "performMixedReset": "Mixed Reset ausführen?",
+    "headWillMoveWhileChangesRemainUnstaged": "HEAD wird verschoben, Änderungen bleiben unstaged im Working Tree.",
+    "theIndexWillBeResetAndLocal": "Index wird zurückgesetzt. Commit-Historie ändert sich lokal.",
     "mixedReset": "Mixed Reset",
     "successfullyMixedResetToShortHash": "Mixed-Reset auf {shortHash} erfolgreich.",
     "resetHardToShortHash": "Reset --hard auf {shortHash}",
     "resetsYourBranchAndTrackedFilesTo": "Setzt den Branch und die erfassten Dateien auf diesen Commit zurück. Dabei gehen nicht committete Änderungen verloren.",
-    "performHardReset": "Hard Reset ausfuehren?",
-    "headTheIndexAndTheWorkingTree": "HEAD, Index und Working Tree werden auf den Commit zurueckgesetzt.",
-    "uncommittedLocalChangesWillBeLost": "Lokale nicht-gesicherte Aenderungen gehen verloren.",
+    "performHardReset": "Hard Reset ausführen?",
+    "headTheIndexAndTheWorkingTree": "HEAD, Index und Working Tree werden auf den Commit zurückgesetzt.",
+    "uncommittedLocalChangesWillBeLost": "Lokale nicht-gesicherte Änderungen gehen verloren.",
     "hardReset": "Hard Reset",
     "successfullyHardResetToShortHash": "Hard-Reset auf {shortHash} erfolgreich.",
     "interactiveRebaseThroughShortHash": "Interaktiver Rebase bis {shortHash}",
     "letsYouReorderEditCombineOrRemove": "Lässt dich diesen und die folgenden Commits umordnen, bearbeiten, zusammenfassen oder entfernen. Dabei wird die Commit-Historie neu geschrieben.",
-    "theSelectedCommitCouldNotBeFound": "Ausgewaehlter Commit wurde nicht gefunden.",
+    "theSelectedCommitCouldNotBeFound": "Ausgewählter Commit wurde nicht gefunden.",
     "theRootCommitCannotBeInteractivelyRebased": "Root-Commit kann nicht interaktiv gerebased werden.",
     "theCommitIsNotOnTheCurrent": "Commit liegt nicht auf dem aktuellen HEAD-Pfad.",
-    "interactiveRebasesContainingMergeCommitsAreNot": "Interaktiver Rebase mit Merge-Commits wird hier nicht unterstuetzt.",
+    "interactiveRebasesContainingMergeCommitsAreNot": "Interaktiver Rebase mit Merge-Commits wird hier nicht unterstützt.",
     "startInteractiveRebase": "Interaktiven Rebase starten",
     "editTheRebaseTodoListPickReword": "Bearbeite die Rebase-Todo-Liste (pick/reword/edit/squash/fixup/drop).",
     "rebaseTodo": "Rebase-Todo",
@@ -380,13 +395,14 @@
     "commitInformationCopied": "Commit-Informationen kopiert.",
     "revertMergeShortHash": "Merge {shortHash} reverten",
     "createsANewCommitThatUndoesThe": "Macht die durch diesen Merge hinzugekommenen Änderungen mit einem neuen Commit rückgängig. Die bisherigen Commits bleiben erhalten.",
-    "revertMergeCommit": "Merge-Revert ausfuehren?",
+    "revertMergeCommit": "Merge-Revert ausführen?",
     "theMergeCommitWillBeRevertedUsing": "Der Merge-Commit wird mit Parent 1 als Hauptlinie reverted.",
     "mergeCommit": "Merge-Commit",
-    "parent": "Parent",
-    "aNewRevertCommitWillBeCreated": "Es entsteht ein neuer Revert-Commit und moegliche Konflikte muessen geloest werden.",
+    "parent": "Vorgänger",
+    "aNewRevertCommitWillBeCreated": "Es entsteht ein neuer Revert-Commit und mögliche Konflikte müssen gelöst werden.",
     "revertMerge": "Merge-Revert",
-    "successfullyRevertedMergeShortHash": "Merge-Revert von {shortHash} erfolgreich."
+    "successfullyRevertedMergeShortHash": "Merge-Revert von {shortHash} erfolgreich.",
+    "copiedHash": "Hash: {hash}"
   },
   "commitGraphMenuActions": {
     "editCommitMessage": "Commit-Nachricht bearbeiten …",
@@ -406,20 +422,20 @@
     "newBranchName": "Neuer Branch-Name",
     "commit": "Commit",
     "action": "Aktion",
-    "youWillSwitchToTheNewBranch": "Du wechselst auf den neuen Branch. Der aktuelle Branch bleibt unveraendert.",
+    "youWillSwitchToTheNewBranch": "Du wechselst auf den neuen Branch. Der aktuelle Branch bleibt unverändert.",
     "createBranch": "Branch erstellen",
     "checkedOutBranchNameFromShortHash": "Branch \"{name}\" aus {shortHash} ausgecheckt.",
     "checkOutCommitOnlyDetachedHead": "Nur Commit (detached HEAD) auschecken...",
     "checksOutThisCommitWithoutAnActive": "Zeigt den Dateistand dieses Commits ohne aktiven Branch. Lege für neue Commits einen Branch an, um sie später leicht wiederzufinden.",
     "enterDetachedHeadState": "Detached HEAD aktivieren?",
-    "youWillCheckOutTheCommitDirectly": "Du checkst direkt auf den Commit aus und arbeitest temporaer ohne Branch.",
+    "youWillCheckOutTheCommitDirectly": "Du checkst direkt auf den Commit aus und arbeitest temporär ohne Branch.",
     "mode": "Modus",
-    "newCommitsMayBeHarderToFind": "Neue Commits sind spaeter schwerer auffindbar, bis du einen Branch erstellst.",
+    "newCommitsMayBeHarderToFind": "Neue Commits sind später schwerer auffindbar, bis du einen Branch erstellst.",
     "checkOutAnyway": "Trotzdem auschecken",
     "successfullyCheckedOutShortHashDetachedHead": "Checkout zu {shortHash} (detached HEAD) erfolgreich.",
     "createNewBranch": "Neuen Branch erstellen...",
     "createNewBranch2": "Neuen Branch erstellen",
-    "theNewBranchWillPointToThe": "Der neue Branch zeigt auf den ausgewaehlten Commit.",
+    "theNewBranchWillPointToThe": "Der neue Branch zeigt auf den ausgewählten Commit.",
     "branchName": "Branch-Name",
     "theBranchWillBeCreatedAndChecked": "Der Branch wird erstellt und direkt ausgecheckt.",
     "createdBranchName": "Branch \"{name}\" erstellt.",
@@ -429,7 +445,7 @@
     "createALightweightOrAnnotatedTag": "Lege einen Lightweight- oder annotierten Tag an.",
     "tagName": "Tag-Name",
     "tagMessageOptional": "Tag-Nachricht (optional)",
-    "leaveEmptyForALightweightTag": "Leer lassen fuer Lightweight-Tag",
+    "leaveEmptyForALightweightTag": "Leer lassen für Lightweight-Tag",
     "theTagMarksThisCommitLocallyPushing": "Der Tag markiert diesen Commit lokal. Der Push zum Remote erfolgt separat.",
     "createTag2": "Tag erstellen",
     "createdTagName": "Tag \"{name}\" erstellt.",
@@ -456,7 +472,7 @@
     "operationCancelledYourDraftHasBeenKept": "Vorgang abgebrochen. Dein Entwurf bleibt erhalten."
   },
   "diffContentPane": {
-    "largeDiffLengthLinesDisplayTruncatedTo": "Grosser Diff: {length} Zeilen - Anzeige auf {maxRenderLines} Zeilen gekuerzt."
+    "largeDiffLengthLinesDisplayTruncatedTo": "Großer Diff: {length} Zeilen - Anzeige auf {maxRenderLines} Zeilen gekürzt."
   },
   "diffHunkLines": {
     "selectChangeForStagingOldLineRightNo": "Änderung zum Stagen auswählen: alte Zeile {rightNo}",
@@ -480,7 +496,8 @@
   },
   "diffToolbar": {
     "previousHunk": "Vorheriger Hunk",
-    "nextHunk": "Nächster Hunk"
+    "nextHunk": "Nächster Hunk",
+    "hunkPosition": "Hunk {position}/{total}"
   },
   "diffViewerLabels": {
     "minsM": "{mins} Min.",
@@ -613,7 +630,7 @@
     "closeFile": "Datei schließen",
     "fileViews": "Dateiansichten",
     "diff": "Diff",
-    "history": "History",
+    "history": "Verlauf",
     "blame": "Blame",
     "text": "Text"
   },
@@ -628,7 +645,7 @@
     "openExternally": "Extern öffnen",
     "openWith": "Öffnen mit",
     "loadingEditor": "Editor wird geladen…",
-    "bytes": " bytes"
+    "bytes": " Byte"
   },
   "fileViewerDiff": {
     "lineSelectionIsUnavailableForTruncatedDiffs": "Zeilenauswahl ist bei gekürzten Diffs nicht verfügbar. Bitte die Dateiaktionen verwenden.",
@@ -702,12 +719,12 @@
     "jobsPage": "Jobs-Seite",
     "runs": "Läufe",
     "workflow": "Workflow",
-    "queued": "Queued",
-    "inProgress": "In progress",
-    "completed": "Completed",
-    "success": "Success",
-    "failure": "Failure",
-    "cancelled": "Cancelled",
+    "queued": "In Warteschlange",
+    "inProgress": "Wird ausgeführt",
+    "completed": "Abgeschlossen",
+    "success": "Erfolgreich",
+    "failure": "Fehlgeschlagen",
+    "cancelled": "Abgebrochen",
     "branch": "Branch"
   },
   "githubCatalog": {
@@ -738,7 +755,7 @@
     "clone": "Klonen",
     "openNameOnGitHub": "{name} auf GitHub öffnen",
     "openOnGitHub": "Auf GitHub öffnen",
-    "githubWorkspace": "GITHUB WORKSPACE",
+    "githubWorkspace": "GITHUB-ARBEITSBEREICH",
     "updatingInBackground2": " · Aktualisiere im Hintergrund …",
     "pathsCountLocal": "{pathsCount} lokal"
   },
@@ -792,7 +809,7 @@
     "merge": "Mergen",
     "pullRequests2": "Pull Requests",
     "repository": "Repository",
-    "head": "Head",
+    "head": "Quellbranch",
     "draft2": " · Entwurf"
   },
   "githubRepoContextMenu": {
@@ -838,7 +855,11 @@
     "showUpstreamPullRequests": "Pull Requests des Upstreams anzeigen",
     "actions": " Actions",
     "fork": "Fork",
-    "localPathsCountClones": "{localPathsCount} Klone"
+    "localPathsCountClones": {
+      "$plural": "localPathsCount",
+      "one": "{localPathsCount} Klon",
+      "other": "{localPathsCount} Klone"
+    }
   },
   "hostingAuthenticationActions": {
     "signInWithToken": "Mit Token anmelden",
@@ -856,8 +877,8 @@
     "registeredCallbackUrl": "Registrierte Callback-URL",
     "registerThisExactAddressInTheOauth": "Diese Adresse muss genau so in der OAuth-Anwendung registriert sein.",
     "administratorPermitsThisHttpLoopbackCallback": "Administrator erlaubt diesen HTTP-Loopback-Callback",
-    "clientSecret": "Client Secret",
-    "oauthClientIdConsumerKey": "OAuth Client ID / Consumer Key"
+    "clientSecret": "Client-Geheimnis",
+    "oauthClientIdConsumerKey": "OAuth-Client-ID / Consumer Key"
   },
   "hostingCatalog": {
     "searchRepositories": "Repositories suchen",
@@ -882,11 +903,14 @@
     "loadMore": "Weitere laden",
     "updating2": " · Wird aktualisiert …",
     "hosting": "Hosting",
-    "openLocalClonePath": "Lokalen Klon öffnen · {path}"
+    "openLocalClonePath": "Lokalen Klon öffnen · {path}",
+    "loadMoreFrom": "Weitere laden · {connection}",
+    "openCloneAt": "Lokalen Klon öffnen · {path}"
   },
   "hostingChangeRequestChecks": {
     "checkCiAtTheChangeRequestRevision": "CI am PR/MR-Stand prüfen",
-    "ci": "CI: "
+    "ci": "CI: ",
+    "ciState": "CI: {state}"
   },
   "hostingChangeRequests": {
     "thisServerDoesNotSupportAChange": "Dieser Server unterstützt keine PR/MR-API.",
@@ -903,7 +927,9 @@
     "create": "erstellen",
     "checkout": "Checkout",
     "merge": "Merge",
-    "draft": " · Draft"
+    "draft": " · Entwurf",
+    "createRequest": "{requestType} erstellen",
+    "reviewedRevision": "Diesen geprüften Stand zusammenführen: #{number}"
   },
   "hostingCiPanel": {
     "runHistory": "Lauf-Verlauf",
@@ -941,9 +967,10 @@
     "loadMoreLogs": "Weitere Logs laden",
     "startManualJob": "Manuellen Job starten",
     "steps": "Schritte",
-    "logs": "Logs",
-    "jobs": "Jobs",
-    "steps2": "Steps"
+    "logs": "Protokolle",
+    "jobs": "Aufträge",
+    "steps2": "Schritte",
+    "availableUntilDate": "Verfügbar bis {date}"
   },
   "hostingCiRunList": {
     "branch": "Branch",
@@ -959,11 +986,11 @@
     "inputsMustBeAJsonObjectWith": "Inputs müssen ein JSON-Objekt mit Textwerten sein.",
     "branchTag": "Branch / Tag",
     "branchOrTagForTheNewRun": "Branch oder Tag für den neuen Lauf.",
-    "inputsOptional": "Inputs (optional)",
+    "inputsOptional": "Eingaben (optional)",
     "stringValuesAsJsonEGEnvironment": "Textwerte als JSON, z. B. {\"environment\": \"staging\"}.",
     "starting": "Wird gestartet …",
     "startRun": "Lauf starten",
-    "inputsJson": "Inputs (JSON)"
+    "inputsJson": "Eingaben (JSON)"
   },
   "hostingCiWorkflowField": {
     "someWorkflowFilesCouldNotBeRead": "Einige Workflow-Dateien konnten nicht gelesen werden: ",
@@ -1002,7 +1029,8 @@
     "useThisGitHubCliAccount": "GitHub-CLI-Konto übernehmen:",
     "connectThisAccount": "Dieses Konto verbinden",
     "preparingConnection": "Verbindung wird vorbereitet …",
-    "apiUrl": "API URL"
+    "apiUrl": "API-URL",
+    "cliAccountPreview": "GitHub-CLI-Konto übernehmen: {username} · {host}"
   },
   "hostingConnections": {
     "hostingOperationFailed": "Hosting-Aktion fehlgeschlagen",
@@ -1063,10 +1091,10 @@
     "createTagOnRemoteRevision": "Tag auf Remote-Stand erstellen",
     "suggestNextVersionTag": "Nächsten Versionstag vorschlagen",
     "pushLocalRevisionFirst": "Lokalen Stand zuerst pushen",
-    "local": "Local: ",
+    "local": "Lokal: ",
     "remote": "Remote: ",
-    "ahead": "Ahead ",
-    "behind": " · Behind "
+    "ahead": "Voraus ",
+    "behind": " · Zurück "
   },
   "hostingReleaseList": {
     "attachments": "Dateianhänge",
@@ -1151,7 +1179,7 @@
     "thisRepositoryIsNotOpenLocallyYet": "Dieses Repository ist noch nicht lokal geöffnet.",
     "cloneUrls": "Clone-Adressen",
     "copyNameUrl": "{name}-Adresse kopieren",
-    "nameCloneUrl": "{name} clone URL"
+    "nameCloneUrl": "Klon-URL für {name}"
   },
   "hostingRepositoryPicker": {
     "labelWebUrl": "{label}: Web-URL",
@@ -1233,8 +1261,8 @@
     "switchToName": "Zu {name} wechseln",
     "openWorkspace": "Arbeitsbereich öffnen",
     "alreadyCheckedTheWorkingStateRetryWith": "Arbeitsstand bereits geprüft? Mit derselben Quelle und demselben Modus erneut versuchen.",
-    "fastForwardOnly": "Fast-forward only",
-    "mergeNoFastForward": "Merge (no fast-forward)"
+    "fastForwardOnly": "Nur Fast-Forward",
+    "mergeNoFastForward": "Merge ohne Fast-Forward"
   },
   "pushSecretScanReview": {
     "theRemainingPushTargetsHaveNotBeen": "Die verbleibenden Push-Ziele wurden noch nicht ausgeführt.",
@@ -1285,7 +1313,8 @@
     "pushResult": "Push-Ergebnis",
     "checkDetails": "Prüfdetails",
     "useSeparateRemotesForUnsuccessfulGroupedEndpoints": "Für erfolglose Gruppen-Endpunkte getrennte Remotes einrichten oder einen neuen normalen Gruppen-Push prüfen. Gezielte Wiederholung und Force sind mit dieser Git-Version nicht verfügbar.",
-    "retryUnsuccessfulTargetsOnly": "Nur fehlgeschlagene Ziele wiederholen"
+    "retryUnsuccessfulTargetsOnly": "Nur fehlgeschlagene Ziele wiederholen",
+    "resultState": "Push-Ergebnis: {state}"
   },
   "pushTransferReview": {
     "reviewedRetry": "Geprüfte Wiederholung",
@@ -1298,7 +1327,8 @@
     "checkDetails": "Prüfdetails",
     "retryCheck": "Erneut prüfen",
     "confirmForceWithLease": "Force-with-lease bestätigen",
-    "pushToTheseTargets": "Auf diese Ziele pushen"
+    "pushToTheseTargets": "Auf diese Ziele pushen",
+    "targetBranches": "Push-Ziele · {branch} → {remotes}"
   },
   "remoteAddressEditor": {
     "remoteName": "Remote-Name",
@@ -1314,7 +1344,8 @@
     "pushUrlsFor": "Push-URLs für ",
     "leaveEmptyToUseTheRepositoryAddress": "Leer lassen, um die Repository-Adresse zu verwenden. Mehrere Adressen: eine pro Zeile.",
     "applyAddresses": "Adressen übernehmen",
-    "appliesImmediatelyToThisRepositoryDoesNot": "Gilt sofort für dieses Repository. Startet keine Übertragung."
+    "appliesImmediatelyToThisRepositoryDoesNot": "Gilt sofort für dieses Repository. Startet keine Übertragung.",
+    "additionalFetchUrls": "Weitere Fetch-Adressen: {urls}"
   },
   "remoteBranchTracking": {
     "chooseAPullSourceFirst": "Wähle zuerst eine Pull-Quelle.",
@@ -1324,7 +1355,8 @@
     "current": "Aktuell",
     "noUpstreamSet": "Kein Upstream gesetzt",
     "setAsUpstream": "Als Upstream setzen",
-    "newTracking": "Neues Tracking"
+    "newTracking": "Neues Tracking",
+    "newTrackingBranch": "Neues Tracking: {branch} → {remote}/{target}"
   },
   "remoteConfigurationActions": {
     "targetSelectionWhenStarting": "Zielauswahl beim Start",
@@ -1366,7 +1398,9 @@
     "pull2": "Pull",
     "push": "Push ",
     "push2": "Push",
-    "actionSelectionMode": "{action} Auswahlmodus"
+    "actionSelectionMode": "{action} Auswahlmodus",
+    "activeProfileName": "Aktives Profil: {name}",
+    "unavailableRemote": "{name} · nicht mehr vorhanden — abwählen oder Remote wieder verbinden"
   },
   "remoteConfigurationHosting": {
     "repositoryForPrsCiAndReleases": "Repository für PRs, CI und Releases",
@@ -1444,7 +1478,8 @@
     "chooseAnAppAccount": "Wähle ein App-Konto.",
     "enterTheRepositoryWebAddress": "Gib die Repository-Webadresse ein.",
     "assignAppAccount": "App-Konto zuordnen",
-    "removeAccountAssignment": "Kontozuordnung entfernen"
+    "removeAccountAssignment": "Kontozuordnung entfernen",
+    "appAccounts": "In der App angemeldet: {accounts}"
   },
   "remoteEndpointEditor": {
     "remotesInThisRepository": "Remotes dieses Repositorys",
@@ -1486,7 +1521,8 @@
     "replayLocalCommitsOnTopOfThe": "Lokale Commits auf dem abgerufenen Stand neu anwenden.",
     "combineHistoriesAndCreateAMergeCommit": "Historien zusammenführen; bei Bedarf einen Merge-Commit erstellen.",
     "onlyMoveTheBranchForwardStopThe": "Nur vorwärts aktualisieren. Bei auseinander gelaufenen Branches wird der Pull gestoppt.",
-    "appliesToNormalPullsInThisRepository": "Gilt für normale Pulls dieses Repositorys. Die Auswahl im Pull-Dropdown gilt nur einmalig."
+    "appliesToNormalPullsInThisRepository": "Gilt für normale Pulls dieses Repositorys. Die Auswahl im Pull-Dropdown gilt nur einmalig.",
+    "effectiveConfiguration": "Wirksame Git-Konfiguration: {behavior}"
   },
   "remoteTransferHost": {
     "secretScanPushPaused": "Secret-Scan · Push angehalten",
@@ -1531,7 +1567,9 @@
     "tagsDownloads": "Tags & Downloads",
     "tagsNotes": "Tags & Notes",
     "mergeRequests": "Merge Requests",
-    "pullRequests": "Pull Requests"
+    "pullRequests": "Pull Requests",
+    "externalCiStatus": "Externer CI-Buildstatus",
+    "releases": "Releases"
   },
   "remoteConfigurationValidation": {
     "theActionTargetMissingIsNoLonger": "Das {action}-Ziel „{missing}“ ist nicht mehr verbunden. Wähle ein gültiges Ziel oder verbinde es erneut.",
@@ -1569,7 +1607,11 @@
   },
   "secretScanNotification": {
     "fullHistoryScan": "Vollständige Historienprüfung",
-    "remainingMoreExplanationsInCheckDetails": " · {remaining} weitere Hinweise in den Prüfdetails",
+    "remainingMoreExplanationsInCheckDetails": {
+      "$plural": "remaining",
+      "one": " · {remaining} weiterer Hinweis in den Prüfdetails",
+      "other": " · {remaining} weitere Hinweise in den Prüfdetails"
+    },
     "preparingSecretScan": "Secret-Scan wird vorbereitet …",
     "secretScanCheckingStagedChanges": "Secret-Scan · Staging prüfen",
     "secretScanCheckingCommits": "Secret-Scan · Commits prüfen",
@@ -1577,11 +1619,23 @@
     "secretScanCheckingLfsContent": "Secret-Scan · LFS-Inhalte prüfen",
     "secretScanFinalChecks": "Secret-Scan · Abschlussprüfung",
     "secretScanCompleted": "Secret-Scan abgeschlossen",
-    "checkedLinesLinesChecked": "{checkedLines} Zeilen geprüft",
+    "checkedLinesLinesChecked": {
+      "$plural": "total",
+      "one": "{checkedLines} Zeile geprüft",
+      "other": "{checkedLines} Zeilen geprüft"
+    },
     "noNewCommitsHistoryScanSkipped": "Keine neuen Commits · Historienprüfung übersprungen",
-    "totalCommitsCommitsToCheckAcrossEndpointCountPush": "{totalCommits} Commits an {endpointCount} Push-Zielen prüfen",
-    "countCount2CommitsLines": "{count} / {count2} Commits · {lines}",
-    "reusedCommitsPreparedCommitChecksReused": "{reusedCommits} vorbereitete Commit-Prüfungen wiederverwendet",
+    "totalCommitsCommitsToCheckAcrossEndpointCountPush": "Zu prüfende Commits: {totalCommits} · Push-Ziele: {endpointCount}",
+    "countCount2CommitsLines": {
+      "$plural": "total",
+      "one": "{count} / {count2} Commit · {lines}",
+      "other": "{count} / {count2} Commits · {lines}"
+    },
+    "reusedCommitsPreparedCommitChecksReused": {
+      "$plural": "total",
+      "one": "{reusedCommits} vorbereitete Commit-Prüfung wiederverwendet",
+      "other": "{reusedCommits} vorbereitete Commit-Prüfungen wiederverwendet"
+    },
     "commitScanProgress": "Fortschritt der Commit-Prüfung",
     "secretScanProgress": "Fortschritt des Secret-Scans"
   },
@@ -1597,7 +1651,11 @@
     "upstreamSetForTheCurrentBranch": "Upstream für den aktuellen Branch gesetzt."
   },
   "useRemoteTransferNotifications": {
-    "completedOfTargetsCountTargetsCompleted": "{completed} von {targetsCount} Zielen abgeschlossen.",
+    "completedOfTargetsCountTargetsCompleted": {
+      "$plural": "targetsCount",
+      "one": "Ziele abgeschlossen: {completed} von {targetsCount}.",
+      "other": "{completed} von {targetsCount} Zielen abgeschlossen."
+    },
     "openBranchRecovery": "Branch-Wiederherstellung öffnen",
     "resumePull": "Pull wiederaufnehmen",
     "openTransferResult": "Übertragungsergebnis öffnen",
@@ -1651,8 +1709,8 @@
   },
   "useGithubDomain": {
     "couldNotOpenTheSignInPage": "Die Anmeldeseite konnte nicht geöffnet werden.",
-    "gitHubLogin": "GitHub login",
-    "gitHubLogoutFailed": "GitHub logout failed."
+    "gitHubLogin": "GitHub-Anmeldung",
+    "gitHubLogoutFailed": "Abmeldung von GitHub fehlgeschlagen."
   },
   "useRepositoryBranches": {
     "createdBranchName": "Branch \"{name}\" erstellt.",
@@ -1701,34 +1759,38 @@
     "createdTagName": "Tag \"{name}\" erstellt.",
     "deletedTagTagName": "Tag \"{tagName}\" gelöscht.",
     "remoteTagTagNameAdoptedLocally": "Remote-Tag \"{tagName}\" lokal übernommen.",
-    "couldNotFindTheCommitForTag": "Commit fuer Tag \"{tagName}\" konnte nicht gefunden werden.",
-    "couldNotOpenTagTagName": "Tag \"{tagName}\" konnte nicht geoeffnet werden."
+    "couldNotFindTheCommitForTag": "Commit für Tag \"{tagName}\" konnte nicht gefunden werden.",
+    "couldNotOpenTagTagName": "Tag \"{tagName}\" konnte nicht geöffnet werden."
   },
   "useSettingsAiUpdater": {
     "connectionFailedError": "Verbindung fehlgeschlagen: {error}",
     "connectedProviderModelDetail": "Verbunden: {provider} / {model} ({detail})",
     "couldNotLoadModelsError": "Modelle konnten nicht geladen werden: {error}",
-    "dataCountModelSLoaded": "{dataCount} Modell(e) geladen."
+    "dataCountModelSLoaded": {
+      "$plural": "dataCount",
+      "one": "{dataCount} Modell geladen.",
+      "other": "{dataCount} Modelle geladen."
+    }
   },
   "useWorkspaceDomain": {
     "repositoryLocatedButCouldNotBeOpened": "Repository gefunden, konnte aber nicht geöffnet werden: {message}",
-    "theSelectedFolderIsNotAGit": "Der ausgewaehlte Ordner ist noch kein Git-Repository. Waehle optional eine README-Vorlage und eine Lizenz, bevor Git initialisiert wird.",
+    "theSelectedFolderIsNotAGit": "Der ausgewählte Ordner ist noch kein Git-Repository. Wähle optional eine README-Vorlage und eine Lizenz, bevor Git initialisiert wird.",
     "createReadmeMdWithAnOpenGit": "README.md mit Open-Git-Control-Vorlage erstellen",
-    "existingReadmeFilesAreNeverOverwritten": "Vorhandene README-Dateien werden nie ueberschrieben.",
+    "existingReadmeFilesAreNeverOverwritten": "Vorhandene README-Dateien werden nie überschrieben.",
     "licenseTemplate": "Lizenzvorlage",
     "noLicense": "Keine Lizenz",
     "copyrightHolder": "Urheberrechtsinhaber",
     "nameOrOrganization": "Name oder Organisation",
-    "usedForThisLicenseAndItsApplication": "Wird fuer diese Lizenz und ihren Anwendungsnachweis verwendet.",
+    "usedForThisLicenseAndItsApplication": "Wird für diese Lizenz und ihren Anwendungsnachweis verwendet.",
     "programName": "Programmname",
-    "usedForTheGnuLicenseNotice": "Wird fuer den GNU-Lizenzhinweis verwendet.",
+    "usedForTheGnuLicenseNotice": "Wird für den GNU-Lizenzhinweis verwendet.",
     "shortProgramDescription": "Kurze Programmbeschreibung",
     "whatDoesThisProgramDo": "Was macht dieses Programm?",
-    "aGitDirectoryWillBeCreatedSelected": "Eine .git-Struktur wird angelegt. Gewaehlte Dateien werden nur erstellt, wenn sie noch nicht vorhanden sind.",
+    "aGitDirectoryWillBeCreatedSelected": "Eine .git-Struktur wird angelegt. Gewählte Dateien werden nur erstellt, wenn sie noch nicht vorhanden sind.",
     "repositoryInitializedCreatedCreatedFiles": "Repository initialisiert. Erstellt: {createdFiles}.",
     "couldNotOpenTheRepository": "Repository konnte nicht geöffnet werden.",
-    "repositoryRecovery": "repository recovery",
-    "repositoryList": "repository list"
+    "repositoryRecovery": "Repository-Wiederherstellung",
+    "repositoryList": "Repository-Liste"
   },
   "mainPrimaryPane": {
     "back": "Zurück",
@@ -1788,22 +1850,24 @@
       "$plural": "count",
       "one": "{count} Version",
       "other": "{count} Versionen"
-    }
+    },
+    "lastVerifiedAt": "Zuletzt geprüft · {date}",
+    "versionsAtDestination": "{versions} am Speicherort"
   },
   "settingsAiSection": {
     "aiOutputLanguage": "KI-Ausgabesprache",
-    "couldNotSaveTheUrl": "Could not save the URL.",
-    "enterACompleteUrl": "Enter a complete URL.",
-    "credentialsAreNotAllowedInTheUrl": "Credentials are not allowed in the URL.",
-    "theOpenAiUrlMustUseHttps": "The OpenAI URL must use HTTPS.",
-    "theUrlMustUseHttpOrHttps": "The URL must use HTTP or HTTPS.",
-    "enterACompleteValidUrl": "Enter a complete, valid URL.",
-    "ollamaUrl": "Ollama URL",
-    "geminiApiKey": "Gemini API Key",
-    "theGeminiApiKeyCouldNotBe": "The Gemini API key could not be removed.",
-    "openAiBaseUrl": "OpenAI Base URL",
-    "openAiApiKey": "OpenAI API Key",
-    "theOpenAiApiKeyCouldNotBe": "The OpenAI API key could not be removed."
+    "couldNotSaveTheUrl": "Die URL konnte nicht gespeichert werden.",
+    "enterACompleteUrl": "Gib eine vollständige URL ein.",
+    "credentialsAreNotAllowedInTheUrl": "Die URL darf keine Zugangsdaten enthalten.",
+    "theOpenAiUrlMustUseHttps": "Die OpenAI-URL muss HTTPS verwenden.",
+    "theUrlMustUseHttpOrHttps": "Die URL muss HTTP oder HTTPS verwenden.",
+    "enterACompleteValidUrl": "Gib eine vollständige, gültige URL ein.",
+    "ollamaUrl": "Ollama-URL",
+    "geminiApiKey": "Gemini-API-Schlüssel",
+    "theGeminiApiKeyCouldNotBe": "Der Gemini-API-Schlüssel konnte nicht entfernt werden.",
+    "openAiBaseUrl": "OpenAI-Basis-URL",
+    "openAiApiKey": "OpenAI-API-Schlüssel",
+    "theOpenAiApiKeyCouldNotBe": "Der OpenAI-API-Schlüssel konnte nicht entfernt werden."
   },
   "settingsCategoryNavigation": {
     "settingsCategories": "Einstellungskategorien",
@@ -1890,7 +1954,10 @@
     "noCompletedOperationsAvailable": "Keine abgeschlossenen Vorgänge vorhanden.",
     "completedJournalWithoutGitBackupReference": "Abgeschlossenes Journal ohne Git-Sicherungsreferenz",
     "gitMetadataBeforeBranchRepair": "Git-Metadaten vor Branch-Reparatur",
-    "removeSelectedBackups": "Ausgewählte Sicherungen entfernen …"
+    "removeSelectedBackups": "Ausgewählte Sicherungen entfernen …",
+    "cleanupResult": "{date} · {size} · {files}",
+    "restorationDeadline": "Rückkehrfrist bis {date}",
+    "cleanupBlockedReason": "Bereinigung gesperrt: {reason}"
   },
   "settingsSystemSections": {
     "theIndependentRecoveryUpdaterHasOpened": "Der unabhängige Notfall-Updater wurde geöffnet.",
@@ -1905,7 +1972,8 @@
     "started": "Gestartet",
     "running": "Läuft",
     "completed": "Abgeschlossen",
-    "cancelled": "Abgebrochen"
+    "cancelled": "Abgebrochen",
+    "downloadProgress": "Download: {percent}% ({transferred} / {total})"
   },
   "settingsTutorialSection": {
     "theIntroductionCouldNotBeOpenedPlease": "Die Einführung konnte nicht geöffnet werden. Bitte versuche es erneut.",
@@ -1947,7 +2015,11 @@
     "lastSuccessfulCheckLastCheckedAt": "Letzte erfolgreiche Prüfung: {lastCheckedAt}"
   },
   "tutorialLessonRow": {
-    "stepsCountSteps": "{stepsCount} Schritte",
+    "stepsCountSteps": {
+      "$plural": "stepsCount",
+      "one": "{stepsCount} Schritt",
+      "other": "{stepsCount} Schritte"
+    },
     "completed": "Abgeschlossen",
     "practiceAgainTitle": "Erneut üben: {title}",
     "startLessonTitle": "Lektion starten: {title}",
@@ -2096,25 +2168,29 @@
     "pullIsRiskyInThisState": "Pull in diesem Zustand riskant",
     "pushAnyway": "Trotzdem pushen",
     "pullAnyway": "Trotzdem pullen",
-    "localChangesWereFoundBeforeGitArgs": "Vor \"git {args}\" wurden lokale Aenderungen gefunden.",
-    "theRequestedPushSourceCouldNotBe": "Die angeforderte Push-Quelle konnte nicht vollstaendig gelesen werden. Gestagte Aenderungen und die lokale HEAD-Historie wurden trotzdem auf Secrets geprueft.",
+    "localChangesWereFoundBeforeGitArgs": "Vor \"git {args}\" wurden lokale Änderungen gefunden.",
+    "theRequestedPushSourceCouldNotBe": "Die angeforderte Push-Quelle konnte nicht vollständig gelesen werden. Gestagte Änderungen und die lokale HEAD-Historie wurden trotzdem auf Secrets geprüft.",
     "findingValue": "Treffer {value}",
-    "theRepositoryStateChangedRunTheSecret": "Der Repository-Zustand hat sich geaendert. Bitte fuehre den Secret-Scan erneut aus.",
-    "findingsCountPotentialSecretHitSWereFound": "{findingsCount} moegliche Secret-Treffer wurden in den zu veroeffentlichenden Aenderungen gefunden.",
+    "theRepositoryStateChangedRunTheSecret": "Der Repository-Zustand hat sich geändert. Bitte führe den Secret-Scan erneut aus.",
+    "findingsCountPotentialSecretHitSWereFound": {
+      "$plural": "findingsCount",
+      "one": "In den zu veröffentlichenden Änderungen wurde {findingsCount} mögliches Geheimnis gefunden.",
+      "other": "In den zu veröffentlichenden Änderungen wurden {findingsCount} mögliche Geheimnisse gefunden."
+    },
     "editAllowlist": "Allowlist bearbeiten",
     "allowlistFilesAndPush": "Dateien allowlisten und pushen",
     "theSecretScanTimedOutAndWas": "Der Secret-Scan hat zu lange gedauert und wurde abgebrochen. Soll ein neuer Scan gestartet werden?",
-    "thePushWillContinueOnlyAfterA": "Der Push wird erst nach einem neuen, vollstaendigen Secret-Scan fortgesetzt.",
+    "thePushWillContinueOnlyAfterA": "Der Push wird erst nach einem neuen, vollständigen Secret-Scan fortgesetzt.",
     "retrySecretScan": "Secret-Scan erneut starten",
     "pushBehindWarning": {
       "$plural": "count",
-      "one": "Remote ist {count} Commit voraus und es gibt lokale uncommitted Aenderungen. Ein normaler Push wird so oft mit \"non-fast-forward\" abgelehnt.",
-      "other": "Remote ist {count} Commits voraus und es gibt lokale uncommitted Aenderungen. Ein normaler Push wird so oft mit \"non-fast-forward\" abgelehnt."
+      "one": "Remote ist {count} Commit voraus und es gibt lokale uncommitted Änderungen. Ein normaler Push wird so oft mit \"non-fast-forward\" abgelehnt.",
+      "other": "Remote ist {count} Commits voraus und es gibt lokale uncommitted Änderungen. Ein normaler Push wird so oft mit \"non-fast-forward\" abgelehnt."
     },
     "pullBehindWarning": {
       "$plural": "count",
-      "one": "Remote ist {count} Commit voraus und es gibt lokale uncommitted Aenderungen. Pull kann so fehlschlagen oder Konflikte erzeugen.",
-      "other": "Remote ist {count} Commits voraus und es gibt lokale uncommitted Aenderungen. Pull kann so fehlschlagen oder Konflikte erzeugen."
+      "one": "Remote ist {count} Commit voraus und es gibt lokale uncommitted Änderungen. Pull kann so fehlschlagen oder Konflikte erzeugen.",
+      "other": "Remote ist {count} Commits voraus und es gibt lokale uncommitted Änderungen. Pull kann so fehlschlagen oder Konflikte erzeugen."
     },
     "uncommittedFiles": {
       "$plural": "count",
@@ -2157,11 +2233,11 @@
   },
   "releaseWorkflowMessages": {
     "ownerAndRepositoryAreRequired": "Owner und Repository sind erforderlich.",
-    "aValidReleaseIdIsRequired": "Eine gueltige Release-ID ist erforderlich.",
-    "aReleaseAssetMustBeSelected": "Ein Release-Asset muss ausgewaehlt werden.",
-    "releaseAssetsMustFirstBeSelectedThrough": "Release-Assets muessen zuvor ueber den Dateidialog ausgewaehlt werden.",
+    "aValidReleaseIdIsRequired": "Eine gültige Release-ID ist erforderlich.",
+    "aReleaseAssetMustBeSelected": "Ein Release-Asset muss ausgewählt werden.",
+    "releaseAssetsMustFirstBeSelectedThrough": "Release-Assets müssen zuvor über den Dateidialog ausgewählt werden.",
     "theTargetReleaseWasNotCreatedIn": "Das Ziel-Release wurde nicht in dieser Repository-Sitzung erstellt.",
-    "theAssociatedRepositoryIsNoLongerActive": "Das zugehoerige Repository ist nicht mehr aktiv. Der Asset-Upload wurde abgebrochen.",
+    "theAssociatedRepositoryIsNoLongerActive": "Das zugehörige Repository ist nicht mehr aktiv. Der Asset-Upload wurde abgebrochen.",
     "aReleaseAssetNameIsRequired": "Der Name des Release-Assets ist erforderlich.",
     "theReleaseAssetFileWasNotFound": "Die Release-Asset-Datei wurde nicht gefunden.",
     "couldNotUploadTheReleaseAsset": "Release-Asset konnte nicht hochgeladen werden."
@@ -2178,21 +2254,21 @@
   "useGitCommandWorkflow": {
     "runningPull": "Pull wird ausgeführt …",
     "gitHubBlockedThisPushBecauseOfA": "GitHub hat den Push wegen eines Secrets blockiert",
-    "gitHubPushProtectionFoundAPotentialSecret": "GitHub Push Protection hat ein moegliches Secret in der Push-Historie erkannt. Entferne ein echtes Secret aus dem Commit und pushe danach erneut. Nutze das Freigeben nur fuer Testdaten oder einen bestaetigten Fehlalarm.",
+    "gitHubPushProtectionFoundAPotentialSecret": "GitHub Push Protection hat ein mögliches Secret in der Push-Historie erkannt. Entferne ein echtes Secret aus dem Commit und pushe danach erneut. Nutze das Freigeben nur für Testdaten oder einen bestätigten Fehlalarm.",
     "detectedSecret": "Erkanntes Secret",
     "location": "Fundstelle",
     "commit": "Commit",
     "additionalFindings": "Weitere Treffer",
-    "thePushWasNotPerformedYourLocal": "Der Push wurde nicht ausgefuehrt. Deine lokalen Commits bleiben unveraendert.",
-    "openGitHubUnblockPage": "GitHub-Freigabe oeffnen",
-    "close": "Schliessen",
-    "openGitHubHelp": "GitHub-Hilfe oeffnen",
-    "couldNotOpenTheGitHubUnblockPage": "Die GitHub-Freigabeseite konnte nicht geoeffnet werden.",
-    "couldNotOpenGitHubHelp": "Die GitHub-Hilfe konnte nicht geoeffnet werden.",
+    "thePushWasNotPerformedYourLocal": "Der Push wurde nicht ausgeführt. Deine lokalen Commits bleiben unverändert.",
+    "openGitHubUnblockPage": "GitHub-Freigabe öffnen",
+    "close": "Schließen",
+    "openGitHubHelp": "GitHub-Hilfe öffnen",
+    "couldNotOpenTheGitHubUnblockPage": "Die GitHub-Freigabeseite konnte nicht geöffnet werden.",
+    "couldNotOpenGitHubHelp": "Die GitHub-Hilfe konnte nicht geöffnet werden.",
     "pushUsesTheRemoteConfigurationSetAn": "Push verwendet die Remote-Konfiguration. Ein Upstream kann dort bei Bedarf ausdrücklich gesetzt werden.",
-    "aMergeIsAlreadyInProgressAnd": "Ein laufender Merge ist noch nicht abgeschlossen. Konflikt-Resolver wird geoeffnet.",
-    "aCherryPickIsAlreadyInProgress": "Ein laufender Cherry-Pick ist noch nicht abgeschlossen. Konflikt-Resolver wird geoeffnet.",
-    "mergeConflictOpeningTheConflictResolver": "Merge-Konflikt: Konflikt-Resolver wird geoeffnet.",
+    "aMergeIsAlreadyInProgressAnd": "Ein laufender Merge ist noch nicht abgeschlossen. Konflikt-Resolver wird geöffnet.",
+    "aCherryPickIsAlreadyInProgress": "Ein laufender Cherry-Pick ist noch nicht abgeschlossen. Konflikt-Resolver wird geöffnet.",
+    "mergeConflictOpeningTheConflictResolver": "Merge-Konflikt: Konflikt-Resolver wird geöffnet.",
     "aCherryPickIsStillActiveCherry": "Ein Cherry-Pick ist noch aktiv (CHERRY_PICK_HEAD). Bitte fortsetzen oder abbrechen.",
     "runningGitCommand": "Git {command} wird ausgeführt..."
   },
@@ -2210,34 +2286,34 @@
   },
   "usePullRequestWorkflow": {
     "couldNotOpenTheLink": "Der Link konnte nicht geöffnet werden.",
-    "theAssociatedRepositoryIsNoLongerActive": "Das zugehoerige Repository ist nicht mehr aktiv.",
+    "theAssociatedRepositoryIsNoLongerActive": "Das zugehörige Repository ist nicht mehr aktiv.",
     "prPrNumberMerged": "PR #{prNumber} wurde gemergt.",
     "mergePullRequestPrNumber": "Pull Request #{prNumber} mergen?",
     "thisWillMergePrPrNumberWithMergeMethod": "Dieser Vorgang merged PR #{prNumber} per {mergeMethod} in {owner}/{repo}.",
     "couldNotLoadRemotes": "Remotes konnten nicht geladen werden.",
     "loadedBranchForPrPrNumber": "PR #{prNumber} Branch geladen.",
     "loadingPrPrNumber": "PR #{prNumber} wird geladen...",
-    "couldNotInspectTheLocalPrBranch": "Lokaler PR-Branch konnte nicht geprueft werden.",
+    "couldNotInspectTheLocalPrBranch": "Lokaler PR-Branch konnte nicht geprüft werden.",
     "checkedOutPrBranchTargetBranch": "PR-Branch {targetBranch} ausgecheckt.",
     "couldNotConfigureThePrUpstream": "PR-Upstream konnte nicht eingerichtet werden."
   },
   "useReleaseWorkflow": {
     "pleaseWaitUntilReleaseNoteGenerationHas": "Bitte warte, bis die Release-Notes-Generierung abgeschlossen ist.",
-    "theAssociatedRepositoryIsNoLongerActive": "Das zugehoerige Repository ist nicht mehr aktiv.",
+    "theAssociatedRepositoryIsNoLongerActive": "Das zugehörige Repository ist nicht mehr aktiv.",
     "noValidReleaseTargetIsAvailable": "Kein gültiges Release-Ziel verfügbar.",
     "releaseTagNameCreated": "Release {tagName} erstellt.",
     "pleaseWaitUntilTheReleaseContextHas": "Bitte warte, bis der Release-Kontext aktualisiert wurde.",
     "theReleaseContextNoLongerMatchesThe": "Der Release-Kontext passt nicht mehr zum Ziel. Bitte aktualisiere ihn zuerst.",
-    "aiUnavailableDeterministicReleaseNotesWereGenerated": "KI nicht verfuegbar; deterministische Release Notes wurden erstellt.",
-    "release": "release"
+    "aiUnavailableDeterministicReleaseNotesWereGenerated": "KI nicht verfügbar; deterministische Release Notes wurden erstellt.",
+    "release": "Release"
   },
   "useRemoteRecoveryWorkflow": {
     "gitCouldNotUseTheSelectedEndpoint": "Git konnte den gewählten Endpunkt nicht verwenden. Konto, Berechtigungen und Remote-URL prüfen.",
     "noRemoteIsConfiguredAddAGit": "Noch kein Remote eingerichtet. Ein Git-Ziel hinzufügen und das Konto auswählen."
   },
   "useRepoUnavailableWorkflow": {
-    "repositoryWasRemovedButPlanningDataCould": "Repository entfernt, aber Planungsdaten konnten nicht geloescht werden: {plannerCleanupError}",
-    "repositoryIsNoLongerAvailableAndWas": "Repository nicht mehr verfuegbar und entfernt: {repoName}",
+    "repositoryWasRemovedButPlanningDataCould": "Repository entfernt, aber Planungsdaten konnten nicht gelöscht werden: {plannerCleanupError}",
+    "repositoryIsNoLongerAvailableAndWas": "Repository nicht mehr verfügbar und entfernt: {repoName}",
     "repositoryIsAvailableAgainRepoName": "Repository wieder verfügbar: {repoName}",
     "couldNotReopenRepositoryMessage": "Repository konnte nicht geöffnet werden: {message}",
     "repositoryUnavailable": "Repository nicht verfügbar",
@@ -2279,7 +2355,13 @@
     "noRepositoriesSavedYet": "Noch keine Repositories gespeichert.",
     "noMatchingRepositories": "Keine passenden Repositories.",
     "addRepository2": "Repository hinzufügen",
-    "localWorkspace": "LOCAL WORKSPACE"
+    "localWorkspace": "LOKALER ARBEITSBEREICH",
+    "repositoryOrigin": "Ursprung: {origin}",
+    "visibleRepositoryCount": {
+      "$plural": "total",
+      "one": "{visible} von {total} Repository",
+      "other": "{visible} von {total} Repositorys"
+    }
   },
   "localRepositoryContextMenu": {
     "couldNotOpenTheFolder": "Der Ordner konnte nicht geöffnet werden.",
@@ -2310,23 +2392,23 @@
     "skip": "Überspringen"
   },
   "plannerDialogs": {
-    "copyAReadyToUsePromptFor": "Fertigen Prompt fuer einen Coding-Agent kopieren",
+    "copyAReadyToUsePromptFor": "Fertigen Prompt für einen Coding-Agent kopieren",
     "copyAgentPrompt": "Agent-Prompt kopieren",
     "createAnAiCommitMessageFromThis": "KI-Commit-Nachricht aus diesem Todo erstellen",
     "aiIsCreatingMessage": "KI erstellt Nachricht...",
     "aiCommitMessage": "KI-Commit-Nachricht"
   },
   "plannerItemContextMenu": {
-    "choosePriority": "Prioritaet waehlen",
-    "chooseStatus": "Status waehlen",
+    "choosePriority": "Priorität wählen",
+    "chooseStatus": "Status wählen",
     "todoActions": "Todo-Aktionen",
     "openTaskWorkflow": "Aufgaben-Workflow öffnen …",
     "startWork": "Bearbeitung starten",
     "copyAgentPrompt": "Agent-Prompt kopieren",
     "createAiCommitMessage": "KI-Commit-Nachricht erstellen",
-    "changePriority": "Prioritaet aendern",
-    "changeStatus": "Status aendern",
-    "deleteTodo": "Todo loeschen"
+    "changePriority": "Priorität ändern",
+    "changeStatus": "Status ändern",
+    "deleteTodo": "Todo löschen"
   },
   "plannerItemWorkPanel": {
     "theSavedTaskWasUpdatedYourDraft": "Die gespeicherte Aufgabe wurde aktualisiert. Dein Entwurf bleibt erhalten.",
@@ -2336,8 +2418,8 @@
     "createARepositoryToStartWork": "Repository für die Bearbeitung anlegen …"
   },
   "plannerProjectContextMenu": {
-    "deleteProjectIdea": "Projektidee loeschen",
-    "deletePlanningData": "Planungsdaten loeschen",
+    "deleteProjectIdea": "Projektidee löschen",
+    "deletePlanningData": "Planungsdaten löschen",
     "projectActions": "Projektaktionen",
     "createTodo": "Todo erstellen",
     "editProject": "Projekt bearbeiten"
@@ -2394,7 +2476,8 @@
     "refreshing": "Aktualisieren …",
     "commitsAndPrLinks": "Commits und PR-Verknüpfungen",
     "commits": "Commits",
-    "prs": ") · PRs ("
+    "prs": ") · PRs (",
+    "commitAndRequestCounts": "· Commits ({commits}) · PRs ({requests})"
   },
   "plannerWorkPhaseLabel": {
     "readyToStart": "Bereit zum Start",
@@ -2426,7 +2509,8 @@
     "explicitlyLinkAVerifiedPr": "Geprüften PR ausdrücklich zuordnen",
     "choosePr": "PR auswählen …",
     "lastServerCheck": "Letzte Serverprüfung:",
-    "pullMergeRequests": "Pull / Merge Requests"
+    "pullMergeRequests": "Pull / Merge Requests",
+    "lastCheckedAt": "Letzte Serverprüfung: {date}"
   },
   "plannerWorkSetupDialog": {
     "switchToTaskBranch": "Zum Aufgabenbranch wechseln",
@@ -2466,40 +2550,40 @@
     "commitChangesOnTheTaskBranchPublish": "Änderungen auf dem Aufgabenbranch committen, veröffentlichen und anschließend einen PR erstellen."
   },
   "projectPlannerSidebarContent": {
-    "deleteProjectIdeaName": "Projektidee {name} loeschen"
+    "deleteProjectIdeaName": "Projektidee {name} löschen"
   },
   "projectPlannerView": {
-    "copyVisibleStatusItemsAsAnAgent": "Sichtbare Eintraege aus \"{status}\" als Agent-Prompt kopieren",
-    "copyAgentPromptForStatus": "Agent-Prompt fuer \"{status}\" kopieren",
-    "createAnAiCommitMessageFromVisible": "KI-Commit-Nachricht aus sichtbaren Eintraegen in \"{status}\" erstellen",
-    "createAiCommitMessageForStatus": "KI-Commit-Nachricht fuer \"{status}\" erstellen",
+    "copyVisibleStatusItemsAsAnAgent": "Sichtbare Einträge aus \"{status}\" als Agent-Prompt kopieren",
+    "copyAgentPromptForStatus": "Agent-Prompt für \"{status}\" kopieren",
+    "createAnAiCommitMessageFromVisible": "KI-Commit-Nachricht aus sichtbaren Einträgen in \"{status}\" erstellen",
+    "createAiCommitMessageForStatus": "KI-Commit-Nachricht für \"{status}\" erstellen",
     "createItemInStatus": "Eintrag in \"{status}\" anlegen",
     "theTaskChangedInTheMeantimeReview": "Die Aufgabe wurde zwischenzeitlich geändert. Entwurf prüfen oder neu laden."
   },
   "quickRepositoryTodoDialog": {
     "pleaseOpenARepositoryOrSelectA": "Bitte zuerst ein Repository öffnen oder im Planner ein Projekt auswählen.",
     "pleaseOpenTheAssociatedRepositoryFirst": "Bitte zuerst das zugehörige Repository öffnen.",
-    "enableProjectPlanningForThisRepository": "Projektplanung fuer dieses Repository aktivieren?",
-    "addProject": "Projekt hinzufuegen",
-    "aPlanningProjectIsRequiredToCreate": "Zum Anlegen eines Todos wird ein Planungsprojekt fuer dieses Repository benoetigt. Es wird erst nach deiner Bestaetigung angelegt.",
+    "enableProjectPlanningForThisRepository": "Projektplanung für dieses Repository aktivieren?",
+    "addProject": "Projekt hinzufügen",
+    "aPlanningProjectIsRequiredToCreate": "Zum Anlegen eines Todos wird ein Planungsprojekt für dieses Repository benötigt. Es wird erst nach deiner Bestätigung angelegt.",
     "repository": "Repository"
   },
   "usePlannerAiActions": {
     "agentPromptCopied": "Agent-Prompt kopiert.",
     "couldNotCopyAgentPrompt": "Agent-Prompt konnte nicht kopiert werden.",
-    "theAiFeatureIsCurrentlyUnavailable": "Die KI-Funktion ist derzeit nicht verfuegbar.",
+    "theAiFeatureIsCurrentlyUnavailable": "Die KI-Funktion ist derzeit nicht verfügbar.",
     "couldNotCreateAiCommitMessage": "KI-Commit-Nachricht konnte nicht erstellt werden.",
-    "aiCommitMessageAddedToTheStaging": "KI-Commit-Nachricht in die Staging-Ansicht uebernommen.",
-    "createCommitMessageAndCompleteItems": "Commit-Nachricht erstellen und Eintraege abschliessen?",
+    "aiCommitMessageAddedToTheStaging": "KI-Commit-Nachricht in die Staging-Ansicht übernommen.",
+    "createCommitMessageAndCompleteItems": "Commit-Nachricht erstellen und Einträge abschließen?",
     "replaceCommitDraft": "Commit-Entwurf ersetzen?",
     "aSharedAiCommitMessageWillBe": "Für alle {itemsCount} sichtbaren Einträge wird eine gemeinsame KI-Commit-Nachricht erstellt. {itemsCount2} unverknüpfte Einträge werden danach als erledigt markiert; {linkedCount} verknüpfte Einträge warten auf den PR-Merge. Fortfahren?",
-    "theStagingViewAlreadyContainsACommit": "In der Staging-Ansicht gibt es bereits einen Commit-Entwurf. Die KI-Nachricht ersetzt Titel und Beschreibung erst nach deiner Bestaetigung.",
+    "theStagingViewAlreadyContainsACommit": "In der Staging-Ansicht gibt es bereits einen Commit-Entwurf. Die KI-Nachricht ersetzt Titel und Beschreibung erst nach deiner Bestätigung.",
     "project": "Projekt",
-    "affectedItems": "Betroffene Eintraege",
+    "affectedItems": "Betroffene Einträge",
     "currentTitle": "Aktueller Titel",
     "descriptionOnly": "(nur Beschreibung)",
     "theExistingCommitDraftWillBeReplaced": "Der vorhandene Commit-Entwurf wird durch die KI-Nachricht ersetzt.",
-    "theAiMessageWillBeAddedTo": "Die KI-Nachricht wird als Commit-Entwurf in die Staging-Ansicht uebernommen.",
+    "theAiMessageWillBeAddedTo": "Die KI-Nachricht wird als Commit-Entwurf in die Staging-Ansicht übernommen.",
     "generateAndCompleteUnlinkedItems": "Nachricht erstellen und unverknüpfte abschließen",
     "generateAndMarkAsDone": "Erstellen und als erledigt markieren",
     "createAiMessage": "KI-Nachricht erstellen"
@@ -2568,7 +2652,11 @@
   },
   "recoveryHistory": {
     "chooseARestorePoint": "Stand auswählen",
-    "filteredCountEntries": "{filteredCount} Einträge",
+    "filteredCountEntries": {
+      "$plural": "filteredCount",
+      "one": "{filteredCount} Eintrag",
+      "other": "{filteredCount} Einträge"
+    },
     "searchRecoveryPoints": "Wiederherstellungspunkte durchsuchen",
     "searchMessageCommitOrDate": "Nachricht, Commit oder Datum suchen…",
     "clearSearch": "Suche leeren",
@@ -2651,7 +2739,8 @@
     "saveForThisProject": "Für dieses Projekt speichern",
     "theseInstructionsAreSavedPermanentlyForThis": "Diese Vorgaben werden dauerhaft für dieses Repository gespeichert und bei jeder KI-Generierung verwendet.",
     "customInstructions": "Eigene Anweisungen",
-    "eGWriteInAFriendlyDirect": "Z. B. sachlich und direkt schreiben, Nutzer duzen und Vorteile vor technischen Details nennen."
+    "eGWriteInAFriendlyDirect": "Z. B. sachlich und direkt schreiben, Nutzer duzen und Vorteile vor technischen Details nennen.",
+    "projectInstructionFailure": "Projektanweisungen konnten nicht geladen oder gespeichert werden. {error}"
   },
   "releaseNotesWorkbench": {
     "releaseNotes": "Release Notes",
@@ -2669,7 +2758,9 @@
     "earlyPreviewBetaRc": "Vorabversion (Beta/RC).",
     "uploaded": "Hochgeladen",
     "published": "Veröffentlicht",
-    "createTag": "Tag erstellen"
+    "createTag": "Tag erstellen",
+    "characterCountLabel": "Zeichen: {count}",
+    "lineCountLabel": "Zeilen: {count}"
   },
   "releaseSubmitLabel": {
     "createRelease": "Release erstellen",
@@ -2706,8 +2797,8 @@
     "noValidPublicationTarget": "Kein gültiges Veröffentlichungsziel.",
     "thePublicationRevisionChangedInspectItAgain": "Der Veröffentlichungsstand wurde verändert. Bitte erneut prüfen.",
     "theTargetCommitIsNotPublishedOn": "Der Ziel-Commit ist am gewählten Endpunkt nicht veröffentlicht.",
-    "theInspectedReleaseBranchCannotBePushed": "The inspected release branch cannot be pushed.",
-    "thePublicationTransferUsedADifferentCommit": "The publication transfer used a different commit."
+    "theInspectedReleaseBranchCannotBePushed": "Der geprüfte Release-Branch kann nicht gepusht werden.",
+    "thePublicationTransferUsedADifferentCommit": "Bei der Veröffentlichung wurde ein anderer Commit übertragen."
   },
   "releaseActionRequirements": {
     "thisReleaseHasAlreadyBeenCreated": "Dieser Release wurde bereits erstellt.",
@@ -2760,10 +2851,10 @@
     "contributionsOverTime": "Beiträge über Zeit",
     "activityCalendar": "Aktivitätskalender",
     "year": "Jahr",
-    "dateCommitsCommitsAdditionsDeletions": "{date} · {commits} commits · +{additions} / −{deletions}",
-    "dateCommitsCommitsAdditionsDeletions2": "{date}: {commits} commits, +{additions}, −{deletions}",
+    "dateCommitsCommitsAdditionsDeletions": "{date} · {commits} Commits · +{additions} / −{deletions}",
+    "dateCommitsCommitsAdditionsDeletions2": "{date}: {commits} Commits, +{additions}, −{deletions}",
     "activityYear": "Aktivität {year}",
-    "dateCommitsCommits": "{date}: {commits} commits"
+    "dateCommitsCommits": "{date}: {commits} Commits"
   },
   "analyticsChurn": {
     "added": "Hinzugefügt",
@@ -2772,8 +2863,10 @@
     "netChange": "Nettoveränderung",
     "commitsInFilter": "Commits im Filter",
     "lineChangesExcludeMergeDiffsBinaryFiles": "Zeilenänderungen ohne Merge-Diffs. Binärdateien und LFS-Pointer liefern keine Textzeilenzahlen.",
-    "codeChurn": "Code Churn",
-    "percentAddedPercent2Deleted": "{percent} hinzugefügt, {percent2} gelöscht"
+    "codeChurn": "Code-Änderungsvolumen",
+    "percentAddedPercent2Deleted": "{percent} hinzugefügt, {percent2} gelöscht",
+    "deletedShare": "− Gelöscht · {share}",
+    "addedShare": "+ Hinzugefügt · {share}"
   },
   "analyticsChurnChart": {
     "noTextLineChangesForThisSelection": "Keine Textzeilenänderungen für diese Auswahl.",
@@ -2805,7 +2898,8 @@
     "projectRoot": "Projektwurzel",
     "otherAreas": "Weitere Bereiche",
     "files": "Dateien",
-    "additionsAddedDeletionsDeletedLines": "{additions} hinzugefügte, {deletions} gelöschte Zeilen"
+    "additionsAddedDeletionsDeletedLines": "{additions} hinzugefügte, {deletions} gelöschte Zeilen",
+    "fileShare": "{files} · {percent}"
   },
   "analyticsContributors": {
     "contributors": "Mitwirkende",
@@ -2904,7 +2998,8 @@
     "weeks": "Wochen",
     "months": "Monate",
     "filesTextLinesAndBlameComeFrom": "Dateien, Textzeilen und Blame stammen aus diesem versionierten Stand.",
-    "projectTree": "Projektstand"
+    "projectTree": "Projektstand",
+    "unavailableScope": "{scope} (nicht verfügbar)"
   },
   "analyticsHotspotHeatmap": {
     "repositoryRoot": "Repository-Wurzel",
@@ -2936,12 +3031,13 @@
     "binaryLfs": "Binär / LFS",
     "lastChange": "Letzte Änderung",
     "clickToAnalyzeDirectory": "Klicken, um das Verzeichnis auszuwerten",
-    "clickToOpenFileVersion": "Klicken, um die Dateiversion zu öffnen"
+    "clickToOpenFileVersion": "Klicken, um die Dateiversion zu öffnen",
+    "previousPath": "Zuvor: {path}"
   },
   "analyticsLanguages": {
     "other": "Sonstige",
     "binaryFiles": "Binärdateien",
-    "symlinks": "Symlinks",
+    "symlinks": "Symbolische Links",
     "submodules": "Submodule",
     "languagesFileTypes": "Sprachen & Dateitypen",
     "shareOfCommittedTextLinesInThe": "Anteile an den versionierten Textzeilen des Projektstands, einschließlich Leerzeilen und Kommentaren.",
@@ -2958,7 +3054,8 @@
       "$plural": "count",
       "one": "Zeile",
       "other": "Zeilen"
-    }
+    },
+    "showTypeCount": "Alle Typen anzeigen ({count})"
   },
   "analyticsNavigation": {
     "analyses": "Auswertungen"
@@ -2978,7 +3075,11 @@
     "versions": "Versionen",
     "compareOtherVersions": "Weitere Versionen vergleichen",
     "more": "weitere",
-    "noLocalVersionTagsAvailable": "Keine lokalen Versionstags vorhanden."
+    "noLocalVersionTagsAvailable": "Keine lokalen Versionstags vorhanden.",
+    "additionalTags": "+ {count} weitere",
+    "activitySummary": "{start} → {end} · {commits} · {merges}",
+    "tags": "Tags",
+    "commits": "Commits"
   },
   "analyticsReleaseComparison": {
     "newCommits": "Neue Commits",
@@ -3001,7 +3102,7 @@
     "theTimelineShowsTheLatest5000": "Die Timeline zeigt die letzten 5.000 Commits dieser Elternlinie.",
     "loadingTimeline": "Timeline wird geladen…",
     "noTimelineAvailableYet": "Noch keine Timeline verfügbar.",
-    "timeline": "Timeline"
+    "timeline": "Zeitleiste"
   },
   "analyticsVersionSelect": {
     "latestReachableRelease": "Neuestes erreichbares Release",
@@ -3021,7 +3122,8 @@
     "coverageNotes": "Hinweise zur Abdeckung",
     "updated": "Stand",
     "resume": "Fortsetzen",
-    "localReportFromSavedAt": "Lokale Auswertung vom {savedAt}"
+    "localReportFromSavedAt": "Lokale Auswertung vom {savedAt}",
+    "lastUpdated": "Stand {time}"
   },
   "repositoryAnalyticsView": {
     "openALocalRepositoryToAnalyzeIts": "Öffne ein lokales Repository, um seine Git-Daten auszuwerten.",
@@ -3045,8 +3147,8 @@
     "contributions": "Beiträge",
     "fileCoupling": "Dateikopplung",
     "releaseComparison": "Release-Vergleich",
-    "codeChurn": "Code Churn",
-    "timeline": "Timeline"
+    "codeChurn": "Code-Änderungsvolumen",
+    "timeline": "Zeitleiste"
   },
   "useRepositoryAnalytics": {
     "statisticsAnalytics": "Statistik & Analyse",
@@ -3098,7 +3200,8 @@
     "additionalBranches": "Zusätzliche Branches",
     "noLocalTags": "Keine lokalen Tags.",
     "tags": "Tags",
-    "targetBranchForName": "Zielbranch für {name}"
+    "targetBranchForName": "Zielbranch für {name}",
+    "additionalRefs": "Weitere Branches und Tags · {branches} / {tags}"
   },
   "publicationSetupFields": {
     "createAnEmptyHostedRepositoryForThis": "Erstelle ein leeres Hosting-Repository für dieses lokale Projekt. README, Lizenz und Gitignore kommen aus deiner vorhandenen Historie.",
@@ -3144,8 +3247,9 @@
     "makeFirstCommitInStaging": "Ersten Commit im Staging erstellen",
     "openHostedRepository": "Repository beim Anbieter öffnen",
     "remoteConfiguration": "Remote-Konfiguration",
-    "contentCounts": "{commitCount} Commits · {branchCount} Branches · {tagCount} Tags",
-    "tagName": "Tag {name}"
+    "contentCounts": "Commits: {commitCount} · Branches: {branchCount} · Tags: {tagCount}",
+    "tagName": "Tag {name}",
+    "repositoryCreationStatus": "Repository erstellt: {name} · {status}"
   },
   "repositoryCreationTarget": {
     "project": "Projekt",
@@ -3200,7 +3304,11 @@
     "repositoryCreatedAndConnectedMakeTheFirst": "Repository erstellt und verbunden. Erstelle den ersten Commit im Staging und setze hier fort."
   },
   "repositoryRunActionEditor": {
-    "stepsCountStepS": "{stepsCount} Schritt(e)",
+    "stepsCountStepS": {
+      "$plural": "stepsCount",
+      "one": "{stepsCount} Schritt",
+      "other": "{stepsCount} Schritte"
+    },
     "notConfigured": "Nicht konfiguriert",
     "step": "Schritt",
     "stepName": "Schrittname",
@@ -3212,13 +3320,13 @@
     "moveDown": "Nach unten",
     "delete": "Löschen",
     "command": "Befehl",
-    "run": "Run",
-    "test": "Test",
-    "format": "Format",
+    "run": "Ausführen",
+    "test": "Testen",
+    "format": "Formatieren",
     "start": "Start",
-    "build": "Build",
-    "rawoutput": "Raw output",
-    "filelinecolumn": "File : line : column"
+    "build": "Bauen",
+    "rawoutput": "Rohausgabe",
+    "filelinecolumn": "Datei : Zeile : Spalte"
   },
   "repositoryRunConfigView": {
     "runConfigurationSaved": "Run-Konfiguration gespeichert.",
@@ -3229,9 +3337,9 @@
     "copying": "Kopiere...",
     "copyAiAgentPrompt": "KI-Agent-Prompt kopieren",
     "saving": "Speichern…",
-    "unsavedChanges": "Ungespeicherte Aenderungen",
+    "unsavedChanges": "Ungespeicherte Änderungen",
     "createNewConfiguration": "Neue Konfiguration erstellen",
-    "repositoryRun": "REPOSITORY / RUN"
+    "repositoryRun": "REPOSITORY / AUSFÜHRUNG"
   },
   "repositoryRunConsole": {
     "running": "Läuft",
@@ -3267,7 +3375,8 @@
       "$plural": "count",
       "one": "Warnung",
       "other": "Warnungen"
-    }
+    },
+    "elapsedSeconds": "{seconds} s"
   },
   "repositoryRunLinkedText": {
     "openInAppEditorLocation": "Im App-Editor öffnen: {location}"
@@ -3286,7 +3395,11 @@
     "consoleOutput": "Konsolenausgabe",
     "noMatchingMessages": "Keine passenden Meldungen.",
     "waitingForOutput": "Warte auf Ausgabe…",
-    "watchingCountPathsForChanges": "{count} Pfade werden auf Änderungen überwacht",
+    "watchingCountPathsForChanges": {
+      "$plural": "count",
+      "one": "{count} Pfad wird auf Änderungen überwacht",
+      "other": "{count} Pfade werden auf Änderungen überwacht"
+    },
     "showPaths": "Pfade anzeigen",
     "updates": "Verlauf",
     "details": "Details"
@@ -3298,7 +3411,8 @@
     "technicalDetails": "Technische Details",
     "showInConsole": "In Konsole anzeigen",
     "addAsBug": "Als Bug aufnehmen",
-    "copyBugInfo": "Bug-Infos kopieren"
+    "copyBugInfo": "Bug-Infos kopieren",
+    "technicalDetailCount": "Technische Details ({count})"
   },
   "runPrerequisites": {
     "requiredPrograms": "Benötigte Programme",
@@ -3345,20 +3459,23 @@
       "$plural": "count",
       "one": "{count} Treffer",
       "other": "{count} Treffer"
-    }
+    },
+    "riskLevel": "Risiko: {level}"
   },
   "branchPanel": {
     "cleanUpBranches": "Branches aufräumen …",
-    "branchName": "Branch-Name"
+    "branchName": "Branch-Name",
+    "remoteBranchCount": "Remote ({count})",
+    "localBranchCount": "Lokal ({count})"
   },
   "repoList": {
-    "couldNotOpenTheFolder": "Der Ordner konnte nicht geoeffnet werden.",
+    "couldNotOpenTheFolder": "Der Ordner konnte nicht geöffnet werden.",
     "checkingSavedRepositories": "Gespeicherte Repositories werden überprüft …",
     "noMatchesForQuery": "Keine Treffer für \"{query}\".",
-    "openFolder": "Ordner oeffnen"
+    "openFolder": "Ordner öffnen"
   },
   "repositoryLicensePanel": {
-    "couldNotCheckTheLicense": "Lizenz konnte nicht geprueft werden.",
+    "couldNotCheckTheLicense": "Lizenz konnte nicht geprüft werden.",
     "couldNotCreateTheLicenseTemplate": "Lizenzvorlage konnte nicht erstellt werden.",
     "couldNotSaveTheLicense": "Lizenz konnte nicht gespeichert werden.",
     "licenseWasSavedButNoticeCouldNot": "LICENSE wurde gespeichert, aber NOTICE konnte nicht aktualisiert werden.",
@@ -3367,18 +3484,18 @@
     "licenseAndNoticeWereUpdated": "LICENSE und NOTICE wurden aktualisiert.",
     "licenseWasUpdatedAndNoticeRemoved": "LICENSE wurde aktualisiert und NOTICE entfernt.",
     "existingLicenseAtWriteWasReplaced": "{existingLicenseAtWrite} wurde ersetzt.",
-    "licenseWasAdded": "LICENSE wurde hinzugefuegt.",
+    "licenseWasAdded": "LICENSE wurde hinzugefügt.",
     "replaceLicense": "Lizenz ersetzen?",
-    "existingLicenseFileAlreadyExistsTheSelectedLicenseTemplate": "{existingLicenseFile} ist bereits vorhanden. Die gewaehlte Lizenzvorlage ersetzt ihren gesamten Inhalt.",
+    "existingLicenseFileAlreadyExistsTheSelectedLicenseTemplate": "{existingLicenseFile} ist bereits vorhanden. Die gewählte Lizenzvorlage ersetzt ihren gesamten Inhalt.",
     "file": "Datei",
     "newTemplate": "Neue Vorlage",
     "applicationNotice": "Anwendungsnachweis",
     "existingNoticeFileWillBeUpdated": "{existingNoticeFile} wird aktualisiert",
     "oldApplicationNotice": "Alter Anwendungsnachweis",
     "existingNoticeFileWillBeRemoved": "{existingNoticeFile} wird entfernt",
-    "unsavedLocalChangesInAffectedLicenseAnd": "Nicht gespeicherte lokale Aenderungen an betroffenen Lizenz- und NOTICE-Dateien werden ueberschrieben oder entfernt.",
+    "unsavedLocalChangesInAffectedLicenseAnd": "Nicht gespeicherte lokale Änderungen an betroffenen Lizenz- und NOTICE-Dateien werden überschrieben oder entfernt.",
     "replaceLicense2": "Lizenz ersetzen",
-    "checkingLicense": "Lizenz wird geprueft...",
+    "checkingLicense": "Lizenz wird geprüft...",
     "presentExistingLicenseFile": "Vorhanden: {existingLicenseFile}",
     "noLicenseFile": "Keine Lizenzdatei",
     "license": "Lizenz",
@@ -3390,10 +3507,10 @@
     "programName": "Programmname",
     "shortProgramDescription": "Kurze Programmbeschreibung",
     "whatDoesThisProgramDo": "Was macht dieses Programm?",
-    "existingNoticeFileWillBeUpdatedWithTheCopyright": "{existingNoticeFile} wird mit dem Rechteinhaber aktualisiert; LICENSE bleibt der unveraenderte Originaltext.",
-    "alsoCreatesNoticeWithTheCompletedApplication": "Erstellt zusaetzlich NOTICE mit dem ausgefuellten Anwendungsnachweis; LICENSE bleibt der unveraenderte Originaltext.",
+    "existingNoticeFileWillBeUpdatedWithTheCopyright": "{existingNoticeFile} wird mit dem Rechteinhaber aktualisiert; LICENSE bleibt der unveränderte Originaltext.",
+    "alsoCreatesNoticeWithTheCompletedApplication": "Erstellt zusätzlich NOTICE mit dem ausgefüllten Anwendungsnachweis; LICENSE bleibt der unveränderte Originaltext.",
     "savingLicense": "Lizenz wird gespeichert...",
-    "addLicense": "Lizenz hinzufuegen"
+    "addLicense": "Lizenz hinzufügen"
   },
   "sidebarActionsMenu": {
     "branchActions": "Branch-Aktionen"
@@ -3408,7 +3525,7 @@
     "comparesTheCheckedOutSubmoduleCommitWith": "Vergleicht den ausgecheckten Submodul-Commit mit dem Zielcommit im Index des übergeordneten Repositorys."
   },
   "tagPanel": {
-    "tagConflictTheLocalAndRemoteTags": "Tag-Konflikt: Der lokale und der Remote-Tag zeigen auf unterschiedliche Commits. Loesche oder verschiebe den gewuenschten Tag bewusst.",
+    "tagConflictTheLocalAndRemoteTags": "Tag-Konflikt: Der lokale und der Remote-Tag zeigen auf unterschiedliche Commits. Lösche oder verschiebe den gewünschten Tag bewusst.",
     "tagConflict": "Tag-Konflikt"
   },
   "aiCommitPlan": {
@@ -3420,18 +3537,19 @@
       "$plural": "count",
       "one": "Datei",
       "other": "Dateien"
-    }
+    },
+    "commitPlanProgress": "Commit-Plan · {completed}/{total}"
   },
   "commitMessageFields": {
     "newFeature": "Neue Funktion",
     "bugFix": "Fehlerbehebung",
     "documentation": "Dokumentation",
-    "performance": "Performance",
+    "performance": "Leistung",
     "addition": "Ergänzung",
     "refactoring": "Umstrukturierung",
     "formatting": "Formatierung",
     "tests": "Tests",
-    "build": "Build",
+    "build": "Bauen",
     "automation": "Automatisierung",
     "maintenance": "Wartung",
     "revert": "Rücknahme",
@@ -3453,22 +3571,25 @@
     "editConflictFile": "Konfliktdatei bearbeiten"
   },
   "conflictEditorToolbar": {
-    "resolvesTheConflictByDeletingTheFile": "Loest den Konflikt, indem die Datei geloescht wird (geloeschte Seite uebernehmen).",
-    "takeDeletedSide": "Loeschung uebernehmen",
+    "resolvesTheConflictByDeletingTheFile": "Löst den Konflikt, indem die Datei gelöscht wird (gelöschte Seite übernehmen).",
+    "takeDeletedSide": "Löschung übernehmen",
     "unresolvedBlocks": {
       "$plural": "count",
-      "one": "{count} ungeloester Block",
-      "other": "{count} ungeloeste Blocke"
+      "one": "{count} ungelöster Block",
+      "other": "{count} ungelöste Blocke"
     }
   },
   "conflictFileList": {
     "blocksForFileBlocks": " - {blocksForFile} Blocke",
     "n1Block": " - 1 Block",
-    "gitStatusCode": "Git status: {code}"
+    "gitStatusCode": "Git-Status: {code}"
   },
   "conflictResolverHeader": {
-    "visibleConflictCountFiles": "{visibleConflictCount} Dateien",
-    "n1File": "1 Datei",
+    "visibleConflictCountFiles": {
+      "$plural": "visibleConflictCount",
+      "one": "{visibleConflictCount} Datei",
+      "other": "{visibleConflictCount} Dateien"
+    },
     "fileValueOfConflictPathsCount": "Datei {value} von {conflictPathsCount}",
     "blockValueOfConflictBlocksCount": " - Block {value} von {conflictBlocksCount}"
   },
@@ -3512,8 +3633,8 @@
     "manageFileTypeWithGitLfsExtension": "Dateityp mit Git LFS verwalten (*{extension})",
     "installGitLfs": "Git LFS installieren…",
     "showInFileManager": "Im Dateimanager anzeigen",
-    "openFile": "Datei oeffnen",
-    "openWith": "Oeffnen mit...",
+    "openFile": "Datei öffnen",
+    "openWith": "Öffnen mit...",
     "stopTrackingFiles": "Aus Versionierung entfernen …",
     "ignoreFolderContextDir": "Ordner ignorieren ({contextDir}/)",
     "ignoreTopLevelFolderContextTopDir": "Oberordner ignorieren ({contextTopDir}/)",
@@ -3543,7 +3664,11 @@
     "untracked": "Neu",
     "stageAllDisplayedUntrackedFiles": "Alle angezeigten neuen Dateien hinzufügen",
     "changedFiles": "Geänderte Dateien",
-    "filesCountOfTotalFiles": "{filesCount} von {total} Dateien"
+    "filesCountOfTotalFiles": {
+      "$plural": "total",
+      "one": "{filesCount} von {total} Datei",
+      "other": "{filesCount} von {total} Dateien"
+    }
   },
   "stagingToolbar": {
     "searchFilesOrFolders": "Datei oder Ordner suchen",
@@ -3552,17 +3677,25 @@
     "stageWholeRepository": "Gesamtes Repository hinzufügen"
   },
   "stashPanel": {
-    "deleteSubject": "\"{subject}\" loeschen?",
+    "deleteSubject": "\"{subject}\" löschen?",
     "reviewGuidedRestorationItsAssignedBackupIs": "Geführte Wiederherstellung prüfen; die zugeordnete Sicherung wird nach bestätigtem Erfolg entfernt."
   },
   "untrackFilesDialog": {
     "stopTrackingFiles": "Aus Versionierung entfernen",
-    "stopTrackingSelectedCountFiles": "{selectedCount} Dateien aus Versionierung entfernen",
+    "stopTrackingSelectedCountFiles": {
+      "$plural": "selectedCount",
+      "one": "{selectedCount} Datei aus der Versionierung entfernen",
+      "other": "{selectedCount} Dateien aus Versionierung entfernen"
+    },
     "inspectAgain": "Erneut prüfen",
     "cancelling": "Wird abgebrochen …",
     "localFilesAreKeptGitignoreIsNot": "Lokale Dateien bleiben erhalten. .gitignore wird nicht verändert.",
     "cancellingAndCheckingTheActualOutcome": "Abbruch und tatsächlichen Zustand prüfen …",
-    "stoppedTrackingResultCountFilesLocalContentsWere": "{resultCount} Dateien aus der Versionierung entfernt. Lokale Inhalte wurden beibehalten.",
+    "stoppedTrackingResultCountFilesLocalContentsWere": {
+      "$plural": "resultCount",
+      "one": "{resultCount} Datei aus der Versionierung entfernt. Lokale Inhalte wurden beibehalten.",
+      "other": "{resultCount} Dateien aus der Versionierung entfernt. Lokale Inhalte wurden beibehalten."
+    },
     "forPreviouslyCommittedFilesTheRemovalIs": "Bei bereits committeten Dateien ist die Entfernung jetzt gestagt. Erst ein Commit übernimmt sie in die Historie.",
     "scope": "Umfang",
     "onlyFilesAlreadyIgnoredArePreselectedYou": "Nur bereits ignorierte Dateien sind vorausgewählt. Weitere Dateien können einzeln ausgewählt werden.",
@@ -3570,10 +3703,26 @@
     "ignored": "Ignoriert",
     "notIgnoredWillAppearAsUntracked": "Nicht ignoriert · erscheint danach als unversioniert",
     "noTrackedFilesInThisScope": "Keine versionierten Dateien in diesem Umfang.",
-    "selectedCountOfCandidatesCountFilesSelected": "{selectedCount} von {candidatesCount} Dateien ausgewählt",
-    "chosenCountPreviouslyCommittedFilesRemovalWillBe": "{chosenCount} bereits committete Dateien: Entfernung wird gestagt.",
-    "addedNewlyStagedFilesWillBeRemoved": "{added} neu gestagte Dateien: werden aus dem Index genommen.",
-    "nonIgnoredFilesAreNotIgnoredAndCan": "{nonIgnored} Dateien sind nicht ignoriert und können danach erneut gestagt werden."
+    "selectedCountOfCandidatesCountFilesSelected": {
+      "$plural": "candidatesCount",
+      "one": "{selectedCount} von {candidatesCount} Datei ausgewählt",
+      "other": "{selectedCount} von {candidatesCount} Dateien ausgewählt"
+    },
+    "chosenCountPreviouslyCommittedFilesRemovalWillBe": {
+      "$plural": "chosenCount",
+      "one": "{chosenCount} bereits committete Datei: Entfernung wird gestagt.",
+      "other": "{chosenCount} bereits committete Dateien: Entfernung wird gestagt."
+    },
+    "addedNewlyStagedFilesWillBeRemoved": {
+      "$plural": "added",
+      "one": "{added} neu gestagte Datei wird aus dem Index genommen.",
+      "other": "{added} neu gestagte Dateien: werden aus dem Index genommen."
+    },
+    "nonIgnoredFilesAreNotIgnoredAndCan": {
+      "$plural": "nonIgnored",
+      "one": "{nonIgnored} Datei wird nicht ignoriert und kann danach erneut gestagt werden.",
+      "other": "{nonIgnored} Dateien sind nicht ignoriert und können danach erneut gestagt werden."
+    }
   },
   "restoreGuidedStash": {
     "theGuidedStashIsNoLongerAssigned": "Der geführte Stash ist nicht mehr zugeordnet. Prüfe den gespeicherten Arbeitsstand."
@@ -3606,39 +3755,47 @@
   },
   "useAiCommit": {
     "warningsWarningsCount": " | Hinweise: {warningsCount}",
-    "aiCommitSListExtra": "KI Commit(s): {list}{extra}"
+    "aiCommitSListExtra": {
+      "$plural": "count",
+      "one": "KI-Commit: {list}{extra}",
+      "other": "KI-Commits: {list}{extra}"
+    }
   },
   "useCommitForm": {
     "couldNotStageTheAllowlist": "Die Allowlist konnte nicht gestagt werden.",
     "couldNotSaveTheSecretScanAllowlist": "Die Secret-Scan-Allowlist konnte nicht gespeichert werden.",
     "theSecretScanBeforeTheCommitFailed": "Der Secret-Scan vor dem Commit ist fehlgeschlagen.",
-    "theRepositoryStateChangedRunTheSecret": "Der Repository-Zustand hat sich geaendert. Bitte fuehre den Secret-Scan erneut aus.",
-    "potentialSecretsDetectedBeforeCommit": "Moegliche Secrets vor dem Commit erkannt",
-    "findingsCountPotentialSecretHitSWereFound": "{findingsCount} moegliche Secret-Treffer wurden in den gestagten Aenderungen gefunden.",
+    "theRepositoryStateChangedRunTheSecret": "Der Repository-Zustand hat sich geändert. Bitte führe den Secret-Scan erneut aus.",
+    "potentialSecretsDetectedBeforeCommit": "Mögliche Secrets vor dem Commit erkannt",
+    "findingsCountPotentialSecretHitSWereFound": {
+      "$plural": "findingsCount",
+      "one": "In den vorgemerkten Änderungen wurde {findingsCount} mögliches Geheimnis gefunden.",
+      "other": "In den vorgemerkten Änderungen wurden {findingsCount} mögliche Geheimnisse gefunden."
+    },
     "findingValue": "Treffer {value}",
-    "reviewTheFilesBeforeCommittingAllowlistingA": "Pruefe die Dateien vor dem Commit. Das Allowlisten einer Datei unterdrueckt kuenftige Treffer in dieser Datei. „Dateien allowlisten und committen“ stagt die gesamte aktualisierte Allowlist und nimmt sie in denselben Commit auf.",
+    "reviewTheFilesBeforeCommittingAllowlistingA": "Prüfe die Dateien vor dem Commit. Das Allowlisten einer Datei unterdrückt künftige Treffer in dieser Datei. „Dateien allowlisten und committen“ stagt die gesamte aktualisierte Allowlist und nimmt sie in denselben Commit auf.",
     "editAllowlist": "Allowlist bearbeiten",
     "commitAnyway": "Trotzdem committen",
     "allowlistFilesAndCommit": "Dateien allowlisten und committen"
   },
   "useConflictResolver": {
     "couldNotLoadFileFilePath": "Datei konnte nicht geladen werden: {filePath}",
-    "discardUnsavedConflictResolution": "Ungespeicherte Konfliktloesung verwerfen?",
-    "theVisibleConflictDraftHasNotBeen": "Der sichtbare Konfliktentwurf wurde noch nicht gespeichert. Beim Wechsel zur anderen Datei gehen diese Aenderungen verloren.",
+    "discardUnsavedConflictResolution": "Ungespeicherte Konfliktlösung verwerfen?",
+    "theVisibleConflictDraftHasNotBeen": "Der sichtbare Konfliktentwurf wurde noch nicht gespeichert. Beim Wechsel zur anderen Datei gehen diese Änderungen verloren.",
     "currentFile": "Aktuelle Datei",
     "targetFile": "Zieldatei",
-    "unsavedEditorChangesWillBeDiscarded": "Nicht gespeicherte Editor-Aenderungen werden verworfen.",
+    "unsavedEditorChangesWillBeDiscarded": "Nicht gespeicherte Editor-Änderungen werden verworfen.",
     "discardDraft": "Entwurf verwerfen",
-    "appliedSelectedLabelForBlockValue": "{selectedLabel} fuer Block {value} uebernommen.",
-    "appliedSelectedLabelForAllConflictBlocks": "{selectedLabel} fuer alle Konfliktbloecke uebernommen.",
-    "tookDeletedSideForBasename": "Geloeschte Seite fuer {basename} uebernommen",
-    "savedBasenameResolved": "{basename} gespeichert + geloest",
+    "appliedSelectedLabelForBlockValue": "{selectedLabel} für Block {value} übernommen.",
+    "appliedSelectedLabelForAllConflictBlocks": "{selectedLabel} für alle Konfliktblöcke übernommen.",
+    "tookDeletedSideForBasename": "Gelöschte Seite für {basename} übernommen",
+    "savedBasenameResolved": "{basename} gespeichert + gelöst",
     "savedBasename": "{basename} gespeichert"
   },
   "useFileOperations": {
     "theFileStatusCouldNotBeRefreshed": "Der Dateistatus konnte nicht aktualisiert werden.",
     "gitCompletedButTheFileStatusCould": "Git wurde ausgeführt, aber der Dateistatus konnte nicht aktualisiert werden.",
-    "thePathCouldNotBeOpenedIn": "Der Pfad konnte nicht im Dateisystem geoeffnet werden.",
+    "thePathCouldNotBeOpenedIn": "Der Pfad konnte nicht im Dateisystem geöffnet werden.",
     "gitLfsConversionFailed": "Git-LFS-Umstellung fehlgeschlagen.",
     "lfsRuleAddedStagingUnchanged": "LFS-Regel hinzugefügt; Staging unverändert",
     "stagedStagedFilesMatchingFilesWithGitLfs": "{stagedFiles} passende Dateien mit Git LFS gestagt",
@@ -3652,11 +3809,11 @@
     "searchFilter": "Suchfilter",
     "discardMatches": "Treffer verwerfen",
     "discardedSelectedChanges": "Ausgewählte Änderungen verworfen",
-    "deletedBasename": "{basename} geloescht",
+    "deletedBasename": "{basename} gelöscht",
     "stashedBasename": "{basename} gestasht"
   },
   "useIgnoreRule": {
-    "addedIgnoreRuleNormalizedPattern": "Ignore-Regel hinzugefuegt: {normalizedPattern}",
+    "addedIgnoreRuleNormalizedPattern": "Ignore-Regel hinzugefügt: {normalizedPattern}",
     "ruleAlreadyExistsNormalizedPattern": "Regel existiert bereits: {normalizedPattern}"
   },
   "useStagingLfs": {
@@ -3695,7 +3852,8 @@
     "noSupportedPackageManagerFoundUseThe": "Kein unterstützter Paketmanager gefunden. Verwende die offizielle Installationsanleitung.",
     "theOperatingSystemRequestsAdministratorRightsWhen": "Das Betriebssystem fragt bei Bedarf nach Administratorrechten. Das Schließen dieses Dialogs beendet keine laufende Installation.",
     "officialInstructions": "Offizielle Anleitung",
-    "idInstallation": "{id} installieren"
+    "idInstallation": "{id} installieren",
+    "packageSourceDetails": "Paketquelle: {source} · {packageName}"
   },
   "systemToolsList": {
     "checkingSystemTools": "Werkzeuge werden geprüft …",
@@ -3737,7 +3895,7 @@
     "verifyingTool": "Werkzeug wird geprüft …"
   },
   "mergeBranchMenu": {
-    "detachedHead": "Detached HEAD",
+    "detachedHead": "Losgelöster HEAD",
     "chooseABranch": "Branch auswählen",
     "mergeBranches": "Branches zusammenführen",
     "whichDirection": "Welche Richtung?",
@@ -3774,7 +3932,7 @@
     "openLatestResult": "Letztes Ergebnis öffnen",
     "runDefaultCommand": "Standardbefehl ausführen",
     "openRunActions": "Run-Aktionen öffnen",
-    "run": "Run"
+    "run": "Ausführen"
   },
   "topbarActions": {
     "remoteConfiguration": "Remote-Konfiguration",
@@ -3791,7 +3949,7 @@
     "chooseSourceTargetAndBehavior": "Quelle, Ziel und Wirkung auswählen",
     "remoteConfiguration": "Remote-Konfiguration",
     "secretScanAllowlist": "Secret-Scan-Allowlist",
-    "run": "Run"
+    "run": "Ausführen"
   },
   "technicalDetails": {
     "technicalDetails": "Technische Details"
@@ -3841,7 +3999,8 @@
     "words": "Wörter",
     "lines": "Zeilen",
     "lastModificationOnDisk": "Letzte Änderung auf dem Datenträger",
-    "modified": "Geändert"
+    "modified": "Geändert",
+    "modifiedAt": "Geändert: {date}"
   },
   "workingDirectoryFileTools": {
     "noChangeWasNeeded": "Keine Änderung erforderlich.",
@@ -3867,7 +4026,11 @@
     "validate": "Validieren",
     "jsonMatchesTheSchema": "JSON entspricht dem Schema.",
     "schemaValidationFailed": "Schema-Validierung fehlgeschlagen",
-    "errorsCountIssueSFound": "{errorsCount} Problem(e) gefunden.",
+    "errorsCountIssueSFound": {
+      "$plural": "errorsCount",
+      "one": "{errorsCount} Problem gefunden.",
+      "other": "{errorsCount} Probleme gefunden."
+    },
     "onlyTheFirst12IssuesAreShown": "Nur die ersten 12 Probleme werden angezeigt.",
     "validationFailed": "Validierung fehlgeschlagen.",
     "copiedJsonPathJsonPath": "JSON-Pfad kopiert: {jsonPath}",
@@ -3889,8 +4052,8 @@
     "tools": "Werkzeuge",
     "fileTools": "Dateiwerkzeuge",
     "backToAllTools": "Zurück zu allen Werkzeugen",
-    "jsonSchema": "JSON Schema",
-    "invalidYaml": "Invalid YAML: {details}"
+    "jsonSchema": "JSON-Schema",
+    "invalidYaml": "Ungültiges YAML: {details}"
   },
   "workingDirectoryFileToolGroups": {
     "sortLines": "Zeilen sortieren",
@@ -3952,16 +4115,16 @@
     "copyAllHashes": "Alle Hashwerte kopieren"
   },
   "projectPlannerContext": {
-    "changeSavedButRefreshFailedMessage": "Aenderung gespeichert, Aktualisierung fehlgeschlagen: {message}",
+    "changeSavedButRefreshFailedMessage": "Änderung gespeichert, Aktualisierung fehlgeschlagen: {message}",
     "repositoryWasCreatedButCouldNotBe": "Repository erstellt, aber nicht aktiviert: {message}",
-    "dieProjektplanungIstImLaufendenAppProzess": "Die Projektplanung ist im laufenden App-Prozess noch nicht verfuegbar. Bitte Open-Git-Control neu starten."
+    "dieProjektplanungIstImLaufendenAppProzess": "Die Projektplanung ist im laufenden App-Prozess noch nicht verfügbar. Bitte starte Open-Git-Control neu."
   },
   "useRepositoryProjectPrompt": {
-    "addRepositoryToProjectPlanning": "Repository zur Projektplanung hinzufuegen?",
-    "thisRepositoryDoesNotHaveAPlanning": "Fuer dieses Repository gibt es noch kein Planungsprojekt. Moechtest du es jetzt zur Projektplanung hinzufuegen?",
+    "addRepositoryToProjectPlanning": "Repository zur Projektplanung hinzufügen?",
+    "thisRepositoryDoesNotHaveAPlanning": "Für dieses Repository gibt es noch kein Planungsprojekt. Möchtest du es jetzt zur Projektplanung hinzufügen?",
     "repository": "Repository",
-    "noPlanningProjectWillBeCreatedWithout": "Ohne Bestaetigung wird kein Planungsprojekt angelegt. Du kannst es beim naechsten Wechsel in die Projektplanung erneut hinzufuegen.",
-    "addProject": "Projekt hinzufuegen"
+    "noPlanningProjectWillBeCreatedWithout": "Ohne Bestätigung wird kein Planungsprojekt angelegt. Du kannst es beim nächsten Wechsel in die Projektplanung erneut hinzufügen.",
+    "addProject": "Projekt hinzufügen"
   },
   "useOpenExternalUrl": {
     "couldNotOpenTheLink": "Der Link konnte nicht geöffnet werden."
@@ -3971,447 +4134,467 @@
   },
   "usePullRequests": {
     "pullRequestsCouldNotBeLoaded": "Pull Requests konnten nicht geladen werden.",
-    "ciStatusIncompleteAtLeastOneGitHub": "CI-Status unvollstaendig: Mindestens eine GitHub-Abfrage ist fehlgeschlagen.",
-    "workflowsCountWorkflowsValueChecks": "({workflowsCount} Workflows, {value} Checks)",
+    "ciStatusIncompleteAtLeastOneGitHub": "CI-Status unvollständig: Mindestens eine GitHub-Abfrage ist fehlgeschlagen.",
+    "workflowsCountWorkflowsValueChecks": "(Workflows: {workflowsCount}, Prüfungen: {value})",
     "ciPassedCounts": "CI erfolgreich {counts}",
     "ciFailedCounts": "CI fehlgeschlagen {counts}",
     "ciPendingCounts": "CI ausstehend {counts}",
     "ciStatusCounts": "CI-Status {counts}"
   },
   "folderTreeSelect": {
-    "repositoryRoot": "Repository root",
-    "destinationFolder": "Destination folder",
-    "selected": "Selected: ",
-    "collapseLabel": "Collapse {label}",
-    "expandLabel": "Expand {label}"
+    "repositoryRoot": "Repository-Stammverzeichnis",
+    "destinationFolder": "Zielordner",
+    "selected": "Ausgewählt: ",
+    "collapseLabel": "{label} einklappen",
+    "expandLabel": "{label} ausklappen"
   },
   "commitGraph": {
-    "unresolvedConflicts": "Unresolved Conflicts",
-    "uncommittedChanges": "Uncommitted Changes",
-    "stagedChanges": "Staged Changes"
+    "unresolvedConflicts": "Ungelöste Konflikte",
+    "uncommittedChanges": "Nicht committete Änderungen",
+    "stagedChanges": "Änderungen im Staging-Bereich"
   },
   "commitGraphRows": {
-    "workdir": "WORKDIR",
-    "conflicts": " conflicts",
-    "staged": " staged",
-    "unstaged": " unstaged",
-    "untracked": " untracked",
-    "ladeWeitereCommits": "Lade weitere Commits...",
+    "workdir": "ARBEITSVERZEICHNIS",
+    "conflicts": " Konflikte",
+    "staged": " im Staging-Bereich",
+    "unstaged": " nicht im Staging-Bereich",
+    "untracked": " unversioniert",
+    "ladeWeitereCommits": "Weitere Commits werden geladen …",
     "mehrLaden": "Mehr laden",
     "tagKonfliktLokalerUndRemoteTagZeigen": "Tag-Konflikt: Lokaler und Remote-Tag zeigen auf unterschiedliche Commits."
   },
   "dataPlaceholder": {
-    "loading": "Loading"
+    "loading": "Wird geladen"
   },
   "useMarkdownPreview": {
-    "assetsUnavailableInThisVersionMissingPaths": "Assets unavailable in this version: {missingPaths}"
+    "assetsUnavailableInThisVersionMissingPaths": "In dieser Version fehlen folgende Ressourcen: {missingPaths}"
   },
   "useFeedbackReportDelivery": {
-    "theBrowserFormIsUnavailable": "The browser form is unavailable."
+    "theBrowserFormIsUnavailable": "Das Browserformular ist nicht verfügbar."
   },
   "fileTimelineTooltip": {
     "klickenZumAusklappen": "Klicken zum Ausklappen",
     "klickenZumEinklappen": "Klicken zum Einklappen"
   },
   "useFileBlame": {
-    "couldNotLoadBlameData": "Could not load blame data."
+    "couldNotLoadBlameData": "Die Blame-Daten konnten nicht geladen werden."
   },
   "useFileDocument": {
-    "couldNotLoadFile": "Could not load file.",
-    "couldNotSaveFile": "Could not save file."
+    "couldNotLoadFile": "Die Datei konnte nicht geladen werden.",
+    "couldNotSaveFile": "Die Datei konnte nicht gespeichert werden."
   },
   "useFileHistory": {
-    "couldNotLoadFileHistory": "Could not load file history."
+    "couldNotLoadFileHistory": "Der Dateiverlauf konnte nicht geladen werden."
   },
   "useMainViewInspector": {
-    "conflictResolver": "conflict resolver",
-    "recoveryCenter": "recovery center",
-    "conflictResolverForFilePath": "conflict resolver for \"{filePath}\"",
-    "commitHistory": "commit history",
-    "graph": "graph",
-    "stagingAndCommit": "staging and commit"
+    "conflictResolver": "Konfliktlösung",
+    "recoveryCenter": "Wiederherstellungscenter",
+    "conflictResolverForFilePath": "Konfliktlösung für „{filePath}“",
+    "commitHistory": "Commit-Verlauf",
+    "graph": "Graph",
+    "stagingAndCommit": "Staging und Commit"
   },
   "useRepositoryCloneWorkflow": {
-    "theRepositoryUrlDoesNotBelongTo": "The repository URL does not belong to the selected hosting account or is unavailable."
+    "theRepositoryUrlDoesNotBelongTo": "Die Repository-URL gehört nicht zum gewählten Hosting-Konto oder ist nicht verfügbar."
   },
   "mainInspectorPane": {
-    "inspectorView": "Inspector view",
-    "stagingArea": "Staging Area",
-    "workingDirectory": "Working Directory"
+    "inspectorView": "Inspektoransicht",
+    "stagingArea": "Staging-Bereich",
+    "workingDirectory": "Arbeitsverzeichnis"
   },
   "pullRequestPanel": {
-    "draft": "Draft",
-    "trigger": "Trigger: ",
-    "duration": " | Duration: ",
+    "draft": "Entwurf",
+    "trigger": "Auslöser: ",
+    "duration": " | Dauer: ",
     "merge": "Merge",
     "squash": "Squash",
     "rebase": "Rebase"
   },
   "useAppState": {
-    "secretScanAllowlist": "secret-scan allowlist",
-    "repositoryWorkspace": "repository workspace",
-    "repositoryList": "repository list",
-    "hostingAccounts": "hosting accounts",
-    "remoteConfiguration": "remote configuration",
-    "conflictResolver": "conflict resolver",
-    "repositoryAnalytics": "repository analytics",
-    "release": "release",
-    "repositoryPublication": "repository publication"
+    "secretScanAllowlist": "Ausnahmen für den Secret-Scan",
+    "repositoryWorkspace": "Repository-Arbeitsbereich",
+    "repositoryList": "Repository-Liste",
+    "hostingAccounts": "Hosting-Konten",
+    "remoteConfiguration": "Remote-Konfiguration",
+    "conflictResolver": "Konfliktlösung",
+    "repositoryAnalytics": "Repository-Analyse",
+    "release": "Release",
+    "repositoryPublication": "Repository veröffentlichen"
   },
   "htmlPreviewPane": {
-    "preparingIsolatedPreview": "Preparing isolated preview…"
+    "preparingIsolatedPreview": "Isolierte Vorschau wird vorbereitet …"
   },
   "workingDirectoryCodeEditor": {
-    "codeEditorForPath": "Code editor for {path}"
+    "codeEditorForPath": "Code-Editor für {path}"
   },
   "workingDirectoryContextMenu": {
-    "fileActions": "File actions",
-    "entriesCountItemsSelected": "{entriesCount} items selected",
-    "deleteSelected": "Delete selected",
-    "addFile": "Add file",
-    "addFolder": "Add folder",
-    "open": "Open",
-    "fileInformation": "File information",
-    "rename": "Rename",
-    "copy": "Copy",
-    "cut": "Cut",
-    "paste": "Paste",
-    "showInFileSystem": "Show in file system",
-    "openExternally": "Open externally",
-    "openWith": "Open with",
-    "delete": "Delete"
+    "fileActions": "Dateiaktionen",
+    "entriesCountItemsSelected": {
+      "$plural": "entriesCount",
+      "one": "{entriesCount} Eintrag ausgewählt",
+      "other": "Ausgewählte Einträge: {entriesCount}"
+    },
+    "deleteSelected": "Auswahl löschen",
+    "addFile": "Datei hinzufügen",
+    "addFolder": "Ordner hinzufügen",
+    "open": "Öffnen",
+    "fileInformation": "Dateiinformationen",
+    "rename": "Umbenennen",
+    "copy": "Kopieren",
+    "cut": "Ausschneiden",
+    "paste": "Einfügen",
+    "showInFileSystem": "Im Dateisystem anzeigen",
+    "openExternally": "Extern öffnen",
+    "openWith": "Öffnen mit",
+    "delete": "Löschen"
   },
   "workingDirectoryFileInfoDialog": {
-    "ignored": "Ignored",
-    "untracked": "Untracked",
-    "conflicted": "Conflicted",
-    "stagedAndModified": "Staged and modified",
-    "staged": "Staged",
-    "modified": "Modified",
-    "trackedAndClean": "Tracked and clean",
-    "noCommitMessage": "(no commit message)",
-    "couldNotLoadFileInformation": "Could not load file information.",
-    "fileInformation": "File information",
-    "close": "Close",
-    "loadingFileInformation": "Loading file information…",
-    "file": "File",
-    "path": "Path",
-    "type": "Type",
-    "fileWithoutExtension": "File without extension",
-    "size": "Size",
-    "created": "Created",
-    "lastAccessed": "Last accessed",
-    "writable": "Writable",
-    "no": "No",
-    "yes": "Yes",
-    "hashesCouldNotBeCalculated": "Hashes could not be calculated: ",
+    "ignored": "Ignoriert",
+    "untracked": "Unversioniert",
+    "conflicted": "Mit Konflikten",
+    "stagedAndModified": "Im Staging-Bereich und erneut geändert",
+    "staged": "Im Staging-Bereich",
+    "modified": "Geändert",
+    "trackedAndClean": "Versioniert und unverändert",
+    "noCommitMessage": "(keine Commit-Nachricht)",
+    "couldNotLoadFileInformation": "Die Dateiinformationen konnten nicht geladen werden.",
+    "fileInformation": "Dateiinformationen",
+    "close": "Schließen",
+    "loadingFileInformation": "Dateiinformationen werden geladen …",
+    "file": "Datei",
+    "path": "Pfad",
+    "type": "Typ",
+    "fileWithoutExtension": "Datei ohne Endung",
+    "size": "Größe",
+    "created": "Erstellt",
+    "lastAccessed": "Letzter Zugriff",
+    "writable": "Schreibbar",
+    "no": "Nein",
+    "yes": "Ja",
+    "hashesCouldNotBeCalculated": "Die Hashwerte konnten nicht berechnet werden: ",
     "status": "Status",
-    "changesInHistory": "Changes in history",
-    "firstAddedToGit": "First added to Git",
-    "noGitHistoryIsAvailableForThis": "No Git history is available for this file.",
-    "latestChange": "Latest change",
-    "gitInformationCouldNotBeFullyLoaded": "Git information could not be fully loaded: ",
-    "extensionFile": ".{extension} file"
+    "changesInHistory": "Änderungen im Verlauf",
+    "firstAddedToGit": "Erstmals zu Git hinzugefügt",
+    "noGitHistoryIsAvailableForThis": "Für diese Datei ist kein Git-Verlauf verfügbar.",
+    "latestChange": "Letzte Änderung",
+    "gitInformationCouldNotBeFullyLoaded": "Die Git-Informationen konnten nicht vollständig geladen werden: ",
+    "extensionFile": "Datei mit der Endung .{extension}",
+    "byteSize": {
+      "$plural": "count",
+      "one": "{value} Byte",
+      "other": "{value} Byte"
+    },
+    "gitInfoFailure": "Die Git-Informationen konnten nicht vollständig geladen werden: {error}",
+    "hashFailure": "Die Hashwerte konnten nicht berechnet werden: {error}"
   },
   "workingDirectorySearchPanel": {
-    "couldNotSearchTheWorkingDirectory": "Could not search the working directory.",
-    "replaceAResultInPath": "replace a result in \"{path}\"",
-    "replaceAllSearchResults": "replace all search results",
-    "couldNotReplaceTheSearchResults": "Could not replace the search results.",
-    "replaceAllOccurrences": "Replace all occurrences?",
-    "replaceEveryOccurrenceOfQueryInThe": "Replace every occurrence of \"{query}\" in the working directory?",
-    "occurrences": "Occurrences",
-    "filesShown": "Files shown",
-    "matchingFilesWillBeChangedOnDisk": "Matching files will be changed on disk. Git can be used to review or restore tracked changes.",
-    "replaceAll": "Replace all",
-    "replaceMatchInPathAtLineLine": "Replace match in {path} at line {line}",
-    "replaceThisOccurrence": "Replace this occurrence",
-    "searchMode": "Search mode",
-    "fileNames": "File names",
-    "fileContents": "File contents",
-    "searchFileNames": "Search file names…",
-    "searchFileContents": "Search file contents…",
-    "searchFileNames2": "Search file names",
-    "searchFileContents2": "Search file contents",
-    "matchCase": "Match case",
-    "replaceWith": "Replace with…",
-    "replacementText": "Replacement text",
-    "replaceAllOccurrences2": "Replace all occurrences",
-    "all": "All",
-    "enterAFileName": "Enter a file name.",
-    "enterTextToSearchInRepositoryFiles": "Enter text to search in repository files.",
-    "onlyTheFirstMatchingResultLinesAre": "Only the first matching result lines are shown. Replace all still scans the complete file list.",
-    "noMatchesFound": "No matches found.",
+    "couldNotSearchTheWorkingDirectory": "Das Arbeitsverzeichnis konnte nicht durchsucht werden.",
+    "replaceAResultInPath": "einen Treffer in „{path}“ ersetzen",
+    "replaceAllSearchResults": "alle Suchtreffer ersetzen",
+    "couldNotReplaceTheSearchResults": "Die Suchtreffer konnten nicht ersetzt werden.",
+    "replaceAllOccurrences": "Alle Treffer ersetzen?",
+    "replaceEveryOccurrenceOfQueryInThe": "Jedes Vorkommen von „{query}“ im Arbeitsverzeichnis ersetzen?",
+    "occurrences": "Vorkommen",
+    "filesShown": "Angezeigte Dateien",
+    "matchingFilesWillBeChangedOnDisk": "Die gefundenen Dateien werden auf dem Datenträger geändert. Versionierte Änderungen kannst du mit Git prüfen oder rückgängig machen.",
+    "replaceAll": "Alle ersetzen",
+    "replaceMatchInPathAtLineLine": "Treffer in {path}, Zeile {line} ersetzen",
+    "replaceThisOccurrence": "Diesen Treffer ersetzen",
+    "searchMode": "Suchmodus",
+    "fileNames": "Dateinamen",
+    "fileContents": "Dateiinhalte",
+    "searchFileNames": "Dateinamen suchen …",
+    "searchFileContents": "Dateiinhalte durchsuchen …",
+    "searchFileNames2": "Dateinamen suchen",
+    "searchFileContents2": "Dateiinhalte durchsuchen",
+    "matchCase": "Groß- und Kleinschreibung beachten",
+    "replaceWith": "Ersetzen durch …",
+    "replacementText": "Ersatztext",
+    "replaceAllOccurrences2": "Alle Vorkommen ersetzen",
+    "all": "Alle",
+    "enterAFileName": "Gib einen Dateinamen ein.",
+    "enterTextToSearchInRepositoryFiles": "Gib einen Suchtext für die Dateien im Repository ein.",
+    "onlyTheFirstMatchingResultLinesAre": "Angezeigt werden nur die ersten Trefferzeilen. „Alle ersetzen“ durchsucht weiterhin die vollständige Dateiliste.",
+    "noMatchesFound": "Keine Treffer gefunden.",
     "replacements": {
       "$plural": "count",
-      "one": "{count} occurrence replaced.",
-      "other": "{count} occurrences replaced."
+      "one": "{count} Vorkommen ersetzt.",
+      "other": "{count} Vorkommen ersetzt."
     },
-    "searching": "Searching…",
+    "searching": "Suche läuft …",
     "fileCount": {
       "$plural": "count",
-      "one": "{count} file",
-      "other": "{count} files"
+      "one": "{count} Datei",
+      "other": "{count} Dateien"
     },
     "contentCount": {
       "$plural": "matches",
       "one": {
         "$plural": "files",
-        "one": "{matches} match in {files} file",
-        "other": "{matches} match in {files} files"
+        "one": "{matches} Treffer in {files} Datei",
+        "other": "{matches} Treffer in {files} Dateien"
       },
       "other": {
         "$plural": "files",
-        "one": "{matches} matches in {files} file",
-        "other": "{matches} matches in {files} files"
+        "one": "{matches} Treffer in {files} Datei",
+        "other": "{matches} Treffer in {files} Dateien"
       }
     }
   },
   "workingDirectoryToolsMenu": {
-    "moveTo": "Move to...",
-    "addPrefixSuffix": "Add prefix / suffix",
-    "removePrefixSuffix": "Remove prefix / suffix",
-    "changeFileExtension": "Change file extension",
-    "sortFilesByType": "Sort files by type",
-    "cleanEmptyFolders": "Clean empty folders",
-    "addToGitignore": "Add to .gitignore",
-    "createZipArchive": "Create ZIP archive",
+    "moveTo": "Verschieben nach …",
+    "addPrefixSuffix": "Präfix / Suffix hinzufügen",
+    "removePrefixSuffix": "Präfix / Suffix entfernen",
+    "changeFileExtension": "Dateiendung ändern",
+    "sortFilesByType": "Dateien nach Typ sortieren",
+    "cleanEmptyFolders": "Leere Ordner entfernen",
+    "addToGitignore": "Zu .gitignore hinzufügen",
+    "createZipArchive": "ZIP-Archiv erstellen",
     "copyRelativePathCount": {
       "$plural": "count",
-      "one": "Copy relative path",
-      "other": "Copy relative paths"
+      "one": "Relativen Pfad kopieren",
+      "other": "Relative Pfade kopieren"
     },
     "copyAbsolutePathCount": {
       "$plural": "count",
-      "one": "Copy absolute path",
-      "other": "Copy absolute paths"
+      "one": "Absoluten Pfad kopieren",
+      "other": "Absolute Pfade kopieren"
     },
     "normalizeNameCount": {
       "$plural": "count",
-      "one": "Normalize name",
-      "other": "Normalize names"
+      "one": "Namen vereinheitlichen",
+      "other": "Namen vereinheitlichen"
     }
   },
   "workingDirectoryTree": {
-    "closeWorkingDirectorySearch": "Close working directory search",
-    "searchWorkingDirectory": "Search working directory",
-    "closeSearch": "Close search",
-    "searchFiles": "Search files",
-    "couldNotLoadWorkingDirectory": "Could not load working directory.",
-    "fileOperationFailed": "File operation failed.",
-    "replaceExistingEntry": "Replace existing entry?",
-    "targetPathAlreadyExists": "\"{targetPath}\" already exists.",
-    "target": "Target",
-    "theExistingFileOrFolderWillBe": "The existing file or folder will be replaced.",
-    "replaceTheExistingEntryOrCreateA": "Replace the existing entry, or create a separately named copy instead.",
-    "replace": "Replace",
-    "keepBoth": "Keep both",
-    "rename": "Rename",
-    "renameName": "Rename {name}",
-    "path": "Path",
-    "theRepositoryWorkingTreeWillChange": "The repository working tree will change.",
-    "aFileOrFolderWithThatName": "A file or folder with that name already exists.",
-    "deleteTargetsCountEntriesPermanently": "Delete {targetsCount} entries permanently?",
-    "deletePermanently": "Delete permanently?",
-    "deleteTargetsCountSelectedEntriesFromTheWorking": "Delete {targetsCount} selected entries from the working directory?",
-    "deleteValueFromTheWorkingDirectory": "Delete \"{value}\" from the working directory?",
-    "selectedEntries": "Selected entries",
-    "allSelectedFilesAndFoldersWillBe": "All selected files and folders will be deleted. Files inside selected folders are included.",
-    "allFilesInsideThisFolderWillBe": "All files inside this folder will be deleted.",
-    "thisFileWillBeDeleted": "This file will be deleted.",
-    "deleteSelected": "Delete selected",
-    "addFile": "Add file",
-    "addFolder": "Add folder",
-    "createANewFileInFolder": "Create a new file in \"{folder}\".",
-    "createANewFolderInFolder": "Create a new folder in \"{folder}\".",
-    "createANewFileInTheRepository": "Create a new file in the repository root.",
-    "createANewFolderInTheRepository": "Create a new folder in the repository root.",
-    "fileName": "File name",
-    "folderName": "Folder name",
-    "includeTheFileExtensionForExampleNotes": "Include the file extension, for example \"notes.md\".",
-    "enterASingleFolderName": "Enter a single folder name.",
-    "enterAFileNameNotAPath": "Enter a file name, not a path.",
-    "enterAFolderNameNotAPath": "Enter a folder name, not a path.",
-    "folder": "Folder",
-    "repositoryRoot": "Repository root",
-    "anEmptyFileWillBeAddedTo": "An empty file will be added to the working directory.",
-    "aFolderWillBeAddedToThe": "A folder will be added to the working directory.",
-    "fileActions": "File actions",
-    "delete": "Delete",
-    "repository": "Repository/"
+    "closeWorkingDirectorySearch": "Suche im Arbeitsverzeichnis schließen",
+    "searchWorkingDirectory": "Arbeitsverzeichnis durchsuchen",
+    "closeSearch": "Suche schließen",
+    "searchFiles": "Dateien suchen",
+    "couldNotLoadWorkingDirectory": "Das Arbeitsverzeichnis konnte nicht geladen werden.",
+    "fileOperationFailed": "Der Dateivorgang ist fehlgeschlagen.",
+    "replaceExistingEntry": "Vorhandenen Eintrag ersetzen?",
+    "targetPathAlreadyExists": "„{targetPath}“ existiert bereits.",
+    "target": "Ziel",
+    "theExistingFileOrFolderWillBe": "Die vorhandene Datei bzw. der vorhandene Ordner wird ersetzt.",
+    "replaceTheExistingEntryOrCreateA": "Ersetze den vorhandenen Eintrag oder erstelle eine Kopie unter einem anderen Namen.",
+    "replace": "Ersetzen",
+    "keepBoth": "Beide behalten",
+    "rename": "Umbenennen",
+    "renameName": "{name} umbenennen",
+    "path": "Pfad",
+    "theRepositoryWorkingTreeWillChange": "Der Arbeitsbaum des Repositorys wird geändert.",
+    "aFileOrFolderWithThatName": "Eine Datei oder ein Ordner mit diesem Namen existiert bereits.",
+    "deleteTargetsCountEntriesPermanently": {
+      "$plural": "targetsCount",
+      "one": "{targetsCount} Eintrag endgültig löschen?",
+      "other": "{targetsCount} Einträge endgültig löschen?"
+    },
+    "deletePermanently": "Endgültig löschen?",
+    "deleteTargetsCountSelectedEntriesFromTheWorking": "{targetsCount} ausgewählte Einträge aus dem Arbeitsverzeichnis löschen?",
+    "deleteValueFromTheWorkingDirectory": "„{value}“ aus dem Arbeitsverzeichnis löschen?",
+    "selectedEntries": "Ausgewählte Einträge",
+    "allSelectedFilesAndFoldersWillBe": "Alle ausgewählten Dateien und Ordner werden gelöscht, einschließlich der Dateien in diesen Ordnern.",
+    "allFilesInsideThisFolderWillBe": "Alle Dateien in diesem Ordner werden gelöscht.",
+    "thisFileWillBeDeleted": "Diese Datei wird gelöscht.",
+    "deleteSelected": "Auswahl löschen",
+    "addFile": "Datei hinzufügen",
+    "addFolder": "Ordner hinzufügen",
+    "createANewFileInFolder": "Neue Datei in „{folder}“ erstellen.",
+    "createANewFolderInFolder": "Neuen Ordner in „{folder}“ erstellen.",
+    "createANewFileInTheRepository": "Neue Datei im Stammverzeichnis des Repositorys erstellen.",
+    "createANewFolderInTheRepository": "Neuen Ordner im Stammverzeichnis des Repositorys erstellen.",
+    "fileName": "Dateiname",
+    "folderName": "Ordnername",
+    "includeTheFileExtensionForExampleNotes": "Gib auch die Dateiendung an, zum Beispiel „notizen.md“.",
+    "enterASingleFolderName": "Gib einen einzelnen Ordnernamen ein.",
+    "enterAFileNameNotAPath": "Gib hier nur den Dateinamen ohne Pfad ein.",
+    "enterAFolderNameNotAPath": "Gib hier nur den Ordnernamen ohne Pfad ein.",
+    "folder": "Ordner",
+    "repositoryRoot": "Repository-Stammverzeichnis",
+    "anEmptyFileWillBeAddedTo": "Im Arbeitsverzeichnis wird eine leere Datei angelegt.",
+    "aFolderWillBeAddedToThe": "Im Arbeitsverzeichnis wird ein Ordner angelegt.",
+    "fileActions": "Dateiaktionen",
+    "delete": "Löschen",
+    "repository": "Repository"
   },
   "useHtmlPreview": {
-    "assetsUnavailableInThisVersionMissing": "Assets unavailable in this version: {missing}",
-    "couldNotPrepareHtmlPreview": "Could not prepare HTML preview."
+    "assetsUnavailableInThisVersionMissing": "In dieser Version fehlen folgende Ressourcen: {missing}",
+    "couldNotPrepareHtmlPreview": "Die HTML-Vorschau konnte nicht vorbereitet werden."
   },
   "workingDirectoryToolActions": {
-    "noneOfTheSelectedNamesWouldChange": "None of the selected names would change.",
-    "theSettingsProduceAnInvalidFileOr": "The settings produce an invalid file or folder name.",
-    "theSelectionContainsAFolderAndEntries": "The selection contains a folder and entries inside it. Select either the folder or its contents before moving.",
-    "couldNotLoadDestinationFolders": "Could not load destination folders.",
-    "repositoryRoot": "Repository root",
-    "noValidDestinationFolderIsAvailable": "No valid destination folder is available.",
-    "moveToFolder": "Move to folder",
-    "destinationFolder": "Destination folder",
-    "selectedEntries": "Selected entries",
-    "existingFilesAndFoldersWillNotBe": "Existing files and folders will not be overwritten. Invalid destinations inside selected folders are excluded.",
-    "moveSelected": "Move selected",
-    "theSelectedEntriesAreAlreadyInThis": "The selected entries are already in this folder.",
-    "addPrefixSuffix": "Add prefix / suffix",
-    "prefix": "Prefix",
-    "forExampleArchive": "for example, archive-",
-    "optionalPathSeparatorsAreNotAllowed": "Optional. Path separators are not allowed.",
-    "aPrefixCannotContainAPathSeparator": "A prefix cannot contain a path separator.",
-    "enterAPrefixOrASuffix": "Enter a prefix or a suffix.",
+    "noneOfTheSelectedNamesWouldChange": "Keiner der ausgewählten Namen würde sich ändern.",
+    "theSettingsProduceAnInvalidFileOr": "Mit diesen Einstellungen entsteht ein ungültiger Datei- oder Ordnername.",
+    "theSelectionContainsAFolderAndEntries": "Die Auswahl enthält einen Ordner und Einträge darin. Wähle zum Verschieben entweder den Ordner oder seinen Inhalt.",
+    "couldNotLoadDestinationFolders": "Die Zielordner konnten nicht geladen werden.",
+    "repositoryRoot": "Repository-Stammverzeichnis",
+    "noValidDestinationFolderIsAvailable": "Es ist kein gültiger Zielordner verfügbar.",
+    "moveToFolder": "In Ordner verschieben",
+    "destinationFolder": "Zielordner",
+    "selectedEntries": "Ausgewählte Einträge",
+    "existingFilesAndFoldersWillNotBe": "Vorhandene Dateien und Ordner werden nicht überschrieben. Ungültige Ziele innerhalb ausgewählter Ordner sind ausgeschlossen.",
+    "moveSelected": "Auswahl verschieben",
+    "theSelectedEntriesAreAlreadyInThis": "Die ausgewählten Einträge befinden sich bereits in diesem Ordner.",
+    "addPrefixSuffix": "Präfix / Suffix hinzufügen",
+    "prefix": "Präfix",
+    "forExampleArchive": "zum Beispiel archiv-",
+    "optionalPathSeparatorsAreNotAllowed": "Optional. Pfadtrennzeichen sind nicht zulässig.",
+    "aPrefixCannotContainAPathSeparator": "Ein Präfix darf kein Pfadtrennzeichen enthalten.",
+    "enterAPrefixOrASuffix": "Gib ein Präfix oder ein Suffix ein.",
     "suffix": "Suffix",
-    "forExampleOld": "for example, -old",
-    "optionalForFilesItIsPlacedBefore": "Optional. For files, it is placed before the extension.",
-    "aSuffixCannotContainAPathSeparator": "A suffix cannot contain a path separator.",
-    "existingFilesAndFoldersWillNotBeOverwritten": "Existing files and folders will not be overwritten.",
-    "renameSelected": "Rename selected",
-    "selectedEntriesRenamed": "Selected entries renamed.",
-    "removePrefixSuffix": "Remove prefix / suffix",
-    "removeMatchingTextFromTheBeginningAnd": "Remove matching text from the beginning and/or end of the selected names.",
-    "prefixToRemove": "Prefix to remove",
-    "suffixToRemove": "Suffix to remove",
-    "forFilesThisIsRemovedBeforeThe": "For files, this is removed before the extension.",
-    "namesWithoutTheSpecifiedPrefixOrSuffix": "Names without the specified prefix or suffix remain unchanged.",
-    "removeAndRename": "Remove and rename",
-    "matchingPrefixesAndSuffixesRemoved": "Matching prefixes and suffixes removed.",
-    "changeFileExtension": "Change file extension",
-    "newExtension": "New extension",
+    "forExampleOld": "zum Beispiel -alt",
+    "optionalForFilesItIsPlacedBefore": "Optional. Bei Dateien wird es vor der Endung eingefügt.",
+    "aSuffixCannotContainAPathSeparator": "Ein Suffix darf kein Pfadtrennzeichen enthalten.",
+    "existingFilesAndFoldersWillNotBeOverwritten": "Vorhandene Dateien und Ordner werden nicht überschrieben.",
+    "renameSelected": "Auswahl umbenennen",
+    "selectedEntriesRenamed": "Ausgewählte Einträge umbenannt.",
+    "removePrefixSuffix": "Präfix / Suffix entfernen",
+    "removeMatchingTextFromTheBeginningAnd": "Entferne passenden Text am Anfang oder Ende der ausgewählten Namen.",
+    "prefixToRemove": "Zu entfernendes Präfix",
+    "suffixToRemove": "Zu entfernendes Suffix",
+    "forFilesThisIsRemovedBeforeThe": "Bei Dateien wird es vor der Endung entfernt.",
+    "namesWithoutTheSpecifiedPrefixOrSuffix": "Namen ohne das angegebene Präfix oder Suffix bleiben unverändert.",
+    "removeAndRename": "Entfernen und umbenennen",
+    "matchingPrefixesAndSuffixesRemoved": "Passende Präfixe und Suffixe entfernt.",
+    "changeFileExtension": "Dateiendung ändern",
+    "newExtension": "Neue Endung",
     "jpg": "jpg",
-    "enterTheExtensionWithOrWithoutA": "Enter the extension with or without a leading dot.",
-    "enterOneValidExtensionForExampleJpg": "Enter one valid extension, for example \"jpg\".",
-    "selectedFiles": "Selected files",
-    "existingFilesWillNotBeOverwritten": "Existing files will not be overwritten.",
-    "changeExtension": "Change extension",
-    "fileExtensionsChanged": "File extensions changed.",
-    "normalizeNames": "Normalize names",
-    "convertToLowercase": "Convert to lowercase",
-    "selectAtLeastOneNormalization": "Select at least one normalization.",
-    "replaceSpacesWithHyphens": "Replace spaces with hyphens",
-    "replaceGermanUmlauts": "Replace German umlauts",
+    "enterTheExtensionWithOrWithoutA": "Gib die Endung mit oder ohne führenden Punkt ein.",
+    "enterOneValidExtensionForExampleJpg": "Gib eine einzelne gültige Endung ein, zum Beispiel „jpg“.",
+    "selectedFiles": "Ausgewählte Dateien",
+    "existingFilesWillNotBeOverwritten": "Vorhandene Dateien werden nicht überschrieben.",
+    "changeExtension": "Endung ändern",
+    "fileExtensionsChanged": "Dateiendungen geändert.",
+    "normalizeNames": "Namen vereinheitlichen",
+    "convertToLowercase": "In Kleinbuchstaben umwandeln",
+    "selectAtLeastOneNormalization": "Wähle mindestens eine Regel zur Vereinheitlichung.",
+    "replaceSpacesWithHyphens": "Leerzeichen durch Bindestriche ersetzen",
+    "replaceGermanUmlauts": "Deutsche Umlaute ersetzen",
     "aeOeUeSs": "ä → ae, ö → oe, ü → ue, ß → ss",
-    "selectedNamesNormalized": "Selected names normalized.",
-    "noSelectedFilesNeedToBeSorted": "No selected files need to be sorted.",
-    "sortFilesByType": "Sort files by type?",
-    "files": "Files",
-    "targetFolders": "Target folders",
-    "missingImagesDocumentsAudioVideoArchivesOr": "Missing images, documents, audio, video, archives, or other folders will be created.",
-    "sortFiles": "Sort files",
-    "couldNotScanForEmptyFolders": "Could not scan for empty folders.",
-    "noEmptyFoldersWereFound": "No empty folders were found.",
-    "emptyFolder": "Empty folder",
-    "more": "More",
-    "onlyFoldersThatAreStillEmptyWhen": "Only folders that are still empty when you confirm will be removed.",
-    "theBackendRechecksEveryFolderAndNever": "The backend rechecks every folder and never recursively deletes files.",
-    "deleteEmptyFolders": "Delete empty folders",
-    "addToGitignore": "Add to .gitignore",
-    "ruleType": "Rule type",
-    "exactSelectedPaths": "Exact selected paths",
-    "selectedFileExtensionsLog": "Selected file extensions (*.log)",
-    "newRulesAreAppendedToGitignoreWithout": "New rules are appended to .gitignore without duplicates. Files already tracked by Git remain tracked.",
-    "addIgnoreRules": "Add ignore rules",
-    "theSelectionHasNoFileExtensionsTo": "The selection has no file extensions to ignore.",
-    "couldNotCopyTheSelectedPaths": "Could not copy the selected paths.",
-    "createZipArchive": "Create ZIP archive",
-    "archiveName": "Archive name",
-    "enterAZipFilenameNotAPath": "Enter a ZIP filename, not a path.",
-    "theArchiveNameMustEndWithZip": "The archive name must end with .zip.",
-    "destination": "Destination",
-    "theArchiveIsCreatedWithoutExternalTools": "The archive is created without external tools. Existing files are not overwritten.",
-    "createArchive": "Create archive",
-    "archiveCreatedTargetPath": "Archive created: {targetPath}",
+    "selectedNamesNormalized": "Ausgewählte Namen vereinheitlicht.",
+    "noSelectedFilesNeedToBeSorted": "Keine der ausgewählten Dateien muss sortiert werden.",
+    "sortFilesByType": "Dateien nach Typ sortieren?",
+    "files": "Dateien",
+    "targetFolders": "Zielordner",
+    "missingImagesDocumentsAudioVideoArchivesOr": "Fehlende Zielordner für Bilder, Dokumente, Audio, Videos, Archive und sonstige Dateien werden angelegt.",
+    "sortFiles": "Dateien sortieren",
+    "couldNotScanForEmptyFolders": "Die Suche nach leeren Ordnern ist fehlgeschlagen.",
+    "noEmptyFoldersWereFound": "Keine leeren Ordner gefunden.",
+    "emptyFolder": "Leerer Ordner",
+    "more": "Weitere",
+    "onlyFoldersThatAreStillEmptyWhen": "Entfernt werden nur Ordner, die bei der Bestätigung noch leer sind.",
+    "theBackendRechecksEveryFolderAndNever": "Vor dem Entfernen wird jeder Ordner erneut geprüft. Dateien in Unterordnern werden nicht gelöscht.",
+    "deleteEmptyFolders": "Leere Ordner löschen",
+    "addToGitignore": "Zu .gitignore hinzufügen",
+    "ruleType": "Regeltyp",
+    "exactSelectedPaths": "Genau die ausgewählten Pfade",
+    "selectedFileExtensionsLog": "Ausgewählte Dateiendungen (*.log)",
+    "newRulesAreAppendedToGitignoreWithout": "Neue Regeln werden ohne Duplikate an .gitignore angehängt. Bereits versionierte Dateien bleiben in Git.",
+    "addIgnoreRules": "Ausnahmeregeln für .gitignore hinzufügen",
+    "theSelectionHasNoFileExtensionsTo": "Die Auswahl enthält keine Dateiendungen, die ignoriert werden können.",
+    "couldNotCopyTheSelectedPaths": "Die ausgewählten Pfade konnten nicht kopiert werden.",
+    "createZipArchive": "ZIP-Archiv erstellen",
+    "archiveName": "Archivname",
+    "enterAZipFilenameNotAPath": "Gib einen ZIP-Dateinamen ohne Pfad ein.",
+    "theArchiveNameMustEndWithZip": "Der Archivname muss auf .zip enden.",
+    "destination": "Ziel",
+    "theArchiveIsCreatedWithoutExternalTools": "Das Archiv wird ohne externe Werkzeuge erstellt. Vorhandene Dateien werden nicht überschrieben.",
+    "createArchive": "Archiv erstellen",
+    "archiveCreatedTargetPath": "Archiv erstellt: {targetPath}",
     "moveEntries": {
       "$plural": "count",
-      "one": "Move {count} selected entry to another folder in this repository.",
-      "other": "Move {count} selected entries to another folder in this repository."
+      "one": "{count} ausgewählten Eintrag in einen anderen Ordner dieses Repositorys verschieben.",
+      "other": "{count} ausgewählte Einträge in einen anderen Ordner dieses Repositorys verschieben."
     },
     "entriesMoved": {
       "$plural": "count",
-      "one": "{count} entry moved.",
-      "other": "{count} entries moved."
+      "one": "{count} Eintrag verschoben.",
+      "other": "{count} Einträge verschoben."
     },
     "changeAffix": {
       "$plural": "count",
-      "one": "Add a prefix and/or suffix to {count} selected entry. For files, the suffix is inserted before the extension.",
-      "other": "Add a prefix and/or suffix to {count} selected entries. For files, the suffix is inserted before the extension."
+      "one": "{count} ausgewählter Eintrag erhält ein Präfix oder Suffix oder beides. Bei Dateien steht das Suffix vor der Endung.",
+      "other": "Ergänze bei {count} ausgewählten Einträgen ein Präfix oder Suffix oder beides. Bei Dateien steht das Suffix vor der Endung."
     },
     "changeFileExtensionDescription": {
       "$plural": "count",
-      "one": "Change the extension of {count} selected file.",
-      "other": "Change the extension of {count} selected files."
+      "one": "Dateiendung ändern für {count} ausgewählte Datei.",
+      "other": "Die Endung von {count} ausgewählten Dateien ändern."
     },
     "normalizeEntriesDescription": {
       "$plural": "count",
-      "one": "Apply consistent naming to {count} selected entry.",
-      "other": "Apply consistent naming to {count} selected entries."
+      "one": "Namen vereinheitlichen für {count} ausgewählten Eintrag.",
+      "other": "Die Namen von {count} ausgewählten Einträgen vereinheitlichen."
     },
     "sortFilesDescription": {
       "$plural": "count",
-      "one": "{count} file will be moved into type folders.",
-      "other": "{count} files will be moved into type folders."
+      "one": "{count} Datei wird in den passenden Typordner verschoben.",
+      "other": "{count} Dateien werden in die passenden Typordner verschoben."
     },
     "filesSorted": {
       "$plural": "count",
-      "one": "{count} file sorted by type.",
-      "other": "{count} files sorted by type."
+      "one": "{count} Datei nach Typ sortiert.",
+      "other": "{count} Dateien nach Typ sortiert."
     },
     "deleteEmptyFoldersDescription": {
       "$plural": "count",
-      "one": "Delete {count} empty folder?",
-      "other": "Delete {count} empty folders?"
+      "one": "{count} leeren Ordner löschen?",
+      "other": "{count} leere Ordner löschen?"
     },
     "emptyFoldersDeleted": {
       "$plural": "count",
-      "one": "{count} empty folder deleted.",
-      "other": "{count} empty folders deleted."
+      "one": "{count} leerer Ordner gelöscht.",
+      "other": "{count} leere Ordner gelöscht."
     },
     "createIgnoreRules": {
       "$plural": "count",
-      "one": "Create ignore rules for {count} selected entry.",
-      "other": "Create ignore rules for {count} selected entries."
+      "one": "Regeln für {count} ausgewählten Eintrag erstellen.",
+      "other": "Regeln zum Ignorieren von {count} ausgewählten Einträgen erstellen."
     },
     "ignoreRulesAdded": {
       "$plural": "count",
-      "one": "{count} ignore rule added or already present.",
-      "other": "{count} ignore rules added or already present."
+      "one": "{count} Regel zum Ignorieren hinzugefügt oder bereits vorhanden.",
+      "other": "{count} Regeln zum Ignorieren hinzugefügt oder bereits vorhanden."
     },
     "absolutePathCopiedCount": {
       "$plural": "count",
-      "one": "Absolute path copied.",
-      "other": "Absolute paths copied."
+      "one": "Absoluten Pfad kopiert.",
+      "other": "Absolute Pfade kopiert."
     },
     "relativePathCopiedCount": {
       "$plural": "count",
-      "one": "Relative path copied.",
-      "other": "Relative paths copied."
+      "one": "Relativen Pfad kopiert.",
+      "other": "Relative Pfade kopiert."
     },
     "createAnArchiveContaining1SelectedEntryCount": {
       "$plural": "count",
-      "one": "Create an archive containing {count} selected entry.",
-      "other": "Create an archive containing {count} selected entries."
+      "one": "{count} ausgewählten Eintrag in ein Archiv packen.",
+      "other": "Archiv mit {count} ausgewählten Einträgen erstellen."
+    },
+    "additionalFolderCount": {
+      "$plural": "count",
+      "one": "{count} weiterer Ordner",
+      "other": "{count} weitere Ordner"
     }
   },
   "useGitHubAuth": {
-    "gitHubLogoutFailed": "GitHub logout failed."
+    "gitHubLogoutFailed": "Abmeldung von GitHub fehlgeschlagen."
   },
   "useWorkingTreeSnapshot": {
-    "repositoryStatusBelongsToAnotherRepository": "Repository status belongs to another repository."
+    "repositoryStatusBelongsToAnotherRepository": "Der Repository-Status gehört zu einem anderen Repository."
   },
   "themes": {
-    "copperNight": "Copper Night",
-    "midnightTeal": "Midnight Teal",
-    "graphiteBlue": "Graphite Blue",
-    "forestCopper": "Forest Copper",
-    "porcelainLight": "Porcelain Light",
-    "emberSlate": "Ember Slate",
-    "arcticMint": "Arctic Mint",
-    "monoDarkRed": "Mono Dark Red",
-    "monoLightRed": "Mono Light Red",
-    "monoDarkGreen": "Mono Dark Green",
-    "monoLightGreen": "Mono Light Green"
+    "copperNight": "Kupfernacht",
+    "midnightTeal": "Mitternachtstürkis",
+    "graphiteBlue": "Graphitblau",
+    "forestCopper": "Waldgrün und Kupfer",
+    "porcelainLight": "Helles Porzellan",
+    "emberSlate": "Glut und Schiefer",
+    "arcticMint": "Arktisches Mint",
+    "monoDarkRed": "Monochrom · Dunkelrot",
+    "monoLightRed": "Monochrom · Hellrot",
+    "monoDarkGreen": "Monochrom · Dunkelgrün",
+    "monoLightGreen": "Monochrom · Hellgrün"
   },
   "useCommitGraphGitActions": {
     "unbekannterFehler": "Unbekannter Fehler"
@@ -4455,14 +4638,14 @@
     "rebase-continue": "rebase|continue|fortsetzen",
     "cherry-pick-abort": "cherry-pick|cherrypick|abort|abbrechen",
     "cherry-pick-continue": "cherry-pick|cherrypick|continue|fortsetzen",
-    "open-folder": "open|folder|oeffnen",
+    "open-folder": "open|folder|öffnen",
     "clone-url": "clone|url|ssh|http",
     "fork-url": "fork|github|forgejo|gitlab|bitbucket",
-    "add-remote": "remote|add|hinzufuegen"
+    "add-remote": "remote|add|hinzufügen"
   },
   "settingsKeywords": {
     "tutorial": "tutorial onboarding tour einführung einfuehrung hilfe help lernen learning grundtour",
-    "keyboard-shortcuts": "keyboard shortcuts keybindings keys hotkeys tastatur tastenkürzel tastenkuerzel tastenbelegung strg ctrl cmd navigation fetch pull push commit speichern save todo befehlspalette command palette repository wechseln refresh reload aktualisieren öffnen oeffnen open klonen clone branch erstellen F5",
+    "keyboard-shortcuts": "keyboard shortcuts keybindings keys hotkeys tastatur tastenkürzel tastenkuerzel tastenbelegung strg ctrl cmd navigation fetch pull push commit speichern save todo befehlspalette command palette repository wechseln refresh reload aktualisieren öffnen öffnen open klonen clone branch erstellen F5",
     "appearance": "theme language layout design farbe sprache fenster",
     "workflow": "default branch standardbranch history template signoff sign-off vorlage verlauf commit",
     "git-identity": "identity identität identitaet author autor committer user.name user.email git name email e-mail global repository",
@@ -4487,21 +4670,302 @@
     "jobs": "jobs operations history log clear verlauf vorgänge löschen"
   },
   "csvDocument": {
-    "afterQuote": "Unexpected character after a quoted field at character {position}.",
-    "unexpectedQuote": "Unexpected quote in an unquoted field at character {position}.",
-    "unterminated": "The CSV file contains an unterminated quoted field."
+    "afterQuote": "Unerwartetes Zeichen nach einem Feld in Anführungszeichen an Position {position}.",
+    "unexpectedQuote": "Unerwartetes Anführungszeichen in einem unquotierten Feld an Position {position}.",
+    "unterminated": "In der CSV-Datei fehlt das schließende Anführungszeichen eines Feldes."
   },
   "transferErrors": {
-    "transferCancelled": "Transfer cancelled.",
-    "alreadyRunning": "Another transfer is running. Wait for it to finish.",
-    "pullContextChanged": "The pull context changed.",
-    "unsupportedOptions": "Unsupported pull options. Use the remote configuration to choose a source and branch.",
-    "publicationCancelled": "Publication cancelled.",
-    "publicationContextChanged": "The publication transfer context changed.",
-    "missingReleaseRemote": "The selected release remote no longer exists.",
-    "noMatchingPushUrl": "No push URL matches the selected release repository. Bind its push endpoint in Remote configuration.",
-    "contextChanged": "Transfer context changed.",
-    "noContext": "No transfer context.",
-    "defaultBranchChanged": "The remote default branch changed. Review recovery again."
+    "transferCancelled": "Übertragung abgebrochen.",
+    "alreadyRunning": "Es läuft bereits eine Übertragung. Warte, bis sie abgeschlossen ist.",
+    "pullContextChanged": "Der Kontext für den Pull hat sich geändert.",
+    "unsupportedOptions": "Diese Pull-Optionen werden nicht unterstützt. Wähle in der Remote-Konfiguration eine Quelle und einen Branch.",
+    "publicationCancelled": "Veröffentlichung abgebrochen.",
+    "publicationContextChanged": "Der Übertragungskontext für die Veröffentlichung hat sich geändert.",
+    "missingReleaseRemote": "Das ausgewählte Release-Remote existiert nicht mehr.",
+    "noMatchingPushUrl": "Keine Push-URL passt zum ausgewählten Release-Repository. Ordne den Push-Endpunkt in der Remote-Konfiguration zu.",
+    "contextChanged": "Der Übertragungskontext hat sich geändert.",
+    "noContext": "Kein Übertragungskontext vorhanden.",
+    "defaultBranchChanged": "Der Standardbranch des Remotes hat sich geändert. Prüfe die Wiederherstellung erneut."
+  },
+  "feedbackAreas": {
+    "repositoryWorkspace": "Repository-Arbeitsbereich",
+    "commitGraph": "Commit-Graph",
+    "stagingAndCommits": "Staging und Commits",
+    "diffViewer": "Diff-Ansicht",
+    "conflictResolver": "Konfliktauflösung",
+    "githubIntegration": "GitHub-Integration",
+    "releaseCreator": "Release-Erstellung",
+    "projectPlanning": "Projektplanung",
+    "settings": "Einstellungen",
+    "packagingAndAutoUpdate": "Paketierung und automatische Updates",
+    "other": "Sonstiges"
+  },
+  "secretScanRules": {
+    "openaiProjectApiKey": "OpenAI-Projekt-API-Schlüssel",
+    "openaiServiceAccountApiKey": "OpenAI-API-Schlüssel für Dienstkonten",
+    "anthropicApiKey": "Anthropic-API-Schlüssel",
+    "googleApiKey": "Google-API-Schlüssel",
+    "groqApiKey": "Groq-API-Schlüssel",
+    "openrouterApiKey": "OpenRouter-API-Schlüssel",
+    "huggingFaceAccessToken": "Hugging-Face-Zugriffstoken",
+    "replicateApiToken": "Replicate-API-Token",
+    "xaiApiKey": "xAI-API-Schlüssel",
+    "perplexityApiKey": "Perplexity-API-Schlüssel",
+    "togetherAiApiKey": "Together-AI-API-Schlüssel",
+    "fireworksAiApiKey": "Fireworks-AI-API-Schlüssel",
+    "awsAccessKeyId": "AWS-Zugriffsschlüssel-ID",
+    "githubToken": "GitHub-Token",
+    "githubFineGrainedPat": "GitHub-Token mit differenzierten Berechtigungen",
+    "slackToken": "Slack-Token",
+    "stripeLiveKey": "Stripe-Live-Schlüssel",
+    "jwtToken": "JSON Web Token (JWT)"
+  },
+  "runActions": {
+    "run": "Ausführen",
+    "test": "Testen",
+    "format": "Formatieren",
+    "start": "Starten",
+    "build": "Bauen"
+  },
+  "mergeMethods": {
+    "merge": "Zusammenführen",
+    "squash": "Zusammenfassen",
+    "rebase": "Rebase",
+    "fastForward": "Fast-Forward"
+  },
+  "inputExamples": {
+    "bugFeatureUi": "Fehler, Funktion, Oberfläche",
+    "branchName": "branch-name",
+    "projectName": "mein-projekt",
+    "sharedExceptions": "# Gemeinsame Ausnahmen\npath:docs/example.env\nregex:DUMMY_[A-Z]+"
+  },
+  "failures": {
+    "timelineRead": "Die Zeitleiste konnte nicht gelesen werden.",
+    "timelineFilters": "Die Filter der Zeitleiste konnten nicht gelesen werden.",
+    "timelineIncomplete": "Die Filterergebnisse der Zeitleiste sind unvollständig.",
+    "connectionsRead": "Die Dateiverbindungen konnten nicht geladen werden.",
+    "connectionsChanged": "Der Verbindungsbericht hat sich beim Laden geändert.",
+    "connectionsIncomplete": "Der Verbindungsbericht ist unvollständig.",
+    "connectionInvalid": "Die Daten zur Dateiverbindung sind ungültig.",
+    "jsonInvalid": "Ungültiges JSON/JSONC.",
+    "jsonProperty": "Ungültige JSON/JSONC-Objekteigenschaft.",
+    "jsonSort": "JSONC-Schlüssel lassen sich nur ohne Kommentare sortieren. Entferne die Kommentare oder verwende eine reine JSON-Datei.",
+    "remoteTagsRead": "Der Status der Remote-Tags konnte nicht gelesen werden.",
+    "invalidPush": "Der vorbereitete Push ist ungültig.",
+    "branchBusy": "Schließe zuerst den laufenden Branchwechsel ab.",
+    "iconSource": "Das Repository-Bild konnte nicht gelesen werden.",
+    "iconNotVisible": "Das Repository-Logo wird gerade nicht angezeigt.",
+    "iconsRead": "Die Repository-Logos konnten nicht geladen werden.",
+    "iconsUnavailable": "Die Schnittstelle für Repository-Logos ist nicht verfügbar.",
+    "branchLimit": "Es gibt zu viele Branches für eine vollständige Liste.",
+    "catalogLimit": "Der Repository-Katalog überschreitet die maximale Seitenzahl.",
+    "accountChanged": "Das Hosting-Konto hat sich geändert. Lade die Ansicht erneut.",
+    "fileVersionRead": "Die ausgewählte Dateiversion konnte nicht geladen werden.",
+    "fileVersionSave": "Die ausgewählte Dateiversion konnte nicht gespeichert werden.",
+    "setupRemote": "Richte ein Remote ein und wähle das zugehörige Hosting-Konto.",
+    "bindingChanged": "Der Remote-Endpunkt oder das zugehörige Konto hat sich geändert. Prüfe die Remote-Konfiguration.",
+    "actionsRead": "Actions-Läufe konnten nicht geladen werden.",
+    "jobsRead": "Jobs konnten nicht geladen werden.",
+    "requestsRead": "Pull Requests konnten nicht geladen werden.",
+    "requestCreate": "Pull Request konnte nicht erstellt werden.",
+    "branchCheck": "Lokaler Branch konnte nicht geprüft werden.",
+    "alreadySigningIn": "Eine Anmeldung läuft bereits.",
+    "authFlowRunning": "Eine Anmeldung läuft bereits.",
+    "invalidToken": "Token ungültig. Bitte prüfe die Berechtigungen.",
+    "authFailed": "Fehler bei der Authentifizierung.",
+    "encryptionUnavailable": "Die Verschlüsselung des Betriebssystems ist nicht verfügbar. Das Token wurde nicht gespeichert.",
+    "notesRead": "Die gespeicherten Nutzerhinweise konnten nicht geladen werden.",
+    "commitsRead": "Die Commits konnten nicht geladen werden.",
+    "remoteTagAdoption": "Das Remote-Tag „{name}“ konnte nicht übernommen werden.",
+    "lfsRead": "Git LFS konnte nicht geprüft werden.",
+    "repositoryInactive": "Das angeforderte Repository ist nicht mehr aktiv.",
+    "repositoryDetails": "Die Repository-Details konnten nicht geladen werden."
+  },
+  "remoteSelectionRequired": {
+    "push": "Wähle vor dem Speichern die Push-Ziele aus.",
+    "pull": "Wähle vor dem Speichern die Pull-Quelle aus.",
+    "fetch": "Wähle vor dem Speichern die Fetch-Quelle aus."
+  },
+  "editorPhrases": {
+    "find": "Suchen",
+    "replaceField": "Ersetzen",
+    "next": "weiter",
+    "previous": "zurück",
+    "all": "alle",
+    "matchCase": "Groß-/Kleinschreibung beachten",
+    "regexp": "regulärer Ausdruck",
+    "byWord": "ganze Wörter",
+    "replace": "ersetzen",
+    "replaceAll": "alle ersetzen",
+    "close": "schließen",
+    "goToLine": "Zu Zeile springen",
+    "go": "springen",
+    "currentMatch": "aktueller Treffer",
+    "onLine": "in Zeile",
+    "replacedMatches": "{count} Treffer ersetzt",
+    "replacedMatch": "Treffer in Zeile {line} ersetzt",
+    "foldedCode": "eingeklappter Code",
+    "foldLine": "Zeile einklappen",
+    "unfoldLine": "Zeile ausklappen",
+    "unfold": "ausklappen",
+    "foldedLines": "Eingeklappte Zeilen",
+    "unfoldedLines": "Ausgeklappte Zeilen",
+    "to": "bis",
+    "completions": "Vervollständigungen",
+    "controlCharacter": "Steuerzeichen",
+    "diagnostics": "Diagnosen",
+    "noDiagnostics": "Keine Diagnosen",
+    "selectionDeleted": "Auswahl gelöscht"
+  },
+  "counts": {
+    "files": {
+      "$plural": "count",
+      "one": "{value} Datei",
+      "other": "{value} Dateien"
+    },
+    "lines": {
+      "$plural": "count",
+      "one": "{value} Zeile",
+      "other": "{value} Zeilen"
+    },
+    "rows": {
+      "$plural": "count",
+      "one": "{value} Zeile",
+      "other": "{value} Zeilen"
+    },
+    "columns": {
+      "$plural": "count",
+      "one": "{value} Spalte",
+      "other": "{value} Spalten"
+    },
+    "characters": {
+      "$plural": "count",
+      "one": "{value} Zeichen",
+      "other": "{value} Zeichen"
+    },
+    "words": {
+      "$plural": "count",
+      "one": "{value} Wort",
+      "other": "{value} Wörter"
+    },
+    "textFiles": {
+      "$plural": "count",
+      "one": "{value} Textdatei",
+      "other": "{value} Textdateien"
+    },
+    "otherEntries": {
+      "$plural": "count",
+      "one": "{value} weiterer Eintrag",
+      "other": "{value} weitere Einträge"
+    },
+    "uncommittedChanges": {
+      "$plural": "count",
+      "one": "{value} nicht committete Dateiänderung",
+      "other": "{value} nicht committete Dateiänderungen"
+    },
+    "conflicts": {
+      "$plural": "count",
+      "one": "{value} Konflikt",
+      "other": "{value} Konflikte"
+    },
+    "staged": {
+      "$plural": "count",
+      "one": "{value} vorgemerkt",
+      "other": "{value} vorgemerkt"
+    },
+    "unstaged": {
+      "$plural": "count",
+      "one": "{value} nicht vorgemerkt",
+      "other": "{value} nicht vorgemerkt"
+    },
+    "untracked": {
+      "$plural": "count",
+      "one": "{value} unversioniert",
+      "other": "{value} unversioniert"
+    },
+    "errors": {
+      "$plural": "count",
+      "one": "{value} Fehler",
+      "other": "{value} Fehler"
+    },
+    "warnings": {
+      "$plural": "count",
+      "one": "{value} Warnung",
+      "other": "{value} Warnungen"
+    },
+    "remotes": {
+      "$plural": "count",
+      "one": "{value} Remote",
+      "other": "{value} Remotes"
+    },
+    "repositories": {
+      "$plural": "count",
+      "one": "{value} Repository",
+      "other": "{value} Repositorys"
+    },
+    "connections": {
+      "$plural": "count",
+      "one": "{value} Verbindung",
+      "other": "{value} Verbindungen"
+    },
+    "filteredCommits": {
+      "$plural": "count",
+      "one": "{value} Commit im Filter",
+      "other": "{value} Commits im Filter"
+    },
+    "mergeCommits": {
+      "$plural": "count",
+      "one": "{value} Merge-Commit im Verlauf",
+      "other": "{value} Merge-Commits im Verlauf"
+    },
+    "bytes": {
+      "$plural": "count",
+      "one": "{value} Byte",
+      "other": "{value} Byte"
+    }
+  },
+  "diagnosticsReport": {
+    "rendererCache": "Daten-Cache der Benutzeroberfläche"
+  },
+  "resultStates": {
+    "success": "erfolgreich",
+    "successful": "erfolgreich",
+    "passed": "bestanden",
+    "failed": "fehlgeschlagen",
+    "failure": "fehlgeschlagen",
+    "error": "Fehler",
+    "cancelled": "abgebrochen",
+    "canceled": "abgebrochen",
+    "declined": "abgelehnt",
+    "running": "läuft",
+    "in_progress": "in Bearbeitung",
+    "pending": "ausstehend",
+    "queued": "in der Warteschlange",
+    "waiting": "wartend",
+    "manual": "manuell",
+    "completed": "abgeschlossen",
+    "neutral": "neutral",
+    "skipped": "übersprungen",
+    "stale": "veraltet",
+    "unknown": "unbekannt",
+    "timed_out": "Zeitüberschreitung",
+    "action_required": "Aktion erforderlich",
+    "partial": "teilweise erfolgreich",
+    "up-to-date": "aktuell",
+    "rejected": "abgelehnt",
+    "created": "erstellt",
+    "existing": "vorhanden",
+    "conflict": "Konflikt",
+    "open": "offen",
+    "closed": "geschlossen",
+    "merged": "zusammengeführt"
+  },
+  "plannerDefaultTags": {
+    "idea": "Idee",
+    "bug": "Bug",
+    "planned": "Geplant",
+    "in-progress": "In Arbeit",
+    "blocked": "Blockiert",
+    "done": "Erledigt"
   }
 }

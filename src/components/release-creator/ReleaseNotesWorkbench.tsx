@@ -271,12 +271,8 @@ export const ReleaseNotesWorkbench = ({
           <ReleaseNotesEditor body={releaseForm.body || ''} disabled={isEditorDisabled} onChange={(body) => setReleaseForm((prev) => ({ ...prev, body }))} />
 
           <div className="release-notes-meta">
-            <span>
-              {t('generated.components.releasecreator.lines_ec6b4722')}: {bodyLineCount}
-            </span>
-            <span>
-              {t('generated.components.releasecreator.characters_f141ff5c')}: {bodyCharCount}
-            </span>
+            <span>{t('ui.releaseNotesWorkbench.lineCountLabel', { count: bodyLineCount })}</span>
+            <span>{t('ui.releaseNotesWorkbench.characterCountLabel', { count: bodyCharCount })}</span>
           </div>
           <ReleaseNotesActions body={releaseForm.body} tagName={releaseForm.tagName} />
         </div>

@@ -45,7 +45,7 @@ function CiArtifact({ artifact, busy, onDownload }: { artifact: HostingArtifact;
           {artifact.size !== undefined && formatArtifactSize(artifact.size, locale)}
           {artifact.expiresAt && (
             <span>
-              {t('ui.hostingCiRunDetails.availableUntil')} {formatDateTime(artifact.expiresAt, locale, { dateStyle: 'short', timeStyle: 'short' })}
+              {t('ui.hostingCiRunDetails.availableUntilDate', { date: formatDateTime(artifact.expiresAt, locale, { dateStyle: 'short', timeStyle: 'short' }) })}
             </span>
           )}
         </span>

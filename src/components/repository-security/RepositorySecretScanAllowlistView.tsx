@@ -1,3 +1,4 @@
+import { localizeError } from '@/shared/utilityMessages';
 import { useEffect, useRef, useState } from 'react';
 import { RefreshCw, Save, ShieldCheck } from 'lucide-react';
 import { useI18n } from '@/i18n';
@@ -18,7 +19,8 @@ export function RepositorySecretScanAllowlistView() {
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const dirty = Boolean(draft && draft.text !== draft.savedText);
-  const showError = (error: unknown) => onToast(error instanceof Error ? error.message : t('ui.repositorySecretScanAllowlistView.couldNotLoadAllowlist'), true);
+  const showError = (error: unknown) =>
+    onToast(error instanceof Error ? localizeError(error, t) : t('ui.repositorySecretScanAllowlistView.couldNotLoadAllowlist'), true);
 
   useEffect(() => {
     const currentGeneration = ++generation.current;
@@ -134,7 +136,7 @@ export function RepositorySecretScanAllowlistView() {
         value={draft?.text ?? ''}
         spellCheck={false}
         disabled={!loaded || !draft}
-        placeholder={'# Shared exceptions\npath:docs/example.env\nregex:DUMMY_[A-Z]+'}
+        placeholder={t('ui.inputExamples.sharedExceptions')}
         onChange={(event) => {
           if (!draft) return;
           const next = { ...draft, text: event.target.value };

@@ -70,8 +70,6 @@ export const RemotePanel: React.FC<Props> = ({
   onToggleCollapsed,
 }) => {
   const [remoteCtxMenu, setRemoteCtxMenu] = useState<RemoteContextMenu>(null);
-  const isHealthy =
-    (remoteStatus.title === 'Remote ist aktuell' || remoteStatus.title === 'Remote is up to date') && !remoteSync.lastFetchError && remoteSync.hasUpstream;
   const statusVariant: 'success' | 'warning' | 'danger' = remoteSync.lastFetchError ? 'danger' : !remoteSync.hasUpstream ? 'warning' : 'success';
   const { t } = useI18n();
 
@@ -110,7 +108,7 @@ export const RemotePanel: React.FC<Props> = ({
       {!collapsed && (
         <RepoCardContent className="remote-card-content">
           <div className="remote-overview-list">
-            <div className={`remote-overview-row remote-overview-row-${isHealthy ? 'success' : statusVariant}`}>
+            <div className={`remote-overview-row remote-overview-row-${statusVariant}`}>
               <span className="remote-overview-marker" />
               <span className="remote-overview-copy">
                 <span className="remote-overview-title">{remoteStatus.title}</span>

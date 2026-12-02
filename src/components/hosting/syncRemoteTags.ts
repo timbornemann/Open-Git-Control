@@ -1,3 +1,4 @@
+import { createMessageError } from '@/i18nCore';
 import { transferClient } from '@/services/hostingClient';
 import { gitClient } from '@/services/gitClient';
 import { parseTagReferenceStatus, remoteTagTrackingRefPrefix, TAG_REFERENCE_STATUS_FORMAT } from '@/utils/tagConflicts';
@@ -10,11 +11,11 @@ export async function syncRemoteTags(repoPath: string, remote: string, scoped: S
   const refs = await scoped(() =>
     gitClient.runGitCommandForRepo(repoPath, 'forEachRef', TAG_REFERENCE_STATUS_FORMAT, 'refs/tags', remoteTagTrackingRefPrefix(remote)),
   );
-  if (!refs.success) throw new Error(refs.error || 'Remote tag state could not be read.');
+  if (!refs.success) throw refs.error ? new Error(refs.error) : createMessageError('ui.failures.remoteTagsRead');
   const state = parseTagReferenceStatus(refs.data, remote);
   for (const name of state.remoteOnlyTagNames) {
     const adoption = await scoped(() => gitClient.runGitCommandForRepo(repoPath, 'adoptRemoteTag', remote, name));
-    if (!adoption.success) throw new Error(adoption.error || `Remote tag "${name}" could not be adopted.`);
+    if (!adoption.success) throw adoption.error ? new Error(adoption.error) : createMessageError('ui.failures.remoteTagAdoption', { name });
   }
   return state;
 }

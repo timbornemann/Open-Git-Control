@@ -170,7 +170,7 @@ export const useGithubDomain = ({ onRepoCloned, setActiveTab, language, githubOa
     if (!token) return;
     const run = beginAuthRun('token', true);
     if (!run) {
-      setAuthError('Eine Anmeldung laeuft bereits.');
+      setAuthError(t('ui.failures.alreadySigningIn'));
       return;
     }
 
@@ -277,7 +277,7 @@ export const useGithubDomain = ({ onRepoCloned, setActiveTab, language, githubOa
         run = beginAuthRun('device', true);
         if (!run) return;
       } else {
-        setDeviceFlowError('Ein Anmeldefluss laeuft bereits.');
+        setDeviceFlowError(t('ui.failures.authFlowRunning'));
         return;
       }
     }
@@ -323,7 +323,7 @@ export const useGithubDomain = ({ onRepoCloned, setActiveTab, language, githubOa
     if (!githubClient.isAvailable()) return;
     const run = beginAuthRun('web', true);
     if (!run) {
-      setWebFlowError('Ein Anmeldefluss laeuft bereits.');
+      setWebFlowError(t('ui.failures.authFlowRunning'));
       return;
     }
 

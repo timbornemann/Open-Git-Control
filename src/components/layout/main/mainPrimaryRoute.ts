@@ -1,5 +1,5 @@
 import type { AppTabId } from '@/app/state/contracts';
-import type { TranslationVariables } from '@/i18n';
+import type { CatalogTranslateFn } from '@/i18n';
 import type { DiffRequest } from '@/types/diff';
 
 export type MainPrimaryRoute =
@@ -34,8 +34,6 @@ type RouteParams = {
   showRepositoryPublication?: boolean;
 };
 
-type Translate = (key: string, variables?: TranslationVariables) => string;
-
 export const getMainPrimaryRoute = ({
   activeConflictPath,
   activeDiffRequest,
@@ -67,7 +65,7 @@ export const getMainPrimaryRoute = ({
   return 'graph';
 };
 
-export const getMainPrimaryTitle = (route: MainPrimaryRoute, t: Translate): string => {
+export const getMainPrimaryTitle = (route: MainPrimaryRoute, t: CatalogTranslateFn): string => {
   switch (route) {
     case 'analytics':
       return t('ui.mainPrimaryRoute.statisticsAnalytics');

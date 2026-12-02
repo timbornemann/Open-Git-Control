@@ -1,3 +1,4 @@
+import { createLanguageTranslations } from '@/i18nCore';
 import { updateResource, cacheDiagnostics } from '@/data/queryClient';
 import { backgroundQueue } from '@/data/backgroundQueue';
 import { cachedClient, resourceKey, invalidateResources } from '@/data/clientCache';
@@ -178,14 +179,14 @@ export const appClient = cachedClient('app', {
     return result;
   },
 
-  async getDiagnosticsReport(...args: Parameters<ElectronAPI['getDiagnosticsReport']>): ReturnType<ElectronAPI['getDiagnosticsReport']> {
-    const result = await requireElectronAppApi().getDiagnosticsReport(...args);
+  async getDiagnosticsReport(t = createLanguageTranslations().t): ReturnType<ElectronAPI['getDiagnosticsReport']> {
+    const result = await requireElectronAppApi().getDiagnosticsReport();
     if (!result.success) return result;
     return {
       ...result,
       data: {
         ...result.data,
-        report: `${result.data.report}\n\nRenderer data cache\n${JSON.stringify({ ...cacheDiagnostics, queueLength: backgroundQueue.size, backgroundReads: backgroundQueue.active }, null, 2)}`,
+        report: `${result.data.report}\n\n${t('ui.diagnosticsReport.rendererCache')}\n${JSON.stringify({ ...cacheDiagnostics, queueLength: backgroundQueue.size, backgroundReads: backgroundQueue.active }, null, 2)}`,
       },
     };
   },

@@ -4,6 +4,8 @@ import { preloadGithubRepository } from '@/legacy/github/preloading';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Download, FolderGit2, GitPullRequest, LockKeyhole, Workflow } from 'lucide-react';
 import { useI18n } from '@/i18n';
+import { createMessageError } from '@/i18nCore';
+import { localizeError } from '@/shared/utilityMessages';
 import { githubClient } from '@/legacy/github/githubClient';
 import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import type { GitHubRepositoryDetailsDto, GitHubRepositoryDto } from '@/types/githubDtos';
@@ -42,8 +44,8 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
   const [owner, repo] = repository.fullName.split('/');
   const [tab, setTab] = useState<'overview' | 'prs' | 'actions'>('overview');
   const [details, setDetails] = useResourceState<GitHubRepositoryDetailsDto | null>('github', 'getRepository', [owner, repo], null);
-  const [detailError, setDetailError] = useState<string | null>(null);
-  const [activationMessage, setActivationMessage] = useState<string | null>(null);
+  const [detailError, setDetailError] = useState<Error | string | null>(null);
+  const [activationMessage, setActivationMessage] = useState<Error | string | null>(null);
   const [upstreamDefaultBranch, setUpstreamDefaultBranch] = useState<string | null>(null);
   const localPaths = localRepos.get(toRepoIdentity(repository.htmlUrl) || '') || [];
   const activeLocalPath = localPaths.find((path) => activeRepo && normalizeRepoPathKey(path) === normalizeRepoPathKey(activeRepo)) || null;
@@ -69,11 +71,11 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
       .getRepository(owner, repo)
       .then((result) => {
         if (!active) return;
-        if (!result.success) throw new Error(result.error || 'Repository-Details konnten nicht geladen werden.');
+        if (!result.success) throw result.error ? new Error(result.error) : createMessageError('ui.failures.repositoryDetails');
         setDetails(result.data);
       })
       .catch((caught) => {
-        if (active) setDetailError(caught instanceof Error ? caught.message : String(caught));
+        if (active) setDetailError(caught instanceof Error ? caught : String(caught));
       });
     return () => {
       active = false;
@@ -100,9 +102,9 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
     setActivationMessage(null);
     try {
       const activated = await onActivateLocal(path);
-      if (!activated) setActivationMessage(t('ui.githubRepositoryDetail.localSwitchCancelledTheRemoteViewRemains'));
+      if (!activated) setActivationMessage(createMessageError('ui.githubRepositoryDetail.localSwitchCancelledTheRemoteViewRemains'));
     } catch (caught) {
-      setActivationMessage(caught instanceof Error ? caught.message : String(caught));
+      setActivationMessage(caught instanceof Error ? caught : String(caught));
     }
   };
 
@@ -142,7 +144,7 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
       </div>
       {(warning || detailError || activationMessage) && (
         <div className="github-workspace__notice" role="status">
-          {warning || detailError || activationMessage}
+          {localizeError(warning || detailError || activationMessage, t)}
         </div>
       )}
       <div className="github-detail__tabs" role="tablist" aria-label={t('ui.githubRepositoryDetail.repositorySections')}>

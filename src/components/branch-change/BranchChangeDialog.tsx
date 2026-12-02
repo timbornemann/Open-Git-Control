@@ -49,7 +49,7 @@ function BranchChangePreparation({ dialog, onChanged }: { dialog: Dialog; onChan
           <p role="alert">{branchChangeText(dialog.error || '', t)}</p>
         ) : (
           <BranchChangeProgressView
-            activity={activity || (dialog.preparation === 'execute' ? { message: 'Switching branch' } : undefined)}
+            activity={activity || (dialog.preparation === 'execute' ? { message: t('ui.branchChangeText.switchingBranch') } : undefined)}
             cancelling={dialog.cancelling}
           />
         )}

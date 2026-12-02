@@ -184,7 +184,7 @@ describe('usePlannerAiActions', () => {
     const dialog = setConfirmDialog.mock.calls[0]?.[0] as ConfirmDialogState;
     expect(dialog.message).toContain('2 sichtbaren Einträge');
     expect(dialog.message).toContain('2 unverknüpfte Einträge');
-    expect(dialog.contextItems).toContainEqual({ label: 'Betroffene Eintraege', value: 'Urgent priority, High priority' });
+    expect(dialog.contextItems).toContainEqual({ label: 'Betroffene Einträge', value: 'Urgent priority, High priority' });
     await act(async () => {
       await dialog.onConfirm();
     });

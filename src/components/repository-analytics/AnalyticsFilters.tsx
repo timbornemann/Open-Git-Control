@@ -48,9 +48,7 @@ export function RepositoryAnalyticsFilters({ repoPath }: { repoPath: string }) {
             <option value="all">{t('ui.analyticsFilters.allBranches')}</option>
             <option value="HEAD">HEAD</option>
             {!['all', 'HEAD'].includes(filters.scope) && !snapshot?.refs.some((ref) => ref.name === filters.scope) && (
-              <option value={filters.scope}>
-                {filters.scope} ({t('ui.analyticsFilters.unavailable')})
-              </option>
+              <option value={filters.scope}>{t('ui.analyticsFilters.unavailableScope', { scope: filters.scope })}</option>
             )}
             {snapshot?.refs.map((ref) => (
               <option key={ref.name} value={ref.name}>

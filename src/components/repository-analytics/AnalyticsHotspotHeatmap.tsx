@@ -25,7 +25,7 @@ function alignedSpan(start: number, size: number) {
 }
 
 export function AnalyticsHotspotHeatmap({ rows, maxChanges = 0, directory = false, preview = false, onFile, onPath }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { ref, width, height } = useAnalyticsSize();
   const { tiles, groups } = useMemo(() => analyticsTreemapLayout(rows, width, height), [rows, width, height]);
   const position = (rect: TreemapRect, gutter = false) => {
@@ -65,7 +65,7 @@ export function AnalyticsHotspotHeatmap({ rows, maxChanges = 0, directory = fals
   }, [tooltipVisible]);
   if (!rows.length) return null;
   const pathLabel = (row: AnalyticsChanges) => (directory && row.path === '.' ? t('ui.analyticsHotspotHeatmap.repositoryRoot') : row.path);
-  const changeLabel = (row: AnalyticsChanges) => `${count(row.changes)} ${t('ui.analyticsHotspotHeatmap.changeCount', { count: row.changes })}`;
+  const changeLabel = (row: AnalyticsChanges) => `${count(row.changes, locale)} ${t('ui.analyticsHotspotHeatmap.changeCount', { count: row.changes })}`;
   const open = (row: AnalyticsChanges) => {
     setDismissed(true);
     if (directory) onPath(row.path === '.' ? '' : row.path);
@@ -77,21 +77,24 @@ export function AnalyticsHotspotHeatmap({ rows, maxChanges = 0, directory = fals
         <span title={t('ui.analyticsHotspotHeatmap.groupedByDirectoryAreaAndColorShow')}>
           {preview
             ? t('ui.analyticsHotspotHeatmap.rowsCountRowsCount2', {
-                rowsCount: count(rows.length),
+                rowsCount: count(rows.length, locale),
                 rowsCount2: t('ui.analyticsHotspotHeatmap.fileCount', { count: rows.length }),
               })
             : t('ui.analyticsHotspotHeatmap.groupedByDirectory')}
           {' · '}
           {preview ? t('ui.analyticsHotspotHeatmap.changes2') : t('ui.analyticsHotspotHeatmap.areaColorChanges')}
         </span>
-        <div className="analytics-heatmap-legend" aria-label={t('ui.analyticsHotspotHeatmap.colorScaleChangeFrequencyUpToCount', { count: count(max) })}>
+        <div
+          className="analytics-heatmap-legend"
+          aria-label={t('ui.analyticsHotspotHeatmap.colorScaleChangeFrequencyUpToCount', { count: count(max, locale) })}
+        >
           <span>{t('ui.analyticsHotspotHeatmap.fewer')}</span>
           <span className="analytics-heatmap-scale" aria-hidden="true">
             {[1, 2, 3, 4, 5].map((level) => (
               <i key={level} className={`analytics-heatmap-level--${level}`} />
             ))}
           </span>
-          <span>{count(max)}</span>
+          <span>{count(max, locale)}</span>
         </div>
       </div>
       <div ref={ref} className="analytics-heatmap-grid analytics-treemap" role="group" aria-label={t('ui.analyticsHotspotHeatmap.changeHotspotsTreemap')}>
@@ -133,7 +136,7 @@ export function AnalyticsHotspotHeatmap({ rows, maxChanges = 0, directory = fals
               onClick={() => open(row)}
             >
               {tile.width >= 75 && tile.height >= 42 && <small aria-hidden="true">{row.path.split('/').at(-1)}</small>}
-              {tile.width >= 25 && tile.height >= 23 && <span aria-hidden="true">{count(row.changes)}</span>}
+              {tile.width >= 25 && tile.height >= 23 && <span aria-hidden="true">{count(row.changes, locale)}</span>}
             </button>
           );
         })}

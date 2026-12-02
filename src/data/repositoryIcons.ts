@@ -1,3 +1,4 @@
+import { createMessageError } from '@/i18nCore';
 import type { ResourceKey } from '@/shared/cache/resource';
 import type { RepositoryIconStateDto } from '@/shared/repositoryIcons';
 import { repositoryIconsClient } from '@/services/repositoryIconsClient';
@@ -70,7 +71,7 @@ function resolveIcon(entry: Observer) {
 }
 async function read(entry: Observer, rescan: boolean): Promise<RepositoryIconStateDto> {
   const result = await repositoryIconsClient.get(entry.repo, rescan);
-  if (!result.success) throw new Error(result.error || 'Repository logos could not be loaded.');
+  if (!result.success) throw result.error ? new Error(result.error) : createMessageError('ui.failures.iconsRead');
   if (current(entry)) {
     if (entry.retry) clearTimeout(entry.retry);
     entry.retry = null;
@@ -80,7 +81,7 @@ async function read(entry: Observer, rescan: boolean): Promise<RepositoryIconSta
 }
 export async function refreshRepositoryIcon(repo: string, rescan = false) {
   const entry = observers.get(normalizeRepoPathKey(repo));
-  if (!entry) throw new Error('Repository logo is not currently displayed.');
+  if (!entry) throw createMessageError('ui.failures.iconNotVisible');
   if (entry.read) {
     if (!rescan) return entry.read;
     await entry.read.catch(() => {});

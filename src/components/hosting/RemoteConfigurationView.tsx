@@ -40,7 +40,7 @@ export function RemoteConfigurationView({ repoPath }: { repoPath: string | null 
             </span>
             <span>
               <Network size={14} aria-hidden="true" />
-              {snapshot.remotes.length} {t('ui.remoteConfigurationView.remotes')}
+              {t('ui.counts.remotes', { count: snapshot.remotes.length, value: snapshot.remotes.length })}
             </span>
             <Button icon={<Plus size={14} />} disabled={editor.task.busy} onClick={addRemote}>
               {t('ui.remoteConfigurationView.addRemote')}

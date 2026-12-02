@@ -9,7 +9,7 @@ export type CouplingLoadState = {
   pending: boolean;
   loaded: number;
   total: number | null;
-  error: string;
+  error: string | Error;
 };
 export type CouplingSession = {
   data?: CouplingLoadState;

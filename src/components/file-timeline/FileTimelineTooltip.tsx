@@ -10,7 +10,7 @@ type Props = {
 };
 
 export const FileTimelineTooltip: React.FC<Props> = ({ activeCommit, hoveredNode, x, y }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   return (
     <div
@@ -93,7 +93,7 @@ export const FileTimelineTooltip: React.FC<Props> = ({ activeCommit, hoveredNode
             {activeCommit.subject}
           </div>
           <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
-            {activeCommit.author} - {new Date(activeCommit.date).toLocaleDateString()}
+            {activeCommit.author} - {new Date(activeCommit.date).toLocaleDateString(locale)}
           </div>
         </div>
       )}

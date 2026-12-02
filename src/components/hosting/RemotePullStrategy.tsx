@@ -44,9 +44,7 @@ export function RemotePullStrategy({
       </label>
       {(preferences.pullStrategy ?? 'default') === 'default' && configuration && (
         <div className="remote-configuration__pull-behavior">
-          <small>
-            {t('ui.remotePullStrategy.effectiveGitConfiguration')}: {configuredBehavior(configuration, t)}
-          </small>
+          <small>{t('ui.remotePullStrategy.effectiveConfiguration', { behavior: configuredBehavior(configuration, t) })}</small>
           {(configuration.rebase || configuration.fastForward || configuration.mergeOptions) && (
             <details className="remote-configuration__git-details">
               <summary>{t('ui.remotePullStrategy.showGitConfigurationValues')}</summary>

@@ -64,7 +64,7 @@ describe('StagingContextMenu', () => {
     expect(fileOps.lfs.configure).toHaveBeenCalledWith(contextMenu.entry, 'staged', 'file');
     act(() => buttons[1].click());
     expect(fileOps.trackFileTypeWithLfs).toHaveBeenCalledWith(contextMenu.entry, 'staged');
-    expect(buttons.some((button) => button.textContent?.includes('Datei oeffnen'))).toBe(true);
+    expect(buttons.some((button) => button.textContent?.includes('Datei öffnen'))).toBe(true);
     buttons[0].focus();
     act(() => buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })));
     expect(document.activeElement).toBe(buttons[1]);
@@ -148,7 +148,7 @@ describe('StagingContextMenu', () => {
     stubMenuSize(240, 320);
     const fileOps = render({ x: 20, y: 20, entry, section: 'untracked' });
 
-    const openButton = Array.from(host.querySelectorAll('button')).find((button) => button.textContent?.includes('Datei oeffnen'));
+    const openButton = Array.from(host.querySelectorAll('button')).find((button) => button.textContent?.includes('Datei öffnen'));
     if (!openButton) throw new Error('Missing open-file action.');
     act(() => openButton.click());
 

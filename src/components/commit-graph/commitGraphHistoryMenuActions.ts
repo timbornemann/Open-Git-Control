@@ -266,7 +266,7 @@ export const buildCommitHistoryMenuActions = ({
           const result = await gitClient.runGitCommandForRepo(repoPath, 'show', '-s', '--format=%B', hash);
           if (!result.success) throw new Error(result.error);
           const text = [
-            `Hash: ${hash}`,
+            t('ui.commitGraphHistoryMenuActions.copiedHash', { hash }),
             `${t('ui.commitGraphHistoryMenuActions.author')}: ${node.commit.author}`,
             `${t('ui.commitGraphHistoryMenuActions.date')}: ${node.commit.date}`,
             '',

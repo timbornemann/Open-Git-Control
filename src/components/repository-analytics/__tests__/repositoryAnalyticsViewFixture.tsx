@@ -2,6 +2,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, vi } from 'vitest';
 import { I18nProvider } from '@/i18n';
+import type { AppLanguage } from '@/shared/languages';
 import { NotificationProvider } from '@/contexts/NotificationContext';
 import { DEFAULT_ANALYTICS_FILTERS, type AnalyticsFilters, type AnalyticsProgress, type RepositoryAnalyticsSnapshot } from '@/shared/ipc/repositoryAnalytics';
 import { RepositoryAnalyticsView } from '../RepositoryAnalyticsView';
@@ -47,10 +48,10 @@ export let host: HTMLDivElement, root: Root;
 export let listeners: ((event: AnalyticsProgress) => void)[];
 export const openFile = vi.fn();
 const notifications = { publish: mocks.publish, update: mocks.update, dismiss: mocks.dismiss };
-export const render = (repoPath = 'C:/repo', busy = false, refreshTrigger = 0) =>
+export const render = (repoPath = 'C:/repo', busy = false, refreshTrigger = 0, language: AppLanguage = 'en') =>
   act(async () =>
     root.render(
-      <I18nProvider language="en">
+      <I18nProvider language={language}>
         <NotificationProvider value={notifications}>
           <header>
             <span>Statistics &amp; analytics</span>

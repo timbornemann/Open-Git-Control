@@ -288,7 +288,7 @@ export const useAiCommit = ({ repoPath, status, setToast, refresh, onRepoChanged
       } else {
         const list = commits.map((commit) => `${commit.hash} ${commit.subject}`).join(' | ');
         const extra = warnings.length > 0 ? t('ui.useAiCommit.warningsWarningsCount', { warningsCount: warnings.length }) : '';
-        setToast({ msg: t('ui.useAiCommit.aiCommitSListExtra', { list, extra }), isError: false });
+        setToast({ msg: t('ui.useAiCommit.aiCommitSListExtra', { count: commits.length, list, extra }), isError: false });
       }
 
       if (diagnostics.length > 0) {

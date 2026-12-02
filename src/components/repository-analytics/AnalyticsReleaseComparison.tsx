@@ -17,7 +17,7 @@ type Props = {
   onChange: (value: AnalyticsFilters) => void;
 };
 export function AnalyticsReleaseComparison({ repoPath, snapshot, filters, loading, onChange }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const saved = useAnalyticsWorkspace((state) => state.snapshots[normalizeRepoPathKey(repoPath)]);
   const source = snapshot ?? saved ?? null;
   const comparison = snapshot?.comparison;
@@ -26,12 +26,12 @@ export function AnalyticsReleaseComparison({ repoPath, snapshot, filters, loadin
   const from = filters.compareFrom || (automaticTag ? `refs/tags/${automaticTag.name}` : source?.comparison?.from) || '';
   const metrics = comparison
     ? [
-        { label: t('ui.analyticsReleaseComparison.newCommits'), value: count(comparison.commits), className: '' },
-        { label: t('ui.analyticsReleaseComparison.contributors'), value: count(comparison.contributors), className: '' },
-        { label: t('ui.analyticsReleaseComparison.changedFiles'), value: count(comparison.files), className: '' },
+        { label: t('ui.analyticsReleaseComparison.newCommits'), value: count(comparison.commits, locale), className: '' },
+        { label: t('ui.analyticsReleaseComparison.contributors'), value: count(comparison.contributors, locale), className: '' },
+        { label: t('ui.analyticsReleaseComparison.changedFiles'), value: count(comparison.files, locale), className: '' },
         {
           label: t('ui.analyticsReleaseComparison.netLines'),
-          value: `${net ? (net > 0 ? '+' : '−') : ''}${count(Math.abs(net))}`,
+          value: `${net ? (net > 0 ? '+' : '−') : ''}${count(Math.abs(net), locale)}`,
           className: net > 0 ? 'analytics-added' : net < 0 ? 'analytics-deleted' : '',
         },
       ]

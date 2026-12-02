@@ -68,14 +68,17 @@ export function PublicationSummary({ record, selection, connection, busy, publis
         <div className="publication-status">
           <Check size={15} />
           <span>
-            {t('ui.publicationSummary.repositoryCreated')}: {record.repository!.fullName} ·{' '}
-            {record.stage === 'setup-pending'
-              ? t('ui.publicationSummary.uploadVerifiedSetupPending')
-              : record.stage === 'uploaded'
-                ? t('ui.publicationSummary.uploadVerified')
-                : record.stage === 'connected'
-                  ? t('ui.publicationSummary.connected')
-                  : t('ui.publicationSummary.connectionPending')}
+            {t('ui.publicationSummary.repositoryCreationStatus', {
+              name: record.repository!.fullName,
+              status:
+                record.stage === 'setup-pending'
+                  ? t('ui.publicationSummary.uploadVerifiedSetupPending')
+                  : record.stage === 'uploaded'
+                    ? t('ui.publicationSummary.uploadVerified')
+                    : record.stage === 'connected'
+                      ? t('ui.publicationSummary.connected')
+                      : t('ui.publicationSummary.connectionPending'),
+            })}
           </span>
         </div>
       )}

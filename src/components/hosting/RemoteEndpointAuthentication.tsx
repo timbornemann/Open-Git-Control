@@ -42,9 +42,7 @@ export function RemoteEndpointAuthentication(props: Props) {
       {signedIn.length > 0 && (
         <p className="remote-access__session">
           <UserRound size={14} aria-hidden="true" />
-          <span>
-            {t('ui.remoteEndpointAuthentication.signedInToTheApp')} {signedIn.map(accountName).join(', ')}
-          </span>
+          <span>{t('ui.remoteEndpointAuthentication.appAccounts', { accounts: signedIn.map(accountName).join(', ') })}</span>
         </p>
       )}
       <div id={editorId}>

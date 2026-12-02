@@ -1,3 +1,4 @@
+import { createMessageError } from '@/i18nCore';
 import { repositoryIconsClient } from './repositoryIconsClient';
 import { createRepositoryIconThumbnail } from '@/utils/repositoryIconImage';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
@@ -23,7 +24,7 @@ export function loadRepositoryIconPreview(repo: string, path: string) {
     });
     try {
       const source = await repositoryIconsClient.readSource(repo, path);
-      if (!source.success) throw new Error(source.error || 'Repository image could not be read.');
+      if (!source.success) throw source.error ? new Error(source.error) : createMessageError('ui.failures.iconSource');
       return { dataUrl: await createRepositoryIconThumbnail(source.data.dataUrl), version: source.data.version };
     } finally {
       release();

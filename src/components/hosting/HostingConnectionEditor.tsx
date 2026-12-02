@@ -1,3 +1,4 @@
+import { RichMessage } from '@/components/ui/RichMessage';
 import { openSystemTools } from '@/app/state/systemToolsStore';
 import { isSystemToolAvailable } from '@/services/systemToolsAvailability';
 import { Button } from '@/components/ui/Button';
@@ -351,7 +352,10 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
       {cliPreview && (
         <div className="hosting-card">
           <p>
-            {t('ui.hostingConnectionEditor.useThisGitHubCliAccount')} <strong>{cliPreview.username}</strong> · {cliPreview.host}
+            <RichMessage
+              messageKey="ui.hostingConnectionEditor.cliAccountPreview"
+              values={{ username: <strong>{cliPreview.username}</strong>, host: cliPreview.host }}
+            />
           </p>
           <Button
             disabled={task.busy}

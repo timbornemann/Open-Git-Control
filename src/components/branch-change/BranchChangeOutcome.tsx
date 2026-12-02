@@ -31,7 +31,8 @@ export function BranchChangeOutcome({ result, onRestore, onConflicts }: { result
       {result.session && (
         <p className="branch-change-saved-hint">
           <Archive size={15} aria-hidden="true" />
-          {t('ui.branchChangeOutcome.stash')} {result.session.name} <code>{result.session.stashOid?.slice(0, 12)}</code>
+          {t('ui.branchChangeOutcome.stashName', { name: result.session.name })}
+          <code>{result.session.stashOid?.slice(0, 12)}</code>
         </p>
       )}
       {result.error && (

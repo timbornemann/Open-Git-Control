@@ -45,9 +45,7 @@ export function BranchCleanupGroups({ inspection, selected, disabled, onToggle, 
       {manual.length > 0 && (
         <section className="branch-cleanup-group">
           <div className="branch-cleanup-group-header">
-            <h3>
-              {t('ui.branchCleanupGroups.otherLocalBranchesManualReview')} ({manual.length})
-            </h3>
+            <h3>{t('ui.branchCleanupGroups.manualReviewCount', { count: manual.length })}</h3>
           </div>
           <p>{t('ui.branchCleanupGroups.theseBranchesAreNotAutomaticSuggestionsYou')}</p>
           <BranchCleanupCandidates {...choices} candidates={manual} />
@@ -57,7 +55,7 @@ export function BranchCleanupGroups({ inspection, selected, disabled, onToggle, 
         <details className="branch-cleanup-kept">
           <summary>
             <Shield size={15} />
-            {t('ui.branchCleanupGroups.keepBlocked')} ({kept.length})
+            {t('ui.branchCleanupGroups.blockedBranchCount', { count: kept.length })}
           </summary>
           <BranchCleanupCandidates {...choices} candidates={kept} disabled />
         </details>

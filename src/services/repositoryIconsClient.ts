@@ -1,8 +1,9 @@
+import { createMessageError } from '@/i18nCore';
 import { getElectronApi } from './electronApi';
 import type { RepositoryIconCacheRequestDto, RepositoryIconChoiceDto } from '@/shared/repositoryIcons';
 const api = () => {
   const repos = getElectronApi()?.repos;
-  if (!repos?.getRepositoryIcon) throw new Error('Repository logo API is unavailable.');
+  if (!repos?.getRepositoryIcon) throw createMessageError('ui.failures.iconsUnavailable');
   return repos;
 };
 export const repositoryIconsClient = {

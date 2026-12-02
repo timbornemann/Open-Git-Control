@@ -1,3 +1,4 @@
+import { localizeError } from '@/shared/utilityMessages';
 import { useEffect, useState } from 'react';
 import { DialogFrame } from '@/components/DialogFrame';
 import { useProjectPlanner } from '@/contexts/ProjectPlannerContext';
@@ -45,7 +46,8 @@ export function PlannerWorkSetupDialog({
   const [base, setBase] = useState('');
   const [acceptChanges, setAcceptChanges] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [failure, setError] = useState<Error | string>('');
+  const error = localizeError(failure, t);
   const [partial, setPartial] = useState<PlannerStartWorkResult>();
   const [recoveredChanges, setRecoveredChanges] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -74,7 +76,7 @@ export function PlannerWorkSetupDialog({
         setBase(result.data.defaultBase);
       })
       .catch((e: unknown) => {
-        if (current) setError(String(e));
+        if (current) setError(e instanceof Error ? e : String(e));
       })
       .finally(() => {
         if (current) setBusy(false);
@@ -127,7 +129,7 @@ export function PlannerWorkSetupDialog({
       }
       await complete(result.data.item);
     } catch (e) {
-      setError(String(e));
+      setError(e instanceof Error ? e : String(e));
     } finally {
       setBusy(false);
     }
@@ -151,7 +153,7 @@ export function PlannerWorkSetupDialog({
       }
       await complete(result.data);
     } catch (e) {
-      setError(String(e));
+      setError(e instanceof Error ? e : String(e));
     } finally {
       setBusy(false);
     }

@@ -1,3 +1,4 @@
+import { changeRequestLabel } from './hostingLabels';
 import { Button } from '@/components/ui/Button';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { GitPullRequest, RefreshCw } from 'lucide-react';
@@ -13,6 +14,13 @@ import { useHostingTask } from './useHostingTask';
 import { HostingChangeRequestChecks } from './HostingChangeRequestChecks';
 import { HostingCreateChangeRequest } from './HostingCreateChangeRequest';
 import { HostingStateBadge } from './HostingStateBadge';
+
+const mergeMethodLabels: Record<string, string> = {
+  merge: 'ui.mergeMethods.merge',
+  squash: 'ui.mergeMethods.squash',
+  rebase: 'ui.mergeMethods.rebase',
+  'fast-forward': 'ui.mergeMethods.fastForward',
+};
 
 export function HostingChangeRequests({
   repository,
@@ -132,13 +140,13 @@ export function HostingChangeRequests({
       )}
       {mergeCandidate && (
         <div className="hosting-card">
-          <p>
-            {t('ui.hostingChangeRequests.mergeThisReviewedRevision')} #{mergeCandidate.number}
-          </p>
+          <p>{t('ui.hostingChangeRequests.reviewedRevision', { number: mergeCandidate.number })}</p>
           <code>{mergeCandidate.headSha}</code>
           <select value={method} onChange={(e) => setMethod(e.target.value)}>
             {mergeMethods.map((value) => (
-              <option key={value}>{value}</option>
+              <option key={value} value={value}>
+                {mergeMethodLabels[value] ? t(mergeMethodLabels[value]) : value}
+              </option>
             ))}
           </select>
           {!mergeMethods.length && <p>{t('ui.hostingChangeRequests.noMergeActionIsPermittedForThis')}</p>}
@@ -176,7 +184,9 @@ export function HostingChangeRequests({
       )}
       <details className="hosting-card">
         <summary>
-          {capabilities.changeRequestLabel} {t('ui.hostingChangeRequests.create')}
+          {t('ui.hostingChangeRequests.createRequest', {
+            requestType: changeRequestLabel(capabilities.changeRequestLabel, t) ?? capabilities.changeRequestLabel,
+          })}
         </summary>
         <HostingCreateChangeRequest
           repository={repository}

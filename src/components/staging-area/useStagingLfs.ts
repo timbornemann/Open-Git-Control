@@ -21,7 +21,7 @@ export function useStagingLfs(
     const tool = state.status?.tools.find((tool) => tool.id === 'git-lfs');
     return `${tool?.state}:${tool?.version}:${tool?.executable}`;
   });
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [snapshot, setSnapshot] = useState<{ repo: string; revision?: string; status: GitLfsStatus } | null>(null);
   const [retry, setRetry] = useState(0);
   const attempts = useRef(0);
@@ -51,7 +51,7 @@ export function useStagingLfs(
         const result = await cancellableRead(controller.signal, 'speculative', (request) =>
           withReadPriority(() => freshRead(() => (request ? gitClient.getGitLfsStatus(input, request) : gitClient.getGitLfsStatus(input))), 'speculative'),
         );
-        if (!result.success || !result.data) throw new Error(result.error || 'Git LFS inspection failed.');
+        if (!result.success || !result.data) throw new Error(result.error || t('ui.failures.lfsRead'));
         states.push(...result.data.files);
         available = result.data.available;
         error = result.data.error;
@@ -86,12 +86,12 @@ export function useStagingLfs(
       controller.abort();
       clearTimeout(retryTimer);
     };
-  }, [repoPath, status, lfsAvailability, revision, busy, retry]);
+  }, [repoPath, status, lfsAvailability, revision, busy, retry, t]);
   const data = !busy && revision !== null && snapshot?.repo === repoPath && snapshot.revision === revision ? snapshot.status : null;
   const filesBySource = useMemo(() => new Map(data?.files.map((file) => [`${file.source}:${file.path}`, file]) ?? []), [data]);
   const stateFor = (filePath: string, section: FileSection) => filesBySource.get(`${section === 'staged' ? 'staged' : 'unstaged'}:${filePath}`);
   const recommendationTitle = (file: GitLfsFileState): string => {
-    const size = `${(file.bytes / 1024 / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 })} MiB`;
+    const size = `${(file.bytes / 1024 / 1024).toLocaleString(locale, { maximumFractionDigits: 1 })} MiB`;
     return file.recommendation === 'asset'
       ? t('ui.useStagingLfs.gitLfsRecommendedLargeMediaAssetFile', { size })
       : t('ui.useStagingLfs.gitLfsRecommendedLargeBinaryFileSize', { size });

@@ -40,7 +40,8 @@ export function AnalyticsCoupling({ rows, maxCommits, loading = false, onPath, s
     <div className="analytics-coupling">
       <div className="analytics-coupling-toolbar">
         <span>
-          {count(scene.nodes.length)} {t('ui.analyticsCoupling.files')} · {count(rows.length)} {t('ui.analyticsCoupling.connections')}
+          {t('ui.counts.files', { count: scene.nodes.length, value: count(scene.nodes.length, locale) })} ·{' '}
+          {t('ui.counts.connections', { count: rows.length, value: count(rows.length, locale) })}
         </span>
         <label>
           {t('ui.analyticsCoupling.selectFile')}
@@ -86,7 +87,7 @@ export function AnalyticsCoupling({ rows, maxCommits, loading = false, onPath, s
                 <dl className="analytics-coupling-metrics">
                   <div>
                     <dt>{t('ui.analyticsCoupling.sharedCommits')}</dt>
-                    <dd className="analytics-coupling-count">{count(selected.commits)}</dd>
+                    <dd className="analytics-coupling-count">{count(selected.commits, locale)}</dd>
                   </div>
                   <div>
                     <dt>{t('ui.analyticsCoupling.shareOfChangesTogether')}</dt>
@@ -100,7 +101,7 @@ export function AnalyticsCoupling({ rows, maxCommits, loading = false, onPath, s
               </div>
               <div className="analytics-coupling-connections-heading">
                 <h4>{file ? t('ui.analyticsCoupling.changedWithThisFile') : t('ui.analyticsCoupling.connections2')}</h4>
-                <span>{count(connections.length)}</span>
+                <span>{count(connections.length, locale)}</span>
               </div>
               {file && (
                 <p className="analytics-coupling-current-file" title={file}>
@@ -121,7 +122,7 @@ export function AnalyticsCoupling({ rows, maxCommits, loading = false, onPath, s
                       aria-label={t('ui.analyticsCoupling.firstSecondCommitsSharedCommitsShare', {
                         first: pair.first,
                         second: pair.second,
-                        commits: count(pair.commits),
+                        commits: count(pair.commits, locale),
                         share: percent(pair.share, locale),
                       })}
                       onClick={() => selectPair(pair)}
@@ -129,7 +130,7 @@ export function AnalyticsCoupling({ rows, maxCommits, loading = false, onPath, s
                     >
                       <span className="analytics-coupling-connection-name">{label}</span>
                       <span>
-                        {count(pair.commits)} <small>{t('ui.analyticsCoupling.commits')}</small>
+                        {count(pair.commits, locale)} <small>{t('ui.analyticsCoupling.commits')}</small>
                       </span>
                       <span className="analytics-coupling-connection-bar" aria-hidden="true">
                         <i style={{ width: percentWidth(pair.commits / max) }} />

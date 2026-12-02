@@ -9,11 +9,62 @@ const ciLabels: Record<HostingProvider, string> = {
   'bitbucket-data-center': 'CI / build status',
 };
 
+export function changeRequestLabel(label: string | undefined, t: CatalogTranslateFn) {
+  if (label === 'Merge Requests') return t('ui.hostingLabels.mergeRequests');
+  if (label === 'Pull Requests') return t('ui.hostingLabels.pullRequests');
+  return label;
+}
+
 export function hostingRepositoryLabels(provider: HostingProvider | undefined, capabilities: HostingCapabilities | null | undefined, t: CatalogTranslateFn) {
   const releases = capabilities?.releases ?? (provider === 'bitbucket-cloud' ? 'downloads' : provider === 'bitbucket-data-center' ? 'tags' : 'native');
   return {
-    changes: capabilities?.changeRequestLabel ?? (provider === 'gitlab' ? t('ui.hostingLabels.mergeRequests') : t('ui.hostingLabels.pullRequests')),
-    ci: capabilities?.ciLabel ?? (provider === 'bitbucket-data-center' ? t('ui.hostingLabels.ciBuildStatus') : provider ? ciLabels[provider] : 'CI'),
-    releases: releases === 'downloads' ? t('ui.hostingLabels.tagsDownloads') : releases === 'tags' ? t('ui.hostingLabels.tagsNotes') : 'Releases',
+    changes:
+      changeRequestLabel(capabilities?.changeRequestLabel, t) ??
+      (provider === 'gitlab' ? t('ui.hostingLabels.mergeRequests') : t('ui.hostingLabels.pullRequests')),
+    ci:
+      capabilities?.ciLabel === 'External CI build status'
+        ? t('ui.hostingLabels.externalCiStatus')
+        : (capabilities?.ciLabel ?? (provider === 'bitbucket-data-center' ? t('ui.hostingLabels.ciBuildStatus') : provider ? ciLabels[provider] : 'CI')),
+    releases:
+      releases === 'downloads' ? t('ui.hostingLabels.tagsDownloads') : releases === 'tags' ? t('ui.hostingLabels.tagsNotes') : t('ui.hostingLabels.releases'),
   };
+}
+
+const resultLabels: Record<string, string> = {
+  success: 'ui.resultStates.success',
+  successful: 'ui.resultStates.successful',
+  passed: 'ui.resultStates.passed',
+  failed: 'ui.resultStates.failed',
+  failure: 'ui.resultStates.failure',
+  error: 'ui.resultStates.error',
+  cancelled: 'ui.resultStates.cancelled',
+  canceled: 'ui.resultStates.canceled',
+  declined: 'ui.resultStates.declined',
+  running: 'ui.resultStates.running',
+  in_progress: 'ui.resultStates.in_progress',
+  pending: 'ui.resultStates.pending',
+  queued: 'ui.resultStates.queued',
+  waiting: 'ui.resultStates.waiting',
+  manual: 'ui.resultStates.manual',
+  completed: 'ui.resultStates.completed',
+  neutral: 'ui.resultStates.neutral',
+  skipped: 'ui.resultStates.skipped',
+  stale: 'ui.resultStates.stale',
+  unknown: 'ui.resultStates.unknown',
+  timed_out: 'ui.resultStates.timed_out',
+  action_required: 'ui.resultStates.action_required',
+  partial: 'ui.resultStates.partial',
+  'up-to-date': 'ui.resultStates.up-to-date',
+  rejected: 'ui.resultStates.rejected',
+  created: 'ui.resultStates.created',
+  existing: 'ui.resultStates.existing',
+  conflict: 'ui.resultStates.conflict',
+  open: 'ui.resultStates.open',
+  closed: 'ui.resultStates.closed',
+  merged: 'ui.resultStates.merged',
+};
+
+export function hostingResultLabel(state: string, t: CatalogTranslateFn) {
+  const key = resultLabels[state.toLowerCase()];
+  return key ? t(key) : state;
 }

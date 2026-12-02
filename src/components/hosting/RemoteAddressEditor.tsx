@@ -89,7 +89,7 @@ export function RemoteAddressEditor({ remote, snapshot, task, edit, request, rep
         </label>
         {remote.fetchUrls.length > 1 && (
           <p className="remote-configuration__endpoint-url">
-            {t('ui.remoteAddressEditor.additionalFetchAddresses')}: {remote.fetchUrls.slice(1).join(' · ')}
+            {t('ui.remoteAddressEditor.additionalFetchUrls', { urls: remote.fetchUrls.slice(1).join(' · ') })}
           </p>
         )}
         <label>

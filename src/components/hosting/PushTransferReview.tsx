@@ -60,7 +60,10 @@ export function PushTransferReview({
       >
         <details className="push-secret-review__plan">
           <summary tabIndex={0}>
-            {t('ui.pushTransferReview.pushTargets')} · {plan.branch} → {[...new Set(reviewedTargets.map((target) => target.remoteName))].join(', ')}
+            {t('ui.pushTransferReview.targetBranches', {
+              branch: plan.branch,
+              remotes: [...new Set(reviewedTargets.map((target) => target.remoteName))].join(', '),
+            })}
           </summary>
           <div className="hosting-card">{planDetails}</div>
         </details>

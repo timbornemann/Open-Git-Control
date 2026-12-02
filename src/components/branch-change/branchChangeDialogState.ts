@@ -1,3 +1,4 @@
+import { createMessageError } from '@/i18nCore';
 import { create } from 'zustand';
 import type { BranchChangeInspection, BranchChangeResult, BranchChangeTarget, ExecuteBranchChangeRequest, ParkedBranchChange } from '@/shared/ipc/branchChange';
 import { branchChangeClient } from '@/services/branchChangeClient';
@@ -33,7 +34,7 @@ async function openChange(
   sessionId?: string,
   alternatives?: ParkedBranchChange[],
 ): Promise<Answer> {
-  if (useBranchChangeDialogState.getState().pending) throw new Error('Finish the current branch change first.');
+  if (useBranchChangeDialogState.getState().pending) throw createMessageError('ui.failures.branchBusy');
   if (signal?.aborted) return null;
   return new Promise<Answer>((resolve) => {
     const id = crypto.randomUUID();

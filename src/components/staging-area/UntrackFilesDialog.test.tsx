@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '@/i18n';
+import { translateFromCatalog } from '@/i18nCore';
 import { gitClient } from '@/services/gitClient';
 import type { UntrackFilesInspection, UntrackScope } from '@/shared/ipc/untrackFiles';
 import { UntrackFilesDialog } from './UntrackFilesDialog';
@@ -111,9 +112,9 @@ describe('untracking preview and confirmation', () => {
   it('preselects a safe single nonignored file and explains its staged deletion', async () => {
     await click('open');
     expect(input('logs/a.log').checked).toBe(true);
-    expect(host.textContent).toContain('1 bereits committete Dateien: Entfernung wird gestagt');
-    expect(host.textContent).toContain('nicht ignoriert und können danach erneut gestagt werden');
-    await click('1 Dateien aus Versionierung entfernen');
+    expect(host.textContent).toContain('1 bereits committete Datei: Entfernung wird gestagt');
+    expect(host.textContent).toContain('nicht ignoriert und kann danach erneut gestagt werden');
+    await click('1 Datei aus der Versionierung entfernen');
     expect(gitClient.executeUntrackFiles).toHaveBeenCalledWith(expect.objectContaining({ repoPath: repo, planId: 'plan', selectedIds: ['a'] }));
     expect(onChanged).toHaveBeenCalledOnce();
     expect(host.textContent).toContain('Lokale Inhalte wurden beibehalten');
@@ -129,7 +130,7 @@ describe('untracking preview and confirmation', () => {
     expect(host.textContent).toContain('Nur gestagt vorhandener Inhalt');
     await act(async () => input('logs/a.log').click());
     expect(host.textContent).toContain('2 von 3 Dateien ausgewählt');
-    expect(host.textContent).toContain('1 neu gestagte Dateien');
+    expect(host.textContent).toContain('1 neu gestagte Datei');
     await click('2 Dateien aus Versionierung entfernen');
     expect(gitClient.executeUntrackFiles).toHaveBeenCalledWith(expect.objectContaining({ selectedIds: ['b', 'a'] }));
   });
@@ -147,7 +148,7 @@ describe('untracking preview and confirmation', () => {
   it('clears a stale preview and requires a new explicit selection without retrying execution', async () => {
     vi.mocked(gitClient.executeUntrackFiles).mockResolvedValue({ success: true, data: { status: 'stale', reason: 'files' } });
     await click('open');
-    await click('1 Dateien aus Versionierung entfernen');
+    await click('1 Datei aus der Versionierung entfernen');
     expect(host.textContent).toContain('Die Vorschau ist nicht mehr aktuell');
     expect(model.selected.size).toBe(0);
     expect(gitClient.inspectUntrackFiles).toHaveBeenCalledOnce();
@@ -159,22 +160,22 @@ describe('untracking preview and confirmation', () => {
     const pending = deferred<Awaited<ReturnType<typeof gitClient.executeUntrackFiles>>>();
     vi.mocked(gitClient.executeUntrackFiles).mockReturnValue(pending.promise);
     await click('open');
-    await click('1 Dateien aus Versionierung entfernen');
+    await click('1 Datei aus der Versionierung entfernen');
     expect(input('logs/a.log').disabled).toBe(true);
     expect(host.querySelector('select')?.disabled).toBe(true);
-    await click('1 Dateien aus Versionierung entfernen');
+    await click('1 Datei aus der Versionierung entfernen');
     expect(gitClient.executeUntrackFiles).toHaveBeenCalledOnce();
     await click('Abbrechen');
     expect(host.querySelector('[role="dialog"]')).not.toBeNull();
     expect(host.textContent).toContain('Abbruch und tatsächlichen Zustand prüfen');
     await act(async () => pending.resolve({ success: true, data: { status: 'applied', paths: ['logs/a.log'] } }));
-    expect(host.textContent).toContain('1 Dateien aus der Versionierung entfernt');
+    expect(host.textContent).toContain('1 Datei aus der Versionierung entfernt');
     expect(onChanged).toHaveBeenCalledOnce();
   });
   it('preserves the completed result if refreshing the rest of the UI fails', async () => {
     onChanged.mockRejectedValue(new Error('refresh unavailable'));
     await click('open');
-    await click('1 Dateien aus Versionierung entfernen');
+    await click('1 Datei aus der Versionierung entfernen');
     expect(host.textContent).toContain('Lokale Inhalte wurden beibehalten');
     expect(host.textContent).toContain('Die Ansicht konnte nicht aktualisiert werden');
     expect(gitClient.executeUntrackFiles).toHaveBeenCalledOnce();
@@ -197,7 +198,7 @@ describe('untracking preview and confirmation', () => {
     const pending = deferred<Awaited<ReturnType<typeof gitClient.executeUntrackFiles>>>();
     vi.mocked(gitClient.executeUntrackFiles).mockReturnValue(pending.promise);
     await click('open');
-    await click('1 Dateien aus Versionierung entfernen');
+    await click('1 Datei aus der Versionierung entfernen');
     repo = 'C:/different';
     render();
     expect(host.querySelector('[role="dialog"]')).toBeNull();
@@ -213,7 +214,7 @@ describe('untracking preview and confirmation', () => {
     expect(host.textContent).toContain('Stop tracking files');
     expect(host.querySelector('[role="alert"]')?.textContent).toBe('Index unavailable');
     await click('Inspect again');
-    expect(host.textContent).toContain('1 of 1 files selected');
+    expect(host.textContent).toContain('1 of 1 file selected');
   });
   it('does not restore a virtual-list focus request from an older preview', async () => {
     const many = {
@@ -233,9 +234,22 @@ describe('untracking preview and confirmation', () => {
   it('explains an aborted operation in the selected language without reporting completion', async () => {
     vi.mocked(gitClient.executeUntrackFiles).mockResolvedValue({ success: false, error: 'Git operation was aborted.' });
     await click('open');
-    await click('1 Dateien aus Versionierung entfernen');
+    await click('1 Datei aus der Versionierung entfernen');
     expect(host.textContent).toContain('Abgebrochen. Die Entfernung wurde nicht übernommen.');
     expect(onChanged).not.toHaveBeenCalled();
+  });
+  it('translates a cached native inspection error when switching language in the open dialog', async () => {
+    vi.mocked(gitClient.inspectUntrackFiles).mockResolvedValueOnce({
+      success: false,
+      error: translateFromCatalog('de', 'native.backend.untrackFiles.selectionContainsUnavailableFile'),
+    });
+    await click('open');
+    const key = 'ui.untrackFilesText.theSelectionContainsABlockedOrUnavailable';
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(translateFromCatalog('de', key));
+    language = 'en';
+    render();
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(translateFromCatalog('en', key));
+    expect(gitClient.inspectUntrackFiles).toHaveBeenCalledOnce();
   });
   it('does not open while another staging mutation is running', async () => {
     canExecute = false;

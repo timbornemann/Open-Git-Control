@@ -1,3 +1,4 @@
+import { createMessageError } from '@/i18nCore';
 import { gitClient } from '@/services/gitClient';
 import type { AnalyticsFilters, RepositoryAnalyticsSnapshot } from '@/shared/ipc/repositoryAnalytics';
 import type { FileTimelineCommit } from '@/components/file-timeline/types';
@@ -48,7 +49,7 @@ export function loadAnalyticsTimeline(snapshot: RepositoryAnalyticsSnapshot, fil
     const commits = await remember(histories, historyKey, async () => {
       if (!source) return [];
       const result = await gitClient.getFileTimelineData(TIMELINE_LIMIT, snapshot.repoPath, source);
-      if (!result.success) throw new Error(result.error ?? 'The timeline could not be read.');
+      if (!result.success) throw result.error != null ? new Error(result.error) : createMessageError('ui.failures.timelineRead');
       return [...result.data].reverse();
     });
     if (!filtered || !commits.length) return { commits };
@@ -63,11 +64,11 @@ export function loadAnalyticsTimeline(snapshot: RepositoryAnalyticsSnapshot, fil
         offset,
         limit: 200,
       });
-      if (!result.success) throw new Error(result.error ?? 'The timeline filters could not be read.');
+      if (!result.success) throw result.error != null ? new Error(result.error) : createMessageError('ui.failures.timelineFilters');
       for (const item of result.data.items) if ('hash' in item && targets.has(item.hash)) visible.add(item.hash);
       offset += result.data.items.length;
       if (offset >= result.data.total || visible.size === targets.size) break;
-      if (!result.data.items.length) throw new Error('The timeline filter response is incomplete.');
+      if (!result.data.items.length) throw createMessageError('ui.failures.timelineIncomplete');
     }
     return { commits, visibleCommitHashes: visible };
   }).then((data) => {

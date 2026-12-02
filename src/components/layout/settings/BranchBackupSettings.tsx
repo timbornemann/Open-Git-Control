@@ -13,7 +13,7 @@ import { formatStorageBytes } from './storageLabels';
 import './branchBackupSettings.css';
 
 export function BranchBackupSettings() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const showToast = useAppToast();
   const available = branchBackupClient.isAvailable();
   const [overview, setOverview] = useState<BranchBackupOverview | null>(null);
@@ -167,10 +167,8 @@ export function BranchBackupSettings() {
           {!overview.directoryError && (
             <div className="backup-total">
               <HardDrive size={16} aria-hidden="true" />
-              <strong>{formatStorageBytes(overview.totalBytes)}</strong>
-              <span>
-                {versionCount(overview.versionCount, t)} {t('ui.branchBackupSettings.atThisDestination')}
-              </span>
+              <strong>{formatStorageBytes(overview.totalBytes, locale)}</strong>
+              <span>{t('ui.branchBackupSettings.versionsAtDestination', { versions: versionCount(overview.versionCount, t) })}</span>
             </div>
           )}
           <div className="backup-list-tools">
@@ -246,7 +244,10 @@ function RepositoryBackupRow({
   const date = (value: number) => new Date(value).toLocaleString(locale);
   const name = repo.repoPath ? repoName(repo.repoPath) : t('ui.branchBackupSettings.unknownRepository');
   const count = repo.versions.length;
-  const size = formatStorageBytes(repo.versions.reduce((sum, version) => sum + version.bytes, 0));
+  const size = formatStorageBytes(
+    repo.versions.reduce((sum, version) => sum + version.bytes, 0),
+    locale,
+  );
   return (
     <article className="backup-repository" aria-label={name}>
       <div className="backup-repository-header">
@@ -261,11 +262,7 @@ function RepositoryBackupRow({
               {versionCount(count, t)} · {size}
             </strong>
           )}
-          {repo.verifiedAt && (
-            <small>
-              {t('ui.branchBackupSettings.lastVerified')} · {date(repo.verifiedAt)}
-            </small>
-          )}
+          {repo.verifiedAt && <small>{t('ui.branchBackupSettings.lastVerifiedAt', { date: date(repo.verifiedAt) })}</small>}
         </div>
       </div>
       {repo.registered && (
@@ -292,7 +289,7 @@ function RepositoryBackupRow({
                   <time dateTime={new Date(version.verifiedAt).toISOString()}>{date(version.verifiedAt)}</time>
                   {index === 0 && <small> · {t('ui.branchBackupSettings.newest')}</small>}
                 </span>
-                <span>{formatStorageBytes(version.bytes)}</span>
+                <span>{formatStorageBytes(version.bytes, locale)}</span>
                 <Button size="xs" variant="ghost" disabled={disabled || saving} onClick={() => onRemove(version.id)}>
                   {t('ui.branchBackupSettings.delete')}
                 </Button>

@@ -119,7 +119,7 @@ export function AnalyticsCouplingNetwork({ scene, rows, file, selected, max, loa
                       {t('ui.analyticsCouplingNetwork.firstSecondCommitsSharedCommitsShare', {
                         first: pair.first,
                         second: pair.second,
-                        commits: count(pair.commits),
+                        commits: count(pair.commits, locale),
                         share: percent(pair.share, locale),
                       })}
                     </title>
@@ -147,7 +147,7 @@ export function AnalyticsCouplingNetwork({ scene, rows, file, selected, max, loa
                 }
                 aria-label={t('ui.analyticsCouplingNetwork.pathConnectionsConnections2', {
                   path: node.path,
-                  connections: count(node.connections),
+                  connections: count(node.connections, locale),
                   connections2: t('ui.analyticsCouplingNetwork.connectionCount', { count: node.connections }),
                 })}
                 aria-pressed={file === node.path}

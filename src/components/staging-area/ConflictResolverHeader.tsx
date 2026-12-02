@@ -54,8 +54,7 @@ export const ConflictResolverHeader = ({
 }: ConflictResolverHeaderProps) => {
   const { t } = useI18n();
   const conflictCountTitle = t('generated.components.staging_area.conflictresolverpanel.conflict_blocks_in_visible_files_not_only_file_count_47a797f8');
-  const visibleFilesLabel =
-    visibleConflictCount !== 1 ? t('ui.conflictResolverHeader.visibleConflictCountFiles', { visibleConflictCount }) : t('ui.conflictResolverHeader.n1File');
+  const visibleFilesLabel = t('ui.conflictResolverHeader.visibleConflictCountFiles', { visibleConflictCount });
 
   const operationActions =
     showOperationActions && (onMergeContinue || onRebaseContinue || onCherryPickContinue) ? (

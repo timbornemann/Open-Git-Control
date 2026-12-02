@@ -160,9 +160,7 @@ export function PublicationSetupFields({ step, context, selection, connection, c
           <PublicationRefs context={context} selection={selection} disabled={busy} update={update} />
           {context.dirtyFiles > 0 && (
             <div className="publication-working-changes">
-              <strong>
-                {context.dirtyFiles} {t('ui.publicationSetupFields.uncommittedFileChanges')}
-              </strong>
+              <strong>{t('ui.counts.uncommittedChanges', { count: context.dirtyFiles, value: context.dirtyFiles })}</strong>
               <p>{t('ui.publicationSetupFields.onlyCommitsAreUploadedCommitTheseChanges')}</p>
               <Button disabled={busy} onClick={() => window.dispatchEvent(new Event(APPLICATION_OPEN_STAGING_COMMIT_EVENT))}>
                 {t('ui.publicationSetupFields.openStaging')}

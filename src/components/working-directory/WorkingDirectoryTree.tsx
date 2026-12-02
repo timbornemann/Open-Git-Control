@@ -592,7 +592,7 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
           context={context}
           placement={contextPlacement}
           menuRef={contextMenuRef}
-          rootLabel={repoPath ? basename(repoPath) : 'Repository'}
+          rootLabel={repoPath ? basename(repoPath) : t('ui.workingDirectoryTree.repository')}
           canPaste={Boolean(clipboard)}
           actions={toolActions}
           onClose={() => setContext(null)}

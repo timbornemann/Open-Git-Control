@@ -19,7 +19,7 @@ export const SettingsDiagnosticsSection: React.FC<{ variant?: SettingsLayoutVari
     }
     setIsCopying(true);
     try {
-      const result = await appClient.getDiagnosticsReport();
+      const result = await appClient.getDiagnosticsReport(t);
       if (!result.success) {
         showToast(result.error, true);
         return;

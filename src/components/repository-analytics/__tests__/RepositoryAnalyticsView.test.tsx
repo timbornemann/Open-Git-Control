@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { translateFromCatalog } from '@/i18nCore';
 import { DEFAULT_ANALYTICS_FILTERS, type AnalyticsFilters, type RepositoryAnalyticsSnapshot } from '@/shared/ipc/repositoryAnalytics';
 import { readAnalyticsFilters } from '../analyticsPreferences';
 import { analyticsReport as report, releaseComparison } from './analyticsFixtures';
@@ -450,6 +451,25 @@ describe('repository analytics dashboard', () => {
     expect(readAnalyticsFilters('C:/repo')).toMatchObject({ since: '2026-10-08', until: '2026-10-08' });
     expect(host.querySelector('.analytics-sidebar-nav [aria-current="page"]')?.textContent).toBe('Code Churn');
     expect(host.querySelector('.analytics-churn')).toBeTruthy();
+  });
+  it('translates cached coverage notes on language changes and preserves external diagnostic text', async () => {
+    const shallow = 'backend.repositoryAnalytics.shallowRepositoryOnlyLocallyAvailableHistoryIncluded';
+    const blame = 'output.repositoryAnalytics.someTextFilesCouldNotFullyAttributedBlame';
+    const external = 'Unrecognized Git diagnostic';
+    const saved = {
+      ...report(),
+      warnings: ['previous diagnostic wording', translateFromCatalog('de', 'ui.repositoryAnalyticsView.someTextFilesCouldNotBeFully'), external],
+      warningKeys: [shallow],
+    };
+    mocks.cache.mockResolvedValue({ success: true, data: saved });
+    await render();
+    await click('Coverage notes');
+    const notes = () => [...document.querySelectorAll('[role="dialog"] p')].map((node) => node.textContent);
+    expect(notes()).toEqual([translateFromCatalog('en', `native.${shallow}`), translateFromCatalog('en', `native.${blame}`), external]);
+    const requests = mocks.cache.mock.calls.length;
+    await render('C:/repo', false, 0, 'de');
+    expect(notes()).toEqual([translateFromCatalog('de', `native.${shallow}`), translateFromCatalog('de', `native.${blame}`), external]);
+    expect(mocks.cache).toHaveBeenCalledTimes(requests);
   });
   it('refreshes from the shared header and opens coverage notes from the current report', async () => {
     const saved = { ...report(), warnings: ['Shallow repository: local commits only'] };

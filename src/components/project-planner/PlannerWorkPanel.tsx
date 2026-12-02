@@ -36,7 +36,7 @@ export function PlannerWorkPanel({
   onSetup(): void;
   onItemChanged(item: PlannerItem): void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const navigate = useGitStore((state) => state.onNavigateToCommit);
   const branch = activePlannerBranch(item);
   const { details, busy, loading, error, refresh, update, activateAfterPr } = usePlannerWorkDetails(repoPath, item, onItemChanged);
@@ -103,7 +103,7 @@ export function PlannerWorkPanel({
           <div className="planner-work-refresh">
             <span className="planner-work-muted">
               {details?.checkedAt
-                ? t('ui.plannerWorkPanel.asOf') + ' ' + new Date(details.checkedAt).toLocaleString()
+                ? t('ui.plannerWorkPanel.asOf') + ' ' + new Date(details.checkedAt).toLocaleString(locale)
                 : t('ui.plannerWorkPanel.savedReferences')}
             </span>
             <button type="button" className="planner-btn planner-btn-secondary" disabled={busy} onClick={() => void refresh()}>
@@ -115,9 +115,10 @@ export function PlannerWorkPanel({
             <summary>
               {t('ui.plannerWorkPanel.commitsAndPrLinks')}{' '}
               <span className="planner-work-muted">
-                · {t('ui.plannerWorkPanel.commits')} ({details?.commits.filter((entry) => entry.state === 'current').length || 0}
-                {t('ui.plannerWorkPanel.prs')}
-                {refs.length})
+                {t('ui.plannerWorkPanel.commitAndRequestCounts', {
+                  commits: details?.commits.filter((entry) => entry.state === 'current').length || 0,
+                  requests: refs.length,
+                })}
               </span>
             </summary>
             <PlannerWorkHistory details={details} onOpen={openCommit} />

@@ -1,4 +1,5 @@
-import { useI18n } from '@/i18n';
+import { closeSearchPanel, getSearchQuery, openSearchPanel, searchPanelOpen, setSearchQuery } from '@codemirror/search';
+import { useI18n, type CatalogTranslateFn } from '@/i18n';
 import React, { useEffect, useRef } from 'react';
 import { indentWithTab } from '@codemirror/commands';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
@@ -123,6 +124,39 @@ const LANGUAGE_BY_EXTENSION: Record<string, LanguageDefinition> = {
   yml: { label: 'YAML', load: async () => (await import('@codemirror/lang-yaml')).yaml() },
 };
 
+// CodeMirror looks up phrases by their English source and substitutes $ after lookup.
+const editorPhrases = (t: CatalogTranslateFn) => ({
+  Find: t('ui.editorPhrases.find'),
+  Replace: t('ui.editorPhrases.replaceField'),
+  next: t('ui.editorPhrases.next'),
+  previous: t('ui.editorPhrases.previous'),
+  all: t('ui.editorPhrases.all'),
+  'match case': t('ui.editorPhrases.matchCase'),
+  regexp: t('ui.editorPhrases.regexp'),
+  'by word': t('ui.editorPhrases.byWord'),
+  replace: t('ui.editorPhrases.replace'),
+  'replace all': t('ui.editorPhrases.replaceAll'),
+  close: t('ui.editorPhrases.close'),
+  'Go to line': t('ui.editorPhrases.goToLine'),
+  go: t('ui.editorPhrases.go'),
+  'current match': t('ui.editorPhrases.currentMatch'),
+  'on line': t('ui.editorPhrases.onLine'),
+  'replaced $ matches': t('ui.editorPhrases.replacedMatches', { count: '$' }),
+  'replaced match on line $': t('ui.editorPhrases.replacedMatch', { line: '$' }),
+  'folded code': t('ui.editorPhrases.foldedCode'),
+  'Fold line': t('ui.editorPhrases.foldLine'),
+  'Unfold line': t('ui.editorPhrases.unfoldLine'),
+  unfold: t('ui.editorPhrases.unfold'),
+  'Folded lines': t('ui.editorPhrases.foldedLines'),
+  'Unfolded lines': t('ui.editorPhrases.unfoldedLines'),
+  to: t('ui.editorPhrases.to'),
+  Completions: t('ui.editorPhrases.completions'),
+  'Control character': t('ui.editorPhrases.controlCharacter'),
+  Diagnostics: t('ui.editorPhrases.diagnostics'),
+  'No diagnostics': t('ui.editorPhrases.noDiagnostics'),
+  'Selection deleted': t('ui.editorPhrases.selectionDeleted'),
+});
+
 const languageDefinitionForPath = (path: string): LanguageDefinition | null => LANGUAGE_BY_EXTENSION[path.split('.').pop()?.toLowerCase() || ''] || null;
 
 export const getLanguageLabelForPath = (path: string): string | null => languageDefinitionForPath(path)?.label || null;
@@ -143,6 +177,9 @@ export const WorkingDirectoryCodeEditor: React.FC<Props> = ({
   saveBindingRef.current = getShortcutBinding('saveFile', shortcuts);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
+  const phrasesCompartmentRef = useRef(new Compartment());
+  const initialTranslateRef = useRef(t);
+  const previousTranslateRef = useRef(t);
   const languageCompartmentRef = useRef(new Compartment());
   const whitespaceCompartmentRef = useRef(new Compartment());
   const readOnlyCompartmentRef = useRef(new Compartment());
@@ -164,6 +201,7 @@ export const WorkingDirectoryCodeEditor: React.FC<Props> = ({
         doc: initialValueRef.current,
         extensions: [
           basicSetup,
+          phrasesCompartmentRef.current.of(EditorState.phrases.of(editorPhrases(initialTranslateRef.current))),
           editorTheme,
           syntaxHighlighting(editorHighlightStyle),
           languageCompartmentRef.current.of([]),
@@ -198,6 +236,27 @@ export const WorkingDirectoryCodeEditor: React.FC<Props> = ({
       view.destroy();
     };
   }, []);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || previousTranslateRef.current === t) return;
+    previousTranslateRef.current = t;
+    // Search builds its labels when the panel opens. Reopen it with the existing query.
+    const query = searchPanelOpen(view.state) ? getSearchQuery(view.state) : null;
+    const focused = document.activeElement;
+    const focusName = focused instanceof HTMLElement && view.dom.contains(focused) ? focused.getAttribute('name') : null;
+    if (query) closeSearchPanel(view);
+    view.dispatch({ effects: phrasesCompartmentRef.current.reconfigure(EditorState.phrases.of(editorPhrases(t))) });
+    if (query) {
+      openSearchPanel(view);
+      view.dispatch({ effects: setSearchQuery.of(query) });
+      if (focusName)
+        Array.from(view.dom.querySelectorAll<HTMLElement>('.cm-panel [name]'))
+          .find((element) => element.getAttribute('name') === focusName)
+          ?.focus();
+      else if (focused instanceof HTMLElement && focused.isConnected) focused.focus();
+    }
+  }, [t]);
 
   useEffect(() => {
     const view = viewRef.current;

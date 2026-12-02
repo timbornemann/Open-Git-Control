@@ -6,9 +6,9 @@ import { applyMarkdownPreviewImageDataUrls, renderMarkdownToSanitizedHtml } from
 import '@/styles/markdown-preview.css';
 
 export function HostingReleaseNotes({ body }: { body?: string }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const handleMarkdownPreviewClick = useMarkdownPreviewNavigation();
-  const html = useMemo(() => applyMarkdownPreviewImageDataUrls(renderMarkdownToSanitizedHtml(body || ''), {}, true), [body]);
+  const html = useMemo(() => applyMarkdownPreviewImageDataUrls(renderMarkdownToSanitizedHtml(body || ''), {}, true, language), [body, language]);
   return (
     <div className="hosting-release-notes">
       <MarkdownPreviewPane

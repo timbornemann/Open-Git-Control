@@ -231,7 +231,7 @@ export const usePullRequests = ({ activeRepo, isAuthenticated, refreshTrigger, l
       const ownerRepoKeyAfterAuthorization = ownerRepoAfterAuthorization ? `${ownerRepoAfterAuthorization.owner}/${ownerRepoAfterAuthorization.repo}` : '';
       if (activeRepoRef.current !== repoAtStart || ownerRepoKeyAfterAuthorization !== ownerRepoKeyAtStart) return false;
       if (!authorization.success) {
-        callbacksRef.current.onError?.(authorization.error || 'Requested repository is no longer active.');
+        callbacksRef.current.onError?.(authorization.error || translateFromCatalog(language, 'ui.failures.repositoryInactive'));
         return false;
       }
 
@@ -534,7 +534,7 @@ export const submitPullRequest = async (
     // Repository metadata can require one or more awaits. Revalidate the
     // initiating repository immediately before the irreversible remote write.
     if (canCreate && !canCreate()) {
-      return { success: false, error: 'Requested repository is no longer active.' };
+      return { success: false, error: t('ui.failures.repositoryInactive') };
     }
 
     const result = await github.createPullRequest({

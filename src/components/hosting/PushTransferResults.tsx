@@ -1,3 +1,4 @@
+import { hostingResultLabel } from './hostingLabels';
 import { useI18n } from '@/i18n';
 import type { GitPushBatchDto, RemotePreferences } from '@/types/remoteTransfers';
 import type { SecretScanResultDto } from '@/types/gitDtos';
@@ -22,9 +23,7 @@ export function PushTransferResults({
   const { t } = useI18n();
   return (
     <div className="hosting-card">
-      <strong>
-        {t('ui.pushTransferResults.pushResult')}: {batch.state}
-      </strong>
+      <strong>{t('ui.pushTransferResults.resultState', { state: hostingResultLabel(batch.state, t) })}</strong>
       {scan?.pushScope?.fallbackReasons.length ? (
         <details>
           <summary>{t('ui.pushTransferResults.checkDetails')}</summary>
@@ -39,7 +38,7 @@ export function PushTransferResults({
         return (
           <div key={target.id}>
             <p>
-              {target.remoteName}: {target.status}
+              {target.remoteName}: {hostingResultLabel(target.status, t)}
             </p>
             <small>{target.url}</small>
             {failed ? (
@@ -58,7 +57,7 @@ export function PushTransferResults({
             {!failed &&
               target.refResults?.map((ref) => (
                 <small key={ref.destinationRef}>
-                  {ref.destinationRef}: {ref.status} · {ref.message}
+                  {ref.destinationRef}: {hostingResultLabel(ref.status, t)} · {ref.message}
                 </small>
               ))}
           </div>

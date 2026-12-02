@@ -65,13 +65,13 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
       const repoPath = activeRepoRef.current;
       if (!repoPath) return;
       setGitActionToast({
-        msg: String(failureMessage instanceof Error ? failureMessage.message : failureMessage || 'Configure a remote and select its hosting account.'),
+        msg: String(failureMessage instanceof Error ? failureMessage.message : failureMessage || t('ui.failures.setupRemote')),
         isError: true,
       });
       workspace.setActiveTab('repo');
       requestRemoteTransfer({ repoPath, mode: 'remotes' });
     },
-    [setGitActionToast, workspace],
+    [setGitActionToast, t, workspace],
   );
 
   const requestRemoteSetupRecovery = useCallback(

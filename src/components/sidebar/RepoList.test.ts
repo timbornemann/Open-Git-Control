@@ -60,7 +60,7 @@ describe('RepoList context menu', () => {
     expect(row).toBeTruthy();
     act(() => row?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 30, clientY: 40 })));
 
-    const openFolderButton = Array.from(host.querySelectorAll('button')).find((button) => button.textContent?.includes('Ordner oeffnen'));
+    const openFolderButton = Array.from(host.querySelectorAll('button')).find((button) => button.textContent?.includes('Ordner öffnen'));
     expect(openFolderButton).toBeTruthy();
     await act(async () => openFolderButton?.click());
 

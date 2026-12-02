@@ -55,7 +55,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
       .getPullRequests(owner, repo, filter)
       .then((result) => {
         if (!active) return;
-        if (!result.success) throw new Error(result.error || 'Pull Requests konnten nicht geladen werden.');
+        if (!result.success) throw new Error(result.error || t('ui.failures.requestsRead'));
         setPrs(result.data);
       })
       .catch((caught) => {
@@ -67,7 +67,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
     return () => {
       active = false;
     };
-  }, [owner, repo, filter, refreshKey, setPrs]);
+  }, [owner, repo, filter, refreshKey, setPrs, t]);
 
   useEffect(() => {
     let active = true;
@@ -145,7 +145,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
         head: sourceOwner === owner && sourceRepo === repo ? head : `${sourceOwner}:${head}`,
         base,
       });
-      if (!result.success) throw new Error(result.error || 'Pull Request konnte nicht erstellt werden.');
+      if (!result.success) throw new Error(result.error || t('ui.failures.requestCreate'));
       setShowCreate(false);
       setTitle('');
       setBody('');
@@ -205,7 +205,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
     if (!fetched) return;
     const existing = await gitClient.runGitCommandForRepo(activeLocalPath, 'branch', '--list', branch);
     if (!existing.success) {
-      setError(existing.error || 'Lokaler Branch konnte nicht geprüft werden.');
+      setError(existing.error || t('ui.failures.branchCheck'));
       return;
     }
     const exists = String(existing.data || '')

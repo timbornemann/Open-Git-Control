@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '@/i18n';
 import type { AnalyticsFilters, AnalyticsPeriod, RepositoryAnalyticsSnapshot } from '@/shared/ipc/repositoryAnalytics';
 
-export const count = (value: number) => value.toLocaleString();
+export const count = (value: number, locale: string) => value.toLocaleString(locale);
 const percentageFormats = new Map<string | undefined, Intl.NumberFormat>();
 export function percent(value: number, locale?: string) {
   let format = percentageFormats.get(locale);
@@ -13,7 +13,7 @@ export function percent(value: number, locale?: string) {
   return `${format.format(100 * value)}%`;
 }
 export const percentWidth = (value: number) => `${100 * Math.max(0, Math.min(1, value))}%`;
-export const dateLabel = (date: number) => (date ? new Date(date).toLocaleDateString() : '—');
+export const dateLabel = (date: number, locale: string) => (date ? new Date(date).toLocaleDateString(locale) : '—');
 export function AnalyticsTable({
   headings,
   children,
@@ -130,12 +130,12 @@ export function PeriodChart({
   interval?: 'day' | 'week' | 'month';
   onSelect: (date: string) => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const max = Math.max(1, ...periods.map((period) => period.commits));
   if (!periods.length) return <AnalyticsEmpty>{t('ui.analyticsCharts.noActivityInTheSelectedPeriod')}</AnalyticsEmpty>;
   const first = periodOrdinal(periods[0].date, interval);
   const columns = Math.round(periodOrdinal(periods[periods.length - 1].date, interval) - first) + 1;
-  const columnWidth = Math.max(28, count(max).length * 7 + 8);
+  const columnWidth = Math.max(28, count(max, locale).length * 7 + 8);
   return (
     <>
       <div className="analytics-chart" aria-label={t('ui.analyticsCharts.contributionsOverTime')}>
@@ -160,20 +160,20 @@ export function PeriodChart({
                     onKeyDown={moveChartFocus}
                     title={t('ui.analyticsCharts.dateCommitsCommitsAdditionsDeletions', {
                       date: period.date,
-                      commits: count(period.commits),
-                      additions: count(period.additions),
-                      deletions: count(period.deletions),
+                      commits: count(period.commits, locale),
+                      additions: count(period.additions, locale),
+                      deletions: count(period.deletions, locale),
                     })}
                     aria-label={t('ui.analyticsCharts.dateCommitsCommitsAdditionsDeletions2', {
                       date: period.date,
-                      commits: count(period.commits),
-                      additions: count(period.additions),
-                      deletions: count(period.deletions),
+                      commits: count(period.commits, locale),
+                      additions: count(period.additions, locale),
+                      deletions: count(period.deletions, locale),
                     })}
                   >
                     <span className="analytics-bar-activity" style={{ height: `${Math.max(1, (period.commits / max) * 80)}%` }}>
                       <span className="analytics-bar-value" aria-hidden="true">
-                        {count(period.commits)}
+                        {count(period.commits, locale)}
                       </span>
                     </span>
                   </button>
@@ -246,8 +246,8 @@ export function ActivityCalendar({ periods, onSelect }: { periods: AnalyticsPeri
                   style={{ gridRow: ((startOffset + index) % 7) + 1, gridColumn: Math.floor((startOffset + index) / 7) + 1 }}
                   onKeyDown={(event) => moveChartFocus(event, 1, 7)}
                   onClick={() => onSelect(day.date)}
-                  title={t('ui.analyticsCharts.dateCommitsCommits', { date: day.date, commits: count(day.commits) })}
-                  aria-label={t('ui.analyticsCharts.dateCommitsCommits', { date: day.date, commits: count(day.commits) })}
+                  title={t('ui.analyticsCharts.dateCommitsCommits', { date: day.date, commits: count(day.commits, locale) })}
+                  aria-label={t('ui.analyticsCharts.dateCommitsCommits', { date: day.date, commits: count(day.commits, locale) })}
                 />
               ))}
             </div>

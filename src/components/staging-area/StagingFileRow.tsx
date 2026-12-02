@@ -4,7 +4,7 @@ import { useI18n } from '@/i18n';
 import type { FileEntry } from '@/utils/gitParsing';
 import type { FileSection } from './types';
 import type { useFileOperations } from './useFileOperations';
-import { getStatusInfo } from './utils';
+import { getStatusColor } from './utils';
 
 type StagingFileRowProps = {
   entry: FileEntry;
@@ -82,7 +82,7 @@ export function StagingFileRow({ entry, section, index, style, fileOps, isSelect
       onClick={onInspect}
       onContextMenu={(event) => fileOps.openFileContextMenu(event, entry, section)}
     >
-      <span className="staging-status" style={{ color: getStatusInfo(statusCode).color }} title={statusLabel} aria-hidden="true">
+      <span className="staging-status" style={{ color: getStatusColor(statusCode) }} title={statusLabel} aria-hidden="true">
         {statusCode}
       </span>
       <span className="staging-path" title={pathTitle}>

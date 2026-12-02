@@ -97,8 +97,7 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
       )}
       {overview?.blockedReason && (
         <p role="alert" className="storage-error">
-          {t('ui.settingsStorageSection.cleanupBlocked')}
-          {overview.blockedReason}
+          {t('ui.settingsStorageSection.cleanupBlockedReason', { reason: overview.blockedReason ?? '' })}
         </p>
       )}
       {overview && (
@@ -117,9 +116,9 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
                 {overview.groups.map((group) => (
                   <tr key={group.category}>
                     <th scope="row">{storageCategoryLabel(group.category, t)}</th>
-                    <td>{formatStorageBytes(group.bytes)}</td>
-                    <td>{group.budget === null ? '—' : formatStorageBytes(group.budget)}</td>
-                    <td>{formatStorageBytes(group.reclaimableBytes)}</td>
+                    <td>{formatStorageBytes(group.bytes, locale)}</td>
+                    <td>{group.budget === null ? '—' : formatStorageBytes(group.budget, locale)}</td>
+                    <td>{formatStorageBytes(group.reclaimableBytes, locale)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -134,10 +133,7 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
                   <div className="storage-return" key={ticket.entry.path}>
                     <span>
                       {ticket.entry.path}
-                      <small>
-                        {t('ui.settingsStorageSection.returnPeriodUntil')}
-                        {new Date(ticket.expiresAt).toLocaleDateString(locale)}
-                      </small>
+                      <small>{t('ui.settingsStorageSection.restorationDeadline', { date: new Date(ticket.expiresAt).toLocaleDateString(locale) })}</small>
                     </span>
                     <Button
                       disabled={busy}
@@ -180,8 +176,11 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
               .map((report, index) => (
                 <details key={`${report.startedAt}-${index}`}>
                   <summary>
-                    {new Date(report.finishedAt).toLocaleString(locale)} · {formatStorageBytes(report.removedBytes)} · {report.removedFiles}{' '}
-                    {t('ui.settingsStorageSection.files')}
+                    {t('ui.settingsStorageSection.cleanupResult', {
+                      date: new Date(report.finishedAt).toLocaleString(locale),
+                      size: formatStorageBytes(report.removedBytes, locale),
+                      files: t('ui.counts.files', { count: report.removedFiles, value: report.removedFiles }),
+                    })}
                   </summary>
                   {[...(report.removed || []), ...report.deferred].map((item, i) => (
                     <p key={i}>

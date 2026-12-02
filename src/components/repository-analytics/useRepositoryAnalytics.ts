@@ -32,7 +32,7 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
     setRefresh((value) => value + 1);
   }, []);
   const notifications = useOptionalNotifications();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   useEffect(() => {
     reportRef.current = report;
   }, [report]);
@@ -81,7 +81,8 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
         msg: phase,
         progress: {
           value: event.total > 0 ? (event.completed / event.total) * 100 : null,
-          label: event.total > 0 ? `${event.completed.toLocaleString()} / ${event.total.toLocaleString()}` : t('ui.useRepositoryAnalytics.noNewRecords'),
+          label:
+            event.total > 0 ? `${event.completed.toLocaleString(locale)} / ${event.total.toLocaleString(locale)}` : t('ui.useRepositoryAnalytics.noNewRecords'),
         },
         autoHideMs: null,
         actions: [{ label: t('ui.common.cancel'), onClick: cancel }],
@@ -203,7 +204,7 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
       clearTimeout(retryTimer);
       if (!completed && notificationId !== undefined) notifications?.dismiss(notificationId);
     };
-  }, [repoPath, filterKey, contextKey, refreshTrigger, busy, paused, refresh, notifications, t]);
+  }, [repoPath, filterKey, contextKey, refreshTrigger, busy, paused, refresh, notifications, t, locale]);
   return {
     snapshot: report?.contextKey === contextKey ? report.snapshot : null,
     running,

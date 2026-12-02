@@ -1,3 +1,4 @@
+import { createMessageError } from '@/i18nCore';
 import { requireElectronApi } from './electronApi';
 import type { HostingOperation, HostingOperations } from '@/shared/ipc/contracts/hosting';
 import type { RemoteTransferOperation, RemoteTransferOperations } from '@/types/remoteTransfers';
@@ -73,7 +74,7 @@ export const hostingClient = {
     const generation = sessions.get(connectionId) ?? 0;
     const request = async () => {
       const result = await requireElectronApi().hosting.hostingRequest(operation, input);
-      if (generation !== (sessions.get(connectionId) ?? 0)) throw new Error('The hosting account changed. Reload this view.');
+      if (generation !== (sessions.get(connectionId) ?? 0)) throw createMessageError('ui.failures.accountChanged');
       if (!result.success) throw new HostingRequestError(result.error, (result as { status?: number }).status, (result as { code?: string }).code);
       return result.data;
     };

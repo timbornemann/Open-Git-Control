@@ -24,9 +24,9 @@ type ApiMcpSettingsPanelProps = {
 
 const DEFAULT_BASE_URL = 'http://127.0.0.1:2990';
 
-const formatDateTime = (value: number | null): string | null => {
+const formatDateTime = (value: number | null, locale: string): string | null => {
   if (!value) return null;
-  return new Date(value).toLocaleString();
+  return new Date(value).toLocaleString(locale);
 };
 
 const CopyButton: React.FC<CopyButtonProps> = ({ value, label }) => {
@@ -92,7 +92,7 @@ const buildAgentConfig = (mcpUrl: string, authHeaderName: string, authToken: str
   );
 
 export const ApiMcpSettingsPanel: React.FC<ApiMcpSettingsPanelProps> = ({ aiSettings }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const showToast = useAppToast();
   const [apiInfo, setApiInfo] = useState<PlanningApiInfoDto | null>(null);
   const [tokenLifetime, setTokenLifetime] = useState<PlanningApiTokenLifetimeDto>('month');
@@ -156,7 +156,7 @@ export const ApiMcpSettingsPanel: React.FC<ApiMcpSettingsPanelProps> = ({ aiSett
     authTokenSource === 'session'
       ? t('generated.components.layout.apimcpsettingspanel.until_app_restart_5c7de626')
       : apiInfo?.authTokenExpiresAt
-        ? formatDateTime(apiInfo.authTokenExpiresAt) || '-'
+        ? formatDateTime(apiInfo.authTokenExpiresAt, locale) || '-'
         : t('generated.components.layout.apimcpsettingspanel.persistent_33c50e91');
   const tokenManagerDisabled = !apiInfo?.authTokenManageable || isTokenActionRunning;
   const clearTokenDisabled = tokenManagerDisabled || !apiInfo?.authTokenPersistent;

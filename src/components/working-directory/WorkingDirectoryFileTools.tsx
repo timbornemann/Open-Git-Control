@@ -1,3 +1,4 @@
+import { localizeError } from '@/shared/utilityMessages';
 import { nativeText } from '@/shared/nativeTranslation';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Sparkles } from 'lucide-react';
@@ -113,7 +114,7 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
     };
     const reportError = (error: unknown) => {
       if (!isCurrent()) return;
-      showToast(error instanceof Error ? error.message : t('ui.workingDirectoryFileTools.couldNotProcessTheFile'), true);
+      showToast(error instanceof Error ? localizeError(error, t) : t('ui.workingDirectoryFileTools.couldNotProcessTheFile'), true);
     };
     try {
       const transformed = transform(text);
@@ -132,7 +133,7 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
       onChange(replaceTextSelection(text, target.selection, transform(target.value)));
       showToast(successMessage, false);
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : t('ui.workingDirectoryFileTools.couldNotProcessTheText');
+      const message = error instanceof Error ? localizeError(error, t) : t('ui.workingDirectoryFileTools.couldNotProcessTheText');
       const known = [BASE64_DECODE_ERROR, URL_DECODE_ERROR].find((entry) => nativeText('en', entry) === message);
       showToast(known ? t('native.' + known) : message, true);
     }
@@ -221,7 +222,7 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
           });
         } catch (error: unknown) {
           if (!isCurrent()) return;
-          showToast(error instanceof Error ? error.message : t('ui.workingDirectoryFileTools.validationFailed'), true);
+          showToast(error instanceof Error ? localizeError(error, t) : t('ui.workingDirectoryFileTools.validationFailed'), true);
         }
       },
     });
@@ -237,7 +238,7 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
         !copied,
       );
     } catch (error: unknown) {
-      showToast(error instanceof Error ? error.message : t('ui.workingDirectoryFileTools.couldNotDetermineTheJsonPath'), true);
+      showToast(error instanceof Error ? localizeError(error, t) : t('ui.workingDirectoryFileTools.couldNotDetermineTheJsonPath'), true);
     }
   };
 
@@ -332,7 +333,7 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
         showToast(t('ui.workingDirectoryFileTools.yamlIsValid'), false);
       } catch (error: unknown) {
         if (!isCurrent()) return;
-        showToast(error instanceof Error ? error.message : t('ui.workingDirectoryFileTools.yamlIsInvalid'), true);
+        showToast(error instanceof Error ? localizeError(error, t) : t('ui.workingDirectoryFileTools.yamlIsInvalid'), true);
       }
     },
     setTargetEncoding,

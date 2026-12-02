@@ -1,3 +1,4 @@
+import { createMessageError } from '@/i18nCore';
 import { cancellableRead } from './ipcRead';
 import { githubClient } from '@/legacy/github/githubClient';
 import type { GithubCatalogSnapshotDto, GitHubRepositoryDto } from '@/types/githubDtos';
@@ -94,7 +95,7 @@ export function fetchGithubCatalog(scope: string, force = false, priority: ReadP
         }
         page = response.data.nextPage;
       }
-      throw new Error('Repository catalog exceeds the supported page limit.');
+      throw createMessageError('ui.failures.catalogLimit');
     },
     { staleTime: 300_000, force, scheduled: false, priority },
   );

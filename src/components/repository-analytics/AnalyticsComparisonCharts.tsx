@@ -20,8 +20,8 @@ export function ComparisonLineChanges({ comparison }: { comparison: AnalyticsCom
           className="analytics-comparison-ring"
           role="img"
           aria-label={t('ui.analyticsComparisonCharts.additionsAddedDeletionsDeletedLines', {
-            additions: count(comparison.additions),
-            deletions: count(comparison.deletions),
+            additions: count(comparison.additions, locale),
+            deletions: count(comparison.deletions, locale),
           })}
         >
           <svg viewBox="0 0 160 160" aria-hidden="true">
@@ -30,7 +30,7 @@ export function ComparisonLineChanges({ comparison }: { comparison: AnalyticsCom
             <circle cx="80" cy="80" r="64" pathLength="100" className="is-deleted" strokeDasharray={`${deleted * 100} 100`} strokeDashoffset={-added * 100} />
           </svg>
           <div>
-            <strong title={count(total)}>{count(total)}</strong>
+            <strong title={count(total, locale)}>{count(total, locale)}</strong>
             <span>{t('ui.analyticsComparisonCharts.changedLines')}</span>
           </div>
         </div>
@@ -44,7 +44,7 @@ export function ComparisonLineChanges({ comparison }: { comparison: AnalyticsCom
               <dd>
                 <strong>
                   {row.sign}
-                  {count(row.value)}
+                  {count(row.value, locale)}
                 </strong>
                 <span>{percent(row.share, locale)}</span>
               </dd>
@@ -77,7 +77,7 @@ export function ComparisonFileChanges({ comparison }: { comparison: AnalyticsCom
             <li key={row.className} className={row.className}>
               <div>
                 <span>{row.label}</span>
-                <strong>{count(row.value)}</strong>
+                <strong>{count(row.value, locale)}</strong>
                 <small>{percent(share, locale)}</small>
               </div>
               <div className="analytics-comparison-track" aria-hidden="true">
@@ -88,11 +88,9 @@ export function ComparisonFileChanges({ comparison }: { comparison: AnalyticsCom
         })}
       </ul>
       <p className="analytics-comparison-content-types">
-        <span>
-          {count(summary.textFiles)} {t('ui.analyticsComparisonCharts.textFiles')}
-        </span>
+        <span>{t('ui.counts.textFiles', { count: summary.textFiles, value: count(summary.textFiles, locale) })}</span>
         <span title={t('ui.analyticsComparisonCharts.binaryFilesLfsContentSymlinksAndSubmodules')}>
-          {count(summary.nonTextFiles)} {t('ui.analyticsComparisonCharts.otherEntries')}
+          {t('ui.counts.otherEntries', { count: summary.nonTextFiles, value: count(summary.nonTextFiles, locale) })}
         </span>
       </p>
     </section>
@@ -123,11 +121,14 @@ export function ComparisonAreas({ comparison }: { comparison: AnalyticsCompariso
             <div className="analytics-comparison-area-heading">
               <strong>{row.path === '.' ? t('ui.analyticsComparisonCharts.projectRoot') : row.path || t('ui.analyticsComparisonCharts.otherAreas')}</strong>
               <span>
-                {count(row.files)} {t('ui.analyticsComparisonCharts.files')} · {percent(comparison.files ? row.files / comparison.files : 0, locale)}
+                {t('ui.analyticsComparisonCharts.fileShare', {
+                  files: t('ui.counts.files', { count: row.files, value: count(row.files, locale) }),
+                  percent: percent(comparison.files ? row.files / comparison.files : 0, locale),
+                })}
               </span>
               <span className="analytics-comparison-area-lines">
-                <span className="analytics-added">+{count(row.additions)}</span>
-                <span className="analytics-deleted">−{count(row.deletions)}</span>
+                <span className="analytics-added">+{count(row.additions, locale)}</span>
+                <span className="analytics-deleted">−{count(row.deletions, locale)}</span>
               </span>
             </div>
             <div className="analytics-comparison-track" aria-hidden="true">

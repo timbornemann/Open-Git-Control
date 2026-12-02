@@ -74,8 +74,7 @@ export const FileTimelineView: React.FC<FileTimelineViewProps> = React.memo(({ c
             </span>
           </div>
           <span className="file-timeline-position">
-            {t('ui.fileTimelineView.commit')}
-            {position + 1} / {indices.length.toLocaleString(locale)}
+            {t('ui.fileTimelineView.commitPosition', { position: position + 1, total: indices.length.toLocaleString(locale) })}
           </span>
         </div>
         <input

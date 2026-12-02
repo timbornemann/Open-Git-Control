@@ -1,3 +1,4 @@
+import { localizeError } from '@/shared/utilityMessages';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Image, RefreshCw, X } from 'lucide-react';
@@ -63,12 +64,12 @@ export function RepositoryIconDialog({ repoPath, onClose }: { repoPath: string; 
   useEffect(() => {
     let mounted = true;
     void refreshRepositoryIcon(repoPath).catch((failure) => {
-      if (mounted) setLoadError(failure instanceof Error ? failure.message : String(failure));
+      if (mounted) setLoadError(failure instanceof Error ? localizeError(failure, t) : String(failure));
     });
     return () => {
       mounted = false;
     };
-  }, [repoPath]);
+  }, [repoPath, t]);
   const close = () => {
     if (!active.current) return;
     // Invalidate local work before notifying the host. Native pickers, image
@@ -84,7 +85,7 @@ export function RepositoryIconDialog({ repoPath, onClose }: { repoPath: string; 
     try {
       await operation();
     } catch (failure) {
-      if (active.current) setError(failure instanceof Error ? failure.message : t('ui.repositoryIconDialog.logoCouldNotBeLoaded'));
+      if (active.current) setError(failure instanceof Error ? localizeError(failure, t) : t('ui.repositoryIconDialog.logoCouldNotBeLoaded'));
     } finally {
       running.current = false;
       if (active.current) setBusy(false);

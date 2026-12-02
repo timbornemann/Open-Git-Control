@@ -1,12 +1,11 @@
 import { peekResource } from '@/data/clientCache';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AppSettingsDto, UpdaterStatusDto } from '@/types/appDtos';
-import type { TranslationVariables } from '@/i18n';
+import type { CatalogTranslateFn } from '@/i18n';
+import { getLocale } from '@/shared/languages';
 import { aiClient } from '@/services/aiClient';
 import { appClient } from '@/services/appClient';
 import type { SettingsUpdateHandler } from '../settings/SettingsSectionPrimitives';
-
-type CatalogTranslateFn = (key: string, variables?: TranslationVariables) => string;
 
 type Params = {
   settings: AppSettingsDto;
@@ -104,7 +103,8 @@ export const useSettingsAiUpdater = ({ settings, onUpdateSettings, t, onToast }:
       value /= 1024;
       unitIndex += 1;
     }
-    return `${value.toFixed(unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
+    const precision = unitIndex === 0 ? 0 : 1;
+    return `${value.toLocaleString(getLocale(settings.language), { minimumFractionDigits: precision, maximumFractionDigits: precision })} ${units[unitIndex]}`;
   };
 
   const testConnection = async () => {

@@ -1,4 +1,4 @@
-import type { CatalogTranslateFn } from '@/i18n';
+import { catalogMessageAliases } from '@/components/catalogMessageAliases';
 import { useCallback, useEffect, useState } from 'react';
 import { SegmentedControl } from '@/components/ui';
 import { DialogFrame } from '@/components/DialogFrame';
@@ -30,7 +30,7 @@ export function RepositoryAnalyticsView(props: Props) {
   return <AnalyticsDashboard key={props.repoPath} {...props} repoPath={props.repoPath} />;
 }
 function AnalyticsDashboard({ repoPath, refreshTrigger, busy = false, onOpenFile }: Props & { repoPath: string }) {
-  const { t, language } = useI18n();
+  const { t, locale } = useI18n();
   const filters = useAnalyticsFilters(repoPath);
   const tab = useAnalyticsTab(repoPath);
   const setTab = (value: AnalyticsTab) => selectAnalyticsTab(repoPath, value);
@@ -139,7 +139,7 @@ function AnalyticsDashboard({ repoPath, refreshTrigger, busy = false, onOpenFile
                   {snapshot.excludedCouplingCommits > 0 && (
                     <>
                       {' '}
-                      · {count(snapshot.excludedCouplingCommits)} {t('ui.repositoryAnalyticsView.commitsWithOver50FilesAreExcluded')}
+                      · {count(snapshot.excludedCouplingCommits, locale)} {t('ui.repositoryAnalyticsView.commitsWithOver50FilesAreExcluded')}
                     </>
                   )}
                 </p>
@@ -155,15 +155,21 @@ function AnalyticsDashboard({ repoPath, refreshTrigger, busy = false, onOpenFile
         onClose={() => setShowCoverage(false)}
         cancelLabel={t('ui.common.close')}
       >
-        {snapshot?.warnings.map((warning) => (
-          <p key={warning}>{language === 'en' ? warning : translateWarning(warning, t)}</p>
-        ))}
+        {snapshot?.warnings.map((warning, index) => {
+          const nativeKey = `native.${snapshot.warningKeys?.[index]}`;
+          const key = coverageWarningKeys.has(nativeKey) ? nativeKey : savedWarningKeys.get(warning);
+          return <p key={warning}>{key ? t(key) : warning}</p>;
+        })}
       </DialogFrame>
     </div>
   );
 }
-function translateWarning(warning: string, t: CatalogTranslateFn) {
-  if (warning.startsWith('Shallow repository')) return t('ui.repositoryAnalyticsView.shallowRepositoryOnlyLocallyAvailableHistoryIs');
-  if (warning.startsWith('Some text files')) return t('ui.repositoryAnalyticsView.someTextFilesCouldNotBeFully');
-  return warning;
-}
+
+// Snapshots predating warningKeys contain the rendered message in their original language.
+const coverageWarnings = {
+  'ui.repositoryAnalyticsView.shallowRepositoryOnlyLocallyAvailableHistoryIs':
+    'native.backend.repositoryAnalytics.shallowRepositoryOnlyLocallyAvailableHistoryIncluded',
+  'ui.repositoryAnalyticsView.someTextFilesCouldNotBeFully': 'native.output.repositoryAnalytics.someTextFilesCouldNotFullyAttributedBlame',
+};
+const coverageWarningKeys = new Set(Object.values(coverageWarnings));
+const savedWarningKeys = catalogMessageAliases(coverageWarnings);

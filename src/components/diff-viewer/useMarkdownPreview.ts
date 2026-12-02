@@ -1,3 +1,4 @@
+import { localizeError } from '@/shared/utilityMessages';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { DiffRequest } from '@/types/diff';
 import { gitClient } from '@/services/gitClient';
@@ -8,7 +9,7 @@ import {
   renderMarkdownToSanitizedHtml,
   resolveMarkdownPreviewAssetPath,
 } from '@/utils/markdownPreview';
-import type { CatalogTranslateFn } from '@/i18n';
+import { useI18n, type CatalogTranslateFn } from '@/i18n';
 import { loadHtmlPreviewAssets } from '@/utils/htmlPreviewAssetLoader';
 
 export type MarkdownPreviewState = {
@@ -33,6 +34,7 @@ const EMPTY_MARKDOWN_PREVIEW: MarkdownPreviewState = {
 };
 
 export const useMarkdownPreview = ({ repoPath, request, isActive, t, markdownText }: UseMarkdownPreviewParams) => {
+  const { language } = useI18n();
   const handleMarkdownPreviewClick = useMarkdownPreviewNavigation();
   const [markdownPreview, setMarkdownPreview] = useState<MarkdownPreviewState>(EMPTY_MARKDOWN_PREVIEW);
   const requestGenerationRef = useRef(0);
@@ -99,10 +101,10 @@ export const useMarkdownPreview = ({ repoPath, request, isActive, t, markdownTex
             return assetResult.success ? assetResult.data.dataUrl : null;
           },
           isCurrentRequest,
-          'Markdown preview',
+          'markdown',
         );
 
-        const html = applyMarkdownPreviewImageDataUrls(initialHtml, content.images, true);
+        const html = applyMarkdownPreviewImageDataUrls(initialHtml, content.images, true, language);
         if (isCurrentRequest()) {
           const missingPaths = missing.map((source) => resolveMarkdownPreviewAssetPath(request.path, source));
           setMarkdownPreview({
@@ -113,7 +115,7 @@ export const useMarkdownPreview = ({ repoPath, request, isActive, t, markdownTex
         }
       } catch (previewError: unknown) {
         if (isCurrentRequest()) {
-          const message = previewError instanceof Error ? previewError.message : t('diffViewer.errors.markdownPreviewLoadFailed');
+          const message = previewError instanceof Error ? localizeError(previewError, t) : t('diffViewer.errors.markdownPreviewLoadFailed');
           setMarkdownPreview({ loading: false, error: message, html: '' });
         }
       }
@@ -123,7 +125,7 @@ export const useMarkdownPreview = ({ repoPath, request, isActive, t, markdownTex
     return () => {
       if (requestGenerationRef.current === requestGeneration) requestGenerationRef.current += 1;
     };
-  }, [isActive, markdownText, repoPath, request, t]);
+  }, [isActive, language, markdownText, repoPath, request, t]);
 
   return {
     markdownPreview,

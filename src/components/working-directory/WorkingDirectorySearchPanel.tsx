@@ -1,3 +1,4 @@
+import { localizeError } from '@/shared/utilityMessages';
 import { useI18n } from '@/i18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CaseSensitive, File, FileSearch, Replace, ReplaceAll, Search } from 'lucide-react';
@@ -78,7 +79,7 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
       } catch (searchError: unknown) {
         if (sequence !== requestSequence.current) return;
         setResult(EMPTY_RESULT);
-        setError(searchError instanceof Error ? searchError.message : t('ui.workingDirectorySearchPanel.couldNotSearchTheWorkingDirectory'));
+        setError(searchError instanceof Error ? localizeError(searchError, t) : t('ui.workingDirectorySearchPanel.couldNotSearchTheWorkingDirectory'));
       } finally {
         if (sequence === requestSequence.current) {
           setFinishedSearch(JSON.stringify([searchQuery, searchMode, matchCase]));
@@ -137,7 +138,7 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
         await executeSearch(query, mode, caseSensitive);
       } catch (replaceError: unknown) {
         setToast({
-          msg: replaceError instanceof Error ? replaceError.message : t('ui.workingDirectorySearchPanel.couldNotReplaceTheSearchResults'),
+          msg: replaceError instanceof Error ? localizeError(replaceError, t) : t('ui.workingDirectorySearchPanel.couldNotReplaceTheSearchResults'),
           isError: true,
         });
       } finally {

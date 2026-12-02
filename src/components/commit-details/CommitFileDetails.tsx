@@ -17,7 +17,7 @@ export function CommitFileDetails({ repoPath, details, onSelectCommit, onClose }
       repoPath={repoPath}
       file={details.selectedFile}
       identity={details.normalizedHash}
-      revision={`Commit ${details.normalizedHash.slice(0, 8)}`}
+      revision={t('ui.commitFileDetails.commitRevision', { hash: details.normalizedHash.slice(0, 8) })}
       revisionTitle={details.normalizedHash}
       activeTab={details.activeTab}
       setActiveTab={details.setActiveTab}

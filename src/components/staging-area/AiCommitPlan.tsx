@@ -7,7 +7,7 @@ export function AiCommitPlan({ groups }: { groups: AiAutoCommitGroupDto[] }) {
   return (
     <details className="ai-commit-plan">
       <summary>
-        {t('ui.aiCommitPlan.commitPlan')} · {groups.filter((group) => group.status === 'committed').length}/{groups.length}
+        {t('ui.aiCommitPlan.commitPlanProgress', { completed: groups.filter((group) => group.status === 'committed').length, total: groups.length })}
       </summary>
       <ol>
         {groups.map((group) => (
@@ -21,7 +21,7 @@ export function AiCommitPlan({ groups }: { groups: AiAutoCommitGroupDto[] }) {
                 <span className="ai-commit-plan-meta">
                   {group.source === 'staged' ? t('ui.aiCommitPlan.stagedSnapshot') : t('ui.aiCommitPlan.workingChanges')}
                   {' · '}
-                  {group.paths.length} {t('ui.aiCommitPlan.fileCount', { count: group.paths.length })}
+                  {t('ui.counts.files', { count: group.paths.length, value: group.paths.length })}
                   {group.messageSource === 'fallback' && (
                     <strong>
                       {' · '}

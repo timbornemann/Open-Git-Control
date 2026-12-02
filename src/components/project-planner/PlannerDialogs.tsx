@@ -136,7 +136,9 @@ export const ItemDialog: React.FC<ItemDialogProps> = ({
   const [priority, setPriority] = React.useState<PlannerPriority>('medium');
   const [status, setStatus] = React.useState<PlannerStatus>('idea');
   const [tags, setTags] = React.useState<string | null>(null);
-  const tagText = tags ?? labels.status[status];
+  // These localized defaults become persisted user tags when a new item is saved.
+  const defaultTag = (category: PlannerStatus) => t('ui.plannerDefaultTags.' + category);
+  const tagText = tags ?? defaultTag(status);
 
   React.useEffect(() => {
     if (!open) return;
@@ -150,8 +152,8 @@ export const ItemDialog: React.FC<ItemDialogProps> = ({
 
   const changeStatus = (nextStatus: PlannerStatus) => {
     if (!item && tags !== null) {
-      const previousTag = labels.status[status].toLowerCase();
-      const nextTag = labels.status[nextStatus];
+      const previousTag = defaultTag(status).toLowerCase();
+      const nextTag = defaultTag(nextStatus);
       const customTags = tags
         .split(',')
         .map((tag) => tag.trim())
@@ -248,7 +250,7 @@ export const ItemDialog: React.FC<ItemDialogProps> = ({
         </div>
         <label>
           {t('generated.components.project_planner.plannerdialogs.tags_d3c9e52d')}
-          <input value={tagText} onChange={(event) => setTags(event.target.value)} placeholder="Bug, Feature, UI" />
+          <input name="tags" value={tagText} onChange={(event) => setTags(event.target.value)} placeholder={t('ui.inputExamples.bugFeatureUi')} />
           <small>{t('generated.components.project_planner.plannerdialogs.separate_multiple_tags_with_commas_94bb76c8')}</small>
         </label>
         {onCopyAgentPrompt && (

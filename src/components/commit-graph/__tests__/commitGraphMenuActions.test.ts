@@ -205,7 +205,7 @@ describe('commit graph menu localization', () => {
       const messages = {
         root: ['Root-Commit kann nicht interaktiv gerebased werden.', 'The root commit cannot be interactively rebased.'],
         'off-head': ['Commit liegt nicht auf dem aktuellen HEAD-Pfad.', 'The commit is not on the current HEAD path.'],
-        merge: ['Interaktiver Rebase mit Merge-Commits wird hier nicht unterstuetzt.', 'Interactive rebases containing merge commits are not supported here.'],
+        merge: ['Interaktiver Rebase mit Merge-Commits wird hier nicht unterstützt.', 'Interactive rebases containing merge commits are not supported here.'],
       };
       expect(result.setToast).toHaveBeenCalledExactlyOnceWith({ msg: messages[reason][language === 'de' ? 0 : 1], isError: true });
     },
@@ -305,8 +305,8 @@ describe('commit graph menu localization', () => {
 
     result.actions.find((action) => action.icon === 'RH')?.action();
     expect(result.getConfirmDialog()).toMatchObject({
-      title: 'Hard Reset ausfuehren?',
-      consequences: 'Lokale nicht-gesicherte Aenderungen gehen verloren.',
+      title: 'Hard Reset ausführen?',
+      consequences: 'Lokale nicht-gesicherte Änderungen gehen verloren.',
     });
   });
 

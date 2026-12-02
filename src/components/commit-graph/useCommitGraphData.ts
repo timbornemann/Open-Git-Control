@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n';
 import { errorMessage, isGitOperationAborted, requestDeferredFrame, cancelDeferredFrame, cancelDeferredRetry } from './commitGraphRequestUtils';
 import { useCachedResult } from '@/data/resourceHooks';
 import type { BranchHeadProblem } from '@/shared/ipc/branchRecovery';
@@ -55,6 +56,7 @@ export const useCommitGraphData = ({
   const lastCommitHistoryVersionRef = useRef(historyVersion);
   const lastRevisionRef = useRef(revision);
   useCachedResult(graphQueryKey(graphScopeKey));
+  const { t } = useI18n();
   const cachedAtMount = repoPath ? getGraphCacheEntry(repoPath, showSecondaryHistory) : undefined;
   const [layout, setLayout] = useState<GraphLayout | null>(() => cachedAtMount?.layout || null);
   const [commitCount, setCommitCount] = useState(() => cachedAtMount?.commits.length || 0);
@@ -168,7 +170,7 @@ export const useCommitGraphData = ({
           return;
         }
         const message = errorMessage(error);
-        setLoadError(message || 'Failed to fetch commits.');
+        setLoadError(message);
         if (isRepoUnavailableError(message)) {
           setLayout(null);
           layoutRef.current = null;
@@ -472,7 +474,7 @@ export const useCommitGraphData = ({
     workingTreeStatus,
     loading: isInitialLoading,
     loadingMore,
-    loadError,
+    loadError: loadError === '' ? t('ui.failures.commitsRead') : loadError,
     headProblem,
     hasMoreCommits,
     refreshCommits,

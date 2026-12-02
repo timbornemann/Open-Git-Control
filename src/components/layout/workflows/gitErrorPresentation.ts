@@ -77,7 +77,7 @@ export function prepareGitErrorNotification(message: NotificationMessage, read: 
               ![...remote.fetchUrls, ...remote.pushUrls].includes(context.url) ||
               (context.connectionId !== undefined && context.connectionId !== boundAccount)
             )
-              throw new Error('Remote endpoint or account binding changed. Review the remote configuration.');
+              throw new Error(t('ui.failures.bindingChanged'));
           }
           if (!needsContext || current()) return work();
         })

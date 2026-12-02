@@ -65,7 +65,7 @@ describe('keyboard shortcuts settings', () => {
     expect(row('pull').textContent).toContain('StrgUmschaltL');
     expect(row('push').textContent).toContain('StrgUmschaltU');
     expect(host.textContent).toContain('Repository-Aktionen');
-    expect(row('commit').textContent).toContain('StrgEnter');
+    expect(row('commit').textContent).toContain('StrgEingabe');
     expect(button('fetch', 0).getAttribute('aria-label')).toContain('Fetch ändern');
     act(() => root.unmount());
     root = createRoot(host);

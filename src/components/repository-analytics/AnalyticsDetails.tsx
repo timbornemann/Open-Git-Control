@@ -27,7 +27,7 @@ export function AnalyticsDetailsView({ snapshot, kind, onFile, onPath }: Props) 
   );
 }
 function PaginatedAnalyticsDetails({ snapshot, kind, onFile, onPath }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [page, setPage] = useState(0);
   const [data, setData] = useState<AnalyticsDetails | null>(null);
   const [pending, setPending] = useState(false);
@@ -91,7 +91,7 @@ function PaginatedAnalyticsDetails({ snapshot, kind, onFile, onPath }: Props) {
       )}
       <div className="analytics-pagination">
         <span>
-          {total ? `${count(page * 50 + 1)}–${count(Math.min(total, (page + 1) * 50))} / ${count(total)}` : '0'}
+          {total ? `${count(page * 50 + 1, locale)}–${count(Math.min(total, (page + 1) * 50), locale)} / ${count(total, locale)}` : '0'}
           {!data && total >= 100 ? t('ui.analyticsDetails.savedPreview2') : ''}
         </span>
         <Button size="xs" disabled={page === 0 || pending} onClick={() => setPage((value) => value - 1)}>
@@ -110,7 +110,7 @@ function PaginatedAnalyticsDetails({ snapshot, kind, onFile, onPath }: Props) {
   );
 }
 function ChangeRow({ row, directory, onFile, onPath }: { row: AnalyticsChanges; directory: boolean; onFile: Props['onFile']; onPath: Props['onPath'] }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <tr>
       <td title={row.path}>
@@ -119,18 +119,19 @@ function ChangeRow({ row, directory, onFile, onPath }: { row: AnalyticsChanges; 
         </button>
         {row.oldPath && <small>← {row.oldPath}</small>}
       </td>
-      <td>{count(row.changes)}</td>
+      <td>{count(row.changes, locale)}</td>
       <td>
         {row.binary && !row.additions && !row.deletions ? (
           t('ui.analyticsDetails.binaryLfs')
         ) : (
           <>
-            <span className="analytics-added">+{count(row.additions)}</span> / <span className="analytics-deleted">−{count(row.deletions)}</span>
+            <span className="analytics-added">+{count(row.additions, locale)}</span> /{' '}
+            <span className="analytics-deleted">−{count(row.deletions, locale)}</span>
           </>
         )}
       </td>
-      <td>{count(row.authors)}</td>
-      <td>{dateLabel(row.lastChanged)}</td>
+      <td>{count(row.authors, locale)}</td>
+      <td>{dateLabel(row.lastChanged, locale)}</td>
       <td>
         <button className="analytics-link" onClick={() => onPath(row.path === '.' ? '' : row.path)}>
           {t('ui.analyticsDetails.analyze')}

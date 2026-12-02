@@ -1,3 +1,5 @@
+import { openSearchPanel, SearchQuery, setSearchQuery } from '@codemirror/search';
+import { I18nProvider, type AppLanguage } from '@/i18n';
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -35,6 +37,32 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe('working-file editor run navigation', () => {
+  it('translates an open search panel without changing the document, selection or search query', async () => {
+    const renderLanguage = (language: AppLanguage) =>
+      act(async () =>
+        root.render(
+          <I18nProvider language={language}>
+            <WorkingDirectoryCodeEditor path="notes.txt" value="first second" onChange={change} onSave={vi.fn()} />
+          </I18nProvider>,
+        ),
+      );
+    await renderLanguage('en');
+    const editor = view();
+    act(() => {
+      editor.dispatch({ selection: { anchor: 1, head: 4 } });
+      openSearchPanel(editor);
+      editor.dispatch({ effects: setSearchQuery.of(new SearchQuery({ search: 'second', replace: 'next' })) });
+    });
+    expect(host.querySelector<HTMLInputElement>('[aria-label="Find"]')?.value).toBe('second');
+    await renderLanguage('de');
+    expect(view()).toBe(editor);
+    expect(editor.state.doc.toString()).toBe('first second');
+    expect(editor.state.selection.main.anchor).toBe(1);
+    expect(editor.state.selection.main.head).toBe(4);
+    expect(host.querySelector<HTMLInputElement>('[aria-label="Suchen"]')?.value).toBe('second');
+    expect(host.querySelector<HTMLInputElement>('[aria-label="Ersetzen"]')?.value).toBe('next');
+  });
+
   it('changes and disables save shortcuts without recreating the editor or losing its text and selection', async () => {
     const save = vi.fn();
     await act(async () => root.render(<WorkingDirectoryCodeEditor path="notes.txt" value="unsaved text" onChange={change} onSave={save} />));

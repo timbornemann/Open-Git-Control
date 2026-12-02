@@ -4,24 +4,24 @@ import type { SecretScanFindingDto } from '@/types/gitDtos';
 import './secretScanFindings.css';
 
 const RULE_LABELS: Record<string, string> = {
-  'openai-project-api-key': 'OpenAI Project API Key',
-  'openai-service-account-api-key': 'OpenAI Service Account API Key',
-  'anthropic-api-key': 'Anthropic API Key',
-  'google-api-key': 'Google API Key',
-  'groq-api-key': 'Groq API Key',
-  'openrouter-api-key': 'OpenRouter API Key',
-  'hugging-face-access-token': 'Hugging Face Access Token',
-  'replicate-api-token': 'Replicate API Token',
-  'xai-api-key': 'xAI API Key',
-  'perplexity-api-key': 'Perplexity API Key',
-  'together-ai-api-key': 'Together AI API Key',
-  'fireworks-ai-api-key': 'Fireworks AI API Key',
-  'aws-access-key-id': 'AWS Access Key ID',
-  'github-token': 'GitHub Token',
-  'github-fine-grained-pat': 'GitHub Token (fine-grained)',
-  'slack-token': 'Slack Token',
-  'stripe-live-key': 'Stripe Live Key',
-  'jwt-token': 'JSON Web Token (JWT)',
+  'openai-project-api-key': 'ui.secretScanRules.openaiProjectApiKey',
+  'openai-service-account-api-key': 'ui.secretScanRules.openaiServiceAccountApiKey',
+  'anthropic-api-key': 'ui.secretScanRules.anthropicApiKey',
+  'google-api-key': 'ui.secretScanRules.googleApiKey',
+  'groq-api-key': 'ui.secretScanRules.groqApiKey',
+  'openrouter-api-key': 'ui.secretScanRules.openrouterApiKey',
+  'hugging-face-access-token': 'ui.secretScanRules.huggingFaceAccessToken',
+  'replicate-api-token': 'ui.secretScanRules.replicateApiToken',
+  'xai-api-key': 'ui.secretScanRules.xaiApiKey',
+  'perplexity-api-key': 'ui.secretScanRules.perplexityApiKey',
+  'together-ai-api-key': 'ui.secretScanRules.togetherAiApiKey',
+  'fireworks-ai-api-key': 'ui.secretScanRules.fireworksAiApiKey',
+  'aws-access-key-id': 'ui.secretScanRules.awsAccessKeyId',
+  'github-token': 'ui.secretScanRules.githubToken',
+  'github-fine-grained-pat': 'ui.secretScanRules.githubFineGrainedPat',
+  'slack-token': 'ui.secretScanRules.slackToken',
+  'stripe-live-key': 'ui.secretScanRules.stripeLiveKey',
+  'jwt-token': 'ui.secretScanRules.jwtToken',
 };
 
 /** Only backend-redacted context is displayed. Missing redaction fails closed. */
@@ -67,7 +67,8 @@ export function SecretScanFindings({ findings }: { findings: SecretScanFindingDt
     if (['credential-assignment', 'high-entropy-assignment', 'configuration-secret-assignment'].includes(ruleId)) {
       return t('ui.secretScanFindings.possibleCredentials');
     }
-    return RULE_LABELS[ruleId] ?? ruleId;
+    const key = RULE_LABELS[ruleId];
+    return key ? t(key) : ruleId;
   };
 
   return (
@@ -93,7 +94,7 @@ export function SecretScanFindings({ findings }: { findings: SecretScanFindingDt
                       <strong>{t('ui.secretScanFindings.lineLineNumber', { lineNumber: finding.lineNumber })}</strong>
                       <span>{sourceLabels[finding.source]}</span>
                       <span className={`secret-scan-finding__severity secret-scan-finding__severity--${finding.severity}`}>
-                        {t('ui.secretScanFindings.risk')} {severityLabels[finding.severity]}
+                        {t('ui.secretScanFindings.riskLevel', { level: severityLabels[finding.severity] })}
                       </span>
                     </div>
                     <div className="secret-scan-finding__rule" title={finding.ruleId}>

@@ -25,7 +25,9 @@ export function secretScanNotification(
     complete: t('ui.secretScanNotification.secretScanCompleted'),
   };
   const count = (value: number) => value.toLocaleString(locale);
-  const lines = scan ? t('ui.secretScanNotification.checkedLinesLinesChecked', { checkedLines: count(scan.checkedLines) }) : undefined;
+  const lines = scan
+    ? t('ui.secretScanNotification.checkedLinesLinesChecked', { checkedLines: count(scan.checkedLines), total: scan.checkedLines })
+    : undefined;
   const total = scan?.totalCommits ?? 0;
   const knownTotal = (phase === 'history' || phase === 'tags') && total > 0;
   const completed = Math.min(total, Math.max(0, scan?.processedCommits ?? 0));
@@ -40,7 +42,7 @@ export function secretScanNotification(
           })
         : undefined;
   const counts = knownTotal
-    ? t('ui.secretScanNotification.countCount2CommitsLines', { count: count(completed), count2: count(total), lines: String(lines) })
+    ? t('ui.secretScanNotification.countCount2CommitsLines', { count: count(completed), count2: count(total), total, lines: String(lines) })
     : lines;
   const fallback = secretScanFallbackDetail(scope, t);
   return {
@@ -48,7 +50,9 @@ export function secretScanNotification(
     detail:
       [
         counts,
-        scan?.reusedCommits ? t('ui.secretScanNotification.reusedCommitsPreparedCommitChecksReused', { reusedCommits: count(scan.reusedCommits) }) : undefined,
+        scan?.reusedCommits
+          ? t('ui.secretScanNotification.reusedCommitsPreparedCommitChecksReused', { reusedCommits: count(scan.reusedCommits), total: scan.reusedCommits })
+          : undefined,
         scopeDetail,
         fallback,
       ]

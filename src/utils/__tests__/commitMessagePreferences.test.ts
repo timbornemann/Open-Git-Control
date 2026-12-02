@@ -15,7 +15,7 @@ const en: CatalogTranslateFn = (key, variables) => translateFromCatalog('en', ke
 
 describe('commitMessagePreferences', () => {
   it('returns localized style labels with a conventional fallback', () => {
-    expect(getCommitMessageStyleLabel('plain', de)).toBe('Plain');
+    expect(getCommitMessageStyleLabel('plain', de)).toBe('Einfach');
     expect(getCommitMessageStyleLabel('detailed', en)).toBe('Detailed');
     expect(getCommitMessageStyleLabel('conventional', en)).toBe('Conventional Commits');
     expect(getCommitMessageStyleLabel('unknown' as never, de)).toBe('Conventional Commits');

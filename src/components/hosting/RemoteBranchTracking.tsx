@@ -36,11 +36,7 @@ export function RemoteBranchTracking({
             {t('ui.remoteBranchTracking.setAsUpstream')}
           </Button>
         </ActionRequirement>
-        {remote && (
-          <small>
-            {t('ui.remoteBranchTracking.newTracking')}: {snapshot.branch} → {remote}/{targetBranch}
-          </small>
-        )}
+        {remote && <small>{t('ui.remoteBranchTracking.newTrackingBranch', { branch: snapshot.branch ?? '', remote, target: targetBranch })}</small>}
       </div>
     </div>
   );

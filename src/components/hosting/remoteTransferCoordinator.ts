@@ -1,3 +1,4 @@
+import { localizeError } from '@/shared/utilityMessages';
 import type { CatalogTranslateFn } from '@/i18n';
 import { addSecretScanFindingPaths } from '@/services/repositorySecretScanAllowlistClient';
 import { transferClient } from '@/services/hostingClient';
@@ -58,11 +59,7 @@ export class RemoteTransferCoordinator {
       await operation();
     } catch (reason) {
       if (generation !== this.generation || this.context !== remoteTransferContextKey(this.environment.getContext())) return;
-      const error = this.cancelled
-        ? this.environment.t('ui.remoteTransferCoordinator.transferCancelled')
-        : reason instanceof Error
-          ? reason.message
-          : String(reason);
+      const error = this.cancelled ? this.environment.t('ui.remoteTransferCoordinator.transferCancelled') : localizeError(reason, this.environment.t);
       this.set({
         phase: this.cancelled && !this.state.batch ? 'idle' : 'result',
         busy: false,

@@ -175,7 +175,7 @@ export const CommitContextMenu: React.FC<CommitContextMenuProps> = ({
                     className="ctx-menu-merge-item"
                     onClick={() => onMergeCommit(mergeContextPayload.hash, mergeContextPayload.shortHash)}
                   >
-                    {t('generated.components.layout.main.mainprimarypane.merge_83b759bf')} {mergeContextPayload.shortHash}
+                    {t('ui.commitContextMenu.mergeCommit', { hash: mergeContextPayload.shortHash })}
                     <span className="ctx-menu-merge-item-hint">{t('generated.components.commit_graph.commitcontextmenu.git_merge_commit_hash_71f2f1a9')}</span>
                     <span className="ctx-menu-help">{t('ui.commitContextMenu.mergesThisPointInHistoryIntoYour')}</span>
                   </button>

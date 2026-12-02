@@ -574,7 +574,7 @@ export const useWorkspaceDomain = ({
               defaultValue: 'none',
               options: LICENSE_TEMPLATE_OPTIONS.map((option) => ({
                 value: option.value,
-                label: option.value === 'none' ? t('ui.useWorkspaceDomain.noLicense') : option.label,
+                label: option.value === 'none' ? t('utils.license.none') : option.label,
               })),
             },
             {

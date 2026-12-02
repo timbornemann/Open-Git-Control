@@ -1,3 +1,4 @@
+import { hostingResultLabel } from './hostingLabels';
 import { Button } from '@/components/ui/Button';
 import { useState } from 'react';
 import type { HostingChangeRequest, HostingStatus } from '@/types/hostingDtos';
@@ -21,13 +22,11 @@ export function HostingChangeRequestChecks({ change }: { change: HostingChangeRe
       </Button>
       {status && (
         <>
-          <p>
-            {t('ui.hostingChangeRequestChecks.ci')}
-            {status.state}
-          </p>
+          <p>{t('ui.hostingChangeRequestChecks.ciState', { state: hostingResultLabel(status.state, t) })}</p>
           {status.checks.map((check) => (
             <p key={check.id}>
-              {check.name}: {check.status} {check.htmlUrl && <Button onClick={() => void openExternalUrl(check.htmlUrl!)}>{t('ui.common.open')}</Button>}
+              {check.name}: {hostingResultLabel(check.status, t)}{' '}
+              {check.htmlUrl && <Button onClick={() => void openExternalUrl(check.htmlUrl!)}>{t('ui.common.open')}</Button>}
             </p>
           ))}
         </>

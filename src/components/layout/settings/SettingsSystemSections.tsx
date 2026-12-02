@@ -79,8 +79,11 @@ export const SettingsUpdatesSection = ({
       </dl>
       {ai.updaterStatus?.state === 'downloading' && (
         <p className={hintClass(variant)}>
-          {t('generated.components.layout.settingsmaincontent.download_d9eb7f3e')}: {(ai.updaterStatus.downloadPercent || 0).toFixed(1)}% (
-          {ai.formatBytes(ai.updaterStatus.transferred)} / {ai.formatBytes(ai.updaterStatus.total)})
+          {t('ui.settingsSystemSections.downloadProgress', {
+            percent: (ai.updaterStatus.downloadPercent || 0).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+            transferred: ai.formatBytes(ai.updaterStatus.transferred),
+            total: ai.formatBytes(ai.updaterStatus.total),
+          })}
         </p>
       )}
       {variant === 'sidebar' && ai.updaterStatus?.releaseNotes && (

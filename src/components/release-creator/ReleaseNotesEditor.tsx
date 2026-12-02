@@ -15,11 +15,14 @@ type Props = {
 };
 
 export function ReleaseNotesEditor({ body, disabled, onChange }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const handleMarkdownPreviewClick = useMarkdownPreviewNavigation();
   const editorId = useId();
   const [preview, setPreview] = useState(false);
-  const html = useMemo(() => (preview ? applyMarkdownPreviewImageDataUrls(renderMarkdownToSanitizedHtml(body), {}, true) : ''), [body, preview]);
+  const html = useMemo(
+    () => (preview ? applyMarkdownPreviewImageDataUrls(renderMarkdownToSanitizedHtml(body), {}, true, language) : ''),
+    [body, preview, language],
+  );
   const label = t('generated.components.releasecreator.release_notes_markdown_3ec01efd');
 
   return (

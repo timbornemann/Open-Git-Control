@@ -2,7 +2,7 @@ import React from 'react';
 import { ChevronDown, Play, Square } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { REPOSITORY_RUN_ACTION_IDS, type RepositoryRunActionId, type RepositoryRunConfigStateDto, type RepositoryRunStateDto } from '@/types/repositoryRun';
-import { RUN_PROGRAM_LABELS, getRepositoryRunPrerequisiteIssues } from '@/shared/repositoryRunPrerequisites';
+import { runProgramLabel, getRepositoryRunPrerequisiteIssues } from '@/shared/repositoryRunPrerequisites';
 
 type Props = {
   activeRepo: string | null;
@@ -32,7 +32,7 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
   onOpenSettings,
   onClose,
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const isRunning = repositoryRun?.status === 'running';
   const hasCompletedRun = Boolean(repositoryRun && !isRunning);
   const runAction = (action: RepositoryRunActionId) => {
@@ -81,7 +81,8 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
         >
           <span className="topbar-dropdown-item-label">{t('ui.repositoryRunMenu.openLatestRun')}</span>
           <span className="topbar-dropdown-item-hint">
-            {repositoryRun?.action.toUpperCase()} • {repositoryRun?.status === 'succeeded' ? t('ui.repositoryRunMenu.succeeded') : t('ui.common.failed')}
+            {repositoryRun && t('ui.runActions.' + repositoryRun.action).toLocaleUpperCase(locale)} •{' '}
+            {repositoryRun?.status === 'succeeded' ? t('ui.repositoryRunMenu.succeeded') : t('ui.common.failed')}
           </span>
         </button>
       )}
@@ -96,7 +97,7 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
               {!configured
                 ? t('ui.repositoryRunMenu.notConfiguredYet')
                 : missing.length
-                  ? t('ui.repositoryRunMenu.missingMissingRecheckOnStart', { missing: missing.map((program) => RUN_PROGRAM_LABELS[program]).join(', ') })
+                  ? t('ui.repositoryRunMenu.missingMissingRecheckOnStart', { missing: missing.map((program) => runProgramLabel(program, t)).join(', ') })
                   : unknown.length
                     ? t('ui.repositoryRunMenu.recheckRequiredProgramsOnStart')
                     : t('ui.repositoryRunMenu.runConfiguredAction')}
