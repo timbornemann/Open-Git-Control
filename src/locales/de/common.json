@@ -414,7 +414,7 @@
           "select_a_model_315c6c35": "Modell auswählen",
           "e_g_gemini_3_flash_preview_a0298c24": "z.B. gemini-3-flash-preview",
           "e_g_llama3_1_8b_4b26492e": "z.B. llama3.1:8b",
-          "commit_message_style_7c33ede9": "Commit-Message Stil",
+          "commit_message_style_7c33ede9": "Stil der Commit-Nachricht",
           "example_for_this_style_de3f82d9": "Beispiel für diesen Stil",
           "confirm_dangerous_git_operations_29652f4d": "Gefährliche Git-Operationen bestätigen",
           "enable_secret_scan_before_push_f9ff2883": "Secret-Scan vor Push aktivieren",
@@ -985,7 +985,7 @@
           "last_commit_6e505570": "Letzter Commit",
           "cancel_running_ai_auto_commit_76ac067a": "Laufenden KI Auto-Commit abbrechen",
           "ai_generating_3587dac6": "KI generiert...",
-          "ai_message_5546e8b1": "KI Message",
+          "ai_message_5546e8b1": "KI-Nachricht",
           "ai_decides_staging_commit_messages_automatically_97a774eb": "KI entscheidet Staging + Commit-Nachrichten automatisch.",
           "enable_ai_auto_commit_in_settings_first_6a044c8d": "In Settings zuerst KI Auto-Commit aktivieren.",
           "ai_is_working_2f3bf7e0": "KI arbeitet...",
@@ -1053,14 +1053,14 @@
           "no_running_ai_auto_commit_found_2b61aefa": "Kein laufender KI Auto-Commit gefunden.",
           "cancellation_requested_c2ba3e99": "Abbruch angefordert...",
           "could_not_cancel_ai_auto_commit_98ec4d8d": "KI Auto-Commit konnte nicht abgebrochen werden.",
-          "please_describe_the_changes_for_the_commit_message_3c7330a3": "Bitte beschreibe die Änderungen für die Commit-Message.",
-          "could_not_create_ai_commit_message_ee54707d": "KI Commit-Message konnte nicht erstellt werden."
+          "please_describe_the_changes_for_the_commit_message_3c7330a3": "Bitte beschreibe die Änderungen für die Commit-Nachricht.",
+          "could_not_create_ai_commit_message_ee54707d": "Die KI-Commit-Nachricht konnte nicht erstellt werden."
         },
         "useaicommitmessagedialog": {
-          "ai_commit_message_from_notes_ef03f5be": "KI Commit-Message aus Notizen",
+          "ai_commit_message_from_notes_ef03f5be": "KI-Commit-Nachricht aus Notizen",
           "enter_bullet_points_or_a_short_description_of_the_change_5e34114c": "Gib Stichpunkte oder eine kurze Beschreibung der Änderungen ein.",
           "e_g_fixed_login_error_validated_settings_added_tests_9243134e": "z.B. Login-Fehler behoben, Settings validiert, Tests ergänzt...",
-          "uses_the_central_ai_commit_message_settings_8fb636c2": "Verwendet die zentralen KI-Commit-Message-Einstellungen.",
+          "uses_the_central_ai_commit_message_settings_8fb636c2": "Verwendet die zentralen Einstellungen für KI-Commit-Nachrichten.",
           "only_fills_commit_title_and_description_03623172": "Füllt nur Commit-Titel und Beschreibung aus.",
           "generate_c29b0144": "Generieren"
         },
