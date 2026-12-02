@@ -657,6 +657,7 @@
     }
   },
   "fileViewer": {
+    "lfsSize": "Git LFS · {size}",
     "stagingSaved": "Staging gespeichert.",
     "workingFileSaved": "Arbeitsdatei gespeichert.",
     "gitIndexStaging": "Git-Index · Staging",

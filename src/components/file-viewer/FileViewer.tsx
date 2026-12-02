@@ -207,7 +207,9 @@ export function FileViewer({
       )}
       {document.preview?.lfs && (
         <div className="file-viewer-notice">
-          Git LFS · {(document.preview.lfs.bytes / 1024 / 1024).toLocaleString(locale, { maximumFractionDigits: 1 })} MiB
+          {t('ui.fileViewer.lfsSize', {
+            size: t('native.byteSize.MiB', { value: (document.preview.lfs.bytes / 1024 / 1024).toLocaleString(locale, { maximumFractionDigits: 1 }) }),
+          })}
         </div>
       )}
       {textFile && document.preview?.readOnlyReason && tab !== 'diff' && <div className="file-viewer-notice">{document.preview.readOnlyReason}</div>}

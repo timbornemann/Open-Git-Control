@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n';
+import { RichMessage } from '@/components/ui/RichMessage';
 import { storageClient } from '@/services/storageClient';
 import type { CompletedRecoveryBackup, MaintenanceRequest, StorageOverview } from '@/shared/ipc/storageMaintenance';
 import { SettingsDisclosure, SettingsSection, SettingsSwitch, type SettingsSectionProps } from './SettingsSectionPrimitives';
@@ -116,9 +117,9 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
                 {overview.groups.map((group) => (
                   <tr key={group.category}>
                     <th scope="row">{storageCategoryLabel(group.category, t)}</th>
-                    <td>{formatStorageBytes(group.bytes, locale)}</td>
-                    <td>{group.budget === null ? '—' : formatStorageBytes(group.budget, locale)}</td>
-                    <td>{formatStorageBytes(group.reclaimableBytes, locale)}</td>
+                    <td>{formatStorageBytes(group.bytes, locale, t)}</td>
+                    <td>{group.budget === null ? '—' : formatStorageBytes(group.budget, locale, t)}</td>
+                    <td>{formatStorageBytes(group.reclaimableBytes, locale, t)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -178,13 +179,13 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
                   <summary>
                     {t('ui.settingsStorageSection.cleanupResult', {
                       date: new Date(report.finishedAt).toLocaleString(locale),
-                      size: formatStorageBytes(report.removedBytes, locale),
+                      size: formatStorageBytes(report.removedBytes, locale, t),
                       files: t('ui.counts.files', { count: report.removedFiles, value: report.removedFiles }),
                     })}
                   </summary>
                   {[...(report.removed || []), ...report.deferred].map((item, i) => (
                     <p key={i}>
-                      {storageReasonLabel(item.reason, t)}: <code>{item.path}</code>
+                      <RichMessage messageKey="ui.common.labelValue" values={{ label: storageReasonLabel(item.reason, t), value: <code>{item.path}</code> }} />
                     </p>
                   ))}
                   {report.removedRepositories.map((repo) => (

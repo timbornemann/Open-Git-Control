@@ -91,7 +91,7 @@ export function useStagingLfs(
   const filesBySource = useMemo(() => new Map(data?.files.map((file) => [`${file.source}:${file.path}`, file]) ?? []), [data]);
   const stateFor = (filePath: string, section: FileSection) => filesBySource.get(`${section === 'staged' ? 'staged' : 'unstaged'}:${filePath}`);
   const recommendationTitle = (file: GitLfsFileState): string => {
-    const size = `${(file.bytes / 1024 / 1024).toLocaleString(locale, { maximumFractionDigits: 1 })} MiB`;
+    const size = t('native.byteSize.MiB', { value: (file.bytes / 1024 / 1024).toLocaleString(locale, { maximumFractionDigits: 1 }) });
     return file.recommendation === 'asset'
       ? t('ui.useStagingLfs.gitLfsRecommendedLargeMediaAssetFile', { size })
       : t('ui.useStagingLfs.gitLfsRecommendedLargeBinaryFileSize', { size });

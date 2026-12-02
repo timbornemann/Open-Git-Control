@@ -20,8 +20,8 @@ const ENCODING_LABELS: Record<TextFileEncodingDto, string> = {
   latin1: 'Latin-1',
 };
 
-const formatBytes = (bytes: number, locale: string): string => {
-  if (bytes < 1024) return `${bytes.toLocaleString(locale)} B`;
+const formatBytes = (bytes: number, locale: string, t: CatalogTranslateFn): string => {
+  if (bytes < 1024) return t('native.byteSize.B', { value: bytes.toLocaleString(locale) });
   const units = ['KB', 'MB', 'GB'];
   let value = bytes;
   let index = -1;
@@ -29,7 +29,7 @@ const formatBytes = (bytes: number, locale: string): string => {
     value /= 1024;
     index += 1;
   } while (value >= 1024 && index < units.length - 1);
-  return `${value.toLocaleString(locale, { maximumFractionDigits: 1 })} ${units[index]}`;
+  return t('native.byteSize.' + units[index], { value: value.toLocaleString(locale, { maximumFractionDigits: 1 }) });
 };
 
 const formatDate = (value: string, locale: string): string => {
@@ -52,7 +52,7 @@ export const WorkingDirectoryFileStatusBar: React.FC<Props> = ({ text, encoding,
   return (
     <div className="working-file-viewer__status" aria-label={t('ui.workingDirectoryFileStatusBar.fileInformation')}>
       <span data-file-metric="bytes" title={t('ui.workingDirectoryFileStatusBar.sizeOfTheCurrentEditorContent')}>
-        {formatBytes(bytes, locale)}
+        {formatBytes(bytes, locale, t)}
       </span>
       <span data-file-metric="characters">{t('ui.counts.characters', { count: metrics.characters, value: metrics.characters.toLocaleString(locale) })}</span>
       <span data-file-metric="words">{t('ui.counts.words', { count: metrics.words, value: metrics.words.toLocaleString(locale) })}</span>

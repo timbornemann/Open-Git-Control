@@ -44,9 +44,10 @@ export function storageReasonLabel(reason: string, t: CatalogTranslateFn): strin
   };
   return reasons[reason] ? t(reasons[reason]) : reason;
 }
-export function formatStorageBytes(bytes: number, locale: string): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 ** 2) return `${(bytes / 1024).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KiB`;
-  if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MiB`;
-  return `${(bytes / 1024 ** 3).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} GiB`;
+export function formatStorageBytes(bytes: number, locale: string, t: CatalogTranslateFn): string {
+  const unit = bytes < 1024 ? 0 : bytes < 1024 ** 2 ? 1 : bytes < 1024 ** 3 ? 2 : 3;
+  const precision = [0, 1, 1, 2][unit];
+  return t('native.byteSize.' + ['B', 'KiB', 'MiB', 'GiB'][unit], {
+    value: (bytes / 1024 ** unit).toLocaleString(locale, { minimumFractionDigits: precision, maximumFractionDigits: precision }),
+  });
 }

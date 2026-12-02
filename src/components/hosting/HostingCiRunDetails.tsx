@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { Box, ChevronRight, Download, ExternalLink, FileText, Layers, Loader2, Play, RotateCw, Square } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
-import { useI18n } from '@/i18n';
+import { useI18n, type CatalogTranslateFn } from '@/i18n';
 import { formatDateTime } from '@/utils/dateTime';
 import type { HostingArtifact, HostingCapabilities, HostingJob, HostingLog, HostingPage, HostingRun } from '@/types/hostingDtos';
 import { HostingStateBadge } from './HostingStateBadge';
@@ -28,9 +28,11 @@ type Props = {
   onManualJob: (id: string) => void;
 };
 
-const formatArtifactSize = (size: number, locale: string) => {
+const formatArtifactSize = (size: number, locale: string, t: CatalogTranslateFn) => {
   const unit = Math.min(4, Math.max(0, Math.floor(Math.log2(Math.max(1, size)) / 10)));
-  return `${(size / 1024 ** unit).toLocaleString(locale, { maximumFractionDigits: unit ? 1 : 0 })} ${['B', 'KiB', 'MiB', 'GiB', 'TiB'][unit]}`;
+  return t('native.byteSize.' + ['B', 'KiB', 'MiB', 'GiB', 'TiB'][unit], {
+    value: (size / 1024 ** unit).toLocaleString(locale, { maximumFractionDigits: unit ? 1 : 0 }),
+  });
 };
 
 function CiArtifact({ artifact, busy, onDownload }: { artifact: HostingArtifact; busy: boolean; onDownload: (id: string) => void }) {
@@ -42,7 +44,7 @@ function CiArtifact({ artifact, busy, onDownload }: { artifact: HostingArtifact;
       <div className="hosting-ci-artifact__identity">
         <strong>{artifact.name}</strong>
         <span>
-          {artifact.size !== undefined && formatArtifactSize(artifact.size, locale)}
+          {artifact.size !== undefined && formatArtifactSize(artifact.size, locale, t)}
           {artifact.expiresAt && (
             <span>
               {t('ui.hostingCiRunDetails.availableUntilDate', { date: formatDateTime(artifact.expiresAt, locale, { dateStyle: 'short', timeStyle: 'short' }) })}

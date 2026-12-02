@@ -167,7 +167,7 @@ export function BranchBackupSettings() {
           {!overview.directoryError && (
             <div className="backup-total">
               <HardDrive size={16} aria-hidden="true" />
-              <strong>{formatStorageBytes(overview.totalBytes, locale)}</strong>
+              <strong>{formatStorageBytes(overview.totalBytes, locale, t)}</strong>
               <span>{t('ui.branchBackupSettings.versionsAtDestination', { versions: versionCount(overview.versionCount, t) })}</span>
             </div>
           )}
@@ -247,6 +247,7 @@ function RepositoryBackupRow({
   const size = formatStorageBytes(
     repo.versions.reduce((sum, version) => sum + version.bytes, 0),
     locale,
+    t,
   );
   return (
     <article className="backup-repository" aria-label={name}>
@@ -289,7 +290,7 @@ function RepositoryBackupRow({
                   <time dateTime={new Date(version.verifiedAt).toISOString()}>{date(version.verifiedAt)}</time>
                   {index === 0 && <small> · {t('ui.branchBackupSettings.newest')}</small>}
                 </span>
-                <span>{formatStorageBytes(version.bytes, locale)}</span>
+                <span>{formatStorageBytes(version.bytes, locale, t)}</span>
                 <Button size="xs" variant="ghost" disabled={disabled || saving} onClick={() => onRemove(version.id)}>
                   {t('ui.branchBackupSettings.delete')}
                 </Button>

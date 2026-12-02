@@ -1,5 +1,5 @@
 import { handleNativeRequest } from '../../handleNativeRequest';
-import { getLocale } from '../../../../src/shared/languages';
+import { getLocale, type AppLanguage } from '../../../../src/shared/languages';
 import { nativeText, NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import * as path from 'node:path';
 import { BrowserWindow, dialog } from 'electron';
@@ -61,9 +61,8 @@ export function registerBranchBackupHandlers(backups: BranchBackupService) {
       const language = readSettings().language;
       const count = preview.remove.length;
       const bytes = preview.remove.reduce((sum, backup) => sum + backup.bytes, 0);
-      const locale = getLocale(language);
-      const size = formatBackupSize(bytes, locale);
-      const date = preview.remove.length === 1 ? new Date(preview.remove[0].verifiedAt).toLocaleString(locale) : '';
+      const size = formatBackupSize(bytes, language);
+      const date = preview.remove.length === 1 ? new Date(preview.remove[0].verifiedAt).toLocaleString(getLocale(language)) : '';
       const options = {
         type: 'warning' as const,
         message: count === 1 ? nativeText(language, 'backup.removeOne') : nativeText(language, 'backup.removeMany', { count }),
@@ -83,9 +82,9 @@ export function registerBranchBackupHandlers(backups: BranchBackupService) {
 
 const absolutePath = (value: unknown): value is string => typeof value === 'string' && !value.includes('\0') && path.isAbsolute(value);
 
-function formatBackupSize(bytes: number, locale: string): string {
-  const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  if (bytes < 1024) return `${format.format(bytes)} B`;
-  if (bytes < 1024 ** 2) return `${format.format(bytes / 1024)} KiB`;
-  return `${format.format(bytes / 1024 ** 2)} MiB`;
+function formatBackupSize(bytes: number, language: AppLanguage): string {
+  const format = new Intl.NumberFormat(getLocale(language), { maximumFractionDigits: 1 });
+  if (bytes < 1024) return nativeText(language, 'byteSize.B', { value: format.format(bytes) });
+  if (bytes < 1024 ** 2) return nativeText(language, 'byteSize.KiB', { value: format.format(bytes / 1024) });
+  return nativeText(language, 'byteSize.MiB', { value: format.format(bytes / 1024 ** 2) });
 }

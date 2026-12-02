@@ -21,7 +21,7 @@ const formatBytes = (bytes: number, locale: string, t: CatalogTranslateFn): stri
     value /= 1024;
     unitIndex += 1;
   } while (value >= 1024 && unitIndex < units.length - 1);
-  return `${value.toLocaleString(locale, { maximumFractionDigits: 1 })} ${units[unitIndex]}`;
+  return t('native.byteSize.' + units[unitIndex], { value: value.toLocaleString(locale, { maximumFractionDigits: 1 }) });
 };
 
 const formatDate = (value: string, locale: string): string => {

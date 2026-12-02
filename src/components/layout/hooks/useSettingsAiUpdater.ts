@@ -95,16 +95,17 @@ export const useSettingsAiUpdater = ({ settings, onUpdateSettings, t, onToast }:
   };
 
   const formatBytes = (bytes: number | null): string => {
-    if (!bytes || !Number.isFinite(bytes) || bytes <= 0) return '0 B';
     const units = ['B', 'KB', 'MB', 'GB'];
-    let value = bytes;
+    let value = bytes && Number.isFinite(bytes) && bytes > 0 ? bytes : 0;
     let unitIndex = 0;
     while (value >= 1024 && unitIndex < units.length - 1) {
       value /= 1024;
       unitIndex += 1;
     }
     const precision = unitIndex === 0 ? 0 : 1;
-    return `${value.toLocaleString(getLocale(settings.language), { minimumFractionDigits: precision, maximumFractionDigits: precision })} ${units[unitIndex]}`;
+    return t('native.byteSize.' + units[unitIndex], {
+      value: value.toLocaleString(getLocale(settings.language), { minimumFractionDigits: precision, maximumFractionDigits: precision }),
+    });
   };
 
   const testConnection = async () => {

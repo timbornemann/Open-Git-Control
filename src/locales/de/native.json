@@ -1,4 +1,15 @@
 {
+  "byteSize": {
+    "B": "{value} B",
+    "KB": "{value} KB",
+    "MB": "{value} MB",
+    "GB": "{value} GB",
+    "TB": "{value} TB",
+    "KiB": "{value} KiB",
+    "MiB": "{value} MiB",
+    "GiB": "{value} GiB",
+    "TiB": "{value} TiB"
+  },
   "shortcuts": {
     "repo": {
       "label": "Repository",
