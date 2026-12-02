@@ -1,0 +1,2849 @@
+# Lokalisierungsprüfung
+
+Diese Checkliste erfasst jede Projektdatei einzeln. Ein offenes Kästchen bedeutet, dass die Prüfung dieser Datei noch aussteht. Ein Häkchen kennzeichnet eine gemeldete Prüfung. Die Dateikategorie beschreibt die Rolle im Projekt.
+
+## Prüfstand
+
+| Erfasste Dateien | Geprüft | Offen |
+| ---------------: | ------: | ----: |
+|             2699 |    2699 |     0 |
+
+Die Inventur begann mit 2.698 versionierten Projektdateien. Mit diesem Prüfprotokoll umfasst der Abschlussstand 2.699 versionierte Dateien. Jeder Pfad ist genau einmal und mit seiner Dateikategorie erfasst.
+
+## Abschlussbericht
+
+- **Sprachkataloge.** Deutsch und Englisch enthalten jeweils 13.670 Nachrichten und Listeneinträge. Jede der 154 Pluralnachrichten pro Sprache zählt einmal. Eine isoliert eingerichtete dritte Sprache bestätigte die freie Wortfolge und die Pluralauswahl sowie die Übersetzung von Regex-Fehlern, Laufberichten und Schema-Meldungen. Auch der TypeScript-Build mit dieser Sprache war erfolgreich.
+- **API-Hilfe.** Die Befehlsbeispiele verwenden einen gemeinsamen Platzhalter für den Beispiel-Token. Die Dokumentsprache folgt der aktiven Sprache. Alle vier angezeigten Befehle wurden auf Deutsch und Englisch einschließlich ihres JSON-Inhalts geprüft.
+- **Oberfläche.** Der JSX-Vergleich aller 34 geänderten Ansichtsdateien bestätigte die identische Elementstruktur, CSS-Klassen, Inline-Stile, Größen und Rollen.
+- **Vitest.** In 774 Testdateien bestanden insgesamt 5.918 von 5.921 Tests. Drei Electron-Tests wurden projektseitig übersprungen. Die bestandenen Tests verteilen sich auf 1.651 Komponententests in 259 Dateien, 1.725 weitere Tests unter `src/` in 198 Dateien und 2.542 Electron-Tests in 317 Dateien.
+- **Electron-Oberfläche.** In Deutsch und Englisch bestanden jeweils sechs Übungsgruppen zu Forensik-Regex, Verlaufssuche, Branch-Aufräumen, Repositoryabläufen, Kopieren und Ersetzen. Auch Start, Beenden, Neustart und der Archivtest mit drei JSON-Schema-Dialekten waren erfolgreich.
+- **Wiederherstellung.** 36 Rust-Tests bestanden. Zwei weitere sind im Projekt als ignoriert markiert. Clippy, Formatprüfung und eigenständiger Starttest waren erfolgreich.
+- **CI-Gesamtlauf.** Alle elf Skripttests, die Prüfungen von Katalogen, Schema- und Lizenzdateien, ESLint, Architektur- und Formatprüfung sowie der Produktionsbuild bestanden.
+
+## Prüfmeldungen
+
+- 89 Dateien geprüft. Die beiden HTML-Einstiegspunkte setzen die Dokumentsprache beim Start. Für die Electron-Bereiche Analyse, Systemwerkzeuge und Validierung wurden sichtbare Meldungen, Git- und CLI-Werte sowie Schemapfade geprüft. Die 42 Dateien unter `electron/__tests__/` enthalten Tests.
+- 62 Stylesheets geprüft. CSS-generierte Inhalte umfassen unter anderem Pfadtrenner, leere Pseudoelemente und das Warnsymbol für konfliktbehaftete Tags. Der zugehörige Tooltip ist lokalisiert.
+- 162 weitere Electron-Dateien geprüft. Für KI, Hosting, GitHub und Preload wurde die Herkunft sichtbarer Texte bis zur Anzeige verfolgt. Dazu zählen Pull- und Merge-Request-Begriffe, CI-Namen des Servers und Preload-Fehlermeldungen.
+- 181 Komponentendateien geprüft. Dabei wurden unter anderem Beschriftung-Wert-Paare, die Trefferzahl der Commit-Suche einschließlich ARIA-Beschriftung, kopierte Commit-Metadaten und die Anzeige der schreibgeschützten Dateiquelle korrigiert.
+- 185 weitere Komponentendateien geprüft. Zu den geprüften Anzeigen gehören Status- und Typbezeichnungen, Standardtexte, reine Symbolschaltflächen und Mengenangaben. Produktnamen, Git-Referenzen sowie Datei- und Benutzernamen wurden ihrer Herkunft zugeordnet.
+- 84 Dateien aus Dokumentation, Projektmetadaten und Build-Konfiguration geprüft. Bei den Bilddateien wurden die Dateisignaturen kontrolliert. Lizenz- und Community-Dokumente sind als eigenständige Dokumente erfasst.
+- 524 Electron-Dateien für Git und Hauptprozess geprüft. Für Git-Phasen, Blame-Platzhalter und Fehlerklassen wurde die Übersetzung im Renderer nachvollzogen. Bei externen GitHub-Formularen wurden die vom Formular erwarteten Werte geprüft.
+- 37 Wiederherstellungsdateien, vier Paketierungsdateien und das Lizenzwerkzeug geprüft. Die Datei- und Produkteigenschaften des Windows-Helfers sowie die anwendungseigenen Beschriftungen seines Lizenzdokuments wurden lokalisiert. Deutsche und englische Ressourcen wurden aus der gebauten EXE ausgelesen, der englische Lizenzexport wurde bytegenau mit dem bisherigen Export verglichen.
+- Die vier deutschen und englischen Kataloge für Desktop und Wiederherstellung wurden geprüft. Technische Bezeichnungen wie MCP JSON-RPC sind sprachübergreifend gleich.
+- Anwendungseinstiege, Zustandsverwaltung, Datenzugriff, Hooks, Dienste, Typdefinitionen und Worker geprüft. Bei den Werkzeugen wurden unter anderem die Paketbeschreibung, Build-Ressourcen, Formularwerte, IPC-Namen und Git-Protokollwerte verfolgt. Die englische Lizenzbeilage des Hauptprogramms wird als Paketdokument ausgeliefert.
+- Tutorial, Hilfsfunktionen und gemeinsame Module geprüft, darunter Übungstexte, Git-Protokolle, Parseranzeigen, Schnittstellen und generierte Katalogimporte. Zwei gemischtsprachige Regex-Fehler wurden korrigiert. Die Katalogprüfung erkennt nun leere Übersetzungen in einzelnen Werten, Listeneinträgen und Pluralformen.
+- Schema-Editor geprüft. Numerische Grenzen bleiben bei der Übergabe numerisch. Die englische Ausgabe verwendet bei sechs Mindest- und Höchstgrenzen den Singular für eins. Die deutsche Formulierung ist in beiden Fällen passend.
+- Sprachregistrierung sowie deutsche und englische Kataloge für allgemeine Texte, Übungen, Tutorial und Hilfsfunktionen geprüft. Die Sprachcodes, Locale-Felder, Anzeigenamen und die Typanbindung wurden kontrolliert.
+- Alle 867 Dateien unter `src/components/` geprüft. Ergänzt wurden unter anderem lokale Zahlendarstellung, Singular- und Pluralformen für LFS, Releases und Analyse sowie getrennte Mengenangaben für Branches. Weitere Korrekturen betreffen den Klonstatus, den Repository-Anzeigenamen und zusammengesetzte Beschriftungen.
+- Beide UI-Kataloge geprüft. Die nachgemeldeten Fälle zur Branch-Reparatur und zu lokalen und serverseitigen Branch-Anzahlen wurden korrigiert. Beide Sprachpakete mit jeweils sieben Katalogen bestanden die Katalogprüfung.
+
+## Projektwurzel
+
+- [x] `.gitignore` – Projekt- oder Werkzeugkonfiguration
+- [x] `.prettierignore` – Projekt- oder Werkzeugkonfiguration
+- [x] `CODE_OF_CONDUCT.md` – Dokumentation
+- [x] `CONTRIBUTING.md` – Dokumentation
+- [x] `LICENSE` – Lizenzdokument
+- [x] `README.de.md` – Dokumentation
+- [x] `README.md` – Dokumentation
+- [x] `SECURITY.md` – Dokumentation
+- [x] `SUPPORT.md` – Dokumentation
+- [x] `eslint.config.js` – Projekt- oder Werkzeugkonfiguration
+- [x] `index.html` – HTML-Einstiegspunkt
+- [x] `logo.ico` – Bildmaterial
+- [x] `logo.png` – Bildmaterial
+- [x] `package-lock.json` – Projekt- oder Werkzeugkonfiguration
+- [x] `package.json` – Projekt- oder Werkzeugkonfiguration
+- [x] `prettier.config.cjs` – Projekt- oder Werkzeugkonfiguration
+- [x] `tsconfig.json` – Projekt- oder Werkzeugkonfiguration
+- [x] `tsconfig.node.json` – Projekt- oder Werkzeugkonfiguration
+- [x] `tutorial.html` – HTML-Einstiegspunkt
+- [x] `vite.config.ts` – Projekt- oder Werkzeugkonfiguration
+- [x] `vitest.config.ts` – Projekt- oder Werkzeugkonfiguration
+
+## .Open-Git-Control
+
+- [x] `.Open-Git-Control/README.md` – Dokumentation
+- [x] `.Open-Git-Control/notes-to-user/.gitkeep` – Projekteigene Daten oder Konfiguration
+- [x] `.Open-Git-Control/planning.json` – Projekteigene Daten oder Konfiguration
+- [x] `.Open-Git-Control/run.json` – Projekteigene Daten oder Konfiguration
+- [x] `.Open-Git-Control/secret-scan-allowlist.txt` – Projekteigene Daten oder Konfiguration
+
+## .cargo
+
+- [x] `.cargo/config.toml` – Build-Konfiguration
+
+## .github
+
+- [x] `.github/ISSUE_TEMPLATE/bug_report.yml` – GitHub-Vorlage oder Projektkonfiguration
+- [x] `.github/ISSUE_TEMPLATE/config.yml` – GitHub-Vorlage oder Projektkonfiguration
+- [x] `.github/ISSUE_TEMPLATE/documentation.yml` – GitHub-Vorlage oder Projektkonfiguration
+- [x] `.github/ISSUE_TEMPLATE/feature_request.yml` – GitHub-Vorlage oder Projektkonfiguration
+- [x] `.github/ISSUE_TEMPLATE/question.yml` – GitHub-Vorlage oder Projektkonfiguration
+- [x] `.github/PULL_REQUEST_TEMPLATE.md` – GitHub-Vorlage oder Projektkonfiguration
+- [x] `.github/workflows/ci.yml` – CI-Konfiguration
+- [x] `.github/workflows/quality.yml` – CI-Konfiguration
+- [x] `.github/workflows/release.yml` – CI-Konfiguration
+
+## Docs
+
+- [x] `Docs/ACTION_PREREQUISITES.md` – Dokumentation
+- [x] `Docs/App Overview.png` – Bildmaterial der Dokumentation
+- [x] `Docs/BRANCH_CLEANUP.md` – Dokumentation
+- [x] `Docs/Conflict Resolver.png` – Bildmaterial der Dokumentation
+- [x] `Docs/GIT_ERRORS.md` – Dokumentation
+- [x] `Docs/GIT_LFS.md` – Dokumentation
+- [x] `Docs/HOSTING.md` – Dokumentation
+- [x] `Docs/Hero-Images/01-open-git-control-commit-constellation.png` – Bildmaterial
+- [x] `Docs/Hero-Images/02-open-git-control-repository-core.png` – Bildmaterial
+- [x] `Docs/Hero-Images/03-open-git-control-controlled-merge.png` – Bildmaterial
+- [x] `Docs/Hero-Images/04-open-git-control-retro-branch-map.png` – Bildmaterial
+- [x] `Docs/Hero-Images/05-open-git-control-retro-repository-navigator.png` – Bildmaterial
+- [x] `Docs/Hero-Images/06-open-git-control-retro-merge-signal.png` – Bildmaterial
+- [x] `Docs/Hero-Images/07-open-git-control-centered-circuit-wordmark.png` – Bildmaterial
+- [x] `Docs/Hero-Images/08-open-git-control-centered-crt-wordmark.png` – Bildmaterial
+- [x] `Docs/Hero-Images/09-open-git-control-centered-signal-wordmark.png` – Bildmaterial
+- [x] `Docs/Lokalisierungspruefung.md` – Prüfprotokoll
+- [x] `Docs/Project Planning.png` – Bildmaterial der Dokumentation
+- [x] `Docs/RECOVERY_UPDATER.md` – Dokumentation
+- [x] `Docs/REPOSITORY_ANALYTICS.md` – Dokumentation
+- [x] `Docs/REPOSITORY_PUBLICATION.md` – Dokumentation
+- [x] `Docs/REPOSITORY_RECOVERY.md` – Dokumentation
+- [x] `Docs/Release.png` – Bildmaterial der Dokumentation
+- [x] `Docs/STORAGE_MAINTENANCE.de.md` – Dokumentation
+- [x] `Docs/STORAGE_MAINTENANCE.md` – Dokumentation
+- [x] `Docs/SYSTEM_TOOLS.md` – Dokumentation
+- [x] `Docs/Settings.png` – Bildmaterial der Dokumentation
+- [x] `Docs/Timeline.png` – Bildmaterial der Dokumentation
+- [x] `Docs/View diff.png` – Bildmaterial der Dokumentation
+- [x] `Docs/community/de/beitraege.md` – Dokumentation
+- [x] `Docs/community/de/sicherheit.md` – Dokumentation
+- [x] `Docs/community/de/support.md` – Dokumentation
+- [x] `Docs/community/de/verhaltenskodex.md` – Dokumentation
+- [x] `Docs/data-preloading.md` – Dokumentation
+- [x] `Docs/screenshots/analytics-overview.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/code-churn.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/file-coupling.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/hosting-accounts.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/hosting-catalog.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/hosting.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/local-repositories.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/planning.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/publish.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/release-comparison.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/remotes.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/repository.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/run-console.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/settings-general.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/settings-tools.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/screenshots/timeline.jpg` – Bildmaterial der Dokumentation
+- [x] `Docs/staging-performance.md` – Dokumentation
+- [x] `Docs/test.,md` – Dokumentation
+- [x] `Docs/tutorial-learning-path.md` – Dokumentation
+
+## electron
+
+- [x] `electron/AiService.ts` – Electron-Quellcode
+- [x] `electron/CommitStatsDiskCache.ts` – Electron-Quellcode
+- [x] `electron/CommitStatsService.ts` – Electron-Quellcode
+- [x] `electron/GitHubService.ts` – Electron-Quellcode
+- [x] `electron/GitScheduler.ts` – Electron-Quellcode
+- [x] `electron/GitService.ts` – Electron-Quellcode
+- [x] `electron/SecretAllowlistMatcher.ts` – Electron-Quellcode
+- [x] `electron/SecretScanService.ts` – Electron-Quellcode
+- [x] `electron/WorkingTreeIndexFingerprint.ts` – Electron-Quellcode
+- [x] `electron/WorkingTreeService.ts` – Electron-Quellcode
+- [x] `electron/WorkingTreeStatsRead.ts` – Electron-Quellcode
+- [x] `electron/WorkingTreeStatus.ts` – Electron-Quellcode
+- [x] `electron/main.ts` – Electron-Quellcode
+- [x] `electron/nativeField.ts` – Electron-Quellcode
+- [x] `electron/preload.ts` – Electron-Quellcode
+- [x] `electron/settings.ts` – Electron-Quellcode
+- [x] `electron/tutorial-preload.ts` – Electron-Quellcode
+
+## electron/**tests**
+
+- [x] `electron/__tests__/AiAutoCommitIndexTransaction.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/AiService.commit-message.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/AiService.context.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/AiService.repositoryProbe.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/AiService.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/CommitStatsDiskCache.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/CommitStatsService.maintenance.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/CommitStatsService.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/GitHubService.authRace.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/GitHubService.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/GitScheduler.backgroundFetch.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/GitScheduler.preflight.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/GitScheduler.shutdown.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/GitScheduler.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/GitService.commit-status.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/GitService.repository-errors.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/GitService.repositorySelection.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/GitService.scheduler.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/GitService.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/HistoryService.fileHistory.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/HistoryService.graphRefs.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/HistoryService.regressions.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/HistoryService.stagedBlame.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/HistoryService.visibleDetails.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/SecretAllowlistMatcher.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/SecretScanService.batching.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/SecretScanService.checkpoints.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/SecretScanService.context.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/SecretScanService.longLines.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/SecretScanService.preflight.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/SecretScanService.progress.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/SecretScanService.pushSource.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/SecretScanService.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/WorkingTreeIndexFingerprint.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/WorkingTreeService.cancellation.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/WorkingTreeService.scheduling.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/WorkingTreeService.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/helpers/aiServiceTestUtils.ts` – Testdaten oder Testhilfen
+- [x] `electron/__tests__/projectPlannerStore.persistence.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/projectPlannerStore.test.ts` – Automatisierter Test
+- [x] `electron/__tests__/secretScanTestUtils.ts` – Testdaten oder Testhilfen
+- [x] `electron/__tests__/settings.test.ts` – Automatisierter Test
+
+## electron/ai
+
+- [x] `electron/ai/AiAutoCommitIndexTransaction.ts` – Electron-Quellcode
+- [x] `electron/ai/AiAutoCommitRunSession.ts` – Electron-Quellcode
+- [x] `electron/ai/AiAutoCommitRunner.ts` – Electron-Quellcode
+- [x] `electron/ai/AiProviderClient.ts` – Electron-Quellcode
+- [x] `electron/ai/AutoCommitContextBuilder.ts` – Electron-Quellcode
+- [x] `electron/ai/AutoCommitDiagnostics.ts` – Electron-Quellcode
+- [x] `electron/ai/AutoCommitGlobalPlanner.ts` – Electron-Quellcode
+- [x] `electron/ai/AutoCommitImportResolver.ts` – Electron-Quellcode
+- [x] `electron/ai/AutoCommitJournal.ts` – Electron-Quellcode
+- [x] `electron/ai/AutoCommitMessagePolicy.ts` – Electron-Quellcode
+- [x] `electron/ai/AutoCommitObjectReader.ts` – Electron-Quellcode
+- [x] `electron/ai/AutoCommitPlanTypes.ts` – Electron-Quellcode
+- [x] `electron/ai/AutoCommitPlanValidator.ts` – Electron-Quellcode
+- [x] `electron/ai/AutoCommitPrivateIndex.ts` – Electron-Quellcode
+- [x] `electron/ai/AutoCommitRefRecovery.ts` – Electron-Quellcode
+- [x] `electron/ai/AutoCommitRelationships.ts` – Electron-Quellcode
+- [x] `electron/ai/AutoCommitSnapshot.ts` – Electron-Quellcode
+- [x] `electron/ai/__tests__/AiAutoCommitConcurrency.test.ts` – Automatisierter Test
+- [x] `electron/ai/__tests__/AiAutoCommitWorkflow.test.ts` – Automatisierter Test
+- [x] `electron/ai/__tests__/AutoCommitCancellation.test.ts` – Automatisierter Test
+- [x] `electron/ai/__tests__/AutoCommitContext.test.ts` – Automatisierter Test
+- [x] `electron/ai/__tests__/AutoCommitGlobalPlanner.test.ts` – Automatisierter Test
+- [x] `electron/ai/__tests__/AutoCommitJournal.test.ts` – Automatisierter Test
+- [x] `electron/ai/__tests__/AutoCommitPerformance.test.ts` – Automatisierter Test
+- [x] `electron/ai/__tests__/AutoCommitSafety.test.ts` – Automatisierter Test
+- [x] `electron/ai/__tests__/autoCommitFixtures.ts` – Testdaten oder Testhilfen
+- [x] `electron/ai/__tests__/diffContext.test.ts` – Automatisierter Test
+- [x] `electron/ai/__tests__/repositoryFixture.ts` – Testdaten oder Testhilfen
+- [x] `electron/ai/aiServiceTypes.ts` – Electron-Quellcode
+- [x] `electron/ai/commitMessageGenerator.ts` – Electron-Quellcode
+- [x] `electron/ai/diffContext.ts` – Electron-Quellcode
+- [x] `electron/ai/gitStatusSnapshot.ts` – Electron-Quellcode
+- [x] `electron/ai/jsonResponse.ts` – Electron-Quellcode
+- [x] `electron/ai/providerText.ts` – Electron-Quellcode
+- [x] `electron/ai/providers/AiProvider.ts` – Electron-Quellcode
+- [x] `electron/ai/providers/GeminiProvider.ts` – Electron-Quellcode
+- [x] `electron/ai/providers/OllamaProvider.ts` – Electron-Quellcode
+- [x] `electron/ai/providers/OpenAiProvider.ts` – Electron-Quellcode
+- [x] `electron/ai/providers/__tests__/DiscoveryBodyTimeout.test.ts` – Automatisierter Test
+- [x] `electron/ai/providers/__tests__/GenerationTimeout.test.ts` – Automatisierter Test
+- [x] `electron/ai/providers/__tests__/OpenAiProvider.test.ts` – Automatisierter Test
+- [x] `electron/ai/providers/__tests__/ProviderDiscovery.test.ts` – Automatisierter Test
+- [x] `electron/ai/providers/__tests__/ProviderRedirects.test.ts` – Automatisierter Test
+- [x] `electron/ai/providers/providerUtils.ts` – Electron-Quellcode
+- [x] `electron/ai/releaseNotesGenerator.ts` – Electron-Quellcode
+
+## electron/analytics
+
+- [x] `electron/analytics/AnalyticsAggregation.ts` – Electron-Quellcode
+- [x] `electron/analytics/AnalyticsBlobs.ts` – Electron-Quellcode
+- [x] `electron/analytics/AnalyticsCache.ts` – Electron-Quellcode
+- [x] `electron/analytics/AnalyticsComparison.ts` – Electron-Quellcode
+- [x] `electron/analytics/AnalyticsGit.ts` – Electron-Quellcode
+- [x] `electron/analytics/AnalyticsParsing.ts` – Electron-Quellcode
+- [x] `electron/analytics/AnalyticsProject.ts` – Electron-Quellcode
+- [x] `electron/analytics/AnalyticsRefs.ts` – Electron-Quellcode
+- [x] `electron/analytics/AnalyticsRules.ts` – Electron-Quellcode
+- [x] `electron/analytics/AnalyticsTypes.ts` – Electron-Quellcode
+- [x] `electron/analytics/RepositoryAnalyticsService.ts` – Electron-Quellcode
+- [x] `electron/analytics/__tests__/AnalyticsAggregation.test.ts` – Automatisierter Test
+- [x] `electron/analytics/__tests__/AnalyticsCache.safety.test.ts` – Automatisierter Test
+- [x] `electron/analytics/__tests__/AnalyticsCache.test.ts` – Automatisierter Test
+- [x] `electron/analytics/__tests__/AnalyticsComparison.test.ts` – Automatisierter Test
+- [x] `electron/analytics/__tests__/AnalyticsHistory.test.ts` – Automatisierter Test
+- [x] `electron/analytics/__tests__/AnalyticsParsing.test.ts` – Automatisierter Test
+- [x] `electron/analytics/__tests__/AnalyticsRules.test.ts` – Automatisierter Test
+- [x] `electron/analytics/__tests__/RepositoryAnalyticsService.test.ts` – Automatisierter Test
+- [x] `electron/analytics/__tests__/analyticsFixture.ts` – Testdaten oder Testhilfen
+- [x] `electron/analytics/analyticsCacheWrites.ts` – Electron-Quellcode
+- [x] `electron/analytics/analyticsDiskBudget.ts` – Electron-Quellcode
+- [x] `electron/analytics/analyticsSnapshotFormat.ts` – Electron-Quellcode
+
+## electron/git
+
+- [x] `electron/git/BackgroundFetchPreemptedError.ts` – Electron-Quellcode
+- [x] `electron/git/BareRepositoryPolicy.ts` – Electron-Quellcode
+- [x] `electron/git/BranchBackupService.ts` – Electron-Quellcode
+- [x] `electron/git/BranchCleanupPreferences.ts` – Electron-Quellcode
+- [x] `electron/git/BranchCleanupRemotes.ts` – Electron-Quellcode
+- [x] `electron/git/BranchCleanupService.ts` – Electron-Quellcode
+- [x] `electron/git/BranchRecoveryService.ts` – Electron-Quellcode
+- [x] `electron/git/BranchRepairSnapshots.ts` – Electron-Quellcode
+- [x] `electron/git/BranchTipJournal.ts` – Electron-Quellcode
+- [x] `electron/git/CherryPickService.ts` – Electron-Quellcode
+- [x] `electron/git/CloneService.ts` – Electron-Quellcode
+- [x] `electron/git/CommitEditGit.ts` – Electron-Quellcode
+- [x] `electron/git/CommitEditProcess.ts` – Electron-Quellcode
+- [x] `electron/git/CommitMessageEditService.ts` – Electron-Quellcode
+- [x] `electron/git/CommitService.ts` – Electron-Quellcode
+- [x] `electron/git/DiffLineStagingService.ts` – Electron-Quellcode
+- [x] `electron/git/FileHistoryScope.ts` – Electron-Quellcode
+- [x] `electron/git/GitArgumentBatches.ts` – Electron-Quellcode
+- [x] `electron/git/GitChunkStream.ts` – Electron-Quellcode
+- [x] `electron/git/GitConfigurationEntries.ts` – Electron-Quellcode
+- [x] `electron/git/GitDiffPreview.ts` – Electron-Quellcode
+- [x] `electron/git/GitErrorFormatter.ts` – Electron-Quellcode
+- [x] `electron/git/GitExecFileProcess.ts` – Electron-Quellcode
+- [x] `electron/git/GitIdentityConfig.ts` – Electron-Quellcode
+- [x] `electron/git/GitIdentityService.ts` – Electron-Quellcode
+- [x] `electron/git/GitIndexLockRecovery.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsBlobSamples.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsContent.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsInspection.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsInspectionCache.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsInventory.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsInventoryContext.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsInventoryFormat.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsInventoryStore.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsObjects.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsPointers.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsRules.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsSecretScanner.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsService.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsStatusCache.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsTracking.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsTransferProgress.ts` – Electron-Quellcode
+- [x] `electron/git/GitLfsTransfers.ts` – Electron-Quellcode
+- [x] `electron/git/GitLineConsumer.ts` – Electron-Quellcode
+- [x] `electron/git/GitNodeHelper.ts` – Electron-Quellcode
+- [x] `electron/git/GitObjectBatch.ts` – Electron-Quellcode
+- [x] `electron/git/GitPollingKey.ts` – Electron-Quellcode
+- [x] `electron/git/GitProcessExecutor.ts` – Electron-Quellcode
+- [x] `electron/git/GitProcessTree.ts` – Electron-Quellcode
+- [x] `electron/git/GitProcessTypes.ts` – Electron-Quellcode
+- [x] `electron/git/GitPullConfiguration.ts` – Electron-Quellcode
+- [x] `electron/git/GitPushArguments.ts` – Electron-Quellcode
+- [x] `electron/git/GitPushDestination.ts` – Electron-Quellcode
+- [x] `electron/git/GitPushLease.ts` – Electron-Quellcode
+- [x] `electron/git/GitRefspecSafety.ts` – Electron-Quellcode
+- [x] `electron/git/GitRemoteTransportSafety.ts` – Electron-Quellcode
+- [x] `electron/git/GitRepositoryPath.ts` – Electron-Quellcode
+- [x] `electron/git/GitRepositoryProbe.ts` – Electron-Quellcode
+- [x] `electron/git/GitRunner.ts` – Electron-Quellcode
+- [x] `electron/git/GitSpawnOperations.ts` – Electron-Quellcode
+- [x] `electron/git/GitWorkingTreePathGuard.ts` – Electron-Quellcode
+- [x] `electron/git/GraphRefSnapshot.ts` – Electron-Quellcode
+- [x] `electron/git/HistoryService.ts` – Electron-Quellcode
+- [x] `electron/git/IndexFileIO.ts` – Electron-Quellcode
+- [x] `electron/git/LocalBranchProtection.ts` – Electron-Quellcode
+- [x] `electron/git/MergeConflictService.ts` – Electron-Quellcode
+- [x] `electron/git/MergeIntoBranch.ts` – Electron-Quellcode
+- [x] `electron/git/PrivateIndex.ts` – Electron-Quellcode
+- [x] `electron/git/PrivateTempFiles.ts` – Electron-Quellcode
+- [x] `electron/git/PushPreflightSources.ts` – Electron-Quellcode
+- [x] `electron/git/PushSecretScanScope.ts` – Electron-Quellcode
+- [x] `electron/git/RebaseSequenceEditorScript.ts` – Electron-Quellcode
+- [x] `electron/git/RebaseService.ts` – Electron-Quellcode
+- [x] `electron/git/RemoteFetch.ts` – Electron-Quellcode
+- [x] `electron/git/RemotePreferencesStore.ts` – Electron-Quellcode
+- [x] `electron/git/RemotePull.ts` – Electron-Quellcode
+- [x] `electron/git/RemoteSyncReferences.ts` – Electron-Quellcode
+- [x] `electron/git/RemoteTransferService.ts` – Electron-Quellcode
+- [x] `electron/git/RepositoryBareState.ts` – Electron-Quellcode
+- [x] `electron/git/RepositoryCommonDirectory.ts` – Electron-Quellcode
+- [x] `electron/git/RepositoryFileEncoding.ts` – Electron-Quellcode
+- [x] `electron/git/RepositoryFileRead.ts` – Electron-Quellcode
+- [x] `electron/git/RepositoryFileViewerService.ts` – Electron-Quellcode
+- [x] `electron/git/RepositoryFiles.ts` – Electron-Quellcode
+- [x] `electron/git/RepositoryHeadService.ts` – Electron-Quellcode
+- [x] `electron/git/RepositoryPathSafety.ts` – Electron-Quellcode
+- [x] `electron/git/RepositoryPathSafetyAsync.ts` – Electron-Quellcode
+- [x] `electron/git/RepositoryScaffolding.ts` – Electron-Quellcode
+- [x] `electron/git/SecretScanHistoryCache.ts` – Electron-Quellcode
+- [x] `electron/git/SecretScanLongLine.ts` – Electron-Quellcode
+- [x] `electron/git/SecretScanProgress.ts` – Electron-Quellcode
+- [x] `electron/git/SecretScanPushRefspecs.ts` – Electron-Quellcode
+- [x] `electron/git/StagingService.ts` – Electron-Quellcode
+- [x] `electron/git/StashService.ts` – Electron-Quellcode
+- [x] `electron/git/SubmoduleService.ts` – Electron-Quellcode
+- [x] `electron/git/UntrackFilesService.ts` – Electron-Quellcode
+- [x] `electron/git/__tests__/BareRepositoryPolicy.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/BranchCleanupPreferences.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/BranchCleanupRemoteSafety.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/BranchCleanupSafety.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/BranchCleanupService.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/BranchCleanupTargets.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/BranchRecovery.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/BulkRepositoryResponsiveness.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/CherryPickService.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/CloneService.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/CommitMessageEditCleanup.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/CommitMessageEditFailures.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/CommitMessageEditRecovery.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/CommitMessageEditRemotes.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/CommitMessageEditSafety.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/CommitMessageEditService.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/DiffLineStagingService.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitBackgroundFetch.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitChunkStream.backpressure.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitErrorFormatter.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitExecFileProcess.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitIdentityService.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitIndexLockRecovery.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitLfsHttpPush.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitLfsInspectionCache.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitLfsInventory.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitLfsInventoryPersistence.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitLfsInventoryPriority.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitLfsPointers.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitLfsService.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitLfsStatusCache.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitLfsStatusReuse.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitLfsTracking.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitLfsTransferProgress.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitLfsTransfers.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitObjectBatch.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitProcessTree.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitPullConfiguration.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitPushArguments.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitPushDestination.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitPushLease.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitRemoteTransportSafety.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitRepositoryPath.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitRunner.diffCancellation.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitRunner.diffPreview.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitRunnerBackgroundFetch.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitRunnerCancellation.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitRunnerPolling.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitSpawnOperations.readCancellation.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitSpawnOperations.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/GitWindowVisibility.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/IndexFileIO.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/MergeConflictService.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/MergeIntoBranch.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/PrivateTempFiles.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/PushPreflightSources.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/PushSecretScanScope.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RebaseService.rewordBody.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RebaseService.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RemoteConnectionCheck.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RemotePreferencesStore.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RemotePullRecovery.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RemotePullStrategy.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RemoteSyncFetch.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RemoteTransferPublication.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RemoteTransferSecretScan.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RemoteTransferService.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RepositoryAsyncReads.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RepositoryFileEncoding.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RepositoryFileViewerService.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RepositoryFiles.encoding.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RepositoryPathSafety.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/RepositoryScaffolding.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/SecretScanPushRefspecs.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/StagingService.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/UntrackFilesService.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/branchCleanupFixture.ts` – Testdaten oder Testhilfen
+- [x] `electron/git/__tests__/commitMessageEditFixture.ts` – Testdaten oder Testhilfen
+- [x] `electron/git/__tests__/gitFixtureHistory.ts` – Testdaten oder Testhilfen
+- [x] `electron/git/__tests__/gitIntegrationLifecycle.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/gitIntegrationLifecycle.ts` – Testdaten oder Testhilfen
+- [x] `electron/git/__tests__/lfsInventoryFixture.ts` – Testdaten oder Testhilfen
+- [x] `electron/git/__tests__/lfsStatusFixture.ts` – Testdaten oder Testhilfen
+- [x] `electron/git/__tests__/reconcileRemotePreferences.test.ts` – Automatisierter Test
+- [x] `electron/git/__tests__/remoteTransferFixture.ts` – Testdaten oder Testhilfen
+- [x] `electron/git/__tests__/remoteTransferValidation.test.ts` – Automatisierter Test
+- [x] `electron/git/branchBundles.ts` – Electron-Quellcode
+- [x] `electron/git/branchCleanupAnalysis.ts` – Electron-Quellcode
+- [x] `electron/git/branchCleanupDeletion.ts` – Electron-Quellcode
+- [x] `electron/git/branchCleanupLocal.ts` – Electron-Quellcode
+- [x] `electron/git/branchCleanupModel.ts` – Electron-Quellcode
+- [x] `electron/git/branchRecoveryRepository.ts` – Electron-Quellcode
+- [x] `electron/git/branchRepairBasis.ts` – Electron-Quellcode
+- [x] `electron/git/branchStatusPorcelain.ts` – Electron-Quellcode
+- [x] `electron/git/capturePushRefs.ts` – Electron-Quellcode
+- [x] `electron/git/commitMessageEditInspection.ts` – Electron-Quellcode
+- [x] `electron/git/commitMessageEditJournal.ts` – Electron-Quellcode
+- [x] `electron/git/commitMessageEditLocks.ts` – Electron-Quellcode
+- [x] `electron/git/commitMessageEditPublication.ts` – Electron-Quellcode
+- [x] `electron/git/commitMessageEditRemotes.ts` – Electron-Quellcode
+- [x] `electron/git/commitMessageEditRewrite.ts` – Electron-Quellcode
+- [x] `electron/git/createPushPlan.ts` – Electron-Quellcode
+- [x] `electron/git/groupedRemotePush.ts` – Electron-Quellcode
+- [x] `electron/git/publishBranchRepair.ts` – Electron-Quellcode
+- [x] `electron/git/reconcileRemotePreferences.ts` – Electron-Quellcode
+- [x] `electron/git/remotePushResults.ts` – Electron-Quellcode
+- [x] `electron/git/remoteSnapshot.ts` – Electron-Quellcode
+- [x] `electron/git/remoteTransferModels.ts` – Electron-Quellcode
+- [x] `electron/git/remoteTransferValidation.ts` – Electron-Quellcode
+- [x] `electron/git/untrackFilesSnapshot.ts` – Electron-Quellcode
+
+## electron/github
+
+- [x] `electron/github/GitHubAuthService.ts` – Electron-Quellcode
+- [x] `electron/github/GitHubIssueService.ts` – Electron-Quellcode
+- [x] `electron/github/GitHubPullRequestService.ts` – Electron-Quellcode
+- [x] `electron/github/GitHubReleaseService.ts` – Electron-Quellcode
+- [x] `electron/github/GitHubRepositoryService.ts` – Electron-Quellcode
+- [x] `electron/github/GitHubWorkflowService.ts` – Electron-Quellcode
+- [x] `electron/github/ReleaseTargetWorkflow.ts` – Electron-Quellcode
+- [x] `electron/github/__tests__/GitHubIssueService.test.ts` – Automatisierter Test
+- [x] `electron/github/__tests__/GitHubPullRequestService.test.ts` – Automatisierter Test
+- [x] `electron/github/__tests__/GitHubReleaseService.test.ts` – Automatisierter Test
+- [x] `electron/github/__tests__/GitHubRepositoryService.test.ts` – Automatisierter Test
+- [x] `electron/github/__tests__/GitHubWorkflowService.test.ts` – Automatisierter Test
+- [x] `electron/github/__tests__/ReleaseTargetWorkflow.test.ts` – Automatisierter Test
+- [x] `electron/github/__tests__/releaseTargetFixture.ts` – Testdaten oder Testhilfen
+- [x] `electron/github/githubErrorUtils.ts` – Electron-Quellcode
+- [x] `electron/github/releaseTargetIdentity.ts` – Electron-Quellcode
+- [x] `electron/github/releaseTargetInspection.ts` – Electron-Quellcode
+- [x] `electron/github/types.ts` – Electron-Quellcode
+
+## electron/hosting
+
+- [x] `electron/hosting/BranchCleanupHosting.ts` – Electron-Quellcode
+- [x] `electron/hosting/BranchCleanupMetadata.ts` – Electron-Quellcode
+- [x] `electron/hosting/BranchCleanupPages.ts` – Electron-Quellcode
+- [x] `electron/hosting/BranchCleanupRequests.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingAdapter.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingAuth.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingCatalogStore.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingChromiumRequest.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingCredentialBridge.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingCredentialStore.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingLocalWorkflows.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingNetwork.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingOAuth.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingOAuthErrors.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingReleaseContext.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingReleaseEndpoint.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingReleaseLocalTag.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingReleaseRevision.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingReleaseSafety.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingRepositoryCatalog.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingService.ts` – Electron-Quellcode
+- [x] `electron/hosting/HostingStore.ts` – Electron-Quellcode
+- [x] `electron/hosting/RepositoryPublicationGit.ts` – Electron-Quellcode
+- [x] `electron/hosting/RepositoryPublicationService.ts` – Electron-Quellcode
+- [x] `electron/hosting/RepositoryPublicationStore.ts` – Electron-Quellcode
+- [x] `electron/hosting/__tests__/BranchCleanupMetadata.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/HostingChromiumRequest.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/HostingCredentialBridge.hooks.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/HostingCredentialBridge.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/HostingLocalWorkflows.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/HostingNetwork.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/HostingOAuth.confidential.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/HostingOAuth.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/HostingOAuthErrors.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/HostingReleaseContext.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/HostingReleaseEndpoint.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/HostingReleaseLocalTag.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/HostingReleaseSafety.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/HostingService.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/RepositoryPublication.test.ts` – Automatisierter Test
+- [x] `electron/hosting/__tests__/branchCleanupMetadataFixture.ts` – Testdaten oder Testhilfen
+- [x] `electron/hosting/__tests__/registerHostingHandlers.test.ts` – Automatisierter Test
+- [x] `electron/hosting/hostingRedaction.ts` – Electron-Quellcode
+- [x] `electron/hosting/hostingUrls.ts` – Electron-Quellcode
+- [x] `electron/hosting/providers/BitbucketCloudAdapter.ts` – Electron-Quellcode
+- [x] `electron/hosting/providers/BitbucketDataCenterAdapter.ts` – Electron-Quellcode
+- [x] `electron/hosting/providers/GitHubAdapter.ts` – Electron-Quellcode
+- [x] `electron/hosting/providers/GitLabAdapter.ts` – Electron-Quellcode
+- [x] `electron/hosting/providers/HostingHttpTransport.ts` – Electron-Quellcode
+- [x] `electron/hosting/providers/__tests__/HostingAdapters.test.ts` – Automatisierter Test
+- [x] `electron/hosting/providers/__tests__/HostingDownloadCredentials.test.ts` – Automatisierter Test
+- [x] `electron/hosting/providers/__tests__/HostingMergeStrategies.test.ts` – Automatisierter Test
+- [x] `electron/hosting/providers/__tests__/HostingRateLimits.test.ts` – Automatisierter Test
+- [x] `electron/hosting/providers/__tests__/HostingRemoteIdentity.test.ts` – Automatisierter Test
+- [x] `electron/hosting/providers/__tests__/creationTargets.test.ts` – Automatisierter Test
+- [x] `electron/hosting/providers/creationTargets.ts` – Electron-Quellcode
+- [x] `electron/hosting/providers/index.ts` – Electron-Quellcode
+- [x] `electron/hosting/providers/providerUtils.ts` – Electron-Quellcode
+- [x] `electron/hosting/registerHostingHandlers.ts` – Electron-Quellcode
+
+## electron/main-process
+
+- [x] `electron/main-process/BranchChangeService.ts` – Electron-Quellcode
+- [x] `electron/main-process/BranchChangeStore.ts` – Electron-Quellcode
+- [x] `electron/main-process/BrowserCachePressureMonitor.ts` – Electron-Quellcode
+- [x] `electron/main-process/MaintenanceScheduler.ts` – Electron-Quellcode
+- [x] `electron/main-process/OpenGitControlAssetWatcher.ts` – Electron-Quellcode
+- [x] `electron/main-process/PlannerWorkAssignments.ts` – Electron-Quellcode
+- [x] `electron/main-process/PlannerWorkCache.ts` – Electron-Quellcode
+- [x] `electron/main-process/PlannerWorkHosting.ts` – Electron-Quellcode
+- [x] `electron/main-process/PlannerWorkRecovery.ts` – Electron-Quellcode
+- [x] `electron/main-process/PlannerWorkRegistry.ts` – Electron-Quellcode
+- [x] `electron/main-process/PlannerWorkService.ts` – Electron-Quellcode
+- [x] `electron/main-process/PlannerWorkStore.ts` – Electron-Quellcode
+- [x] `electron/main-process/PushSecretScanPreflight.ts` – Electron-Quellcode
+- [x] `electron/main-process/RepositoryCommitProtection.ts` – Electron-Quellcode
+- [x] `electron/main-process/RepositoryIconService.ts` – Electron-Quellcode
+- [x] `electron/main-process/RepositoryLocationService.ts` – Electron-Quellcode
+- [x] `electron/main-process/RepositoryPlanningWatcher.test.ts` – Automatisierter Test
+- [x] `electron/main-process/RepositoryPlanningWatcher.ts` – Electron-Quellcode
+- [x] `electron/main-process/RepositoryRunApprovals.ts` – Electron-Quellcode
+- [x] `electron/main-process/RepositoryRunConfigService.test.ts` – Automatisierter Test
+- [x] `electron/main-process/RepositoryRunConfigService.ts` – Electron-Quellcode
+- [x] `electron/main-process/RepositoryRunConfigWatcher.test.ts` – Automatisierter Test
+- [x] `electron/main-process/RepositoryRunConfigWatcher.ts` – Electron-Quellcode
+- [x] `electron/main-process/RepositoryRunPrerequisiteProbe.test.ts` – Automatisierter Test
+- [x] `electron/main-process/RepositoryRunPrerequisites.test.ts` – Automatisierter Test
+- [x] `electron/main-process/RepositoryRunPrerequisites.ts` – Electron-Quellcode
+- [x] `electron/main-process/RepositoryRunService.test.ts` – Automatisierter Test
+- [x] `electron/main-process/RepositoryRunService.ts` – Electron-Quellcode
+- [x] `electron/main-process/RepositoryRunShell.ts` – Electron-Quellcode
+- [x] `electron/main-process/RepositorySecretScanAllowlist.integration.test.ts` – Automatisierter Test
+- [x] `electron/main-process/RepositorySecretScanAllowlistService.test.ts` – Automatisierter Test
+- [x] `electron/main-process/RepositorySecretScanAllowlistService.ts` – Electron-Quellcode
+- [x] `electron/main-process/SecretScanAllowlistMigration.test.ts` – Automatisierter Test
+- [x] `electron/main-process/SecretScanAllowlistMigration.ts` – Electron-Quellcode
+- [x] `electron/main-process/StartupJournal.ts` – Electron-Quellcode
+- [x] `electron/main-process/StorageMaintenanceDependencies.ts` – Electron-Quellcode
+- [x] `electron/main-process/StorageMaintenanceService.ts` – Electron-Quellcode
+- [x] `electron/main-process/UserNotesManager.ts` – Electron-Quellcode
+- [x] `electron/main-process/WorkingTreeWatcher.ts` – Electron-Quellcode
+- [x] `electron/main-process/__tests__/BranchChangeService.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/BrowserCachePressureMonitor.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/LfsInventoryStorage.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/MaintenanceScheduler.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/PlannerWorkBranchChange.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/PlannerWorkHosting.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/PlannerWorkService.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/PushSecretScanPreflight.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/RepositoryLocationService.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/RepositoryRunApprovals.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/StartupJournal.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/StorageMaintenance.recovery.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/StorageMaintenance.repositories.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/StorageMaintenance.safety.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/UserNotesManager.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/WorkingTreeWatcher.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/activeRepositoryAuthorization.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/appendOwnedCacheFile.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/atomicFile.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/auxiliaryCacheWrites.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/boundedJsonl.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/boundedTextFile.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/cacheReplacement.safety.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/diagnostics.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/diffPreviewPolicy.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/externalLinks.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/fileAccessGrant.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/finishBeforeQuit.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/gitCommandArguments.security.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/gitCommandPolicy.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/githubCatalogCache.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/htmlPreviewProtocol.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/inactiveHttpCache.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/ipcSecurity.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/maintenanceFixture.ts` – Testdaten oder Testhilfen
+- [x] `electron/main-process/__tests__/nativeMessage.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/parsing.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/plannerReferences.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/plannerWorkFixture.ts` – Testdaten oder Testhilfen
+- [x] `electron/main-process/__tests__/plannerWorkReferences.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/planningApiRepositoryAccess.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/planningApiRequestSecurity.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/planningApiServer.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/planningApiTestFixture.ts` – Testdaten oder Testhilfen
+- [x] `electron/main-process/__tests__/planningApiValidation.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/previewCache.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/publishedReleaseVerification.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/readRequests.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/recoveryInstallationRunner.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/recoverySharedPolicy.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/recoveryUpdater.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/releaseArtifactFixtures.ts` – Testdaten oder Testhilfen
+- [x] `electron/main-process/__tests__/releaseArtifactValidation.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/releaseScripts.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/releaseWorkflow.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/repoJobRegistry.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/repoStore.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/repositoryIcons.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/repositoryPlanningFile.format.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/repositoryPlanningFile.identity.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/repositoryPlanningFile.limits.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/repositoryUiPreferences.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/secureStore.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/security.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/settingsStore.allowlist.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/singleInstance.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/startupDiagnostics.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/storageMaintenanceRequests.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/storageRepositoryHealth.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/textContextMenu.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/tutorialProgress.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/tutorialRegistryStartup.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/updaterManager.recovery.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/updaterManager.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/updaterRecoveryGuard.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/updaterSourcePolicy.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/userNotesFixtures.ts` – Testdaten oder Testhilfen
+- [x] `electron/main-process/__tests__/userNotesRemote.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/windowState.test.ts` – Automatisierter Test
+- [x] `electron/main-process/__tests__/zipArchive.test.ts` – Automatisierter Test
+- [x] `electron/main-process/activeRepositoryAuthorization.ts` – Electron-Quellcode
+- [x] `electron/main-process/appendOwnedCacheFile.ts` – Electron-Quellcode
+- [x] `electron/main-process/atomicFile.ts` – Electron-Quellcode
+- [x] `electron/main-process/auxiliaryDiskBudget.ts` – Electron-Quellcode
+- [x] `electron/main-process/boundedJsonl.ts` – Electron-Quellcode
+- [x] `electron/main-process/boundedTextFile.ts` – Electron-Quellcode
+- [x] `electron/main-process/branchChangeGit.ts` – Electron-Quellcode
+- [x] `electron/main-process/branchChangeState.ts` – Electron-Quellcode
+- [x] `electron/main-process/browserCacheMaintenance.ts` – Electron-Quellcode
+- [x] `electron/main-process/browserMaintenancePolicy.ts` – Electron-Quellcode
+- [x] `electron/main-process/cacheFileIdentity.ts` – Electron-Quellcode
+- [x] `electron/main-process/cacheReplacement.ts` – Electron-Quellcode
+- [x] `electron/main-process/diagnostics.ts` – Electron-Quellcode
+- [x] `electron/main-process/diffPreviewPolicy.ts` – Electron-Quellcode
+- [x] `electron/main-process/directoryHealthProbe.ts` – Electron-Quellcode
+- [x] `electron/main-process/externalLinks.ts` – Electron-Quellcode
+- [x] `electron/main-process/feedback/__tests__/feedbackReport.test.ts` – Automatisierter Test
+- [x] `electron/main-process/feedback/feedbackReport.ts` – Electron-Quellcode
+- [x] `electron/main-process/feedback/feedbackReportFallback.ts` – Electron-Quellcode
+- [x] `electron/main-process/fileAccessGrant.ts` – Electron-Quellcode
+- [x] `electron/main-process/finishBeforeQuit.ts` – Electron-Quellcode
+- [x] `electron/main-process/gitCommandArguments.ts` – Electron-Quellcode
+- [x] `electron/main-process/gitCommandPolicy.ts` – Electron-Quellcode
+- [x] `electron/main-process/gitMergeCommandPolicy.ts` – Electron-Quellcode
+- [x] `electron/main-process/githubCatalogCache.ts` – Electron-Quellcode
+- [x] `electron/main-process/githubCliAuth.ts` – Electron-Quellcode
+- [x] `electron/main-process/handleNativeRequest.ts` – Electron-Quellcode
+- [x] `electron/main-process/htmlPreviewProtocol.ts` – Electron-Quellcode
+- [x] `electron/main-process/httpCacheWorker.ts` – Electron-Quellcode
+- [x] `electron/main-process/inactiveHttpCache.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/__tests__/aiCommitProtection.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/gitCommandRouter.branchProtection.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/gitCommandRouter.diffSecurity.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/gitCommandRouter.pushSecurity.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/gitCommandRouter.scheduling.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/gitCommandRouter.security.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/gitCommandRouter.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/jobEvents.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerAiHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerBootstrapActivity.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerBranchChangeHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerCommitMessageEditHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerDialogHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerFeedbackHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerGitHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerGitIdentityHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerGithubHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerGithubPullRequestHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerJsonSchemaValidationHandler.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerKeyboardShortcuts.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerPlannerWorkHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerPlatformHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerProjectPlannerHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerRemoteTransferHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerRepositoryAnalyticsHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerRepositoryIconHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerRepositoryLocationHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerRepositoryRunPrerequisites.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerRepositorySecretScanAllowlistHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/__tests__/registerUserNotesHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/gitLfsHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/registerBranchCleanupHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/registerDiffLineSelectionHandler.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/registerGitDiffPreviewHandler.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/registerGitFileHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/registerGitHistoryHandlers.scheduling.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/registerGitHistoryHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/registerGitOperationStateHandler.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/registerRepositoryActivityHandler.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/registerUntrackFilesHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/registerWorkingTreeWatchHandlers.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/repositoryFileViewer.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/secretScanCommitGuard.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/secretScanPushGuard.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/workingDirectoryFileCreation.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/workingDirectorySearch.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/workingDirectoryTools.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/workingDirectoryWrite.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/__tests__/workingTreeStatsCancellation.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/git/gitLfsHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/pushScanArgs.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/registerBranchBackupHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/registerBranchChangeHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/registerBranchCleanupHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/registerBranchRecoveryHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/registerCommitMessageEditHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/registerDiffLineSelectionHandler.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/registerGitDiffPreviewHandler.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/registerGitFileHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/registerGitHistoryHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/registerGitOperationStateHandler.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/registerGitStagingHandler.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/registerRepositoryActivityHandler.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/registerUntrackFilesHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/registerWorkingTreeWatchHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/repositoryFileViewer.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/secretScanCommitGuard.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/secretScanPushGuard.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/workingDirectoryAsyncFs.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/workingDirectoryFileCreation.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/workingDirectoryFileInfo.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/workingDirectoryPreview.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/workingDirectorySearch.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/workingDirectoryTools.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/git/workingDirectoryWrite.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/gitCommandRouter.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/github/__tests__/githubHandlerUtils.test.ts` – Automatisierter Test
+- [x] `electron/main-process/ipc/github/githubHandlerUtils.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/github/registerGithubAuthHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/github/registerGithubPullRequestHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/github/registerGithubReleaseHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/github/registerGithubRepositoryHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/jobEvents.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerAiHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerBootstrapHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerDiagnosticsHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerDialogHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerFeedbackHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerGitHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerGitIdentityHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerGithubHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerJsonSchemaValidationHandler.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerPlannerWorkHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerProjectPlannerHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerRemoteTransferHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerRepoSettingsHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerRepositoryAnalyticsHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerRepositoryIconHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerRepositoryLocationHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerRepositoryRunHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerRepositorySecretScanAllowlistHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerStorageMaintenanceHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerUpdaterHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/registerUserNotesHandlers.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipc/setupIPC.ts` – Electron-Quellcode
+- [x] `electron/main-process/ipcSecurity.ts` – Electron-Quellcode
+- [x] `electron/main-process/maintenanceState.ts` – Electron-Quellcode
+- [x] `electron/main-process/managedStorage.ts` – Electron-Quellcode
+- [x] `electron/main-process/mcpServer.ts` – Electron-Quellcode
+- [x] `electron/main-process/nativeMessage.ts` – Electron-Quellcode
+- [x] `electron/main-process/openGitControlDirectory.ts` – Electron-Quellcode
+- [x] `electron/main-process/parsing.ts` – Electron-Quellcode
+- [x] `electron/main-process/plannerItemUpdates.ts` – Electron-Quellcode
+- [x] `electron/main-process/plannerReferences.ts` – Electron-Quellcode
+- [x] `electron/main-process/plannerWorkCheckout.ts` – Electron-Quellcode
+- [x] `electron/main-process/plannerWorkCompletion.ts` – Electron-Quellcode
+- [x] `electron/main-process/plannerWorkEvents.ts` – Electron-Quellcode
+- [x] `electron/main-process/plannerWorkHistory.ts` – Electron-Quellcode
+- [x] `electron/main-process/plannerWorkInspection.ts` – Electron-Quellcode
+- [x] `electron/main-process/plannerWorkReferences.ts` – Electron-Quellcode
+- [x] `electron/main-process/planningApiAuth.ts` – Electron-Quellcode
+- [x] `electron/main-process/planningApiControllerTypes.ts` – Electron-Quellcode
+- [x] `electron/main-process/planningApiDomain.ts` – Electron-Quellcode
+- [x] `electron/main-process/planningApiServer.ts` – Electron-Quellcode
+- [x] `electron/main-process/planningApiServerHost.ts` – Electron-Quellcode
+- [x] `electron/main-process/planningApiTypes.ts` – Electron-Quellcode
+- [x] `electron/main-process/planningProjectsController.ts` – Electron-Quellcode
+- [x] `electron/main-process/planningTodosController.ts` – Electron-Quellcode
+- [x] `electron/main-process/previewCache.ts` – Electron-Quellcode
+- [x] `electron/main-process/projectPlannerData.ts` – Electron-Quellcode
+- [x] `electron/main-process/projectPlannerStore.ts` – Electron-Quellcode
+- [x] `electron/main-process/readRequests.ts` – Electron-Quellcode
+- [x] `electron/main-process/recoveryInstallation.ts` – Electron-Quellcode
+- [x] `electron/main-process/recoveryUpdater.ts` – Electron-Quellcode
+- [x] `electron/main-process/repoJobRegistry.ts` – Electron-Quellcode
+- [x] `electron/main-process/repoStore.ts` – Electron-Quellcode
+- [x] `electron/main-process/repositoryIconDiscovery.ts` – Electron-Quellcode
+- [x] `electron/main-process/repositoryLocationMetadata.ts` – Electron-Quellcode
+- [x] `electron/main-process/repositoryPlanningFile.ts` – Electron-Quellcode
+- [x] `electron/main-process/repositorySecretScanAllowlist.ts` – Electron-Quellcode
+- [x] `electron/main-process/repositoryUiPreferences.ts` – Electron-Quellcode
+- [x] `electron/main-process/secureStore.ts` – Electron-Quellcode
+- [x] `electron/main-process/security.ts` – Electron-Quellcode
+- [x] `electron/main-process/settingsFile.ts` – Electron-Quellcode
+- [x] `electron/main-process/settingsStore.ts` – Electron-Quellcode
+- [x] `electron/main-process/singleInstance.ts` – Electron-Quellcode
+- [x] `electron/main-process/startupDiagnostics.ts` – Electron-Quellcode
+- [x] `electron/main-process/storageCachePolicy.ts` – Electron-Quellcode
+- [x] `electron/main-process/storageCatalogue.ts` – Electron-Quellcode
+- [x] `electron/main-process/storageMaintenanceRequests.ts` – Electron-Quellcode
+- [x] `electron/main-process/storageMetadata.ts` – Electron-Quellcode
+- [x] `electron/main-process/storageOverview.ts` – Electron-Quellcode
+- [x] `electron/main-process/storageRecoveryInventory.ts` – Electron-Quellcode
+- [x] `electron/main-process/storageRepositoryHealth.ts` – Electron-Quellcode
+- [x] `electron/main-process/storageSafety.ts` – Electron-Quellcode
+- [x] `electron/main-process/textContextMenu.ts` – Electron-Quellcode
+- [x] `electron/main-process/tutorialAuthorization.ts` – Electron-Quellcode
+- [x] `electron/main-process/tutorialHost.ts` – Electron-Quellcode
+- [x] `electron/main-process/tutorialProgress.ts` – Electron-Quellcode
+- [x] `electron/main-process/updaterManager.ts` – Electron-Quellcode
+- [x] `electron/main-process/updaterRecoveryGuard.ts` – Electron-Quellcode
+- [x] `electron/main-process/updaterSourcePolicy.ts` – Electron-Quellcode
+- [x] `electron/main-process/updaterSupport.ts` – Electron-Quellcode
+- [x] `electron/main-process/userNotesModel.ts` – Electron-Quellcode
+- [x] `electron/main-process/userNotesRemote.ts` – Electron-Quellcode
+- [x] `electron/main-process/userNotesStore.ts` – Electron-Quellcode
+- [x] `electron/main-process/windowFactory.ts` – Electron-Quellcode
+- [x] `electron/main-process/windowState.ts` – Electron-Quellcode
+- [x] `electron/main-process/zipArchive.ts` – Electron-Quellcode
+
+## electron/preload
+
+- [x] `electron/preload/__tests__/createElectronApi.test.ts` – Automatisierter Test
+- [x] `electron/preload/__tests__/diffPreview.test.ts` – Automatisierter Test
+- [x] `electron/preload/__tests__/repositoryIconApi.test.ts` – Automatisierter Test
+- [x] `electron/preload/__tests__/workingTreeWatch.test.ts` – Automatisierter Test
+- [x] `electron/preload/createBranchChangeApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createBranchCleanupApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createBranchRecoveryApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createElectronApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createHostingApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createPlannerWorkApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createRepositoryAnalyticsApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createRepositoryFileApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createRepositoryIconApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createRepositoryLocationApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createRepositoryRunApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createRepositorySecretScanAllowlistApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createStorageApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createSystemToolsApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createTutorialApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createUntrackFilesApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createUpdaterApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createUserNotesApi.ts` – Electron-Quellcode
+- [x] `electron/preload/createWorkingTreeWatchApi.ts` – Electron-Quellcode
+
+## electron/system-tools
+
+- [x] `electron/system-tools/SystemToolsService.ts` – Electron-Quellcode
+- [x] `electron/system-tools/ToolExecutableProbe.ts` – Electron-Quellcode
+- [x] `electron/system-tools/ToolExecutableResolver.ts` – Electron-Quellcode
+- [x] `electron/system-tools/ToolInstallPlans.ts` – Electron-Quellcode
+- [x] `electron/system-tools/ToolInstaller.ts` – Electron-Quellcode
+- [x] `electron/system-tools/ToolProcess.ts` – Electron-Quellcode
+- [x] `electron/system-tools/WindowsToolElevation.ts` – Electron-Quellcode
+- [x] `electron/system-tools/__tests__/SystemToolsService.test.ts` – Automatisierter Test
+- [x] `electron/system-tools/__tests__/ToolExecutableProbe.test.ts` – Automatisierter Test
+- [x] `electron/system-tools/__tests__/ToolExecutableResolver.test.ts` – Automatisierter Test
+- [x] `electron/system-tools/__tests__/ToolInstallPlans.test.ts` – Automatisierter Test
+- [x] `electron/system-tools/__tests__/ToolInstaller.test.ts` – Automatisierter Test
+- [x] `electron/system-tools/__tests__/registerSystemToolsHandlers.test.ts` – Automatisierter Test
+- [x] `electron/system-tools/__tests__/toolRuntime.test.ts` – Automatisierter Test
+- [x] `electron/system-tools/registerSystemToolsHandlers.ts` – Electron-Quellcode
+- [x] `electron/system-tools/toolRuntime.ts` – Electron-Quellcode
+- [x] `electron/system-tools/windowsSystemExecutable.ts` – Electron-Quellcode
+
+## electron/validation
+
+- [x] `electron/validation/JsonSchemaValidationService.ts` – Electron-Quellcode
+- [x] `electron/validation/__tests__/JsonSchemaValidationService.test.ts` – Automatisierter Test
+- [x] `electron/validation/__tests__/validateJsonSchema.test.ts` – Automatisierter Test
+- [x] `electron/validation/jsonSchemaValidation.worker.ts` – Electron-Quellcode
+- [x] `electron/validation/validateJsonSchema.ts` – Electron-Quellcode
+
+## packaging
+
+- [x] `packaging/recovery-launchers.cjs` – Installations- und Paketierungsdatei
+- [x] `packaging/recovery-names.rc` – Installations- und Paketierungsdatei
+- [x] `packaging/recovery.desktop` – Installations- und Paketierungsdatei
+- [x] `packaging/recovery.nsh` – Installations- und Paketierungsdatei
+
+## recovery
+
+- [x] `recovery/Cargo.lock` – Build-Konfiguration
+- [x] `recovery/Cargo.toml` – Build-Konfiguration
+- [x] `recovery/build.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/rust-toolchain.toml` – Build-Konfiguration
+
+## recovery/src
+
+- [x] `recovery/src/archive.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/catalog.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/cli.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/destination.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/download.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/exchange.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/gui.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/gui/state.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/installation.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/job.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/lease.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/lib.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/licenses.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/localization.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/main.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/model.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/platform.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/platform/linux.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/platform/macos.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/platform/windows.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/policy.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/processes.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/profile.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/safe_io.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/shortcuts.rs` – Quellcode der Wiederherstellung
+- [x] `recovery/src/windows_registry.rs` – Quellcode der Wiederherstellung
+
+## recovery/tests
+
+- [x] `recovery/tests/archive.rs` – Automatisierter Test
+- [x] `recovery/tests/catalog.rs` – Automatisierter Test
+- [x] `recovery/tests/installation.rs` – Automatisierter Test
+- [x] `recovery/tests/policy.rs` – Automatisierter Test
+- [x] `recovery/tests/recovery.rs` – Automatisierter Test
+
+## recovery/ui
+
+- [x] `recovery/ui/icon.png` – Bildmaterial
+- [x] `recovery/ui/recovery.slint` – Oberfläche der Wiederherstellung
+
+## scripts
+
+- [x] `scripts/__tests__/coverage-shards.test.cjs` – Automatisierter Test
+- [x] `scripts/__tests__/locale-message-keys.test.cjs` – Automatisierter Test
+- [x] `scripts/__tests__/tutorial-pool.test.cjs` – Automatisierter Test
+- [x] `scripts/__tests__/tutorial-shards.test.cjs` – Automatisierter Test
+- [x] `scripts/branch-cleanup-electron-smoke.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/build-recovery.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/bundle-electron-preload.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/check-architecture.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/check-message-keys.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/diagnose-windows-startup.ps1` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/fixtures/prepared-navigation-preload.cjs` – Testdaten oder Testhilfen
+- [x] `scripts/generate-release-checksums.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/generate-tutorial-schema.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/measure-prepared-navigation.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/measure-staging.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/package-recovery-artifacts.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/package-recovery.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/prepare-distribution-legal-files.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/prepare-release-version.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/recovery-legal.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/release-artifact-formats.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/release-artifact-policy.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/run-tests.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/staging-electron-fixture.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/start-electron.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/startup-electron-fixture.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/storage-electron-fixture.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/sync-locales.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/test-rebase-message-electron.cjs` – Testwerkzeug
+- [x] `scripts/test-recovery-installation.js` – Testwerkzeug
+- [x] `scripts/test-recovery.js` – Testwerkzeug
+- [x] `scripts/test-schema-validation-electron.js` – Testwerkzeug
+- [x] `scripts/test-staging-electron.cjs` – Testwerkzeug
+- [x] `scripts/test-startup-electron.js` – Testwerkzeug
+- [x] `scripts/test-storage-electron.js` – Testwerkzeug
+- [x] `scripts/test-tutorial-electron.js` – Testwerkzeug
+- [x] `scripts/tutorial-amend-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-branch-change-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-branch-park-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-branches-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-cherry-conflict-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-cleanup-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-conflict-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-conflict-multiple-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-curriculum-smoke.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-diff-smoke.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-editor-smoke.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-electron-fixture.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-electron-pool.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-files-smoke.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-formats-smoke.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-history-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-inspect-recovery-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-localized-fixtures.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-merge-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-merge-revert-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-message-recovery-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-rebase-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-rebase-guard-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-rebase-pause-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-recovery-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-replay-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-repositories-smoke.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-reset-mode-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-reset-recovery-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-reword-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-schema-layout.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-staging-smoke.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-stash-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-stash-branch-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-stash-files-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-submodule-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-tags-assertions.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-text-tools-smoke.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/tutorial-workspace-isolation.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/update-readme-release-links.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/update-spdx-license-texts.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/validate-release-assets.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/verify-coverage-shards.cjs` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/verify-published-release.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/verify-recovery-runtime.js` – Entwicklungs- oder Buildwerkzeug
+- [x] `scripts/verify-view-chunks.js` – Entwicklungs- oder Buildwerkzeug
+
+## src
+
+- [x] `src/App.tsx` – Anwendungsquellcode
+- [x] `src/global.d.ts` – Typdefinitionen
+- [x] `src/i18n.tsx` – Anwendungsquellcode
+- [x] `src/i18nCore.test.ts` – Automatisierter Test
+- [x] `src/i18nCore.ts` – Anwendungsquellcode
+- [x] `src/index.css` – Stylesheet
+- [x] `src/main.tsx` – Anwendungsquellcode
+- [x] `src/vite-env.d.ts` – Typdefinitionen
+
+## src/app
+
+- [x] `src/app/createAppRepositoryActions.test.ts` – Automatisierter Test
+- [x] `src/app/createAppRepositoryActions.ts` – Anwendungsquellcode
+- [x] `src/app/createAppStateSlicesValue.ts` – Anwendungsquellcode
+- [x] `src/app/state/contracts.ts` – Anwendungsquellcode
+- [x] `src/app/state/defaultSettings.ts` – Anwendungsquellcode
+- [x] `src/app/state/gitIdentityStore.test.ts` – Automatisierter Test
+- [x] `src/app/state/gitIdentityStore.ts` – Anwendungsquellcode
+- [x] `src/app/state/jobEvents.ts` – Anwendungsquellcode
+- [x] `src/app/state/settingsNavigationStore.ts` – Anwendungsquellcode
+- [x] `src/app/state/systemToolsStore.ts` – Anwendungsquellcode
+- [x] `src/app/state/useGitJobEvents.ts` – Anwendungsquellcode
+- [x] `src/app/state/useRepoScopedNavigationState.test.ts` – Automatisierter Test
+- [x] `src/app/state/useRepoScopedNavigationState.ts` – Anwendungsquellcode
+- [x] `src/app/state/useRepositoryRun.cancellation.test.tsx` – Automatisierter Test
+- [x] `src/app/state/useRepositoryRun.test.ts` – Automatisierter Test
+- [x] `src/app/state/useRepositoryRun.ts` – Anwendungsquellcode
+- [x] `src/app/state/useRepositorySecretScanAllowlist.ts` – Anwendungsquellcode
+- [x] `src/app/state/useSettingsState.test.ts` – Automatisierter Test
+- [x] `src/app/state/useSettingsState.ts` – Anwendungsquellcode
+- [x] `src/app/useAppPaletteCommands.ts` – Anwendungsquellcode
+
+## src/components
+
+- [x] `src/components/ActionToastViewport.tsx` – Anwendungsquellcode
+- [x] `src/components/CommandPalette.tsx` – Anwendungsquellcode
+- [x] `src/components/CommitDetails.tsx` – Anwendungsquellcode
+- [x] `src/components/Confirm.tsx` – Anwendungsquellcode
+- [x] `src/components/DangerConfirm.tsx` – Anwendungsquellcode
+- [x] `src/components/DialogDecision.test.tsx` – Automatisierter Test
+- [x] `src/components/DialogFrame.test.tsx` – Automatisierter Test
+- [x] `src/components/DialogFrame.tsx` – Anwendungsquellcode
+- [x] `src/components/DialogSections.tsx` – Anwendungsquellcode
+- [x] `src/components/EmptyState.tsx` – Anwendungsquellcode
+- [x] `src/components/FileTimelineCanvas.tsx` – Anwendungsquellcode
+- [x] `src/components/FileTimelineView.tsx` – Anwendungsquellcode
+- [x] `src/components/FolderTreeSelect.test.tsx` – Automatisierter Test
+- [x] `src/components/FolderTreeSelect.tsx` – Anwendungsquellcode
+- [x] `src/components/Input.tsx` – Anwendungsquellcode
+- [x] `src/components/RecoveryCenter.test.tsx` – Automatisierter Test
+- [x] `src/components/RecoveryCenter.tsx` – Anwendungsquellcode
+- [x] `src/components/ReleaseCreator.tsx` – Anwendungsquellcode
+- [x] `src/components/VirtualList.tsx` – Anwendungsquellcode
+- [x] `src/components/WorkingTreeFileDetails.tsx` – Anwendungsquellcode
+- [x] `src/components/__tests__/ActionToastViewport.test.tsx` – Automatisierter Test
+- [x] `src/components/__tests__/DiffViewer.hunkPatch.test.ts` – Automatisierter Test
+- [x] `src/components/__tests__/VirtualList.test.ts` – Automatisierter Test
+- [x] `src/components/branch-change/BranchChangeDialog.test.tsx` – Automatisierter Test
+- [x] `src/components/branch-change/BranchChangeDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/branch-change/BranchChangeFiles.tsx` – Anwendungsquellcode
+- [x] `src/components/branch-change/BranchChangeGuide.tsx` – Anwendungsquellcode
+- [x] `src/components/branch-change/BranchChangeOutcome.tsx` – Anwendungsquellcode
+- [x] `src/components/branch-change/BranchChangePreparation.test.tsx` – Automatisierter Test
+- [x] `src/components/branch-change/BranchChangeProgress.tsx` – Anwendungsquellcode
+- [x] `src/components/branch-change/BranchChangeReviewDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/branch-change/BranchChangeRuntime.test.tsx` – Automatisierter Test
+- [x] `src/components/branch-change/BranchChangeRuntime.tsx` – Anwendungsquellcode
+- [x] `src/components/branch-change/branch-change.css` – Stylesheet
+- [x] `src/components/branch-change/branchChangeDialogState.ts` – Anwendungsquellcode
+- [x] `src/components/branch-change/branchChangeText.ts` – Anwendungsquellcode
+- [x] `src/components/branch-cleanup/BranchCleanupCandidates.tsx` – Anwendungsquellcode
+- [x] `src/components/branch-cleanup/BranchCleanupDialog.test.tsx` – Automatisierter Test
+- [x] `src/components/branch-cleanup/BranchCleanupDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/branch-cleanup/BranchCleanupGroups.tsx` – Anwendungsquellcode
+- [x] `src/components/branch-cleanup/__tests__/fixtures.ts` – Testdaten oder Testhilfen
+- [x] `src/components/branch-cleanup/branchCleanup.css` – Stylesheet
+- [x] `src/components/branch-cleanup/branchCleanupText.ts` – Anwendungsquellcode
+- [x] `src/components/branch-cleanup/useBranchCleanup.ts` – Anwendungsquellcode
+- [x] `src/components/catalogMessageAliases.ts` – Anwendungsquellcode
+- [x] `src/components/commit-details/CommitDetails.navigation.test.tsx` – Automatisierter Test
+- [x] `src/components/commit-details/CommitDetails.test.tsx` – Automatisierter Test
+- [x] `src/components/commit-details/CommitDetails.tsx` – Anwendungsquellcode
+- [x] `src/components/commit-details/CommitFileDetails.tsx` – Anwendungsquellcode
+- [x] `src/components/commit-details/CommitFileTree.test.tsx` – Automatisierter Test
+- [x] `src/components/commit-details/CommitFileTree.tsx` – Anwendungsquellcode
+- [x] `src/components/commit-details/commitDetails.css` – Stylesheet
+- [x] `src/components/commit-details/commitFileTree.css` – Stylesheet
+- [x] `src/components/commit-details/commitFileTreeRows.test.ts` – Automatisierter Test
+- [x] `src/components/commit-details/commitFileTreeRows.ts` – Anwendungsquellcode
+- [x] `src/components/commit-details/useCommitDetailsData.ts` – Anwendungsquellcode
+- [x] `src/components/commit-details/useCommitFileHistory.test.tsx` – Automatisierter Test
+- [x] `src/components/commit-details/useCommitFileHistory.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/CommitContextMenu.keyboard.test.tsx` – Automatisierter Test
+- [x] `src/components/commit-graph/CommitContextMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/commit-graph/CommitGraph.tsx` – Anwendungsquellcode
+- [x] `src/components/commit-graph/CommitGraphContextMenuLayer.tsx` – Anwendungsquellcode
+- [x] `src/components/commit-graph/CommitGraphLoadError.tsx` – Anwendungsquellcode
+- [x] `src/components/commit-graph/CommitGraphRows.tooltip.test.tsx` – Automatisierter Test
+- [x] `src/components/commit-graph/CommitGraphRows.tsx` – Anwendungsquellcode
+- [x] `src/components/commit-graph/CommitGraphSvg.test.tsx` – Automatisierter Test
+- [x] `src/components/commit-graph/CommitGraphSvg.tsx` – Anwendungsquellcode
+- [x] `src/components/commit-graph/CommitMessageEditDialog.test.tsx` – Automatisierter Test
+- [x] `src/components/commit-graph/CommitMessageEditDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/commit-graph/CommitRowTooltip.tsx` – Anwendungsquellcode
+- [x] `src/components/commit-graph/CommitSearchToolbar.test.tsx` – Automatisierter Test
+- [x] `src/components/commit-graph/CommitSearchToolbar.tsx` – Anwendungsquellcode
+- [x] `src/components/commit-graph/ForensicSearchPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/commit-graph/__tests__/commitGraphMenuActions.test.ts` – Automatisierter Test
+- [x] `src/components/commit-graph/__tests__/commitGraphRefs.test.ts` – Automatisierter Test
+- [x] `src/components/commit-graph/__tests__/graphHighlightData.test.ts` – Automatisierter Test
+- [x] `src/components/commit-graph/__tests__/mergeCommitStatsUpdate.test.ts` – Automatisierter Test
+- [x] `src/components/commit-graph/__tests__/mergeQuickRefreshCommits.test.ts` – Automatisierter Test
+- [x] `src/components/commit-graph/__tests__/useCommitGraphSearch.test.ts` – Automatisierter Test
+- [x] `src/components/commit-graph/__tests__/useForensicSearch.repoBinding.test.ts` – Automatisierter Test
+- [x] `src/components/commit-graph/commitGraphConstants.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/commitGraphDataCache.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/commitGraphFormatters.test.ts` – Automatisierter Test
+- [x] `src/components/commit-graph/commitGraphFormatters.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/commitGraphHistoryMenuActions.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/commitGraphMenuActions.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/commitGraphPaths.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/commitGraphRefMenuActions.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/commitGraphRefs.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/commitGraphRequestUtils.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/commitGraphWorkingTree.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/commitMessageEditText.test.ts` – Automatisierter Test
+- [x] `src/components/commit-graph/commitMessageEditText.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/commitRowTooltip.css` – Stylesheet
+- [x] `src/components/commit-graph/index.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/mergeCommitStatsUpdate.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/mergeQuickRefreshCommits.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/reconcileCommitRefs.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/useCommitGraphAutoLoad.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/useCommitGraphContextMenu.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/useCommitGraphData.loading.test.tsx` – Automatisierter Test
+- [x] `src/components/commit-graph/useCommitGraphData.refs.test.tsx` – Automatisierter Test
+- [x] `src/components/commit-graph/useCommitGraphData.scrollRestore.test.ts` – Automatisierter Test
+- [x] `src/components/commit-graph/useCommitGraphData.stats.test.tsx` – Automatisierter Test
+- [x] `src/components/commit-graph/useCommitGraphData.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/useCommitGraphDialogs.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/useCommitGraphGitActions.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/useCommitGraphSearch.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/useCommitGraphStats.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/useCommitGraphViewport.test.ts` – Automatisierter Test
+- [x] `src/components/commit-graph/useCommitGraphViewport.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/useCommitGraphWorkingTreeStatus.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/useCommitMessageEditor.tsx` – Anwendungsquellcode
+- [x] `src/components/commit-graph/useCommitRowTooltip.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/useForensicSearch.ts` – Anwendungsquellcode
+- [x] `src/components/commit-graph/useGraphLayoutEngine.ts` – Anwendungsquellcode
+- [x] `src/components/common/DataPlaceholder.tsx` – Anwendungsquellcode
+- [x] `src/components/dialog.css` – Stylesheet
+- [x] `src/components/dialogSections.css` – Stylesheet
+- [x] `src/components/diff-viewer/DiffBlameCell.tsx` – Anwendungsquellcode
+- [x] `src/components/diff-viewer/DiffContentPane.sideBySide.test.ts` – Automatisierter Test
+- [x] `src/components/diff-viewer/DiffContentPane.tsx` – Anwendungsquellcode
+- [x] `src/components/diff-viewer/DiffHunkLines.tsx` – Anwendungsquellcode
+- [x] `src/components/diff-viewer/DiffSelectionBar.tsx` – Anwendungsquellcode
+- [x] `src/components/diff-viewer/DiffToolbar.tsx` – Anwendungsquellcode
+- [x] `src/components/diff-viewer/DiffViewer.tsx` – Anwendungsquellcode
+- [x] `src/components/diff-viewer/MarkdownPreviewPane.tsx` – Anwendungsquellcode
+- [x] `src/components/diff-viewer/diffViewerConstants.ts` – Anwendungsquellcode
+- [x] `src/components/diff-viewer/diffViewerLabels.ts` – Anwendungsquellcode
+- [x] `src/components/diff-viewer/index.ts` – Anwendungsquellcode
+- [x] `src/components/diff-viewer/useDiffBlame.test.ts` – Automatisierter Test
+- [x] `src/components/diff-viewer/useDiffBlame.ts` – Anwendungsquellcode
+- [x] `src/components/diff-viewer/useDiffLineSelection.ts` – Anwendungsquellcode
+- [x] `src/components/diff-viewer/useDiffPreviewData.loading.test.tsx` – Automatisierter Test
+- [x] `src/components/diff-viewer/useDiffPreviewData.test.ts` – Automatisierter Test
+- [x] `src/components/diff-viewer/useDiffPreviewData.ts` – Anwendungsquellcode
+- [x] `src/components/diff-viewer/useHunkPatchActions.test.ts` – Automatisierter Test
+- [x] `src/components/diff-viewer/useHunkPatchActions.ts` – Anwendungsquellcode
+- [x] `src/components/diff-viewer/useMarkdownPreview.repoBinding.test.ts` – Automatisierter Test
+- [x] `src/components/diff-viewer/useMarkdownPreview.ts` – Anwendungsquellcode
+- [x] `src/components/feedback/FeedbackReportDialog.delivery.test.tsx` – Automatisierter Test
+- [x] `src/components/feedback/FeedbackReportDialog.diagnostics.test.tsx` – Automatisierter Test
+- [x] `src/components/feedback/FeedbackReportDialog.test.tsx` – Automatisierter Test
+- [x] `src/components/feedback/FeedbackReportDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/feedback/FeedbackReportFields.tsx` – Anwendungsquellcode
+- [x] `src/components/feedback/FeedbackReportReview.tsx` – Anwendungsquellcode
+- [x] `src/components/feedback/feedbackDialogFixture.tsx` – Testdaten oder Testhilfen
+- [x] `src/components/feedback/feedbackReport.css` – Stylesheet
+- [x] `src/components/feedback/useFeedbackDiagnostics.ts` – Anwendungsquellcode
+- [x] `src/components/feedback/useFeedbackReportDelivery.ts` – Anwendungsquellcode
+- [x] `src/components/feedback/useFeedbackReportDraft.ts` – Anwendungsquellcode
+- [x] `src/components/file-details/BlamePanel.test.tsx` – Automatisierter Test
+- [x] `src/components/file-details/BlamePanel.tsx` – Anwendungsquellcode
+- [x] `src/components/file-details/FileDetailsView.tsx` – Anwendungsquellcode
+- [x] `src/components/file-details/FileHistoryPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/file-details/WorkingTreeFileDetails.test.tsx` – Automatisierter Test
+- [x] `src/components/file-details/__tests__/blamePagination.test.ts` – Automatisierter Test
+- [x] `src/components/file-details/__tests__/fileInspectorRaces.test.ts` – Automatisierter Test
+- [x] `src/components/file-details/blamePagination.ts` – Anwendungsquellcode
+- [x] `src/components/file-details/fileDetails.css` – Stylesheet
+- [x] `src/components/file-details/fileDetailsPanels.css` – Stylesheet
+- [x] `src/components/file-details/useFileDetailDates.ts` – Anwendungsquellcode
+- [x] `src/components/file-details/useFileHistoryPages.ts` – Anwendungsquellcode
+- [x] `src/components/file-timeline/FileTimelineCanvasControls.tsx` – Anwendungsquellcode
+- [x] `src/components/file-timeline/FileTimelineTooltip.tsx` – Anwendungsquellcode
+- [x] `src/components/file-timeline/FileTimelineView.test.tsx` – Automatisierter Test
+- [x] `src/components/file-timeline/fileTimeline.css` – Stylesheet
+- [x] `src/components/file-timeline/fileTimelineHitTesting.ts` – Anwendungsquellcode
+- [x] `src/components/file-timeline/fileTimelineLayout.ts` – Anwendungsquellcode
+- [x] `src/components/file-timeline/fileTimelineRenderer.test.ts` – Automatisierter Test
+- [x] `src/components/file-timeline/fileTimelineRenderer.ts` – Anwendungsquellcode
+- [x] `src/components/file-timeline/fileTimelineSession.ts` – Anwendungsquellcode
+- [x] `src/components/file-timeline/fileTimelineSpatialIndex.ts` – Anwendungsquellcode
+- [x] `src/components/file-timeline/fileTimelineTree.test.ts` – Automatisierter Test
+- [x] `src/components/file-timeline/fileTimelineTree.ts` – Anwendungsquellcode
+- [x] `src/components/file-timeline/types.ts` – Anwendungsquellcode
+- [x] `src/components/file-timeline/useFileTimelineCanvasRenderer.ts` – Anwendungsquellcode
+- [x] `src/components/file-timeline/useFileTimelineData.ts` – Anwendungsquellcode
+- [x] `src/components/file-timeline/useFileTimelineDimensions.ts` – Anwendungsquellcode
+- [x] `src/components/file-timeline/useFileTimelineViewport.test.ts` – Automatisierter Test
+- [x] `src/components/file-timeline/useFileTimelineViewport.ts` – Anwendungsquellcode
+- [x] `src/components/file-viewer/FileViewer.tsx` – Anwendungsquellcode
+- [x] `src/components/file-viewer/FileViewerContent.tsx` – Anwendungsquellcode
+- [x] `src/components/file-viewer/FileViewerDiff.tsx` – Anwendungsquellcode
+- [x] `src/components/file-viewer/__tests__/FileViewer.defaultPreview.test.tsx` – Automatisierter Test
+- [x] `src/components/file-viewer/__tests__/FileViewer.lineSelection.test.tsx` – Automatisierter Test
+- [x] `src/components/file-viewer/__tests__/FileViewer.navigation.test.tsx` – Automatisierter Test
+- [x] `src/components/file-viewer/__tests__/FileViewer.sources.test.tsx` – Automatisierter Test
+- [x] `src/components/file-viewer/__tests__/FileViewer.stagingCompletion.integration.test.tsx` – Automatisierter Test
+- [x] `src/components/file-viewer/__tests__/FileViewer.stagingCompletion.test.tsx` – Automatisierter Test
+- [x] `src/components/file-viewer/__tests__/fileViewerHarness.tsx` – Testdaten oder Testhilfen
+- [x] `src/components/file-viewer/fileViewerRequest.ts` – Anwendungsquellcode
+- [x] `src/components/file-viewer/useFileBlame.ts` – Anwendungsquellcode
+- [x] `src/components/file-viewer/useFileDocument.ts` – Anwendungsquellcode
+- [x] `src/components/file-viewer/useFileHistory.ts` – Anwendungsquellcode
+- [x] `src/components/file-viewer/useFileNavigation.ts` – Anwendungsquellcode
+- [x] `src/components/file-viewer/useFileViewerTab.ts` – Anwendungsquellcode
+- [x] `src/components/git-identity/GitIdentity.test.tsx` – Automatisierter Test
+- [x] `src/components/git-identity/GitIdentityDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/git-identity/GitIdentityFields.tsx` – Anwendungsquellcode
+- [x] `src/components/git-identity/GitIdentitySettings.tsx` – Anwendungsquellcode
+- [x] `src/components/git-identity/git-identity.css` – Stylesheet
+- [x] `src/components/git-identity/gitIdentityScopePreference.ts` – Anwendungsquellcode
+- [x] `src/components/git-identity/useGitIdentityForm.ts` – Anwendungsquellcode
+- [x] `src/components/github-workspace/GithubActions.tsx` – Anwendungsquellcode
+- [x] `src/components/github-workspace/GithubCatalog.tsx` – Anwendungsquellcode
+- [x] `src/components/github-workspace/GithubCreateRepoDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/github-workspace/GithubPullRequests.tsx` – Anwendungsquellcode
+- [x] `src/components/github-workspace/GithubRepoContextMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/github-workspace/GithubRepositoryDetail.tsx` – Anwendungsquellcode
+- [x] `src/components/github-workspace/__tests__/githubCatalogSelectors.test.ts` – Automatisierter Test
+- [x] `src/components/github-workspace/__tests__/useGithubCatalog.test.ts` – Automatisierter Test
+- [x] `src/components/github-workspace/githubCatalogSelectors.ts` – Anwendungsquellcode
+- [x] `src/components/github-workspace/githubPinStore.ts` – Anwendungsquellcode
+- [x] `src/components/github-workspace/useGithubCatalog.ts` – Anwendungsquellcode
+- [x] `src/components/github-workspace/useLocalGithubRepos.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingAuthentication.notifications.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/HostingAuthenticationActions.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingBrowserLoginFields.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingCatalog.identity.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/HostingCatalog.startup.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/HostingCatalog.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingChangeRequestChecks.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingChangeRequests.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/HostingChangeRequests.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingCiPanel.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/HostingCiPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingCiRunDetails.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingCiRunList.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingCiStartRun.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/HostingCiStartRun.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingCiWorkflowField.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingConnectionEditor.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingConnections.cli.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/HostingConnections.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingCreateChangeRequest.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingForkDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingNotesOptions.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingReleaseFiles.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/HostingReleaseFiles.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingReleaseInspection.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingReleaseList.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/HostingReleaseList.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingReleaseNotes.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingReleases.navigation.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/HostingReleases.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingRepositoryDetail.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingRepositoryForms.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingRepositoryIdentity.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingRepositoryOverview.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingRepositoryPicker.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingSidebar.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/HostingSidebar.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingSidebarTarget.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingStateBadge.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/HostingWorkspace.integration.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/HostingWorkspace.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/PullTransferRecovery.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/PullTransferRecovery.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/PushSecretScanReview.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/PushTransferResults.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/PushTransferReview.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/PushTransferReview.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/RemoteAddressEditor.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/RemoteBranchTracking.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/RemoteConfigurationActions.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/RemoteConfigurationEditing.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/RemoteConfigurationHosting.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/RemoteConfigurationSelection.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/RemoteConfigurationView.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/RemoteConfigurationView.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/RemoteEndpointAuthentication.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/RemoteEndpointAuthentication.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/RemoteEndpointEditor.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/RemotePullStrategy.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/RemoteTransferHost.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/RemoteTransferPanel.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/RemoteTransferPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/RemoteTransferPublication.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/RemoteTransferScanProgress.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/RemoteTransferSecretReview.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/RemoteTransferSelectionForm.tsx` – Anwendungsquellcode
+- [x] `src/components/hosting/__tests__/HostingConnectionEditor.methods.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/__tests__/HostingConnectionEditor.requirements.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/__tests__/HostingRepositoryForms.requirements.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/awaitPullTransfer.test.ts` – Automatisierter Test
+- [x] `src/components/hosting/awaitPullTransfer.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/awaitRemoteTransfer.test.ts` – Automatisierter Test
+- [x] `src/components/hosting/awaitRemoteTransfer.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/checkoutHostedChange.test.ts` – Automatisierter Test
+- [x] `src/components/hosting/checkoutHostedChange.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/hosting-ci-start.css` – Stylesheet
+- [x] `src/components/hosting/hosting-ci.css` – Stylesheet
+- [x] `src/components/hosting/hosting-forms.css` – Stylesheet
+- [x] `src/components/hosting/hosting-pages.css` – Stylesheet
+- [x] `src/components/hosting/hosting-releases.css` – Stylesheet
+- [x] `src/components/hosting/hosting-sidebar.css` – Stylesheet
+- [x] `src/components/hosting/hosting.css` – Stylesheet
+- [x] `src/components/hosting/hostingConnectionRequirements.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/hostingLabels.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/hostingPinStore.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/hostingState.test.ts` – Automatisierter Test
+- [x] `src/components/hosting/hostingState.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/pullTransferRecovery.css` – Stylesheet
+- [x] `src/components/hosting/pushSecretScanReview.css` – Stylesheet
+- [x] `src/components/hosting/releasePushTarget.test.ts` – Automatisierter Test
+- [x] `src/components/hosting/releasePushTarget.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/remote-configuration.css` – Stylesheet
+- [x] `src/components/hosting/remote-endpoint-authentication.css` – Stylesheet
+- [x] `src/components/hosting/remoteConfigurationDraft.test.ts` – Automatisierter Test
+- [x] `src/components/hosting/remoteConfigurationDraft.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/remoteConfigurationValidation.test.ts` – Automatisierter Test
+- [x] `src/components/hosting/remoteConfigurationValidation.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/remotePullRecovery.test.ts` – Automatisierter Test
+- [x] `src/components/hosting/remoteTransferCompletion.test.ts` – Automatisierter Test
+- [x] `src/components/hosting/remoteTransferCoordinator.test.ts` – Automatisierter Test
+- [x] `src/components/hosting/remoteTransferCoordinator.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/remoteTransferDialogState.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/remoteTransferProgressNotification.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/remoteTransferState.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/secretScanNotification.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/syncRemoteTags.test.ts` – Automatisierter Test
+- [x] `src/components/hosting/syncRemoteTags.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/transferFailureContext.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/useHostingCatalog.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/useHostingCatalogPages.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/useHostingConnections.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/useHostingTask.test.tsx` – Automatisierter Test
+- [x] `src/components/hosting/useHostingTask.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/useLocalHostingRepositories.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/useRemoteConfiguration.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/useRemoteTransferNotifications.ts` – Anwendungsquellcode
+- [x] `src/components/hosting/useRepositoryHosting.ts` – Anwendungsquellcode
+- [x] `src/components/layout/ApiMcpSettingsPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/AppSidebar.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/BranchContextMenu.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/BranchContextMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/CloneProgressModal.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/GitTransferProgressNotification.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/GitTransferProgressNotification.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/GitTransferProgressPanel.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/GitTransferProgressPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/MainView.keyboardShortcuts.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/MainView.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/OverlayManager.branchChange.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/OverlayManager.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/ReleaseNotesContent.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/SettingsMainContent.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/SettingsMainContent.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/__tests__/layoutPreferences.test.ts` – Automatisierter Test
+- [x] `src/components/layout/hooks/__tests__/repositoryMutationRefresh.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/hooks/__tests__/repositoryRegistryHarness.ts` – Testdaten oder Testhilfen
+- [x] `src/components/layout/hooks/__tests__/useGithubDomain.test.ts` – Automatisierter Test
+- [x] `src/components/layout/hooks/__tests__/useRepositoryBranches.protection.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/hooks/__tests__/useRepositoryBranches.publish.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/hooks/__tests__/useRepositoryMergeActions.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/hooks/__tests__/useRepositoryRemoteSync.background.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/hooks/__tests__/useRepositoryRemoteSync.test.ts` – Automatisierter Test
+- [x] `src/components/layout/hooks/__tests__/useRepositorySubmodules.cancellation.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/hooks/__tests__/useRepositoryTags.test.ts` – Automatisierter Test
+- [x] `src/components/layout/hooks/__tests__/useWorkspaceDomain.recovery.test.ts` – Automatisierter Test
+- [x] `src/components/layout/hooks/__tests__/useWorkspaceDomain.test.ts` – Automatisierter Test
+- [x] `src/components/layout/hooks/__tests__/useWorkspaceTools.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/hooks/github/githubCloneHelpers.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/github/useGithubAuthRuns.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/github/useGithubCloneWorkflow.test.ts` – Automatisierter Test
+- [x] `src/components/layout/hooks/github/useGithubCloneWorkflow.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/github/useGithubReconnect.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/github/useGithubRepositoryPages.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/repositoryDomainDialogs.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/repositoryDomainTypes.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useDialogControllers.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useGithubDomain.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useMainViewInspector.test.ts` – Automatisierter Test
+- [x] `src/components/layout/hooks/useMainViewInspector.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useMainViewPaneResizer.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useRepositoryBranches.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useRepositoryCloneWorkflow.test.ts` – Automatisierter Test
+- [x] `src/components/layout/hooks/useRepositoryCloneWorkflow.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useRepositoryDomain.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useRepositoryMergeActions.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useRepositoryRegistry.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useRepositoryRemoteSync.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useRepositoryRemotes.test.ts` – Automatisierter Test
+- [x] `src/components/layout/hooks/useRepositoryRemotes.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useRepositorySubmodules.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useRepositoryTags.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useSettingsAiUpdater.ts` – Anwendungsquellcode
+- [x] `src/components/layout/hooks/useWorkspaceDomain.ts` – Anwendungsquellcode
+- [x] `src/components/layout/layoutTypes.ts` – Anwendungsquellcode
+- [x] `src/components/layout/main/GithubAuthGuide.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/main/MainInspectorPane.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/main/MainInspectorPane.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/main/MainPrimaryPane.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/main/MainTopbar.release.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/main/MainTopbar.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/main/mainPrimaryRoute.test.ts` – Automatisierter Test
+- [x] `src/components/layout/main/mainPrimaryRoute.ts` – Anwendungsquellcode
+- [x] `src/components/layout/main/useInspectorPaneVisibility.ts` – Anwendungsquellcode
+- [x] `src/components/layout/main/workingTreeInspector.css` – Stylesheet
+- [x] `src/components/layout/settings/BranchBackupSettings.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsAiSection.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsCategoryNavigation.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsDiagnosticsSection.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsFeedbackSection.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsGeneralSection.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsGithubSection.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsKeyboardShortcutsSection.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsSectionPrimitives.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsSections.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsSecuritySection.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsStorageSection.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsSystemSections.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsToolsSection.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsTutorialSection.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/SettingsUserNotesSection.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/TutorialLessonRow.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/settings/__tests__/BranchBackupSettings.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/settings/__tests__/SettingsAiSection.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/settings/__tests__/SettingsDiagnosticsSection.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/settings/__tests__/SettingsGithubSection.test.ts` – Automatisierter Test
+- [x] `src/components/layout/settings/__tests__/SettingsKeyboardShortcutsSection.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/settings/__tests__/SettingsRecoveryUpdater.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/settings/__tests__/SettingsStorageSection.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/settings/__tests__/SettingsTutorialSection.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/settings/branchBackupSettings.css` – Stylesheet
+- [x] `src/components/layout/settings/settingsKeyboardShortcuts.css` – Stylesheet
+- [x] `src/components/layout/settings/settingsNavigation.ts` – Anwendungsquellcode
+- [x] `src/components/layout/settings/settingsStorage.css` – Stylesheet
+- [x] `src/components/layout/settings/settingsTutorial.css` – Stylesheet
+- [x] `src/components/layout/settings/storageLabels.ts` – Anwendungsquellcode
+- [x] `src/components/layout/settings/useSettingsPanelModel.ts` – Anwendungsquellcode
+- [x] `src/components/layout/settingsShared.ts` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/AnalyticsWorkspaceNavigation.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/sidebar/AppSidebar.types.ts` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/AppSidebarPanels.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/GithubRepoList.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/LocalReposSidebarContent.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/sidebar/LocalReposSidebarContent.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/PullRequestPanel.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/sidebar/PullRequestPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/ReleaseMiniForm.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/RepositoryActivityRail.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/sidebar/RepositoryActivityRail.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/SettingsSidebarContent.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/SidebarActivityBar.preloading.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/sidebar/SidebarActivityBar.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/SidebarHeader.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/UpdateNotification.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/sidebar/UpdateNotification.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/containers/LocalReposSidebarContainer.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/containers/RepoSidebarContainer.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/containers/SettingsSidebarNav.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/containers/SidebarContentRouter.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/containers/SidebarHeaderContainer.tsx` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/githubShared.ts` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/useGithubRepoOriginMap.ts` – Anwendungsquellcode
+- [x] `src/components/layout/state/appStateShared.test.ts` – Automatisierter Test
+- [x] `src/components/layout/state/appStateShared.ts` – Anwendungsquellcode
+- [x] `src/components/layout/state/usePrAndReleaseState.ts` – Anwendungsquellcode
+- [x] `src/components/layout/state/useSidebarCollapseState.recovery.test.ts` – Automatisierter Test
+- [x] `src/components/layout/state/useSidebarCollapseState.storage.test.ts` – Automatisierter Test
+- [x] `src/components/layout/state/useSidebarCollapseState.ts` – Anwendungsquellcode
+- [x] `src/components/layout/useAppState.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/__tests__/gitCommandGuardHandlers.test.ts` – Automatisierter Test
+- [x] `src/components/layout/workflows/__tests__/gitErrorPresentation.test.ts` – Automatisierter Test
+- [x] `src/components/layout/workflows/__tests__/releaseWorkflowFixture.ts` – Testdaten oder Testhilfen
+- [x] `src/components/layout/workflows/__tests__/repoWorkflowUtils.test.ts` – Automatisierter Test
+- [x] `src/components/layout/workflows/__tests__/useGitCommandWorkflow.forcePush.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/workflows/__tests__/useGitCommandWorkflow.merge.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/workflows/__tests__/useGitCommandWorkflow.pull.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/workflows/__tests__/usePullRequestWorkflow.repoBinding.test.ts` – Automatisierter Test
+- [x] `src/components/layout/workflows/__tests__/useReleaseWorkflow.repoBinding.test.ts` – Automatisierter Test
+- [x] `src/components/layout/workflows/__tests__/useReleaseWorkflow.target.test.ts` – Automatisierter Test
+- [x] `src/components/layout/workflows/__tests__/useRepoUnavailableRecovery.test.tsx` – Automatisierter Test
+- [x] `src/components/layout/workflows/__tests__/workflowHooks.test.ts` – Automatisierter Test
+- [x] `src/components/layout/workflows/executeGuidedBranchChange.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/gitCommandGuardHandlers.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/gitErrorPresentation.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/gitWorkflowCommands.test.ts` – Automatisierter Test
+- [x] `src/components/layout/workflows/gitWorkflowCommands.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/jobWorkflowUtils.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/prepareForcePushCommand.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/releaseTargetDialog.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/releaseWorkflowMessages.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/repoWorkflowUtils.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/useBareRepoRecoveryWorkflow.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/useBranchTrackingWorkflow.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/useConflictResolverWorkflow.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/useGitCommandGuardWorkflow.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/useGitCommandWorkflow.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/useGitSyncRecoveryWorkflow.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/useGithubConnectionGuard.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/useInitialCommitRecoveryWorkflow.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/usePullRequestWorkflow.test.ts` – Automatisierter Test
+- [x] `src/components/layout/workflows/usePullRequestWorkflow.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/useReleaseWorkflow.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/useRemoteRecoveryWorkflow.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/useRepoUnavailableWorkflow.ts` – Anwendungsquellcode
+- [x] `src/components/layout/workflows/useRepositoryCreationWorkflow.ts` – Anwendungsquellcode
+- [x] `src/components/local-repositories/LocalRepositoriesView.test.tsx` – Automatisierter Test
+- [x] `src/components/local-repositories/LocalRepositoriesView.tsx` – Anwendungsquellcode
+- [x] `src/components/local-repositories/LocalRepositoryContextMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/local-repositories/localRepositorySelectors.test.ts` – Automatisierter Test
+- [x] `src/components/local-repositories/localRepositorySelectors.ts` – Anwendungsquellcode
+- [x] `src/components/onboarding/TutorialWelcome.test.tsx` – Automatisierter Test
+- [x] `src/components/onboarding/TutorialWelcome.tsx` – Anwendungsquellcode
+- [x] `src/components/onboarding/tutorialEntry.css` – Stylesheet
+- [x] `src/components/project-planner/PlannerDialogs.test.ts` – Automatisierter Test
+- [x] `src/components/project-planner/PlannerDialogs.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerItemCard.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerItemContextMenu.test.ts` – Automatisierter Test
+- [x] `src/components/project-planner/PlannerItemContextMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerItemWorkPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerProjectContextMenu.test.tsx` – Automatisierter Test
+- [x] `src/components/project-planner/PlannerProjectContextMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkArchive.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkCompletion.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkCreatePr.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkDialog.test.tsx` – Automatisierter Test
+- [x] `src/components/project-planner/PlannerWorkDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkHistory.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkOptions.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkPanel.test.tsx` – Automatisierter Test
+- [x] `src/components/project-planner/PlannerWorkPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkPhaseLabel.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkProgress.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkRecoveryReview.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkRequests.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkRuntime.test.tsx` – Automatisierter Test
+- [x] `src/components/project-planner/PlannerWorkRuntime.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkSetupDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkSummary.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/PlannerWorkflowNavigation.test.tsx` – Automatisierter Test
+- [x] `src/components/project-planner/ProjectPlannerSidebarContent.test.tsx` – Automatisierter Test
+- [x] `src/components/project-planner/ProjectPlannerSidebarContent.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/ProjectPlannerView.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/QuickRepositoryTodoDialog.test.tsx` – Automatisierter Test
+- [x] `src/components/project-planner/QuickRepositoryTodoDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/project-planner/index.ts` – Anwendungsquellcode
+- [x] `src/components/project-planner/plannerDraftPatch.test.ts` – Automatisierter Test
+- [x] `src/components/project-planner/plannerDraftPatch.ts` – Anwendungsquellcode
+- [x] `src/components/project-planner/plannerWorkDialogState.ts` – Anwendungsquellcode
+- [x] `src/components/project-planner/repositoryTodoDraftState.ts` – Anwendungsquellcode
+- [x] `src/components/project-planner/usePlannerAiActions.test.ts` – Automatisierter Test
+- [x] `src/components/project-planner/usePlannerAiActions.ts` – Anwendungsquellcode
+- [x] `src/components/project-planner/usePlannerCompletion.ts` – Anwendungsquellcode
+- [x] `src/components/project-planner/usePlannerWorkDetails.ts` – Anwendungsquellcode
+- [x] `src/components/recovery-center/BranchHeadNotice.tsx` – Anwendungsquellcode
+- [x] `src/components/recovery-center/BranchRepairPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/recovery-center/RecoveryActions.tsx` – Anwendungsquellcode
+- [x] `src/components/recovery-center/RecoveryHistory.tsx` – Anwendungsquellcode
+- [x] `src/components/recovery-center/RecoveryNotice.tsx` – Anwendungsquellcode
+- [x] `src/components/recovery-center/branchRecovery.css` – Stylesheet
+- [x] `src/components/recovery-center/loadRecoveryPoints.ts` – Anwendungsquellcode
+- [x] `src/components/recovery-center/recoveryCenterUtils.ts` – Anwendungsquellcode
+- [x] `src/components/recovery-center/useRecoveryCenter.ts` – Anwendungsquellcode
+- [x] `src/components/release-creator/AiOptionToggle.tsx` – Anwendungsquellcode
+- [x] `src/components/release-creator/ReleaseCreator.tsx` – Anwendungsquellcode
+- [x] `src/components/release-creator/ReleaseCreatorHeader.tsx` – Anwendungsquellcode
+- [x] `src/components/release-creator/ReleaseHistoryPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/release-creator/ReleaseNotesActions.tsx` – Anwendungsquellcode
+- [x] `src/components/release-creator/ReleaseNotesEditor.tsx` – Anwendungsquellcode
+- [x] `src/components/release-creator/ReleaseNotesInstructions.tsx` – Anwendungsquellcode
+- [x] `src/components/release-creator/ReleaseNotesWorkbench.tsx` – Anwendungsquellcode
+- [x] `src/components/release-creator/ReleaseSubmitLabel.tsx` – Anwendungsquellcode
+- [x] `src/components/release-creator/ReleaseVersionStep.tsx` – Anwendungsquellcode
+- [x] `src/components/release-creator/RepositoryReleaseCreator.tsx` – Anwendungsquellcode
+- [x] `src/components/release-creator/__tests__/ReleaseCreator.generating.test.ts` – Automatisierter Test
+- [x] `src/components/release-creator/__tests__/RepositoryReleaseCreator.publication.test.tsx` – Automatisierter Test
+- [x] `src/components/release-creator/__tests__/RepositoryReleaseCreator.startup.test.tsx` – Automatisierter Test
+- [x] `src/components/release-creator/__tests__/RepositoryReleaseCreator.test.tsx` – Automatisierter Test
+- [x] `src/components/release-creator/__tests__/useReleasePublication.test.tsx` – Automatisierter Test
+- [x] `src/components/release-creator/__tests__/useReleaseTarget.test.tsx` – Automatisierter Test
+- [x] `src/components/release-creator/prepareReleasePublication.ts` – Anwendungsquellcode
+- [x] `src/components/release-creator/releaseActionRequirements.ts` – Anwendungsquellcode
+- [x] `src/components/release-creator/releaseDraftState.ts` – Anwendungsquellcode
+- [x] `src/components/release-creator/releaseName.ts` – Anwendungsquellcode
+- [x] `src/components/release-creator/releaseNotesEditor.css` – Stylesheet
+- [x] `src/components/release-creator/releaseNotesInstructions.css` – Stylesheet
+- [x] `src/components/release-creator/repositoryReleaseCreator.css` – Stylesheet
+- [x] `src/components/release-creator/useReleaseContext.ts` – Anwendungsquellcode
+- [x] `src/components/release-creator/useReleaseFeedback.ts` – Anwendungsquellcode
+- [x] `src/components/release-creator/useReleaseNotesGeneration.ts` – Anwendungsquellcode
+- [x] `src/components/release-creator/useReleaseProjectInstructions.ts` – Anwendungsquellcode
+- [x] `src/components/release-creator/useReleasePublication.ts` – Anwendungsquellcode
+- [x] `src/components/release-creator/useReleaseTarget.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsActivity.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsCharts.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsChurn.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsChurnChart.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsComparisonCharts.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsContributors.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsCoupling.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsCouplingNetwork.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsCouplingView.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsDetails.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsFilters.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsHotspotHeatmap.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsHotspotTooltip.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsLanguages.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsNavigation.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsOverview.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsReleaseComparison.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsTimeline.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/AnalyticsVersionSelect.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/RepositoryAnalyticsSidebar.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/RepositoryAnalyticsToolbar.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/RepositoryAnalyticsView.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/__tests__/ActivityCalendar.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/AnalyticsCharts.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/AnalyticsChurn.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/AnalyticsContributors.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/AnalyticsCoupling.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/AnalyticsCouplingLoading.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/AnalyticsCouplingWorker.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/AnalyticsHotspotDetails.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/AnalyticsHotspotHeatmap.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/AnalyticsLanguages.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/AnalyticsReleaseComparison.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/AnalyticsTimeline.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/RepositoryAnalyticsView.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/analyticsCouplingLayout.test.ts` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/analyticsCouplingScene.test.ts` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/analyticsFixtures.ts` – Testdaten oder Testhilfen
+- [x] `src/components/repository-analytics/__tests__/analyticsNumberFormatting.test.ts` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/analyticsTimelineData.test.ts` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/analyticsTreemapLayout.test.ts` – Automatisierter Test
+- [x] `src/components/repository-analytics/__tests__/couplingForceWorker.ts` – Testdaten oder Testhilfen
+- [x] `src/components/repository-analytics/__tests__/repositoryAnalyticsViewFixture.tsx` – Testdaten oder Testhilfen
+- [x] `src/components/repository-analytics/__tests__/useRepositoryAnalytics.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-analytics/analyticsChurn.css` – Stylesheet
+- [x] `src/components/repository-analytics/analyticsComparison.css` – Stylesheet
+- [x] `src/components/repository-analytics/analyticsContributors.css` – Stylesheet
+- [x] `src/components/repository-analytics/analyticsControls.css` – Stylesheet
+- [x] `src/components/repository-analytics/analyticsCoupling.css` – Stylesheet
+- [x] `src/components/repository-analytics/analyticsCouplingForce.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/analyticsCouplingGeometry.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/analyticsCouplingLayout.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/analyticsCouplingScene.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/analyticsCouplingSession.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/analyticsCouplingViewport.css` – Stylesheet
+- [x] `src/components/repository-analytics/analyticsCouplingWorker.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/analyticsHeatmap.css` – Stylesheet
+- [x] `src/components/repository-analytics/analyticsLanguageGroups.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/analyticsLanguages.css` – Stylesheet
+- [x] `src/components/repository-analytics/analyticsNavigationState.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/analyticsOverview.css` – Stylesheet
+- [x] `src/components/repository-analytics/analyticsPreferences.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/analyticsSidebar.css` – Stylesheet
+- [x] `src/components/repository-analytics/analyticsTimeline.css` – Stylesheet
+- [x] `src/components/repository-analytics/analyticsTimelineData.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/analyticsToolbar.css` – Stylesheet
+- [x] `src/components/repository-analytics/analyticsToolbarState.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/analyticsTreemapLayout.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/analyticsWorkspaceState.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/repositoryAnalytics.css` – Stylesheet
+- [x] `src/components/repository-analytics/useAnalyticsCoupling.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/useAnalyticsSize.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/useCouplingViewport.ts` – Anwendungsquellcode
+- [x] `src/components/repository-analytics/useRepositoryAnalytics.ts` – Anwendungsquellcode
+- [x] `src/components/repository-icon/RepositoryIcon.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-icon/RepositoryIcon.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-icon/RepositoryIconCandidate.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-icon/RepositoryIconDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-icon/RepositoryIconMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-icon/repositoryIconDialogEvents.ts` – Anwendungsquellcode
+- [x] `src/components/repository-icon/useRepositoryIcon.ts` – Anwendungsquellcode
+- [x] `src/components/repository-publication/PublicationRefs.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-publication/PublicationSetupFields.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-publication/PublicationSummary.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-publication/RepositoryCreationTarget.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-publication/RepositoryPublicationView.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-publication/__tests__/RepositoryPublicationView.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-publication/publicationDraftState.ts` – Anwendungsquellcode
+- [x] `src/components/repository-publication/repository-publication.css` – Stylesheet
+- [x] `src/components/repository-publication/useRepositoryPublication.ts` – Anwendungsquellcode
+- [x] `src/components/repository-run/RepositoryRunActionEditor.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-run/RepositoryRunBugDraft.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-run/RepositoryRunConfigView.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-run/RepositoryRunConfigView.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-run/RepositoryRunConsole.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-run/RepositoryRunConsole.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-run/RepositoryRunLinkedText.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-run/RepositoryRunOutputPane.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-run/RepositoryRunProblems.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-run/RunPrerequisites.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-run/useRunPrerequisiteChecks.ts` – Anwendungsquellcode
+- [x] `src/components/repository-security/RepositorySecretScanAllowlistView.test.tsx` – Automatisierter Test
+- [x] `src/components/repository-security/RepositorySecretScanAllowlistView.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-security/SecretScanFindings.tsx` – Anwendungsquellcode
+- [x] `src/components/repository-security/allowlistDrafts.ts` – Anwendungsquellcode
+- [x] `src/components/repository-security/repository-security.css` – Stylesheet
+- [x] `src/components/repository-security/secretScanAllowlistNavigation.ts` – Anwendungsquellcode
+- [x] `src/components/repository-security/secretScanFindings.css` – Stylesheet
+- [x] `src/components/sidebar/BranchPanel.test.tsx` – Automatisierter Test
+- [x] `src/components/sidebar/BranchPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/sidebar/RemotePanel.tsx` – Anwendungsquellcode
+- [x] `src/components/sidebar/RepoCard.test.tsx` – Automatisierter Test
+- [x] `src/components/sidebar/RepoCard.tsx` – Anwendungsquellcode
+- [x] `src/components/sidebar/RepoList.test.ts` – Automatisierter Test
+- [x] `src/components/sidebar/RepoList.tsx` – Anwendungsquellcode
+- [x] `src/components/sidebar/RepositoryLicensePanel.test.ts` – Automatisierter Test
+- [x] `src/components/sidebar/RepositoryLicensePanel.tsx` – Anwendungsquellcode
+- [x] `src/components/sidebar/SidebarActionsMenu.test.tsx` – Automatisierter Test
+- [x] `src/components/sidebar/SidebarActionsMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/sidebar/SubmodulePanel.test.tsx` – Automatisierter Test
+- [x] `src/components/sidebar/SubmodulePanel.tsx` – Anwendungsquellcode
+- [x] `src/components/sidebar/TagPanel.test.tsx` – Automatisierter Test
+- [x] `src/components/sidebar/TagPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/sidebar/sidebarActionsMenu.css` – Stylesheet
+- [x] `src/components/staging-area/AiCommitPlan.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/AiCommitPlan.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/CommitMessageFields.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/ConflictEditorPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/ConflictEditorParts.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/ConflictEditorToolbar.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/ConflictFileList.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/ConflictManualSection.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/ConflictResolverHeader.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/ConflictResolverPanel.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/ConflictResolverPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/ConflictStructuredView.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/StagingArea.aiMessage.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/StagingArea.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/StagingCommitPanel.test.ts` – Automatisierter Test
+- [x] `src/components/staging-area/StagingCommitPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/StagingContextMenu.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/StagingContextMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/StagingFileRow.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/StagingFileSections.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/StagingFileSections.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/StagingToolbar.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/StashFileList.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/StashPanel.test.ts` – Automatisierter Test
+- [x] `src/components/staging-area/StashPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/UntrackFilesDialog.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/UntrackFilesDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/staging-area/__tests__/CommitMessageFields.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/__tests__/StagingCommitPanel.requirements.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/__tests__/commitFormDraft.test.ts` – Automatisierter Test
+- [x] `src/components/staging-area/__tests__/commitSubject.test.ts` – Automatisierter Test
+- [x] `src/components/staging-area/__tests__/gitignorePattern.test.ts` – Automatisierter Test
+- [x] `src/components/staging-area/__tests__/stagingBulkActions.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/__tests__/stagingDiscard.integration.test.ts` – Automatisierter Test
+- [x] `src/components/staging-area/__tests__/useCommitShortcut.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/__tests__/utils.test.ts` – Automatisierter Test
+- [x] `src/components/staging-area/commitFormDraft.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/commitShortcutState.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/commitSubject.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/conflictAbortDialogs.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/conflictLabels.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/gitignorePattern.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/index.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/restoreGuidedStash.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/sequencerState.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/stagingDiscardCommands.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/types.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/untrackFiles.css` – Stylesheet
+- [x] `src/components/staging-area/untrackFilesText.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useAiCommit.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useAiCommitMessageDialog.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useCommitForm.test.ts` – Automatisierter Test
+- [x] `src/components/staging-area/useCommitForm.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useCommitMessageDraft.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useCommitShortcut.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useConflictAutoOpen.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useConflictBlockCounts.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useConflictNavigation.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/useConflictNavigation.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useConflictResolver.test.ts` – Automatisierter Test
+- [x] `src/components/staging-area/useConflictResolver.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useFileOperations.performance.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/useFileOperations.repoSwitch.test.ts` – Automatisierter Test
+- [x] `src/components/staging-area/useFileOperations.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useIgnoreRule.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useSequencerOperation.test.ts` – Automatisierter Test
+- [x] `src/components/staging-area/useSequencerOperation.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useStagingLfs.incremental.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/useStagingLfs.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/useStagingLfs.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useStagingLfsDialog.test.tsx` – Automatisierter Test
+- [x] `src/components/staging-area/useUntrackFiles.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/useVisibleStagingFiles.ts` – Anwendungsquellcode
+- [x] `src/components/staging-area/utils.ts` – Anwendungsquellcode
+- [x] `src/components/system-tools/SystemTools.test.tsx` – Automatisierter Test
+- [x] `src/components/system-tools/SystemToolsDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/system-tools/SystemToolsList.tsx` – Anwendungsquellcode
+- [x] `src/components/system-tools/SystemToolsRuntime.tsx` – Anwendungsquellcode
+- [x] `src/components/system-tools/SystemToolsWarning.tsx` – Anwendungsquellcode
+- [x] `src/components/system-tools/__tests__/SystemToolsList.requirements.test.tsx` – Automatisierter Test
+- [x] `src/components/system-tools/toolLabels.ts` – Anwendungsquellcode
+- [x] `src/components/topbar/MergeBranchMenu.test.tsx` – Automatisierter Test
+- [x] `src/components/topbar/MergeBranchMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/topbar/RepositoryRunMenu.test.tsx` – Automatisierter Test
+- [x] `src/components/topbar/RepositoryRunMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/topbar/TopbarActions.test.tsx` – Automatisierter Test
+- [x] `src/components/topbar/TopbarActions.tsx` – Anwendungsquellcode
+- [x] `src/components/topbar/TopbarMoreMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/ui/ActionRequirement.tsx` – Anwendungsquellcode
+- [x] `src/components/ui/Button.tsx` – Anwendungsquellcode
+- [x] `src/components/ui/GitFailureMessage.tsx` – Anwendungsquellcode
+- [x] `src/components/ui/IconButton.tsx` – Anwendungsquellcode
+- [x] `src/components/ui/Panel.tsx` – Anwendungsquellcode
+- [x] `src/components/ui/RichMessage.tsx` – Anwendungsquellcode
+- [x] `src/components/ui/SegmentedControl.tsx` – Anwendungsquellcode
+- [x] `src/components/ui/StatusBadge.tsx` – Anwendungsquellcode
+- [x] `src/components/ui/TechnicalDetails.tsx` – Anwendungsquellcode
+- [x] `src/components/ui/TextField.tsx` – Anwendungsquellcode
+- [x] `src/components/ui/Toolbar.tsx` – Anwendungsquellcode
+- [x] `src/components/ui/__tests__/ActionRequirement.test.tsx` – Automatisierter Test
+- [x] `src/components/ui/classNames.ts` – Anwendungsquellcode
+- [x] `src/components/ui/index.ts` – Anwendungsquellcode
+- [x] `src/components/ui/markdownPreviewNavigation.ts` – Anwendungsquellcode
+- [x] `src/components/ui/notificationDialogs.ts` – Anwendungsquellcode
+- [x] `src/components/ui/technical-details.css` – Stylesheet
+- [x] `src/components/user-notes/UserNotesDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/user-notes/UserNotesNotification.test.tsx` – Automatisierter Test
+- [x] `src/components/user-notes/UserNotesNotification.tsx` – Anwendungsquellcode
+- [x] `src/components/user-notes/useUserNotesStatus.ts` – Anwendungsquellcode
+- [x] `src/components/user-notes/userNotes.css` – Stylesheet
+- [x] `src/components/working-directory/CsvTableEditor.test.tsx` – Automatisierter Test
+- [x] `src/components/working-directory/CsvTableEditor.tsx` – Anwendungsquellcode
+- [x] `src/components/working-directory/HtmlPreviewPane.tsx` – Anwendungsquellcode
+- [x] `src/components/working-directory/WorkingDirectoryCodeEditor.navigation.test.tsx` – Automatisierter Test
+- [x] `src/components/working-directory/WorkingDirectoryCodeEditor.test.ts` – Automatisierter Test
+- [x] `src/components/working-directory/WorkingDirectoryCodeEditor.tsx` – Anwendungsquellcode
+- [x] `src/components/working-directory/WorkingDirectoryContextMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/working-directory/WorkingDirectoryFileInfoDialog.tsx` – Anwendungsquellcode
+- [x] `src/components/working-directory/WorkingDirectoryFileStatusBar.test.ts` – Automatisierter Test
+- [x] `src/components/working-directory/WorkingDirectoryFileStatusBar.tsx` – Anwendungsquellcode
+- [x] `src/components/working-directory/WorkingDirectoryFileTools.test.tsx` – Automatisierter Test
+- [x] `src/components/working-directory/WorkingDirectoryFileTools.tsx` – Anwendungsquellcode
+- [x] `src/components/working-directory/WorkingDirectoryFileToolsMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/working-directory/WorkingDirectoryFileViewer.test.tsx` – Automatisierter Test
+- [x] `src/components/working-directory/WorkingDirectoryFileViewer.tsx` – Anwendungsquellcode
+- [x] `src/components/working-directory/WorkingDirectorySearchPanel.tsx` – Anwendungsquellcode
+- [x] `src/components/working-directory/WorkingDirectoryToolsMenu.tsx` – Anwendungsquellcode
+- [x] `src/components/working-directory/WorkingDirectoryTree.tsx` – Anwendungsquellcode
+- [x] `src/components/working-directory/__tests__/WorkingDirectoryMoveTo.test.tsx` – Automatisierter Test
+- [x] `src/components/working-directory/__tests__/WorkingDirectorySearchIntegration.test.tsx` – Automatisierter Test
+- [x] `src/components/working-directory/__tests__/WorkingDirectorySearchPanel.test.tsx` – Automatisierter Test
+- [x] `src/components/working-directory/__tests__/WorkingDirectoryTree.keyboard.test.tsx` – Automatisierter Test
+- [x] `src/components/working-directory/__tests__/WorkingDirectoryTree.openPath.test.tsx` – Automatisierter Test
+- [x] `src/components/working-directory/__tests__/WorkingDirectoryTree.test.tsx` – Automatisierter Test
+- [x] `src/components/working-directory/__tests__/WorkingDirectoryTree.virtualization.test.tsx` – Automatisierter Test
+- [x] `src/components/working-directory/__tests__/WorkingDirectoryTreeContextMenuPosition.test.tsx` – Automatisierter Test
+- [x] `src/components/working-directory/__tests__/useWorkingDirectoryMenuPlacement.test.tsx` – Automatisierter Test
+- [x] `src/components/working-directory/csvDocument.test.ts` – Automatisierter Test
+- [x] `src/components/working-directory/csvDocument.ts` – Anwendungsquellcode
+- [x] `src/components/working-directory/editorWidgetLanguage.ts` – Anwendungsquellcode
+- [x] `src/components/working-directory/fileContentTransforms.test.ts` – Automatisierter Test
+- [x] `src/components/working-directory/fileContentTransforms.ts` – Anwendungsquellcode
+- [x] `src/components/working-directory/structuredContentTransforms.test.ts` – Automatisierter Test
+- [x] `src/components/working-directory/structuredContentTransforms.ts` – Anwendungsquellcode
+- [x] `src/components/working-directory/textContentTransforms.test.ts` – Automatisierter Test
+- [x] `src/components/working-directory/textContentTransforms.ts` – Anwendungsquellcode
+- [x] `src/components/working-directory/useHtmlPreview.ts` – Anwendungsquellcode
+- [x] `src/components/working-directory/useWorkingDirectoryMenuPlacement.ts` – Anwendungsquellcode
+- [x] `src/components/working-directory/workingDirectoryFileToolGroups.ts` – Anwendungsquellcode
+- [x] `src/components/working-directory/workingDirectoryNavigationGuard.test.ts` – Automatisierter Test
+- [x] `src/components/working-directory/workingDirectoryNavigationGuard.ts` – Anwendungsquellcode
+- [x] `src/components/working-directory/workingDirectoryRows.ts` – Anwendungsquellcode
+- [x] `src/components/working-directory/workingDirectoryToolActions.ts` – Anwendungsquellcode
+- [x] `src/components/working-directory/workingDirectoryToolTransforms.test.ts` – Automatisierter Test
+- [x] `src/components/working-directory/workingDirectoryToolTransforms.ts` – Anwendungsquellcode
+
+## src/contexts
+
+- [x] `src/contexts/AppStateContext.tsx` – Anwendungsquellcode
+- [x] `src/contexts/FeedbackReportContext.test.tsx` – Automatisierter Test
+- [x] `src/contexts/FeedbackReportContext.tsx` – Anwendungsquellcode
+- [x] `src/contexts/NotificationContext.tsx` – Anwendungsquellcode
+- [x] `src/contexts/ProjectPlannerContext.tsx` – Anwendungsquellcode
+- [x] `src/contexts/__tests__/AppStateContext.test.ts` – Automatisierter Test
+- [x] `src/contexts/__tests__/ProjectPlannerContext.test.ts` – Automatisierter Test
+- [x] `src/contexts/app-state/types.ts` – Anwendungsquellcode
+- [x] `src/contexts/useRepositoryProjectPrompt.ts` – Anwendungsquellcode
+
+## src/data
+
+- [x] `src/data/__tests__/catalogIsolation.test.ts` – Automatisierter Test
+- [x] `src/data/__tests__/fileHistoryPolicy.test.ts` – Automatisierter Test
+- [x] `src/data/__tests__/gitHistoryRefresh.test.ts` – Automatisierter Test
+- [x] `src/data/__tests__/githubBranches.test.ts` – Automatisierter Test
+- [x] `src/data/__tests__/graphLayout.test.ts` – Automatisierter Test
+- [x] `src/data/__tests__/ownedWorkingTreeReads.test.ts` – Automatisierter Test
+- [x] `src/data/__tests__/preloading.test.ts` – Automatisierter Test
+- [x] `src/data/__tests__/previewPersistence.test.ts` – Automatisierter Test
+- [x] `src/data/__tests__/remoteSyncEvents.test.ts` – Automatisierter Test
+- [x] `src/data/__tests__/repositoryActivity.test.ts` – Automatisierter Test
+- [x] `src/data/__tests__/repositoryActivityAdaptive.test.ts` – Automatisierter Test
+- [x] `src/data/__tests__/repositoryActivityDemand.test.ts` – Automatisierter Test
+- [x] `src/data/__tests__/resourceCache.test.ts` – Automatisierter Test
+- [x] `src/data/__tests__/useAppPreloading.test.tsx` – Automatisierter Test
+- [x] `src/data/__tests__/viewModulePreloading.test.ts` – Automatisierter Test
+- [x] `src/data/__tests__/viewModules.test.tsx` – Automatisierter Test
+- [x] `src/data/backgroundQueue.ts` – Anwendungsquellcode
+- [x] `src/data/bootstrap.ts` – Anwendungsquellcode
+- [x] `src/data/clientCache.ts` – Anwendungsquellcode
+- [x] `src/data/clientPolicies.ts` – Anwendungsquellcode
+- [x] `src/data/commitDetails.ts` – Anwendungsquellcode
+- [x] `src/data/commitMessageEdit.ts` – Anwendungsquellcode
+- [x] `src/data/gitHistoryRefresh.ts` – Anwendungsquellcode
+- [x] `src/data/githubBranches.ts` – Anwendungsquellcode
+- [x] `src/data/githubCatalog.ts` – Anwendungsquellcode
+- [x] `src/data/graphLayout.ts` – Anwendungsquellcode
+- [x] `src/data/historyRevision.ts` – Anwendungsquellcode
+- [x] `src/data/ipcRead.ts` – Anwendungsquellcode
+- [x] `src/data/mutationEffects.ts` – Anwendungsquellcode
+- [x] `src/data/preloadableView.tsx` – Anwendungsquellcode
+- [x] `src/data/preloading.ts` – Anwendungsquellcode
+- [x] `src/data/previewPersistence.ts` – Anwendungsquellcode
+- [x] `src/data/queryClient.ts` – Anwendungsquellcode
+- [x] `src/data/readCancellation.ts` – Anwendungsquellcode
+- [x] `src/data/readCurrentResource.ts` – Anwendungsquellcode
+- [x] `src/data/remoteSyncEvents.ts` – Anwendungsquellcode
+- [x] `src/data/repositoryActivityCache.ts` – Anwendungsquellcode
+- [x] `src/data/repositoryActivityCoordinator.ts` – Anwendungsquellcode
+- [x] `src/data/repositoryActivityDemand.ts` – Anwendungsquellcode
+- [x] `src/data/repositoryIcons.ts` – Anwendungsquellcode
+- [x] `src/data/resourceHooks.ts` – Anwendungsquellcode
+- [x] `src/data/testSetup.ts` – Anwendungsquellcode
+- [x] `src/data/useAppPreloading.ts` – Anwendungsquellcode
+- [x] `src/data/useBlamePreview.ts` – Anwendungsquellcode
+- [x] `src/data/usePreloadIntent.ts` – Anwendungsquellcode
+- [x] `src/data/viewModulePreloading.ts` – Anwendungsquellcode
+- [x] `src/data/viewModules.tsx` – Anwendungsquellcode
+
+## src/hooks
+
+- [x] `src/hooks/__tests__/useDiffSyntaxHighlighting.test.tsx` – Automatisierter Test
+- [x] `src/hooks/__tests__/useOpenSettingsGroup.test.ts` – Automatisierter Test
+- [x] `src/hooks/__tests__/usePullRequests.test.ts` – Automatisierter Test
+- [x] `src/hooks/__tests__/useRepositoryActivityVisibility.test.tsx` – Automatisierter Test
+- [x] `src/hooks/__tests__/useWorkingTreeActivity.test.tsx` – Automatisierter Test
+- [x] `src/hooks/__tests__/useWorkingTreeSnapshot.demand.test.tsx` – Automatisierter Test
+- [x] `src/hooks/__tests__/useWorkingTreeSnapshot.test.ts` – Automatisierter Test
+- [x] `src/hooks/__tests__/workingTreeInvalidation.integration.test.tsx` – Automatisierter Test
+- [x] `src/hooks/__tests__/workingTreeRefreshSchedule.test.ts` – Automatisierter Test
+- [x] `src/hooks/keyboardShortcutRuntime.ts` – Anwendungsquellcode
+- [x] `src/hooks/useAppToast.ts` – Anwendungsquellcode
+- [x] `src/hooks/useDiffSyntaxHighlighting.tsx` – Anwendungsquellcode
+- [x] `src/hooks/useGitHubAuth.test.ts` – Automatisierter Test
+- [x] `src/hooks/useGitHubAuth.ts` – Anwendungsquellcode
+- [x] `src/hooks/useGlobalKeyboardShortcuts.test.ts` – Automatisierter Test
+- [x] `src/hooks/useGlobalKeyboardShortcuts.ts` – Anwendungsquellcode
+- [x] `src/hooks/useKeyboardShortcuts.ts` – Anwendungsquellcode
+- [x] `src/hooks/useOpenExternalUrl.ts` – Anwendungsquellcode
+- [x] `src/hooks/useOpenRepositoryPath.ts` – Anwendungsquellcode
+- [x] `src/hooks/useOpenSettingsGroup.ts` – Anwendungsquellcode
+- [x] `src/hooks/usePullRequests.ts` – Anwendungsquellcode
+- [x] `src/hooks/useRepoOrigins.ts` – Anwendungsquellcode
+- [x] `src/hooks/useRepoSwitcherKeyboard.test.tsx` – Automatisierter Test
+- [x] `src/hooks/useRepoSwitcherKeyboard.ts` – Anwendungsquellcode
+- [x] `src/hooks/useRepositoryActivity.ts` – Anwendungsquellcode
+- [x] `src/hooks/useRepositoryActivityVisibility.ts` – Anwendungsquellcode
+- [x] `src/hooks/useResizableSidebar.ts` – Anwendungsquellcode
+- [x] `src/hooks/useToastQueue.test.tsx` – Automatisierter Test
+- [x] `src/hooks/useToastQueue.ts` – Anwendungsquellcode
+- [x] `src/hooks/useWorkingTreeSnapshot.ts` – Anwendungsquellcode
+- [x] `src/hooks/workingTreeRefreshSchedule.ts` – Anwendungsquellcode
+
+## src/legacy
+
+- [x] `src/legacy/github/contracts.ts` – Anwendungsquellcode
+- [x] `src/legacy/github/electronApi.ts` – Anwendungsquellcode
+- [x] `src/legacy/github/githubClient.ts` – Anwendungsquellcode
+- [x] `src/legacy/github/preloading.ts` – Anwendungsquellcode
+
+## src/locales
+
+- [x] `src/locales/de/common.json` – Sprachkatalog
+- [x] `src/locales/de/native.json` – Sprachkatalog
+- [x] `src/locales/de/practice.json` – Sprachkatalog
+- [x] `src/locales/de/recovery.json` – Sprachkatalog
+- [x] `src/locales/de/tutorial.json` – Sprachkatalog
+- [x] `src/locales/de/ui.json` – Sprachkatalog
+- [x] `src/locales/de/utils.json` – Sprachkatalog
+- [x] `src/locales/en/common.json` – Sprachkatalog
+- [x] `src/locales/en/native.json` – Sprachkatalog
+- [x] `src/locales/en/practice.json` – Sprachkatalog
+- [x] `src/locales/en/recovery.json` – Sprachkatalog
+- [x] `src/locales/en/tutorial.json` – Sprachkatalog
+- [x] `src/locales/en/ui.json` – Sprachkatalog
+- [x] `src/locales/en/utils.json` – Sprachkatalog
+- [x] `src/locales/languages.json` – Sprachregistrierung
+
+## src/services
+
+- [x] `src/services/__tests__/aiReleaseNotes.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/appClient.recoveryUpdater.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/appClient.repositoryLocation.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/appClient.userNotes.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/branchChangeClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/branchRecoveryClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/commitMessageEdits.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/diffClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/feedbackClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/gitClient.jobEvents.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/hostingClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/isolatedElectronApi.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/jsonSchemaClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/plannerWorkClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/preloadingClientEvents.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/rendererClients.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/repositoryActivityClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/repositoryAnalyticsClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/repositoryFileClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/repositoryIcons.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/repositoryRunPrerequisitesClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/repositorySecretScanAllowlistClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/storageClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/systemToolClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/systemToolsAvailability.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/untrackFilesClient.test.ts` – Automatisierter Test
+- [x] `src/services/__tests__/workingTreeReads.test.ts` – Automatisierter Test
+- [x] `src/services/aiClient.ts` – Anwendungsquellcode
+- [x] `src/services/appClient.ts` – Anwendungsquellcode
+- [x] `src/services/branchChangeClient.ts` – Anwendungsquellcode
+- [x] `src/services/branchCleanupClient.test.ts` – Automatisierter Test
+- [x] `src/services/branchCleanupClient.ts` – Anwendungsquellcode
+- [x] `src/services/branchRecoveryClient.ts` – Anwendungsquellcode
+- [x] `src/services/clipboardClient.ts` – Anwendungsquellcode
+- [x] `src/services/commitMessageEdits.ts` – Anwendungsquellcode
+- [x] `src/services/diffClient.ts` – Anwendungsquellcode
+- [x] `src/services/electronApi.ts` – Anwendungsquellcode
+- [x] `src/services/gitClient.ts` – Anwendungsquellcode
+- [x] `src/services/gitIdentityClient.test.ts` – Automatisierter Test
+- [x] `src/services/gitIdentityClient.ts` – Anwendungsquellcode
+- [x] `src/services/hostingClient.ts` – Anwendungsquellcode
+- [x] `src/services/jsonSchemaClient.ts` – Anwendungsquellcode
+- [x] `src/services/mergeCommands.ts` – Anwendungsquellcode
+- [x] `src/services/plannerClient.ts` – Anwendungsquellcode
+- [x] `src/services/repoUnavailableBus.ts` – Anwendungsquellcode
+- [x] `src/services/repoUnavailableClassifier.ts` – Anwendungsquellcode
+- [x] `src/services/repositoryAnalyticsClient.ts` – Anwendungsquellcode
+- [x] `src/services/repositoryFileClient.ts` – Anwendungsquellcode
+- [x] `src/services/repositoryIconPreview.ts` – Anwendungsquellcode
+- [x] `src/services/repositoryIconsClient.ts` – Anwendungsquellcode
+- [x] `src/services/repositoryLocationBus.ts` – Anwendungsquellcode
+- [x] `src/services/repositoryRunClient.ts` – Anwendungsquellcode
+- [x] `src/services/repositorySecretScanAllowlistClient.ts` – Anwendungsquellcode
+- [x] `src/services/storageClient.ts` – Anwendungsquellcode
+- [x] `src/services/systemToolsAvailability.ts` – Anwendungsquellcode
+- [x] `src/services/untrackFilesClient.ts` – Anwendungsquellcode
+- [x] `src/services/workingTreeReads.ts` – Anwendungsquellcode
+
+## src/shared
+
+- [x] `src/shared/__tests__/licenseTemplates.test.ts` – Automatisierter Test
+- [x] `src/shared/cache/resource.ts` – Anwendungsquellcode
+- [x] `src/shared/catalogTranslation.test.ts` – Automatisierter Test
+- [x] `src/shared/catalogTranslation.ts` – Anwendungsquellcode
+- [x] `src/shared/diff/lineSelection.test.ts` – Automatisierter Test
+- [x] `src/shared/diff/lineSelection.ts` – Anwendungsquellcode
+- [x] `src/shared/diff/parser.ts` – Anwendungsquellcode
+- [x] `src/shared/diff/selectedPatch.ts` – Anwendungsquellcode
+- [x] `src/shared/fileCodecMessages.ts` – Anwendungsquellcode
+- [x] `src/shared/generated/bundledLicenseTexts.ts` – Generierte Lizenztexte
+- [x] `src/shared/git/__tests__/errors.test.ts` – Automatisierter Test
+- [x] `src/shared/git/__tests__/porcelainStatus.test.ts` – Automatisierter Test
+- [x] `src/shared/git/__tests__/redaction.test.ts` – Automatisierter Test
+- [x] `src/shared/git/branchCleanupProtection.ts` – Anwendungsquellcode
+- [x] `src/shared/git/branchProtection.ts` – Anwendungsquellcode
+- [x] `src/shared/git/conflictMarkers.ts` – Anwendungsquellcode
+- [x] `src/shared/git/errors.ts` – Anwendungsquellcode
+- [x] `src/shared/git/interactiveRebase.ts` – Anwendungsquellcode
+- [x] `src/shared/git/merge.ts` – Anwendungsquellcode
+- [x] `src/shared/git/porcelainStatus.ts` – Anwendungsquellcode
+- [x] `src/shared/git/pullErrors.ts` – Anwendungsquellcode
+- [x] `src/shared/git/redaction.ts` – Anwendungsquellcode
+- [x] `src/shared/git/remoteTransferSelection.ts` – Anwendungsquellcode
+- [x] `src/shared/git/repoUnavailable.ts` – Anwendungsquellcode
+- [x] `src/shared/git/repoUnavailableBus.ts` – Anwendungsquellcode
+- [x] `src/shared/htmlPreviewSecurity.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/branchChange.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/branchCleanup.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/branchRecovery.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/commitMessageEdit.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/contracts/ai.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/contracts/app.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/contracts/electronApi.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/contracts/git.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/contracts/hosting.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/contracts/planner.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/contracts/remoteTransfers.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/contracts/repos.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/contracts/repositoryRun.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/contracts/repositorySecretScanAllowlist.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/contracts/settings.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/contracts/userNotes.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/diffLineSelection.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/fileHistory.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/gitCommands.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/gitIdentity.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/gitLfs.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/jsonSchemaValidation.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/repositoryAnalytics.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/repositoryFiles.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/repositoryLocation.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/repositoryUiPreferences.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/storageMaintenance.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/systemTools.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/untrackFiles.ts` – Anwendungsquellcode
+- [x] `src/shared/ipc/workingTreeWatch.ts` – Anwendungsquellcode
+- [x] `src/shared/jsonSchemaIssues.ts` – Anwendungsquellcode
+- [x] `src/shared/jsonText.ts` – Anwendungsquellcode
+- [x] `src/shared/keyboardShortcuts.test.ts` – Automatisierter Test
+- [x] `src/shared/keyboardShortcuts.ts` – Anwendungsquellcode
+- [x] `src/shared/languages.ts` – Anwendungsquellcode
+- [x] `src/shared/licenseTemplates.ts` – Anwendungsquellcode
+- [x] `src/shared/localization/commonCatalogs.ts` – Generierte Kataloganbindung
+- [x] `src/shared/localization/nativeCatalogs.ts` – Generierte Kataloganbindung
+- [x] `src/shared/localization/practiceCatalogs.ts` – Generierte Kataloganbindung
+- [x] `src/shared/localization/tutorialCatalogs.ts` – Generierte Kataloganbindung
+- [x] `src/shared/localization/uiCatalogs.ts` – Generierte Kataloganbindung
+- [x] `src/shared/localization/utilsCatalogs.ts` – Generierte Kataloganbindung
+- [x] `src/shared/nativeTranslation.ts` – Anwendungsquellcode
+- [x] `src/shared/plannerWork.ts` – Anwendungsquellcode
+- [x] `src/shared/recoveryPolicyCases.json` – Anwendungsquellcode
+- [x] `src/shared/releaseNotes.ts` – Anwendungsquellcode
+- [x] `src/shared/releaseNotesInstructions.ts` – Anwendungsquellcode
+- [x] `src/shared/repositoryIcons.ts` – Anwendungsquellcode
+- [x] `src/shared/repositoryImageTypes.ts` – Anwendungsquellcode
+- [x] `src/shared/repositoryRunPrerequisites.ts` – Anwendungsquellcode
+- [x] `src/shared/secretScanAllowlist.test.ts` – Automatisierter Test
+- [x] `src/shared/secretScanAllowlist.ts` – Anwendungsquellcode
+- [x] `src/shared/secretScanAllowlistValidation.ts` – Anwendungsquellcode
+- [x] `src/shared/terminalText.test.ts` – Automatisierter Test
+- [x] `src/shared/terminalText.ts` – Anwendungsquellcode
+- [x] `src/shared/tutorial/amendLessonExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/amendLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/branchCarryHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/branchCleanupHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/branchLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/branchManageHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/branchParkHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/branchSwitchHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/branchUnmergedHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalog.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogAmend.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogBranches.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogBranchesCarry.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogBranchesCarryReview.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogBranchesCleanup.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogBranchesCleanupProtection.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogBranchesCleanupUnmerged.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogBranchesManage.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogBranchesPark.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogBranchesParkRestore.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogBranchesSwitch.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogBranchesUnmerged.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogChanges.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogCherryPick.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogCherryPickAbort.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogCherryPickConflict.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogCodecsDocument.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogCodecsSelection.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogCommit.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogConflictAbort.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogConflictChoices.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogConflictDeletion.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogConflictManual.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogConflictMultiple.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogConflicts.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogDiffDiscard.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogDiffHunks.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogDiffLines.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogEditorEncoding.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogEditorLineEndings.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogEditorLines.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogFilesCsv.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogFilesDrafts.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogFilesEdit.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogFilesHtml.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogFilesIndex.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogFilesMarkdown.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogFilesNavigation.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogForensicLines.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogForensicRegex.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogForensicString.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogHashesFile.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogHistoryBlame.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogHistoryFiles.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogHistoryGraph.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogHistorySearch.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogHistorySources.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogInteractiveRebase.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogJsonErrors.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogJsonFormat.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogJsonPaths.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogJsonSchema.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogJsonYaml.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogMarkupHtml.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogMarkupXml.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogMergeCommit.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogMergeDiverged.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogMergeFastForward.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogMergeGuard.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogMergeOutward.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogMergeRevert.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogMergeReview.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogMergeSquash.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogMergeSquashDiverged.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogOverview.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRebaseAbort.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRebaseGuards.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRebasePauses.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRecovery.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRecoveryInspect.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRecoveryMessage.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRecoveryReset.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRepositoryAppearance.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRepositoryCatalog.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRepositoryClone.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRepositoryCreate.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRepositoryManage.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRepositoryShortcuts.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogResetModes.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRevert.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogReword.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogRewordProtection.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogSearchAll.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogSearchContent.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogSearchNames.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogSearchOne.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogStagingDelete.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogStagingDiscard.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogStagingIgnore.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogStagingIgnoreFolders.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogStagingScope.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogStashAll.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogStashBranch.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogStashFile.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogStashFiles.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogSteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogSubmodulesNavigation.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogSubmodulesSync.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogSubmodulesUpdate.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogTagsCreate.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogTagsDelete.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogTagsNavigation.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogTextAffixes.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogTopics.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogTreeCopy.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogTreeCreate.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogTreeDelete.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogTreeMove.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogTreeRename.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogTreeReplace.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogYamlJson.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/catalogYamlTools.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/channels.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/cherryPickConflictHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/commitSearchLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/conflictAbortHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/conflictDeletionHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/conflictLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/conflictMultipleHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/curriculum.test.ts` – Automatisierter Test
+- [x] `src/shared/tutorial/curriculum.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/demoSourceExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/diffLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/exampleGitIds.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/expectedUiText.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/feedback.test.ts` – Automatisierter Test
+- [x] `src/shared/tutorial/feedback.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/fileLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/fileTextViewSteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/forensicLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/formatLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/hashLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/historyLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/hunkLessonExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/jsonExerciseValue.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/lessonExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/lineHistoryLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/markupLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/markupToolSteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/mergeExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/mergeGuardHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/mergeLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/mergeRevertLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/mergeSquashDivergedHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/messageRecoveryLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/messages.test.ts` – Automatisierter Test
+- [x] `src/shared/tutorial/messages.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/parserFeedback.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebaseConflictPreparation.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebaseConflictSteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebaseEditAmendSteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebaseEditFileSteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebaseEditPreparation.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebaseGuardLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebaseLessonExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebaseLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebasePauseExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebasePauseLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebasePauseResultSteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebasePauseStartingSteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebaseResultSteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebaseReviewSteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rebaseStartingSteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/recoveryInspectLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/recoveryLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/recoveryResetLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/regexLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/replayLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/repositoryLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/resetLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/resetResultSteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/resetReviewSteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/resetSafetySteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/resetStartingSteps.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rewordLessonExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/rewordLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/schemaLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/searchLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/stagingLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/stashBranchHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/stashFilesHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/stashLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/structuredLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/structuredToolLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/submoduleLessonExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/submoduleLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/tagLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/textLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/toolLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/treeLessonHelpers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/treeLessonStates.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/tutorial/types.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/shared/updateSource.json` – Anwendungsquellcode
+- [x] `src/shared/userNotes.ts` – Anwendungsquellcode
+- [x] `src/shared/utilityMessages.ts` – Anwendungsquellcode
+- [x] `src/shared/workingDirectorySearch.ts` – Anwendungsquellcode
+
+## src/styles
+
+- [x] `src/styles/action-toast.css` – Stylesheet
+- [x] `src/styles/base.css` – Stylesheet
+- [x] `src/styles/base/part-01.css` – Stylesheet
+- [x] `src/styles/base/part-02.css` – Stylesheet
+- [x] `src/styles/base/part-03.css` – Stylesheet
+- [x] `src/styles/commit-graph.css` – Stylesheet
+- [x] `src/styles/commit-graph/part-01.css` – Stylesheet
+- [x] `src/styles/commit-graph/part-02.css` – Stylesheet
+- [x] `src/styles/conflict-resolver.css` – Stylesheet
+- [x] `src/styles/conflict-resolver/part-01.css` – Stylesheet
+- [x] `src/styles/conflict-resolver/part-02.css` – Stylesheet
+- [x] `src/styles/conflict-resolver/part-03.css` – Stylesheet
+- [x] `src/styles/conflict-resolver/part-04.css` – Stylesheet
+- [x] `src/styles/diff-viewer.css` – Stylesheet
+- [x] `src/styles/diff-viewer/line-selection.css` – Stylesheet
+- [x] `src/styles/diff-viewer/part-01.css` – Stylesheet
+- [x] `src/styles/diff-viewer/part-02.css` – Stylesheet
+- [x] `src/styles/file-viewer.css` – Stylesheet
+- [x] `src/styles/github-panels.css` – Stylesheet
+- [x] `src/styles/github-workspace-detail.css` – Stylesheet
+- [x] `src/styles/github-workspace-panels.css` – Stylesheet
+- [x] `src/styles/github-workspace.css` – Stylesheet
+- [x] `src/styles/local-repositories-sidebar.css` – Stylesheet
+- [x] `src/styles/local-repositories.css` – Stylesheet
+- [x] `src/styles/markdown-preview.css` – Stylesheet
+- [x] `src/styles/merge-menu.css` – Stylesheet
+- [x] `src/styles/overlays.css` – Stylesheet
+- [x] `src/styles/planner-work.css` – Stylesheet
+- [x] `src/styles/project-planner.css` – Stylesheet
+- [x] `src/styles/project-planner/part-01.css` – Stylesheet
+- [x] `src/styles/project-planner/part-02.css` – Stylesheet
+- [x] `src/styles/recovery-center.css` – Stylesheet
+- [x] `src/styles/recovery-center/part-01.css` – Stylesheet
+- [x] `src/styles/recovery-center/part-02.css` – Stylesheet
+- [x] `src/styles/release-creator.css` – Stylesheet
+- [x] `src/styles/release-creator/part-01.css` – Stylesheet
+- [x] `src/styles/release-creator/part-02.css` – Stylesheet
+- [x] `src/styles/repository-activity.css` – Stylesheet
+- [x] `src/styles/repository-icons.css` – Stylesheet
+- [x] `src/styles/repository-run-settings.css` – Stylesheet
+- [x] `src/styles/repository-run.css` – Stylesheet
+- [x] `src/styles/settings.css` – Stylesheet
+- [x] `src/styles/settings/part-01.css` – Stylesheet
+- [x] `src/styles/settings/part-02.css` – Stylesheet
+- [x] `src/styles/sidebar-repo.css` – Stylesheet
+- [x] `src/styles/sidebar-repo/part-01.css` – Stylesheet
+- [x] `src/styles/sidebar-repo/part-02.css` – Stylesheet
+- [x] `src/styles/sidebar-repo/part-03.css` – Stylesheet
+- [x] `src/styles/staging-commit.css` – Stylesheet
+- [x] `src/styles/staging.css` – Stylesheet
+- [x] `src/styles/stash-panel.css` – Stylesheet
+- [x] `src/styles/system-tools.css` – Stylesheet
+- [x] `src/styles/theme-palettes.css` – Stylesheet
+- [x] `src/styles/theme-palettes/part-01.css` – Stylesheet
+- [x] `src/styles/theme-palettes/part-02.css` – Stylesheet
+- [x] `src/styles/ui-kit.css` – Stylesheet
+- [x] `src/styles/working-directory-csv-editor.css` – Stylesheet
+- [x] `src/styles/working-directory-file-tools.css` – Stylesheet
+- [x] `src/styles/working-directory-file-viewer.css` – Stylesheet
+- [x] `src/styles/working-directory-search.css` – Stylesheet
+- [x] `src/styles/working-directory-tree.css` – Stylesheet
+
+## src/tutorial
+
+- [x] `src/tutorial/TutorialApp.tsx` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/TutorialDirectoryPicker.tsx` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/TutorialLessonChooser.tsx` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/TutorialSpotlight.tsx` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/__tests__/cherryPickParityFixture.ts` – Testdaten oder Testhilfen
+- [x] `src/tutorial/__tests__/nativeMergeFixture.ts` – Testdaten oder Testhilfen
+- [x] `src/tutorial/__tests__/rewordParityFixture.ts` – Testdaten oder Testhilfen
+- [x] `src/tutorial/__tests__/submoduleParityFixture.ts` – Testdaten oder Testhilfen
+- [x] `src/tutorial/demoAmend.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoAmendParity.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoAnalytics.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoApi.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoBlob.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoBlob.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoBranchApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoBranchCarry.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoBranchCleanup.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoBranchCleanupApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoBranchCleanupModel.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoBranchCommands.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoBranchFixture.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoBranchLessons.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoBranchRefs.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoBranches.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoCherryPickConflict.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoCherryPickConflictParity.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoCommitMessageEdit.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoCommitMessageEdit.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoCommitMessageEditParity.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoCommitMessageInspection.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoCommitSequence.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoConflictCommands.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoContent.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoDiff.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoDiffCommand.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoDirectories.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoEditorExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoEncodedFiles.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoFileApi.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoFileApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoFileVersions.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoFiles.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoFiles.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoForensic.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoForensic.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoForensicParity.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoFormatExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoFormats.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoGitApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoHardReset.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoHashExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoHashes.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoHashes.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoHistory.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoHistory.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoHistoryApi.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoHistoryApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoHistoryCommands.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoHistoryExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoHistoryFixture.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoHistoryFixture.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoHistoryLessons.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoHostingApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoHunkExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoInteractiveRebase.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoInteractiveRebaseParity.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoLineHistory.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoLineHistory.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoMarkupExamples.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoMarkupExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoMerge.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoMerge.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoMergeAbortParity.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoMergeAbortSafety.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoMergeConflict.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoMergeConflictParity.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoMergeDivergent.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoMergeExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoMergeFixture.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoMergeFixture.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoMergeMultipleParity.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoMergeRevert.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoMergeRevertParity.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoMergeState.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoMergeText.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoMergeText.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoMergeTrees.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoMergeVariantsParity.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoParkedChanges.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoParkedChanges.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoPatch.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoPatch.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoPlanningApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoProjectState.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRebaseApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRebaseCommands.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRebaseFixture.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRebaseInspection.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRebasePause.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoRebasePauseParity.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoRebasePlan.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRebasePublication.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRebaseState.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRecovery.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoRecoveryParity.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoReflog.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRegex.worker.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRegexEngine.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoRegexEngine.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRegexHistory.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoRegexHistory.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRegexWorker.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoRegexWorker.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRemoteSnapshot.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoReplayCommit.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoReplayCommit.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoReplayCommitParity.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoReplayInspection.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRepository.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRepositoryApi.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoRepositoryApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRepositoryFingerprint.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoReset.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoRunApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoSchemaValidation.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoSchemaValidation.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoSearchApi.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoSearchApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoSearchExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoSequencerCommands.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoStashBranch.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoStashCommands.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoStashState.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoStructuredExamples.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoStructuredExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoSubmodules.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoSubmodules.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoSystemApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoTags.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoTags.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoTagsParity.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoTextTools.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoToolExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoTransfers.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoTreeApi.test.ts` – Automatisierter Test
+- [x] `src/tutorial/demoTreeApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoTreeExamples.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/demoTreeLessons.test.ts` – Automatisierter Test
+- [x] `src/tutorial/entryApi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/fixtures/editor-tools.json` – Testdaten oder Testhilfen
+- [x] `src/tutorial/fixtures/file-hashes.json` – Testdaten oder Testhilfen
+- [x] `src/tutorial/fixtures/structured-files.json` – Testdaten oder Testhilfen
+- [x] `src/tutorial/generated/practice-schema.d.mts` – Generiertes Übungsschema
+- [x] `src/tutorial/generated/practice-schema.mjs` – Generiertes Übungsschema
+- [x] `src/tutorial/main.tsx` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/matchesTutorialWorkingTree.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/practiceText.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/prepareTutorialActions.test.tsx` – Automatisierter Test
+- [x] `src/tutorial/prepareTutorialActions.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/prepareTutorialCache.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/prepareTutorialFileDialog.test.tsx` – Automatisierter Test
+- [x] `src/tutorial/prepareTutorialFileView.test.tsx` – Automatisierter Test
+- [x] `src/tutorial/prepareTutorialSelection.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/prepareTutorialUi.test.ts` – Automatisierter Test
+- [x] `src/tutorial/prepareTutorialUi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/resetTutorialUi.test.ts` – Automatisierter Test
+- [x] `src/tutorial/resetTutorialUi.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/setTutorialControl.test.ts` – Automatisierter Test
+- [x] `src/tutorial/setTutorialControl.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/spotlightGeometry.test.ts` – Automatisierter Test
+- [x] `src/tutorial/spotlightGeometry.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/tutorial.css` – Stylesheet
+- [x] `src/tutorial/tutorialObserverAttributes.test.ts` – Automatisierter Test
+- [x] `src/tutorial/tutorialObserverAttributes.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/useTutorialAutoAdvance.test.tsx` – Automatisierter Test
+- [x] `src/tutorial/useTutorialAutoAdvance.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/useTutorialCompletion.test.tsx` – Automatisierter Test
+- [x] `src/tutorial/useTutorialCompletion.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/useTutorialFocusNavigation.test.tsx` – Automatisierter Test
+- [x] `src/tutorial/useTutorialFocusNavigation.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/useTutorialKeyboardNavigation.test.tsx` – Automatisierter Test
+- [x] `src/tutorial/useTutorialKeyboardNavigation.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/useTutorialOverlayBounds.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/useTutorialPreparation.test.tsx` – Automatisierter Test
+- [x] `src/tutorial/useTutorialPreparation.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/useTutorialSelectionPreparation.test.tsx` – Automatisierter Test
+- [x] `src/tutorial/useTutorialStaging.test.tsx` – Automatisierter Test
+- [x] `src/tutorial/useTutorialStaging.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/useTutorialTarget.test.tsx` – Automatisierter Test
+- [x] `src/tutorial/useTutorialTarget.ts` – Tutorial-Quellcode oder Übungsdaten
+- [x] `src/tutorial/useTutorialViewCompletion.test.tsx` – Automatisierter Test
+- [x] `src/tutorial/useTutorialViewCompletion.ts` – Tutorial-Quellcode oder Übungsdaten
+
+## src/types
+
+- [x] `src/types/aiDtos.ts` – Typdefinitionen
+- [x] `src/types/appDtos.ts` – Typdefinitionen
+- [x] `src/types/diff.ts` – Typdefinitionen
+- [x] `src/types/editor.ts` – Typdefinitionen
+- [x] `src/types/feedbackDtos.ts` – Typdefinitionen
+- [x] `src/types/git.ts` – Typdefinitionen
+- [x] `src/types/gitDtos.ts` – Typdefinitionen
+- [x] `src/types/githubDtos.ts` – Typdefinitionen
+- [x] `src/types/hostingDtos.ts` – Typdefinitionen
+- [x] `src/types/html-minifier-browser.d.ts` – Typdefinitionen
+- [x] `src/types/ipc.ts` – Typdefinitionen
+- [x] `src/types/ipcContract.ts` – Typdefinitionen
+- [x] `src/types/notifications.ts` – Typdefinitionen
+- [x] `src/types/plannerWork.ts` – Typdefinitionen
+- [x] `src/types/preloadDtos.ts` – Typdefinitionen
+- [x] `src/types/projectPlanner.ts` – Typdefinitionen
+- [x] `src/types/releaseNotes.ts` – Typdefinitionen
+- [x] `src/types/remoteTransferProgress.ts` – Typdefinitionen
+- [x] `src/types/remoteTransfers.ts` – Typdefinitionen
+- [x] `src/types/repositoryPublication.ts` – Typdefinitionen
+- [x] `src/types/repositoryRun.ts` – Typdefinitionen
+- [x] `src/types/repositorySecretScanAllowlist.ts` – Typdefinitionen
+- [x] `src/types/secretScan.ts` – Typdefinitionen
+
+## src/utils
+
+- [x] `src/utils/__tests__/commitDetailsParsing.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/commitMessagePreferences.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/conflictLineGutter.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/dateTime.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/encoding.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/gitObjectId.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/gitParsing.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/gitPushRecovery.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/gitRefValidation.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/gitTransferProgress.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/githubReleaseValidation.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/graphLayout.githubMerge.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/graphLayout.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/graphMergeContinuity.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/graphMergeFixture.ts` – Testdaten oder Testhilfen
+- [x] `src/utils/__tests__/graphRouting.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/htmlPreview.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/htmlPreviewAssetLoader.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/lineEndings.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/markdownPreview.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/plannerAiPrompts.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/releaseNotes.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/releaseTagSuggestion.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/repoPath.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/repositoryRunAgentPrompt.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/repositoryRunBugDraft.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/repositoryRunBugInfo.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/repositoryRunFileLinks.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/repositoryRunFixture.ts` – Testdaten oder Testhilfen
+- [x] `src/utils/__tests__/repositoryRunOutput.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/repositoryRunPrerequisites.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/repositoryRunPresentation.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/repositoryRunTemplates.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/tagConflicts.test.ts` – Automatisierter Test
+- [x] `src/utils/__tests__/userNotesMarkdown.test.ts` – Automatisierter Test
+- [x] `src/utils/clipboard.test.ts` – Automatisierter Test
+- [x] `src/utils/clipboard.ts` – Anwendungsquellcode
+- [x] `src/utils/commitMessagePreferences.ts` – Anwendungsquellcode
+- [x] `src/utils/conflictLineGutter.ts` – Anwendungsquellcode
+- [x] `src/utils/dateTime.ts` – Anwendungsquellcode
+- [x] `src/utils/diffParser.ts` – Anwendungsquellcode
+- [x] `src/utils/gitCancellation.test.ts` – Automatisierter Test
+- [x] `src/utils/gitCancellation.ts` – Anwendungsquellcode
+- [x] `src/utils/gitFailure.test.ts` – Automatisierter Test
+- [x] `src/utils/gitFailure.ts` – Anwendungsquellcode
+- [x] `src/utils/gitObjectId.ts` – Anwendungsquellcode
+- [x] `src/utils/gitParsing.ts` – Anwendungsquellcode
+- [x] `src/utils/gitParsing/branches.ts` – Anwendungsquellcode
+- [x] `src/utils/gitParsing/commitLog.ts` – Anwendungsquellcode
+- [x] `src/utils/gitParsing/conflicts.ts` – Anwendungsquellcode
+- [x] `src/utils/gitParsing/reflog.ts` – Anwendungsquellcode
+- [x] `src/utils/gitParsing/status.ts` – Anwendungsquellcode
+- [x] `src/utils/gitParsing/submodules.ts` – Anwendungsquellcode
+- [x] `src/utils/gitPushRecovery.ts` – Anwendungsquellcode
+- [x] `src/utils/gitRefValidation.ts` – Anwendungsquellcode
+- [x] `src/utils/gitTransferProgress.ts` – Anwendungsquellcode
+- [x] `src/utils/githubPushProtection.test.ts` – Automatisierter Test
+- [x] `src/utils/githubPushProtection.ts` – Anwendungsquellcode
+- [x] `src/utils/githubReleaseValidation.ts` – Anwendungsquellcode
+- [x] `src/utils/gitignorePattern.ts` – Anwendungsquellcode
+- [x] `src/utils/graphLayout.ts` – Anwendungsquellcode
+- [x] `src/utils/graphRouting.ts` – Anwendungsquellcode
+- [x] `src/utils/htmlPreview.ts` – Anwendungsquellcode
+- [x] `src/utils/htmlPreviewAssetLoader.ts` – Anwendungsquellcode
+- [x] `src/utils/ipcActionError.ts` – Anwendungsquellcode
+- [x] `src/utils/layoutPreferences.ts` – Anwendungsquellcode
+- [x] `src/utils/lineEndings.ts` – Anwendungsquellcode
+- [x] `src/utils/markdownPreview.ts` – Anwendungsquellcode
+- [x] `src/utils/mergePresentation.ts` – Anwendungsquellcode
+- [x] `src/utils/numberFormatting.ts` – Anwendungsquellcode
+- [x] `src/utils/plannerAiPrompts.ts` – Anwendungsquellcode
+- [x] `src/utils/releaseNotes.ts` – Anwendungsquellcode
+- [x] `src/utils/releaseTagSuggestion.ts` – Anwendungsquellcode
+- [x] `src/utils/releaseValidation.ts` – Anwendungsquellcode
+- [x] `src/utils/remoteTransferSelection.test.ts` – Automatisierter Test
+- [x] `src/utils/remoteTransferSelection.ts` – Anwendungsquellcode
+- [x] `src/utils/repoPath.ts` – Anwendungsquellcode
+- [x] `src/utils/repositoryIconImage.test.ts` – Automatisierter Test
+- [x] `src/utils/repositoryIconImage.ts` – Anwendungsquellcode
+- [x] `src/utils/repositoryRemoteIdentity.ts` – Anwendungsquellcode
+- [x] `src/utils/repositoryRunAgentPrompt.ts` – Anwendungsquellcode
+- [x] `src/utils/repositoryRunBugDraft.ts` – Anwendungsquellcode
+- [x] `src/utils/repositoryRunBugInfo.ts` – Anwendungsquellcode
+- [x] `src/utils/repositoryRunFileLinks.ts` – Anwendungsquellcode
+- [x] `src/utils/repositoryRunMessages.ts` – Anwendungsquellcode
+- [x] `src/utils/repositoryRunOutput.ts` – Anwendungsquellcode
+- [x] `src/utils/repositoryRunPresentation.ts` – Anwendungsquellcode
+- [x] `src/utils/repositoryRunTemplates.ts` – Anwendungsquellcode
+- [x] `src/utils/tagConflicts.ts` – Anwendungsquellcode
+- [x] `src/utils/workingDirectoryCopyName.test.ts` – Automatisierter Test
+- [x] `src/utils/workingDirectoryCopyName.ts` – Anwendungsquellcode
+
+## src/workers
+
+- [x] `src/workers/graphLayout.worker.ts` – Anwendungsquellcode
