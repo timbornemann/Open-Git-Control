@@ -26,8 +26,9 @@ describe('useForensicSearch repository binding', () => {
     ['line', 'fatal: invalid file revision'],
     ['regex', 'fatal: invalid file revision'],
     ['regex', 'fatal: invalid regex: Unmatched ['],
-  ] as const)('reports the actual %s failure: %s', async (mode, message) => {
-    vi.spyOn(gitClient, 'runGitCommandForRepo').mockResolvedValue({ success: false, error: message });
+    ['regex', 'Ungültiger regulärer Ausdruck: nicht geschlossene Klammer oder Gruppe.', 'INVALID_REGEX'],
+  ] as const)('reports the actual %s failure: %s', async (mode, message, code) => {
+    vi.spyOn(gitClient, 'runGitCommandForRepo').mockResolvedValue({ success: false, error: message, code });
     const onError = vi.fn();
     let state: ReturnType<typeof useForensicSearch> | null = null;
     const Harness = () => {
@@ -46,7 +47,7 @@ describe('useForensicSearch repository binding', () => {
         await state!.runForensicSearch();
       });
       expect(onError).toHaveBeenCalledExactlyOnceWith(
-        message === 'fatal: invalid regex: Unmatched ['
+        code === 'INVALID_REGEX' || message === 'fatal: invalid regex: Unmatched ['
           ? 'generated.components.commit_graph.useforensicsearch.invalid_regex_pattern_please_fix_the_expression_1ce435a7'
           : message,
       );

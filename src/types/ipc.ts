@@ -10,6 +10,7 @@ export type IpcErrorResult = {
   success: false;
   error: string;
   data?: never;
+  code?: 'INVALID_REGEX';
   headProblem?: BranchHeadProblem;
 };
 

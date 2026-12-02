@@ -13,6 +13,15 @@ it.each([
 ] as const)('matches changed and removed lines using %s', (pattern, expected) => {
   expect(matchDemoRegex({ pattern, records, limit: 200 })).toEqual({ success: true, data: expected });
 });
+it.each([
+  ['de', '[', 'Ungültiger regulärer Ausdruck: nicht geschlossene Klammer oder Gruppe.'],
+  ['de', '\\', 'Ungültiger regulärer Ausdruck: unvollständige Escape-Sequenz am Ende.'],
+  ['en', '[', 'Invalid regular expression: unclosed bracket or group.'],
+  ['en', '\\', 'Invalid regular expression: trailing escape.'],
+] as const)('reports a localized %s syntax error for %s', (language, pattern, error) => {
+  expect(matchDemoRegex({ language, pattern, records: [], limit: 1 })).toEqual({ success: false, code: 'INVALID_REGEX', error });
+});
+
 it('retains empty changed lines, respects result limits and reports malformed/unsupported patterns', () => {
   expect(matchDemoRegex({ pattern: '^$', records: [[''], ['text']], limit: 10 })).toEqual({ success: true, data: [0] });
   expect(matchDemoRegex({ pattern: 'Hallo', records, limit: 1 })).toEqual({ success: true, data: [0] });

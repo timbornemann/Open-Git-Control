@@ -3,6 +3,8 @@ import { practiceText } from './practiceText';
 import type { IpcResult } from '@/types/ipc';
 export type DemoRegexRequest = { language?: AppLanguage; pattern: string; records: readonly (readonly string[])[]; limit: number };
 const unsupported = (language?: AppLanguage) => practiceText('thisPatternIsNotSupportedInPractice', language);
+class InvalidRegexError extends Error {}
+
 // Git's newline-aware operators use LF boundaries, keeping CR as file content.
 const lineOperators = new Map([
   ['^', '(?:^|(?<=\\n))'],
@@ -21,7 +23,7 @@ function compilePattern(pattern: string, language?: AppLanguage) {
     const insideClass = characterClass !== -1;
     if (character === '\\') {
       const escaped = pattern[++i];
-      if (!escaped) throw new Error('Invalid regular expression: ' + practiceText('invalidRegularExpressionTrailingEscape', language));
+      if (!escaped) throw new InvalidRegexError(practiceText('invalidRegularExpressionTrailingEscape', language));
       if (/[A-Za-z0-9]/.test(escaped)) throw new Error(unsupported(language));
       expression.push(character + escaped);
       continue;
@@ -39,8 +41,7 @@ function compilePattern(pattern: string, language?: AppLanguage) {
     } else if (character === '?' && '*+?}'.includes(pattern[i - 1] || ' ')) throw new Error(unsupported(language));
     expression.push(insideClass ? character : lineOperators.get(character) || character);
   }
-  if (characterClass !== -1 || groups)
-    throw new Error('Invalid regular expression: ' + practiceText('invalidRegularExpressionUnclosedBracketOrGroup', language));
+  if (characterClass !== -1 || groups) throw new InvalidRegexError(practiceText('invalidRegularExpressionUnclosedBracketOrGroup', language));
   try {
     return new RegExp(expression.join(''), 'u');
   } catch {
@@ -59,6 +60,7 @@ export function matchDemoRegex(request: DemoRegexRequest): IpcResult<number[]> {
     }
     return { success: true, data: matches };
   } catch (error) {
+    if (error instanceof InvalidRegexError) return { success: false, code: 'INVALID_REGEX', error: error.message };
     return { success: false, error: error instanceof Error ? error.message : unsupported(request.language) };
   }
 }

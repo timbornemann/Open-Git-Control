@@ -153,11 +153,11 @@ export const useForensicSearch = ({ repoPath, workingTreeStatus, t, onError }: U
     setForensicNoMatches(false);
 
     try {
-      const { success, data, error } = await gitClient.runGitCommandForRepo(repoAtStart, args[0] as GitCommandNameDto, ...args.slice(1));
+      const result = await gitClient.runGitCommandForRepo(repoAtStart, args[0] as GitCommandNameDto, ...args.slice(1));
       if (!isCurrent()) return;
-      if (!success) {
-        const message = String(error || t('generated.components.commit_graph.useforensicsearch.forensic_search_failed_e97e5ca2'));
-        const invalidPattern = forensicType === 'regex' && /invalid (?:regex|regular expression)\s*:/i.test(message);
+      if (!result.success) {
+        const message = String(result.error || t('generated.components.commit_graph.useforensicsearch.forensic_search_failed_e97e5ca2'));
+        const invalidPattern = forensicType === 'regex' && (result.code === 'INVALID_REGEX' || /invalid (?:regex|regular expression)\s*:/i.test(message));
         reportError(
           invalidPattern ? t('generated.components.commit_graph.useforensicsearch.invalid_regex_pattern_please_fix_the_expression_1ce435a7') : message,
         );
@@ -165,7 +165,7 @@ export const useForensicSearch = ({ repoPath, workingTreeStatus, t, onError }: U
         return;
       }
 
-      const commits = parseGitLog(String(data || ''));
+      const commits = parseGitLog(String(result.data || ''));
       const nodes = commits.map((commit) => ({ commit, lane: 0, row: 0, color: 'var(--accent-primary)', isMerge: commit.parentHashes.length > 1 }));
       setForensicResults(nodes);
       if (commits.length === 0) {
