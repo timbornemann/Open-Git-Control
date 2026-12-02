@@ -32,6 +32,7 @@ export const useInitialCommitRecoveryWorkflow = ({
   language,
 }: Params) => {
   const { t } = useLanguageTranslations(language);
+  const commitMessage = t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.initial_commit_de27cf34');
   const ensureInitialCommitForPush = useCallback(
     async (options: { skipBareRepoRecovery?: boolean; expectedRepoPath?: string } = {}): Promise<boolean> => {
       if (!gitClient.isAvailable()) return false;
@@ -48,7 +49,6 @@ export const useInitialCommitRecoveryWorkflow = ({
         return false;
       }
 
-      const commitMessage = t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.initial_commit_de27cf34');
       const isIdentityMissingError = (message: string) =>
         /please tell me who you are/i.test(message) ||
         /unable to auto-detect email address/i.test(message) ||
@@ -129,7 +129,7 @@ export const useInitialCommitRecoveryWorkflow = ({
       });
       return false;
     },
-    [getActiveRepo, recoverBareRepoForPush, setActiveTab, setGitActionToast, t],
+    [commitMessage, getActiveRepo, recoverBareRepoForPush, setActiveTab, setGitActionToast, t],
   );
 
   const requestInitialCommitConfirmationIfNeeded = useCallback(
@@ -173,7 +173,7 @@ export const useInitialCommitRecoveryWorkflow = ({
           },
           {
             label: t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.automatic_step_54ebc5e4'),
-            value: 'git add -A && git commit -m "Initial commit"',
+            value: `git add -A && git commit -m ${JSON.stringify(commitMessage)}`,
           },
         ],
         irreversible: false,
@@ -188,7 +188,7 @@ export const useInitialCommitRecoveryWorkflow = ({
       });
       return true;
     },
-    [getActiveRepo, setActiveTab, setConfirmDialog, t],
+    [commitMessage, getActiveRepo, setActiveTab, setConfirmDialog, t],
   );
 
   return {

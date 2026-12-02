@@ -1,4 +1,4 @@
-import { createLanguageTranslations, type CatalogTranslateFn } from '@/i18nCore';
+import { createLanguageTranslations, createMessageError, type CatalogTranslateFn } from '@/i18nCore';
 import { jsonSchemaClient } from '@/services/jsonSchemaClient';
 import { parseJsonText } from './fileContentTransforms';
 
@@ -26,44 +26,61 @@ export const jsonToYaml = async (source: string): Promise<string> => {
 
 export const yamlToJson = async (source: string, t = defaultTranslate): Promise<string> => JSON.stringify((await yamlDocument(source, t)).toJS(), null, 2);
 
+const transformMarkup = async (syntax: 'html' | 'xml', transform: () => string | Promise<string>): Promise<string> => {
+  try {
+    return await transform();
+  } catch (error) {
+    const variables = { detail: error instanceof Error ? error.message : String(error) };
+    throw syntax === 'html'
+      ? createMessageError('ui.structuredContentTransforms.invalidHtml', variables)
+      : createMessageError('ui.structuredContentTransforms.invalidXml', variables);
+  }
+};
+
 export const formatXmlText = async (source: string): Promise<string> => {
   const { default: xmlFormat } = await import('xml-formatter');
-  return xmlFormat(source, {
-    indentation: '  ',
-    lineSeparator: '\n',
-    strictMode: true,
-    collapseContent: true,
-  });
+  return transformMarkup('xml', () =>
+    xmlFormat(source, {
+      indentation: '  ',
+      lineSeparator: '\n',
+      strictMode: true,
+      collapseContent: true,
+    }),
+  );
 };
 
 export const minifyXmlText = async (source: string): Promise<string> => {
   const { default: xmlFormat } = await import('xml-formatter');
-  return xmlFormat.minify(source, { strictMode: true, collapseContent: true });
+  return transformMarkup('xml', () => xmlFormat.minify(source, { strictMode: true, collapseContent: true }));
 };
 
 export const formatHtmlText = async (source: string): Promise<string> => {
   const [{ format }, prettierHtmlPlugin] = await Promise.all([import('prettier/standalone'), import('prettier/plugins/html')]);
-  return format(source, {
-    parser: 'html',
-    plugins: [prettierHtmlPlugin],
-    tabWidth: 2,
-    printWidth: 120,
-    htmlWhitespaceSensitivity: 'css',
-  });
+  return transformMarkup('html', () =>
+    format(source, {
+      parser: 'html',
+      plugins: [prettierHtmlPlugin],
+      tabWidth: 2,
+      printWidth: 120,
+      htmlWhitespaceSensitivity: 'css',
+    }),
+  );
 };
 
 export const minifyHtmlText = async (source: string): Promise<string> => {
   // The Node entry imports process-dependent CSS internals into the renderer.
   const { minify } = await import('html-minifier-terser/dist/htmlminifier.esm.bundle');
-  return minify(source, {
-    collapseWhitespace: true,
-    conservativeCollapse: false,
-    keepClosingSlash: true,
-    minifyCSS: false,
-    minifyJS: false,
-    removeComments: true,
-    removeRedundantAttributes: false,
-  });
+  return transformMarkup('html', () =>
+    minify(source, {
+      collapseWhitespace: true,
+      conservativeCollapse: false,
+      keepClosingSlash: true,
+      minifyCSS: false,
+      minifyJS: false,
+      removeComments: true,
+      removeRedundantAttributes: false,
+    }),
+  );
 };
 
 export const validateJsonWithSchema = async (source: string, schemaSource: string): Promise<string[]> => {

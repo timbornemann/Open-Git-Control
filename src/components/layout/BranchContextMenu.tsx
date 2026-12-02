@@ -95,7 +95,9 @@ export const BranchContextMenu: React.FC<Props> = ({ branchContextMenu, setBranc
               onCheckout(b);
             }}
           >
-            <span className="ctx-menu-icon">CO</span>
+            <span className="ctx-menu-icon" aria-hidden="true">
+              {t('ui.menuAbbreviations.checkout')}
+            </span>
             <MenuLabel
               label={
                 isRemoteBranch
@@ -123,7 +125,9 @@ export const BranchContextMenu: React.FC<Props> = ({ branchContextMenu, setBranc
                 onMerge(b, 'default');
               }}
             >
-              <span className="ctx-menu-icon">MG</span>
+              <span className="ctx-menu-icon" aria-hidden="true">
+                {t('ui.menuAbbreviations.merge')}
+              </span>
               <MenuLabel
                 label={t('generated.components.layout.branchcontextmenu.merge_into_current_branch_07cabe72')}
                 help={t('generated.components.layout.branchcontextmenu.default_merge_git_decides_fast_forward_or_merge_commit_7a51dc34')}
@@ -140,7 +144,9 @@ export const BranchContextMenu: React.FC<Props> = ({ branchContextMenu, setBranc
                 onMerge(b, 'noFf');
               }}
             >
-              <span className="ctx-menu-icon">NF</span>
+              <span className="ctx-menu-icon" aria-hidden="true">
+                {t('ui.menuAbbreviations.noFastForward')}
+              </span>
               <MenuLabel
                 label={t('generated.components.layout.branchcontextmenu.merge_no_ff_67561214')}
                 help={t('generated.components.layout.branchcontextmenu.creates_a_merge_commit_intentionally_for_visible_history_3f43a889')}
@@ -157,7 +163,9 @@ export const BranchContextMenu: React.FC<Props> = ({ branchContextMenu, setBranc
                 onMerge(b, 'squash');
               }}
             >
-              <span className="ctx-menu-icon">SQ</span>
+              <span className="ctx-menu-icon" aria-hidden="true">
+                {t('ui.menuAbbreviations.squash')}
+              </span>
               <MenuLabel
                 label={t('generated.components.layout.branchcontextmenu.squash_merge_1e4db720')}
                 help={t('generated.components.layout.branchcontextmenu.applies_the_changes_as_one_new_commit_without_branch_his_e7f8d104')}
@@ -174,7 +182,9 @@ export const BranchContextMenu: React.FC<Props> = ({ branchContextMenu, setBranc
                 onMerge(b, 'ffOnly');
               }}
             >
-              <span className="ctx-menu-icon">FF</span>
+              <span className="ctx-menu-icon" aria-hidden="true">
+                {t('ui.menuAbbreviations.fastForward')}
+              </span>
               <MenuLabel
                 label={t('generated.components.layout.branchcontextmenu.fast_forward_only_ff_only_247cf7fb')}
                 help={t('generated.components.layout.branchcontextmenu.stops_if_a_real_merge_would_be_required_afb862e2')}
@@ -194,7 +204,9 @@ export const BranchContextMenu: React.FC<Props> = ({ branchContextMenu, setBranc
               onRename(b);
             }}
           >
-            <span className="ctx-menu-icon">RN</span>
+            <span className="ctx-menu-icon" aria-hidden="true">
+              {t('ui.menuAbbreviations.rename')}
+            </span>
             <MenuLabel
               label={t('generated.components.layout.branchcontextmenu.rename_cd5280ff')}
               help={t('generated.components.layout.branchcontextmenu.changes_only_the_local_branch_name_73e31be2')}
@@ -219,7 +231,9 @@ export const BranchContextMenu: React.FC<Props> = ({ branchContextMenu, setBranc
               onDelete(b);
             }}
           >
-            <span className="ctx-menu-icon">DEL</span>
+            <span className="ctx-menu-icon" aria-hidden="true">
+              {t('ui.menuAbbreviations.delete')}
+            </span>
             <MenuLabel
               label={t('generated.components.layout.branchcontextmenu.delete_branch_a5055577')}
               help={

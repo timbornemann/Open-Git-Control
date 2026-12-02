@@ -34,9 +34,9 @@ describe('StagingContextMenu', () => {
     Object.defineProperty(HTMLDivElement.prototype, 'offsetHeight', { configurable: true, value: height });
   };
 
-  const render = (contextMenu: StagingContextMenuState, fileOps = createFileOps()) => {
+  const render = (contextMenu: StagingContextMenuState, fileOps = createFileOps(), language: 'de' | 'en' = 'de') => {
     act(() => {
-      root.render(createElement(I18nProvider, { language: 'de', children: createElement(StagingContextMenu, { contextMenu, fileOps }) }));
+      root.render(createElement(I18nProvider, { language, children: createElement(StagingContextMenu, { contextMenu, fileOps }) }));
     });
     return fileOps;
   };
@@ -50,6 +50,15 @@ describe('StagingContextMenu', () => {
     originalOffsetHeight = Object.getOwnPropertyDescriptor(HTMLDivElement.prototype, 'offsetHeight');
     originalInnerWidth = window.innerWidth;
     originalInnerHeight = window.innerHeight;
+  });
+
+  it.each([
+    ['de', 'DM', 'Im Dateimanager anzeigen'],
+    ['en', 'FM', 'Show in file manager'],
+  ] as const)('renders the file manager abbreviation and its full label in %s', (language, abbreviation, label) => {
+    render({ x: 10, y: 10, entry, section: 'untracked' }, createFileOps(), language);
+    const button = Array.from(host.querySelectorAll('button')).find((item) => item.textContent?.includes(label));
+    expect(button?.querySelector('[aria-hidden="true"]')?.textContent).toBe(abbreviation);
   });
 
   it('offers separate checked LFS actions and retains keyboard navigation and file opening', () => {

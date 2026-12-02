@@ -85,7 +85,7 @@ export const PullRequestPanel: React.FC<PullRequestPanelProps> = ({
   onCheckoutPR,
   onMergePR,
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [selectedPrNumber, setSelectedPrNumber] = useState<number | null>(null);
   const [mergingPrNumber, setMergingPrNumber] = useState<number | null>(null);
   const isInitialLoad = !prHasLoaded;
@@ -218,7 +218,7 @@ export const PullRequestPanel: React.FC<PullRequestPanelProps> = ({
                           {t('ui.pullRequestPanel.trigger')}
                           {run.event}
                           {t('ui.pullRequestPanel.duration')}
-                          {formatDuration(run.startedAt, run.updatedAt)}
+                          {formatDuration(run.startedAt, run.updatedAt, t, locale)}
                         </div>
                       </div>
                       <IconButton

@@ -1,3 +1,4 @@
+import { suggestedReleaseName } from './releaseName';
 import type { AppLanguage } from '@/shared/languages';
 import { create } from 'zustand';
 import type { HostedRepositoryRef, HostingRelease } from '@/types/hostingDtos';
@@ -46,7 +47,7 @@ export const completedReleaseSession = (
     options: { ...previous.options },
     lastCreated: release,
     suggestionApplied: true,
-    form: { ...next.form, tagName, releaseName: `Release ${tagName}` },
+    form: { ...next.form, tagName, releaseName: suggestedReleaseName(tagName, previous.language) },
   };
 };
 export const useReleaseDraftState = create<{

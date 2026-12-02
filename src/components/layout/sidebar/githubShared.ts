@@ -33,13 +33,16 @@ export const getCiBadgeStyles = (badge: string, t: CatalogTranslateFn) => {
   };
 };
 
-export const formatDuration = (startedAt?: string | null, finishedAt?: string | null, emptySymbol = '-'): string => {
-  if (!startedAt || !finishedAt) return emptySymbol;
+export const formatDuration = (startedAt: string | null | undefined, finishedAt: string | null | undefined, t: CatalogTranslateFn, locale: string): string => {
+  if (!startedAt || !finishedAt) return '-';
   const start = new Date(startedAt).getTime();
   const end = new Date(finishedAt).getTime();
-  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return emptySymbol;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return '-';
   const totalSec = Math.round((end - start) / 1000);
   const min = Math.floor(totalSec / 60);
   const sec = totalSec % 60;
-  return `${min}m ${String(sec).padStart(2, '0')}s`;
+  return t('ui.pullRequestPanel.elapsedMinutesSeconds', {
+    minutes: min.toLocaleString(locale),
+    seconds: sec.toLocaleString(locale, { minimumIntegerDigits: 2 }),
+  });
 };

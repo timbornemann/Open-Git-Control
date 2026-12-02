@@ -70,7 +70,7 @@ export function BranchChangeChoices() {
 }
 
 export function BranchChangeGuide({ inspection, step, finished }: { inspection: BranchChangeInspection; step: number; finished: boolean }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <>
       <p className="branch-change-repository">{inspection.repoPath}</p>
@@ -82,7 +82,7 @@ export function BranchChangeGuide({ inspection, step, finished }: { inspection: 
             <span>{t('ui.branchChangeGuide.savedWorkingState')}</span>
             <strong>{inspection.session.name}</strong>
             <small>
-              {inspection.session.sourceBranch} · {new Date(inspection.session.createdAt).toLocaleString(t('ui.branchChangeGuide.sessionDateLocale'))}
+              {inspection.session.sourceBranch} · {new Date(inspection.session.createdAt).toLocaleString(locale)}
             </small>
           </div>
         </div>

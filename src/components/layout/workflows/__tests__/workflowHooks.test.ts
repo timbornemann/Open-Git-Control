@@ -191,7 +191,7 @@ describe('workflow hooks', () => {
 
     expect(runGitCommand).toHaveBeenNthCalledWith(
       1,
-      ['stash', 'push', '-u', '-m', 'Open Git Control autostash before pull: git pull --rebase'],
+      ['stash', 'push', '-u', '-m', 'Open-Git-Control: automatischer Stash vor dem Pull: git pull --rebase'],
       expect.any(String),
       expect.any(String),
       expect.objectContaining({ skipDirtyGuard: true, skipSyncMismatchRecovery: true }),
@@ -474,6 +474,7 @@ remote: https://github.com/acme/repo/security/secret-scanning/unblock-secret/tok
       expect.objectContaining({
         variant: 'danger',
         confirmLabel: 'Committen',
+        contextItems: expect.arrayContaining([expect.objectContaining({ value: 'git add -A && git commit -m "Erster Commit"' })]),
         onConfirm: expect.any(Function),
       }),
     );

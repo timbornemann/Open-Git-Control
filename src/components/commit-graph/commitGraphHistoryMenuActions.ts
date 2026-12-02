@@ -46,7 +46,7 @@ export const buildCommitHistoryMenuActions = ({
     {
       label: t('ui.commitGraphHistoryMenuActions.cherryPickShortHash', { shortHash }),
       description: t('ui.commitGraphHistoryMenuActions.appliesThisCommitSChangesAsA'),
-      icon: 'CP',
+      icon: t('ui.menuAbbreviations.cherryPick'),
       tutorialTarget: 'graph-cherry-pick',
       action: () =>
         runGitAction(gitClient.buildCherryPickCommitArgs(hash), t('ui.commitGraphHistoryMenuActions.successfullyCherryPickedShortHash', { shortHash })),
@@ -57,7 +57,7 @@ export const buildCommitHistoryMenuActions = ({
           {
             label: t('ui.commitGraphHistoryMenuActions.revertShortHash', { shortHash }),
             description: t('ui.commitGraphHistoryMenuActions.createsANewCommitThatUndoesThis'),
-            icon: 'RV',
+            icon: t('ui.menuAbbreviations.revert'),
             tutorialTarget: 'graph-revert',
             action: () =>
               runGitAction(
@@ -75,7 +75,7 @@ export const buildCommitHistoryMenuActions = ({
     {
       label: t('ui.commitGraphHistoryMenuActions.resetSoftToShortHash', { shortHash }),
       description: t('ui.commitGraphHistoryMenuActions.movesYourBranchBackToThisCommit'),
-      icon: 'RS',
+      icon: t('ui.menuAbbreviations.resetSoft'),
       tutorialTarget: 'graph-reset-soft',
       action: () => {
         setConfirmDialog({
@@ -101,7 +101,7 @@ export const buildCommitHistoryMenuActions = ({
     {
       label: t('ui.commitGraphHistoryMenuActions.resetMixedToShortHash', { shortHash }),
       description: t('ui.commitGraphHistoryMenuActions.movesYourBranchBackToThisCommitAnd'),
-      icon: 'RM',
+      icon: t('ui.menuAbbreviations.resetMixed'),
       tutorialTarget: 'graph-reset-mixed',
       action: () => {
         setConfirmDialog({
@@ -127,7 +127,7 @@ export const buildCommitHistoryMenuActions = ({
     {
       label: t('ui.commitGraphHistoryMenuActions.resetHardToShortHash', { shortHash }),
       description: t('ui.commitGraphHistoryMenuActions.resetsYourBranchAndTrackedFilesTo'),
-      icon: 'RH',
+      icon: t('ui.menuAbbreviations.resetHard'),
       tutorialTarget: 'graph-reset-hard',
       danger: true,
       action: () => {
@@ -155,7 +155,7 @@ export const buildCommitHistoryMenuActions = ({
       label: t('ui.commitGraphHistoryMenuActions.interactiveRebaseThroughShortHash', { shortHash }),
       tutorialTarget: 'graph-interactive-rebase',
       description: t('ui.commitGraphHistoryMenuActions.letsYouReorderEditCombineOrRemove'),
-      icon: 'IR',
+      icon: t('ui.menuAbbreviations.interactiveRebase'),
       action: () => {
         if (!layout) return;
 
@@ -243,7 +243,7 @@ export const buildCommitHistoryMenuActions = ({
     {
       label: t('ui.commitGraphHistoryMenuActions.copyCommitHash'),
       description: t('ui.commitGraphHistoryMenuActions.copiesTheFullUniqueIdentifierOfThis'),
-      icon: 'ID',
+      icon: t('ui.menuAbbreviations.commitId'),
       action: async () => {
         const copied = await copyTextToClipboard(hash);
         setToast({
@@ -255,7 +255,7 @@ export const buildCommitHistoryMenuActions = ({
     {
       label: t('ui.commitGraphHistoryMenuActions.copyCommitInformation'),
       description: t('ui.commitGraphHistoryMenuActions.copiesTheHashFullCommitMessageDate'),
-      icon: 'CI',
+      icon: t('ui.menuAbbreviations.commitInfo'),
       action: async () => {
         const failureMessage = t('ui.commitGraphHistoryMenuActions.couldNotCopyTheCommitInformation');
         if (!repoPath || !isFullGitObjectId(hash)) {
@@ -289,7 +289,7 @@ export const buildCommitHistoryMenuActions = ({
     actions.splice(2, 0, {
       label: t('ui.commitGraphHistoryMenuActions.revertMergeShortHash', { shortHash }),
       description: t('ui.commitGraphHistoryMenuActions.createsANewCommitThatUndoesThe'),
-      icon: 'MR',
+      icon: t('ui.menuAbbreviations.revertMerge'),
       tutorialTarget: 'graph-revert-merge',
       action: () => {
         setConfirmDialog({

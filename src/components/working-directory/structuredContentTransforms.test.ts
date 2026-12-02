@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+import { createLanguageTranslations } from '@/i18nCore';
+import { CatalogError } from '@/shared/catalogTranslation';
+import { localizeError } from '@/shared/utilityMessages';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   formatHtmlText,
@@ -40,6 +43,20 @@ describe('structured content transforms', () => {
       send.mockRestore();
     }
   });
+  it.each([
+    ['HTML', formatHtmlText, '<div><a href="missing', 'Unexpected'],
+    ['HTML', minifyHtmlText, '<div><a href="missing', 'Parse Error'],
+    ['XML', formatXmlText, '<root><item></root>', 'Failed to parse XML'],
+    ['XML', minifyXmlText, '<root><item></root>', 'Failed to parse XML'],
+  ] as const)('reports invalid %s in both interface languages and keeps the parser diagnostic', async (syntax, transform, source, diagnostic) => {
+    const error = await transform(source).catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(CatalogError);
+    const detail = (error as CatalogError).variables?.detail;
+    expect(detail).toEqual(expect.stringContaining(diagnostic));
+    expect(localizeError(error, createLanguageTranslations('de').t)).toBe('Ungültiges ' + syntax + '.\n' + detail);
+    expect(localizeError(error, createLanguageTranslations('en').t)).toBe('Invalid ' + syntax + '.\n' + detail);
+  });
+
   it('formats and minifies strict XML', async () => {
     const source = '<root><item id="1">value</item><empty/></root>';
     const formatted = await formatXmlText(source);

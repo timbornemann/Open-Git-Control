@@ -1,3 +1,4 @@
+import { suggestedReleaseName } from './releaseName';
 import { translateFromCatalog } from '@/i18nCore';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { aiClient } from '@/services/aiClient';
@@ -87,7 +88,7 @@ export function useReleaseNotesGeneration(
       const commits = filterCommitsForReleaseNotes(local?.commits || context?.commitsSinceLastRelease || [], session.options);
       const params = {
         tagName: session.form.tagName,
-        releaseName: session.form.releaseName || `Release ${session.form.tagName}`,
+        releaseName: session.form.releaseName || suggestedReleaseName(session.form.tagName, session.language),
         lastReleaseTag: session.form.fromRef || context?.lastReleaseTag,
         commits,
         repositoryHtmlUrl: context?.repositoryHtmlUrl,

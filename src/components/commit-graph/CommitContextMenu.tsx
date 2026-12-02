@@ -93,7 +93,9 @@ export const CommitContextMenu: React.FC<CommitContextMenuProps> = ({
         className={`ctx-menu-item ${item.danger ? 'danger' : ''}`}
         onClick={() => onRunMenuAction(item)}
       >
-        <span className="ctx-menu-icon">{item.icon}</span>
+        <span className="ctx-menu-icon" aria-hidden="true">
+          {item.icon}
+        </span>
         <span className="ctx-menu-label">
           <span>{item.label}</span>
           {item.description && <span className="ctx-menu-help">{item.description}</span>}

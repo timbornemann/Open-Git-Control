@@ -1,4 +1,36 @@
 {
+  "menuAbbreviations": {
+    "checkout": "CO",
+    "merge": "MG",
+    "noFastForward": "NF",
+    "squash": "SQ",
+    "fastForward": "FF",
+    "rename": "UMB",
+    "delete": "LÖS",
+    "fileManager": "DM",
+    "open": "ÖFF",
+    "openWith": "ÖM",
+    "stash": "ST",
+    "all": "ALLE",
+    "ignore": "IG",
+    "folder": "ORD",
+    "topFolder": "OB",
+    "fileType": "TYP",
+    "cherryPick": "CP",
+    "revert": "RV",
+    "resetSoft": "RS",
+    "resetMixed": "RM",
+    "resetHard": "RH",
+    "interactiveRebase": "IR",
+    "commitId": "ID",
+    "commitInfo": "CI",
+    "revertMerge": "MR",
+    "checkoutBranch": "CB",
+    "newBranch": "NB",
+    "branch": "B",
+    "tag": "T",
+    "remove": "ENT"
+  },
   "app": {
     "theIntroductionCouldNotContinueYourWorkspace": "Die Einführung konnte nicht fortgesetzt werden. Dein Arbeitsbereich ist erhalten. Du kannst sie in den Einstellungen erneut starten.",
     "pleaseOpenARepositoryFirst": "Bitte zuerst ein Repository öffnen.",
@@ -111,8 +143,7 @@
       "$plural": "count",
       "one": "{count} Datei mit offenen Änderungen",
       "other": "{count} Dateien mit offenen Änderungen"
-    },
-    "sessionDateLocale": "de-DE"
+    }
   },
   "branchChangeOutcome": {
     "restorationHasConflictsResolveTheAffectedFiles": "Konflikte beim Wiederherstellen. Löse die betroffenen Dateien; die Sicherung bleibt erhalten.",
@@ -2274,7 +2305,8 @@
   },
   "useGitSyncRecoveryWorkflow": {
     "quickFixCompletedStashPullRebaseStash": "Quick-Fix abgeschlossen (stash -> pull --rebase -> stash pop). Du kannst jetzt erneut pushen.",
-    "quickFixCompletedStashPullRebaseStashPop": "Quick-Fix abgeschlossen (stash -> pull --rebase -> stash pop)."
+    "quickFixCompletedStashPullRebaseStashPop": "Quick-Fix abgeschlossen (stash -> pull --rebase -> stash pop).",
+    "autostashBeforePull": "Open-Git-Control: automatischer Stash vor dem Pull: {command}"
   },
   "useInitialCommitRecoveryWorkflow": {
     "couldNotCheckGitIdentity": "Git-Identität konnte nicht geprüft werden.",
@@ -2709,7 +2741,8 @@
     "chooseAHostingTargetForThisRepository": "Wähle ein Hosting-Ziel für dieses Repository.",
     "refreshHistoryForTheSelectedTargetBranch": "Aktualisiere den Verlauf für den gewählten Zielbranch oder Commit.",
     "theHostingTargetCapabilitiesAreNotAvailable": "Die Fähigkeiten des Hosting-Ziels sind noch nicht verfügbar.",
-    "publicationUsesOnlyTheSelectedHostingTarget": "Die Veröffentlichung verwendet ausschließlich das ausgewählte Hosting-Ziel."
+    "publicationUsesOnlyTheSelectedHostingTarget": "Die Veröffentlichung verwendet ausschließlich das ausgewählte Hosting-Ziel.",
+    "suggestedName": "Release {tag}"
   },
   "releaseNotesActions": {
     "couldNotCopyNotes": "Notes konnten nicht kopiert werden.",
@@ -4208,7 +4241,8 @@
     "duration": " | Dauer: ",
     "merge": "Merge",
     "squash": "Squash",
-    "rebase": "Rebase"
+    "rebase": "Rebase",
+    "elapsedMinutesSeconds": "{minutes} Min. {seconds} Sek."
   },
   "useAppState": {
     "secretScanAllowlist": "Ausnahmen für den Secret-Scan",
@@ -4967,5 +5001,35 @@
     "in-progress": "In Arbeit",
     "blocked": "Blockiert",
     "done": "Erledigt"
+  },
+  "editorControlCharacters": {
+    "description": "Steuerzeichen {name}",
+    "names": {
+      "0": "Nullzeichen",
+      "7": "Klingelzeichen",
+      "8": "Rückschritt",
+      "10": "Zeilenumbruch",
+      "11": "vertikaler Tabulator",
+      "13": "Wagenrücklauf",
+      "27": "Escape",
+      "8203": "Leerzeichen ohne Breite",
+      "8204": "Bindehemmer ohne Breite",
+      "8205": "Verbinder ohne Breite",
+      "8206": "Links-nach-rechts-Markierung",
+      "8207": "Rechts-nach-links-Markierung",
+      "8232": "Zeilentrenner",
+      "8233": "Absatztrenner",
+      "8237": "Erzwingung der Schreibrichtung von links nach rechts",
+      "8238": "Erzwingung der Schreibrichtung von rechts nach links",
+      "8294": "Links-nach-rechts-Isolierung",
+      "8295": "Rechts-nach-links-Isolierung",
+      "8297": "Ende der Richtungsisolierung",
+      "65279": "geschütztes Leerzeichen ohne Breite",
+      "65532": "Objektersetzungszeichen"
+    }
+  },
+  "structuredContentTransforms": {
+    "invalidHtml": "Ungültiges HTML.\n{detail}",
+    "invalidXml": "Ungültiges XML.\n{detail}"
   }
 }

@@ -1,3 +1,4 @@
+import { isSuggestedReleaseName, suggestedReleaseName } from './releaseName';
 import React, { useMemo } from 'react';
 import type { ReleaseDraft, ReleaseContext, ReleaseSubmissionPhase, ReleaseNotesOptions } from '@/types/releaseNotes';
 import { useI18n } from '@/i18n';
@@ -85,7 +86,7 @@ export const ReleaseCreator: React.FC<Props> = ({
   published = false,
   uploadedAssets,
 }) => {
-  const { t } = useI18n();
+  const { language, t } = useI18n();
 
   const normalizedTag = (releaseForm.tagName || '').trim().toLowerCase();
   const trimmedTagName = (releaseForm.tagName || '').trim();
@@ -149,12 +150,12 @@ export const ReleaseCreator: React.FC<Props> = ({
     setReleaseForm((prev) => {
       const currentTag = (prev.tagName || '').trim();
       const currentReleaseName = (prev.releaseName || '').trim();
-      const shouldUpdateReleaseName = !currentReleaseName || currentReleaseName === `Release ${currentTag}`;
+      const shouldUpdateReleaseName = !currentReleaseName || isSuggestedReleaseName(currentReleaseName, currentTag);
 
       return {
         ...prev,
         tagName: nextTag,
-        releaseName: shouldUpdateReleaseName ? `Release ${nextTag}` : prev.releaseName,
+        releaseName: shouldUpdateReleaseName ? suggestedReleaseName(nextTag, language) : prev.releaseName,
       };
     });
   };

@@ -1,3 +1,4 @@
+import { isSuggestedReleaseName, suggestedReleaseName } from '@/components/release-creator/releaseName';
 import { preload, peekResource, getGithubCacheEpoch, subscribeGithubScope, invalidateResources } from '@/data/clientCache';
 import { gitMutationAffects } from '@/data/mutationEffects';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
@@ -329,11 +330,11 @@ export const useReleaseWorkflow = ({
           }
 
           const currentReleaseName = (prev.releaseName || '').trim();
-          const shouldSuggestReleaseName = !currentReleaseName || currentReleaseName === `Release ${currentTag}` || currentTagExists;
+          const shouldSuggestReleaseName = !currentReleaseName || isSuggestedReleaseName(currentReleaseName, currentTag) || currentTagExists;
           return {
             ...prev,
             tagName: suggestion,
-            releaseName: shouldSuggestReleaseName ? `Release ${suggestion}` : prev.releaseName,
+            releaseName: shouldSuggestReleaseName ? suggestedReleaseName(suggestion, language) : prev.releaseName,
           };
         });
       } catch (error: any) {
@@ -348,6 +349,7 @@ export const useReleaseWorkflow = ({
     },
     [
       isCurrentGeneration,
+      language,
       currentBranch,
       isGithubAuthenticated,
       ownerRepo,
@@ -628,11 +630,11 @@ export const useReleaseWorkflow = ({
       const promptHints = buildReleaseNotesPromptHints(releaseNotesOptions, releaseNotesLanguage);
 
       const tagName = (releaseForm.tagName || '').trim();
-      const releaseName = (releaseForm.releaseName || '').trim() || `Release ${tagName || 'next'}`;
       if (!tagName) {
         setReleaseError(t('generated.components.layout.workflows.usereleaseworkflow.please_set_a_tag_name_first_9512c3ad'));
         return;
       }
+      const releaseName = (releaseForm.releaseName || '').trim() || suggestedReleaseName(tagName, releaseNotesLanguage);
       const effectiveTarget = (releaseForm.targetCommitish || '').trim() || currentBranch;
       if (!releaseContext || releaseContext.commitsTarget !== effectiveTarget) {
         setReleaseError(t('ui.useReleaseWorkflow.theReleaseContextNoLongerMatchesThe'));

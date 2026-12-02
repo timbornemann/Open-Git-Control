@@ -1,4 +1,5 @@
-import { openSearchPanel, SearchQuery, setSearchQuery } from '@codemirror/search';
+import { foldEffect } from '@codemirror/language';
+import { gotoLine, openSearchPanel, SearchQuery, setSearchQuery } from '@codemirror/search';
 import { I18nProvider, type AppLanguage } from '@/i18n';
 // @vitest-environment jsdom
 import { act } from 'react';
@@ -61,6 +62,53 @@ describe('working-file editor run navigation', () => {
     expect(editor.state.selection.main.head).toBe(4);
     expect(host.querySelector<HTMLInputElement>('[aria-label="Suchen"]')?.value).toBe('second');
     expect(host.querySelector<HTMLInputElement>('[aria-label="Ersetzen"]')?.value).toBe('next');
+  });
+
+  it('translates existing control characters and the open line dialog without losing its input', async () => {
+    const text = 'left\u200bright\u0001';
+    const show = (language: AppLanguage) =>
+      act(async () =>
+        root.render(
+          <I18nProvider language={language}>
+            <WorkingDirectoryCodeEditor path="notes.txt" value={text} onChange={change} onSave={vi.fn()} />
+          </I18nProvider>,
+        ),
+      );
+    await show('en');
+    const original = view();
+    const [space, other] = host.querySelectorAll<HTMLElement>('.cm-specialChar');
+    expect(space.title).toBe('Control character zero width space');
+    expect(other.title).toBe('Control character 0x1');
+    act(() => {
+      original.dispatch({ effects: foldEffect.of({ from: 0, to: 2 }) });
+      original.contentDOM.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'M', code: 'KeyM', keyCode: 77, ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true }),
+      );
+      gotoLine(original);
+    });
+    expect(host.querySelector('.cm-foldPlaceholder')?.getAttribute('aria-label')).toBe('folded code');
+    expect(host.querySelector('.cm-panel-lint .cm-diagnosticText')?.textContent).toBe('No diagnostics');
+    const input = host.querySelector<HTMLInputElement>('.cm-dialog input[name=line]')!;
+    input.value = '1:2';
+    input.focus();
+    input.setSelectionRange(1, 2);
+    await show('de');
+    expect(view()).toBe(original);
+    expect(original.state.doc.toString()).toBe(text);
+    const [currentSpace, currentOther] = host.querySelectorAll<HTMLElement>('.cm-specialChar');
+    expect(currentSpace.title).toBe('Steuerzeichen Leerzeichen ohne Breite');
+    expect(currentSpace.getAttribute('aria-label')).toBe(currentSpace.title);
+    expect(currentOther.title).toBe('Steuerzeichen 0x1');
+    expect(host.querySelector('.cm-foldPlaceholder')?.getAttribute('aria-label')).toBe('eingeklappter Code');
+    expect(host.querySelector('.cm-panel-lint [role=listbox]')?.getAttribute('aria-label')).toBe('Diagnosen');
+    expect(host.querySelector('.cm-panel-lint .cm-diagnosticText')?.textContent).toBe('Keine Diagnosen');
+    const currentInput = host.querySelector<HTMLInputElement>('.cm-dialog input[name=line]')!;
+    expect(currentInput.labels?.[0]?.textContent).toContain('Zu Zeile springen');
+    expect(currentInput.value).toBe('1:2');
+    expect(document.activeElement).toBe(currentInput);
+    expect([currentInput.selectionStart, currentInput.selectionEnd]).toEqual([1, 2]);
+    expect(host.querySelector('.cm-dialog button[type=submit]')?.textContent).toBe('springen');
+    expect(change).not.toHaveBeenCalled();
   });
 
   it('changes and disables save shortcuts without recreating the editor or losing its text and selection', async () => {

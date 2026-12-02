@@ -1,4 +1,36 @@
 {
+  "menuAbbreviations": {
+    "checkout": "CO",
+    "merge": "MG",
+    "noFastForward": "NF",
+    "squash": "SQ",
+    "fastForward": "FF",
+    "rename": "RN",
+    "delete": "DEL",
+    "fileManager": "FM",
+    "open": "OP",
+    "openWith": "OW",
+    "stash": "ST",
+    "all": "ALL",
+    "ignore": "IG",
+    "folder": "DIR",
+    "topFolder": "TOP",
+    "fileType": "EXT",
+    "cherryPick": "CP",
+    "revert": "RV",
+    "resetSoft": "RS",
+    "resetMixed": "RM",
+    "resetHard": "RH",
+    "interactiveRebase": "IR",
+    "commitId": "ID",
+    "commitInfo": "CI",
+    "revertMerge": "MR",
+    "checkoutBranch": "CB",
+    "newBranch": "NB",
+    "branch": "B",
+    "tag": "T",
+    "remove": "DEL"
+  },
   "app": {
     "theIntroductionCouldNotContinueYourWorkspace": "The introduction could not continue. Your workspace is preserved. You can restart it from Settings.",
     "pleaseOpenARepositoryFirst": "Please open a repository first.",
@@ -111,8 +143,7 @@
       "$plural": "count",
       "one": "{count} file with uncommitted changes",
       "other": "{count} files with uncommitted changes"
-    },
-    "sessionDateLocale": "en-GB"
+    }
   },
   "branchChangeOutcome": {
     "restorationHasConflictsResolveTheAffectedFiles": "Restoration has conflicts. Resolve the affected files; the backup is retained.",
@@ -2274,7 +2305,8 @@
   },
   "useGitSyncRecoveryWorkflow": {
     "quickFixCompletedStashPullRebaseStash": "Quick fix completed (stash -> pull --rebase -> stash pop). You can push again now.",
-    "quickFixCompletedStashPullRebaseStashPop": "Quick fix completed (stash -> pull --rebase -> stash pop)."
+    "quickFixCompletedStashPullRebaseStashPop": "Quick fix completed (stash -> pull --rebase -> stash pop).",
+    "autostashBeforePull": "Open Git Control autostash before pull: {command}"
   },
   "useInitialCommitRecoveryWorkflow": {
     "couldNotCheckGitIdentity": "Could not check Git identity.",
@@ -2709,7 +2741,8 @@
     "chooseAHostingTargetForThisRepository": "Choose a hosting target for this repository.",
     "refreshHistoryForTheSelectedTargetBranch": "Refresh history for the selected target branch or commit.",
     "theHostingTargetCapabilitiesAreNotAvailable": "The hosting target capabilities are not available yet.",
-    "publicationUsesOnlyTheSelectedHostingTarget": "Publication uses only the selected hosting target."
+    "publicationUsesOnlyTheSelectedHostingTarget": "Publication uses only the selected hosting target.",
+    "suggestedName": "Release {tag}"
   },
   "releaseNotesActions": {
     "couldNotCopyNotes": "Could not copy notes.",
@@ -4208,7 +4241,8 @@
     "duration": " | Duration: ",
     "merge": "Merge",
     "squash": "Squash",
-    "rebase": "Rebase"
+    "rebase": "Rebase",
+    "elapsedMinutesSeconds": "{minutes}m {seconds}s"
   },
   "useAppState": {
     "secretScanAllowlist": "secret-scan allowlist",
@@ -4967,5 +5001,35 @@
     "in-progress": "In progress",
     "blocked": "Blocked",
     "done": "Done"
+  },
+  "editorControlCharacters": {
+    "description": "Control character {name}",
+    "names": {
+      "0": "null",
+      "7": "bell",
+      "8": "backspace",
+      "10": "newline",
+      "11": "vertical tab",
+      "13": "carriage return",
+      "27": "escape",
+      "8203": "zero width space",
+      "8204": "zero width non-joiner",
+      "8205": "zero width joiner",
+      "8206": "left-to-right mark",
+      "8207": "right-to-left mark",
+      "8232": "line separator",
+      "8233": "paragraph separator",
+      "8237": "left-to-right override",
+      "8238": "right-to-left override",
+      "8294": "left-to-right isolate",
+      "8295": "right-to-left isolate",
+      "8297": "pop directional isolate",
+      "65279": "zero width no-break space",
+      "65532": "object replacement"
+    }
+  },
+  "structuredContentTransforms": {
+    "invalidHtml": "Invalid HTML.\n{detail}",
+    "invalidXml": "Invalid XML.\n{detail}"
   }
 }

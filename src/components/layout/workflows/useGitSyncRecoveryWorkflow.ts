@@ -124,7 +124,7 @@ export const useGitSyncRecoveryWorkflow = ({ runGitCommandRef, setActiveTab, set
         skipSecretScan: true,
         skipSyncMismatchRecovery: true,
       };
-      const stashMessage = `Open Git Control autostash before pull: git ${args.join(' ')}`;
+      const stashMessage = t('ui.useGitSyncRecoveryWorkflow.autostashBeforePull', { command: `git ${args.join(' ')}` });
 
       const stashed = await runGitCommand(
         gitWorkflowCommands.stashPushAll(stashMessage),

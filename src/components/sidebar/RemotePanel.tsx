@@ -190,7 +190,9 @@ export const RemotePanel: React.FC<Props> = ({
                     onRenameRemote(r.name);
                   }}
                 >
-                  <span className="ctx-menu-icon">RN</span>
+                  <span className="ctx-menu-icon" aria-hidden="true">
+                    {t('ui.menuAbbreviations.rename')}
+                  </span>
                   <MenuLabel
                     label={t('generated.components.layout.branchcontextmenu.rename_cd5280ff')}
                     help={t('generated.components.sidebar.remotepanel.changes_only_the_local_name_like_origin_or_upstream_7a662b12')}
@@ -205,7 +207,9 @@ export const RemotePanel: React.FC<Props> = ({
                     onSetRemoteUrl(r.name, r.url);
                   }}
                 >
-                  <span className="ctx-menu-icon">URL</span>
+                  <span className="ctx-menu-icon" aria-hidden="true">
+                    URL
+                  </span>
                   <MenuLabel
                     label={t('generated.components.sidebar.remotepanel.change_url_0b212601')}
                     help={t('generated.components.sidebar.remotepanel.changes_the_target_for_fetch_pull_and_push_for_this_remo_ac8ea662')}
@@ -221,7 +225,9 @@ export const RemotePanel: React.FC<Props> = ({
                     onRemoveRemote(r.name);
                   }}
                 >
-                  <span className="ctx-menu-icon">DEL</span>
+                  <span className="ctx-menu-icon" aria-hidden="true">
+                    {t('ui.menuAbbreviations.remove')}
+                  </span>
                   <MenuLabel
                     label={t('generated.components.layout.sidebar.settingssidebarcontent.remove_d54fc957')}
                     help={t('generated.components.sidebar.remotepanel.deletes_only_the_local_remote_entry_the_remote_repositor_49a1b70d')}

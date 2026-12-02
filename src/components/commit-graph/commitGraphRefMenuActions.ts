@@ -108,7 +108,7 @@ export const buildCommitRefMenuActions = ({
     description: candidate.args.includes('--track')
       ? t('ui.commitGraphRefMenuActions.createsAndSwitchesToALocalBranch')
       : t('ui.commitGraphRefMenuActions.switchesToThisLocalBranchAndIts'),
-    icon: 'CB',
+    icon: t('ui.menuAbbreviations.checkoutBranch'),
     action: () => {
       void runGitAction(candidate.args, candidate.successMessage);
     },
@@ -119,7 +119,7 @@ export const buildCommitRefMenuActions = ({
     {
       label: t('ui.commitGraphRefMenuActions.createNewBranchFromShortHash', { shortHash }),
       description: t('ui.commitGraphRefMenuActions.createsANewBranchAtThisCommit'),
-      icon: 'NB',
+      icon: t('ui.menuAbbreviations.newBranch'),
       action: () => {
         const suggested = `checkout-${shortHash}`;
         setInputDialog({
@@ -180,7 +180,7 @@ export const buildCommitRefMenuActions = ({
     {
       label: t('ui.commitGraphRefMenuActions.createNewBranch'),
       description: t('ui.commitGraphRefMenuActions.createsANewBranchAtThisCommit'),
-      icon: 'B',
+      icon: t('ui.menuAbbreviations.branch'),
       action: () => {
         setInputDialog({
           title: t('ui.commitGraphRefMenuActions.createNewBranch2'),
@@ -208,7 +208,7 @@ export const buildCommitRefMenuActions = ({
     {
       label: t('ui.commitGraphRefMenuActions.createTag'),
       description: t('ui.commitGraphRefMenuActions.marksThisCommitWithANameSuch'),
-      icon: 'T',
+      icon: t('ui.menuAbbreviations.tag'),
       action: () => {
         setInputDialog({
           title: t('ui.commitGraphRefMenuActions.createTagOnCommit'),

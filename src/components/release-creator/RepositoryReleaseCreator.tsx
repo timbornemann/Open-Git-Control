@@ -1,3 +1,4 @@
+import { suggestedReleaseName } from './releaseName';
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useGitStore, useSettingsStore, useUIStore } from '@/contexts/AppStateContext';
@@ -75,7 +76,7 @@ function ReleaseSessionView({ draftKey, repoPath, target }: { draftKey: string; 
         : {
             ...previous.form,
             tagName,
-            releaseName: previous.form.releaseName || `Release ${tagName}`,
+            releaseName: previous.form.releaseName || suggestedReleaseName(tagName, previous.language),
           },
     }));
   }, [history.context, session.suggestionApplied, session.versionBump, update]);

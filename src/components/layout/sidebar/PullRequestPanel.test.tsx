@@ -4,6 +4,8 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '@/i18n';
+import { createLanguageTranslations } from '@/i18nCore';
+import { formatDuration } from './githubShared';
 import { PullRequestPanel } from './PullRequestPanel';
 
 describe('PullRequestPanel', () => {
@@ -18,6 +20,16 @@ describe('PullRequestPanel', () => {
     act(() => root?.unmount());
     root = null;
     document.body.innerHTML = '';
+  });
+
+  it('formats workflow duration with the active language and keeps the placeholder for incomplete runs', () => {
+    const start = '2026-01-02T10:00:00Z';
+    const end = '2026-01-02T10:01:07Z';
+    const de = createLanguageTranslations('de');
+    const en = createLanguageTranslations('en');
+    expect(formatDuration(start, end, de.t, de.locale)).toBe('1 Min. 07 Sek.');
+    expect(formatDuration(start, end, en.t, en.locale)).toBe('1m 07s');
+    expect(formatDuration(start, null, de.t, de.locale)).toBe('-');
   });
 
   it('keeps a long owner and repository heading available through a tooltip', () => {

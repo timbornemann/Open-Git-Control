@@ -1,3 +1,4 @@
+import { lineDialogInput, localizedControlCharacters, refreshLineDialog } from './editorWidgetLanguage';
 import { closeSearchPanel, getSearchQuery, openSearchPanel, searchPanelOpen, setSearchQuery } from '@codemirror/search';
 import { useI18n, type CatalogTranslateFn } from '@/i18n';
 import React, { useEffect, useRef } from 'react';
@@ -201,6 +202,7 @@ export const WorkingDirectoryCodeEditor: React.FC<Props> = ({
         doc: initialValueRef.current,
         extensions: [
           basicSetup,
+          localizedControlCharacters(() => previousTranslateRef.current),
           phrasesCompartmentRef.current.of(EditorState.phrases.of(editorPhrases(initialTranslateRef.current))),
           editorTheme,
           syntaxHighlighting(editorHighlightStyle),
@@ -243,6 +245,7 @@ export const WorkingDirectoryCodeEditor: React.FC<Props> = ({
     previousTranslateRef.current = t;
     // Search builds its labels when the panel opens. Reopen it with the existing query.
     const query = searchPanelOpen(view.state) ? getSearchQuery(view.state) : null;
+    const lineInput = lineDialogInput(view.dom);
     const focused = document.activeElement;
     const focusName = focused instanceof HTMLElement && view.dom.contains(focused) ? focused.getAttribute('name') : null;
     if (query) closeSearchPanel(view);
@@ -256,6 +259,7 @@ export const WorkingDirectoryCodeEditor: React.FC<Props> = ({
           ?.focus();
       else if (focused instanceof HTMLElement && focused.isConnected) focused.focus();
     }
+    if (lineInput) refreshLineDialog(view.dom, lineInput, focused === lineInput, t);
   }, [t]);
 
   useEffect(() => {
