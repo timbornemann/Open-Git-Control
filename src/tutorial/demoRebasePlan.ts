@@ -29,7 +29,7 @@ export function planDemoRebase(
       throw new Error(practiceText('squashAndFixupNeedAPrecedingRetainedPractice', repo.language));
     const parent = resolveDemoCommit(repo, source.parent);
     if (!parent?.files || !source.files || !current.files) throw new Error(practiceText('anOriginalPracticeTreeIsMissing', repo.language));
-    const tree = mergeDemoFileTrees(parent.files, current.files, source.files, source.hash.slice(0, 7) + ' (' + source.subject + ')');
+    const tree = mergeDemoFileTrees(parent.files, current.files, source.files, source.hash.slice(0, 7) + ' (' + source.subject + ')', repo.language);
     const remaining = structuredClone(instructions.slice(index + 1));
     if (tree.conflicts.size) return { commits, head: current, stop: { phase: 'conflict', instruction: structuredClone(instruction), remaining, tree } };
     if (!demoTreeChanges(current.files, tree.files).length) throw new Error(practiceText('thisReplayWouldBecomeEmptyChooseASupported', repo.language));

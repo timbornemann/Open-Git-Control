@@ -1,6 +1,7 @@
 import { practiceText } from './practiceText';
+import type { AppLanguage } from '@/shared/languages';
 import type { BranchChangeFile } from '@/shared/ipc/branchChange';
-import { DEMO_TIME, ok, unavailable, type DemoRepository, type DemoCommit } from './demoRepository';
+import { DEMO_TIME, ok, type DemoRepository, type DemoCommit } from './demoRepository';
 import { getDemoBlob, setDemoBlob, sameDemoBlob, demoGitText, type DemoFiles } from './demoBlob';
 import { refreshDemoFiles } from './demoFiles';
 import { demoDirectorySet, validDemoTreePath } from './demoDirectories';
@@ -162,8 +163,8 @@ export function applyDemoStash(repo: DemoRepository, snapshot: DemoStashSnapshot
   repo.mark('stash-restored');
   repo.emitChannel('tree', repo.activeRepo);
 }
-function parseStashPush(tokens: readonly string[]) {
-  let subject = practiceText('practiceChanges'),
+function parseStashPush(tokens: readonly string[], language: AppLanguage) {
+  let subject = practiceText('practiceChanges', language),
     named = false,
     includeUntracked = false;
   let paths: string[] | undefined;
@@ -189,7 +190,7 @@ export function demoStashCommand(repo: DemoRepository, args: readonly string[]) 
     const operation = args[0] || 'push';
     const tokens = args.slice(args.length ? 1 : 0);
     if (operation === 'list')
-      return tokens.length ? unavailable() : ok(repo.stashes.map((stash) => `${stash.name}: On ${stash.branch}: ${stash.subject}`).join('\n'));
+      return tokens.length ? repo.unavailable() : ok(repo.stashes.map((stash) => `${stash.name}: On ${stash.branch}: ${stash.subject}`).join('\n'));
     if (['show', 'pop', 'apply', 'drop'].includes(operation)) {
       const flags = operation === 'show' ? ['-u', '--include-untracked', '--name-only', '-z', '-p', '--patch'] : operation === 'drop' ? [] : ['--index'];
       const references = tokens.filter((arg) => !arg.startsWith('-'));
@@ -198,11 +199,11 @@ export function demoStashCommand(repo: DemoRepository, args: readonly string[]) 
         references.some((arg) => !/^stash@\{(?:0|[1-9]\d*)\}$/.test(arg)) ||
         tokens.some((arg) => arg.startsWith('-') && !flags.includes(arg))
       )
-        return unavailable();
+        return repo.unavailable();
       const reference = references[0] || 'stash@{0}';
       const entry = repo.stashes.find((stash) => stash.name === reference);
       const snapshot = entry && repo.stashSnapshots.get(entry.hash);
-      if (!entry || !snapshot) return unavailable();
+      if (!entry || !snapshot) return repo.unavailable();
       if (operation === 'show') {
         const include = args.includes('-u') || args.includes('--include-untracked');
         const changes = demoTreeChanges(snapshot.baseFiles, snapshot.workFiles).map((change) => change.path);
@@ -221,9 +222,9 @@ export function demoStashCommand(repo: DemoRepository, args: readonly string[]) 
       if (operation === 'drop') repo.mark('stash-dropped');
       return ok('');
     }
-    if (operation !== 'push') return unavailable();
-    const request = parseStashPush(tokens);
-    if (!request) return unavailable();
+    if (operation !== 'push') return repo.unavailable();
+    const request = parseStashPush(tokens, repo.language);
+    if (!request) return repo.unavailable();
     createDemoStash(repo, request.subject, request.includeUntracked, request.paths);
     return ok('');
   } catch (cause) {

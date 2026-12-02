@@ -154,7 +154,7 @@ export function createDemoCommitMessageEditApi(repo: DemoRepository): Partial<El
         repo.branchHeads.set(repo.branch, newHead.hash);
         repo.headFiles = nextHeadFiles;
         repo.messageEditBackups = backups;
-        recordDemoHead(repo, 'Open Git Control: edit commit message');
+        recordDemoHead(repo, nativeText(repo.language, 'gitHistoryEntries.editCommitMessage'));
         try {
           repo.mark('commit-message-edited');
         } catch {

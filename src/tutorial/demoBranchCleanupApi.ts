@@ -1,6 +1,6 @@
 import type { BranchCleanupApi, BranchCleanupInspection, BranchCleanupOutcome } from '@/shared/ipc/branchCleanup';
 import { normalizeCleanupPreferences } from '@/shared/git/branchCleanupProtection';
-import { ok, unavailable, type DemoRepository } from './demoRepository';
+import { ok, type DemoRepository } from './demoRepository';
 import { inspectDemoCleanup } from './demoBranchCleanupModel';
 import { demoRepositoryFingerprint as cleanupFingerprint } from './demoRepositoryFingerprint';
 
@@ -14,7 +14,7 @@ export function createDemoBranchCleanupApi(repo: DemoRepository): BranchCleanupA
   let writing = false;
   return {
     inspectBranchCleanup: async (request) => {
-      if (request.repoPath !== repo.activeRepo || !request.operationId || operations.has(request.operationId) || writing) return unavailable();
+      if (request.repoPath !== repo.activeRepo || !request.operationId || operations.has(request.operationId) || writing) return repo.unavailable();
       const operation = { cancelled: false };
       operations.set(request.operationId, operation);
       const fingerprint = cleanupFingerprint(repo);
@@ -24,7 +24,7 @@ export function createDemoBranchCleanupApi(repo: DemoRepository): BranchCleanupA
         if (fingerprint !== cleanupFingerprint(repo)) return fail('changed');
         const overrides = request.targetOverrides ?? {};
         if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides) || Object.values(overrides).some((value) => typeof value !== 'string'))
-          return unavailable();
+          return repo.unavailable();
         const inspection = inspectDemoCleanup(repo, crypto.randomUUID(), overrides, Date.now());
         for (const [id, plan] of plans) if (plan.inspection.expiresAt <= Date.now()) plans.delete(id);
         while (plans.size >= 16) plans.delete(plans.keys().next().value!);
@@ -47,7 +47,7 @@ export function createDemoBranchCleanupApi(repo: DemoRepository): BranchCleanupA
         !request.selectedIds.length ||
         !unique(request.confirmedUnmergedIds)
       )
-        return unavailable();
+        return repo.unavailable();
       const chosen = request.selectedIds.map((id) => plan.inspection.candidates.find((candidate) => candidate.id === id));
       if (
         chosen.some(
@@ -55,7 +55,7 @@ export function createDemoBranchCleanupApi(repo: DemoRepository): BranchCleanupA
         ) ||
         request.confirmedUnmergedIds.some((id) => !request.selectedIds.includes(id))
       )
-        return unavailable();
+        return repo.unavailable();
       const operation = { cancelled: false };
       const outcomes: BranchCleanupOutcome[] = [];
       writing = true;
@@ -98,16 +98,17 @@ export function createDemoBranchCleanupApi(repo: DemoRepository): BranchCleanupA
       operation.cancelled = true;
       return true;
     },
-    getBranchCleanupPreferences: async (path) => (path === repo.activeRepo ? ok({ protectedPatterns: [...repo.branchProtectionPatterns] }) : unavailable()),
+    getBranchCleanupPreferences: async (path) =>
+      path === repo.activeRepo ? ok({ protectedPatterns: [...repo.branchProtectionPatterns] }) : repo.unavailable(),
     saveBranchCleanupPreferences: async (path, preferences) => {
-      if (path !== repo.activeRepo || writing) return unavailable();
+      if (path !== repo.activeRepo || writing) return repo.unavailable();
       try {
         const normalized = normalizeCleanupPreferences(preferences);
         repo.branchProtectionPatterns = normalized.protectedPatterns;
         repo.mark('setting-changed');
         return ok(structuredClone(normalized));
       } catch {
-        return unavailable();
+        return repo.unavailable();
       }
     },
   };

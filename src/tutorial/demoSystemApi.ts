@@ -8,7 +8,7 @@ import { demoAnalytics } from './demoAnalytics';
 import { validateDemoJsonSchema } from './demoSchemaValidation';
 import { reachableDemoCommits } from './demoBranchRefs';
 import { isRepositoryUiPreferences, type RepositoryUiPreferences } from '@/shared/ipc/repositoryUiPreferences';
-import { DEMO_REPO, DEMO_TIME, ok, unavailable, type DemoRepository } from './demoRepository';
+import { DEMO_REPO, DEMO_TIME, ok, type DemoRepository } from './demoRepository';
 
 export function createDemoSystemApi(
   repo: DemoRepository,
@@ -64,7 +64,7 @@ export function createDemoSystemApi(
     },
     getRepositoryUiPreferences: async () => ok(structuredClone(uiPreferences)),
     updateRepositoryUiPreferences: async ({ repoPath, patch }) => {
-      if (!repo.hasProject(repoPath) || !isRepositoryUiPreferences(patch)) return unavailable();
+      if (!repo.hasProject(repoPath) || !isRepositoryUiPreferences(patch)) return repo.unavailable();
       uiPreferences = { ...uiPreferences, [repoPath]: { ...uiPreferences[repoPath], ...patch } };
       return ok(structuredClone(uiPreferences));
     },
@@ -155,8 +155,8 @@ export function createDemoSystemApi(
     aiGenerateReleaseNotes: async () => ok({ markdown: practiceText('addedAFriendlyWelcome', repo.language), source: 'ai' }),
     aiTestConnection: async () => ok({ ok: true, provider: 'ollama', model: 'tutorial-model', detail: practiceText('practiceModel', repo.language) }),
     getAiAutoCommitState: async () => ok(null),
-    openExternalUrl: async () => unavailable(),
-    openRepositoryPath: async () => unavailable(),
+    openExternalUrl: async () => repo.unavailable(),
+    openRepositoryPath: async () => repo.unavailable(),
     writeClipboardText: async () => ({ success: true }),
     validateJsonSchema: (request) => validateDemoJsonSchema(request, repo.language),
   };

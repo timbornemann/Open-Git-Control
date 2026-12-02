@@ -1,6 +1,6 @@
 import { practiceText } from './practiceText';
 import type { ElectronGitAPI } from '@/shared/ipc/contracts/git';
-import { DEMO_TIME, ok, unavailable, type DemoRepository } from './demoRepository';
+import { DEMO_TIME, ok, type DemoRepository } from './demoRepository';
 import { writeDemoFile, ignoreDemoRule } from './demoFiles';
 import { applyDemoPatch, applyDemoLineSelection } from './demoPatch';
 import { parseDiff } from '@/shared/diff/parser';
@@ -34,10 +34,10 @@ export function createDemoGitApi(repo: DemoRepository): Partial<ElectronGitAPI> 
     },
     clearRepoPath: async () => true,
     runGitCommand: async (name, ...args) => command(name, args),
-    runGitCommandForRepo: async (path, name, ...args) => (path === repo.activeRepo ? command(name, args) : unavailable()),
+    runGitCommandForRepo: async (path, name, ...args) => (path === repo.activeRepo ? command(name, args) : repo.unavailable()),
     createCommit: async (input) => repo.commit(input.title, input),
     getRepositoryHead: async (path) => {
-      if (path !== repo.activeRepo) return unavailable();
+      if (path !== repo.activeRepo) return repo.unavailable();
       const head = repo.commits[0];
       return head ? ok({ kind: 'ready', oid: head.hash }) : ok({ kind: 'unborn', ref: `refs/heads/${repo.branch || 'main'}` });
     },
@@ -73,7 +73,7 @@ export function createDemoGitApi(repo: DemoRepository): Partial<ElectronGitAPI> 
       }),
     getSequencerState: async (path) =>
       path && path !== repo.activeRepo
-        ? unavailable()
+        ? repo.unavailable()
         : ok({
             operation: repo.rebaseState
               ? ('rebase' as const)
@@ -85,7 +85,7 @@ export function createDemoGitApi(repo: DemoRepository): Partial<ElectronGitAPI> 
     applyPatch: async (patch, options, path) => applyDemoPatch(repo, patch, options, path),
     applyDiffLineSelection: async (request) => applyDemoLineSelection(repo, request),
     getDiffPreview: async (args, _limits, repoPath) => {
-      if (repoPath && repoPath !== repo.activeRepo) return unavailable();
+      if (repoPath && repoPath !== repo.activeRepo) return repo.unavailable();
       const result =
         args[0] === 'show'
           ? demoHistoryCommand(repo, 'show', args.slice(1))
@@ -96,26 +96,27 @@ export function createDemoGitApi(repo: DemoRepository): Partial<ElectronGitAPI> 
       const text = result.data;
       return ok({ text, truncated: false, bytes: new TextEncoder().encode(text).length, lines: text.split('\n').length });
     },
-    getStashes: async (path) => (path && path !== repo.activeRepo ? unavailable() : ok(structuredClone(repo.stashes))),
-    gitStashBranch: async (reference, branch, path) => (path && path !== repo.activeRepo ? unavailable() : demoStashBranch(repo, reference, branch)),
+    getStashes: async (path) => (path && path !== repo.activeRepo ? repo.unavailable() : ok(structuredClone(repo.stashes))),
+    gitStashBranch: async (reference, branch, path) => (path && path !== repo.activeRepo ? repo.unavailable() : demoStashBranch(repo, reference, branch)),
     getRepoOriginUrl: async (path) => ok(repo.originFor(path)),
     gitFetch: async () => repo.command('fetch'),
     gitPull: async () => repo.command('pull'),
     gitPush: async () => repo.command('push'),
     readRepoFile: async (file, path) =>
       path && path !== repo.activeRepo
-        ? unavailable()
+        ? repo.unavailable()
         : typeof demoBlobText(repo.fileAt('unstaged', file)) === 'string'
           ? ok(demoBlobText(repo.fileAt('unstaged', file))!)
           : { success: false, error: practiceText('enoentSampleFileNotFound', repo.language) },
     writeRepoFile: async (file, content, path, encoding = 'utf8') => {
-      if (path && path !== repo.activeRepo) return unavailable();
-      if ([...repo.submodules.keys()].some((entry) => file === entry || file.startsWith(entry + '/') || entry.startsWith(file + '/'))) return unavailable();
+      if (path && path !== repo.activeRepo) return repo.unavailable();
+      if ([...repo.submodules.keys()].some((entry) => file === entry || file.startsWith(entry + '/') || entry.startsWith(file + '/')))
+        return repo.unavailable();
       const blob = demoBlob(content, encoding);
       try {
-        demoBlobBytes(blob);
+        demoBlobBytes(blob, repo.language);
       } catch {
-        return unavailable();
+        return repo.unavailable();
       }
       writeDemoFile(repo, file, blob);
       return { success: true };

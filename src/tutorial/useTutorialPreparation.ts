@@ -1,4 +1,4 @@
-import type { AppLanguage } from '@/shared/languages';
+import { practiceLanguage } from './practiceText';
 import { useEffect, useRef, useState } from 'react';
 import type { TutorialStep } from '@/shared/tutorial/types';
 import { resolveTutorialFileContent } from './demoContent';
@@ -8,7 +8,7 @@ import { createTutorialActionRestorer } from './prepareTutorialActions';
 import { tutorialObserverAttributes } from './tutorialObserverAttributes';
 
 /** Restore a direct entry once; forward steps retain what the user actually did. */
-export function useTutorialPreparation(step: TutorialStep, language: AppLanguage = 'de') {
+export function useTutorialPreparation(step: TutorialStep, language = practiceLanguage()) {
   const initial = useRef(step);
   const initialLanguage = useRef(language);
   const [ready, setReady] = useState(false);

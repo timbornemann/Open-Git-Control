@@ -8,7 +8,7 @@ import type { StoredRepoData } from '@/types/appDtos';
 import type { RepositoryIconStateDto } from '@/shared/repositoryIcons';
 import { buildLicenseDocuments, buildOpenGitControlReadme } from '@/shared/licenseTemplates';
 import { selectPracticeDirectory } from './TutorialDirectoryPicker';
-import { DEMO_REPO, DEMO_SECOND_REPO, DEMO_NEW_REPO, DEMO_CLONE_REPO, DEMO_TIME, ok, unavailable, type DemoRepository } from './demoRepository';
+import { DEMO_REPO, DEMO_SECOND_REPO, DEMO_NEW_REPO, DEMO_CLONE_REPO, DEMO_TIME, ok, type DemoRepository } from './demoRepository';
 
 const SAMPLE_IMAGE =
   'data:image/svg+xml;base64,' +
@@ -141,9 +141,9 @@ export function createDemoRepositoryApi(repo: DemoRepository, step: TutorialStep
     },
     openExternalUrl: async (url) => {
       try {
-        if (new URL(url).hostname !== 'git.example.invalid') return unavailable();
+        if (new URL(url).hostname !== 'git.example.invalid') return repo.unavailable();
       } catch {
-        return unavailable();
+        return repo.unavailable();
       }
       repo.lastOpenedUrl = url;
       repo.mark('external-opened');

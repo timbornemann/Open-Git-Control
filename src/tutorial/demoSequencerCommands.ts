@@ -1,4 +1,5 @@
 import { practiceText } from './practiceText';
+import { nativeText } from '@/shared/nativeTranslation';
 import type { GitCommandName } from '@/shared/ipc/gitCommands';
 import type { IpcResult } from '@/types/ipc';
 import type { DemoRepository } from './demoRepository';
@@ -31,7 +32,11 @@ export function demoSequencerCommand(repo: DemoRepository, name: GitCommandName,
       if (!source) return fail(practiceText('theOriginalPracticeCherryPickCommitIsMissing', repo.language));
       if (!demoTreeChanges(repo.headFiles, repo.indexFiles).length) return fail(practiceText('theResolvedCherryPickIsEmptyAbortIt', repo.language));
       repo.saveCommit(source.subject, state.targetHash, source.body || '', source, 'commit (cherry-pick)');
-    } else repo.saveCommit("Merge branch '" + state.source + "' into " + (repo.branch || 'HEAD'), state.targetHash + ' ' + state.sourceHash);
+    } else
+      repo.saveCommit(
+        nativeText(repo.language, 'gitHistoryEntries.mergeBranch', { source: state.source, target: repo.branch || 'HEAD' }),
+        state.targetHash + ' ' + state.sourceHash,
+      );
     repo.mark(picked ? 'cherry-picked' : 'merged');
     return ok(practiceText('operationComplete', repo.language));
   }

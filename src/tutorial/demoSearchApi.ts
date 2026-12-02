@@ -24,7 +24,7 @@ export function createDemoSearchApi(repo: DemoRepository): Partial<ElectronGitAP
     if (!validDemoTreePath(path)) throw new Error(practiceText('chooseAValidRelativePracticePathDiagnostic', repo.language));
     const blob = getDemoBlob(repo.files, path);
     if (blob === undefined) throw new Error(practiceText('thePracticeFileNoLongerExists', repo.language));
-    const decoded = readDemoBlob(blob);
+    const decoded = readDemoBlob(blob, repo.language);
     if (decoded.bytes.length > 2 * 1024 * 1024) throw new Error(practiceText('thePracticeFileIsTooLargeForInline', repo.language));
     if (decoded.encoding === 'binary') throw new Error(practiceText('thePracticeFileIsBinary', repo.language));
     return decoded;
@@ -57,7 +57,7 @@ export function createDemoSearchApi(repo: DemoRepository): Partial<ElectronGitAP
       characters += original.text.length;
       if (characters > 50 * 1024 * 1024) throw new Error(practiceText('theMatchingFilesAreTooLargeToReplace', repo.language));
       const blob = demoBlob(result.text, original.encoding);
-      demoBlobBytes(blob);
+      demoBlobBytes(blob, repo.language);
       prepared.push({ path, blob, count: result.count });
     }
     for (const item of prepared) setDemoBlob(repo.files, item.path, item.blob);

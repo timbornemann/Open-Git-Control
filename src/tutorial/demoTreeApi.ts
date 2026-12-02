@@ -56,7 +56,7 @@ export function createDemoTreeApi(repo: DemoRepository): Partial<ElectronGitAPI>
           path,
           name: path.slice(parent ? parent.length + 1 : 0),
           kind: isDemoGitlink(blob) ? ('directory' as const) : ('file' as const),
-          ...(isDemoGitlink(blob) ? {} : { bytes: demoBlobBytes(blob).length }),
+          ...(isDemoGitlink(blob) ? {} : { bytes: demoBlobBytes(blob, repo.language).length }),
         })),
     ];
     entries.sort((a, b) => Number(b.kind === 'directory') - Number(a.kind === 'directory') || a.name.localeCompare(b.name, 'en'));

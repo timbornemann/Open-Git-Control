@@ -1,4 +1,5 @@
 import { practiceText } from './practiceText';
+import type { AppLanguage } from '@/shared/languages';
 import { demoLineEdits, demoTextLines, sameDemoLine, type DemoTextLine } from './demoDiff';
 
 type Edit = { start: number; end: number; lines: DemoTextLine[]; side: 'ours' | 'theirs' };
@@ -32,11 +33,11 @@ function apply(base: DemoTextLine[], group: Edit[], start: number, end: number, 
   return [...result, ...base.slice(cursor, end)];
 }
 /** Three-way line edits for small example files; no native Git or network. */
-export function mergeDemoText(baseText: string, oursText: string, theirsText: string, source = 'incoming') {
+export function mergeDemoText(baseText: string, oursText: string, theirsText: string, source = 'incoming', language?: AppLanguage) {
   const base = demoTextLines(baseText),
     ours = demoTextLines(oursText),
     theirs = demoTextLines(theirsText);
-  if ((base.length + 1) * (Math.max(ours.length, theirs.length) + 1) > 1_000_000) throw new Error(practiceText('thisLargeTextMergeIsNotAvailableIn'));
+  if ((base.length + 1) * (Math.max(ours.length, theirs.length) + 1) > 1_000_000) throw new Error(practiceText('thisLargeTextMergeIsNotAvailableIn', language));
   const pending = [...edits(base, ours, 'ours'), ...edits(base, theirs, 'theirs')].sort((left, right) => left.start - right.start || left.end - right.end);
   const output: string[] = [];
   const eol = [baseText, oursText, theirsText].every((value) => value.includes('\r\n') && !/(^|[^\r])\n/.test(value)) ? '\r\n' : '\n';

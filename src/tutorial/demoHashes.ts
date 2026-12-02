@@ -1,4 +1,5 @@
 import { practiceText } from './practiceText';
+import type { AppLanguage } from '@/shared/languages';
 export type DemoHashes = { sha256: string; sha1: string; md5: string };
 const hex = (bytes: Uint8Array) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 const constants = Array.from({ length: 64 }, (_, index) => Math.floor(2 ** 32 * Math.abs(Math.sin(index + 1))));
@@ -55,8 +56,8 @@ export function demoMd5(input: Uint8Array): string {
 }
 
 /** No native bridge or network: SHA uses Web Crypto, MD5 uses the private implementation. */
-export async function demoFileHashes(bytes: Uint8Array): Promise<DemoHashes> {
-  if (!globalThis.crypto?.subtle) throw new Error(practiceText('localHashingIsUnavailable'));
+export async function demoFileHashes(bytes: Uint8Array, language?: AppLanguage): Promise<DemoHashes> {
+  if (!globalThis.crypto?.subtle) throw new Error(practiceText('localHashingIsUnavailable', language));
   const digest = async (algorithm: string) => hex(new Uint8Array(await globalThis.crypto.subtle.digest(algorithm, Uint8Array.from(bytes))));
   const [sha256, sha1] = await Promise.all([digest('SHA-256'), digest('SHA-1')]);
   return { sha256, sha1, md5: demoMd5(bytes) };

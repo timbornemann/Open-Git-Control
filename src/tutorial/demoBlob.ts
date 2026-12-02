@@ -1,4 +1,5 @@
 import { practiceText } from './practiceText';
+import type { AppLanguage } from '@/shared/languages';
 import type { TextFileEncodingDto } from '@/shared/ipc/contracts/git';
 
 /** UTF-8 examples remain strings; explicit encodings travel with every Git copy. */
@@ -12,12 +13,12 @@ export const setDemoBlob = (files: DemoFiles, path: string, value: DemoBlob) =>
   Object.defineProperty(files, path, { value, enumerable: true, configurable: true, writable: true });
 export const demoBlob = (text: string, encoding: TextFileEncodingDto = 'utf8'): DemoBlob => (encoding === 'utf8' ? text : { text, encoding });
 
-export function demoBlobBytes(blob: DemoBlob): Uint8Array {
-  if (isDemoGitlink(blob)) throw new Error(practiceText('aSubmoduleIsASeparateRepositoryNotA'));
+export function demoBlobBytes(blob: DemoBlob, language?: AppLanguage): Uint8Array {
+  if (isDemoGitlink(blob)) throw new Error(practiceText('aSubmoduleIsASeparateRepositoryNotA', language));
   const { text, encoding } = typeof blob === 'string' ? { text: blob, encoding: 'utf8' } : blob;
-  if (!['utf8', 'utf8-bom', 'utf16le', 'utf16be', 'latin1'].includes(encoding)) throw new Error(practiceText('unsupportedTextEncoding'));
+  if (!['utf8', 'utf8-bom', 'utf16le', 'utf16be', 'latin1'].includes(encoding)) throw new Error(practiceText('unsupportedTextEncoding', language));
   if (encoding === 'latin1') {
-    if ([...text].some((character) => character.codePointAt(0)! > 255)) throw new Error(practiceText('latin1KannNichtAlleZeichenDarstellen'));
+    if ([...text].some((character) => character.codePointAt(0)! > 255)) throw new Error(practiceText('latin1KannNichtAlleZeichenDarstellen', language));
     return Uint8Array.from(text, (character) => character.charCodeAt(0));
   }
   if (encoding === 'utf16le' || encoding === 'utf16be') {
@@ -35,8 +36,8 @@ export function demoBlobBytes(blob: DemoBlob): Uint8Array {
   marked.set(bytes, 3);
   return marked;
 }
-export function readDemoBlob(blob: DemoBlob) {
-  const bytes = demoBlobBytes(blob);
+export function readDemoBlob(blob: DemoBlob, language?: AppLanguage) {
+  const bytes = demoBlobBytes(blob, language);
   let encoding: TextFileEncodingDto = 'utf8',
     text: string;
   if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {

@@ -44,7 +44,7 @@ export function createDemoFileApi(repo: DemoRepository): Partial<ElectronGitAPI>
         editable: false,
         reason: practiceText('theSampleFileIsAbsentInThisSource', repo.language),
       };
-    const decoded = readDemoBlob(blob),
+    const decoded = readDemoBlob(blob, repo.language),
       bytes = decoded.bytes.length;
     if (decoded.encoding === 'binary') return { ...snapshot, kind: 'binary', bytes, mimeType: null, reason: 'binary', editable: false };
     return { ...snapshot, kind: 'text', text: decoded.text, bytes, isMarkdown: /\.md$/i.test(request.path), encoding: decoded.encoding };
@@ -54,7 +54,7 @@ export function createDemoFileApi(repo: DemoRepository): Partial<ElectronGitAPI>
     const file = preview(request);
     if (file.kind === 'missing') return error(file.reason);
     try {
-      const hashes = await demoFileHashes(demoBlobBytes(repo.fileAt(request.source, request.path, request.commitHash)!));
+      const hashes = await demoFileHashes(demoBlobBytes(repo.fileAt(request.source, request.path, request.commitHash)!, repo.language), repo.language);
       if (!valid(request) || preview(request).version !== file.version) return error(practiceText('theFileSourceChangedPleaseRetry', repo.language));
       return ok({ ...file, path: request.path, hashes });
     } catch (cause) {
@@ -105,7 +105,7 @@ export function createDemoFileApi(repo: DemoRepository): Partial<ElectronGitAPI>
       if (request.content.includes('\0')) return error(practiceText('theEditorExerciseExpectsTextWithoutNulCharacters', repo.language));
       const blob = demoBlob(request.content, request.encoding);
       try {
-        readDemoBlob(blob);
+        readDemoBlob(blob, repo.language);
       } catch (cause) {
         return error(cause instanceof Error ? localizeUtilityError(cause, repo.language) : practiceText('unsupportedTextEncoding', repo.language));
       }

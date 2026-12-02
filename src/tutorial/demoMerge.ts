@@ -1,5 +1,6 @@
 import { FAST_FORWARD_FAILURE } from '@/shared/tutorial/parserFeedback';
 import { practiceText } from './practiceText';
+import { nativeText } from '@/shared/nativeTranslation';
 import type { DemoRepository } from './demoRepository';
 import type { GitMergeMode } from '@/types/git';
 import type { IpcResult } from '@/types/ipc';
@@ -55,7 +56,10 @@ export function demoMerge(repo: DemoRepository, args: readonly string[]): IpcRes
     if (mode === 'squash') {
       refreshDemoFiles(repo);
     } else if (mode === 'noFf' || !fastForward) {
-      repo.saveCommit("Merge branch '" + sourceName + "' into " + (repo.branch || 'HEAD'), head.hash + ' ' + source.hash);
+      repo.saveCommit(
+        nativeText(repo.language, 'gitHistoryEntries.mergeBranch', { source: sourceName, target: repo.branch || 'HEAD' }),
+        head.hash + ' ' + source.hash,
+      );
     } else {
       repo.commits = [source, ...repo.commits.filter((commit) => commit.hash !== source.hash)];
       if (repo.branch) repo.branchHeads.set(repo.branch, source.hash);

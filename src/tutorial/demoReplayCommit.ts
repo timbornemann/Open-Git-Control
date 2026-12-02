@@ -12,7 +12,7 @@ const fail = (error: string) => ({ success: false as const, error });
 export function replayDemoCommit(repo: DemoRepository, operation: DemoReplayOperation, args: readonly string[]) {
   try {
     const { source, head, current, before, after, mergeParentHash } = inspectDemoReplay(repo, operation, args);
-    const merged = mergeDemoFileTrees(before, current, after, source.hash.slice(0, 7) + ' (' + source.subject + ')');
+    const merged = mergeDemoFileTrees(before, current, after, source.hash.slice(0, 7) + ' (' + source.subject + ')', repo.language);
     if (merged.conflicts.size && operation === 'revert') return fail(practiceText('thisRevertNeedsAConflictExerciseNoPractice', repo.language));
     if (!demoTreeChanges(current, merged.files).length) return fail(practiceText('thisReplayHasNoNewPracticeChangeTo', repo.language));
     const prepared = prepareDemoCheckoutFiles(repo, merged.files);

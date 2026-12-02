@@ -11,7 +11,7 @@ import {
 } from '@/shared/tutorial/submoduleLessonExamples';
 import { getDemoBlob, isDemoGitlink, demoBlobText } from './demoBlob';
 import { refreshDemoFiles } from './demoFiles';
-import { ok, unavailable, type DemoRepository } from './demoRepository';
+import { ok, type DemoRepository } from './demoRepository';
 
 /** Child repository configuration is separate from the parent's Git tree. */
 export type DemoSubmodule = { initialized: boolean; configuredUrl: string | null; originUrl: string | null };
@@ -43,7 +43,7 @@ export function demoSubmoduleCommand(repo: DemoRepository, update: boolean) {
   // Parse the bundled .gitmodules form; never resolve URLs or invoke native IO.
   const config = demoBlobText(repo.files['.gitmodules']) || '';
   const url = /^\s*url\s*=\s*(\S+)\s*$/m.exec(config)?.[1];
-  if (repo.submodules.size && ![SUBMODULE_ORIGINAL_URL, SUBMODULE_NEW_URL].some((known) => config === submoduleConfiguration(known))) return unavailable();
+  if (repo.submodules.size && ![SUBMODULE_ORIGINAL_URL, SUBMODULE_NEW_URL].some((known) => config === submoduleConfiguration(known))) return repo.unavailable();
   const entries = [...repo.submodules].filter(([path]) => isDemoGitlink(getDemoBlob(repo.indexFiles, path)));
   if (
     entries.some(([path]) => {
@@ -51,7 +51,7 @@ export function demoSubmoduleCommand(repo: DemoRepository, update: boolean) {
       return !isDemoGitlink(target) || ![SUBMODULE_RECORDED, SUBMODULE_OTHER].includes(target.gitlink);
     })
   )
-    return unavailable();
+    return repo.unavailable();
   for (const [path, state] of entries) {
     if (update) {
       if (!state.initialized) state.configuredUrl = state.originUrl = url!;
@@ -69,7 +69,7 @@ export function demoSubmoduleCommand(repo: DemoRepository, update: boolean) {
 export function createDemoSubmoduleApi(repo: DemoRepository): Partial<ElectronGitAPI> {
   return {
     openSubmodule: async (path, repoPath) => {
-      if (repoPath !== repo.activeRepo || !repo.submodules.has(path)) return unavailable();
+      if (repoPath !== repo.activeRepo || !repo.submodules.has(path)) return repo.unavailable();
       repo.lastOpenedPath = repo.activeRepo + '/' + path;
       repo.mark('submodule-opened');
       return ok(true);

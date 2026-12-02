@@ -115,7 +115,7 @@ it('teaches the explicit Preview-to-Text action after opening a new Markdown fil
 function SearchHarness({ step }: { step: TutorialStep }) {
   const [searching, setSearching] = useState(false);
   const [path, setPath] = useState<string | null>(null);
-  const ready = useTutorialPreparation(step);
+  const ready = useTutorialPreparation(step, 'de');
   return (
     <>
       <output data-ready={ready}>{String(ready)}</output>

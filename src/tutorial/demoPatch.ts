@@ -12,7 +12,7 @@ import { refreshDemoFiles } from './demoFiles';
 import { demoGitText, readDemoBlob, type DemoFiles, type DemoBlob } from './demoBlob';
 
 const owns = (files: DemoFiles, path: string) => Object.prototype.hasOwnProperty.call(files, path);
-const fail = () => ({ success: false as const, error: practiceText('practicePatchDoesNotApply') });
+const fail = (repo: DemoRepository) => ({ success: false as const, error: practiceText('practicePatchDoesNotApply', repo.language) });
 function pathFromHeader(header: string) {
   if (header === '/dev/null') return null;
   let path = header;
@@ -76,10 +76,10 @@ function patchFile(patch: string, original: DemoFiles, reverse: boolean) {
 /** Apply prepared text patches atomically to the private worktree or index. */
 export function applyDemoPatch(repo: DemoRepository, patch: string, options: PatchApplyOptionsDto = {}, repoPath = repo.activeRepo): IpcResult<string> {
   if (repoPath !== repo.activeRepo || repo.conflicted || patch.includes('\0') || new TextEncoder().encode(patch).byteLength > DIFF_SELECTION_MAX_BYTES)
-    return fail();
+    return fail(repo);
   try {
     const chunks = patch.split(/(?=^diff --git )/m).filter((part) => part.trim());
-    if (!chunks.length || chunks.some((part) => !part.startsWith('diff --git '))) return fail();
+    if (!chunks.length || chunks.some((part) => !part.startsWith('diff --git '))) return fail(repo);
     const files = { ...(options.cached ? repo.indexFiles : repo.files) };
     for (const chunk of chunks) {
       const result = patchFile(chunk, files, !!options.reverse);
@@ -93,12 +93,12 @@ export function applyDemoPatch(repo: DemoRepository, patch: string, options: Pat
     repo.emitChannel('tree', repo.activeRepo);
     return { success: true, data: '' };
   } catch {
-    return fail();
+    return fail(repo);
   }
 }
 
 export function applyDemoLineSelection(repo: DemoRepository, request: ApplyDiffLineSelectionRequest): IpcResult<ApplyDiffLineSelectionResult> {
-  if (request.repoPath !== repo.activeRepo) return fail();
+  if (request.repoPath !== repo.activeRepo) return fail(repo);
   if (repo.conflicted) return { success: true, data: { status: 'unsupported', reason: 'conflict' } };
   const current = repo.diff(request.path, request.source === 'staged');
   if (request.expectedDiff !== current) return { success: true, data: { status: 'stale' } };
@@ -116,6 +116,6 @@ export function applyDemoLineSelection(repo: DemoRepository, request: ApplyDiffL
     const result = applyDemoPatch(repo, patch, { cached: true }, request.repoPath);
     return result.success ? { success: true, data: { status: 'applied' } } : result;
   } catch (error) {
-    return error instanceof DiffLineEndingDependency ? { success: true, data: { status: 'unsupported', reason: 'lineEndingDependency' } } : fail();
+    return error instanceof DiffLineEndingDependency ? { success: true, data: { status: 'unsupported', reason: 'lineEndingDependency' } } : fail(repo);
   }
 }

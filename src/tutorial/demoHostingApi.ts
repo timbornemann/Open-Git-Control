@@ -2,7 +2,7 @@ import type { AppLanguage } from '@/shared/languages';
 import { practiceText } from './practiceText';
 import type { ElectronHostingAPI, HostingOperation, HostingOperations } from '@/shared/ipc/contracts/hosting';
 import type { HostedRepository, HostingCapabilities, HostingChangeRequest, HostingConnection } from '@/types/hostingDtos';
-import { DEMO_URL, DEMO_TIME, hashFor, ok, unavailable, type DemoRepository } from './demoRepository';
+import { DEMO_URL, DEMO_TIME, hashFor, ok, type DemoRepository } from './demoRepository';
 import { demoRemoteSnapshot } from './demoRemoteSnapshot';
 
 export const DEMO_CAPABILITIES: HostingCapabilities = {
@@ -246,7 +246,7 @@ export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
   return {
     hostingRequest: async <K extends HostingOperation>(operation: K, input: HostingOperations[K]['input']) => {
       const handler = handlers[operation];
-      return handler ? ok(handler(input)) : unavailable();
+      return handler ? ok(handler(input)) : repo.unavailable();
     },
   };
 }

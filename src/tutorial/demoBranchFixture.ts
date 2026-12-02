@@ -1,5 +1,4 @@
 import { practiceText } from './practiceText';
-import type { AppLanguage } from '@/shared/languages';
 import type { TutorialStep } from '@/shared/tutorial/types';
 import type { DemoRepository } from './demoRepository';
 import { practiceCommitHash } from '@/shared/tutorial/exampleGitIds';
@@ -10,10 +9,10 @@ import { prepareDemoMergeFixture } from './demoMergeFixture';
 import { prepareDemoRebaseFixture } from './demoRebaseFixture';
 
 /** Fresh chapter recipes name real saved example trees, never personal refs. */
-export function prepareDemoBranches(repo: DemoRepository, setup: NonNullable<TutorialStep['prepare']>['branches'], language: AppLanguage = 'de') {
+export function prepareDemoBranches(repo: DemoRepository, setup: NonNullable<TutorialStep['prepare']>['branches']) {
   if (!setup) return;
-  if (setup.fixture === 'linear-independent') prepareDemoRebaseFixture(repo, language);
-  else prepareDemoMergeFixture(repo, setup.fixture, language);
+  if (setup.fixture === 'linear-independent') prepareDemoRebaseFixture(repo, repo.language);
+  else prepareDemoMergeFixture(repo, setup.fixture, repo.language);
   if (setup.protectedPatterns)
     repo.branchProtectionPatterns = normalizeCleanupPreferences({ protectedPatterns: [...setup.protectedPatterns] }).protectedPatterns;
   const heads = new Map<string, string>();

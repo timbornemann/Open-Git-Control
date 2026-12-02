@@ -1,7 +1,7 @@
 import { practiceText } from './practiceText';
 import type { ElectronRemoteTransferAPI } from '@/shared/ipc/contracts/remoteTransfers';
 import type { RemoteTransferOperation, RemoteTransferOperations, RemotePreferences, GitPushPlanDto } from '@/types/remoteTransfers';
-import { ok, unavailable, type DemoRepository } from './demoRepository';
+import { ok, type DemoRepository } from './demoRepository';
 import { demoRemoteSnapshot } from './demoRemoteSnapshot';
 
 export function createDemoTransferApi(repo: DemoRepository): ElectronRemoteTransferAPI {
@@ -61,9 +61,9 @@ export function createDemoTransferApi(repo: DemoRepository): ElectronRemoteTrans
   };
   return {
     remoteTransferRequest: async <K extends RemoteTransferOperation>(operation: K, input: RemoteTransferOperations[K]['input']) => {
-      if (['planPush', 'executePush'].includes(operation) && (!repo.commits.length || !repo.originFor())) return unavailable();
+      if (['planPush', 'executePush'].includes(operation) && (!repo.commits.length || !repo.originFor())) return repo.unavailable();
       const handler = handlers[operation];
-      return handler ? ok(handler(input)) : unavailable();
+      return handler ? ok(handler(input)) : repo.unavailable();
     },
   };
 }

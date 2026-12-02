@@ -15,6 +15,13 @@ const create = (id = 'stage') =>
   createDemoApi(context, { ...TUTORIAL_CHAPTERS.find((chapter) => chapter.id === 'changes')!.steps[0], scenario: id === 'branch' ? 'clean' : undefined });
 
 describe('the isolated learning project', () => {
+  it('uses the language of each practice session for unavailable actions, Git feedback and unnamed stashes', async () => {
+    const { api, repo } = create();
+    expect(await api.git.runGitCommandForRepo('/outside', 'status')).toEqual({ success: false, error: 'Diese Aktion ist in der Übung nicht verfügbar.' });
+    expect(repo.command('revert', '-m', 'invalid')).toEqual({ success: false, error: 'Wähle eine positive Nummer für den Hauptlinien-Elterncommit.' });
+    expect(repo.command('stash', 'push').success).toBe(true);
+    expect(repo.stashes[0].subject).toBe('Übungsänderungen');
+  });
   it('uses the practice language for shared search, replacement and rebase validation', async () => {
     const { api, repo } = create('branch');
     expect(await api.git.searchWorkingDirectory({ query: '', mode: 'content' }, DEMO_REPO)).toEqual({ success: false, error: 'Gib einen Suchtext ein.' });

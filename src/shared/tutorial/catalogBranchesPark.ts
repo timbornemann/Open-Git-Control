@@ -51,7 +51,7 @@ export const TUTORIAL_BRANCHES_PARK: TutorialChapter = {
       prepare: seed('parked'),
       completion: element(entry),
     }),
-    s('saved-name', lessonText('branchesPark', 'savedNameTitle'), lessonText('branchesPark', 'savedNameDescription'), entry, {
+    s('saved-name', lessonText('branchesPark', 'savedNameTitle'), lessonText('branchesPark', 'savedNameDescription', { stashRef: 'stash@{0}' }), entry, {
       prepare: seed('parked', { stashes: true }),
     }),
     s('files', lessonText('branchesPark', 'filesTitle'), lessonText('branchesPark', 'filesDescription'), action('files'), {

@@ -1,7 +1,7 @@
 import { previousSource } from '@/shared/tutorial/demoSourceExamples';
 import { readmeHead } from '@/shared/tutorial/stagingLessonHelpers';
 import { practiceCatalogs } from '@/shared/localization/practiceCatalogs';
-import { practiceText } from './practiceText';
+import { practiceLanguage, practiceText } from './practiceText';
 import type { AppLanguage } from '@/shared/languages';
 /* eslint-disable complexity -- Small in-memory Git interpreter, restricted to tutorial data. */
 import type { GitCommandName } from '@/shared/ipc/gitCommands';
@@ -60,15 +60,11 @@ export const DEMO_CLONE_REPO = '/tutorial/OGC-Kopie';
 export const DEMO_URL = 'https://git.example.invalid/lernen/OGC-Lernprojekt.git';
 export const DEMO_TIME = Date.UTC(2026, 9, 20, 10);
 export const ok = <T>(data: T): IpcResult<T> => ({ success: true, data });
-export const unavailable = () => ({
-  success: false as const,
-  error: practiceText('thisActionIsNotAvailableInThisExercise'),
-});
 export const hashFor = practiceCommitHash;
 
 export type DemoCommit = { hash: string; subject: string; date: string; parent: string; body?: string; author?: string; email?: string; files?: DemoFiles };
 export class DemoRepository {
-  language: AppLanguage = 'de';
+  language: AppLanguage = practiceLanguage();
   branch = 'main';
   branches = ['main', 'feature/begruessung'];
   branchHeads = new Map<string, string>();
@@ -108,7 +104,11 @@ export class DemoRepository {
   private listeners = new Set<() => void>();
   private channelListeners = new Map<string, Set<(value: unknown) => void>>();
 
-  reset(step: TutorialStep, language: AppLanguage = 'de'): void {
+  unavailable() {
+    return { success: false as const, error: practiceText('thisActionIsNotAvailableInThisExercise', this.language) };
+  }
+
+  reset(step: TutorialStep, language: AppLanguage = this.language): void {
     this.language = language;
     this.contextVersion++;
     this.activeRepo = DEMO_REPO;
@@ -190,7 +190,6 @@ export class DemoRepository {
               current: 'main',
             }
           : undefined),
-      language,
     );
     seedDemoReflog(this);
     prepareDemoSubmodules(this, step.prepare?.submodules);
@@ -405,7 +404,7 @@ export class DemoRepository {
         return demoBranchCommand(this, args);
       case 'checkout': {
         const separator = args.indexOf('--');
-        if (separator > 1) return unavailable();
+        if (separator > 1) return this.unavailable();
         if (separator === 1) return demoCheckoutFiles(this, args[0], args.slice(2));
         if (separator === 0) return discardDemoFiles(this, args.slice(1));
         return demoCheckout(this, args);
@@ -437,9 +436,9 @@ export class DemoRepository {
       case 'reset':
         return demoReset(this, args);
       case 'clean':
-        return args.includes('--') ? deleteDemoFiles(this, args.slice(args.indexOf('--') + 1)) : unavailable();
+        return args.includes('--') ? deleteDemoFiles(this, args.slice(args.indexOf('--') + 1)) : this.unavailable();
       case 'rm':
-        if (!args.includes('--cached') || !args.includes('--')) return unavailable();
+        if (!args.includes('--cached') || !args.includes('--')) return this.unavailable();
         return removeDemoIndexFiles(this, args.slice(args.indexOf('--') + 1));
       case 'commit':
         return this.commit(args[args.indexOf('-m') + 1] || practiceText('updateLearningProject', this.language));
@@ -481,7 +480,7 @@ export class DemoRepository {
       case 'rebaseAbort':
         return demoRebaseCommand(this, name, args);
       default:
-        return unavailable();
+        return this.unavailable();
     }
   }
 }

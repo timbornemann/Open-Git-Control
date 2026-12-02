@@ -1,6 +1,6 @@
 import { practiceText } from './practiceText';
 import type { BranchChangeApi, BranchChangeInspection, BranchChangeTarget } from '@/shared/ipc/branchChange';
-import { ok, unavailable, type DemoRepository } from './demoRepository';
+import { ok, type DemoRepository } from './demoRepository';
 import { inspectDemoCheckout, demoCheckout } from './demoBranchCommands';
 import { demoRepositoryFingerprint } from './demoRepositoryFingerprint';
 import { describeDemoChanges } from './demoStashState';
@@ -30,7 +30,7 @@ export function createDemoBranchApi(repo: DemoRepository): BranchChangeApi {
   return {
     inspectBranchChange: async (request) => {
       if (request.repoPath !== repo.activeRepo || writing || (!request.target && !request.sessionId) || (request.target && request.sessionId))
-        return unavailable();
+        return repo.unavailable();
       try {
         let inspection: BranchChangeInspection;
         let args: string[] | undefined;
@@ -62,12 +62,12 @@ export function createDemoBranchApi(repo: DemoRepository): BranchChangeApi {
     },
     executeBranchChange: async (request) => {
       const current = plan;
-      if (writing || !current?.args || !valid(request.repoPath, request.planId) || !['carry', 'park'].includes(request.mode)) return unavailable();
-      if (typeof request.name !== 'string' || !request.name.trim() || /[\0\r\n]/.test(request.name) || request.name.length > 500) return unavailable();
+      if (writing || !current?.args || !valid(request.repoPath, request.planId) || !['carry', 'park'].includes(request.mode)) return repo.unavailable();
+      if (typeof request.name !== 'string' || !request.name.trim() || /[\0\r\n]/.test(request.name) || request.name.length > 500) return repo.unavailable();
       writing = true;
       try {
         await Promise.resolve();
-        if (!valid(request.repoPath, request.planId, current)) return unavailable();
+        if (!valid(request.repoPath, request.planId, current)) return repo.unavailable();
         plan = undefined;
         if (request.mode === 'park' && current.inspection.files.length)
           return parkDemoBranchChanges(repo, current.args, current.inspection.target!, request.name);
@@ -79,14 +79,14 @@ export function createDemoBranchApi(repo: DemoRepository): BranchChangeApi {
         writing = false;
       }
     },
-    listParkedBranchChanges: async (path) => (path === repo.activeRepo ? ok(listDemoParkedChanges(repo)) : unavailable()),
+    listParkedBranchChanges: async (path) => (path === repo.activeRepo ? ok(listDemoParkedChanges(repo)) : repo.unavailable()),
     restoreBranchChange: async (request) => {
       const current = plan;
-      if (writing || !current?.inspection.session || !valid(request.repoPath, request.planId)) return unavailable();
+      if (writing || !current?.inspection.session || !valid(request.repoPath, request.planId)) return repo.unavailable();
       writing = true;
       try {
         await Promise.resolve();
-        if (!valid(request.repoPath, request.planId, current)) return unavailable();
+        if (!valid(request.repoPath, request.planId, current)) return repo.unavailable();
         plan = undefined;
         return ok(restoreDemoParkedChanges(repo, current.inspection));
       } catch (cause) {

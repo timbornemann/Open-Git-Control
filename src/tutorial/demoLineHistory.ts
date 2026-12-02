@@ -1,4 +1,5 @@
 import { practiceText } from './practiceText';
+import type { AppLanguage } from '@/shared/languages';
 import type { DemoCommit, DemoRepository } from './demoRepository';
 import { demoAncestors, demoCommitChanges, resolveDemoCommit } from './demoHistory';
 import { demoGitText, getDemoBlob } from './demoBlob';
@@ -42,9 +43,9 @@ function previousPosition(position: number, end: boolean, changes: Change[]) {
   }
   return position + delta;
 }
-const textLines = (text: string | undefined) => {
-  if (text?.includes('\0')) throw new Error(practiceText('lineHistoryRequiresATextFile'));
-  if ((text?.length || 0) > 2_000_000) throw new Error(practiceText('thisSampleFileIsTooLargeForPractice'));
+const textLines = (text: string | undefined, language: AppLanguage) => {
+  if (text?.includes('\0')) throw new Error(practiceText('lineHistoryRequiresATextFile', language));
+  if ((text?.length || 0) > 2_000_000) throw new Error(practiceText('thisSampleFileIsTooLargeForPractice', language));
   return demoTextLines(text);
 };
 /** Track the selected HEAD lines backwards through edits and exact renames. */
@@ -52,7 +53,7 @@ export function demoLineHistory(repo: DemoRepository, path: string, start: numbe
   const head = demoAncestors(repo);
   const blob = getDemoBlob(head[0]?.files || {}, path);
   if (blob === undefined) throw new Error(practiceText('theFileIsAbsentInTheCurrentCommit', repo.language));
-  const lines = textLines(demoGitText(blob));
+  const lines = textLines(demoGitText(blob), repo.language);
   if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 1 || end < start || end > lines.length)
     throw new Error(practiceText('invalidLineRangeForThisFile', repo.language));
   const matches: DemoCommit[] = [];
@@ -68,8 +69,8 @@ export function demoLineHistory(repo: DemoRepository, path: string, start: numbe
     const beforeText = demoGitText(getDemoBlob(parent?.files || {}, previousPath));
     const afterText = demoGitText(getDemoBlob(commit.files || {}, currentPath));
     if (beforeText !== afterText) {
-      const before = textLines(beforeText),
-        after = textLines(afterText);
+      const before = textLines(beforeText, repo.language),
+        after = textLines(afterText, repo.language);
       if ((before.length + 1) * (after.length + 1) > 1_000_000) throw new Error(practiceText('thisComparisonIsTooLargeForPracticeLine', repo.language));
       const changes = changedRanges(demoLineEdits(before, after));
       if (

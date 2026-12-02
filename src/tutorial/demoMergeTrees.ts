@@ -1,4 +1,5 @@
 import { practiceText } from './practiceText';
+import type { AppLanguage } from '@/shared/languages';
 import type { DemoCommit, DemoRepository } from './demoRepository';
 import { getDemoBlob, sameDemoBlob, setDemoBlob, readDemoBlob, demoBlob, type DemoBlob, type DemoFiles } from './demoBlob';
 import { reachableDemoCommits } from './demoBranchRefs';
@@ -16,23 +17,23 @@ function mergeBase(repo: DemoRepository, ours: DemoCommit, theirs: DemoCommit) {
   if (bases.length !== 1) throw new Error(practiceText('thePracticeBranchesNeedOneUnambiguousCommonMerge', repo.language));
   return bases[0].files || {};
 }
-function validateTree(files: DemoFiles) {
+function validateTree(files: DemoFiles, language: AppLanguage) {
   const paths = Object.keys(files),
     found = new Set(paths.map((path) => path.toLowerCase()));
-  if (found.size !== paths.length) throw new Error(practiceText('theMergedPracticePathsWouldCollide'));
+  if (found.size !== paths.length) throw new Error(practiceText('theMergedPracticePathsWouldCollide', language));
   for (const path of paths) {
     const normalized = path.toLowerCase();
-    if (!validDemoTreePath(path)) throw new Error(practiceText('chooseAValidMergedPracticePath'));
+    if (!validDemoTreePath(path)) throw new Error(practiceText('chooseAValidMergedPracticePath', language));
     for (let parent = normalized.lastIndexOf('/'); parent >= 0; parent = normalized.lastIndexOf('/', parent - 1))
-      if (found.has(normalized.slice(0, parent))) throw new Error(practiceText('aMergedPracticeFileWouldCollideWithA'));
+      if (found.has(normalized.slice(0, parent))) throw new Error(practiceText('aMergedPracticeFileWouldCollideWithA', language));
   }
 }
 /** Merge saved trees against their actual common ancestor, before writing. */
 export function mergeDemoTrees(repo: DemoRepository, ours: DemoCommit, theirs: DemoCommit, source: string): DemoMergeTree {
-  return mergeDemoFileTrees(mergeBase(repo, ours, theirs), ours.files || {}, theirs.files || {}, source);
+  return mergeDemoFileTrees(mergeBase(repo, ours, theirs), ours.files || {}, theirs.files || {}, source, repo.language);
 }
 /** Replay also needs an explicit base: the selected commit's own parent. */
-export function mergeDemoFileTrees(base: DemoFiles, left: DemoFiles, right: DemoFiles, source: string): DemoMergeTree {
+export function mergeDemoFileTrees(base: DemoFiles, left: DemoFiles, right: DemoFiles, source: string, language: AppLanguage): DemoMergeTree {
   const files: DemoFiles = {},
     conflicts = new Map<string, DemoMergeConflict>();
   for (const path of new Set([...Object.keys(base), ...Object.keys(left), ...Object.keys(right)])) {
@@ -54,19 +55,19 @@ export function mergeDemoFileTrees(base: DemoFiles, left: DemoFiles, right: Demo
         result = current ?? incoming;
         conflicts.set(path, conflict);
       } else {
-        const original = before === undefined ? undefined : readDemoBlob(before);
-        const currentText = readDemoBlob(current),
-          incomingText = readDemoBlob(incoming),
+        const original = before === undefined ? undefined : readDemoBlob(before, language);
+        const currentText = readDemoBlob(current, language),
+          incomingText = readDemoBlob(incoming, language),
           encoding = currentText.encoding;
         if (encoding === 'binary' || [original, incomingText].some((entry) => entry && entry.encoding !== encoding))
-          throw new Error(practiceText('thisBinaryOrMixedEncodingConflictIsNot'));
-        const merged = mergeDemoText(original?.text || '', currentText.text!, incomingText.text!, source);
+          throw new Error(practiceText('thisBinaryOrMixedEncodingConflictIsNot', language));
+        const merged = mergeDemoText(original?.text || '', currentText.text!, incomingText.text!, source, language);
         result = demoBlob(merged.text, encoding);
         if (merged.conflicted) conflicts.set(path, conflict);
       }
     }
     if (result !== undefined) setDemoBlob(files, path, structuredClone(result));
   }
-  validateTree(files);
+  validateTree(files, language);
   return { files, conflicts };
 }

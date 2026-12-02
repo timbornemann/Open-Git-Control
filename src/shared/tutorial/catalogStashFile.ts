@@ -76,7 +76,9 @@ export const TUTORIAL_STASH_FILE: TutorialChapter = {
       prepare: seed('saved'),
       completion: element(entry),
     }),
-    s('entry', lessonText('stashFile', 'entryTitle'), lessonText('stashFile', 'entryDescription'), entry, { prepare: seed('saved', { stashes: true }) }),
+    s('entry', lessonText('stashFile', 'entryTitle'), lessonText('stashFile', 'entryDescription', { stashRef: 'stash@{0}' }), entry, {
+      prepare: seed('saved', { stashes: true }),
+    }),
     s('files', lessonText('stashFile', 'filesTitle'), lessonText('stashFile', 'filesDescription'), action('files'), {
       prepare: seed('saved', { stashes: true }),
       completion: element(file('README.md')),

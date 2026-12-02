@@ -1,6 +1,6 @@
 import type { ElectronAPI, ElectronFlatAPI } from '@/shared/ipc/contracts/electronApi';
 import type { TutorialLaunchContext, TutorialStep } from '@/shared/tutorial/types';
-import { DemoRepository, unavailable } from './demoRepository';
+import { DemoRepository } from './demoRepository';
 import { createDemoGitApi } from './demoGitApi';
 import { createDemoSystemApi } from './demoSystemApi';
 import { createDemoPlanningApi } from './demoPlanningApi';
@@ -43,7 +43,7 @@ export function createDemoApi(context: TutorialLaunchContext, step: TutorialStep
       return () => {
         unsupported.add(key);
         console.warn('Tutorial simulation has no handler for:', key);
-        return Promise.resolve(unavailable());
+        return Promise.resolve(repo.unavailable());
       };
     },
   }) as ElectronAPI;

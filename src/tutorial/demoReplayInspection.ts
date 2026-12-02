@@ -1,8 +1,9 @@
 import { practiceText } from './practiceText';
+import type { AppLanguage } from '@/shared/languages';
 import type { DemoRepository } from './demoRepository';
 import { resolveDemoCommit } from './demoHistory';
 export type DemoReplayOperation = 'cherry-pick' | 'revert';
-function parseReplayArgs(operation: DemoReplayOperation, args: readonly string[]) {
+function parseReplayArgs(operation: DemoReplayOperation, args: readonly string[], language: AppLanguage) {
   const refs: string[] = [];
   let mainline: number | undefined;
   for (let index = 0; index < args.length; index++) {
@@ -11,17 +12,17 @@ function parseReplayArgs(operation: DemoReplayOperation, args: readonly string[]
     if (operation === 'revert' && (arg === '-m' || arg === '--mainline')) {
       const number = args[++index] || '';
       if (mainline !== undefined || !/^[1-9][0-9]*$/.test(number) || !Number.isSafeInteger(Number(number)))
-        throw new Error(practiceText('chooseOnePositivePracticeMainlineParentNumber'));
+        throw new Error(practiceText('chooseOnePositivePracticeMainlineParentNumber', language));
       mainline = Number(number);
-    } else if (arg.startsWith('-')) throw new Error(practiceText('thisReplayOptionIsNotAvailableInThe'));
+    } else if (arg.startsWith('-')) throw new Error(practiceText('thisReplayOptionIsNotAvailableInThe', language));
     else refs.push(arg);
   }
-  if (refs.length !== 1) throw new Error(practiceText('selectOneSavedPracticeCommit'));
+  if (refs.length !== 1) throw new Error(practiceText('selectOneSavedPracticeCommit', language));
   return { reference: refs[0], mainline };
 }
 /** Resolve the selected parent before preparing any index or working-file writes. */
 export function inspectDemoReplay(repo: DemoRepository, operation: DemoReplayOperation, args: readonly string[]) {
-  const { reference, mainline } = parseReplayArgs(operation, args);
+  const { reference, mainline } = parseReplayArgs(operation, args, repo.language);
   if (repo.rebaseState || repo.mergeState || repo.conflicted) throw new Error(practiceText('finishOrAbortThePendingPracticeOperationFirst', repo.language));
   if (repo.staged.size) throw new Error(practiceText('commitOrStashStagedPracticeChangesBeforeReplaying', repo.language));
   const source = resolveDemoCommit(repo, reference),
