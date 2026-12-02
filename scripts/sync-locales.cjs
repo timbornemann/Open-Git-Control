@@ -25,11 +25,14 @@ function readJson(file) {
 }
 
 // Flatten the tree for diagnostics. A translator can reorder named variables.
-const placeholders = (value) => Array.from(value.matchAll(/\{([a-zA-Z0-9_.-]+)\}/g), (match) => match[1]);
+function placeholders(value, file, key) {
+  if (!value.trim()) throw new Error(file + ': empty translation at ' + key);
+  return Array.from(value.matchAll(/\{([a-zA-Z0-9_.-]+)\}/g), (match) => match[1]);
+}
 
 function pluralVariables(form, file, key, variables) {
   if (typeof form === 'string') {
-    for (const name of placeholders(form)) variables.add(name);
+    for (const name of placeholders(form, file, key)) variables.add(name);
     return;
   }
   if (!form || typeof form.$plural !== 'string' || !/^\w+$/.test(form.$plural) || !Object.hasOwn(form, 'other'))
@@ -38,13 +41,13 @@ function pluralVariables(form, file, key, variables) {
   for (const [category, child] of Object.entries(form)) {
     if (category === '$plural') continue;
     if (!['zero', 'one', 'two', 'few', 'many', 'other'].includes(category)) throw new Error(file + ': invalid plural category ' + category + ' at ' + key);
-    pluralVariables(child, file, key, variables);
+    pluralVariables(child, file, key + '.' + category, variables);
   }
 }
 
 function signature(value, file, key = '', result = new Map()) {
   if (typeof value === 'string') {
-    const variables = [...new Set(placeholders(value))].sort();
+    const variables = [...new Set(placeholders(value, file, key))].sort();
     result.set(key, 'text ' + variables.join(' '));
   } else if (value && typeof value === 'object' && Object.hasOwn(value, '$plural')) {
     const variables = new Set();
@@ -141,4 +144,5 @@ function syncLocales() {
     );
   console.log('Verified ' + domains.length + ' catalogs per language (' + languages.join(', ') + ').');
 }
-syncLocales();
+if (require.main === module) syncLocales();
+module.exports = { signature };

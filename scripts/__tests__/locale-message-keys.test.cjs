@@ -5,6 +5,18 @@ const os = require('node:os');
 const path = require('node:path');
 const { checkMessageKeys } = require('../check-message-keys.cjs');
 
+const { signature } = require('../sync-locales.cjs');
+
+test('rejects empty translations in labels, lists and individual plural forms', () => {
+  for (const [value, key] of [
+    [{ title: '  ' }, 'title'],
+    [{ lines: ['first', ''] }, 'lines.1'],
+    [{ matches: { $plural: 'count', one: '\n', other: '{count} matches' } }, 'matches.one'],
+  ]) {
+    assert.throws(() => signature(value, 'catalog'), { message: 'catalog: empty translation at ' + key });
+  }
+});
+
 test('checks visible JSX, including conditional fallbacks, and parameters of localized errors', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ogc-catalog-check-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
