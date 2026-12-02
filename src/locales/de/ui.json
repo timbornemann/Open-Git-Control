@@ -1424,6 +1424,17 @@
     "retryUnsuccessfulTargetsOnly": "Nur fehlgeschlagene Ziele wiederholen",
     "resultState": "Push-Ergebnis: {state}"
   },
+  "forcePushReview": {
+    "title": "Force-Push mit Lease",
+    "repository": "Repository",
+    "target": "Push-Ziel",
+    "tags": "Tags",
+    "leaseCheck": "Git aktualisiert ein Ziel nur, wenn es noch auf dem erwarteten Stand ist.",
+    "historyCanBeRewritten": "Bereits veröffentlichte Commits können aus der Historie am Ziel verschwinden.",
+    "expectedRevision": "Erwarteter Stand",
+    "targetDoesNotExist": "Ziel existiert noch nicht",
+    "run": "Force-Push ausführen"
+  },
   "pushTransferReview": {
     "reviewedRetry": "Geprüfte Wiederholung",
     "reviewedPushPlan": "Geprüfter Push-Plan",
@@ -1434,7 +1445,6 @@
     "thePushHistoryCouldNotBeFully": "Die Push-Historie konnte nicht vollständig auf Secrets geprüft werden. Der Push wurde noch nicht ausgeführt. Starte die Prüfung erneut; bei einem weiteren Fehler stehen die Einzelheiten unter „Prüfdetails“.",
     "checkDetails": "Prüfdetails",
     "retryCheck": "Erneut prüfen",
-    "confirmForceWithLease": "Force-with-lease bestätigen",
     "pushToTheseTargets": "Auf diese Ziele pushen",
     "targetBranches": "Push-Ziele · {branch} → {remotes}"
   },

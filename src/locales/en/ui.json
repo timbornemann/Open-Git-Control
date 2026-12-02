@@ -1424,6 +1424,17 @@
     "retryUnsuccessfulTargetsOnly": "Retry unsuccessful targets only",
     "resultState": "Push result: {state}"
   },
+  "forcePushReview": {
+    "title": "Force push with lease",
+    "repository": "Repository",
+    "target": "Push target",
+    "tags": "Tags",
+    "leaseCheck": "Git updates a target only if it still matches the expected revision.",
+    "historyCanBeRewritten": "Previously published commits may disappear from the target history.",
+    "expectedRevision": "Expected revision",
+    "targetDoesNotExist": "Target does not exist yet",
+    "run": "Run force push"
+  },
   "pushTransferReview": {
     "reviewedRetry": "Reviewed retry",
     "reviewedPushPlan": "Reviewed push plan",
@@ -1434,7 +1445,6 @@
     "thePushHistoryCouldNotBeFully": "The push history could not be fully checked for secrets. Nothing has been pushed yet. Retry the check; if it fails again, see Check details.",
     "checkDetails": "Check details",
     "retryCheck": "Retry check",
-    "confirmForceWithLease": "Confirm force with lease",
     "pushToTheseTargets": "Push to these targets",
     "targetBranches": "Push targets · {branch} → {remotes}"
   },

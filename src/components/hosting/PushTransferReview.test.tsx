@@ -3,7 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentProps } from 'react';
-import { PushTransferReview } from './PushTransferReview';
+import { ForcePushTransferDialog, PushTransferReview } from './PushTransferReview';
 import type { SecretScanFindingDto } from '@/types/gitDtos';
 
 let root: Root;
@@ -190,12 +190,34 @@ describe('secret scan push review', () => {
     expect(targets.textContent).not.toContain('backup');
   });
 
-  it('keeps a force review without findings on the normal push path', async () => {
+  it('shows the force target and blocks execution while the scan is incomplete', async () => {
     props.scan!.findings = [];
-    props.force = true;
-    await render();
-    expect(container.querySelector('.push-secret-review')).toBeNull();
-    await click('Confirm force with lease');
-    expect(props.executePush).toHaveBeenCalledExactlyOnceWith(false);
+    props.scan!.historyScanIncomplete = true;
+    props.plan.targets = [{ ...target, destinationRef: 'refs/heads/review', leaseOid: 'b'.repeat(40) }];
+    const renderForceReview = async () => {
+      await act(async () =>
+        root.render(
+          createElement(ForcePushTransferDialog, {
+            ...props,
+            onClose: vi.fn(),
+            openAllowlist: vi.fn(),
+            openConfiguration: vi.fn(),
+          }),
+        ),
+      );
+    };
+    await renderForceReview();
+    expect(container.querySelector('.dialog-context-list')?.textContent).toContain('origin → review');
+    expect(container.querySelector('.dialog-impact')?.textContent).toContain('Previously published commits');
+    expect(container.querySelector<HTMLDetailsElement>('details')?.open).toBe(false);
+    expect(button('Run force push').disabled).toBe(true);
+    await click('Retry check');
+    expect(props.retryScan).toHaveBeenCalledOnce();
+    expect(props.executePush).not.toHaveBeenCalled();
+
+    props.scan!.historyScanIncomplete = false;
+    await renderForceReview();
+    await click('Run force push');
+    expect(props.executePush).toHaveBeenCalledOnce();
   });
 });

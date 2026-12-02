@@ -7,7 +7,7 @@ export function TechnicalDetails({ children }: { children?: string }) {
   if (!children) return null;
   return (
     <details className="technical-details">
-      <summary>{t('ui.technicalDetails.technicalDetails')}</summary>
+      <summary tabIndex={0}>{t('ui.technicalDetails.technicalDetails')}</summary>
       <pre>{redactGitCredentials(children)}</pre>
     </details>
   );

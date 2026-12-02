@@ -8,6 +8,7 @@ import { useRemoteTransferDialogState } from './remoteTransferDialogState';
 import { useRemoteTransferState } from './remoteTransferState';
 import { RemoteTransferCoordinator, remoteTransferContextKey, type RemoteTransferContext } from './remoteTransferCoordinator';
 import { RemoteTransferPanel } from './RemoteTransferPanel';
+import { ForcePushTransferDialog } from './PushTransferReview';
 import { useRemoteTransferNotifications } from './useRemoteTransferNotifications';
 import './hosting.css';
 import { gitWorkflowCommands } from '@/components/layout/workflows/gitWorkflowCommands';
@@ -63,6 +64,36 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
   const state = useRemoteTransferState();
   const reviewingSecrets = state.phase === 'review' && Boolean(state.scan?.findings.length);
   const reviewingPull = state.phase === 'result' && Boolean(state.failedPull);
+  const approve = () => void coordinator.approve();
+  const retryScan = () => void coordinator.retryScan();
+  const openAllowlist = () => {
+    const path = state.intent?.repoPath;
+    coordinator.close();
+    if (path) requestSecretScanAllowlistEditor(path);
+  };
+  const openConfiguration = () => {
+    const path = state.intent?.repoPath;
+    coordinator.close();
+    if (path) onOpenConfiguration(path);
+  };
+
+  if (state.phase === 'review' && state.intent?.force && state.plan && !reviewingSecrets) {
+    return (
+      <ForcePushTransferDialog
+        plan={state.plan}
+        batch={state.batch}
+        scan={state.scan}
+        reviewingRetry={state.retrying}
+        busy={state.busy}
+        onClose={() => coordinator.close()}
+        executePush={approve}
+        retryScan={retryScan}
+        openAllowlist={openAllowlist}
+        openConfiguration={openConfiguration}
+      />
+    );
+  }
+
   const title = reviewingSecrets
     ? t('ui.remoteTransferHost.secretScanPushPaused')
     : reviewingPull
@@ -91,14 +122,10 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
           state={state}
           tags={tags}
           choose={(selection, mode) => void coordinator.choose(selection, mode)}
-          approve={() => void coordinator.approve()}
-          retryScan={() => void coordinator.retryScan()}
+          approve={approve}
+          retryScan={retryScan}
           allowlistAndRescan={() => void coordinator.allowlistAndRescan()}
-          openAllowlist={() => {
-            const path = state.intent?.repoPath;
-            coordinator.close();
-            if (path) requestSecretScanAllowlistEditor(path);
-          }}
+          openAllowlist={openAllowlist}
           retryPush={() => void coordinator.retryPush()}
           retryPull={() => void coordinator.retryPull()}
           switchPullToDefault={() =>
@@ -117,11 +144,7 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
             coordinator.close();
             setActiveTab('repo');
           }}
-          openConfiguration={() => {
-            const path = state.intent?.repoPath;
-            coordinator.close();
-            if (path) onOpenConfiguration(path);
-          }}
+          openConfiguration={openConfiguration}
         />
       </DialogFrame>
     </>

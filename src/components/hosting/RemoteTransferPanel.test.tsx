@@ -394,7 +394,7 @@ describe('remote transfer host and selection UI', () => {
     snapshot.remotes = [snapshot.remotes[0]];
     await render();
     await start('push', { force: true });
-    expect(container.textContent).toContain('Confirm force with lease');
+    expect(container.querySelector('.dialog-decision .dialog-footer .dialog-btn-danger')?.textContent).toBe('Run force push');
     expect(mocked.request.mock.calls.some(([operation]) => operation === 'executePush')).toBe(false);
     repository = { ...repository, currentBranch: 'other' };
     await render();
