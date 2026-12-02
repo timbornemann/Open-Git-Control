@@ -6,6 +6,8 @@ use serde::Deserialize;
 use std::{future::Future, time::Duration};
 use url::Url;
 
+const EXPIRED_RELEASE_LINK: u16 = 618;
+
 #[derive(Clone, Debug, Deserialize)]
 pub struct Release {
     pub tag_name: String,
@@ -174,25 +176,67 @@ pub fn latest(client: &Network, control: &Control) -> Result<Release> {
     Ok(release)
 }
 pub fn asset_response(client: &Network, initial: Url, control: &Control) -> Result<Response> {
-    let mut url = initial.clone();
+    asset_response_with(initial, control, |url| {
+        client.get(url, Duration::from_secs(15 * 60), control)
+    })
+}
+
+fn asset_response_with(
+    initial: Url,
+    control: &Control,
+    mut get: impl FnMut(Url) -> Result<Response>,
+) -> Result<Response> {
+    control.check()?;
+    ensure!(
+        policy::allowed_redirect(&initial, &initial),
+        "Unapproved release asset address."
+    );
+
+    let response = follow_asset_redirects(initial.clone(), &initial, control, &mut get)?;
+    let response = if response.status().as_u16() == EXPIRED_RELEASE_LINK {
+        drop(response);
+        // A cached GitHub redirect can outlive its signed CDN URL. Request a
+        // new redirect from the approved asset address rather than reuse it.
+        let mut refresh = initial.clone();
+        refresh
+            .query_pairs_mut()
+            .append_pair("ogc-retry", &uuid::Uuid::new_v4().simple().to_string());
+        follow_asset_redirects(refresh, &initial, control, &mut get)?
+    } else {
+        response
+    };
+
+    let asset = initial.path().rsplit('/').next().unwrap_or_default();
+    ensure!(
+        response.status().is_success(),
+        "Release asset {asset} download failed (HTTP {}). Try again later.",
+        response.status().as_u16()
+    );
+    Ok(response)
+}
+
+fn follow_asset_redirects(
+    mut url: Url,
+    initial: &Url,
+    control: &Control,
+    get: &mut impl FnMut(Url) -> Result<Response>,
+) -> Result<Response> {
     for _ in 0..=5 {
         control.check()?;
-        ensure!(
-            policy::allowed_redirect(&url, &initial),
-            "The download left the official release source."
-        );
-        let response = client.get(url.clone(), Duration::from_secs(15 * 60), control)?;
-        if response.status().is_redirection() {
-            let location = response
-                .headers()
-                .get(reqwest::header::LOCATION)
-                .context("Missing download redirect.")?
-                .to_str()?;
-            url = url.join(location)?;
-        } else {
-            ensure!(response.status().is_success(), "Release download failed (HTTP {}). The release may still be publishing; try again later.", response.status().as_u16());
+        let response = get(url.clone())?;
+        if !response.status().is_redirection() {
             return Ok(response);
         }
+        let location = response
+            .headers()
+            .get(header::LOCATION)
+            .context("Missing download redirect.")?
+            .to_str()?;
+        url = url.join(location)?;
+        ensure!(
+            policy::allowed_redirect(&url, initial),
+            "The download left the official release source."
+        );
     }
     anyhow::bail!("Too many download redirects.")
 }
@@ -248,6 +292,100 @@ pub fn manifest(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn linux_feed() -> Url {
+        policy::asset_url(&Version::new(3, 0, 5), "latest-linux.yml").unwrap()
+    }
+
+    fn cdn_link(signature: &str) -> Url {
+        Url::parse(&format!(
+            "https://release-assets.githubusercontent.com/github-production-release-asset/{}/11111111-2222-4333-8444-555555555555?signature={signature}",
+            policy::source().repository_id
+        ))
+        .unwrap()
+    }
+
+    fn reply(status: u16, location: Option<&Url>) -> Response {
+        let mut builder = http::Response::builder().status(status);
+        if let Some(location) = location {
+            builder = builder.header(header::LOCATION, location.as_str());
+        }
+        builder.body("").unwrap().into()
+    }
+
+    #[test]
+    fn refreshes_an_expired_cdn_link_via_the_official_asset() {
+        let initial = linux_feed();
+        let stale = cdn_link("expired");
+        let fresh = cdn_link("fresh");
+        let mut responses = [
+            reply(302, Some(&stale)),
+            reply(618, None),
+            reply(302, Some(&fresh)),
+            reply(200, None),
+        ]
+        .into_iter();
+        let mut requested = Vec::new();
+        let response = asset_response_with(initial.clone(), &Control::default(), |url| {
+            requested.push(url);
+            Ok(responses.next().unwrap())
+        })
+        .unwrap();
+
+        assert_eq!(response.status(), reqwest::StatusCode::OK);
+        assert_eq!(requested.len(), 4);
+        assert_eq!(requested[0], initial);
+        assert_eq!(requested[1], stale);
+        let mut retry = requested[2].clone();
+        let (key, nonce) = retry.query_pairs().next().unwrap();
+        assert_eq!(key, "ogc-retry");
+        assert!(uuid::Uuid::parse_str(&nonce).is_ok());
+        assert_eq!(retry.query_pairs().count(), 1);
+        retry.set_query(None);
+        assert_eq!(retry, initial);
+        assert_eq!(requested[3], fresh);
+    }
+
+    #[test]
+    fn retries_at_most_once_and_reports_the_asset_name() {
+        for (status, attempts) in [(618, 2), (404, 1)] {
+            let mut requests = 0;
+            let error = asset_response_with(linux_feed(), &Control::default(), |_| {
+                requests += 1;
+                Ok(reply(status, None))
+            })
+            .unwrap_err();
+
+            assert_eq!(requests, attempts);
+            assert_eq!(
+                error.to_string(),
+                format!("Release asset latest-linux.yml download failed (HTTP {status}). Try again later.")
+            );
+        }
+    }
+
+    #[test]
+    fn revalidates_redirects_when_refreshing_an_expired_link() {
+        let stale = cdn_link("expired");
+        let unapproved = Url::parse("https://example.invalid/latest-linux.yml").unwrap();
+        let mut responses = [
+            reply(302, Some(&stale)),
+            reply(618, None),
+            reply(302, Some(&unapproved)),
+        ]
+        .into_iter();
+        let error = asset_response_with(linux_feed(), &Control::default(), |url| {
+            assert_ne!(url, unapproved);
+            Ok(responses.next().unwrap())
+        })
+        .unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "The download left the official release source."
+        );
+        assert!(responses.next().is_none());
+    }
+
     #[test]
     fn creates_request_timeouts_inside_the_owned_reactor() {
         let client = client().unwrap();
@@ -275,8 +413,13 @@ mod tests {
         let value = api.headers().get(header::AUTHORIZATION).unwrap();
         assert_eq!(value, "Bearer test-token");
         assert!(value.is_sensitive());
+        let mut refresh = linux_feed();
+        refresh
+            .query_pairs_mut()
+            .append_pair("ogc-retry", "test-nonce");
         for url in [
             policy::asset_url(&Version::new(3, 0, 5), "latest.yml").unwrap(),
+            refresh,
             Url::parse("https://release-assets.githubusercontent.com/download").unwrap(),
             Url::parse("https://api.github.com/repos/other/project/releases").unwrap(),
             Url::parse("https://example.com/releases").unwrap(),

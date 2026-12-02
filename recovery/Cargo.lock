@@ -3302,6 +3302,7 @@ dependencies = [
  "directories",
  "fs2",
  "hex",
+ "http",
  "libc",
  "objc2-app-kit 0.3.2",
  "plist",
