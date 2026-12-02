@@ -74,13 +74,10 @@ export function AnalyticsContributors({ snapshot, onPerson }: { snapshot: Reposi
       <p className="analytics-description analytics-contributors-coverage">
         {snapshot.sections.includes('project') && (
           <>
-            {t('ui.analyticsContributors.lineCoverage')}: {count(project.blamedLines, locale)} / {count(project.lines, locale)}
+            {t('ui.analyticsContributors.lineCoverage', { blamed: count(project.blamedLines, locale), total: count(project.lines, locale) })}
             {project.lines > 0 && ` (${percent(project.blamedLines / project.lines, locale)})`}
             {project.unblamedFiles > 0 && (
-              <>
-                {' '}
-                · {count(project.unblamedFiles, locale)} {t('ui.analyticsContributors.unattributedFiles', { count: project.unblamedFiles })}
-              </>
+              <> · {t('ui.analyticsContributors.unattributedFiles', { count: project.unblamedFiles, value: count(project.unblamedFiles, locale) })}</>
             )}
           </>
         )}

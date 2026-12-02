@@ -41,6 +41,7 @@
     "createBranch": "Branch erstellen"
   },
   "createAppStateSlicesValue": {
+    "pushingSetUpstream": "Push -u wird ausgeführt...",
     "checkedOutName": "Ausgecheckt: {name}",
     "pushedBranchSetUpstream": "Branch \"{branch}\" gepusht & Upstream gesetzt."
   },
@@ -51,9 +52,16 @@
     "runConsole": "Ausführungskonsole"
   },
   "useRepositorySecretScanAllowlist": {
-    "nameImportedImportedRulesAllowlistRulesOmittedDiscardedRules": "{name}: {importedRules} Allowlist-Regeln übernommen, {discardedRules} nicht zuordenbare Regeln nicht übernommen."
+    "migrationSummary": "{name}: {imported}, {omitted}.",
+    "importedRules": { "$plural": "count", "one": "{number} Allowlist-Regel übernommen", "other": "{number} Allowlist-Regeln übernommen" },
+    "omittedRules": {
+      "$plural": "count",
+      "one": "{number} nicht zuordenbare Regel nicht übernommen",
+      "other": "{number} nicht zuordenbare Regeln nicht übernommen"
+    }
   },
   "useAppPaletteCommands": {
+    "quickStashMessage": "Schneller Stash",
     "statisticsAnalytics": "Statistik & Analyse",
     "publishRepository": "Repository veröffentlichen",
     "remoteConfiguration": "Remote-Konfiguration",
@@ -72,6 +80,7 @@
     "fileTreeTimelinePanWithArrowKeys": "Dateibaum-Timeline. Mit Pfeiltasten verschieben, mit Plus und Minus zoomen."
   },
   "fileTimelineView": {
+    "rootFolder": "Stammverzeichnis",
     "noCommitsMatchTheseFiltersOnThe": "Keine Commits passen zu diesen Filtern auf der ausgewählten Elternlinie.",
     "selectCommit": "Commit auswählen",
     "firstCommit": "Zum ersten Commit",
@@ -2304,6 +2313,7 @@
     "runningGitCommand": "Git {command} wird ausgeführt..."
   },
   "useGitSyncRecoveryWorkflow": {
+    "stashMessage": "Open Git Control Schnellkorrektur für die Synchronisierung",
     "quickFixCompletedStashPullRebaseStash": "Quick-Fix abgeschlossen (stash -> pull --rebase -> stash pop). Du kannst jetzt erneut pushen.",
     "quickFixCompletedStashPullRebaseStashPop": "Quick-Fix abgeschlossen (stash -> pull --rebase -> stash pop).",
     "autostashBeforePull": "Open-Git-Control: automatischer Stash vor dem Pull: {command}"
@@ -2966,12 +2976,12 @@
     "lastChangedLines": "Zuletzt geänderte Zeilen",
     "lineShare": "Zeilenanteil",
     "noContributorsForThisSelection": "Keine Mitwirkenden für diese Auswahl.",
-    "lineCoverage": "Zeilenabdeckung",
+    "lineCoverage": "Zeilenabdeckung: {blamed} / {total}",
     "lineAttributionIncompleteAvailableValuesAreShown": "Zeilenzuordnung unvollständig; verfügbare Werte werden angezeigt.",
     "unattributedFiles": {
       "$plural": "count",
-      "one": "Datei nicht zuordenbar",
-      "other": "Dateien nicht zuordenbar"
+      "one": "{value} Datei nicht zuordenbar",
+      "other": "{value} Dateien nicht zuordenbar"
     }
   },
   "analyticsCoupling": {
@@ -3711,6 +3721,7 @@
     "repositoryRoot": "Repository-Stamm"
   },
   "stagingFileSections": {
+    "compactDiffStats": "{files}D +{additions} -{deletions}",
     "allMatches": "Alle Treffer",
     "staged": "Gestagt",
     "unstageDisplayedFiles": "Angezeigte Dateien aus dem Staging entfernen",
@@ -4032,7 +4043,7 @@
     "tab": "Tabulator",
     "rows": "Zeilen",
     "columns": "Spalten",
-    "delimiter": "Trennzeichen",
+    "delimiter": "Trennzeichen:",
     "csvDelimiter": "CSV-Trennzeichen",
     "comma": "Komma (,)",
     "semicolon": "Semikolon (;)",
@@ -4657,6 +4668,8 @@
     "unbekannterFehler": "Unbekannter Fehler"
   },
   "common": {
+    "labelValue": "{label}: {value}",
+    "labelCount": "{label} ({count})",
     "refresh": "Aktualisieren",
     "close": "Schließen",
     "cancel": "Abbrechen",
@@ -4791,6 +4804,14 @@
     "fastForward": "Fast-Forward"
   },
   "inputExamples": {
+    "githubRemoteUrl": "https://github.com/benutzer/repo.git",
+    "cloneUrl": "https://git.example.org/team/repository.git",
+    "identityEmail": "name@example.com",
+    "hostedProjectUrl": "https://git.example.com/team/projekt",
+    "remoteRepositoryUrl": "https://server/team/repository.git",
+    "allowlistPath": "path:docs/example.env",
+    "allowlistLiteral": "dummy-beispiel",
+    "programName": "Mein Programm",
     "bugFeatureUi": "Fehler, Funktion, Oberfläche",
     "branchName": "branch-name",
     "projectName": "mein-projekt",

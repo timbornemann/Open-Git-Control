@@ -199,10 +199,12 @@ export const SettingsAiSection = ({ settings, onUpdateSettings, variant, ai }: S
             </Button>
           </div>
           <p className={hintClass(variant)}>
-            {t('generated.components.layout.apimcpsettingspanel.status_b853ab43')}:{' '}
-            {settings.hasGeminiApiKey
-              ? t('generated.components.layout.settingsmaincontent.saved_e74d9834')
-              : t('generated.components.layout.settingsmaincontent.not_saved_d99fcb70')}
+            {t('ui.common.labelValue', {
+              label: t('generated.components.layout.apimcpsettingspanel.status_b853ab43'),
+              value: settings.hasGeminiApiKey
+                ? t('generated.components.layout.settingsmaincontent.saved_e74d9834')
+                : t('generated.components.layout.settingsmaincontent.not_saved_d99fcb70'),
+            })}
           </p>
         </>
       )}
@@ -273,10 +275,12 @@ export const SettingsAiSection = ({ settings, onUpdateSettings, variant, ai }: S
             </Button>
           </div>
           <p className={hintClass(variant)}>
-            {t('generated.components.layout.apimcpsettingspanel.status_b853ab43')}:{' '}
-            {settings.hasOpenAiApiKey
-              ? t('generated.components.layout.settingsmaincontent.saved_e74d9834')
-              : t('generated.components.layout.settingsmaincontent.not_saved_d99fcb70')}
+            {t('ui.common.labelValue', {
+              label: t('generated.components.layout.apimcpsettingspanel.status_b853ab43'),
+              value: settings.hasOpenAiApiKey
+                ? t('generated.components.layout.settingsmaincontent.saved_e74d9834')
+                : t('generated.components.layout.settingsmaincontent.not_saved_d99fcb70'),
+            })}
           </p>
         </>
       )}

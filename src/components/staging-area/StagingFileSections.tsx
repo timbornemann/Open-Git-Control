@@ -5,7 +5,6 @@ import { useI18n } from '@/i18n';
 import { StagingFileRow } from './StagingFileRow';
 import type { DiffStats, FileSection } from './types';
 import type { useFileOperations } from './useFileOperations';
-import { formatDiffStats } from './utils';
 
 const rowHeight = 40;
 const headerHeight = 32;
@@ -55,7 +54,7 @@ export function StagingFileSections({
   onSelectFileInspect,
   selectedFile,
 }: StagingFileSectionsProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const id = useId();
   const viewportRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<(FocusedFile & { index: number }) | null>(null);
@@ -250,7 +249,15 @@ export function StagingFileSections({
                   {count}
                 </span>
               </button>
-              {!isFiltering && expanded && !!group.stats?.files && <span className="staging-stats-inline">{formatDiffStats(group.stats)}</span>}
+              {!isFiltering && expanded && !!group.stats?.files && (
+                <span className="staging-stats-inline">
+                  {t('ui.stagingFileSections.compactDiffStats', {
+                    files: group.stats.files.toLocaleString(locale),
+                    additions: group.stats.additions.toLocaleString(locale),
+                    deletions: group.stats.deletions.toLocaleString(locale),
+                  })}
+                </span>
+              )}
               {expanded && (
                 <div className="staging-section-actions">
                   {group.actions.map((action) => (

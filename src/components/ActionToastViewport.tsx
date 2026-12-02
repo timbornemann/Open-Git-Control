@@ -1,4 +1,5 @@
 import React, { useCallback } from 'react';
+import { formatPercent } from '@/utils/numberFormatting';
 import { useI18n } from '@/i18n';
 import { useOptionalFeedbackReport } from '@/contexts/FeedbackReportContext';
 import { AlertCircle, Check, Info, Loader2, X } from 'lucide-react';
@@ -44,7 +45,7 @@ const copyMessage = async (message: string) => {
 };
 
 export const ActionToastViewport: React.FC<ActionToastViewportProps> = ({ toasts, onDismiss }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const feedback = useOptionalFeedbackReport();
   const handleCopy = useCallback((message: string) => {
     void copyMessage(message);
@@ -87,7 +88,7 @@ export const ActionToastViewport: React.FC<ActionToastViewportProps> = ({ toasts
                 </div>
                 {progress !== null && (
                   <span className="toast-progress-value" aria-hidden="true">
-                    {progress}%
+                    {formatPercent(progress / 100, locale)}
                   </span>
                 )}
               </div>

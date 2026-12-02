@@ -105,7 +105,7 @@ const getRepositoryNameFromPath = (repositoryPath: string): string =>
     .replace(/[\\/]+$/, '')
     .split(/[\\/]/)
     .filter(Boolean)
-    .pop() || 'My Program';
+    .pop() || '';
 
 export const useWorkspaceDomain = ({
   triggerRefresh,
@@ -555,7 +555,7 @@ export const useWorkspaceDomain = ({
         triggerRefresh();
         setActiveTab('repo');
       } else if (result && !result.isRepo) {
-        const repositoryName = getRepositoryNameFromPath(result.path);
+        const repositoryName = getRepositoryNameFromPath(result.path) || t('ui.inputExamples.programName');
         setInputDialog({
           title: t('generated.components.layout.hooks.useworkspacedomain.initialize_git_repository_0ba2d2a1'),
           message: t('ui.useWorkspaceDomain.theSelectedFolderIsNotAGit'),

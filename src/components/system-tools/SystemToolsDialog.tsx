@@ -2,6 +2,7 @@ import { DialogFrame } from '@/components/DialogFrame';
 import { Button } from '@/components/ui/Button';
 import { ClipboardCopy, ExternalLink } from 'lucide-react';
 import { useI18n } from '@/i18n';
+import { RichMessage } from '@/components/ui/RichMessage';
 import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { closeSystemTools, installSystemTool, reviewSystemTool, toolInstallationRunning, useSystemTools } from '@/app/state/systemToolsStore';
 import { SystemToolsList } from './SystemToolsList';
@@ -66,7 +67,10 @@ export function SystemToolsDialog() {
         {installationTool && (
           <div className="system-tools-install-review">
             <p>
-              {t('ui.systemToolsDialog.tool')}: <strong>{toolName(installationTool.id)}</strong>
+              <RichMessage
+                messageKey="ui.common.labelValue"
+                values={{ label: t('ui.systemToolsDialog.tool'), value: <strong>{toolName(installationTool.id)}</strong> }}
+              />
             </p>
             {installationTool.installation ? (
               <>

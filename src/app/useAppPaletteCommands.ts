@@ -140,7 +140,11 @@ export const useAppPaletteCommands = ({ state, t, repositoryActions }: Params): 
         id: 'stash-push',
         label: t('generated.components.staging_area.usefileoperations.create_stash_ebe60340'),
         keywords: t('ui.paletteKeywords.stash-push').split('|'),
-        action: () => state.runGitCommand(gitClient.buildStashPushArgs('Quick stash', { includeUntracked: false }), t('generated.app.stash_created_56116f06')),
+        action: () =>
+          state.runGitCommand(
+            gitClient.buildStashPushArgs(t('ui.useAppPaletteCommands.quickStashMessage'), { includeUntracked: false }),
+            t('generated.app.stash_created_56116f06'),
+          ),
       },
       {
         id: 'stash-pop',

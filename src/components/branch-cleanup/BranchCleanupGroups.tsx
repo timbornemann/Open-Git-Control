@@ -12,7 +12,7 @@ type Props = {
   onSelectMerged: (kind: 'local' | 'server') => void;
 };
 export function BranchCleanupGroups({ inspection, selected, disabled, onToggle, onSelectMerged }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const kept = inspection.candidates.filter((candidate) => candidate.blocks.length);
   const manual = inspection.candidates.filter((candidate) => candidate.kind === 'local' && candidate.classification === 'other' && !candidate.blocks.length);
   const choices = { targets: inspection.targets, selected, disabled, onToggle };
@@ -26,7 +26,10 @@ export function BranchCleanupGroups({ inspection, selected, disabled, onToggle, 
           <section key={kind} className="branch-cleanup-group">
             <div className="branch-cleanup-group-header">
               <h3>
-                {kind === 'local' ? t('ui.branchCleanupGroups.localSuggestions') : t('ui.branchCleanupGroups.serverSuggestions')} ({candidates.length})
+                {t('ui.common.labelCount', {
+                  label: kind === 'local' ? t('ui.branchCleanupGroups.localSuggestions') : t('ui.branchCleanupGroups.serverSuggestions'),
+                  count: candidates.length.toLocaleString(locale),
+                })}
               </h3>
               {candidates.some((candidate) => candidate.classification === 'merged') && (
                 <Button variant="ghost" size="sm" data-cleanup-select-merged={kind} disabled={disabled} onClick={() => onSelectMerged(kind)}>

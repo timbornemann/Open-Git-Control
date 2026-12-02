@@ -147,11 +147,11 @@ export function RepositorySecretScanAllowlistView() {
       <div className="repository-security-help">
         <span>{t('ui.repositorySecretScanAllowlistView.oneRulePerLineEmptyLinesAnd')}</span>
         <dl>
-          <dt>path:docs/example.env</dt>
+          <dt>{t('ui.inputExamples.allowlistPath')}</dt>
           <dd>{t('ui.repositorySecretScanAllowlistView.pathContainsThisText')}</dd>
           <dt>{t('ui.repositorySecretScanAllowlistView.regexDummyAZ')}</dt>
           <dd>{t('ui.repositorySecretScanAllowlistView.regularExpressionForPathOrContent')}</dd>
-          <dt>dummy-example</dt>
+          <dt>{t('ui.inputExamples.allowlistLiteral')}</dt>
           <dd>{t('ui.repositorySecretScanAllowlistView.textInPathContentOrRuleId')}</dd>
         </dl>
       </div>

@@ -135,7 +135,7 @@ describe('workflow hooks', () => {
 
     expect(runGitCommand).toHaveBeenNthCalledWith(
       1,
-      ['stash', 'push', '-u', '-m', 'Open Git Control quick sync fix'],
+      ['stash', 'push', '-u', '-m', 'Open Git Control Schnellkorrektur für die Synchronisierung'],
       expect.any(String),
       expect.any(String),
       expect.objectContaining({ skipDirtyGuard: true, skipSyncMismatchRecovery: true }),

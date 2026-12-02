@@ -27,7 +27,7 @@ export const useRepositoryCreationWorkflow = ({ cloneRepository, setInputDialog,
         {
           id: 'cloneSource',
           label: t('generated.components.layout.useappstate.clone_url_449646ea'),
-          placeholder: 'https://git.example.org/team/repository.git',
+          placeholder: t('ui.inputExamples.cloneUrl'),
           required: true,
           validate: (value) =>
             !value.trim() || isCloneSourceLikelyRemote(value.trim()) ? null : t('ui.useRepositoryCreationWorkflow.enterAnHttpHttpsOrSshUrl'),

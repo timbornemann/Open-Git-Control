@@ -127,7 +127,7 @@ const createWorkflowSlice = (state: AppState, t: CatalogTranslateFn): WorkflowCo
     void state.runGitCommand(
       gitClient.buildPushCurrentBranchArgs({ remote: 'origin', ref: branch, setUpstream: true }),
       t('ui.createAppStateSlicesValue.pushedBranchSetUpstream', { branch }),
-      'Push -u...',
+      t('ui.createAppStateSlicesValue.pushingSetUpstream'),
     );
   },
   jobs: state.jobs,

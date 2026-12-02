@@ -28,7 +28,10 @@ export const FileTimelineView: React.FC<FileTimelineViewProps> = React.memo(({ c
   const currentIndex = indices[position] ?? 0;
   const activeCommit = commits[currentIndex];
   const reader = useMemo(() => new FileTimelineTreeReader(commits), [commits]);
-  const fileTree = useMemo(() => reader.tree(currentIndex, pathFilter), [reader, currentIndex, pathFilter]);
+  const fileTree = useMemo(
+    () => ({ ...reader.tree(currentIndex, pathFilter), name: t('ui.fileTimelineView.rootFolder') }),
+    [reader, currentIndex, pathFilter, t],
+  );
 
   useEffect(() => {
     if (activeCommit) rememberTimelineSession(contextKey, { selectedHash: activeCommit.hash });

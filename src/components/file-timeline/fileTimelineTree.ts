@@ -32,7 +32,7 @@ export class FileTimelineTreeReader {
     }
     this.cursor = index;
     const statuses = new Map((this.commits[index]?.changes ?? []).map((change) => [change.path, change.status]));
-    const root: FileTimelineNode = { name: 'root', path: '', type: 'folder', status: 'unchanged', children: new Map() };
+    const root: FileTimelineNode = { name: '', path: '', type: 'folder', status: 'unchanged', children: new Map() };
     const prefix = path.replace(/\/$/, '') + '/';
     for (const file of this.files) {
       if (path && file !== path && !file.startsWith(prefix)) continue;

@@ -536,7 +536,7 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
         className={`working-tree-root${context?.entry.path === '' ? ' working-tree-root--context' : ''}`}
         onContextMenu={(event) => {
           event.preventDefault();
-          const entry = { path: '', name: 'Repository', kind: 'directory' } as const;
+          const entry = { path: '', name: t('ui.workingDirectoryTree.repository'), kind: 'directory' } as const;
           setContext({ entry, entries: [entry], x: event.clientX, y: event.clientY });
         }}
       >
@@ -553,7 +553,7 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
             onClick={(event) => {
               event.stopPropagation();
               const bounds = event.currentTarget.getBoundingClientRect();
-              const entry = { path: '', name: 'Repository', kind: 'directory' } as const;
+              const entry = { path: '', name: t('ui.workingDirectoryTree.repository'), kind: 'directory' } as const;
               setContext({ entry, entries: [entry], x: bounds.left, y: bounds.bottom });
             }}
           >

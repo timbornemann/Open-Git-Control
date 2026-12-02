@@ -85,7 +85,7 @@ export const CsvTableEditor: React.FC<Props> = ({ value, onChange, readOnly = fa
       <div className="working-csv-editor__toolbar">
         <span className="working-csv-editor__summary">
           {t('ui.counts.rows', { count: document.rows.length, value: document.rows.length.toLocaleString(locale) })} ·{' '}
-          {t('ui.counts.columns', { count: columnCount, value: columnCount.toLocaleString(locale) })} · {t('ui.csvTableEditor.delimiter')}:
+          {t('ui.counts.columns', { count: columnCount, value: columnCount.toLocaleString(locale) })} · {t('ui.csvTableEditor.delimiter')}
         </span>
         <select
           data-tutorial="csv-delimiter"

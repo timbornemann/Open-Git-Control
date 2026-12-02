@@ -46,7 +46,7 @@ export function GitIdentityFields({ form, repoPath }: { form: ReturnType<typeof 
             maxLength={254}
             autoComplete="email"
             spellCheck={false}
-            placeholder="name@example.com"
+            placeholder={t('ui.inputExamples.identityEmail')}
             onChange={(event) => form.setEmail(event.target.value)}
           />
         </label>

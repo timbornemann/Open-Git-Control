@@ -57,8 +57,6 @@ export const parseNumstatStats = (numstatOutput: string): DiffStats => {
   return stats;
 };
 
-export const formatDiffStats = (stats: DiffStats): string => `${stats.files}f +${stats.additions} -${stats.deletions}`;
-
 export const toGitPath = (p: string) => p.replace(/\\/g, '/');
 
 export const dirname = (p: string) => {

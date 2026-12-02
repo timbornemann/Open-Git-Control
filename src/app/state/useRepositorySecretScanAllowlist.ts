@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { repositorySecretScanAllowlistClient } from '@/services/repositorySecretScanAllowlistClient';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
+import { formatCount } from '@/utils/numberFormatting';
 import { OPEN_SECRET_SCAN_ALLOWLIST_EVENT } from '@/components/repository-security/secretScanAllowlistNavigation';
 
 export function useRepositorySecretScanAllowlist(
@@ -9,7 +10,7 @@ export function useRepositorySecretScanAllowlist(
   notify: (toast: { msg: string; isError: boolean }) => void,
   openEditor: () => void,
 ) {
-  const { t } = useLanguageTranslations(language);
+  const { t, locale } = useLanguageTranslations(language);
   useEffect(() => {
     if (!activeRepo || !repositorySecretScanAllowlistClient.isAvailable()) return;
     const open = (event: Event) => {
@@ -21,10 +22,10 @@ export function useRepositorySecretScanAllowlist(
       if (!report.importedRules && !report.discardedRules) return;
       const name = activeRepo.split(/[\\/]/).pop();
       notify({
-        msg: t('ui.useRepositorySecretScanAllowlist.nameImportedImportedRulesAllowlistRulesOmittedDiscardedRules', {
+        msg: t('ui.useRepositorySecretScanAllowlist.migrationSummary', {
           name: String(name),
-          importedRules: report.importedRules,
-          discardedRules: report.discardedRules,
+          imported: t('ui.useRepositorySecretScanAllowlist.importedRules', { count: report.importedRules, number: formatCount(report.importedRules, locale) }),
+          omitted: t('ui.useRepositorySecretScanAllowlist.omittedRules', { count: report.discardedRules, number: formatCount(report.discardedRules, locale) }),
         }),
         isError: false,
       });
@@ -38,5 +39,5 @@ export function useRepositorySecretScanAllowlist(
       unsubscribe();
       void repositorySecretScanAllowlistClient.watch(null).catch(() => {});
     };
-  }, [activeRepo, language, notify, t, openEditor]);
+  }, [activeRepo, locale, notify, t, openEditor]);
 }

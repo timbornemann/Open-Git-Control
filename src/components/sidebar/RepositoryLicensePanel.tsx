@@ -19,7 +19,7 @@ const getRepositoryName = (repoPath: string): string =>
     .replace(/[\\/]+$/, '')
     .split(/[\\/]/)
     .filter(Boolean)
-    .pop() || 'My Program';
+    .pop() || '';
 
 export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ repoPath }) => {
   const { t } = useI18n();
@@ -28,7 +28,8 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
   const [collapsed, setCollapsed] = React.useState(false);
   const [license, setLicense] = React.useState<Exclude<LicenseTemplateId, 'none'>>('MIT');
   const [copyrightHolder, setCopyrightHolder] = React.useState('');
-  const [programName, setProgramName] = React.useState(() => getRepositoryName(repoPath));
+  const [programNameDraft, setProgramName] = React.useState<string | null>(null);
+  const programName = programNameDraft ?? (getRepositoryName(repoPath) || t('ui.inputExamples.programName'));
   const [programDescription, setProgramDescription] = React.useState('');
   const [existingLicenseFile, setExistingLicenseFile] = React.useState<string | null>(null);
   const [existingNoticeFile, setExistingNoticeFile] = React.useState<string | null>(null);
@@ -43,7 +44,7 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
 
   React.useEffect(() => {
     licenseCheckGenerationRef.current += 1;
-    setProgramName(getRepositoryName(repoPath));
+    setProgramName(null);
     setProgramDescription('');
     setCollapsed(false);
     setExistingLicenseFile(null);

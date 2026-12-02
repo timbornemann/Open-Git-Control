@@ -109,7 +109,7 @@ function ChangePreview({ inspection, selection }: { inspection: BranchChangeInsp
   );
 }
 export function BranchChangeFiles({ inspection }: { inspection: BranchChangeInspection }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [selected, setSelected] = useState<Selection>();
   const groups = [
     { id: 'staged' as const, label: t('ui.branchChangeFiles.staged'), files: inspection.files.filter((file) => ![' ', '?'].includes(file.index)) },
@@ -121,9 +121,7 @@ export function BranchChangeFiles({ inspection }: { inspection: BranchChangeInsp
       <div className="branch-change-files" data-branch-change-plan={inspection.planId}>
         {groups.map((group) => (
           <section key={group.id} data-branch-change-group={group.id} className={group.files.length ? undefined : 'branch-change-group-empty'}>
-            <h4>
-              {group.label} ({group.files.length})
-            </h4>
+            <h4>{t('ui.common.labelCount', { label: group.label, count: group.files.length.toLocaleString(locale) })}</h4>
             {group.files.length ? (
               <ul>
                 {group.files.map((file) => (

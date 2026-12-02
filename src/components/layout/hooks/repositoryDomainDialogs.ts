@@ -208,7 +208,7 @@ export const buildAddRemoteDialog = ({
     {
       id: 'url',
       label: t('generated.components.layout.hooks.userepositorydomain.remote_url_544f436b'),
-      placeholder: 'https://github.com/owner/repo.git',
+      placeholder: t('ui.inputExamples.githubRemoteUrl'),
       required: true,
       type: 'url',
     },

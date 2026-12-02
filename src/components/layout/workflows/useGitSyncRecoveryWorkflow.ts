@@ -57,7 +57,7 @@ export const useGitSyncRecoveryWorkflow = ({ runGitCommandRef, setActiveTab, set
         skipSecretScan: true,
         skipSyncMismatchRecovery: true,
       };
-      const quickFixStashMessage = 'Open Git Control quick sync fix';
+      const quickFixStashMessage = t('ui.useGitSyncRecoveryWorkflow.stashMessage');
 
       // First step acquires the normal workflow lock; later steps pass
       // internalContinuation so a stuck/held lock cannot abort the chain mid-fix.

@@ -30,8 +30,10 @@ export const CloneProgressModal: React.FC<Props> = ({ isCloning, cloneRepoName, 
         <div className="git-transfer-modal-header">
           <DownloadCloud size={18} className="git-transfer-header-icon" aria-hidden="true" />
           <span className="git-transfer-modal-title">
-            {t('generated.components.layout.cloneprogressmodal.cloning_7c6e2dc2')}:{' '}
-            {cloneRepoName || t('generated.components.layout.cloneprogressmodal.repository_3c2e75cb')}
+            {t('ui.common.labelValue', {
+              label: t('generated.components.layout.cloneprogressmodal.cloning_7c6e2dc2'),
+              value: cloneRepoName || t('generated.components.layout.cloneprogressmodal.repository_3c2e75cb'),
+            })}
           </span>
           <div className="git-transfer-header-spacer" />
           {isRunning && <div className="clone-spinner" />}

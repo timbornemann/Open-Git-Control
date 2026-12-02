@@ -163,7 +163,7 @@ export const buildCommitRefMenuActions = ({
           message: t('ui.commitGraphRefMenuActions.youWillCheckOutTheCommitDirectly'),
           contextItems: [
             { label: t('ui.commitGraphRefMenuActions.commit'), value: shortHash },
-            { label: t('ui.commitGraphRefMenuActions.mode'), value: 'Detached HEAD' },
+            { label: t('ui.commitGraphRefMenuActions.mode'), value: t('ui.mergeBranchMenu.detachedHead') },
           ],
           irreversible: false,
           consequences: t('ui.commitGraphRefMenuActions.newCommitsMayBeHarderToFind'),

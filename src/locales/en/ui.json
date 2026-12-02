@@ -41,6 +41,7 @@
     "createBranch": "create branch"
   },
   "createAppStateSlicesValue": {
+    "pushingSetUpstream": "Push -u...",
     "checkedOutName": "Checked out: {name}",
     "pushedBranchSetUpstream": "Pushed \"{branch}\" & set upstream."
   },
@@ -51,9 +52,16 @@
     "runConsole": "run console"
   },
   "useRepositorySecretScanAllowlist": {
-    "nameImportedImportedRulesAllowlistRulesOmittedDiscardedRules": "{name}: imported {importedRules} allowlist rules; omitted {discardedRules} rules that could not be assigned."
+    "migrationSummary": "{name}: {imported}; {omitted}.",
+    "importedRules": { "$plural": "count", "one": "imported {number} allowlist rule", "other": "imported {number} allowlist rules" },
+    "omittedRules": {
+      "$plural": "count",
+      "one": "omitted {number} rule that could not be assigned",
+      "other": "omitted {number} rules that could not be assigned"
+    }
   },
   "useAppPaletteCommands": {
+    "quickStashMessage": "Quick stash",
     "statisticsAnalytics": "Statistics & analytics",
     "publishRepository": "Publish repository",
     "remoteConfiguration": "Remote configuration",
@@ -72,6 +80,7 @@
     "fileTreeTimelinePanWithArrowKeys": "File tree timeline. Pan with arrow keys, zoom with plus and minus."
   },
   "fileTimelineView": {
+    "rootFolder": "root",
     "noCommitsMatchTheseFiltersOnThe": "No commits match these filters on the selected parent line.",
     "selectCommit": "Select commit",
     "firstCommit": "First commit",
@@ -2304,6 +2313,7 @@
     "runningGitCommand": "Running git {command}..."
   },
   "useGitSyncRecoveryWorkflow": {
+    "stashMessage": "Open Git Control quick sync fix",
     "quickFixCompletedStashPullRebaseStash": "Quick fix completed (stash -> pull --rebase -> stash pop). You can push again now.",
     "quickFixCompletedStashPullRebaseStashPop": "Quick fix completed (stash -> pull --rebase -> stash pop).",
     "autostashBeforePull": "Open Git Control autostash before pull: {command}"
@@ -2966,12 +2976,12 @@
     "lastChangedLines": "Last changed lines",
     "lineShare": "Line share",
     "noContributorsForThisSelection": "No contributors for this selection.",
-    "lineCoverage": "Line coverage",
+    "lineCoverage": "Line coverage: {blamed} / {total}",
     "lineAttributionIncompleteAvailableValuesAreShown": "Line attribution incomplete; available values are shown.",
     "unattributedFiles": {
       "$plural": "count",
-      "one": "file could not be attributed",
-      "other": "files could not be attributed"
+      "one": "{value} file could not be attributed",
+      "other": "{value} files could not be attributed"
     }
   },
   "analyticsCoupling": {
@@ -3711,6 +3721,7 @@
     "repositoryRoot": "Repository root"
   },
   "stagingFileSections": {
+    "compactDiffStats": "{files}f +{additions} -{deletions}",
     "allMatches": "All matches",
     "staged": "Staged",
     "unstageDisplayedFiles": "Unstage displayed files",
@@ -4032,7 +4043,7 @@
     "tab": "tab",
     "rows": "rows",
     "columns": "columns",
-    "delimiter": "delimiter",
+    "delimiter": "delimiter:",
     "csvDelimiter": "CSV delimiter",
     "comma": "Comma (,)",
     "semicolon": "Semicolon (;)",
@@ -4657,6 +4668,8 @@
     "unbekannterFehler": "Unknown error"
   },
   "common": {
+    "labelValue": "{label}: {value}",
+    "labelCount": "{label} ({count})",
     "refresh": "Refresh",
     "close": "Close",
     "cancel": "Cancel",
@@ -4791,6 +4804,14 @@
     "fastForward": "fast-forward"
   },
   "inputExamples": {
+    "githubRemoteUrl": "https://github.com/owner/repo.git",
+    "cloneUrl": "https://git.example.org/team/repository.git",
+    "identityEmail": "name@example.com",
+    "hostedProjectUrl": "https://git.example.com/team/project",
+    "remoteRepositoryUrl": "https://server/team/repository.git",
+    "allowlistPath": "path:docs/example.env",
+    "allowlistLiteral": "dummy-example",
+    "programName": "My Program",
     "bugFeatureUi": "Bug, Feature, UI",
     "branchName": "branch-name",
     "projectName": "my-project",
