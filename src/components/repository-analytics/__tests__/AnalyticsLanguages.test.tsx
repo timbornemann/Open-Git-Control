@@ -97,7 +97,7 @@ describe('language and file type distribution', () => {
   it('uses proportional CSS widths independently of localized percentages and keeps file counts separate', () => {
     render(report());
     expect(host.querySelector('table')).toBeNull();
-    expect([...host.querySelectorAll('.analytics-language-percent')].map((node) => node.textContent)).toEqual(['81,5%', '9,3%', '9,2%']);
+    expect([...host.querySelectorAll('.analytics-language-percent')].map((node) => node.textContent)).toEqual(['81,5\u00a0%', '9,3\u00a0%', '9,2\u00a0%']);
     expect([...host.querySelectorAll<HTMLElement>('.analytics-language-bar > span')].map((node) => node.style.width)).toEqual(['81.5%', '9.3%', '9.2%']);
     expect([...host.querySelectorAll<HTMLElement>('.analytics-language-distribution > span')].map((node) => node.style.width)).toEqual([
       '81.5%',
@@ -121,7 +121,7 @@ describe('language and file type distribution', () => {
     snapshot.project.lines = 100000;
     snapshot.project.languages = [{ language: '.gitignore', files: 1, lines: 1 }];
     render(snapshot);
-    expect(host.querySelector('.analytics-language-percent')?.textContent).toBe('<0,1%');
+    expect(host.querySelector('.analytics-language-percent')?.textContent).toBe('<0,1\u00a0%');
     expect(host.querySelector<HTMLElement>('.analytics-language-bar > span')?.style.width).toBe('0.001%');
     expect(host.querySelector('.analytics-language-name')?.textContent).toBe('Sonstige');
     expect(host.querySelector('.analytics-language-item')?.getAttribute('title')).toBe('.gitignore');

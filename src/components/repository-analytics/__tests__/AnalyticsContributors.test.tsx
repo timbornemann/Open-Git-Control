@@ -94,6 +94,9 @@ describe('activity and current line attribution per contributor', () => {
     expect(host.querySelector('.analytics-contributors-coverage')?.textContent).toContain('(100%)');
     act(() => row('bob@test.invalid').querySelector<HTMLButtonElement>('button')!.click());
     expect(onPerson).toHaveBeenCalledWith('bob');
+    render(report(), 'de');
+    expect(values('alice@test.invalid').at(-1)).toBe('80\u00a0%');
+    expect(host.querySelector('.analytics-contributors-coverage')?.textContent).toContain('(100\u00a0%)');
   });
   it('keeps the project tree distinct from filtered activity and retains the full-project share denominator', () => {
     const saved = report();
@@ -146,6 +149,6 @@ describe('activity and current line attribution per contributor', () => {
     expect(host.textContent).toContain('Keine Mitwirkenden für diese Auswahl.');
     expect(host.querySelector('.analytics-contributors-coverage')?.textContent).toBe('Zeilenabdeckung: 0 / 0');
     expect(host.textContent).not.toContain('NaN');
-    expect(host.textContent).not.toContain('100%');
+    expect(host.textContent).not.toContain('100\u00a0%');
   });
 });

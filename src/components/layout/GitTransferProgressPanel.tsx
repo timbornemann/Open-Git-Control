@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { useI18n, type CatalogTranslateFn } from '@/i18n';
+import { formatCount, formatPercent } from '@/utils/numberFormatting';
 import { summarizeGitTransferProgress } from '@/utils/gitTransferProgress';
 import type { GitTransferPhaseKey, GitTransferPhaseProgress } from '@/utils/gitTransferProgress';
 
@@ -35,12 +36,12 @@ const getPhaseLabel = (key: GitTransferPhaseKey, t: CatalogTranslateFn): string 
   }
 };
 
-const formatPhaseMeta = (phase: GitTransferPhaseProgress, t: CatalogTranslateFn): string => {
+const formatPhaseMeta = (phase: GitTransferPhaseProgress, t: CatalogTranslateFn, locale: string): string => {
   if (!phase.observed) return t('generated.components.layout.gittransferprogresspanel.waiting_729a8a6c');
 
   const parts: string[] = [];
-  if (phase.percent !== null) parts.push(`${phase.percent}%`);
-  if (phase.current !== null && phase.total !== null) parts.push(`${phase.current}/${phase.total}`);
+  if (phase.percent !== null) parts.push(formatPercent(phase.percent / 100, locale));
+  if (phase.current !== null && phase.total !== null) parts.push(`${formatCount(phase.current, locale)}/${formatCount(phase.total, locale)}`);
   if (phase.amount) parts.push(phase.amount);
   if (phase.speed) parts.push(phase.speed);
   if (parts.length > 0) return parts.join(' | ');
@@ -51,7 +52,7 @@ const formatPhaseMeta = (phase: GitTransferPhaseProgress, t: CatalogTranslateFn)
 };
 
 export const GitTransferProgressPanel: React.FC<Props> = ({ lines, isRunning, isComplete = false, error = null, emptyText }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const summary = useMemo(() => summarizeGitTransferProgress(lines), [lines]);
   const statusText =
     error || (isComplete ? t('generated.components.layout.gittransferprogresspanel.repository_is_ready_c46ad14f') : summary.latestLine || emptyText);
@@ -70,7 +71,7 @@ export const GitTransferProgressPanel: React.FC<Props> = ({ lines, isRunning, is
                   {phase.state === 'done' ? <Check size={14} aria-hidden="true" /> : <Loader2 size={14} aria-hidden="true" />}
                   <span>{getPhaseLabel(phase.key, t)}</span>
                 </div>
-                <span className="git-transfer-phase-meta">{formatPhaseMeta(phase, t)}</span>
+                <span className="git-transfer-phase-meta">{formatPhaseMeta(phase, t, locale)}</span>
               </div>
               <div className={`git-transfer-bar${isIndeterminate ? ' indeterminate' : ''}`}>
                 <div className="git-transfer-bar-fill" style={{ width: isIndeterminate ? '42%' : `${fillWidth}%` }} />

@@ -2935,6 +2935,7 @@
     "fileShare": "{files} · {percent}"
   },
   "analyticsContributors": {
+    "merges": "Merges",
     "contributors": "Mitwirkende",
     "activityFollowsHistoryFiltersLastChangedLines": "Aktivität gemäß Historienfiltern. Zuletzt geänderte Zeilen zeigen die letzte Bearbeitung im Projektstand",
     "contributorActivityAndLineShares": "Mitwirkende: Aktivität und Zeilenanteile",

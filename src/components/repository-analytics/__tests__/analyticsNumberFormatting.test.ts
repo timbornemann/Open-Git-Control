@@ -10,13 +10,13 @@ describe('analytics percentage labels', () => {
     try {
       for (let row = 0; row < 500; row++) {
         expect(percent(0.815, 'en-US')).toBe('81.5%');
-        expect(percent(0.815, 'de-DE')).toBe('81,5%');
+        expect(percent(0.815, 'de-DE')).toBe('81,5\u00a0%');
       }
       expect(formats).toHaveBeenCalledTimes(2);
       expect(percent(0.001, 'en-US')).toBe('0.1%');
-      expect(percent(0.001, 'de-DE')).toBe('0,1%');
+      expect(percent(0.001, 'de-DE')).toBe('0,1\u00a0%');
       expect(percent(0, 'en-US')).toBe('0%');
-      expect(percent(1, 'de-DE')).toBe('100%');
+      expect(percent(1, 'de-DE')).toBe('100\u00a0%');
     } finally {
       formats.mockRestore();
     }

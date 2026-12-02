@@ -23,6 +23,7 @@ test('checks visible JSX, including conditional fallbacks, and parameters of loc
   assert.throws(() => check('<button>&#x4f;&#x4b;</button>'), /visible text.*OK/);
   assert.throws(() => check('<button title="&Ouml;ffnen" />'), /visible text.*Öffnen/);
   assert.doesNotThrow(() => check('<span>&nbsp;&rarr;</span>'));
+  assert.throws(() => check('<Table headings={[t("ui.ready"), "Contributors"]} />'), /visible text.*Contributors/);
   assert.throws(() => check('<Widget ariaLabel="Sort" />'), /visible text.*Sort/);
   assert.throws(() => check('node.setAttribute("aria-valuetext", "Ready")'), /visible text.*Ready/);
   assert.throws(() => check('node.title = "Retry"'), /visible text.*Retry/);

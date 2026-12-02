@@ -76,6 +76,8 @@ const visibleAttributes = new Set([
   'backLabel',
   'emptyText',
   'helpText',
+  'headings',
+  'caption',
   'loadingText',
 ]);
 
@@ -83,6 +85,7 @@ function visibleLiterals(node) {
   if (!node) return [];
   if (ts.isStringLiteralLike(node) || ts.isJsxText(node)) return [node];
   if (ts.isParenthesizedExpression(node) || ts.isJsxExpression(node)) return visibleLiterals(node.expression);
+  if (ts.isArrayLiteralExpression(node)) return node.elements.flatMap(visibleLiterals);
   if (ts.isTemplateExpression(node)) return [node.head, ...node.templateSpans.map((span) => span.literal)];
   if (ts.isConditionalExpression(node)) return [...visibleLiterals(node.whenTrue), ...visibleLiterals(node.whenFalse)];
   if (ts.isBinaryExpression(node)) {

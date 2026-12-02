@@ -141,7 +141,7 @@ describe('Code Churn report', () => {
     expect(host.textContent).toContain('Keine Textzeilenänderungen für diese Auswahl.');
     expect(host.querySelectorAll('.analytics-churn-bar')).toHaveLength(0);
     expect([...host.querySelectorAll('dd')].map((node) => node.textContent)).toEqual(['+0', '−0', '0', '0']);
-    expect(host.querySelector('.analytics-churn-balance-track')?.getAttribute('aria-label')).toBe('0% hinzugefügt, 0% gelöscht');
+    expect(host.querySelector('.analytics-churn-balance-track')?.getAttribute('aria-label')).toBe('0\u00a0% hinzugefügt, 0\u00a0% gelöscht');
     expect(host.textContent).not.toMatch(/NaN|Infinity/);
     render([]);
     expect(host.textContent).toContain('No text line changes for this selection.');

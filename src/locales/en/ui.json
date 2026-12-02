@@ -2935,6 +2935,7 @@
     "fileShare": "{files} · {percent}"
   },
   "analyticsContributors": {
+    "merges": "Merges",
     "contributors": "Contributors",
     "activityFollowsHistoryFiltersLastChangedLines": "Activity follows history filters. Last changed lines show the last editor in project tree",
     "contributorActivityAndLineShares": "Contributor activity and line shares",

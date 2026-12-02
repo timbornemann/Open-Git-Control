@@ -24,8 +24,8 @@ export function AnalyticsContributors({ snapshot, onPerson }: { snapshot: Reposi
           scrollLabel={t('ui.analyticsContributors.contributorActivityAndLineShares')}
           headings={[
             t('ui.analyticsContributors.person'),
-            'Commits',
-            'Merges',
+            t('ui.analyticsOverview.commits'),
+            t('ui.analyticsContributors.merges'),
             t('ui.analyticsContributors.files'),
             t('ui.analyticsContributors.added'),
             t('ui.analyticsContributors.deleted'),
@@ -60,7 +60,7 @@ export function AnalyticsContributors({ snapshot, onPerson }: { snapshot: Reposi
                       <span className="analytics-share" aria-hidden="true">
                         <span style={{ width: percentWidth(share) }} />
                       </span>
-                      {percent(share)}
+                      {percent(share, locale)}
                     </>
                   )}
                 </td>
@@ -75,7 +75,7 @@ export function AnalyticsContributors({ snapshot, onPerson }: { snapshot: Reposi
         {snapshot.sections.includes('project') && (
           <>
             {t('ui.analyticsContributors.lineCoverage')}: {count(project.blamedLines, locale)} / {count(project.lines, locale)}
-            {project.lines > 0 && ` (${percent(project.blamedLines / project.lines)})`}
+            {project.lines > 0 && ` (${percent(project.blamedLines / project.lines, locale)})`}
             {project.unblamedFiles > 0 && (
               <>
                 {' '}

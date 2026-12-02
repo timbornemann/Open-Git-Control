@@ -1,17 +1,10 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { formatCount as count } from '@/utils/numberFormatting';
 import { useI18n } from '@/i18n';
 import type { AnalyticsFilters, AnalyticsPeriod, RepositoryAnalyticsSnapshot } from '@/shared/ipc/repositoryAnalytics';
 
-export const count = (value: number, locale: string) => value.toLocaleString(locale);
-const percentageFormats = new Map<string | undefined, Intl.NumberFormat>();
-export function percent(value: number, locale?: string) {
-  let format = percentageFormats.get(locale);
-  if (!format) {
-    format = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-    percentageFormats.set(locale, format);
-  }
-  return `${format.format(100 * value)}%`;
-}
+export { count };
+export { formatPercent as percent } from '@/utils/numberFormatting';
 export const percentWidth = (value: number) => `${100 * Math.max(0, Math.min(1, value))}%`;
 export const dateLabel = (date: number, locale: string) => (date ? new Date(date).toLocaleDateString(locale) : '—');
 export function AnalyticsTable({
