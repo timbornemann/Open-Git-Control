@@ -8,7 +8,7 @@ import { type IpcMainInvokeEvent, type WebContents } from 'electron';
 import type { CommitStatsPriority, CommitStatsService } from '../../../CommitStatsService';
 import type { GitService } from '../../../GitService';
 import type { WorkingTreeService } from '../../../WorkingTreeService';
-import { branchGitFailure, RepositoryHeadService } from '../../../git/RepositoryHeadService';
+import { BranchHeadError, branchGitFailure, RepositoryHeadService } from '../../../git/RepositoryHeadService';
 import { IpcChannel } from '../../../../src/types/ipcContract';
 import { parseFileBlame, parseFileHistory, parseStashList } from '../../parsing';
 import { requireActiveRepositoryPath } from '../../activeRepositoryAuthorization';
@@ -53,7 +53,8 @@ export function registerGitHistoryHandlers({
         const readKind = !params.readRequest || params.readRequest.priority === 'visible' ? 'interactive' : 'background';
         request.signal.throwIfAborted();
 
-        const head = await heads.read(repoPath, { signal: request.signal, requestedKind: readKind });
+        const readHead = () => heads.read(repoPath, { signal: request.signal, requestedKind: readKind });
+        const head = await readHead();
         request.signal.throwIfAborted();
         if (head.kind === 'unborn') {
           return {
@@ -67,7 +68,18 @@ export function registerGitHistoryHandlers({
           };
         }
 
-        const raw = await gitService.history.getLog(limit + 1, scope === 'all', offset, repoPath, request.signal, readKind);
+        // The active ref can change after the initial probe, while Git reads the log or its decorations.
+        const diagnoseHistoryFailure = async (error: unknown): Promise<never> => {
+          if (request.signal.aborted || (error instanceof Error && error.name === 'AbortError')) throw error;
+          try {
+            await readHead();
+          } catch (problem) {
+            request.signal.throwIfAborted();
+            if (problem instanceof BranchHeadError) throw problem;
+          }
+          throw error;
+        };
+        const raw = await gitService.history.getLog(limit + 1, scope === 'all', offset, repoPath, request.signal, readKind).catch(diagnoseHistoryFailure);
         request.signal.throwIfAborted();
         // eslint-disable-next-line no-control-regex -- Git log records are NUL/unit-separator delimited.
         const hashes = [...raw.matchAll(/(?:^|\x00)([0-9a-f]{7,64})\x1f/gi)].map((match) => match[1]);
@@ -75,7 +87,7 @@ export function registerGitHistoryHandlers({
         const visibleHashes = hashes.slice(0, limit);
         const [stats, refs] = await Promise.all([
           commitStatsService.getCachedStats(visibleHashes, repoPath),
-          gitService.history.getGraphRefs(repoPath, request.signal, readKind, head.oid),
+          gitService.history.getGraphRefs(repoPath, request.signal, readKind, head.oid).catch(diagnoseHistoryFailure),
         ]);
         request.signal.throwIfAborted();
         return {

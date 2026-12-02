@@ -93,4 +93,30 @@ describe('registerGitHistoryHandlers through registerGitHandlers', () => {
     expect(result).toMatchObject({ success: false, headProblem: problem });
     expect(gitService.history.getLog).not.toHaveBeenCalled();
   });
+  it.each(['log', 'refs'])('reports branch damage that develops during the %s read', async (step) => {
+    const repoPath = 'C:/repo';
+    const problem = { repoPath, ref: 'refs/heads/main', reason: 'broken-ref' as const, repairable: true };
+    const failure = new Error('fatal: bad object refs/heads/main');
+    const history = {
+      getLog: vi.fn().mockResolvedValue(''),
+      getGraphRefs: vi.fn().mockResolvedValue([]),
+    };
+    (step === 'log' ? history.getLog : history.getGraphRefs).mockRejectedValue(failure);
+    const read = vi
+      .fn()
+      .mockResolvedValueOnce({ kind: 'ready', oid: 'a'.repeat(40) })
+      .mockRejectedValueOnce(new BranchHeadError(problem));
+    register({ getRepoPath: () => repoPath, history }, { read } as unknown as RepositoryHeadService);
+
+    await expect(handlers.get(IpcChannel.GitCommitLogPage)!({}, {})).resolves.toMatchObject({ success: false, headProblem: problem });
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the original Git error if the active branch still verifies', async () => {
+    const read = vi.fn().mockResolvedValue({ kind: 'ready', oid: 'a'.repeat(40) });
+    const getLog = vi.fn().mockRejectedValue(new Error('fatal: bad object refs/heads/unrelated'));
+    register({ getRepoPath: () => 'C:/repo', history: { getLog } }, { read } as unknown as RepositoryHeadService);
+
+    expect(await handlers.get(IpcChannel.GitCommitLogPage)!({}, {})).toEqual({ success: false, error: 'fatal: bad object refs/heads/unrelated' });
+  });
 });
