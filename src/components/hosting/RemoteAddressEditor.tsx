@@ -42,7 +42,7 @@ export function RemoteAddressEditor({ remote, snapshot, task, edit, request, rep
           {t('ui.remoteAddressEditor.remoteName')}
           <TextField
             required
-            aria-label={t('ui.remoteAddressEditor.nameFor') + remote.name}
+            aria-label={t('ui.remoteAddressEditor.nameFor', { name: remote.name })}
             value={name}
             disabled={task.busy}
             onChange={(event) => setName(event.target.value)}
@@ -55,7 +55,7 @@ export function RemoteAddressEditor({ remote, snapshot, task, edit, request, rep
       </form>
       <form
         className="remote-configuration__form"
-        aria-label={t('ui.remoteAddressEditor.addressesFor') + remote.name}
+        aria-label={t('ui.remoteAddressEditor.addressesFor', { name: remote.name })}
         onSubmit={(event) => {
           event.preventDefault();
           if (task.busy || !changed) return;
@@ -80,7 +80,7 @@ export function RemoteAddressEditor({ remote, snapshot, task, edit, request, rep
           {t('ui.remoteAddressEditor.repositoryAddress')}
           <TextField
             required
-            aria-label={t('ui.remoteAddressEditor.fetchUrlFor') + remote.name}
+            aria-label={t('ui.remoteAddressEditor.fetchUrlFor', { name: remote.name })}
             value={url}
             disabled={task.busy}
             onChange={(event) => setUrl(event.target.value)}
@@ -96,7 +96,7 @@ export function RemoteAddressEditor({ remote, snapshot, task, edit, request, rep
           {t('ui.remoteAddressEditor.differentPushAddressesOptional')}
           <TextField
             as="textarea"
-            aria-label={t('ui.remoteAddressEditor.pushUrlsFor') + remote.name}
+            aria-label={t('ui.remoteAddressEditor.pushUrlsFor', { name: remote.name })}
             value={push}
             rows={2}
             disabled={task.busy}

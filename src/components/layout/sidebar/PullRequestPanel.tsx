@@ -4,6 +4,7 @@ import type { PullRequestCiDto, PullRequestDto } from '@/types/githubDtos';
 import { useI18n } from '@/i18n';
 import { EmptyState } from '@/components/EmptyState';
 import { Button, IconButton, Panel, SegmentedControl, StatusBadge, TextField, Toolbar, cx } from '@/components/ui';
+import { workflowEventLabel } from '@/components/hosting/hostingLabels';
 import { formatDuration, getCiBadgeStyles } from './githubShared';
 
 type PullRequestPanelProps = {
@@ -215,10 +216,10 @@ export const PullRequestPanel: React.FC<PullRequestPanelProps> = ({
                         <div className="pr-card__workflow-name">{run.workflowName || run.name}</div>
                         <div className="pr-card__workflow-meta">
                           <Clock3 size={11} />
-                          {t('ui.pullRequestPanel.trigger')}
-                          {run.event}
-                          {t('ui.pullRequestPanel.duration')}
-                          {formatDuration(run.startedAt, run.updatedAt, t, locale)}
+                          {t('ui.pullRequestPanel.workflowMeta', {
+                            event: workflowEventLabel(run.event, t),
+                            duration: formatDuration(run.startedAt, run.updatedAt, t, locale),
+                          })}
                         </div>
                       </div>
                       <IconButton

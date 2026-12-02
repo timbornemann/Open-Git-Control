@@ -1,4 +1,4 @@
-import { hostingResultLabel } from '../hosting/hostingLabels';
+import { hostingResultLabel, workflowEventLabel } from '../hosting/hostingLabels';
 import { DataPlaceholder } from '@/components/common/DataPlaceholder';
 import { queryClient } from '@/data/queryClient';
 import { resourceKey } from '@/data/clientCache';
@@ -249,8 +249,11 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
                 <span>
                   <strong>{run.workflowName}</strong>
                   <small>
-                    {run.branch || '—'} · {run.event} ·{' '}
-                    {new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(run.createdAt))}
+                    {t('ui.githubActions.runMetadata', {
+                      branch: run.branch || t('utils.display.noValue'),
+                      event: workflowEventLabel(run.event, t),
+                      date: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(run.createdAt)),
+                    })}
                   </small>
                 </span>
               </button>
@@ -303,11 +306,11 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
                         ))}
                   {(jobsPage > 1 || jobsHasMore) && (
                     <div className="github-detail-panel__pagination">
-                      <button disabled={jobsPage <= 1} onClick={() => setJobsPage((value) => value - 1)}>
+                      <button aria-label={t('ui.common.previousPage')} disabled={jobsPage <= 1} onClick={() => setJobsPage((value) => value - 1)}>
                         ←
                       </button>
                       <span>{t('ui.githubActions.jobsPage', { page: jobsPage.toLocaleString(locale) })}</span>
-                      <button disabled={!jobsHasMore} onClick={() => setJobsPage((value) => value + 1)}>
+                      <button aria-label={t('ui.common.nextPage')} disabled={!jobsHasMore} onClick={() => setJobsPage((value) => value + 1)}>
                         →
                       </button>
                     </div>
@@ -324,11 +327,11 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
           {loading ? ' · …' : ''}
         </span>
         <div>
-          <button disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
+          <button aria-label={t('ui.common.previousPage')} disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
             ←
           </button>
-          <span>{page}</span>
-          <button disabled={!hasMore} onClick={() => setPage((value) => value + 1)}>
+          <span>{page.toLocaleString(locale)}</span>
+          <button aria-label={t('ui.common.nextPage')} disabled={!hasMore} onClick={() => setPage((value) => value + 1)}>
             →
           </button>
         </div>

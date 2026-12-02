@@ -1,5 +1,6 @@
 import { ArrowDownToLine, Download, Upload } from 'lucide-react';
 import { useI18n } from '@/i18n';
+import { RichMessage } from '@/components/ui/RichMessage';
 import type { GitPullConfigurationDto, GitRemoteSnapshotDto, RemotePreferences, RemoteSelectionMode, RemoteTransferAction } from '@/types/remoteTransfers';
 import { getRemoteTransferDefaults, resolveRemoteTransferSelection } from '@/utils/remoteTransferSelection';
 import { RemotePullStrategy } from './RemotePullStrategy';
@@ -91,8 +92,10 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
           <div className="remote-configuration__rule-description">
             <h3 id="remote-fetch-title">
               <Download size={16} aria-hidden="true" />
-              {t('ui.remoteConfigurationActions.fetch')}
-              <span>{t('ui.remoteConfigurationActions.download')}</span>
+              <RichMessage
+                messageKey="ui.remoteConfigurationActions.fetch"
+                values={{ description: <span>{t('ui.remoteConfigurationActions.download')}</span> }}
+              />
             </h3>
             <p>{t('ui.remoteConfigurationActions.downloadsTheServerStateForInspectionYour')}</p>
           </div>
@@ -128,8 +131,10 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
           <div className="remote-configuration__rule-description">
             <h3 id="remote-pull-title">
               <ArrowDownToLine size={16} aria-hidden="true" />
-              {t('ui.remoteConfigurationActions.pull')}
-              <span>{t('ui.remoteConfigurationActions.integrate')}</span>
+              <RichMessage
+                messageKey="ui.remoteConfigurationActions.pull"
+                values={{ description: <span>{t('ui.remoteConfigurationActions.integrate')}</span> }}
+              />
             </h3>
             <p>{t('ui.remoteConfigurationActions.downloadsChangesAndIntegratesThemIntoYour')}</p>
           </div>
@@ -137,7 +142,7 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
             {soleRemote && !sourceIsMissing('pull') ? (
               <p className="remote-configuration__destination">
                 <strong>
-                  {soleRemote.name}/{pullDefaults.branch || '—'}
+                  {soleRemote.name}/{pullDefaults.branch || t('utils.display.noValue')}
                 </strong>
               </p>
             ) : (
@@ -157,7 +162,7 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
                 {t('ui.common.labelValue', {
                   label: t('ui.remoteConfigurationActions.nextPull'),
                   value: pullDefaults.remote
-                    ? `${pullDefaults.remote}/${pullDefaults.branch || '—'} → ${snapshot.branch || 'HEAD'}`
+                    ? `${pullDefaults.remote}/${pullDefaults.branch || t('utils.display.noValue')} → ${snapshot.branch || 'HEAD'}`
                     : t('ui.remoteConfigurationActions.chooseASource'),
                 })}
               </strong>
@@ -169,8 +174,7 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
           <div className="remote-configuration__rule-description">
             <h3 id="remote-push-title">
               <Upload size={16} aria-hidden="true" />
-              {t('ui.remoteConfigurationActions.push')}
-              <span>{t('ui.remoteConfigurationActions.upload')}</span>
+              <RichMessage messageKey="ui.remoteConfigurationActions.push" values={{ description: <span>{t('ui.remoteConfigurationActions.upload')}</span> }} />
             </h3>
             <p>{t('ui.remoteConfigurationActions.publishesYourLocalCommitsChooseMultipleTargets')}</p>
           </div>
@@ -178,7 +182,7 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
             {soleRemote && !pushTargetIsMissing ? (
               <p className="remote-configuration__destination">
                 <strong>
-                  {soleRemote.name}/{pushDefaults.targetBranches[soleRemote.name] || snapshot.branch || '—'}
+                  {soleRemote.name}/{pushDefaults.targetBranches[soleRemote.name] || snapshot.branch || t('utils.display.noValue')}
                 </strong>
                 <small>{soleRemote.pushUrls.join('\n')}</small>
               </p>
@@ -223,7 +227,10 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
                   label: t('ui.remoteConfigurationActions.nextPush'),
                   value: selected.length
                     ? selected
-                        .map((name) => `${snapshot.branch || 'HEAD'} → ${name}/${pushDefaults.targetBranches[name] || snapshot.branch || '—'}`)
+                        .map(
+                          (name) =>
+                            `${snapshot.branch || 'HEAD'} → ${name}/${pushDefaults.targetBranches[name] || snapshot.branch || t('utils.display.noValue')}`,
+                        )
                         .join(' · ')
                     : t('ui.remoteConfigurationActions.chooseAtLeastOneTarget'),
                 })}

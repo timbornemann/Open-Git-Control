@@ -1,3 +1,4 @@
+import { hostingResultLabel } from './hostingLabels';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useI18n } from '@/i18n';
 
@@ -38,5 +39,5 @@ export function HostingStateBadge({ state }: { state: string }) {
             ? 'info'
             : 'neutral';
   const label = stateLabels[normalized];
-  return <StatusBadge tone={tone}>{label ? t(label) : state}</StatusBadge>;
+  return <StatusBadge tone={tone}>{label ? t(label) : hostingResultLabel(state, t)}</StatusBadge>;
 }

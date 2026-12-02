@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '@/i18n';
 import type { HostedRepository, HostingCapabilities, HostingRun } from '@/types/hostingDtos';
 import { HostingCiPanel } from './HostingCiPanel';
+import { HostingCiRunMeta } from './HostingCiRunList';
+import { HostingStateBadge } from './HostingStateBadge';
 import { hostedRepositoryKey, useHostingState } from './hostingState';
 
 const mocks = vi.hoisted(() => ({ request: vi.fn(), toast: vi.fn(), openExternal: vi.fn() }));
@@ -151,6 +153,25 @@ afterEach(() => {
 });
 
 describe('hosting CI workspace', () => {
+  it('shows known event and state labels in the selected language and retains provider-specific events', async () => {
+    const show = (language: 'de' | 'en') =>
+      act(() =>
+        root.render(
+          <I18nProvider language={language}>
+            <HostingCiRunMeta run={runs[1]} />
+            <HostingCiRunMeta run={{ ...runs[0], event: 'custom_ci_event' }} />
+            <HostingStateBadge state="STOPPED" />
+          </I18nProvider>,
+        ),
+      );
+    await show('de');
+    expect(host.textContent).toContain('Manueller Workflow-Lauf');
+    expect(host.textContent).toContain('gestoppt');
+    await show('en');
+    expect(host.textContent).toContain('manual workflow run');
+    expect(host.textContent).toContain('stopped');
+    expect(host.textContent).toContain('custom_ci_event');
+  });
   it('selects a run and exposes its jobs, steps, safe logs and artifact actions in the selected repository context', async () => {
     await render();
     expect(host.querySelector('[role="list"]')?.getAttribute('aria-label')).toBe('Run history');

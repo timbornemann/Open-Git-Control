@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n';
+import { RichMessage } from '@/components/ui/RichMessage';
 import type { HostingReleaseTarget } from '@/types/hostingDtos';
 
 export function HostingReleaseInspection({
@@ -17,24 +18,17 @@ export function HostingReleaseInspection({
   onSuggest: () => void;
   onTransfer: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <div className="hosting-card">
       <h3>{t('ui.hostingReleaseInspection.reviewedPublicationRevision')}</h3>
       <p>
-        {t('ui.hostingReleaseInspection.local')}
-        <code>{inspection.localSha ?? '—'}</code>
+        <RichMessage messageKey="ui.hostingReleaseInspection.local" values={{ revision: <code>{inspection.localSha ?? t('utils.display.noValue')}</code> }} />
       </p>
       <p>
-        {t('ui.hostingReleaseInspection.remote')}
-        <code>{inspection.remoteSha ?? '—'}</code>
+        <RichMessage messageKey="ui.hostingReleaseInspection.remote" values={{ revision: <code>{inspection.remoteSha ?? t('utils.display.noValue')}</code> }} />
       </p>
-      <p>
-        {t('ui.hostingReleaseInspection.ahead')}
-        {inspection.ahead}
-        {t('ui.hostingReleaseInspection.behind')}
-        {inspection.behind}
-      </p>
+      <p>{t('ui.hostingReleaseInspection.divergence', { ahead: inspection.ahead.toLocaleString(locale), behind: inspection.behind.toLocaleString(locale) })}</p>
       {inspection.pushBlockedReason && <p>{inspection.pushBlockedReason}</p>}
       <div className="hosting-actions">
         <Button variant="primary" disabled={busy || !inspection.canReleaseRemote} onClick={onPublish}>

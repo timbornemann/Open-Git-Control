@@ -116,15 +116,10 @@ export const useRepositoryRemoteSync = ({
     (timestamp: number | null) => {
       if (!timestamp) return t('generated.components.layout.hooks.userepositorydomain.not_updated_yet_67fe75b0');
       const locale = getLocale(language);
-      return (
-        t('generated.components.layout.hooks.userepositorydomain.last_updated_48292542') +
-        ': ' +
-        formatTime(timestamp, locale, {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        })
-      );
+      return t('ui.common.labelValue', {
+        label: t('generated.components.layout.hooks.userepositorydomain.last_updated_48292542'),
+        value: formatTime(timestamp, locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      });
     },
     [language, t],
   );

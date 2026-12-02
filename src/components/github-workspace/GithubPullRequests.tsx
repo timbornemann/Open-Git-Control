@@ -357,13 +357,11 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
       <div className="github-detail-panel__pagination">
         <span>{t('ui.githubPullRequests.pullRequests2', { count: filtered.length, value: filtered.length.toLocaleString(locale) })}</span>
         <div>
-          <button disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
+          <button aria-label={t('ui.common.previousPage')} disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
             ←
           </button>
-          <span>
-            {Math.min(page, pages)} / {pages}
-          </span>
-          <button disabled={page >= pages} onClick={() => setPage((value) => value + 1)}>
+          <span>{t('ui.githubPullRequests.pageOfPages', { page: Math.min(page, pages).toLocaleString(locale), pages: pages.toLocaleString(locale) })}</span>
+          <button aria-label={t('ui.common.nextPage')} disabled={page >= pages} onClick={() => setPage((value) => value + 1)}>
             →
           </button>
         </div>

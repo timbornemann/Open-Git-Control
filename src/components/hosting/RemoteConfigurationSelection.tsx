@@ -23,7 +23,7 @@ function profileRequirement(selected: string[], name: string, t: CatalogTranslat
   return null;
 }
 export function RemoteConfigurationSelection({ snapshot, preferences, pullConfiguration, update, disabled, setUpstream }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [profileName, setProfileName] = useState(preferences.profiles?.find((profile) => profile.id === preferences.activeProfileId)?.name ?? '');
   const activeProfile = preferences.profiles?.find((profile) => profile.id === preferences.activeProfileId);
   useEffect(() => {
@@ -109,8 +109,9 @@ export function RemoteConfigurationSelection({ snapshot, preferences, pullConfig
       </section>
       <section id="remote-profiles" className="remote-configuration__section">
         <h2>
-          {t('ui.remoteConfigurationSelection.pushProfiles')}
-          {preferences.profiles?.length ? ` (${preferences.profiles.length})` : ''}
+          {preferences.profiles?.length
+            ? t('ui.common.labelCount', { label: t('ui.remoteConfigurationSelection.pushProfiles'), count: preferences.profiles.length.toLocaleString(locale) })
+            : t('ui.remoteConfigurationSelection.pushProfiles')}
         </h2>
         <p>{t('ui.remoteConfigurationSelection.profilesSaveTargetsAndBranchMappingsTags')}</p>
         <label>

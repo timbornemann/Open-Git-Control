@@ -126,18 +126,9 @@ export function PublicationSetupFields({ step, context, selection, connection, c
                   });
                 }}
               >
-                <option value="https:connection">
-                  {t('ui.publicationSetupFields.https')}
-                  {t('ui.publicationSetupFields.selectedAppAccount')}
-                </option>
-                <option value="https:system">
-                  {t('ui.publicationSetupFields.https')}
-                  {t('ui.publicationSetupFields.systemCredentials')}
-                </option>
-                <option value="ssh:system">
-                  {t('ui.publicationSetupFields.ssh')}
-                  {t('ui.publicationSetupFields.systemKeys')}
-                </option>
+                <option value="https:connection">{t('ui.publicationSetupFields.selectedAppAccount')}</option>
+                <option value="https:system">{t('ui.publicationSetupFields.systemCredentials')}</option>
+                <option value="ssh:system">{t('ui.publicationSetupFields.systemKeys')}</option>
               </select>
             </label>
           </div>

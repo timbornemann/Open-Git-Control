@@ -53,6 +53,15 @@ const resultLabels: Record<string, string> = {
   neutral: 'ui.resultStates.neutral',
   skipped: 'ui.resultStates.skipped',
   stale: 'ui.resultStates.stale',
+  stopped: 'ui.resultStates.stopped',
+  scheduled: 'ui.resultStates.scheduled',
+  waiting_for_resource: 'ui.resultStates.waiting_for_resource',
+  preparing: 'ui.resultStates.preparing',
+  blocked: 'ui.resultStates.blocked',
+  expired: 'ui.resultStates.expired',
+  notrun: 'ui.resultStates.notrun',
+  superseded: 'ui.resultStates.superseded',
+  inprogress: 'ui.resultStates.in_progress',
   unknown: 'ui.resultStates.unknown',
   timed_out: 'ui.resultStates.timed_out',
   action_required: 'ui.resultStates.action_required',
@@ -66,6 +75,15 @@ const resultLabels: Record<string, string> = {
   closed: 'ui.resultStates.closed',
   merged: 'ui.resultStates.merged',
 };
+
+// Hosting providers can add events. Keep unrecognized identifiers available for diagnosis.
+export function workflowEventLabel(event: string, t: CatalogTranslateFn) {
+  const name = event.toLowerCase();
+  if (!/^[a-z_]+$/.test(name)) return event;
+  const key = 'ui.workflowEvents.' + name;
+  const label = t(key);
+  return label === key ? event : label;
+}
 
 export function hostingResultLabel(state: string, t: CatalogTranslateFn) {
   const key = resultLabels[state.toLowerCase()];

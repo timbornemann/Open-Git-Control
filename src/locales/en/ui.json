@@ -1,4 +1,31 @@
 {
+  "workflowEvents": {
+    "push": "push",
+    "pull_request": "pull request",
+    "pull_request_target": "pull request on the target branch",
+    "workflow_dispatch": "manual workflow run",
+    "repository_dispatch": "repository dispatch",
+    "workflow_run": "workflow run",
+    "workflow_call": "reusable workflow",
+    "schedule": "schedule",
+    "scheduled": "scheduled",
+    "manual": "manual",
+    "web": "web interface",
+    "api": "API",
+    "trigger": "trigger",
+    "pipeline": "pipeline",
+    "parent_pipeline": "parent pipeline",
+    "merge_request_event": "merge request",
+    "issue_comment": "issue comment",
+    "issues": "issues",
+    "release": "release",
+    "create": "branch or tag creation",
+    "delete": "branch or tag deletion",
+    "tag_push": "tag push",
+    "pull_request_review": "pull request review",
+    "pull_request_review_comment": "pull request review comment",
+    "unknown": "unknown"
+  },
   "conflictEditorPanel": {
     "inconsistentMarkers": "Warning: Incomplete or unbalanced conflict markers detected. Comparison view is paused until all {start} / {separator} / {end} markers are consistent."
   },
@@ -789,7 +816,8 @@
     "success": "Success",
     "failure": "Failure",
     "cancelled": "Cancelled",
-    "branch": "Branch"
+    "branch": "Branch",
+    "runMetadata": "{branch} · {event} · {date}"
   },
   "githubCatalog": {
     "repositories": "Repositories",
@@ -881,7 +909,8 @@
     },
     "repository": "Repository",
     "head": "Head",
-    "draft2": " · Draft"
+    "draft2": " · Draft",
+    "pageOfPages": "{page} / {pages}"
   },
   "githubRepoContextMenu": {
     "couldNotOpenTheFolder": "Could not open the folder.",
@@ -1064,8 +1093,8 @@
     "inputsJson": "Inputs (JSON)"
   },
   "hostingCiWorkflowField": {
-    "someWorkflowFilesCouldNotBeRead": "Some workflow files could not be read: ",
-    "localWorkflowsCouldNotBeLoaded": "Local workflows could not be loaded: ",
+    "someWorkflowFilesCouldNotBeRead": "Some workflow files could not be read: {paths}",
+    "localWorkflowsCouldNotBeLoaded": "Local workflows could not be loaded: {error}",
     "workflowPipeline": "Workflow / pipeline",
     "enterManually": "Enter manually",
     "refreshLocalWorkflows": "Refresh local workflows",
@@ -1162,10 +1191,9 @@
     "createTagOnRemoteRevision": "Create tag on remote revision",
     "suggestNextVersionTag": "Suggest next version tag",
     "pushLocalRevisionFirst": "Push local revision first",
-    "local": "Local: ",
-    "remote": "Remote: ",
-    "ahead": "Ahead ",
-    "behind": " · Behind "
+    "local": "Local: {revision}",
+    "remote": "Remote: {revision}",
+    "divergence": "Ahead {ahead} · Behind {behind}"
   },
   "hostingReleaseList": {
     "attachments": "Attachments",
@@ -1403,16 +1431,16 @@
   },
   "remoteAddressEditor": {
     "remoteName": "Remote name",
-    "nameFor": "Name for ",
+    "nameFor": "Name for {name}",
     "rename": "Rename",
     "thisNameIsAlreadyInUse": "This name is already in use.",
-    "addressesFor": "Addresses for ",
+    "addressesFor": "Addresses for {name}",
     "repositoryAddress": "Repository address",
-    "fetchUrlFor": "Fetch URL for ",
+    "fetchUrlFor": "Fetch URL for {name}",
     "httpsOrSshCloneUrlForFetch": "HTTPS or SSH clone URL for fetch, pull and, by default, push.",
     "additionalFetchAddresses": "Additional fetch addresses",
     "differentPushAddressesOptional": "Different push addresses (optional)",
-    "pushUrlsFor": "Push URLs for ",
+    "pushUrlsFor": "Push URLs for {name}",
     "leaveEmptyToUseTheRepositoryAddress": "Leave empty to use the repository address. For multiple addresses, enter one per line.",
     "applyAddresses": "Apply addresses",
     "appliesImmediatelyToThisRepositoryDoesNot": "Applies immediately to this repository. Does not start a transfer.",
@@ -1463,11 +1491,11 @@
     "chooseAtLeastOneTarget": "Choose at least one target",
     "activeProfile": "Active profile",
     "tagsAreSelectedSeparatelyPushingToA": "Tags are selected separately. Pushing to a backup does not change your upstream.",
-    "fetch": "Fetch ",
+    "fetch": "Fetch {description}",
     "fetch2": "Fetch",
-    "pull": "Pull ",
+    "pull": "Pull {description}",
     "pull2": "Pull",
-    "push": "Push ",
+    "push": "Push {description}",
     "push2": "Push",
     "actionSelectionMode": "{action} selection mode",
     "activeProfileName": "Active profile: {name}",
@@ -3317,17 +3345,15 @@
     "existingRemotesAreKeptAlongsideThisConnection": "Existing remotes are kept alongside this connection.",
     "originIsTheUsualFirstConnection": "origin is the usual first connection.",
     "transportAuthentication": "Transport & authentication",
-    "selectedAppAccount": "Selected app account",
-    "systemCredentials": "System credentials",
-    "systemKeys": "System keys",
+    "selectedAppAccount": "HTTPS · Selected app account",
+    "systemCredentials": "HTTPS · System credentials",
+    "systemKeys": "SSH · System keys",
     "useAsNewPrimaryTarget": "Use as new primary target",
     "hostingFetchPullPushDefaultsAndTracking": "Hosting, fetch, pull, push defaults and tracking stay as configured. This publication alone uses the new connection.",
     "afterVerifiedUploadThisConnectionBecomesThe": "After verified upload, this connection becomes the default and the published branch gets tracking.",
     "uncommittedFileChanges": "uncommitted file changes",
     "onlyCommitsAreUploadedCommitTheseChanges": "Only commits are uploaded. Commit these changes in Staging first if needed.",
-    "openStaging": "Open staging",
-    "https": "HTTPS · ",
-    "ssh": "SSH · "
+    "openStaging": "Open staging"
   },
   "publicationSummary": {
     "hostingTarget": "Hosting target",
@@ -4309,12 +4335,11 @@
   },
   "pullRequestPanel": {
     "draft": "Draft",
-    "trigger": "Trigger: ",
-    "duration": " | Duration: ",
     "merge": "Merge",
     "squash": "Squash",
     "rebase": "Rebase",
-    "elapsedMinutesSeconds": "{minutes}m {seconds}s"
+    "elapsedMinutesSeconds": "{minutes}m {seconds}s",
+    "workflowMeta": "Trigger: {event} | Duration: {duration}"
   },
   "useAppState": {
     "secretScanAllowlist": "secret-scan allowlist",
@@ -4718,7 +4743,9 @@
     "loading": "Loading …",
     "name": "Name",
     "next": "Next",
-    "retry": "Retry"
+    "retry": "Retry",
+    "previousPage": "Previous page",
+    "nextPage": "Next page"
   },
   "paletteKeywords": {
     "repository-analytics": "analytics|statistics|statistik|analyse|hotspots|churn|contributions",
@@ -5074,7 +5101,15 @@
     "conflict": "conflict",
     "open": "open",
     "closed": "closed",
-    "merged": "merged"
+    "merged": "merged",
+    "stopped": "stopped",
+    "scheduled": "scheduled",
+    "waiting_for_resource": "waiting for resource",
+    "preparing": "preparing",
+    "blocked": "blocked",
+    "expired": "expired",
+    "notrun": "not run",
+    "superseded": "superseded"
   },
   "plannerDefaultTags": {
     "idea": "Idea",

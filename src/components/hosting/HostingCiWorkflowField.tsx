@@ -3,6 +3,7 @@ import { Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { useGitStore } from '@/contexts/AppStateContext';
+import { localizeError } from '@/shared/utilityMessages';
 import { useI18n } from '@/i18n';
 import { hostingClient } from '@/services/hostingClient';
 import type { HostedRepository, HostingLocalWorkflows } from '@/types/hostingDtos';
@@ -49,15 +50,16 @@ export function HostingCiWorkflowField({
           }
           if (next.issues.length)
             callbacks.current.onToast(
-              callbacks.current.t('ui.hostingCiWorkflowField.someWorkflowFilesCouldNotBeRead') +
-                [...new Set(next.issues.map((issue) => issue.filePath))].join(', ').slice(0, 300),
+              callbacks.current.t('ui.hostingCiWorkflowField.someWorkflowFilesCouldNotBeRead', {
+                paths: [...new Set(next.issues.map((issue) => issue.filePath))].join(', ').slice(0, 300),
+              }),
               true,
             );
         })
         .catch((error: unknown) => {
           if (active)
             callbacks.current.onToast(
-              callbacks.current.t('ui.hostingCiWorkflowField.localWorkflowsCouldNotBeLoaded') + String(error instanceof Error ? error.message : error),
+              callbacks.current.t('ui.hostingCiWorkflowField.localWorkflowsCouldNotBeLoaded', { error: localizeError(error, callbacks.current.t) }),
               true,
             );
         })

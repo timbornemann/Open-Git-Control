@@ -17,6 +17,7 @@ import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { useI18n } from '@/i18n';
 import { formatDateTime } from '@/utils/dateTime';
 import type { HostingRun, HostingStatus } from '@/types/hostingDtos';
+import { workflowEventLabel } from './hostingLabels';
 import { HostingStateBadge } from './HostingStateBadge';
 
 export const isHostingRunActive = (run: HostingRun) =>
@@ -60,7 +61,7 @@ export function HostingCiRunMeta({ run }: { run: HostingRun }) {
           <code>{run.headSha.slice(0, 8)}</code>
         </span>
       )}
-      {run.event && <span>{run.event}</span>}
+      {run.event && <span>{workflowEventLabel(run.event, t)}</span>}
       {run.createdAt && Number.isFinite(new Date(run.createdAt).getTime()) && (
         <time dateTime={run.createdAt}>
           <Clock3 size={12} aria-hidden="true" />
