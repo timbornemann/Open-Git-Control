@@ -255,7 +255,8 @@ export class BitbucketCloudAdapter extends BaseHostingAdapter {
     });
     return {
       merged: result.state === 'MERGED',
-      message: result.state === 'MERGED' ? 'Merged' : nativeMessage('backend.bitbucketCloudAdapter.bitbucketDidNotMergePullRequest'),
+      message:
+        result.state === 'MERGED' ? nativeMessage('hostingLabels.merged') : nativeMessage('backend.bitbucketCloudAdapter.bitbucketDidNotMergePullRequest'),
       sha: string(object(result.merge_commit).hash) || undefined,
     };
   }
@@ -267,7 +268,7 @@ export class BitbucketCloudAdapter extends BaseHostingAdapter {
     return {
       id: string(row.uuid),
       number: string(row.build_number),
-      name: string(object(target.selector).pattern, `Pipeline ${string(row.build_number)}`),
+      name: string(object(target.selector).pattern, nativeMessage('hostingLabels.numberedPipeline', { number: string(row.build_number) })),
       status: state.name === 'COMPLETED' ? 'completed' : state.name === 'IN_PROGRESS' ? 'in_progress' : string(state.name).toLowerCase(),
       conclusion: name
         ? (({ successful: 'success', failed: 'failure', stopped: 'cancelled', expired: 'timed_out' } as Record<string, string>)[name] ?? name)

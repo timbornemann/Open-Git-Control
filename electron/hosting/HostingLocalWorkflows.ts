@@ -130,7 +130,7 @@ export async function discoverLocalHostingWorkflows(repoPath: string, provider: 
     }
   } else if (provider === 'gitlab' && (await exists('.gitlab-ci.yml'))) {
     // The dispatch API creates a pipeline for a ref, not for a local job name.
-    if (await read('.gitlab-ci.yml')) add({ id: '', name: 'Pipeline', filePath: '.gitlab-ci.yml' });
+    if (await read('.gitlab-ci.yml')) add({ id: '', name: nativeMessage('hostingLabels.pipeline'), filePath: '.gitlab-ci.yml' });
   }
   assertCurrent();
   return result;

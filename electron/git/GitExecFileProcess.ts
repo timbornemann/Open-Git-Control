@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { spawn } from 'node:child_process';
 import type { ExecFileAsyncResult, GitExecFileOptions } from './GitProcessTypes';
@@ -24,7 +25,7 @@ export function runGitExecFile(file: string, args: string[], options: GitExecFil
       const available = Math.max(0, options.maxBuffer - lengths[stream]);
       if (data.length > available) {
         if (available) chunks.push(data.subarray(0, available));
-        failure = Object.assign(new RangeError(`${stream} maxBuffer length exceeded`), { code: 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' });
+        failure = Object.assign(new RangeError(nativeMessage('gitError.maxBuffer', { stream })), { code: 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' });
         stop();
       } else {
         lengths[stream] += data.length;

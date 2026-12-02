@@ -253,6 +253,9 @@
     "invalidMetadata": "The update was blocked because the release metadata is invalid."
   },
   "autoCommit": {
+    "planningFailed": "AI planning failed.",
+    "planningBudgetExhausted": "AI planning budget exhausted.",
+    "contextBudgetExceeded": "Complete change overview exceeds the model context budget.",
     "snapshot": "Capturing changes …",
     "conflicts": "The repository has conflicts. Resolve them first.",
     "clean": "The working tree is clean. No commits are needed.",
@@ -305,6 +308,15 @@
       "other": "The AI request timed out after {seconds} seconds."
     },
     "saveKey": "Missing API key for {provider}. Save it in Settings."
+  },
+  "unknownValue": "unknown",
+  "hostingLabels": {
+    "merged": "Merged",
+    "check": "Check",
+    "workflow": "Workflow",
+    "pipeline": "Pipeline",
+    "numberedPipeline": "Pipeline {number}",
+    "releases": "Releases"
   },
   "github": {
     "release": {
@@ -1094,6 +1106,7 @@
       "repositoryFileRequestRequired": "A repository file request is required."
     },
     "repositoryFiles": {
+      "entryExists": "EEXIST: The file or directory already exists.",
       "fileTooLargeMarkdownPreview": "File is too large for Markdown preview.",
       "targetPathNotFile": "Target path is not a file.",
       "workingTreeFilesNotAddressedByGitRevision": "Working tree files are not addressed by a Git revision spec.",
@@ -2014,6 +2027,7 @@
       "invalidRepositoryFileSource": "Invalid repository file source."
     },
     "gitHistory": {
+      "unknownAuthor": "Unknown",
       "stagedBlameCannotTargetCommit": "Staged blame cannot target a commit.",
       "invalidBlameSource": "Invalid blame source.",
       "invalidFileHistoryOffset": "Invalid file history offset.",
@@ -2566,8 +2580,8 @@
       "commandDidNotStopInTimeForceStopping": "Command did not stop in time; force-stopping it.",
       "couldNotSendSignalDetail": "Could not send {signal}: {detail}",
       "taskkillExitedCodeValue": "taskkill exited with code {value}.",
-      "couldNotValueProcessTreeMessage": "Could not {value} process tree: {message}",
-      "couldNotValueProcessTreeDetail": "Could not {value} process tree: {detail}",
+      "stopProcessTreeFailed": "Could not stop process tree: {detail}",
+      "forceStopProcessTreeFailed": "Could not force-stop process tree: {detail}",
       "commandCouldNotStarted": "Command could not be started.",
       "commandCompletedSuccessfully": "Command completed successfully.",
       "commandStoppedByUser": "Command stopped by user.",
@@ -2729,12 +2743,15 @@
   "authorization": {
     "noActive": "No repository selected. Requested repository: {requested}.",
     "noActiveForAction": "No repository selected while handling {action}. Requested repository: {requested}.",
+    "notProvided": "(not provided)",
     "noPaths": "No repository selected. Requested repository: \"(not provided)\".",
     "noPathsForAction": "No repository selected while handling {action}. Requested repository: \"(not provided)\".",
     "different": "Requested repository is not the active repository. Requested repository: {requested}. Active repository: {active}.",
     "differentForAction": "Requested repository is not the active repository while handling {action}. Requested repository: {requested}. Active repository: {active}."
   },
   "gitError": {
+    "commandExit": "git {args} exited with code {code}",
+    "maxBuffer": "{stream} maxBuffer length exceeded",
     "unknown": "Unknown git error"
   },
   "repositoryData": {

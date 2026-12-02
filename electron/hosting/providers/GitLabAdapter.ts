@@ -224,7 +224,7 @@ export class GitLabAdapter extends BaseHostingAdapter {
     const merged = data.state === 'merged';
     return {
       merged,
-      message: merged ? 'Merged' : nativeMessage('backend.gitLabAdapter.gitlabDidNotMergeMergeRequest'),
+      message: merged ? nativeMessage('hostingLabels.merged') : nativeMessage('backend.gitLabAdapter.gitlabDidNotMergeMergeRequest'),
       sha: string(data.merge_commit_sha ?? data.squash_commit_sha) || undefined,
     };
   }
@@ -234,7 +234,7 @@ export class GitLabAdapter extends BaseHostingAdapter {
     return {
       id: string(row.id),
       number: string(row.iid ?? row.id),
-      name: string(row.name, `Pipeline ${string(row.id)}`),
+      name: string(row.name, nativeMessage('hostingLabels.numberedPipeline', { number: string(row.id) })),
       status: done ? 'completed' : status === 'running' ? 'in_progress' : status,
       conclusion: done ? (status === 'failed' ? 'failure' : status === 'canceled' ? 'cancelled' : status) : null,
       branch: string(row.ref),

@@ -252,6 +252,9 @@
     "invalidMetadata": "Das Update wurde wegen ungültiger Release-Metadaten blockiert."
   },
   "autoCommit": {
+    "planningFailed": "Die KI-Planung ist fehlgeschlagen.",
+    "planningBudgetExhausted": "Das Zeitlimit für die KI-Planung wurde erreicht.",
+    "contextBudgetExceeded": "Die vollständige Änderungsübersicht überschreitet das Kontextlimit des Modells.",
     "snapshot": "Änderungsstände werden erfasst …",
     "conflicts": "Das Repository enthält Konflikte. Löse sie zuerst auf.",
     "clean": "Der Arbeitsbaum ist sauber. Es sind keine Commits nötig.",
@@ -304,6 +307,15 @@
       "other": "Die KI-Anfrage hat das Zeitlimit von {seconds} Sekunden überschritten."
     },
     "saveKey": "Der API-Schlüssel für {provider} fehlt. Speichere ihn in den Einstellungen."
+  },
+  "unknownValue": "unbekannt",
+  "hostingLabels": {
+    "merged": "Zusammengeführt",
+    "check": "Prüfung",
+    "workflow": "Workflow",
+    "pipeline": "Pipeline",
+    "numberedPipeline": "Pipeline {number}",
+    "releases": "Releases"
   },
   "github": {
     "release": {
@@ -1093,6 +1105,7 @@
       "repositoryFileRequestRequired": "Eine Repository-Dateiabfrage ist erforderlich."
     },
     "repositoryFiles": {
+      "entryExists": "EEXIST: Die Datei oder der Ordner existiert bereits.",
       "fileTooLargeMarkdownPreview": "Datei ist zu groß für die Markdown-Vorschau.",
       "targetPathNotFile": "Der Zielpfad ist keine Datei.",
       "workingTreeFilesNotAddressedByGitRevision": "Die Dateien im Working Tree werden nicht durch eine Git-Revisionsspezifikation angesprochen.",
@@ -2013,6 +2026,7 @@
       "invalidRepositoryFileSource": "Ungültige Repository-Quelldatei."
     },
     "gitHistory": {
+      "unknownAuthor": "Unbekannt",
       "stagedBlameCannotTargetCommit": "Staged Blame kann keinen Commit als Ziel ansteuern.",
       "invalidBlameSource": "Ungültige Blame-Quelle.",
       "invalidFileHistoryOffset": "Ungültiger Offset für die Dateiverschichte.",
@@ -2565,8 +2579,8 @@
       "commandDidNotStopInTimeForceStopping": "Befehl wurde nicht rechtzeitig gestoppt; wird erzwungen gestoppt.",
       "couldNotSendSignalDetail": "Signal {signal} konnte nicht senden: {detail}",
       "taskkillExitedCodeValue": "taskkill beendet mit Code {value}.",
-      "couldNotValueProcessTreeMessage": "Prozessbaum konnte nicht {value}: {message}",
-      "couldNotValueProcessTreeDetail": "Prozessbaum konnte nicht {value}: {detail}",
+      "stopProcessTreeFailed": "Der Prozessbaum konnte nicht beendet werden: {detail}",
+      "forceStopProcessTreeFailed": "Das Beenden des Prozessbaums konnte nicht erzwungen werden: {detail}",
       "commandCouldNotStarted": "Befehl konnte nicht gestartet werden.",
       "commandCompletedSuccessfully": "Befehl erfolgreich abgeschlossen.",
       "commandStoppedByUser": "Befehl durch Benutzer abgebrochen.",
@@ -2720,12 +2734,15 @@
   "authorization": {
     "noActive": "Kein Repository ausgewählt. Angefordertes Repository: {requested}.",
     "noActiveForAction": "Bei der Verarbeitung von {action} ist kein Repository ausgewählt. Angefordertes Repository: {requested}.",
+    "notProvided": "(nicht angegeben)",
     "noPaths": "Kein Repository ausgewählt. Angefordertes Repository: \"(nicht angegeben)\".",
     "noPathsForAction": "Bei der Verarbeitung von {action} ist kein Repository ausgewählt. Angefordertes Repository: \"(nicht angegeben)\".",
     "different": "Das angeforderte Repository ist nicht das aktive Repository. Angefordertes Repository: {requested}. Aktives Repository: {active}.",
     "differentForAction": "Das angeforderte Repository ist bei der Verarbeitung von {action} nicht das aktive Repository. Angefordertes Repository: {requested}. Aktives Repository: {active}."
   },
   "gitError": {
+    "commandExit": "git {args} wurde mit Code {code} beendet",
+    "maxBuffer": "Die maximale Puffergröße für {stream} wurde überschritten.",
     "unknown": "Unbekannter Git-Fehler"
   },
   "repositoryData": {

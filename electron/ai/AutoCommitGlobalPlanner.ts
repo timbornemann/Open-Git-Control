@@ -1,4 +1,5 @@
-import { NativeMessageError } from '../../src/shared/nativeTranslation';
+import { nativeErrorMessage } from '../main-process/nativeMessage';
+import { nativeText, NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { AppSettings } from '../settings';
 import type { AiProviderClient } from './AiProviderClient';
 import type { AutoCommitContext, AutoCommitGroup, ChangeContext } from './AutoCommitPlanTypes';
@@ -58,7 +59,9 @@ export class AutoCommitGlobalPlanner {
       throw new NativeMessageError('backend.autoCommitGlobalPlanner.aiPlanMissing');
     } catch (error) {
       this.ensureActive();
-      throw new AiPlanningUnavailable(error instanceof Error ? error.message : 'AI planning failed.');
+      throw new AiPlanningUnavailable(
+        error instanceof Error ? nativeErrorMessage(error, this.settings.language) : nativeText(this.settings.language, 'autoCommit.planningFailed'),
+      );
     } finally {
       this.aiMs = Date.now() - started;
     }
@@ -67,7 +70,7 @@ export class AutoCommitGlobalPlanner {
   private async call(systemPrompt: string, userPrompt: string): Promise<string> {
     this.ensureActive();
     const remaining = this.deadline - Date.now();
-    if (remaining <= 0 || this.failed) throw new AiPlanningUnavailable('AI planning budget exhausted.');
+    if (remaining <= 0 || this.failed) throw new AiPlanningUnavailable(nativeText(this.settings.language, 'autoCommit.planningBudgetExhausted'));
     this.calls += 1;
     return this.provider.generateText({
       settings: this.settings,
@@ -146,7 +149,7 @@ export class AutoCommitGlobalPlanner {
       changes: context.changes.map((change) => ({ id: change.id, path: change.path, source: change.source, summary: change.summary?.slice(0, 80) })),
       relationships: context.relationships,
     });
-    if (Buffer.byteLength(minimal) > budget) throw new AiPlanningUnavailable('Complete change overview exceeds the model context budget.');
+    if (Buffer.byteLength(minimal) > budget) throw new AiPlanningUnavailable(nativeText(this.settings.language, 'autoCommit.contextBudgetExceeded'));
     return minimal;
   }
 

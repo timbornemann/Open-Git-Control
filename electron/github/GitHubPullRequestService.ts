@@ -88,7 +88,7 @@ export class GitHubPullRequestService {
     return {
       sha: data.sha,
       merged,
-      message: data.message || (merged ? 'Merged' : nativeMessage('output.gitHubPullRequest.githubDidNotMergePullRequest')),
+      message: data.message || (merged ? nativeMessage('hostingLabels.merged') : nativeMessage('output.gitHubPullRequest.githubDidNotMergePullRequest')),
     };
   }
 }

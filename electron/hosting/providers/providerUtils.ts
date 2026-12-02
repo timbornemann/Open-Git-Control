@@ -278,7 +278,7 @@ export abstract class BaseHostingAdapter implements HostingAdapter {
     return unsupported(nativeMessage('backend.providerUtils.ciRetry'));
   }
   async releases(_input: Input<'releases'>): Promise<Output<'releases'>> {
-    return unsupported('Releases');
+    return unsupported(nativeMessage('hostingLabels.releases'));
   }
   async releaseAssets(_input: Input<'releaseAssets'>): Promise<Output<'releaseAssets'>> {
     return unsupported(nativeMessage('backend.providerUtils.releaseAssets'));

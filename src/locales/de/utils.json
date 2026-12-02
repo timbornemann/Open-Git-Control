@@ -76,6 +76,7 @@
     "linuxCommand": "Projektbefehl für Linux"
   },
   "gitFailure": {
+    "outputLabel": "Git-Ausgabe:",
     "protected-branch": "Dieser Hauptbranch ist vor dem lokalen Löschen geschützt. Du kannst weiterhin auf ihn wechseln und ihn aktualisieren.",
     "git-missing": "Git ist nicht installiert oder lässt sich nicht ausführen. Prüfe es in der Werkzeugverwaltung.",
     "lfs-missing": "Für diese Datei oder Übertragung wird Git LFS benötigt. Prüfe die optionale Installation.",

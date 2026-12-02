@@ -20,6 +20,9 @@ import { runGitLineConsumer } from './GitLineConsumer';
 const MAX_STREAM_LINE_BYTES = 1024 * 1024;
 const MAX_STREAM_OUTPUT_BYTES = 8 * 1024 * 1024;
 
+const commandExitMessage = (args: string[], code: number | null): string =>
+  nativeMessage('gitError.commandExit', { args: args.join(' '), code: code ?? nativeMessage('unknownValue') });
+
 export class GitSpawnOperations {
   runBuffer(repoPath: string, args: string[], options: GitBufferRunOptions, signal: AbortSignal): Promise<Buffer> {
     return new Promise<Buffer>((resolve, reject) => {
@@ -82,7 +85,7 @@ export class GitSpawnOperations {
             return;
           }
           if (code !== 0) {
-            reject(new Error(redactGitSensitiveText((stderr || `git ${args.join(' ')} exited with code ${code}`).trim())));
+            reject(new Error(redactGitSensitiveText((stderr || commandExitMessage(args, code)).trim())));
             return;
           }
           resolve(Buffer.concat(chunks));
@@ -136,7 +139,7 @@ export class GitSpawnOperations {
             return;
           }
 
-          const message = redactGitSensitiveText((stderr || stdout || `git ${args.join(' ')} exited with code ${code}`).trim());
+          const message = redactGitSensitiveText((stderr || stdout || commandExitMessage(args, code)).trim());
           reject(new Error(message));
         });
       });
@@ -198,7 +201,7 @@ export class GitSpawnOperations {
           // --no-index uses exit code 1 for a successful diff with changes.
           const hasNoIndexChanges = code === 1 && args[0] === 'diff' && args.includes('--no-index');
           if (code !== 0 && !hasNoIndexChanges && !truncated && closeSignal == null) {
-            reject(new Error(redactGitSensitiveText((stderr || `git ${args.join(' ')} exited with code ${code}`).trim())));
+            reject(new Error(redactGitSensitiveText((stderr || commandExitMessage(args, code)).trim())));
             return;
           }
           let text = Buffer.concat(chunks).toString('utf8');
@@ -222,7 +225,7 @@ export class GitSpawnOperations {
 
   async streamOutput(repoPath: string, args: string[], onLine: (line: string) => void, signal: AbortSignal, envOverrides?: NodeJS.ProcessEnv): Promise<string> {
     const result = await this.streamResult(repoPath, args, onLine, signal, envOverrides);
-    if (result.exitCode !== 0) throw new Error((result.stderr || result.stdout || `git ${args.join(' ')} exited with code ${result.exitCode}`).trim());
+    if (result.exitCode !== 0) throw new Error((result.stderr || result.stdout || commandExitMessage(args, result.exitCode)).trim());
     return result.stdout.trimEnd();
   }
 
@@ -382,7 +385,13 @@ export class GitSpawnOperations {
           success: false,
           error:
             details ||
-            redactGitSensitiveText(nativeMessage('output.gitSpawnOperations.gitCloneExitedCodeCodeSourceCloneUrlTarget', { code, cloneUrl, repoPath })),
+            redactGitSensitiveText(
+              nativeMessage('output.gitSpawnOperations.gitCloneExitedCodeCodeSourceCloneUrlTarget', {
+                code: code ?? nativeMessage('unknownValue'),
+                cloneUrl,
+                repoPath,
+              }),
+            ),
         });
       });
 

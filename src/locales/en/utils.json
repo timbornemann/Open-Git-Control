@@ -72,6 +72,7 @@
     "linuxCommand": "project command for Linux"
   },
   "gitFailure": {
+    "outputLabel": "Git Output:",
     "protected-branch": "This primary branch is protected from local deletion. You can still switch to it and update it.",
     "git-missing": "Git is missing or cannot be executed. Check it in the tool manager.",
     "lfs-missing": "This file or transfer requires Git LFS. Check the optional installation.",

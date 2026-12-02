@@ -1,9 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { createLanguageTranslations } from '@/i18nCore';
 import { describeGitFailure, explainGitNotification, notificationCopyText } from './gitFailure';
+import { createRepoUnavailableErrorMessage, formatGitOutput } from '@/shared/git/errors';
+import { isMissingRemoteBranchError } from '@/shared/git/pullErrors';
+import { parseFirstConflictPathFromGitError } from './gitParsing/conflicts';
 
 const { t: en } = createLanguageTranslations('en');
 describe('Git failure explanations', () => {
+  it('classifies German diagnostic headings even after a language change', () => {
+    const raw = 'Befehl fehlgeschlagen: git add "Authentication failed"\n' + formatGitOutput('custom Git error', 'de');
+    expect(raw).toContain('\nGit-Ausgabe: custom Git error');
+    expect(describeGitFailure(raw, en)?.kind).toBe('unknown');
+    expect(createRepoUnavailableErrorMessage('ENOENT', 'de')).toContain('\nGit-Ausgabe: ENOENT');
+    expect(isMissingRemoteBranchError(formatGitOutput("fatal: couldn't find remote ref topic", 'de'))).toBe(true);
+    expect(parseFirstConflictPathFromGitError(formatGitOutput('CONFLICT (content): Merge conflict in src/example.ts', 'de'))).toBe('src/example.ts');
+  });
+  it.each(['de', 'en'] as const)('uses the final diagnostic when a multiline filename contains a %s heading', (language) => {
+    const path = 'example\n' + formatGitOutput('Authentication failed for demo', language);
+    const raw = 'Command failed: git add "' + path + '"\n' + formatGitOutput('fatal: index.lock: File exists', 'en');
+    expect(describeGitFailure(raw, en)?.kind).toBe('locked');
+  });
   it.each([
     ['spawn git ENOENT', 'git-missing'],
     ["'git' is not recognized as an internal or external command", 'git-missing'],

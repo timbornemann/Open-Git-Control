@@ -257,14 +257,12 @@ export class RepositoryRunService {
 
     if (process.platform === 'win32') {
       const args = ['/pid', String(child.pid), '/t', ...(force ? ['/f'] : [])];
+      const failureKey = force ? 'output.repositoryRun.forceStopProcessTreeFailed' : 'output.repositoryRun.stopProcessTreeFailed';
       let killer: ReturnType<typeof spawn>;
       try {
         killer = spawn(windowsSystemExecutable('taskkill.exe'), args, { windowsHide: true });
       } catch (error) {
-        this.appendSystemLine(
-          run,
-          nativeMessage('output.repositoryRun.couldNotValueProcessTreeDetail', { value: force ? 'force-stop' : 'stop', detail: nativeErrorMessage(error) }),
-        );
+        this.appendSystemLine(run, nativeMessage(failureKey, { detail: nativeErrorMessage(error) }));
         if (!force) this.escalateStop(run);
         return;
       }
@@ -275,11 +273,9 @@ export class RepositoryRunService {
         this.appendSystemLine(run, message);
         if (!force) this.escalateStop(run);
       };
-      killer.once('error', (error) =>
-        handleFailure(nativeMessage('output.repositoryRun.couldNotValueProcessTreeMessage', { value: force ? 'force-stop' : 'stop', message: error.message })),
-      );
+      killer.once('error', (error) => handleFailure(nativeMessage(failureKey, { detail: nativeErrorMessage(error) })));
       killer.once('close', (code) => {
-        if (code !== 0) handleFailure(nativeMessage('output.repositoryRun.taskkillExitedCodeValue', { value: code ?? 'unknown' }));
+        if (code !== 0) handleFailure(nativeMessage('output.repositoryRun.taskkillExitedCodeValue', { value: code ?? nativeMessage('unknownValue') }));
       });
       return;
     }

@@ -59,7 +59,7 @@ export function registerGitHandlers({
       .trim()
       .toLowerCase() === 'commit';
   const gitCommandAction = (channel: IpcChannel.GitCommand | IpcChannel.GitCommandForRepo, commandName: unknown): string =>
-    `${channel}: ${String(commandName || '').trim() || '(not provided)'}`;
+    `${channel}: ${String(commandName || '').trim() || nativeMessage('authorization.notProvided')}`;
 
   const secretScanPushGuard = registerSecretScanPushGuard({
     gitService,

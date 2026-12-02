@@ -162,7 +162,8 @@ export class AiAutoCommitRunSession {
       try {
         context = await builder.build(snapshot);
       } catch (error) {
-        if (error instanceof Error && /AI .*exceeds.*budget|Git stream line exceeded/.test(error.message)) throw new AiPlanningUnavailable(error.message);
+        if (error instanceof Error && /AI .*exceeds.*budget|Git stream line exceeded/.test(error.message))
+          throw new AiPlanningUnavailable(nativeErrorMessage(error, this.settings.language));
         throw error;
       }
       this.metrics.contextMs = Date.now() - started;

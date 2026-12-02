@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type {
   CheckRunApi,
@@ -15,12 +16,12 @@ import type {
 
 const mapWorkflowRun = (run: WorkflowRunApi): GithubWorkflowRunDto => ({
   id: run.id,
-  name: run.name || run.display_title || 'Workflow',
+  name: run.name || run.display_title || nativeMessage('hostingLabels.workflow'),
   status: (run.status || 'pending') as WorkflowRunState,
   conclusion: (run.conclusion ?? null) as WorkflowRunConclusion,
-  event: run.event || 'unknown',
+  event: run.event || nativeMessage('unknownValue'),
   htmlUrl: run.html_url,
-  workflowName: run.display_title || run.name || 'Workflow',
+  workflowName: run.display_title || run.name || nativeMessage('hostingLabels.workflow'),
   branch: run.head_branch || '',
   headSha: run.head_sha || '',
   createdAt: run.created_at,
@@ -172,7 +173,7 @@ export class GitHubWorkflowService {
 
     const checkRuns = checkRunData.map((run): GithubCheckRunDto => ({
       id: run.id,
-      name: run.name || run.app?.name || 'Check',
+      name: run.name || run.app?.name || nativeMessage('hostingLabels.check'),
       status: (run.status || 'pending') as CheckRunStatus,
       conclusion: (run.conclusion ?? null) as CheckRunConclusion,
       detailsUrl: run.details_url || run.html_url || null,

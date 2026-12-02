@@ -261,7 +261,11 @@ export class GitHubAdapter extends BaseHostingAdapter {
       this.forgejo ? 'POST' : 'PUT',
       this.forgejo ? { Do: input.method, head_commit_id: input.expectedHeadSha } : { merge_method: input.method, sha: input.expectedHeadSha },
     );
-    return { merged: this.forgejo ? true : Boolean(data.merged), message: string(data.message, 'Merged'), sha: string(data.sha) || undefined };
+    return {
+      merged: this.forgejo ? true : Boolean(data.merged),
+      message: string(data.message, nativeMessage('hostingLabels.merged')),
+      sha: string(data.sha) || undefined,
+    };
   }
   private mapRun(data: Row): HostingRun {
     const status = string(data.status);
@@ -275,7 +279,7 @@ export class GitHubAdapter extends BaseHostingAdapter {
     return {
       id: string(data.id),
       number: string(this.forgejo ? data.index_in_repo : data.run_number),
-      name: string(this.forgejo ? data.title : (data.display_title ?? data.name), 'Workflow'),
+      name: string(this.forgejo ? data.title : (data.display_title ?? data.name), nativeMessage('hostingLabels.workflow')),
       workflowId: string(data.workflow_id),
       workflowName: string(data.name ?? data.workflow_id),
       status: conclusion ? 'completed' : status === 'running' ? 'in_progress' : status,
@@ -288,16 +292,16 @@ export class GitHubAdapter extends BaseHostingAdapter {
       updatedAt: string(this.forgejo ? data.updated : data.updated_at),
     };
   }
-  private async requireFeature(feature: HostingFeature, repository: HostedRepositoryRef): Promise<void> {
+  private async requireFeature(feature: HostingFeature, repository: HostedRepositoryRef, labelKey: string): Promise<void> {
     const capabilities = await this.capabilities(repository);
     if (capabilities[feature]) return;
     const availability = capabilities.availability?.[feature];
     if (availability === 'permission') throw new HostingHttpError(403, 'permission', nativeMessage('backend.gitHubAdapter.accountCannotPerformOperation'));
     if (availability === 'disabled') throw new HostingHttpError(409, 'feature_disabled', nativeMessage('backend.gitHubAdapter.featureDisabledRepository'));
-    unsupported(feature);
+    unsupported(nativeMessage(labelKey));
   }
   async runs(input: Input<'runs'>) {
-    await this.requireFeature('runs', input.repository);
+    await this.requireFeature('runs', input.repository, 'backend.providerUtils.ciRuns');
     const page = this.forgejo ? pageNumber(input.cursor) : undefined;
     const response = await this.http.json(input.cursor && !this.forgejo ? input.cursor : `${this.path(input.repository)}/actions/runs`, {
       query: {
@@ -313,7 +317,7 @@ export class GitHubAdapter extends BaseHostingAdapter {
     };
   }
   async jobs(input: Input<'jobs'>) {
-    await this.requireFeature('jobs', input.repository);
+    await this.requireFeature('jobs', input.repository, 'backend.providerUtils.ciJobs');
     const response = await this.http.json(
       input.cursor && !this.forgejo ? input.cursor : `${this.path(input.repository)}/actions/runs/${encode(input.runId)}/jobs`,
       { query: this.forgejo ? { limit: 50, page: pageNumber(input.cursor) } : { per_page: 50 } },
@@ -385,13 +389,13 @@ export class GitHubAdapter extends BaseHostingAdapter {
     return { sha: string(statuses.sha, input.ref), state: checkState(checks, string(statuses.state, 'unknown')), checks };
   }
   async logs(input: Input<'logs'>) {
-    await this.requireFeature('logs', input.repository);
+    await this.requireFeature('logs', input.repository, 'backend.providerUtils.ciLogs');
     const path = `${this.path(input.repository)}/actions/${input.jobId ? `jobs/${encode(input.jobId)}` : `runs/${encode(input.runId)}`}/logs`;
     if (input.jobId) return this.http.textLog(path);
     return zipLogs(await this.http.download(path, {}, 32 * 1024 * 1024));
   }
   async artifacts(input: Input<'artifacts'>) {
-    await this.requireFeature('artifacts', input.repository);
+    await this.requireFeature('artifacts', input.repository, 'backend.providerUtils.ciArtifacts');
     const response = await this.http.json(
       input.cursor && !this.forgejo ? input.cursor : `${this.path(input.repository)}/actions/runs/${encode(input.runId)}/artifacts`,
       { query: this.forgejo ? { limit: 50, page: pageNumber(input.cursor) } : { per_page: 50 } },
@@ -407,7 +411,7 @@ export class GitHubAdapter extends BaseHostingAdapter {
     return { items, nextCursor: this.forgejo ? (entries.length === 50 ? String(pageNumber(input.cursor) + 1) : null) : linkCursor(response.headers) };
   }
   async downloadArtifact(input: Input<'downloadArtifact'>) {
-    await this.requireFeature('artifacts', input.repository);
+    await this.requireFeature('artifacts', input.repository, 'backend.providerUtils.ciArtifacts');
     const metadata = await this.json(`${this.path(input.repository)}/actions/artifacts/${encode(input.artifactId)}`);
     const runId = string(this.forgejo ? metadata.run_id : object(metadata.workflow_run).id);
     if (runId !== input.runId) throw new HostingHttpError(0, 'invalid_artifact', nativeMessage('backend.gitHubAdapter.artifactDoesNotBelongSelectedRun'));
@@ -415,18 +419,18 @@ export class GitHubAdapter extends BaseHostingAdapter {
     return this.http.download(`${this.path(input.repository)}/actions/artifacts/${encode(input.artifactId)}/zip`);
   }
   async dispatch(input: Input<'dispatch'>): Promise<true> {
-    await this.requireFeature('dispatch', input.repository);
+    await this.requireFeature('dispatch', input.repository, 'backend.providerUtils.manualCIStart');
     if (!input.workflow || !input.ref) throw new HostingHttpError(0, 'workflow_required', nativeMessage('backend.gitHubAdapter.workflowAndReferenceRequired'));
     await this.json(`${this.path(input.repository)}/actions/workflows/${encode(input.workflow)}/dispatches`, 'POST', { ref: input.ref, inputs: input.inputs });
     return true;
   }
   async cancelRun(input: Input<'cancelRun'>): Promise<true> {
-    await this.requireFeature('cancelRun', input.repository);
+    await this.requireFeature('cancelRun', input.repository, 'backend.providerUtils.ciCancellation');
     await this.json(`${this.path(input.repository)}/actions/runs/${encode(input.runId)}/cancel`, 'POST');
     return true;
   }
   async retryRun(input: Input<'retryRun'>): Promise<true> {
-    await this.requireFeature('retryRun', input.repository);
+    await this.requireFeature('retryRun', input.repository, 'backend.providerUtils.ciRetry');
     await this.json(`${this.path(input.repository)}/actions/runs/${encode(input.runId)}/rerun-failed-jobs`, 'POST');
     return true;
   }

@@ -1,3 +1,4 @@
+import { nativeMessage } from './nativeMessage';
 import { redactGitSensitiveText } from '../git/GitErrorFormatter';
 
 export interface FileHistoryEntry {
@@ -98,7 +99,7 @@ export function parseFileBlame(blameOutput: string): FileBlameLine[] {
 
     const commitHash = headerMatch[1];
     const lineNumber = Number(headerMatch[2]);
-    let author = 'Unknown';
+    let author = '';
     let authorTime = '';
     let summary = '';
     let content = '';
@@ -110,7 +111,7 @@ export function parseFileBlame(blameOutput: string): FileBlameLine[] {
         break;
       }
       if (metaLine.startsWith('author ')) {
-        author = metaLine.slice('author '.length).trim() || 'Unknown';
+        author = metaLine.slice('author '.length).trim();
       } else if (metaLine.startsWith('author-time ')) {
         const unixSeconds = Number(metaLine.slice('author-time '.length).trim());
         if (Number.isFinite(unixSeconds)) {
@@ -125,7 +126,7 @@ export function parseFileBlame(blameOutput: string): FileBlameLine[] {
       lineNumber,
       commitHash,
       abbrevHash: commitHash.slice(0, 8),
-      author,
+      author: author || nativeMessage('backend.gitHistory.unknownAuthor'),
       authorTime,
       summary,
       content,

@@ -72,7 +72,7 @@ public static class WorkingDirectoryEntryCreator
     private static void ThrowCreateError(int error)
     {
         if (error == 80 || error == 183)
-            throw new IOException("EEXIST: The file or directory already exists.");
+            throw new IOException("EEXIST");
         throw new Win32Exception(error);
     }
 
@@ -151,8 +151,9 @@ try {
       ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', encodedScript],
       { encoding: 'utf8', windowsHide: true, timeout: 30_000 },
       (error, _stdout, stderr) => {
-        if (error) reject(new Error(stderr?.trim() || error.message));
-        else resolve();
+        if (!error) return resolve();
+        const detail = stderr?.trim();
+        reject(detail === 'EEXIST' ? new NativeMessageError('backend.repositoryFiles.entryExists') : new Error(detail || error.message));
       },
     );
   });

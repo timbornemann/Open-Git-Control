@@ -215,7 +215,8 @@ export class BitbucketDataCenterAdapter extends BaseHostingAdapter {
     );
     return {
       merged: result.state === 'MERGED',
-      message: result.state === 'MERGED' ? 'Merged' : nativeMessage('backend.bitbucketCloudAdapter.bitbucketDidNotMergePullRequest'),
+      message:
+        result.state === 'MERGED' ? nativeMessage('hostingLabels.merged') : nativeMessage('backend.bitbucketCloudAdapter.bitbucketDidNotMergePullRequest'),
       sha: string(object(result.properties).mergeCommit) || undefined,
     };
   }

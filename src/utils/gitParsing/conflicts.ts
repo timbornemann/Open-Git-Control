@@ -1,3 +1,4 @@
+import { extractGitOutput } from '../../shared/git/errors';
 import { parsePorcelainPath } from './status';
 
 const CONFLICT_PORCELAIN_CODES = new Set(['UU', 'AA', 'DD', 'AU', 'UA', 'DU', 'UD']);
@@ -31,7 +32,9 @@ export function parseFirstConflictPathFromPorcelain(statusOutput: string): strin
 
 export function parseFirstConflictPathFromGitError(errorText: string | null | undefined): string | null {
   if (!errorText) return null;
-  const match = errorText.match(/Merge conflict in\s+([^\r\n]+?)(?:\s*Automatic|\s*Git Output:|$)/i) ?? errorText.match(/Merge conflict in\s+([^\r\n]+)/i);
+  const output = extractGitOutput(errorText);
+  const pattern = /Merge conflict in\s+([^\r\n]+?)(?:\s*Automatic|\s*Git Output:|$)/im;
+  const match = output?.match(pattern) ?? errorText.match(pattern);
   if (!match) return null;
   return match[1].trim().replace(/\s+$/, '');
 }

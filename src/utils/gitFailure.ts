@@ -4,6 +4,7 @@ import type { NotificationMessage } from '@/types/notifications';
 import { isGitCancellation } from './gitCancellation';
 import { isMissingRemoteBranchError } from '@/shared/git/pullErrors';
 import { PROTECTED_BRANCH_ERROR } from '@/shared/git/branchProtection';
+import { extractGitOutput } from '@/shared/git/errors';
 
 export type GitFailureKind =
   | 'git-missing'
@@ -25,7 +26,8 @@ export type GitFailureKind =
 
 /** Classify diagnostics, never command operands (which can contain arbitrary filenames). */
 export function describeGitFailure(raw: string, t: CatalogTranslateFn, explicitGit = false): { kind: GitFailureKind; explanation: string } | null {
-  const output = raw.includes('Git Output:') ? raw.slice(raw.lastIndexOf('Git Output:') + 11) : raw.replace(/^Command failed:\s*[^\r\n]+\r?\n/i, '');
+  const gitOutput = extractGitOutput(raw);
+  const output = gitOutput ?? raw.replace(/^Command failed:\s*[^\r\n]+\r?\n/i, '');
   const result = (kind: GitFailureKind) => ({ kind, explanation: t('utils.gitFailure.' + kind) });
   if (output.startsWith(PROTECTED_BRANCH_ERROR)) return result('protected-branch');
   if (
@@ -42,9 +44,10 @@ export function describeGitFailure(raw: string, t: CatalogTranslateFn, explicitG
     return result('lfs-missing');
   const looksGit =
     explicitGit ||
+    gitOutput !== undefined ||
     isGitCancellation(output) ||
     isMissingRemoteBranchError(output) ||
-    /Git Output:|\bCommand failed:\s*git\b|\bfatal:|\[REPO_UNAVAILABLE\]|Git operation was aborted|CONFLICT \(|could not read (?:Username|Password|from remote repository)|Authentication failed for|\[remote rejected\]|\[rejected\]/i.test(
+    /\bCommand failed:\s*git\b|\bfatal:|\[REPO_UNAVAILABLE\]|Git operation was aborted|CONFLICT \(|could not read (?:Username|Password|from remote repository)|Authentication failed for|\[remote rejected\]|\[rejected\]/i.test(
       raw,
     );
   if (!looksGit) return null;
@@ -80,7 +83,7 @@ export function describeGitFailure(raw: string, t: CatalogTranslateFn, explicitG
   if (/non-fast-forward|fetch first|tip of your current branch is behind|divergent branches/i.test(output)) return result('diverged');
   if (/index\.lock|another git process|unable to (?:create|unlink).*\.lock/i.test(output)) return result('locked');
   if (/\[REPO_UNAVAILABLE\]|not a git repository|cannot change to.*(?:No such file|does not exist)/i.test(output)) return result('repository');
-  if (!/Git Output:|\bCommand failed:\s*git\b|\bfatal:|\[remote rejected\]|\[rejected\]/i.test(raw)) return null;
+  if (gitOutput === undefined && !/\bCommand failed:\s*git\b|\bfatal:|\[remote rejected\]|\[rejected\]/i.test(raw)) return null;
   return result('unknown');
 }
 
