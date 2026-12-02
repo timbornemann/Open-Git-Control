@@ -322,6 +322,13 @@
     "saveKey": "Missing API key for {provider}. Save it in Settings."
   },
   "unknownValue": "unknown",
+  "gitHistoryEntries": {
+    "mergeBranch": "Merge branch '{source}' into {target}",
+    "editCommitMessage": "Open Git Control: edit commit message",
+    "recoverBranch": "Open-Git-Control: recover branch",
+    "rollbackAutoCommit": "rollback failed AI auto-commit",
+    "releaseTag": "Release {name}"
+  },
   "hostingLabels": {
     "merged": "Merged",
     "check": "Check",

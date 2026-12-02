@@ -1,13 +1,19 @@
 import { utilsCatalogs } from '@/shared/localization/utilsCatalogs';
+import { nativeCatalogs } from '@/shared/localization/nativeCatalogs';
 import type { AppLanguage } from '@/shared/languages';
 import type { ReleaseCommitDto, ReleaseNotesOptions } from '@/types/releaseNotes';
 
 export { buildAlgorithmicChangeListMarkdown, buildOfflineReleaseNotesMarkdown, stripEmptyBreakingChangesSections } from '@/shared/releaseNotes';
 
-const MERGE_COMMIT_PATTERN = /^(merge\b|merge pull request\b|merge branch\b)/i;
+// Repository history can contain merge subjects created under any installed language.
+const mergeSubjects = Object.values(nativeCatalogs).map(({ gitHistoryEntries }) => {
+  const parts = gitHistoryEntries.mergeBranch.split(/\{(?:source|target)\}/);
+  return new RegExp('^' + parts.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\S+') + '$', 'u');
+});
 
 export function isLikelyMergeCommit(subject: string): boolean {
-  return MERGE_COMMIT_PATTERN.test((subject || '').trim());
+  const text = (subject || '').trim();
+  return /^merge\b/i.test(text) || mergeSubjects.some((pattern) => pattern.test(text));
 }
 
 export function filterCommitsForReleaseNotes(commits: ReleaseCommitDto[], options: ReleaseNotesOptions): ReleaseCommitDto[] {

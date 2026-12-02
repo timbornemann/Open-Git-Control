@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { afterEach, describe, expect, it } from 'vitest';
 import { GitRunner } from '../GitRunner';
 import { mergeIntoBranch } from '../MergeIntoBranch';
+import { rememberNativeLanguage } from '../../main-process/settingsFile';
 import type { MergeIntoBranchRequest } from '../../../src/shared/git/merge';
 
 const roots: string[] = [];
@@ -76,12 +77,20 @@ describe('merge the current branch into another local branch with real Git', { t
     expect(fs.readFileSync(path.join(f.repo, 'feature.txt'), 'utf8')).toBe('feature\n');
   });
 
-  it.each(['default', 'noFf'] as const)('preserves both histories with a %s merge commit', async (mode) => {
+  it.each([
+    ['default', 'en', "Merge branch 'feature' into main"],
+    ['noFf', 'de', "Merge von Branch 'feature' in main"],
+  ] as const)('preserves both histories with a %s merge commit in %s', async (mode, language, subject) => {
     const f = fixture(mode === 'default');
-    await f.run({ mode });
-    expect(f.git('show', '-s', '--format=%P', 'main').split(' ')).toEqual([f.request.targetOid, f.request.sourceOid]);
-    expect(f.git('show', '-s', '--format=%s', 'main')).toBe("Merge branch 'feature' into main");
-    expect(f.git('rev-parse', 'feature')).toBe(f.request.sourceOid);
+    rememberNativeLanguage(language);
+    try {
+      await f.run({ mode });
+      expect(f.git('show', '-s', '--format=%P', 'main').split(' ')).toEqual([f.request.targetOid, f.request.sourceOid]);
+      expect(f.git('show', '-s', '--format=%s', 'main')).toBe(subject);
+      expect(f.git('rev-parse', 'feature')).toBe(f.request.sourceOid);
+    } finally {
+      rememberNativeLanguage('en');
+    }
   });
 
   it('prepares squash changes in target staging without creating a commit', async () => {

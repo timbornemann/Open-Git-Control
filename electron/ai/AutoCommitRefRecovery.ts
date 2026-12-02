@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import type { AutoCommitGitRead } from './AutoCommitSnapshot';
 
 export async function rollbackAutoCommitRef(
@@ -31,6 +32,8 @@ export async function rollbackAutoCommitRef(
   if (ownedEntries.length === 256) return 'unsafe';
   const parents = (await run(['rev-list', '--parents', '-n', '1', ownedEntries.at(-1)!.hash])).trim().split(/\s+/).slice(1);
   const args = targetRef === 'HEAD' ? ['update-ref', '--no-deref'] : ['update-ref'];
-  await run(parents[0] ? [...args, '-m', 'rollback failed AI auto-commit', targetRef, parents[0], current] : [...args, '-d', targetRef, current]);
+  await run(
+    parents[0] ? [...args, '-m', nativeMessage('gitHistoryEntries.rollbackAutoCommit'), targetRef, parents[0], current] : [...args, '-d', targetRef, current],
+  );
   return 'rolled-back';
 }

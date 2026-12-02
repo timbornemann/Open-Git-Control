@@ -1,4 +1,5 @@
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
+import { nativeMessage } from '../main-process/nativeMessage';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { CommitEditGit } from './CommitEditGit';
@@ -50,7 +51,12 @@ export async function publishRewrite(
     ].join('\n');
     ensureActive();
     // Publication is the commit point: await it even if cancellation arrives.
-    await git.input(worktree, ['update-ref', '--no-deref', '--create-reflog', '-m', 'Open Git Control: edit commit message', '--stdin'], transaction, true);
+    await git.input(
+      worktree,
+      ['update-ref', '--no-deref', '--create-reflog', '-m', nativeMessage('gitHistoryEntries.editCommitMessage'), '--stdin'],
+      transaction,
+      true,
+    );
     journal.state = 'published';
     try {
       writeJournal(journal);

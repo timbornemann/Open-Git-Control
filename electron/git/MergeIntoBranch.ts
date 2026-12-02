@@ -1,4 +1,5 @@
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
+import { nativeMessage } from '../main-process/nativeMessage';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { GitRunner } from './GitRunner';
@@ -57,7 +58,7 @@ export function mergeIntoBranch(
       assertRepositoryCurrent();
       await assertBranchState(git, repoPath, request, request.targetBranch);
       await assertCleanState(git, repoPath);
-      const message = `Merge branch '${request.sourceBranch}' into ${request.targetBranch}`;
+      const message = nativeMessage('gitHistoryEntries.mergeBranch', { source: request.sourceBranch, target: request.targetBranch });
       const args = ['merge', ...mergeModeFlags(request.mode), '--no-edit'];
       if (request.mode !== 'squash') args.push('-m', message);
       args.push(request.sourceOid);

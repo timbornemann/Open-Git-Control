@@ -31,7 +31,7 @@ export async function createHostingReleaseLocalTag(git: Git, name: string, targe
       ))
     )
       await git(['fetch', '--no-tags', '--no-write-fetch-head', '--', endpoint, targetOid], true);
-    await git(['update-ref', '-m', `Release ${name}`, ref, targetOid, '0'.repeat(targetOid.length)]);
+    await git(['update-ref', '-m', nativeMessage('gitHistoryEntries.releaseTag', { name }), ref, targetOid, '0'.repeat(targetOid.length)]);
     return { ...result, status: 'created' };
   } catch (reason) {
     // A concurrent writer can win the create-only compare-and-swap. Preserve its tag.

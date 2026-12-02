@@ -321,6 +321,13 @@
     "saveKey": "Der API-Schlüssel für {provider} fehlt. Speichere ihn in den Einstellungen."
   },
   "unknownValue": "unbekannt",
+  "gitHistoryEntries": {
+    "mergeBranch": "Merge von Branch '{source}' in {target}",
+    "editCommitMessage": "Open Git Control: Commit-Nachricht bearbeitet",
+    "recoverBranch": "Open-Git-Control: Branch wiederhergestellt",
+    "rollbackAutoCommit": "Fehlgeschlagenen automatischen KI-Commit zurückgenommen",
+    "releaseTag": "Release {name}"
+  },
   "hostingLabels": {
     "merged": "Zusammengeführt",
     "check": "Prüfung",

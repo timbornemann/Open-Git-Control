@@ -1,4 +1,5 @@
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
+import { nativeMessage } from '../main-process/nativeMessage';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { assertManagedPathAsync } from '../main-process/storageSafety';
@@ -158,7 +159,7 @@ export async function publishBranchRepair(git: GitRunner, publication: Publicati
               'update-ref',
               '--no-deref',
               '-m',
-              'Open-Git-Control: recover branch',
+              nativeMessage('gitHistoryEntries.recoverBranch'),
               ref,
               oid,
               '0'.repeat(oid.length),
