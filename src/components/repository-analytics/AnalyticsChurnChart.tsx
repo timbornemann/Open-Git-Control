@@ -85,12 +85,14 @@ function ChurnPlot({ periods, interval, onSelect, maximum }: ChartProps & { maxi
                   onKeyDown={moveChartFocus}
                   title={t('ui.analyticsChurnChart.dateAdditionsAddedDeletionsDeletedCommitsCommits', {
                     date: period.date,
+                    count: period.commits,
                     additions: format.format(period.additions),
                     deletions: format.format(period.deletions),
                     commits: format.format(period.commits),
                   })}
                   aria-label={t('ui.analyticsChurnChart.dateAdditionsAddedDeletionsDeletedCommitsCommits2', {
                     date: period.date,
+                    count: period.commits,
                     additions: format.format(period.additions),
                     deletions: format.format(period.deletions),
                     commits: format.format(period.commits),

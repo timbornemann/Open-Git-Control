@@ -26,8 +26,15 @@ export function AnalyticsLanguages({ snapshot, compact = false }: { snapshot: Pi
   const { ref, width, height } = useAnalyticsSize(430, 250);
   const project = snapshot.project;
   const ready = snapshot.sections.includes('project');
+  const fileTypeLabel = (name: string) => {
+    if (name === 'Lockfile') return t('ui.analyticsLanguages.lockfile');
+    if (name === 'Text') return t('ui.analyticsLanguages.text');
+    return name;
+  };
   const languages = groupAnalyticsLanguages(project.languages, project.lines, t('ui.analyticsLanguages.other')).map((language) => ({
     ...language,
+    language: language.members ? language.language : fileTypeLabel(language.language),
+    members: language.members?.map(fileTypeLabel),
     key: language.members ? 'text:other' : `text:${language.language}`,
     share: project.lines ? language.lines / project.lines : 0,
     color: colorFor(language.language),

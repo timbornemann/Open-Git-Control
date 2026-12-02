@@ -83,6 +83,7 @@ describe('CsvTableEditor', () => {
     renderEditor('x\n'.repeat(200_000), vi.fn());
     expect(document.querySelector('table')).not.toBeNull();
     expect(document.querySelectorAll('tbody tr')).toHaveLength(500);
+    expect(document.body.textContent).toContain('rows: 500, columns: 1');
     expect(document.body.textContent).toContain('Remaining data is preserved');
   }, 30_000);
 });

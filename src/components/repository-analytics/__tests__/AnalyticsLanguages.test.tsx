@@ -53,6 +53,23 @@ afterEach(() => {
 });
 
 describe('language and file type distribution', () => {
+  it.each([
+    ['de', 'Lockdatei'],
+    ['en', 'Lockfile'],
+  ] as const)('translates generic file types in list and tooltip labels (%s)', (language, lockfile) => {
+    const snapshot = report();
+    const lock = { language: 'Lockfile', files: 1, lines: 999 };
+    const custom = { language: '.custom', files: 1, lines: 1 };
+    snapshot.project.languages = [lock, custom];
+    render(snapshot, language);
+    expect(host.querySelector('.analytics-language-name')?.textContent).toBe(lockfile);
+    expect(host.querySelector('.analytics-language-distribution span')?.getAttribute('title')).toContain(lockfile + ' · ');
+    expect(host.querySelector('.analytics-language-item[title]')?.getAttribute('title')).toBe('.custom');
+    lock.lines = 1;
+    render(snapshot, language);
+    expect(host.querySelector('.analytics-language-item[title]')?.getAttribute('title')).toBe(lockfile + ' · .custom');
+    expect(lock.language).toBe('Lockfile');
+  });
   it('prefers one column when all types fit, uses two when needed and keeps full details reachable at small heights', () => {
     let height = 500;
     let resize!: () => void;

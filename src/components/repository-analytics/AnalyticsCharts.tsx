@@ -153,12 +153,14 @@ export function PeriodChart({
                     onKeyDown={moveChartFocus}
                     title={t('ui.analyticsCharts.dateCommitsCommitsAdditionsDeletions', {
                       date: period.date,
+                      count: period.commits,
                       commits: count(period.commits, locale),
                       additions: count(period.additions, locale),
                       deletions: count(period.deletions, locale),
                     })}
                     aria-label={t('ui.analyticsCharts.dateCommitsCommitsAdditionsDeletions2', {
                       date: period.date,
+                      count: period.commits,
                       commits: count(period.commits, locale),
                       additions: count(period.additions, locale),
                       deletions: count(period.deletions, locale),
@@ -232,17 +234,20 @@ export function ActivityCalendar({ periods, onSelect }: { periods: AnalyticsPeri
               ))}
             </div>
             <div className="analytics-calendar" style={columns} aria-label={t('ui.analyticsCharts.activityYear', { year })}>
-              {days.map((day, index) => (
-                <button
-                  key={day.date}
-                  className={`analytics-day analytics-day--${day.commits ? Math.max(1, Math.ceil((day.commits / max) * 4)) : 0}`}
-                  style={{ gridRow: ((startOffset + index) % 7) + 1, gridColumn: Math.floor((startOffset + index) / 7) + 1 }}
-                  onKeyDown={(event) => moveChartFocus(event, 1, 7)}
-                  onClick={() => onSelect(day.date)}
-                  title={t('ui.analyticsCharts.dateCommitsCommits', { date: day.date, commits: count(day.commits, locale) })}
-                  aria-label={t('ui.analyticsCharts.dateCommitsCommits', { date: day.date, commits: count(day.commits, locale) })}
-                />
-              ))}
+              {days.map((day, index) => {
+                const label = t('ui.analyticsCharts.dateCommitsCommits', { date: day.date, count: day.commits, commits: count(day.commits, locale) });
+                return (
+                  <button
+                    key={day.date}
+                    className={`analytics-day analytics-day--${day.commits ? Math.max(1, Math.ceil((day.commits / max) * 4)) : 0}`}
+                    style={{ gridRow: ((startOffset + index) % 7) + 1, gridColumn: Math.floor((startOffset + index) / 7) + 1 }}
+                    onKeyDown={(event) => moveChartFocus(event, 1, 7)}
+                    onClick={() => onSelect(day.date)}
+                    title={label}
+                    aria-label={label}
+                  />
+                );
+              })}
             </div>
           </div>
           <div className="analytics-axis analytics-calendar-axis">

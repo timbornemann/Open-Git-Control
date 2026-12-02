@@ -2884,10 +2884,22 @@
     "contributionsOverTime": "Beiträge über Zeit",
     "activityCalendar": "Aktivitätskalender",
     "year": "Jahr",
-    "dateCommitsCommitsAdditionsDeletions": "{date} · {commits} Commits · +{additions} / −{deletions}",
-    "dateCommitsCommitsAdditionsDeletions2": "{date}: {commits} Commits, +{additions}, −{deletions}",
+    "dateCommitsCommitsAdditionsDeletions": {
+      "$plural": "count",
+      "one": "{date} · {commits} Commit · +{additions} / −{deletions}",
+      "other": "{date} · {commits} Commits · +{additions} / −{deletions}"
+    },
+    "dateCommitsCommitsAdditionsDeletions2": {
+      "$plural": "count",
+      "one": "{date}: {commits} Commit, +{additions}, −{deletions}",
+      "other": "{date}: {commits} Commits, +{additions}, −{deletions}"
+    },
     "activityYear": "Aktivität {year}",
-    "dateCommitsCommits": "{date}: {commits} Commits"
+    "dateCommitsCommits": {
+      "$plural": "count",
+      "one": "{date}: {commits} Commit",
+      "other": "{date}: {commits} Commits"
+    }
   },
   "analyticsChurn": {
     "added": "Hinzugefügt",
@@ -2907,8 +2919,16 @@
     "lineChangesPerWeek": "Zeilenänderungen pro Woche",
     "lineChangesPerMonth": "Zeilenänderungen pro Monat",
     "codeChurnOverTime": "Code Churn über Zeit",
-    "dateAdditionsAddedDeletionsDeletedCommitsCommits": "{date} · +{additions} hinzugefügt · −{deletions} gelöscht · {commits} commits",
-    "dateAdditionsAddedDeletionsDeletedCommitsCommits2": "{date}: +{additions} hinzugefügt, −{deletions} gelöscht, {commits} commits"
+    "dateAdditionsAddedDeletionsDeletedCommitsCommits": {
+      "$plural": "count",
+      "one": "{date} · +{additions} hinzugefügt · −{deletions} gelöscht · {commits} Commit",
+      "other": "{date} · +{additions} hinzugefügt · −{deletions} gelöscht · {commits} Commits"
+    },
+    "dateAdditionsAddedDeletionsDeletedCommitsCommits2": {
+      "$plural": "count",
+      "one": "{date}: +{additions} hinzugefügt, −{deletions} gelöscht, {commits} Commit",
+      "other": "{date}: +{additions} hinzugefügt, −{deletions} gelöscht, {commits} Commits"
+    }
   },
   "analyticsComparisonCharts": {
     "added": "Hinzugefügt",
@@ -3089,7 +3109,9 @@
       "one": "Zeile",
       "other": "Zeilen"
     },
-    "showTypeCount": "Alle Typen anzeigen ({count})"
+    "showTypeCount": "Alle Typen anzeigen ({count})",
+    "text": "Text",
+    "lockfile": "Lockdatei"
   },
   "analyticsNavigation": {
     "analyses": "Auswertungen"
@@ -4018,7 +4040,7 @@
     "row": "Zeile",
     "column": "Spalte",
     "lastColumn": "Letzte Spalte",
-    "forResponsiveRenderingOnlyTheFirstVisibleRowCount": "Zur sicheren Darstellung werden nur die ersten {visibleRowCount} Zeilen und {visibleColumnCount} Spalten angezeigt. Weitere Daten bleiben erhalten und können in der Textansicht bearbeitet werden.",
+    "forResponsiveRenderingOnlyTheFirstVisibleRowCount": "Die Vorschau zeigt den Anfang der Tabelle (Zeilen: {visibleRowCount}, Spalten: {visibleColumnCount}). Weitere Daten bleiben erhalten und können in der Textansicht bearbeitet werden.",
     "readOnlyCsvTable": "Schreibgeschützte CSV-Tabelle",
     "editableCsvTable": "Bearbeitbare CSV-Tabelle",
     "rowNumber": "Zeilennummer",

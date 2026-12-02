@@ -4,7 +4,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '@/i18n';
 import type { AnalyticsPeriod } from '@/shared/ipc/repositoryAnalytics';
-import { PeriodChart } from '../AnalyticsCharts';
+import { AnalyticsChurnChart } from '../AnalyticsChurnChart';
+import { ActivityCalendar, PeriodChart } from '../AnalyticsCharts';
 
 let host: HTMLDivElement, root: Root;
 const onSelect = vi.fn();
@@ -32,6 +33,29 @@ afterEach(() => {
 });
 
 describe('activity chart labels', () => {
+  it.each([
+    ['de', '1 Commit', '2 Commits'],
+    ['en', '1 commit', '2 commits'],
+  ] as const)('localizes singular and plural counts in tooltips and accessible chart labels (%s)', (language, one, two) => {
+    const periods = [period('2026-01-01', 1), period('2026-01-02', 2)];
+    act(() =>
+      root.render(
+        <I18nProvider language={language}>
+          <PeriodChart periods={periods} interval="day" onSelect={onSelect} />
+          <ActivityCalendar periods={periods} onSelect={onSelect} />
+          <AnalyticsChurnChart periods={periods} interval="day" onSelect={onSelect} />
+        </I18nProvider>,
+      ),
+    );
+    for (const selector of ['.analytics-bar', '.analytics-day', '.analytics-churn-bar']) {
+      const buttons = host.querySelectorAll<HTMLButtonElement>(selector);
+      for (const [i, expected] of [one, two].entries()) {
+        const commitCount = new RegExp(expected + '\\b');
+        expect(buttons[i].title).toMatch(commitCount);
+        expect(buttons[i].getAttribute('aria-label')).toMatch(commitCount);
+      }
+    }
+  });
   it('shows counts without a duplicate table and labels inactive dates on the same timeline', () => {
     render([period('2026-10-01', 7), period('2026-10-05', 12), period('2026-10-15', 3)]);
     expect(host.querySelector('details')).toBeNull();

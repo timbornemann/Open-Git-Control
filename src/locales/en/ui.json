@@ -2884,10 +2884,22 @@
     "contributionsOverTime": "Contributions over time",
     "activityCalendar": "Activity calendar",
     "year": "Year",
-    "dateCommitsCommitsAdditionsDeletions": "{date} · {commits} commits · +{additions} / −{deletions}",
-    "dateCommitsCommitsAdditionsDeletions2": "{date}: {commits} commits, +{additions}, −{deletions}",
+    "dateCommitsCommitsAdditionsDeletions": {
+      "$plural": "count",
+      "one": "{date} · {commits} commit · +{additions} / −{deletions}",
+      "other": "{date} · {commits} commits · +{additions} / −{deletions}"
+    },
+    "dateCommitsCommitsAdditionsDeletions2": {
+      "$plural": "count",
+      "one": "{date}: {commits} commit, +{additions}, −{deletions}",
+      "other": "{date}: {commits} commits, +{additions}, −{deletions}"
+    },
     "activityYear": "Activity {year}",
-    "dateCommitsCommits": "{date}: {commits} commits"
+    "dateCommitsCommits": {
+      "$plural": "count",
+      "one": "{date}: {commits} commit",
+      "other": "{date}: {commits} commits"
+    }
   },
   "analyticsChurn": {
     "added": "Added",
@@ -2907,8 +2919,16 @@
     "lineChangesPerWeek": "Line changes per week",
     "lineChangesPerMonth": "Line changes per month",
     "codeChurnOverTime": "Code churn over time",
-    "dateAdditionsAddedDeletionsDeletedCommitsCommits": "{date} · +{additions} added · −{deletions} deleted · {commits} commits",
-    "dateAdditionsAddedDeletionsDeletedCommitsCommits2": "{date}: +{additions} added, −{deletions} deleted, {commits} commits"
+    "dateAdditionsAddedDeletionsDeletedCommitsCommits": {
+      "$plural": "count",
+      "one": "{date} · +{additions} added · −{deletions} deleted · {commits} commit",
+      "other": "{date} · +{additions} added · −{deletions} deleted · {commits} commits"
+    },
+    "dateAdditionsAddedDeletionsDeletedCommitsCommits2": {
+      "$plural": "count",
+      "one": "{date}: +{additions} added, −{deletions} deleted, {commits} commit",
+      "other": "{date}: +{additions} added, −{deletions} deleted, {commits} commits"
+    }
   },
   "analyticsComparisonCharts": {
     "added": "Added",
@@ -3089,7 +3109,9 @@
       "one": "line",
       "other": "lines"
     },
-    "showTypeCount": "Show all types ({count})"
+    "showTypeCount": "Show all types ({count})",
+    "text": "Text",
+    "lockfile": "Lockfile"
   },
   "analyticsNavigation": {
     "analyses": "Analyses"
@@ -4018,7 +4040,7 @@
     "row": "Row",
     "column": "Column",
     "lastColumn": "Last column",
-    "forResponsiveRenderingOnlyTheFirstVisibleRowCount": "For responsive rendering, only the first {visibleRowCount} rows and {visibleColumnCount} columns are shown. Remaining data is preserved and can be edited in the text view.",
+    "forResponsiveRenderingOnlyTheFirstVisibleRowCount": "The preview shows the beginning of the table (rows: {visibleRowCount}, columns: {visibleColumnCount}). Remaining data is preserved and can be edited in the text view.",
     "readOnlyCsvTable": "Read-only CSV table",
     "editableCsvTable": "Editable CSV table",
     "rowNumber": "Row number",
@@ -4837,7 +4859,7 @@
     "go": "go",
     "currentMatch": "current match",
     "onLine": "on line",
-    "replacedMatches": "replaced {count} matches",
+    "replacedMatches": "Matches replaced: {count}",
     "replacedMatch": "replaced match on line {line}",
     "foldedCode": "folded code",
     "foldLine": "Fold line",
