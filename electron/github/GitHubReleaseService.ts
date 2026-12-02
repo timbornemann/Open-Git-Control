@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import * as fs from 'fs';
 import * as path from 'path';
 import { DEFAULT_HOST } from './types';
@@ -83,15 +84,15 @@ export class GitHubReleaseService {
     const targetCommitish = (params.targetCommitish || '').trim();
 
     if (!owner || !repo) {
-      throw new Error('Owner und Repository sind erforderlich.');
+      throw new Error(nativeMessage('github.release.repoRequired'));
     }
 
     if (!tagName) {
-      throw new Error('Tag-Name ist erforderlich.');
+      throw new Error(nativeMessage('github.release.tagRequired'));
     }
 
     if (!releaseName) {
-      throw new Error('Release-Name ist erforderlich.');
+      throw new Error(nativeMessage('github.release.nameRequired'));
     }
 
     try {
@@ -123,18 +124,18 @@ export class GitHubReleaseService {
       const normalizedMessage = `${fallbackMessage} ${apiMessage}`.toLowerCase();
 
       if (status === 422 && normalizedMessage.includes('already_exists')) {
-        throw new Error('Tag existiert bereits. Bitte anderen Tag waehlen oder bestehenden Tag verwenden.');
+        throw new Error(nativeMessage('github.release.tagExists'));
       }
 
       if (status === 422 && normalizedMessage.includes('target_commitish')) {
-        throw new Error('Ungueltiger targetCommitish. Bitte Branch-Name oder Commit-SHA pruefen.');
+        throw new Error(nativeMessage('github.release.invalidTargetCommit'));
       }
 
       if (status === 403 || status === 404) {
-        throw new Error('Keine Berechtigung fuer dieses Repository. Bitte Token-Rechte pruefen.');
+        throw new Error(nativeMessage('github.release.permissionDenied'));
       }
 
-      throw new Error(apiMessage || fallbackMessage || 'Release konnte nicht erstellt werden.');
+      throw new Error(apiMessage || fallbackMessage || nativeMessage('github.release.createFailed'));
     }
   }
 

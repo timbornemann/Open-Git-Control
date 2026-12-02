@@ -1,3 +1,4 @@
+import { nativeMessage } from '../nativeMessage';
 import { dialog, ipcMain, type WebContents } from 'electron';
 import type { GitService } from '../../GitService';
 import { IpcChannel } from '../../../src/types/ipcContract';
@@ -45,7 +46,7 @@ export function registerDialogHandlers({ gitService }: RegisterDialogHandlersDep
   ipcMain.handle(IpcChannel.DialogSelectDirectory, async (event) => {
     const { canceled, filePaths } = await dialog.showOpenDialog({
       properties: ['openDirectory'],
-      title: 'Zielordner fuer Clone auswaehlen',
+      title: nativeMessage('dialogs.cloneDestination'),
     });
     if (canceled) return null;
     const selectedPath = filePaths[0];
@@ -58,8 +59,8 @@ export function registerDialogHandlers({ gitService }: RegisterDialogHandlersDep
   ipcMain.handle(IpcChannel.DialogSelectProjectParentDirectory, async (event) => {
     const { canceled, filePaths } = await dialog.showOpenDialog({
       properties: ['openDirectory', 'createDirectory'],
-      title: 'Speicherort fuer neues Projekt auswaehlen',
-      buttonLabel: 'Speicherort auswaehlen',
+      title: nativeMessage('dialogs.projectParent'),
+      buttonLabel: nativeMessage('dialogs.chooseLocation'),
     });
     if (canceled) return null;
     const selectedPath = filePaths[0];
@@ -72,7 +73,7 @@ export function registerDialogHandlers({ gitService }: RegisterDialogHandlersDep
   ipcMain.handle(IpcChannel.DialogSelectFiles, async (event) => {
     const { canceled, filePaths } = await dialog.showOpenDialog({
       properties: ['openFile', 'multiSelections'],
-      title: 'Dateien auswaehlen',
+      title: nativeMessage('dialogs.selectFiles'),
     });
     if (canceled) return null;
     ensureGrantCleanup(event.sender);

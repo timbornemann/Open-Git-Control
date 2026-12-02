@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import * as fs from 'node:fs';
 import type { SystemToolId, SystemToolInstallPlan } from '../../src/shared/ipc/systemTools';
 import type { ToolExecutableResolver } from './ToolExecutableResolver';
@@ -40,7 +41,7 @@ export class ToolInstallPlans {
           source: 'winget',
           command: `winget install --id ${packageName} --exact --source winget`,
           available: Boolean(executable),
-          ...(!executable ? { reason: 'WinGet is not installed or cannot be found.' } : {}),
+          ...(!executable ? { reason: nativeMessage('systemTools.wingetMissing') } : {}),
         },
       };
     }
@@ -56,7 +57,7 @@ export class ToolInstallPlans {
           source: 'Homebrew',
           command: `brew install ${packageName}`,
           available: Boolean(executable),
-          ...(!executable ? { reason: 'Homebrew is not installed or cannot be found.' } : {}),
+          ...(!executable ? { reason: nativeMessage('systemTools.brewMissing') } : {}),
         },
       };
     }
@@ -78,11 +79,7 @@ export class ToolInstallPlans {
         : method === 'pacman'
           ? ['-S', '--needed', '--noconfirm', packageName]
           : ['--non-interactive', 'install', packageName];
-    let reason = !executable
-      ? 'The distribution package manager was not found.'
-      : !pkexec
-        ? 'A graphical Polkit installation service was not found.'
-        : undefined;
+    let reason = !executable ? nativeMessage('systemTools.packageManagerMissing') : !pkexec ? nativeMessage('systemTools.polkitMissing') : undefined;
     if (!reason && executable) {
       try {
         const queryExecutable = method === 'apt-get' ? await this.resolver.find('apt-cache') : executable;
@@ -97,10 +94,10 @@ export class ToolInstallPlans {
                 : ['--non-interactive', 'info', packageName];
         const { stdout } = await this.resolver.run(queryExecutable, queryArgs, 12000);
         const version = /(?:Candidate|Version)\s*:\s*([^\s]+)/i.exec(stdout)?.[1];
-        if (!version || version === '(none)') reason = 'No package is available in the existing configured sources. Use the official instructions.';
-        else if (id === 'github-cli' && brokenCliPackage(version)) reason = 'This CLI package version uses retired GitHub APIs. Use the official instructions.';
+        if (!version || version === '(none)') reason = nativeMessage('systemTools.packageMissing');
+        else if (id === 'github-cli' && brokenCliPackage(version)) reason = nativeMessage('systemTools.packageRetired');
       } catch {
-        reason = 'The package could not be verified in existing sources. Use the official instructions.';
+        reason = nativeMessage('systemTools.packageUnverified');
       }
     }
     return {
@@ -109,7 +106,7 @@ export class ToolInstallPlans {
       plan: {
         method,
         packageName,
-        source: 'Configured distribution package sources',
+        source: nativeMessage('systemTools.distributionSources'),
         command: `pkexec ${method} ${packageArgs.join(' ')}`,
         available: !reason,
         ...(reason ? { reason } : {}),

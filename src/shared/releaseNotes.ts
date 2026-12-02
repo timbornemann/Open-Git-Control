@@ -1,3 +1,5 @@
+import type { AppLanguage } from './languages';
+import { nativeText } from './nativeTranslation';
 import type { ReleaseCommitDto, ReleaseNotesGenerationParamsDto } from '../types/releaseNotes';
 
 type CommitBucket = 'added' | 'changed' | 'fixed' | 'maintenance';
@@ -10,21 +12,13 @@ function classifyCommit(subject: string): CommitBucket {
   return 'changed';
 }
 
-function sectionLabel(bucket: CommitBucket, language: 'de' | 'en'): string {
-  const labels =
-    language === 'de'
-      ? { added: 'Neu', changed: 'Geaendert', fixed: 'Behoben', maintenance: 'Wartung' }
-      : { added: 'Added', changed: 'Changed', fixed: 'Fixed', maintenance: 'Maintenance' };
-  return labels[bucket];
-}
-
 function formatHashReference(commit: ReleaseCommitDto): string {
   const url = typeof commit.htmlUrl === 'string' ? commit.htmlUrl.trim() : '';
   return /^https?:\/\/\S+$/i.test(url) ? `[${commit.shortHash}](${url})` : commit.shortHash;
 }
 
 /** One renderer-neutral formatter for manual notes, AI appendices and provider fallbacks. */
-export function buildAlgorithmicChangeListMarkdown(commits: ReleaseCommitDto[], language: 'de' | 'en', includeHashes: boolean): string {
+export function buildAlgorithmicChangeListMarkdown(commits: ReleaseCommitDto[], language: AppLanguage, includeHashes: boolean): string {
   const source = Array.isArray(commits) ? commits : [];
   if (source.length === 0) return '';
   const buckets = new Map<CommitBucket, ReleaseCommitDto[]>([
@@ -34,10 +28,10 @@ export function buildAlgorithmicChangeListMarkdown(commits: ReleaseCommitDto[], 
     ['maintenance', []],
   ]);
   for (const commit of source) buckets.get(classifyCommit(commit.subject))?.push(commit);
-  const lines = [language === 'de' ? '## Commit-Liste (automatisch)' : '## Commit List (Automatic)'];
+  const lines = [nativeText(language, 'release.commitList')];
   for (const [bucket, items] of buckets) {
     if (!items.length) continue;
-    lines.push('', `### ${sectionLabel(bucket, language)}`);
+    lines.push('', `### ${nativeText(language, 'release.sections.' + bucket)}`);
     for (const commit of items) {
       lines.push(`- ${commit.subject}${includeHashes ? ` (${formatHashReference(commit)})` : ''}`);
       const description = commit.description?.replace(/\r\n?/g, '\n').trim();
@@ -47,29 +41,12 @@ export function buildAlgorithmicChangeListMarkdown(commits: ReleaseCommitDto[], 
   return lines.join('\n').trim();
 }
 
-const intros = {
-  de: {
-    patch: 'Dieses Patch-Release bündelt Korrekturen und kleinere Verbesserungen. Die Commit-Liste dokumentiert die konkreten Änderungen.',
-    minor: 'Dieses Minor-Release bündelt Weiterentwicklungen und zusätzliche Verbesserungen. Die Commit-Liste dokumentiert die konkreten Änderungen.',
-    major:
-      'Dieses Major-Release markiert eine neue Hauptversion. Die Commit-Liste dokumentiert die konkreten Änderungen und gegebenenfalls erforderliche Anpassungen.',
-  },
-  en: {
-    patch: 'This patch release brings together fixes and smaller improvements. The commit list documents the specific changes.',
-    minor: 'This minor release brings together further development and additional improvements. The commit list documents the specific changes.',
-    major: 'This major release marks a new main version. The commit list documents the specific changes and any required adjustments.',
-  },
-};
-
 /** Pure local generation: release-type template plus the existing complete commit list. */
 export function buildOfflineReleaseNotesMarkdown(params: ReleaseNotesGenerationParamsDto, includeHashes = true): string {
   const commits = Array.isArray(params.commits) ? params.commits : [];
-  const type = params.versionBump === 'major' ? 'Major' : params.versionBump === 'minor' ? 'Minor' : 'Patch';
   const introduction = commits.length
-    ? intros[params.language][params.versionBump]
-    : params.language === 'en'
-      ? `This ${type.toLowerCase()} release has no new commits since the selected release baseline.`
-      : `Dieses ${type} Release enthält seit der gewählten Release-Basis keine neuen Commits.`;
+    ? nativeText(params.language, 'release.intro.' + params.versionBump)
+    : nativeText(params.language, 'release.empty', { type: nativeText(params.language, 'release.type.' + params.versionBump) });
   return [`# ${params.releaseName}`, introduction, `Tag: \`${params.tagName}\``, buildAlgorithmicChangeListMarkdown(commits, params.language, includeHashes)]
     .filter(Boolean)
     .join('\n\n');

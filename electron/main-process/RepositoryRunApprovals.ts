@@ -1,3 +1,4 @@
+import { nativeText } from '../../src/shared/nativeTranslation';
 import { createHash } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -60,19 +61,17 @@ export function formatCommandForApproval(command: string): string {
 }
 
 export async function showNativeRunApprovalDialog({ sender, repoPath, description }: RepositoryRunApprovalPrompt): Promise<boolean> {
-  const german = readSettings().language === 'de';
+  const language = readSettings().language;
   const steps = description.steps
     .map((step, index) => `${index + 1}. ${step.label} [${step.shell ?? '?'}]\n   ${formatCommandForApproval(step.command)}`)
     .join('\n\n');
-  const detail = german
-    ? `${repoPath}\n.Open-Git-Control/run.json – Aktion „${description.action}“\n\n${steps}\n\nDiese Befehle stammen aus dem Repository und laufen mit deinen Benutzerrechten. Führe sie nur aus, wenn du dem Repository vertraust. Die Freigabe gilt, bis sich die Befehle ändern.`
-    : `${repoPath}\n.Open-Git-Control/run.json – action "${description.action}"\n\n${steps}\n\nThese commands come from the repository and run with your user permissions. Only run them if you trust this repository. The approval stays valid until the commands change.`;
+  const detail = nativeText(language, 'run.detail', { repoPath, action: description.action, steps });
   const options: Electron.MessageBoxOptions = {
     type: 'warning',
     title: 'Open-Git-Control',
-    message: german ? 'Befehle aus diesem Repository ausführen?' : 'Run commands from this repository?',
+    message: nativeText(language, 'run.confirm'),
     detail,
-    buttons: german ? ['Ausführen', 'Abbrechen'] : ['Run', 'Cancel'],
+    buttons: [nativeText(language, 'actions.run'), nativeText(language, 'actions.cancel')],
     defaultId: 1,
     cancelId: 1,
     noLink: true,

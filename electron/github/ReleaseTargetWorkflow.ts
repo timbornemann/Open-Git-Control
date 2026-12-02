@@ -1,3 +1,5 @@
+import { nativeMessage, readNativeLanguage } from '../main-process/nativeMessage';
+import type { AppLanguage } from '../../src/shared/languages';
 import { randomUUID } from 'crypto';
 import type { IpcMainInvokeEvent } from 'electron';
 import type { GitService } from '../GitService';
@@ -19,7 +21,16 @@ import {
   type ReleaseGitRead,
 } from './releaseTargetInspection';
 
-type Inspection = { id: string; key: string; repoPath: string; auth: number; repoGeneration: number; host: string; state: ReleaseTargetState };
+type Inspection = {
+  language: AppLanguage;
+  id: string;
+  key: string;
+  repoPath: string;
+  auth: number;
+  repoGeneration: number;
+  host: string;
+  state: ReleaseTargetState;
+};
 type Dependencies = {
   gitService: GitService;
   githubService: GitHubService;
@@ -28,7 +39,7 @@ type Dependencies = {
 };
 const requestKey = (params: GitHubInspectReleaseTargetParamsDto) =>
   JSON.stringify([params.repoPath, params.owner.toLowerCase(), params.repo.toLowerCase(), params.tagName.trim(), (params.targetCommitish || '').trim()]);
-const changed = () => new Error('Der Release-Zustand wurde geändert oder die Prüfung ist abgelaufen. Bitte den Release erneut prüfen.');
+const changed = () => new Error(nativeMessage('github.release.inspectionExpired'));
 
 export class ReleaseTargetWorkflow {
   private readonly inspections = new Map<number, Inspection>();
@@ -56,7 +67,7 @@ export class ReleaseTargetWorkflow {
     try {
       return await operation(controller.signal);
     } catch (error) {
-      if (controller.signal.aborted && !signal.aborted) throw new Error('Die Release-Netzwerkprüfung hat das Zeitlimit von 60 Sekunden überschritten.');
+      if (controller.signal.aborted && !signal.aborted) throw new Error(nativeMessage('github.release.networkTimeout'));
       throw error;
     } finally {
       clearTimeout(timer);
@@ -89,15 +100,17 @@ export class ReleaseTargetWorkflow {
         return target?.owner.toLowerCase() === params.owner.toLowerCase() && target?.repo.toLowerCase() === params.repo.toLowerCase();
       },
       (ref) => this.timed(signal, (requestSignal) => githubService.resolvePublishedReleaseCommit(params.owner, params.repo, ref, requestSignal)),
+      inspection.language,
     );
   }
 
   async inspect(event: IpcMainInvokeEvent, params: GitHubInspectReleaseTargetParamsDto): Promise<GitHubReleaseTargetDto> {
-    if (!params.repoPath) throw new Error('Repository path is required.');
+    if (!params.repoPath) throw new Error(nativeMessage('github.release.repoPathRequired'));
     const repoPath = requireActiveRepositoryPath(params.repoPath, this.deps.gitService.getRepoPath(), 'github:inspectReleaseTarget');
     const job = repoJobRegistry.begin(repoPath);
     const inspection: Inspection = {
       id: randomUUID(),
+      language: readNativeLanguage(),
       key: requestKey(params),
       repoPath,
       auth: this.deps.githubService.getAuthenticationGeneration(),
@@ -140,13 +153,13 @@ export class ReleaseTargetWorkflow {
       throw changed();
     this.assertCurrent(inspection);
     const mode = params.targetInspection.mode;
-    if (mode !== 'remote' && mode !== 'push-local') throw new Error('Invalid release publication mode.');
+    if (mode !== 'remote' && mode !== 'push-local') throw new Error(nativeMessage('github.release.invalidMode'));
     const { state } = inspection;
-    if (mode === 'push-local' && !state.canPush) throw new Error(state.pushBlockedReason || 'Dieser Release-Stand kann nicht gepusht werden.');
-    if (mode === 'remote' && !state.canReleaseRemote) throw new Error('Der Ziel-Branch ist auf GitHub noch nicht vorhanden.');
+    if (mode === 'push-local' && !state.canPush) throw new Error(state.pushBlockedReason || nativeMessage('github.release.cannotPush'));
+    if (mode === 'remote' && !state.canReleaseRemote) throw new Error(nativeMessage('github.release.branchNotPublished'));
     this.inspections.delete(event.sender.id);
     const releaseProtection = beginCommitProtection(inspection.repoPath);
-    if (!releaseProtection) throw new Error('Im Repository läuft bereits eine Schreiboperation. Bitte danach erneut versuchen.');
+    if (!releaseProtection) throw new Error(nativeMessage('github.release.writeBusy'));
     const job = repoJobRegistry.begin(inspection.repoPath);
     let pushed = false;
     const notify = (status: 'start' | 'progress' | 'done' | 'failed', phase: string, message: string) =>
@@ -159,9 +172,9 @@ export class ReleaseTargetWorkflow {
         timestamp: Date.now(),
       });
     try {
-      notify('start', 'checking', 'Release-Ziel wird geprüft.');
+      notify('start', 'checking', nativeMessage('github.release.checking'));
       if (mode === 'push-local') {
-        if (!this.deps.pushGuard) throw new Error('Die Push-Sicherheitsprüfung ist nicht verfügbar.');
+        if (!this.deps.pushGuard) throw new Error(nativeMessage('github.release.guardUnavailable'));
         const block = await this.deps.pushGuard.requirePushSecretScanApproval(event, releasePushArgs(state), inspection.repoPath);
         if (block) throw new Error(block.error);
         this.assertCurrent(inspection);
@@ -176,7 +189,7 @@ export class ReleaseTargetWorkflow {
           const sha = (mode === 'push-local' ? state.localSha : state.remoteSha)!;
           await validatePublishedReleaseTag(read, state, params.tagName.trim(), sha);
           if (mode === 'push-local') {
-            notify('progress', 'pushing', 'Commits werden hochgeladen.');
+            notify('progress', 'pushing', nativeMessage('github.release.pushing'));
             await read(['push', ...releasePushArgs(state)]);
             pushed = true;
             const afterPush = await this.inspectState(read, { ...params, repoPath: inspection.repoPath }, inspection, job.signal);
@@ -191,10 +204,10 @@ export class ReleaseTargetWorkflow {
               throw changed();
             await validatePublishedReleaseTag(read, afterPush, params.tagName.trim(), sha);
           }
-          await assertReleaseTargetUnchanged(read, state, sha);
+          await assertReleaseTargetUnchanged(read, state, sha, inspection.language);
           this.assertCurrent(inspection);
           job.ensureActive();
-          notify('progress', 'creating', 'Release wird erstellt.');
+          notify('progress', 'creating', nativeMessage('github.release.creating'));
           return this.deps.githubService.createRelease({
             owner: params.owner,
             repo: params.repo,
@@ -208,11 +221,11 @@ export class ReleaseTargetWorkflow {
         },
         job.signal,
       );
-      notify('done', 'done', 'Release erstellt.');
+      notify('done', 'done', nativeMessage('github.release.done'));
       return result;
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Release fehlgeschlagen.';
-      const detail = pushed ? `Die Commits wurden gepusht, der Release wurde nicht bestätigt: ${message}` : message;
+      const message = error instanceof Error ? error.message : nativeMessage('github.release.failed');
+      const detail = pushed ? nativeMessage('github.release.pushedUnconfirmed', { message }) : message;
       notify('failed', 'failed', detail);
       throw new Error(detail);
     } finally {

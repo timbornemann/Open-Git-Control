@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import {
   ACCESS_TOKEN_PATH,
   DEFAULT_HOST,
@@ -86,7 +87,7 @@ export class GitHubAuthService {
 
   private async runWithTimeout<T>(request: (signal: AbortSignal) => Promise<T>, operation: string, parentSignal?: AbortSignal): Promise<T> {
     if (parentSignal?.aborted) {
-      throw new Error(`${operation} was cancelled.`);
+      throw new Error(nativeMessage('github.auth.operationCancelled', { operation }));
     }
 
     const controller = new AbortController();
@@ -106,7 +107,7 @@ export class GitHubAuthService {
       return await Promise.race([request(controller.signal), timeoutPromise]);
     } catch (error) {
       if (timedOut) {
-        throw new Error(`${operation} timed out after ${Math.floor(GITHUB_REQUEST_TIMEOUT_MS / 1000)} seconds. Check your network connection and GitHub host.`);
+        throw new Error(nativeMessage('github.auth.operationTimeout', { operation, seconds: Math.floor(GITHUB_REQUEST_TIMEOUT_MS / 1000) }));
       }
       throw error;
     } finally {
@@ -117,7 +118,7 @@ export class GitHubAuthService {
 
   private authenticationFailed(error: unknown): null {
     this.lastAuthenticationFailure = {
-      message: getGithubUserFacingErrorMessage(error, 'GitHub authentication failed.'),
+      message: getGithubUserFacingErrorMessage(error, nativeMessage('github.auth.failed')),
       invalidCredentials: isInvalidCredentialError(error),
     };
     return null;
@@ -170,7 +171,7 @@ export class GitHubAuthService {
 
     const clientId = this.getOauthClientId(configuredClientId);
     if (!clientId) {
-      throw new Error('Device Flow nicht konfiguriert. Bitte GitHub OAuth Client ID in den Einstellungen setzen oder GITHUB_OAUTH_CLIENT_ID bereitstellen.');
+      throw new Error(nativeMessage('github.auth.deviceNotConfigured'));
     }
 
     const params = new URLSearchParams();
@@ -192,7 +193,7 @@ export class GitHubAuthService {
     );
 
     if (!response.ok) {
-      throw new Error(`Device Flow konnte nicht gestartet werden (${response.status}).`);
+      throw new Error(nativeMessage('github.auth.startStatus', { status: response.status }));
     }
 
     const payload = (await response.json()) as {
@@ -210,7 +211,7 @@ export class GitHubAuthService {
     }
 
     if (!payload.device_code || !payload.user_code || !payload.verification_uri) {
-      throw new Error('Unvollstaendige Device-Flow Antwort erhalten.');
+      throw new Error(nativeMessage('github.auth.incompleteDeviceResponse'));
     }
 
     return {
@@ -230,7 +231,7 @@ export class GitHubAuthService {
       return {
         status: 'error',
         error: 'oauth_not_configured',
-        errorDescription: 'GitHub OAuth Client ID fehlt (Settings oder GITHUB_OAUTH_CLIENT_ID).',
+        errorDescription: nativeMessage('github.auth.missingClientId'),
       };
     }
 
@@ -257,7 +258,7 @@ export class GitHubAuthService {
       return {
         status: 'error',
         error: 'request_failed',
-        errorDescription: `Token-Abfrage fehlgeschlagen (${response.status}).`,
+        errorDescription: nativeMessage('github.auth.tokenStatus', { status: response.status }),
       };
     }
 
@@ -288,7 +289,7 @@ export class GitHubAuthService {
       return {
         status: 'error',
         error: 'missing_access_token',
-        errorDescription: 'Kein Access Token in der Antwort enthalten.',
+        errorDescription: nativeMessage('github.auth.missingToken'),
       };
     }
 
@@ -305,7 +306,7 @@ export class GitHubAuthService {
 
     const clientId = this.getOauthClientId(params.configuredClientId);
     if (!clientId) {
-      throw new Error('OAuth Browser Login ist nicht konfiguriert (GitHub OAuth Client ID fehlt).');
+      throw new Error(nativeMessage('github.auth.browserNotConfigured'));
     }
 
     const body = new URLSearchParams();
@@ -334,7 +335,7 @@ export class GitHubAuthService {
     );
 
     if (!response.ok) {
-      throw new Error(`OAuth Token-Austausch fehlgeschlagen (${response.status}).`);
+      throw new Error(nativeMessage('github.auth.exchangeFailed', { status: response.status }));
     }
 
     const payload = (await response.json()) as {
@@ -350,7 +351,7 @@ export class GitHubAuthService {
     }
 
     if (!payload.access_token) {
-      throw new Error('Kein Access Token in der OAuth-Antwort enthalten.');
+      throw new Error(nativeMessage('github.auth.missingOauthToken'));
     }
 
     return {

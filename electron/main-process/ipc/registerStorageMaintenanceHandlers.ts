@@ -1,3 +1,4 @@
+import { nativeText } from '../../../src/shared/nativeTranslation';
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 import * as path from 'node:path';
 import type { GitService } from '../../GitService';
@@ -156,17 +157,13 @@ export function registerStorageMaintenanceHandlers(deps: {
       const release = repo ? beginCommitProtection(repo) : null;
       if (repo && !release) throw new Error('A protected operation is running.');
       try {
-        const german = readSettings().language === 'de';
+        const language = readSettings().language;
         const result = await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender)!, {
           type: 'warning',
-          title: german ? 'Wiederherstellungssicherungen entfernen' : 'Remove recovery backups',
-          message: german
-            ? `${request.ids.length} ausgewählte Wiederherstellungssicherungen entfernen?`
-            : `Remove ${request.ids.length} selected recovery backups?`,
-          detail: german
-            ? 'Diese Rückkehrmöglichkeit entfällt. Git-Objekte werden nicht durch git gc gelöscht.'
-            : 'This recovery option will be lost. Git objects are not removed with git gc.',
-          buttons: german ? ['Abbrechen', 'Entfernen'] : ['Cancel', 'Remove'],
+          title: nativeText(language, 'storage.removeBackups'),
+          message: nativeText(language, 'storage.confirmRemoval', { count: request.ids.length }),
+          detail: nativeText(language, 'storage.recoveryLoss'),
+          buttons: [nativeText(language, 'actions.cancel'), nativeText(language, 'actions.remove')],
           defaultId: 0,
           cancelId: 0,
         });

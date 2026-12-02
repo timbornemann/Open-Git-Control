@@ -1,3 +1,4 @@
+import { nativeMessage } from './nativeMessage';
 import { PLANNER_PRIORITIES, PLANNER_STATUSES } from './projectPlannerStore';
 import { AUTH_HEADER_NAME, ApiError, SERVER_NAME } from './planningApiTypes';
 import type { PlanningApiServerHandle, JsonObject, PlanningApiServerOptions, RequestContext } from './planningApiTypes';
@@ -14,7 +15,7 @@ import {
 import { handleProjectsRoute } from './planningProjectsController';
 import { handleTodosRoute } from './planningTodosController';
 import { startPlanningApiHost } from './planningApiServerHost';
-import { MCP_TOOLS, callMcpTool, handleMcpRpc } from './mcpServer';
+import { getMcpTools, callMcpTool, handleMcpRpc } from './mcpServer';
 
 export type { PlanningApiServerHandle };
 
@@ -81,7 +82,7 @@ const handleMcpToolsRoute = async (
   nested: string | undefined,
 ): Promise<RouteResult> => {
   if (resource !== 'mcp' || idOrAction !== 'tools') return unhandledRoute();
-  if (!nested && ctx.method === 'GET') return { handled: true, value: { tools: MCP_TOOLS } };
+  if (!nested && ctx.method === 'GET') return { handled: true, value: { tools: getMcpTools() } };
   if (nested === 'call' && ctx.method === 'POST') {
     const name = cleanString(ctx.body.name);
     const args = (ctx.body.arguments && typeof ctx.body.arguments === 'object' ? ctx.body.arguments : {}) as JsonObject;
@@ -134,12 +135,20 @@ export async function startPlanningApiServer(options: PlanningApiServerOptions =
   });
 }
 
+// Escape catalog text before adding markup for code examples supplied by the app.
+const escapeHtml = (value: string): string => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const helpText = (key: string, code: Record<string, string> = {}): string =>
+  escapeHtml(nativeMessage(`planner.help.${key}`)).replace(/\{(\w+)\}/g, (placeholder, name: string) =>
+    Object.hasOwn(code, name) ? `<code>${escapeHtml(code[name])}</code>` : placeholder,
+  );
+
 const apiIndex = (baseUrl: string): string => `<!doctype html>
-<html lang="de">
+<html lang="${helpText('language')}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Open-Git-Control Planning API</title>
+  <title>${helpText('title')}</title>
   <style>
     :root { color-scheme: dark; font-family: Inter, Segoe UI, Arial, sans-serif; background: #101418; color: #e7edf2; }
     body { margin: 0; padding: 32px; line-height: 1.5; }
@@ -156,31 +165,31 @@ const apiIndex = (baseUrl: string): string => `<!doctype html>
 </head>
 <body>
 <main>
-  <h1>Open-Git-Control Planning API</h1>
-  <p>Lokale API fuer Projektplanung, Repository-Todos und Agenten-Werkzeuge. Base URL: <code>${baseUrl}/api/</code>. MCP JSON-RPC: <code>${baseUrl}/mcp</code>.</p>
-  <p>Alle Daten- und MCP-Endpunkte benoetigen ein pro App-Prozess erzeugtes Token. Sende es als <code>${AUTH_HEADER_NAME}: &lt;TOKEN&gt;</code> oder <code>Authorization: Bearer &lt;TOKEN&gt;</code>.</p>
+  <h1>${helpText('title')}</h1>
+  <p>${helpText('intro', { apiUrl: `${baseUrl}/api/`, mcpUrl: `${baseUrl}/mcp` })}</p>
+  <p>${helpText('auth', { header: `${AUTH_HEADER_NAME}: <TOKEN>`, bearer: 'Authorization: Bearer <TOKEN>' })}</p>
 
-  <h2>REST-Endpunkte</h2>
+  <h2>${helpText('rest')}</h2>
   <table>
-    <thead><tr><th>Methode</th><th>Pfad</th><th>Zweck</th></tr></thead>
+    <thead><tr><th>${helpText('method')}</th><th>${helpText('path')}</th><th>${helpText('purpose')}</th></tr></thead>
     <tbody>
-      <tr><td>GET</td><td><code>/api/health</code></td><td>Status, verfuegbare Tabs und Prioritaeten.</td></tr>
-      <tr><td>GET</td><td><code>/api/openapi.json</code></td><td>Maschinenlesbare API-Beschreibung.</td></tr>
-      <tr><td>GET/POST</td><td><code>/api/projects</code></td><td>Planungsprojekte lesen oder erstellen.</td></tr>
-      <tr><td>GET/PATCH/DELETE</td><td><code>/api/projects/:projectId</code></td><td>Projekt lesen, umbenennen oder loeschen.</td></tr>
-      <tr><td>GET/POST</td><td><code>/api/projects/:projectId/todos</code></td><td>Todos eines Projekts lesen oder erstellen.</td></tr>
-      <tr><td>GET</td><td><code>/api/repositories</code></td><td>Bekannte Repositories mit Planner-Projekt.</td></tr>
-      <tr><td>POST</td><td><code>/api/repositories/ensure</code></td><td>Planner-Projekt fuer <code>repoPath</code> sicherstellen.</td></tr>
-      <tr><td>GET/POST</td><td><code>/api/todos</code></td><td>Todos projektuebergreifend lesen oder erstellen.</td></tr>
-      <tr><td>GET/PATCH/DELETE</td><td><code>/api/todos/:todoId</code></td><td>Todo lesen, aktualisieren oder loeschen.</td></tr>
-      <tr><td>POST</td><td><code>/api/todos/:todoId/move</code></td><td>Todo in anderen Tab oder ein anderes Projekt verschieben.</td></tr>
-      <tr><td>GET</td><td><code>/api/mcp/tools</code></td><td>Agenten-Toolkatalog.</td></tr>
-      <tr><td>POST</td><td><code>/api/mcp/tools/call</code></td><td>Tool per <code>{"name":"get_next_todos","arguments":{...}}</code> ausfuehren.</td></tr>
+      <tr><td>GET</td><td><code>/api/health</code></td><td>${helpText('health')}</td></tr>
+      <tr><td>GET</td><td><code>/api/openapi.json</code></td><td>${helpText('openApi')}</td></tr>
+      <tr><td>GET/POST</td><td><code>/api/projects</code></td><td>${helpText('projects')}</td></tr>
+      <tr><td>GET/PATCH/DELETE</td><td><code>/api/projects/:projectId</code></td><td>${helpText('project')}</td></tr>
+      <tr><td>GET/POST</td><td><code>/api/projects/:projectId/todos</code></td><td>${helpText('projectTodos')}</td></tr>
+      <tr><td>GET</td><td><code>/api/repositories</code></td><td>${helpText('repositories')}</td></tr>
+      <tr><td>POST</td><td><code>/api/repositories/ensure</code></td><td>${helpText('ensureRepository', { repoPath: 'repoPath' })}</td></tr>
+      <tr><td>GET/POST</td><td><code>/api/todos</code></td><td>${helpText('todos')}</td></tr>
+      <tr><td>GET/PATCH/DELETE</td><td><code>/api/todos/:todoId</code></td><td>${helpText('todo')}</td></tr>
+      <tr><td>POST</td><td><code>/api/todos/:todoId/move</code></td><td>${helpText('moveTodo')}</td></tr>
+      <tr><td>GET</td><td><code>/api/mcp/tools</code></td><td>${helpText('tools')}</td></tr>
+      <tr><td>POST</td><td><code>/api/mcp/tools/call</code></td><td>${helpText('callTool', { request: '{"name":"get_next_todos","arguments":{...}}' })}</td></tr>
     </tbody>
   </table>
 
-  <h2>MCP JSON-RPC</h2>
-  <p>Der Endpunkt <code>/mcp</code> unterstuetzt <code>initialize</code>, <code>tools/list</code> und <code>tools/call</code>.</p>
+  <h2>${helpText('rpc')}</h2>
+  <p>${helpText('rpcHelp', { endpoint: '/mcp', initialize: 'initialize', list: 'tools/list', call: 'tools/call' })}</p>
   <pre>curl -X POST "${baseUrl}/mcp" -H "${AUTH_HEADER_NAME}: &lt;TOKEN&gt;" -H "content-type: application/json" -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"</pre>
 </main>
 </body>
@@ -189,9 +198,9 @@ const apiIndex = (baseUrl: string): string => `<!doctype html>
 const openApiSpec = (baseUrl: string): JsonObject => ({
   openapi: '3.1.0',
   info: {
-    title: 'Open-Git-Control Planning API',
+    title: nativeMessage('planner.spec.title'),
     version: '1.0.0',
-    description: 'Local API for repository todos, project planning, and agent tools.',
+    description: nativeMessage('planner.spec.description'),
   },
   servers: [{ url: `${baseUrl}/api` }],
   components: {
@@ -213,41 +222,41 @@ const openApiSpec = (baseUrl: string): JsonObject => ({
   },
   security: [{ openGitControlToken: [] }, { bearerToken: [] }],
   paths: {
-    '/health': { get: { summary: 'API health and planner metadata', security: [] } },
+    '/health': { get: { summary: nativeMessage('planner.spec.health'), security: [] } },
     '/projects': {
-      get: { summary: 'List planning projects' },
-      post: { summary: 'Create planned project' },
+      get: { summary: nativeMessage('planner.spec.listProjects') },
+      post: { summary: nativeMessage('planner.spec.createProject') },
     },
     '/projects/{projectId}': {
-      get: { summary: 'Get project with todos' },
-      patch: { summary: 'Update project' },
-      delete: { summary: 'Delete project and related todos' },
+      get: { summary: nativeMessage('planner.spec.getProject') },
+      patch: { summary: nativeMessage('planner.spec.updateProject') },
+      delete: { summary: nativeMessage('planner.spec.deleteProject') },
     },
     '/projects/{projectId}/todos': {
-      get: { summary: 'List project todos' },
-      post: { summary: 'Create project todo' },
+      get: { summary: nativeMessage('planner.spec.listProjectTodos') },
+      post: { summary: nativeMessage('planner.spec.createProjectTodo') },
     },
-    '/repositories': { get: { summary: 'List known repositories with planner links' } },
-    '/repositories/ensure': { post: { summary: 'Ensure repository planner project' } },
-    '/repositories/todos': { get: { summary: 'List todos from repository projects' } },
+    '/repositories': { get: { summary: nativeMessage('planner.spec.repositories') } },
+    '/repositories/ensure': { post: { summary: nativeMessage('planner.spec.ensureRepository') } },
+    '/repositories/todos': { get: { summary: nativeMessage('planner.spec.repositoryTodos') } },
     '/todos': {
-      get: { summary: 'List todos across projects sorted by urgency by default' },
-      post: { summary: 'Create todo' },
+      get: { summary: nativeMessage('planner.spec.listTodos') },
+      post: { summary: nativeMessage('planner.spec.createTodo') },
     },
-    '/todos/next': { get: { summary: 'List next open todos sorted by urgency' } },
+    '/todos/next': { get: { summary: nativeMessage('planner.spec.nextTodos') } },
     '/todos/{todoId}': {
-      get: { summary: 'Get todo' },
-      patch: { summary: 'Update todo' },
-      delete: { summary: 'Delete todo' },
+      get: { summary: nativeMessage('planner.spec.getTodo') },
+      patch: { summary: nativeMessage('planner.spec.updateTodo') },
+      delete: { summary: nativeMessage('planner.spec.deleteTodo') },
     },
-    '/todos/{todoId}/move': { post: { summary: 'Move todo between tabs or projects' } },
-    '/tabs': { get: { summary: 'List tabs/statuses and aliases' } },
+    '/todos/{todoId}/move': { post: { summary: nativeMessage('planner.spec.moveTodo') } },
+    '/tabs': { get: { summary: nativeMessage('planner.spec.listTabs') } },
     '/tabs/{tab}/todos': {
-      get: { summary: 'List todos in a tab/status' },
-      post: { summary: 'Create todo in a tab/status' },
+      get: { summary: nativeMessage('planner.spec.listTabTodos') },
+      post: { summary: nativeMessage('planner.spec.createTabTodo') },
     },
-    '/agent/next': { get: { summary: 'Agent shortcut for next open todos' } },
-    '/mcp/tools': { get: { summary: 'List MCP-style tools' } },
-    '/mcp/tools/call': { post: { summary: 'Call MCP-style tool over REST' } },
+    '/agent/next': { get: { summary: nativeMessage('planner.spec.nextAgentTodos') } },
+    '/mcp/tools': { get: { summary: nativeMessage('planner.spec.listTools') } },
+    '/mcp/tools/call': { post: { summary: nativeMessage('planner.spec.callTool') } },
   },
 });

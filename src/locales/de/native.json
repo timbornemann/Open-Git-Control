@@ -1,0 +1,479 @@
+{
+  "shortcuts": {
+    "repo": {
+      "label": "Repository",
+      "description": "Zur Repository-Ansicht wechseln."
+    },
+    "analytics": {
+      "label": "Statistik & Analyse",
+      "description": "Repository-Statistiken anzeigen."
+    },
+    "planner": {
+      "label": "Aufgaben / Planner",
+      "description": "Projektplanung öffnen."
+    },
+    "localRepos": {
+      "label": "Lokale Repositories",
+      "description": "Lokale Repositories anzeigen."
+    },
+    "hosting": {
+      "label": "Hosting",
+      "description": "Hosting-Verbindungen anzeigen."
+    },
+    "settings": {
+      "label": "Einstellungen",
+      "description": "Einstellungen öffnen."
+    },
+    "commandPalette": {
+      "label": "Befehlspalette",
+      "description": "Nach App-Befehlen suchen."
+    },
+    "refresh": {
+      "label": "Repository aktualisieren",
+      "description": "Status, Verlauf und lokale Repository-Daten neu laden."
+    },
+    "openRepository": {
+      "label": "Repository öffnen",
+      "description": "Ein lokales Repository über die Ordnerauswahl öffnen."
+    },
+    "cloneRepository": {
+      "label": "Repository klonen",
+      "description": "Ein Repository über seine URL klonen."
+    },
+    "createBranch": {
+      "label": "Branch erstellen",
+      "description": "Die Eingabe für einen neuen Branch im aktiven Repository öffnen."
+    },
+    "fetch": {
+      "label": "Fetch",
+      "description": "Remote-Änderungen für das aktive Repository abrufen."
+    },
+    "pull": {
+      "label": "Pull",
+      "description": "Den Pull-Dialog für das aktive Repository öffnen."
+    },
+    "push": {
+      "label": "Push",
+      "description": "Den Push-Dialog für das aktive Repository öffnen."
+    },
+    "quickTodo": {
+      "label": "Neues Todo",
+      "description": "Ein Todo für das aktive Repository oder das ausgewählte Planner-Projekt erstellen."
+    },
+    "previousRepository": {
+      "label": "Vorheriges Repository",
+      "description": "Unter den geöffneten Repositories zurückwechseln."
+    },
+    "nextRepository": {
+      "label": "Nächstes Repository",
+      "description": "Unter den geöffneten Repositories weiterwechseln."
+    },
+    "commit": {
+      "label": "Commit erstellen",
+      "description": "Commit-Bereich öffnen und vorbereitete Änderungen committen; ohne Titel die Eingabe fokussieren."
+    },
+    "saveFile": {
+      "label": "Datei speichern",
+      "description": "Die bearbeitete Datei im Dateibetrachter speichern."
+    },
+    "keys": {
+      "ctrl": "Strg",
+      "shift": "Umschalt",
+      "Space": "Leertaste",
+      "Enter": "Enter",
+      "Escape": "Escape",
+      "Tab": "Tab",
+      "Backspace": "Backspace",
+      "Delete": "Delete",
+      "Insert": "Insert",
+      "Home": "Home",
+      "End": "End",
+      "PageUp": "PageUp",
+      "PageDown": "PageDown",
+      "ArrowUp": "↑",
+      "ArrowDown": "↓",
+      "ArrowLeft": "←",
+      "ArrowRight": "→",
+      "cmd": "Cmd",
+      "alt": "Alt"
+    }
+  },
+  "codec": {
+    "base64": "Ungültiges Base64 oder der dekodierte Inhalt ist kein UTF-8-Text.",
+    "url": "Ungültiger URL-kodierter Text."
+  },
+  "runPrerequisites": {
+    "missing": "Benötigte Programme fehlen: {programs}. Installiere sie oder passe den Befehl an und prüfe erneut. Es wurde kein Schritt gestartet.",
+    "unknown": "Die Verfügbarkeit von {programs} konnte nicht geprüft werden. Prüfe erneut, bevor du startest. Es wurde kein Schritt gestartet."
+  },
+  "menu": {
+    "noSuggestions": "Keine Korrekturvorschläge",
+    "addToDictionary": "Zum Wörterbuch hinzufügen",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "cut": "Ausschneiden",
+    "copy": "Kopieren",
+    "paste": "Einfügen",
+    "delete": "Löschen",
+    "selectAll": "Alles auswählen"
+  },
+  "backup": {
+    "removeOne": "Sicherung endgültig löschen?",
+    "removeMany": "{count} Sicherungen endgültig löschen?",
+    "chooseDirectory": "Verzeichnis für Git-Sicherungen auswählen",
+    "lastVersion": "Dies ist die letzte Version an diesem Speicherort."
+  },
+  "actions": {
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "restore": "Wiederherstellen",
+    "remove": "Entfernen",
+    "run": "Ausführen"
+  },
+  "recovery": {
+    "restoreBranch": "Branch-Verweis wiederherstellen?"
+  },
+  "storage": {
+    "removeBackups": "Wiederherstellungssicherungen entfernen",
+    "confirmRemoval": "{count} ausgewählte Wiederherstellungssicherungen entfernen?",
+    "recoveryLoss": "Diese Rückkehrmöglichkeit entfällt. Git-Objekte werden nicht durch git gc gelöscht."
+  },
+  "run": {
+    "detail": "{repoPath}\n.Open-Git-Control/run.json – Aktion „{action}“\n\n{steps}\n\nDiese Befehle stammen aus dem Repository und laufen mit deinen Benutzerrechten. Führe sie nur aus, wenn du dem Repository vertraust. Die Freigabe gilt, bis sich die Befehle ändern.",
+    "confirm": "Befehle aus diesem Repository ausführen?"
+  },
+  "dialogs": {
+    "cloneDestination": "Zielordner fuer Clone auswaehlen",
+    "projectParent": "Speicherort fuer neues Projekt auswaehlen",
+    "chooseLocation": "Speicherort auswaehlen",
+    "selectFiles": "Dateien auswaehlen",
+    "repositoryImages": "Repository images",
+    "downloadArtifact": "CI artifact herunterladen"
+  },
+  "release": {
+    "sections": {
+      "added": "Neu",
+      "changed": "Geaendert",
+      "fixed": "Behoben",
+      "maintenance": "Wartung"
+    },
+    "commitList": "## Commit-Liste (automatisch)",
+    "intro": {
+      "patch": "Dieses Patch-Release bündelt Korrekturen und kleinere Verbesserungen. Die Commit-Liste dokumentiert die konkreten Änderungen.",
+      "minor": "Dieses Minor-Release bündelt Weiterentwicklungen und zusätzliche Verbesserungen. Die Commit-Liste dokumentiert die konkreten Änderungen.",
+      "major": "Dieses Major-Release markiert eine neue Hauptversion. Die Commit-Liste dokumentiert die konkreten Änderungen und gegebenenfalls erforderliche Anpassungen."
+    },
+    "empty": "Dieses {type} Release enthält seit der gewählten Release-Basis keine neuen Commits.",
+    "type": {
+      "patch": "Patch",
+      "minor": "Minor",
+      "major": "Major"
+    },
+    "noCommits": "Es waren keine Commits verfuegbar; deterministische Release Notes wurden erstellt.",
+    "instruction": "Write in German.",
+    "releaseTypeInstruction": "Bezeichne dies in der Einleitung ausdruecklich als {type} Release.",
+    "failed": "KI-Generierung fehlgeschlagen; stattdessen wurden deterministische Release Notes erstellt. {providerFailure}",
+    "emptyProvider": "Der KI-Provider lieferte keine Release Notes."
+  },
+  "commit": {
+    "examples": {
+      "plain": "Examples: \"verbessere Clone-Fortschritt\"; \"behebe Projektloeschung\".",
+      "detailedTitle": "Example title: \"verbessere Fortschritt fuer Clone und Pull\".",
+      "detailedDescription": "Example description: \"Zeigt Receiving und Resolving als getrennte Ladezustaende. Reduziert die rohe Git-Ausgabe auf relevante Statusdetails.\"",
+      "conventional": "Examples: \"feat(git): zeige Transfer-Fortschritt\"; \"fix(settings): erhalte Commit-Sprache\"."
+    },
+    "instruction": "Language: German. Write title and description in German. Keep Conventional Commit type tokens in English when using Conventional Commits.",
+    "title": "aktualisiere die erfassten Änderungen",
+    "unknownStatus": "geändert",
+    "status": {
+      "A": "hinzugefügt",
+      "M": "geändert",
+      "D": "gelöscht",
+      "R": "umbenannt",
+      "T": "Typ geändert"
+    },
+    "files": "Erfasste Dateien: {count} ({stats}).",
+    "stat": "{count} {status}",
+    "combinedFallback": "Gemeinsamer Ersatz-Commit nach fehlgeschlagener KI-Planung."
+  },
+  "updater": {
+    "installedOnly": "Auto-Updates sind nur in der installierten App verfuegbar.",
+    "downloadFailed": "Update konnte nicht heruntergeladen werden.",
+    "checkFailed": "Update-Pruefung fehlgeschlagen.",
+    "unavailable": "Es ist kein herunterladbares Update verfuegbar.",
+    "timeout": "Der Update-Download hat das Zeitlimit ueberschritten und wurde abgebrochen.",
+    "cancelled": "Update download cancelled.",
+    "notDownloaded": "Es wurde noch kein Update heruntergeladen.",
+    "recoveryBusy": "The independent recovery updater is active for this installation. Finish or cancel it before updating here.",
+    "unknown": "Unbekannter Update-Fehler.",
+    "unreachable": "Der Update-Server konnte nicht erreicht werden. Bitte pruefe deine Internetverbindung und versuche es spaeter erneut.",
+    "retry": "Die Update-Pruefung konnte nicht abgeschlossen werden. Bitte versuche es spaeter erneut.",
+    "invalidMetadata": "Das Update wurde wegen ungueltiger Release-Metadaten blockiert."
+  },
+  "autoCommit": {
+    "snapshot": "Änderungsstände werden erfasst …",
+    "conflicts": "Repository hat Konflikte. Bitte zuerst auflösen.",
+    "clean": "Working Tree ist sauber. Keine Commits nötig.",
+    "submoduleOnly": "Keine commitbaren Änderungen. Interne Änderungen in Submodulen müssen zuerst dort committet werden.",
+    "cancelled": "KI Auto-Commit wurde abgebrochen.",
+    "failed": "AI Auto-Commit failed.",
+    "analyzing": "Diffs und Zusammenhänge werden analysiert …",
+    "planning": "KI plant zusammenhängende Commits und Nachrichten …",
+    "planFailed": "KI-Planung fehlgeschlagen: gestagter Stand und übrige Änderungen werden jeweils als gemeinsamer Ersatz-Commit verarbeitet.",
+    "timeout": "AI Auto-Commit exceeded the 10-minute time limit. No further commits will be created.",
+    "selectRepo": "No repository selected.",
+    "disabled": "AI Auto-Commit ist in den Einstellungen deaktiviert.",
+    "missingModel": "Kein KI-Modell konfiguriert.",
+    "skippedPaths": "Interne Submodul-Änderungen bleiben offen: {paths}",
+    "prepared": "{count} Commit-Gruppen vorbereitet",
+    "created": "Commit erstellt: {subject}",
+    "interrupted": "AI Auto-Commit failed during {phase}: A required Git read was interrupted by another repository request.",
+    "summary": {
+      "complete": "KI Auto-Commit abgeschlossen: {commits} Commit(s), {files} offene Datei(en).",
+      "cancelled": "KI Auto-Commit abgebrochen: {commits} Commit(s), {files} offene Datei(en).",
+      "partial": "KI Auto-Commit teilweise abgeschlossen: {commits} Commit(s), {files} offene Datei(en)."
+    },
+    "connectionFailed": "KI-Verbindung fehlgeschlagen.",
+    "modelsFailed": "KI-Modelle konnten nicht geladen werden.",
+    "describeChanges": "Bitte beschreibe die Aenderungen fuer die Commit-Message.",
+    "generationFailed": "KI Commit-Message konnte nicht erstellt werden.",
+    "alreadyRunning": "KI Auto-Commit laeuft bereits. Bitte den laufenden Job erst abschliessen oder abbrechen.",
+    "started": "KI Auto-Commit gestartet.",
+    "finished": "KI Auto-Commit abgeschlossen.",
+    "failedRequest": "KI Auto-Commit fehlgeschlagen.",
+    "repoChanged": "KI Auto-Commit wurde wegen Repository-Wechsel abgebrochen.",
+    "cancelRequested": "Abbruch angefordert...",
+    "releaseFailed": "KI Release Notes konnten nicht erstellt werden."
+  },
+  "provider": {
+    "missingKey": "{provider} API key fehlt.",
+    "missingModel": "{provider} Modell fehlt.",
+    "unreachable": "{provider} nicht erreichbar",
+    "connected": "{provider} API erreichbar",
+    "loadModels": "{provider} Modelle konnten nicht geladen werden",
+    "noText": "{provider} Modell \"{model}\" unterstuetzt keine Textgenerierung.",
+    "requestFailed": "{provider} Anfrage fehlgeschlagen ({status}): {reason}",
+    "notChatModel": "{provider} Modell \"{model}\" ist kein unterstuetztes Text-Chat-Modell.",
+    "invalidOpenAiUrl": "OpenAI Base URL ist ungueltig.",
+    "secureOpenAiUrl": "OpenAI Base URL muss HTTPS verwenden.",
+    "modelUnavailable": "{provider} Modell \"{model}\" ist nicht verfuegbar",
+    "timeout": "KI Anfrage Zeitlimit ueberschritten ({seconds}s).",
+    "saveKey": "{provider} API key fehlt. Bitte in den Einstellungen speichern."
+  },
+  "github": {
+    "release": {
+      "inspectFailed": "Release-Prüfung fehlgeschlagen.",
+      "createFailed": "Release konnte nicht erstellt werden.",
+      "repoRequired": "Owner und Repository sind erforderlich.",
+      "loadFailed": "Release-Kontext konnte nicht geladen werden.",
+      "invalidTarget": "Invalid release target.",
+      "invalidTag": "Invalid tag name.",
+      "repoPathRequired": "Repository path is required.",
+      "originMissing": "The active repository has no matching GitHub origin.",
+      "originMismatch": "Release target does not match the active repository origin.",
+      "shallow": "Die unvollständige lokale Historie erlaubt keine sichere Release-Prüfung. Bitte die Historie zuerst vollständig laden.",
+      "comparisonFailed": "Commit-Vergleich fehlgeschlagen.",
+      "remoteBranchChanged": "Der entfernte Branch wurde geändert. Bitte den Release erneut prüfen.",
+      "tagNotPublished": "Der gewählte Tag ist auf GitHub nicht verfügbar. Bitte zuerst manuell pushen.",
+      "tagMismatch": "Lokaler und entfernter Ziel-Tag zeigen auf unterschiedliche Commits.",
+      "invalidCommit": "Invalid release commit.",
+      "commitNotPublished": "Der gewählte Commit oder Tag ist auf GitHub nicht verfügbar. Bitte zuerst manuell pushen.",
+      "branchMissing": "Der gewählte Ziel-Branch ist lokal und auf GitHub nicht vorhanden.",
+      "branchRequired": "Nur ein vorhandener lokaler Ziel-Branch kann hier hochgeladen werden.",
+      "pushUrlMismatch": "Die Push-URLs passen nicht zum Release-Repository. Bitte die Remote-Konfiguration prüfen.",
+      "diverged": "Lokale und entfernte Historie sind auseinander gelaufen. Bitte zuerst manuell synchronisieren.",
+      "repositoryChanged": "Der lokale Repository-Zustand wurde geändert. Bitte den Release erneut prüfen.",
+      "localChanged": "Der lokale Release-Zustand wurde geändert. Bitte den Release erneut prüfen.",
+      "remoteChanged": "Der entfernte Release-Zustand wurde geändert. Bitte den Release erneut prüfen.",
+      "inspectionExpired": "Der Release-Zustand wurde geändert oder die Prüfung ist abgelaufen. Bitte den Release erneut prüfen.",
+      "networkTimeout": "Die Release-Netzwerkprüfung hat das Zeitlimit von 60 Sekunden überschritten.",
+      "invalidMode": "Invalid release publication mode.",
+      "cannotPush": "Dieser Release-Stand kann nicht gepusht werden.",
+      "branchNotPublished": "Der Ziel-Branch ist auf GitHub noch nicht vorhanden.",
+      "writeBusy": "Im Repository läuft bereits eine Schreiboperation. Bitte danach erneut versuchen.",
+      "checking": "Release-Ziel wird geprüft.",
+      "guardUnavailable": "Die Push-Sicherheitsprüfung ist nicht verfügbar.",
+      "pushing": "Commits werden hochgeladen.",
+      "creating": "Release wird erstellt.",
+      "done": "Release erstellt.",
+      "failed": "Release fehlgeschlagen.",
+      "pushedUnconfirmed": "Die Commits wurden gepusht, der Release wurde nicht bestätigt: {message}",
+      "tagExists": "Tag existiert bereits. Bitte anderen Tag waehlen oder bestehenden Tag verwenden.",
+      "invalidTargetCommit": "Ungueltiger targetCommitish. Bitte Branch-Name oder Commit-SHA pruefen.",
+      "permissionDenied": "Keine Berechtigung fuer dieses Repository. Bitte Token-Rechte pruefen.",
+      "tagRequired": "Tag-Name ist erforderlich.",
+      "nameRequired": "Release-Name ist erforderlich."
+    },
+    "auth": {
+      "cancelled": "GitHub-Anmeldung wurde abgebrochen.",
+      "hostMismatch": "Saved GitHub token belongs to a different host.",
+      "legacyHost": "Saved legacy GitHub token is not host-bound. Please sign in again for this host.",
+      "startFailed": "Device Flow konnte nicht gestartet werden.",
+      "codeMissing": "device_code fehlt",
+      "deviceFailed": "Authentifizierung mit Device-Flow Token fehlgeschlagen.",
+      "pollFailed": "Device Flow Polling fehlgeschlagen.",
+      "cliTokenFailed": "Authentifizierung mit GitHub CLI Token fehlgeschlagen.",
+      "cliLoginFailed": "GitHub 1-Klick Login fehlgeschlagen.",
+      "deleteFailed": "Saved GitHub token could not be deleted.",
+      "failed": "GitHub authentication failed.",
+      "deviceNotConfigured": "Device Flow nicht konfiguriert. Bitte GitHub OAuth Client ID in den Einstellungen setzen oder GITHUB_OAUTH_CLIENT_ID bereitstellen.",
+      "startStatus": "Device Flow konnte nicht gestartet werden ({status}).",
+      "incompleteDeviceResponse": "Unvollstaendige Device-Flow Antwort erhalten.",
+      "missingClientId": "GitHub OAuth Client ID fehlt (Settings oder GITHUB_OAUTH_CLIENT_ID).",
+      "tokenStatus": "Token-Abfrage fehlgeschlagen ({status}).",
+      "missingToken": "Kein Access Token in der Antwort enthalten.",
+      "browserNotConfigured": "OAuth Browser Login ist nicht konfiguriert (GitHub OAuth Client ID fehlt).",
+      "exchangeFailed": "OAuth Token-Austausch fehlgeschlagen ({status}).",
+      "missingOauthToken": "Kein Access Token in der OAuth-Antwort enthalten.",
+      "operationCancelled": "{operation} was cancelled.",
+      "operationTimeout": "{operation} timed out after {seconds} seconds. Check your network connection and GitHub host.",
+      "cliCancelled": "GitHub CLI login was cancelled.",
+      "cliMissing": "GitHub CLI (gh) wurde nicht gefunden. Bitte installieren: {url}",
+      "cliError": "GitHub 1-Klick Login fehlgeschlagen ({host}). {detail}",
+      "cliMissingToken": "GitHub Login wurde abgeschlossen ({host}), aber kein Token wurde von gh geliefert.",
+      "cliUnverified": "The GitHub CLI account for {host} could not be verified. Sign in through the browser device flow instead."
+    },
+    "errors": {
+      "unauthorized": "GitHub authentication failed (HTTP 401). Please sign in again.",
+      "denied": "GitHub denied access (HTTP 403). Check your token permissions.",
+      "notFound": "GitHub resource not found (HTTP 404). Check repository access and the configured host.",
+      "rateLimited": "GitHub rate limit reached (HTTP 429). Please try again later.",
+      "unavailable": "GitHub is temporarily unavailable (HTTP {status}). Please try again shortly.",
+      "http": "{fallback} (GitHub returned HTTP {status}.)",
+      "unexpectedPage": "GitHub returned an unexpected error page. Please try again shortly."
+    }
+  },
+  "diagnostics": {
+    "clipboardSize": "Clipboard text must be non-empty and at most 8 MiB.",
+    "clipboardFailed": "Could not write to the system clipboard.",
+    "createFailed": "Diagnostics konnten nicht erstellt werden."
+  },
+  "systemTools": {
+    "wingetMissing": "WinGet is not installed or cannot be found.",
+    "brewMissing": "Homebrew is not installed or cannot be found.",
+    "packageManagerMissing": "The distribution package manager was not found.",
+    "polkitMissing": "A graphical Polkit installation service was not found.",
+    "packageMissing": "No package is available in the existing configured sources. Use the official instructions.",
+    "packageRetired": "This CLI package version uses retired GitHub APIs. Use the official instructions.",
+    "packageUnverified": "The package could not be verified in existing sources. Use the official instructions.",
+    "distributionSources": "Configured distribution package sources",
+    "invalidRequest": "Invalid system tool request.",
+    "installRunning": "Another tool installation is already running.",
+    "noManager": "No supported package manager is available. Use the official installation instructions.",
+    "reviewAgreements": "Review the current package agreements before accepting them.",
+    "missingAgreements": "Package agreements could not be read. Use the official installation instructions.",
+    "unusableAfterInstall": "The installer finished, but the tool is not usable yet. Recheck or restart the app after completing the installation.",
+    "exitCode": "The package manager exited with code {exitCode}.",
+    "startFailed": "The executable could not be started.",
+    "unknownVersion": "The executable returned an unrecognized version.",
+    "cancelled": "Program check cancelled.",
+    "checkTimeout": "Checking installed programs took too long. Try checking again.",
+    "pathTimeout": "An installed program or search path did not respond in time.",
+    "tooMuchOutput": "The program check returned too much output.",
+    "invalidResult": "The program check returned an invalid result.",
+    "missingResult": "The program check ended without a result."
+  },
+  "planner": {
+    "tools": {
+      "list_tabs": {
+        "title": "List planner tabs",
+        "description": "List available planner tabs/status values and accepted aliases."
+      },
+      "list_projects": {
+        "title": "List planner projects",
+        "description": "List planned projects and repository projects with todo counts."
+      },
+      "list_repositories": {
+        "title": "List repositories",
+        "description": "List repositories known to Open-Git-Control and their linked planning project if present."
+      },
+      "list_todos": {
+        "title": "List todos",
+        "description": "List todos across projects with optional filters. Results are sorted by urgency by default."
+      },
+      "get_next_todos": {
+        "title": "Get next todos",
+        "description": "Return open todos sorted by urgency. Use this when an agent asks what to work on next."
+      },
+      "create_project": {
+        "title": "Create planned project",
+        "description": "Create a future project without a repository."
+      },
+      "ensure_repository_project": {
+        "title": "Ensure repository project",
+        "description": "Create or return the planning project for a repository path."
+      },
+      "create_todo": {
+        "title": "Create todo",
+        "description": "Create a todo in a project selected by projectId, projectName, or repoPath."
+      },
+      "update_todo": {
+        "title": "Update todo",
+        "description": "Update title, description, priority, status, tags, or project assignment."
+      },
+      "move_todo": {
+        "title": "Move todo",
+        "description": "Move a todo to another tab/status and optionally another project."
+      },
+      "delete_todo": {
+        "title": "Delete todo",
+        "description": "Delete a todo by id."
+      },
+      "statusAlias": "Status alias such as bug, planned, working, done.",
+      "serverName": "Open-Git-Control Planner",
+      "instructions": "Use get_next_todos for open work ordered by urgency. Use move_todo to change tabs/status."
+    },
+    "spec": {
+      "health": "API health and planner metadata",
+      "listProjects": "List planning projects",
+      "createProject": "Create planned project",
+      "getProject": "Get project with todos",
+      "updateProject": "Update project",
+      "deleteProject": "Delete project and related todos",
+      "listProjectTodos": "List project todos",
+      "createProjectTodo": "Create project todo",
+      "repositories": "List known repositories with planner links",
+      "ensureRepository": "Ensure repository planner project",
+      "repositoryTodos": "List todos from repository projects",
+      "listTodos": "List todos across projects sorted by urgency by default",
+      "createTodo": "Create todo",
+      "nextTodos": "List next open todos sorted by urgency",
+      "getTodo": "Get todo",
+      "updateTodo": "Update todo",
+      "deleteTodo": "Delete todo",
+      "moveTodo": "Move todo between tabs or projects",
+      "listTabs": "List tabs/statuses and aliases",
+      "listTabTodos": "List todos in a tab/status",
+      "createTabTodo": "Create todo in a tab/status",
+      "nextAgentTodos": "Agent shortcut for next open todos",
+      "listTools": "List MCP-style tools",
+      "callTool": "Call MCP-style tool over REST",
+      "title": "Open-Git-Control Planning API",
+      "description": "Local API for repository todos, project planning, and agent tools."
+    },
+    "help": {
+      "language": "de",
+      "title": "Open-Git-Control Planning API",
+      "rest": "REST-Endpunkte",
+      "method": "Methode",
+      "path": "Pfad",
+      "purpose": "Zweck",
+      "rpc": "MCP JSON-RPC",
+      "health": "Status, verfuegbare Tabs und Prioritaeten.",
+      "openApi": "Maschinenlesbare API-Beschreibung.",
+      "projects": "Planungsprojekte lesen oder erstellen.",
+      "project": "Projekt lesen, umbenennen oder loeschen.",
+      "projectTodos": "Todos eines Projekts lesen oder erstellen.",
+      "repositories": "Bekannte Repositories mit Planner-Projekt.",
+      "ensureRepository": "Planner-Projekt fuer {repoPath} sicherstellen.",
+      "todos": "Todos projektuebergreifend lesen oder erstellen.",
+      "todo": "Todo lesen, aktualisieren oder loeschen.",
+      "moveTodo": "Todo in anderen Tab oder ein anderes Projekt verschieben.",
+      "tools": "Agenten-Toolkatalog.",
+      "callTool": "Tool per {request} ausfuehren.",
+      "intro": "Lokale API fuer Projektplanung, Repository-Todos und Agenten-Werkzeuge. Base URL: {apiUrl}. MCP JSON-RPC: {mcpUrl}.",
+      "auth": "Alle Daten- und MCP-Endpunkte benoetigen ein pro App-Prozess erzeugtes Token. Sende es als {header} oder {bearer}.",
+      "rpcHelp": "Der Endpunkt {endpoint} unterstuetzt {initialize}, {list} und {call}."
+    }
+  }
+}

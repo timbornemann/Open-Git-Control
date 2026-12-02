@@ -1,3 +1,4 @@
+import { nativeText } from '../../src/shared/nativeTranslation';
 import type { AiCommitMessageLanguage, AiCommitMessageStyle, AppSettings } from '../settings';
 import { getTopDirectory, type FileChangeType } from './gitStatusSnapshot';
 import type { AiProviderClient } from './AiProviderClient';
@@ -31,15 +32,13 @@ export function normalizeCommitDescription(value: unknown): string {
 }
 
 export function buildCommitMessageStyleInstruction(style: AiCommitMessageStyle, language: AiCommitMessageLanguage = 'auto'): string {
-  const useGermanExamples = language === 'de';
+  const exampleLanguage = language === 'auto' ? 'en' : language;
   if (style === 'plain') {
     return [
       'Style: plain.',
       'Use a short imperative title without a Conventional Commits prefix.',
       'Keep the description empty unless it adds important context.',
-      useGermanExamples
-        ? 'Examples: "verbessere Clone-Fortschritt"; "behebe Projektloeschung".'
-        : 'Examples: "update clone progress display"; "fix project deletion flow".',
+      nativeText(exampleLanguage, 'commit.examples.plain'),
     ].join(' ');
   }
 
@@ -48,10 +47,8 @@ export function buildCommitMessageStyleInstruction(style: AiCommitMessageStyle, 
       'Style: detailed.',
       'Use a concise imperative title and a useful description with 1-4 short lines when the notes contain multiple concrete details.',
       'Do not pad the description.',
-      useGermanExamples ? 'Example title: "verbessere Fortschritt fuer Clone und Pull".' : 'Example title: "improve clone and pull progress feedback".',
-      useGermanExamples
-        ? 'Example description: "Zeigt Receiving und Resolving als getrennte Ladezustaende. Reduziert die rohe Git-Ausgabe auf relevante Statusdetails."'
-        : 'Example description: "Shows Receiving and Resolving as separate progress states. Keeps the latest git transfer details visible without a scrolling log."',
+      nativeText(exampleLanguage, 'commit.examples.detailedTitle'),
+      nativeText(exampleLanguage, 'commit.examples.detailedDescription'),
     ].join(' ');
   }
 
@@ -59,19 +56,12 @@ export function buildCommitMessageStyleInstruction(style: AiCommitMessageStyle, 
     'Style: Conventional Commits.',
     'Use "type(scope): summary" when the scope is clear, otherwise "type: summary".',
     'Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore.',
-    useGermanExamples
-      ? 'Examples: "feat(git): zeige Transfer-Fortschritt"; "fix(settings): erhalte Commit-Sprache".'
-      : 'Examples: "feat(git): show transfer progress phases"; "fix(settings): preserve commit message language".',
+    nativeText(exampleLanguage, 'commit.examples.conventional'),
   ].join(' ');
 }
 
 export function buildCommitMessageLanguageInstruction(language: AiCommitMessageLanguage): string {
-  if (language === 'de') {
-    return 'Language: German. Write title and description in German. Keep Conventional Commit type tokens in English when using Conventional Commits.';
-  }
-  if (language === 'en') {
-    return 'Language: English. Write title and description in English.';
-  }
+  if (language !== 'auto') return nativeText(language, 'commit.instruction');
   return 'Language: auto. Preserve the language of the user notes unless the notes are mixed; then prefer English.';
 }
 
@@ -192,7 +182,7 @@ export async function generateCommitMessageFromUserNotes(
 ): Promise<CommitMessage> {
   const notes = normalizeUserCommitNotes(params?.notes);
   if (!notes) {
-    throw new Error('Bitte beschreibe die Aenderungen fuer die Commit-Message.');
+    throw new Error(nativeText(settings.language, 'autoCommit.describeChanges'));
   }
 
   const commitLanguage = settings.aiCommitMessageLanguage;

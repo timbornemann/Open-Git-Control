@@ -1,3 +1,4 @@
+import { nativeMessage } from './nativeMessage';
 import { PLANNER_PRIORITIES, PLANNER_STATUSES, createPlannedProject, deletePlannerItem } from './projectPlannerStore';
 import type { JsonObject } from './planningApiTypes';
 import { MCP_PROTOCOL_VERSION, SERVER_NAME, ApiError } from './planningApiTypes';
@@ -57,17 +58,17 @@ export const callMcpTool = async (name: string, args: JsonObject): Promise<unkno
   }
 };
 
-export const MCP_TOOLS = [
+export const getMcpTools = () => [
   {
     name: 'list_tabs',
-    title: 'List planner tabs',
-    description: 'List available planner tabs/status values and accepted aliases.',
+    title: nativeMessage('planner.tools.list_tabs.title'),
+    description: nativeMessage('planner.tools.list_tabs.description'),
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'list_projects',
-    title: 'List planner projects',
-    description: 'List planned projects and repository projects with todo counts.',
+    title: nativeMessage('planner.tools.list_projects.title'),
+    description: nativeMessage('planner.tools.list_projects.description'),
     inputSchema: {
       type: 'object',
       properties: {
@@ -79,26 +80,26 @@ export const MCP_TOOLS = [
   },
   {
     name: 'list_repositories',
-    title: 'List repositories',
-    description: 'List repositories known to Open-Git-Control and their linked planning project if present.',
+    title: nativeMessage('planner.tools.list_repositories.title'),
+    description: nativeMessage('planner.tools.list_repositories.description'),
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'list_todos',
-    title: 'List todos',
-    description: 'List todos across projects with optional filters. Results are sorted by urgency by default.',
+    title: nativeMessage('planner.tools.list_todos.title'),
+    description: nativeMessage('planner.tools.list_todos.description'),
     inputSchema: todoFilterSchema(),
   },
   {
     name: 'get_next_todos',
-    title: 'Get next todos',
-    description: 'Return open todos sorted by urgency. Use this when an agent asks what to work on next.',
+    title: nativeMessage('planner.tools.get_next_todos.title'),
+    description: nativeMessage('planner.tools.get_next_todos.description'),
     inputSchema: todoFilterSchema(),
   },
   {
     name: 'create_project',
-    title: 'Create planned project',
-    description: 'Create a future project without a repository.',
+    title: nativeMessage('planner.tools.create_project.title'),
+    description: nativeMessage('planner.tools.create_project.description'),
     inputSchema: {
       type: 'object',
       properties: {
@@ -110,8 +111,8 @@ export const MCP_TOOLS = [
   },
   {
     name: 'ensure_repository_project',
-    title: 'Ensure repository project',
-    description: 'Create or return the planning project for a repository path.',
+    title: nativeMessage('planner.tools.ensure_repository_project.title'),
+    description: nativeMessage('planner.tools.ensure_repository_project.description'),
     inputSchema: {
       type: 'object',
       properties: {
@@ -122,20 +123,20 @@ export const MCP_TOOLS = [
   },
   {
     name: 'create_todo',
-    title: 'Create todo',
-    description: 'Create a todo in a project selected by projectId, projectName, or repoPath.',
+    title: nativeMessage('planner.tools.create_todo.title'),
+    description: nativeMessage('planner.tools.create_todo.description'),
     inputSchema: todoMutationSchema(['title']),
   },
   {
     name: 'update_todo',
-    title: 'Update todo',
-    description: 'Update title, description, priority, status, tags, or project assignment.',
+    title: nativeMessage('planner.tools.update_todo.title'),
+    description: nativeMessage('planner.tools.update_todo.description'),
     inputSchema: todoMutationSchema(['itemId']),
   },
   {
     name: 'move_todo',
-    title: 'Move todo',
-    description: 'Move a todo to another tab/status and optionally another project.',
+    title: nativeMessage('planner.tools.move_todo.title'),
+    description: nativeMessage('planner.tools.move_todo.description'),
     inputSchema: {
       type: 'object',
       properties: {
@@ -151,8 +152,8 @@ export const MCP_TOOLS = [
   },
   {
     name: 'delete_todo',
-    title: 'Delete todo',
-    description: 'Delete a todo by id.',
+    title: nativeMessage('planner.tools.delete_todo.title'),
+    description: nativeMessage('planner.tools.delete_todo.description'),
     inputSchema: {
       type: 'object',
       properties: {
@@ -182,7 +183,7 @@ function todoFilterSchema(): JsonObject {
       projectName: { type: 'string' },
       repoPath: { type: 'string' },
       status: { type: 'string', enum: PLANNER_STATUSES },
-      tab: { type: 'string', description: 'Status alias such as bug, planned, working, done.' },
+      tab: { type: 'string', description: nativeMessage('planner.tools.statusAlias') },
       priority: { type: 'string', enum: PLANNER_PRIORITIES },
       tag: { type: 'string' },
       query: { type: 'string' },
@@ -253,10 +254,10 @@ const handleMcpMessage = async (message: unknown, serverVersion: string): Promis
           },
           serverInfo: {
             name: SERVER_NAME,
-            title: 'Open-Git-Control Planner',
+            title: nativeMessage('planner.tools.serverName'),
             version: serverVersion,
           },
-          instructions: 'Use get_next_todos for open work ordered by urgency. Use move_todo to change tabs/status.',
+          instructions: nativeMessage('planner.tools.instructions'),
         });
         break;
       case 'notifications/initialized':
@@ -266,7 +267,7 @@ const handleMcpMessage = async (message: unknown, serverVersion: string): Promis
         response = jsonRpcResult(id, {});
         break;
       case 'tools/list':
-        response = jsonRpcResult(id, { tools: MCP_TOOLS });
+        response = jsonRpcResult(id, { tools: getMcpTools() });
         break;
       case 'tools/call': {
         if (!isJsonObject(rawParams)) {

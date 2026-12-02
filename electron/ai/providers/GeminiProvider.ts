@@ -1,3 +1,4 @@
+import { nativeText } from '../../../src/shared/nativeTranslation';
 import type { AppSettings } from '../../settings';
 import type { AiConnectionResult, AiConnectionTestRequest, AiModelListRequest, AiProvider, AiTextRequest } from './AiProvider';
 import { AI_DISCOVERY_TIMEOUT_MS, fetchJsonWithTimeout, fetchWithTimeout, safeString, uniqueSorted } from './providerUtils';
@@ -24,39 +25,39 @@ export class GeminiProvider implements AiProvider {
   async testConnection({ settings, getGeminiApiKey }: AiConnectionTestRequest): Promise<AiConnectionResult> {
     const apiKey = getGeminiApiKey().trim();
     if (!apiKey) {
-      throw new Error('Gemini API key fehlt.');
+      throw new Error(nativeText(settings.language, 'provider.missingKey', { provider: 'Gemini' }));
     }
 
     const model = this.getSelectedModel(settings);
     if (!model) {
-      throw new Error('Gemini Modell fehlt.');
+      throw new Error(nativeText(settings.language, 'provider.missingModel', { provider: 'Gemini' }));
     }
 
     const data = await fetchJsonWithTimeout<{ supportedGenerationMethods?: unknown }>(
       `${GEMINI_API_BASE_URL}/models/${encodeURIComponent(model)}`,
       { headers: geminiHeaders(apiKey) },
       AI_DISCOVERY_TIMEOUT_MS,
-      'Gemini nicht erreichbar',
+      nativeText(settings.language, 'provider.unreachable', { provider: 'Gemini' }),
     );
     const methods = Array.isArray(data.supportedGenerationMethods) ? data.supportedGenerationMethods : [];
     if (!methods.includes('generateContent')) {
-      throw new Error(`Gemini Modell "${model}" unterstuetzt keine Textgenerierung.`);
+      throw new Error(nativeText(settings.language, 'provider.noText', { provider: 'Gemini', model }));
     }
 
-    return { ok: true, provider: this.id, model, detail: 'Gemini API erreichbar' };
+    return { ok: true, provider: this.id, model, detail: nativeText(settings.language, 'provider.connected', { provider: 'Gemini' }) };
   }
 
-  async listModels({ getGeminiApiKey }: AiModelListRequest): Promise<string[]> {
+  async listModels({ settings, getGeminiApiKey }: AiModelListRequest): Promise<string[]> {
     const apiKey = getGeminiApiKey().trim();
     if (!apiKey) {
-      throw new Error('Gemini API key fehlt.');
+      throw new Error(nativeText(settings.language, 'provider.missingKey', { provider: 'Gemini' }));
     }
 
     const data = await fetchJsonWithTimeout<{ models?: Array<{ name?: unknown; supportedGenerationMethods?: unknown }> }>(
       `${GEMINI_API_BASE_URL}/models`,
       { headers: geminiHeaders(apiKey) },
       AI_DISCOVERY_TIMEOUT_MS,
-      'Gemini Modelle konnten nicht geladen werden',
+      nativeText(settings.language, 'provider.loadModels', { provider: 'Gemini' }),
     );
     const models = Array.isArray(data.models) ? data.models : [];
     return uniqueSorted(
@@ -73,12 +74,12 @@ export class GeminiProvider implements AiProvider {
   async generateText({ settings, systemPrompt, userPrompt, getGeminiApiKey, shouldCancel, timeoutMs }: AiTextRequest): Promise<string> {
     const apiKey = getGeminiApiKey().trim();
     if (!apiKey) {
-      throw new Error('Gemini API key fehlt.');
+      throw new Error(nativeText(settings.language, 'provider.missingKey', { provider: 'Gemini' }));
     }
 
     const model = this.getSelectedModel(settings);
     if (!model) {
-      throw new Error('Gemini Modell fehlt.');
+      throw new Error(nativeText(settings.language, 'provider.missingModel', { provider: 'Gemini' }));
     }
 
     const response = await fetchWithTimeout(
@@ -97,7 +98,9 @@ export class GeminiProvider implements AiProvider {
       async (response) => {
         if (!response.ok) {
           const text = await response.text();
-          throw new Error(`Gemini Anfrage fehlgeschlagen (${response.status}): ${text || response.statusText}`);
+          throw new Error(
+            nativeText(settings.language, 'provider.requestFailed', { provider: 'Gemini', status: response.status, reason: text || response.statusText }),
+          );
         }
 
         return response.json();

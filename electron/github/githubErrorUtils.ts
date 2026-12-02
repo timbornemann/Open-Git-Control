@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 type GithubErrorLike = {
   status?: unknown;
   message?: unknown;
@@ -37,12 +38,12 @@ function isHtmlErrorPage(value: string): boolean {
 }
 
 function messageForStatus(status: number, fallback: string): string {
-  if (status === 401) return 'GitHub authentication failed (HTTP 401). Please sign in again.';
-  if (status === 403) return 'GitHub denied access (HTTP 403). Check your token permissions.';
-  if (status === 404) return 'GitHub resource not found (HTTP 404). Check repository access and the configured host.';
-  if (status === 429) return 'GitHub rate limit reached (HTTP 429). Please try again later.';
-  if (status === 502 || status === 503 || status === 504) return `GitHub is temporarily unavailable (HTTP ${status}). Please try again shortly.`;
-  return `${fallback} (GitHub returned HTTP ${status}.)`;
+  if (status === 401) return nativeMessage('github.errors.unauthorized');
+  if (status === 403) return nativeMessage('github.errors.denied');
+  if (status === 404) return nativeMessage('github.errors.notFound');
+  if (status === 429) return nativeMessage('github.errors.rateLimited');
+  if (status === 502 || status === 503 || status === 504) return nativeMessage('github.errors.unavailable', { status });
+  return nativeMessage('github.errors.http', { fallback, status });
 }
 
 export function getGithubUserFacingErrorMessage(error: unknown, fallback: string): string {
@@ -52,7 +53,7 @@ export function getGithubUserFacingErrorMessage(error: unknown, fallback: string
 
   if (!message) return status === null ? fallback : messageForStatus(status, fallback);
   if (isHtmlErrorPage(message) || message.length > MAX_USER_FACING_ERROR_LENGTH) {
-    return status === null ? 'GitHub returned an unexpected error page. Please try again shortly.' : messageForStatus(status, fallback);
+    return status === null ? nativeMessage('github.errors.unexpectedPage') : messageForStatus(status, fallback);
   }
 
   return message;

@@ -1,3 +1,5 @@
+import { nativeText } from '../../src/shared/nativeTranslation';
+import type { AppLanguage } from '../../src/shared/languages';
 import type { AppSettings } from '../settings';
 import type { AiProviderClient } from './AiProviderClient';
 import type { GeneratedReleaseNotes, ReleaseCommitInput, ReleaseVersionBump } from './aiServiceTypes';
@@ -12,7 +14,7 @@ type GenerateReleaseNotesParams = {
   lastReleaseTag?: string | null;
   commits: ReleaseCommitInput[];
   repositoryHtmlUrl?: string | null;
-  language: 'de' | 'en';
+  language: AppLanguage;
   versionBump: ReleaseVersionBump;
   hints?: string[];
   projectInstructions?: string;
@@ -27,15 +29,11 @@ export async function generateReleaseNotes(
   getOpenAiApiKey: () => string = () => '',
 ): Promise<GeneratedReleaseNotes> {
   const commits = Array.isArray(params.commits) ? params.commits : [];
-  const releaseTypeLabel = params.versionBump === 'major' ? 'Major' : params.versionBump === 'minor' ? 'Minor' : 'Patch';
   if (commits.length === 0) {
     return {
       markdown: buildOfflineReleaseNotesMarkdown(params),
       source: 'fallback',
-      warning:
-        params.language === 'en'
-          ? 'No commits were available; deterministic release notes were generated.'
-          : 'Es waren keine Commits verfuegbar; deterministische Release Notes wurden erstellt.',
+      warning: nativeText(params.language, 'release.noCommits'),
     };
   }
 
@@ -54,11 +52,10 @@ export async function generateReleaseNotes(
     'Include a Breaking Changes section only for explicit incompatible changes supported by the commits. Otherwise omit the entire section; never output None, Keine, N/A or an empty heading.',
   ].join(' ');
 
-  const languageInstruction = params.language === 'en' ? 'Write in English.' : 'Write in German.';
-  const releaseTypeInstruction =
-    params.language === 'en'
-      ? `Explicitly call this a ${releaseTypeLabel.toLowerCase()} release in the opening summary.`
-      : `Bezeichne dies in der Einleitung ausdruecklich als ${releaseTypeLabel} Release.`;
+  const languageInstruction = nativeText(params.language, 'release.instruction');
+  const releaseTypeInstruction = nativeText(params.language, 'release.releaseTypeInstruction', {
+    type: nativeText(params.language, 'release.type.' + params.versionBump),
+  });
   const majorReleaseInstruction =
     params.versionBump === 'major'
       ? 'Give supported breaking changes and migration requirements high visibility, but do not invent any.'
@@ -90,7 +87,7 @@ export async function generateReleaseNotes(
     'Output valid Markdown only.',
   ].join('\n');
 
-  let providerFailure = 'Der KI-Provider lieferte keine Release Notes.';
+  let providerFailure = nativeText(params.language, 'release.emptyProvider');
   try {
     const result = await runProviderText(providerClient, settings, systemPrompt, userPrompt, getGeminiApiKey, undefined, CHAT_TIMEOUT_MS, getOpenAiApiKey);
     const markdown = stripEmptyBreakingChangesSections(result);
@@ -102,9 +99,6 @@ export async function generateReleaseNotes(
   return {
     markdown: buildOfflineReleaseNotesMarkdown(params),
     source: 'fallback',
-    warning:
-      params.language === 'en'
-        ? `AI generation failed; deterministic release notes were generated instead. ${providerFailure}`
-        : `KI-Generierung fehlgeschlagen; stattdessen wurden deterministische Release Notes erstellt. ${providerFailure}`,
+    warning: nativeText(params.language, 'release.failed', { providerFailure }),
   };
 }

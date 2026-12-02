@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import { spawn } from 'node:child_process';
 import * as path from 'node:path';
 import { gitProcessTree } from '../git/GitProcessTree';
@@ -30,9 +31,9 @@ for(let index=0;index<input.candidates.length;index++) {
   if(check.error || check.status!==0)continue;
  }
  const result=cp.spawnSync(executable,['--version'],options);
- if(result.error || result.status!==0) {detail=String(result.error?.message || result.stderr || 'The executable could not be started.').slice(0,500);continue;}
+ if(result.error || result.status!==0) {detail=String(result.error?.message || result.stderr || input.startFailed).slice(0,500);continue;}
  const stdout=String(result.stdout || '');
- if(input.pattern && !new RegExp(input.pattern).test(stdout)) {detail='The executable returned an unrecognized version.';continue;}
+ if(input.pattern && !new RegExp(input.pattern).test(stdout)) {detail=input.unknownVersion;continue;}
  report({result:true,index,stdout});process.exit(0);
 }
 report({result:true,detail});`;
@@ -40,7 +41,7 @@ report({result:true,detail});`;
 /** A stalled candidate is skipped, so a working program later in PATH is still found. */
 export function probeToolExecutables(candidates: string[], pattern?: string, options: ToolExecutableProbeOptions = {}): Promise<ToolExecutableProbeResult> {
   if (!candidates.length) return Promise.resolve({ timedOut: 0 });
-  if (options.signal?.aborted) return Promise.resolve({ detail: 'Program check cancelled.', timedOut: 0 });
+  if (options.signal?.aborted) return Promise.resolve({ detail: nativeMessage('systemTools.cancelled'), timedOut: 0 });
   const fileTimeoutMs = options.fileTimeoutMs ?? 1000;
   const commandTimeoutMs = options.commandTimeoutMs ?? 8000;
   const totalTimeoutMs = options.totalTimeoutMs ?? 15_000;
@@ -58,9 +59,9 @@ export function probeToolExecutables(candidates: string[], pattern?: string, opt
     };
     const deadline = setTimeout(() => {
       timedOut++;
-      finish({ detail: 'Checking installed programs took too long. Try checking again.' });
+      finish({ detail: nativeMessage('systemTools.checkTimeout') });
     }, totalTimeoutMs);
-    const abort = () => finish({ detail: 'Program check cancelled.' });
+    const abort = () => finish({ detail: nativeMessage('systemTools.cancelled') });
     options.signal?.addEventListener('abort', abort, { once: true });
     const start = (offset: number) => {
       if (completed) return;
@@ -91,7 +92,7 @@ export function probeToolExecutables(candidates: string[], pattern?: string, opt
       const skip = () => {
         if (!active || completed) return;
         timedOut++;
-        lastDetail = 'An installed program or search path did not respond in time.';
+        lastDetail = nativeMessage('systemTools.pathTimeout');
         void stop(true).then(() => start(offset + index + 1));
       };
       let timer = setTimeout(skip, Math.min(5000, totalTimeoutMs));
@@ -99,7 +100,7 @@ export function probeToolExecutables(candidates: string[], pattern?: string, opt
         if (!active || completed) return;
         buffer += data.toString('utf8');
         if (buffer.length > 128 * 1024) {
-          finish({ detail: 'The program check returned too much output.' });
+          finish({ detail: nativeMessage('systemTools.tooMuchOutput') });
           return;
         }
         let newline: number;
@@ -123,7 +124,7 @@ export function probeToolExecutables(candidates: string[], pattern?: string, opt
               timer = setTimeout(skip, message.phase === 'file' ? fileTimeoutMs : commandTimeoutMs + 500);
             }
           } catch {
-            finish({ detail: 'The program check returned an invalid result.' });
+            finish({ detail: nativeMessage('systemTools.invalidResult') });
           }
         }
       });
@@ -131,10 +132,19 @@ export function probeToolExecutables(candidates: string[], pattern?: string, opt
         if (stderr.length < 4096) stderr += data.toString('utf8');
       });
       child.stdin.on('error', () => {});
-      child.stdin.end(JSON.stringify({ candidates: remaining, pattern, commandTimeoutMs, appleGit: options.appleGit }));
+      child.stdin.end(
+        JSON.stringify({
+          startFailed: nativeMessage('systemTools.startFailed'),
+          unknownVersion: nativeMessage('systemTools.unknownVersion'),
+          candidates: remaining,
+          pattern,
+          commandTimeoutMs,
+          appleGit: options.appleGit,
+        }),
+      );
       child.once('error', (error) => finish({ detail: error.message.slice(0, 500) }, false));
       child.once('close', () => {
-        if (active && !completed) finish({ detail: stderr.slice(0, 500) || 'The program check ended without a result.' }, false);
+        if (active && !completed) finish({ detail: stderr.slice(0, 500) || nativeMessage('systemTools.missingResult') }, false);
       });
     };
     start(0);

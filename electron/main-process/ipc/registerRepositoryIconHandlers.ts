@@ -1,3 +1,4 @@
+import { nativeMessage } from '../nativeMessage';
 import { app, dialog, ipcMain, nativeImage, type WebContents } from 'electron';
 import * as path from 'node:path';
 import { RepositoryIconService } from '../RepositoryIconService';
@@ -59,7 +60,12 @@ export function registerRepositoryIconHandlers(
     const result = await dialog.showOpenDialog({
       defaultPath: repo,
       properties: ['openFile'],
-      filters: [{ name: 'Repository images', extensions: ['png', 'apng', 'svg', 'ico', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif'] }],
+      filters: [
+        {
+          name: nativeMessage('dialogs.repositoryImages'),
+          extensions: ['png', 'apng', 'svg', 'ico', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif'],
+        },
+      ],
     });
     if (result.canceled || !result.filePaths[0]) return null;
     saved(repo);

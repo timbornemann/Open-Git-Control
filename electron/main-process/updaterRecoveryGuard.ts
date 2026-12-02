@@ -2,7 +2,6 @@ import { app } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { isRecoveryActive } from './recoveryInstallation';
 
-export const RECOVERY_UPDATE_BUSY = 'The independent recovery updater is active for this installation. Finish or cancel it before updating here.';
 export class UpdaterRecoveryGuard {
   private timer: NodeJS.Timeout | undefined;
   private previous = false;

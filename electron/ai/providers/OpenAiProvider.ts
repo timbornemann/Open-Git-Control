@@ -1,3 +1,4 @@
+import { nativeText } from '../../../src/shared/nativeTranslation';
 import type { AppSettings } from '../../settings';
 import type { AiConnectionResult, AiConnectionTestRequest, AiModelListRequest, AiProvider, AiTextRequest } from './AiProvider';
 import { AI_DISCOVERY_TIMEOUT_MS, fetchJsonWithTimeout, fetchWithTimeout, safeString, uniqueSorted } from './providerUtils';
@@ -9,18 +10,16 @@ const getOpenAiBaseUrl = (settings: AppSettings): string => {
   const configured = settings.openAiBaseUrl?.trim().replace(/\/+$/, '');
   const baseUrl = configured || DEFAULT_OPENAI_BASE_URL;
 
+  let parsed: URL;
   try {
-    const parsed = new URL(baseUrl);
-    if (parsed.protocol.toLowerCase() !== 'https:' || parsed.username || parsed.password) {
-      throw new Error('OpenAI Base URL muss HTTPS verwenden.');
-    }
-    return parsed.toString().replace(/\/+$/, '');
-  } catch (error) {
-    if (error instanceof Error && error.message === 'OpenAI Base URL muss HTTPS verwenden.') {
-      throw error;
-    }
-    throw new Error('OpenAI Base URL ist ungueltig.');
+    parsed = new URL(baseUrl);
+  } catch {
+    throw new Error(nativeText(settings.language, 'provider.invalidOpenAiUrl'));
   }
+  if (parsed.protocol.toLowerCase() !== 'https:' || parsed.username || parsed.password) {
+    throw new Error(nativeText(settings.language, 'provider.secureOpenAiUrl'));
+  }
+  return parsed.toString().replace(/\/+$/, '');
 };
 
 const getOpenAiModel = (settings: AppSettings): string => {
@@ -51,12 +50,12 @@ export class OpenAiProvider implements AiProvider {
   async testConnection({ settings, getOpenAiApiKey }: AiConnectionTestRequest): Promise<AiConnectionResult> {
     const apiKey = getOpenAiApiKey().trim();
     if (!apiKey) {
-      throw new Error('OpenAI API key fehlt.');
+      throw new Error(nativeText(settings.language, 'provider.missingKey', { provider: 'OpenAI' }));
     }
 
     const model = this.getSelectedModel(settings);
     if (!isLikelyTextChatModel(model)) {
-      throw new Error(`OpenAI Modell "${model}" ist kein unterstuetztes Text-Chat-Modell.`);
+      throw new Error(nativeText(settings.language, 'provider.notChatModel', { provider: 'OpenAI', model }));
     }
 
     // Use the same endpoint as generation. GET /models only proves that an ID
@@ -77,23 +76,23 @@ export class OpenAiProvider implements AiProvider {
         }),
       },
       AI_DISCOVERY_TIMEOUT_MS,
-      'OpenAI nicht erreichbar',
+      nativeText(settings.language, 'provider.unreachable', { provider: 'OpenAI' }),
     );
 
-    return { ok: true, provider: this.id, model, detail: 'OpenAI API erreichbar' };
+    return { ok: true, provider: this.id, model, detail: nativeText(settings.language, 'provider.connected', { provider: 'OpenAI' }) };
   }
 
   async listModels({ settings, getOpenAiApiKey }: AiModelListRequest): Promise<string[]> {
     const apiKey = getOpenAiApiKey().trim();
     if (!apiKey) {
-      throw new Error('OpenAI API key fehlt.');
+      throw new Error(nativeText(settings.language, 'provider.missingKey', { provider: 'OpenAI' }));
     }
 
     const data = await fetchJsonWithTimeout<{ data?: Array<{ id?: unknown }> }>(
       `${getOpenAiBaseUrl(settings)}/models`,
       { headers: { Authorization: `Bearer ${apiKey}` } },
       AI_DISCOVERY_TIMEOUT_MS,
-      'OpenAI Modelle konnten nicht geladen werden',
+      nativeText(settings.language, 'provider.loadModels', { provider: 'OpenAI' }),
     );
     const models = Array.isArray(data.data) ? data.data : [];
     return uniqueSorted(models.map((model) => safeString(model.id).trim()).filter(isLikelyTextChatModel));
@@ -102,7 +101,7 @@ export class OpenAiProvider implements AiProvider {
   async generateText({ settings, systemPrompt, userPrompt, getOpenAiApiKey, shouldCancel, timeoutMs }: AiTextRequest): Promise<string> {
     const apiKey = getOpenAiApiKey().trim();
     if (!apiKey) {
-      throw new Error('OpenAI API key fehlt.');
+      throw new Error(nativeText(settings.language, 'provider.missingKey', { provider: 'OpenAI' }));
     }
 
     const response = await fetchWithTimeout(
@@ -127,7 +126,9 @@ export class OpenAiProvider implements AiProvider {
       async (response) => {
         if (!response.ok) {
           const text = await response.text();
-          throw new Error(`OpenAI Anfrage fehlgeschlagen (${response.status}): ${text || response.statusText}`);
+          throw new Error(
+            nativeText(settings.language, 'provider.requestFailed', { provider: 'OpenAI', status: response.status, reason: text || response.statusText }),
+          );
         }
 
         return response.json();

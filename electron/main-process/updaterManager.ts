@@ -1,3 +1,4 @@
+import { nativeMessage, readNativeLanguage } from './nativeMessage';
 import { app, BrowserWindow } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import type { ProgressInfo, UpdateInfo } from 'electron-updater';
@@ -5,7 +6,7 @@ import { CancellationToken } from 'builder-util-runtime';
 import { IpcChannel } from '../../src/types/ipcContract';
 import { formatUpdaterError, normalizeReleaseNotes, pendingReleaseFromError, waitForUpdaterState, withTimeout } from './updaterSupport';
 import { assertOfficialUpdateInfo, configureOfficialUpdaterSource } from './updaterSourcePolicy';
-import { RECOVERY_UPDATE_BUSY, UpdaterRecoveryGuard } from './updaterRecoveryGuard';
+import { UpdaterRecoveryGuard } from './updaterRecoveryGuard';
 
 export type UpdaterState = 'idle' | 'checking' | 'release-pending' | 'update-available' | 'no-update' | 'downloading' | 'downloaded' | 'error';
 
@@ -124,7 +125,7 @@ export class UpdaterManager {
       return { releasePending: true };
     }
 
-    const message = formatUpdaterError(error);
+    const message = formatUpdaterError(error, readNativeLanguage());
     this.setUpdaterStatus({
       state: 'error',
       error: message,
@@ -145,20 +146,20 @@ export class UpdaterManager {
       // This caller may only be observing a download that was started by an
       // automatic update check. Do not overwrite its still-valid progress
       // state just because the caller stopped waiting.
-      return { success: false, error: formatUpdaterError(error) };
+      return { success: false, error: formatUpdaterError(error, readNativeLanguage()) };
     }
 
     if (stateAfterDownload.state === 'downloaded') {
       return { success: true, action: 'downloaded' };
     }
 
-    return { success: false, error: stateAfterDownload.error || 'Update konnte nicht heruntergeladen werden.' };
+    return { success: false, error: stateAfterDownload.error || nativeMessage('updater.downloadFailed') };
   }
 
   async checkForAppUpdates(): Promise<{ success: boolean; error?: string }> {
-    if (!this.isDev && this.recoveryGuard.refresh()) return { success: false, error: RECOVERY_UPDATE_BUSY };
+    if (!this.isDev && this.recoveryGuard.refresh()) return { success: false, error: nativeMessage('updater.recoveryBusy') };
     if (!this.updaterStatus.isSupported) {
-      return { success: false, error: 'Auto-Updates sind nur in der installierten App verfuegbar.' };
+      return { success: false, error: nativeMessage('updater.installedOnly') };
     }
 
     if (this.updaterStatus.state === 'checking' || this.updaterStatus.state === 'downloading' || this.updaterStatus.state === 'downloaded') {
@@ -182,7 +183,7 @@ export class UpdaterManager {
       // request performed by checkForUpdates(). Await the real operation
       // instead of reporting a timeout while it continues in the background.
       await autoUpdater.checkForUpdates();
-      if (this.getStatus().state === 'error') return { success: false, error: this.updaterStatus.error || 'Update-Pruefung fehlgeschlagen.' };
+      if (this.getStatus().state === 'error') return { success: false, error: this.updaterStatus.error || nativeMessage('updater.checkFailed') };
       return { success: true };
     } catch (error: unknown) {
       const failure = this.applyUpdaterFailure(error);
@@ -191,9 +192,9 @@ export class UpdaterManager {
   }
 
   async downloadAvailableUpdate(): Promise<{ success: boolean; error?: string }> {
-    if (!this.isDev && this.recoveryGuard.refresh()) return { success: false, error: RECOVERY_UPDATE_BUSY };
+    if (!this.isDev && this.recoveryGuard.refresh()) return { success: false, error: nativeMessage('updater.recoveryBusy') };
     if (!this.updaterStatus.isSupported) {
-      return { success: false, error: 'Auto-Updates sind nur in der installierten App verfuegbar.' };
+      return { success: false, error: nativeMessage('updater.installedOnly') };
     }
 
     if (this.updaterStatus.state === 'downloaded' || this.updaterStatus.state === 'downloading') {
@@ -201,11 +202,11 @@ export class UpdaterManager {
     }
 
     if (this.updaterStatus.state !== 'update-available') {
-      return { success: false, error: 'Es ist kein herunterladbares Update verfuegbar.' };
+      return { success: false, error: nativeMessage('updater.unavailable') };
     }
 
     try {
-      assertOfficialUpdateInfo(this.availableUpdateInfo);
+      assertOfficialUpdateInfo(this.availableUpdateInfo, process.platform, readNativeLanguage());
     } catch (error) {
       return { success: false, error: this.applyUpdaterFailure(error).error };
     }
@@ -224,19 +225,16 @@ export class UpdaterManager {
     this.activeDownloadCancellationToken?.dispose();
     this.activeDownloadCancellationToken = cancellationToken;
     try {
-      await withTimeout(
-        autoUpdater.downloadUpdate(cancellationToken),
-        UPDATER_DOWNLOAD_TIMEOUT_MS,
-        'Der Update-Download hat das Zeitlimit ueberschritten und wurde abgebrochen.',
-        () => cancellationToken.cancel(),
+      await withTimeout(autoUpdater.downloadUpdate(cancellationToken), UPDATER_DOWNLOAD_TIMEOUT_MS, nativeMessage('updater.timeout'), () =>
+        cancellationToken.cancel(),
       );
       return { success: true };
     } catch (error: unknown) {
       if (cancellationToken.cancelled && !this.automaticChecksEnabled) {
         this.setUpdaterStatus({ state: 'update-available', error: null, downloadPercent: null });
-        return { success: false, error: 'Update download cancelled.' };
+        return { success: false, error: nativeMessage('updater.cancelled') };
       }
-      const message = formatUpdaterError(error);
+      const message = formatUpdaterError(error, readNativeLanguage());
       this.setUpdaterStatus({
         state: 'error',
         error: message,
@@ -251,13 +249,13 @@ export class UpdaterManager {
   }
 
   installDownloadedUpdate(): { success: boolean; error?: string } {
-    if (!this.isDev && this.recoveryGuard.refresh()) return { success: false, error: RECOVERY_UPDATE_BUSY };
+    if (!this.isDev && this.recoveryGuard.refresh()) return { success: false, error: nativeMessage('updater.recoveryBusy') };
     if (!this.updaterStatus.isSupported) {
-      return { success: false, error: 'Auto-Updates sind nur in der installierten App verfuegbar.' };
+      return { success: false, error: nativeMessage('updater.installedOnly') };
     }
 
     if (this.updaterStatus.state !== 'downloaded') {
-      return { success: false, error: 'Es wurde noch kein Update heruntergeladen.' };
+      return { success: false, error: nativeMessage('updater.notDownloaded') };
     }
 
     setImmediate(() => {
@@ -269,9 +267,9 @@ export class UpdaterManager {
   }
 
   async runOneClickUpdate(): Promise<{ success: boolean; action?: 'no-update' | 'release-pending' | 'downloaded'; error?: string }> {
-    if (!this.isDev && this.recoveryGuard.refresh()) return { success: false, error: RECOVERY_UPDATE_BUSY };
+    if (!this.isDev && this.recoveryGuard.refresh()) return { success: false, error: nativeMessage('updater.recoveryBusy') };
     if (!this.updaterStatus.isSupported) {
-      return { success: false, error: 'Auto-Updates sind nur in der installierten App verfuegbar.' };
+      return { success: false, error: nativeMessage('updater.installedOnly') };
     }
 
     if (this.updaterStatus.state === 'downloaded') {
@@ -303,7 +301,7 @@ export class UpdaterManager {
         // update check, so keep the live `checking` status and let its event
         // settle it instead of recording a false permanent error.
         if (this.updaterStatus.state === 'checking') return { success: true };
-        const message = formatUpdaterError(error);
+        const message = formatUpdaterError(error, readNativeLanguage());
         this.setUpdaterStatus({
           state: 'error',
           error: message,
@@ -330,7 +328,7 @@ export class UpdaterManager {
     }
 
     if (stateAfterCheck.state === 'error') {
-      return { success: false, error: stateAfterCheck.error || 'Update-Pruefung fehlgeschlagen.' };
+      return { success: false, error: stateAfterCheck.error || nativeMessage('updater.checkFailed') };
     }
 
     const downloadResult = await this.downloadAvailableUpdate();
@@ -409,7 +407,7 @@ export class UpdaterManager {
 
     autoUpdater.on('update-available', (info: UpdateInfo) => {
       try {
-        assertOfficialUpdateInfo(info);
+        assertOfficialUpdateInfo(info, process.platform, readNativeLanguage());
         this.availableUpdateInfo = info;
       } catch (error) {
         this.availableUpdateInfo = null;

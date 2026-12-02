@@ -1,3 +1,5 @@
+import { nativeText } from '../../src/shared/nativeTranslation';
+import { DEFAULT_LANGUAGE, type AppLanguage } from '../../src/shared/languages';
 import type { UpdateInfo } from 'electron-updater';
 
 export type PendingRelease = {
@@ -24,18 +26,18 @@ export const pendingReleaseFromError = (error: unknown): PendingRelease | null =
   }
 };
 
-export const formatUpdaterError = (error: unknown): string => {
+export const formatUpdaterError = (error: unknown, language: AppLanguage = DEFAULT_LANGUAGE): string => {
   const message = rawUpdaterError(error);
-  if (!message) return 'Unbekannter Update-Fehler.';
+  if (!message) return nativeText(language, 'updater.unknown');
   if (/ERR_(?:INTERNET_DISCONNECTED|NETWORK_CHANGED|NAME_NOT_RESOLVED)|\b(?:ENOTFOUND|ECONNREFUSED|ETIMEDOUT)\b/i.test(message)) {
-    return 'Der Update-Server konnte nicht erreicht werden. Bitte pruefe deine Internetverbindung und versuche es spaeter erneut.';
+    return nativeText(language, 'updater.unreachable');
   }
   if (
     pendingReleaseFromError(error) ||
     /\bHttpError:?\s*\d{3}\b|Please double check that your authentication token|(?:^|\n)Headers:\s*\{/i.test(message) ||
     message.length > 500
   ) {
-    return 'Die Update-Pruefung konnte nicht abgeschlossen werden. Bitte versuche es spaeter erneut.';
+    return nativeText(language, 'updater.retry');
   }
   return message;
 };

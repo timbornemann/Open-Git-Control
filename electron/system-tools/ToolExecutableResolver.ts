@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import * as path from 'node:path';
 import * as os from 'node:os';
 import type { SystemToolId, SystemToolStatus } from '../../src/shared/ipc/systemTools';
@@ -87,7 +88,7 @@ export class ToolExecutableResolver {
     await Promise.allSettled(this.checks);
   }
   private async probe(candidates: string[], id?: SystemToolId): Promise<ToolExecutableProbeResult> {
-    if (this.cancellation.signal.aborted) return { detail: 'Program check cancelled.', timedOut: 0 };
+    if (this.cancellation.signal.aborted) return { detail: nativeMessage('systemTools.cancelled'), timedOut: 0 };
     const pattern = id ? versions[id] : undefined;
     if (!this.injectedProbe) {
       const pending = probeToolExecutables(candidates, pattern, { appleGit: this.platform === 'darwin' && id === 'git', signal: this.cancellation.signal });
@@ -114,7 +115,7 @@ export class ToolExecutableResolver {
       }
       try {
         const { stdout } = await this.run(executable, ['--version']);
-        if (pattern && !new RegExp(pattern).test(stdout)) throw new Error('The executable returned an unrecognized version.');
+        if (pattern && !new RegExp(pattern).test(stdout)) throw new Error(nativeMessage('systemTools.unknownVersion'));
         return { executable, stdout, timedOut: 0 };
       } catch (error) {
         detail = error instanceof Error ? error.message.slice(0, 500) : String(error).slice(0, 500);

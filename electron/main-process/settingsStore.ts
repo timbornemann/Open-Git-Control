@@ -1,27 +1,13 @@
-import { app } from 'electron';
-import * as fs from 'fs';
-import * as path from 'path';
+import { nativeMessage } from './nativeMessage';
 import type { AppSettings } from '../settings';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../settings';
 import { normalizeGeminiApiKey, readSavedGeminiApiKey, readSavedOpenAiApiKey, saveGeminiApiKeySecurely } from './secureStore';
 import { writeTextFileAtomically } from './atomicFile';
 import { secretScanAllowlistMigration } from './repositorySecretScanAllowlist';
 import { readStoreData } from './repoStore';
+import { getSettingsPath, readRawSettings, rememberNativeLanguage, type RawSettingsWithLegacyKey } from './settingsFile';
 
-export type RawSettingsWithLegacyKey = Partial<AppSettings> & { geminiApiKey?: unknown; secretScanAllowlist?: unknown };
-
-function getSettingsPath(): string {
-  return path.join(app.getPath('userData'), 'settings.json');
-}
-
-export function readRawSettings(): RawSettingsWithLegacyKey | null {
-  try {
-    const raw = fs.readFileSync(getSettingsPath(), 'utf-8');
-    return JSON.parse(raw) as RawSettingsWithLegacyKey;
-  } catch {
-    return null;
-  }
-}
+export { readRawSettings, type RawSettingsWithLegacyKey } from './settingsFile';
 
 export function readSettings(): AppSettings {
   const raw = readRawSettings();
@@ -35,6 +21,7 @@ export function writeSettings(settings: AppSettings): void {
   captureLegacyAllowlist(readRawSettings());
   const normalized = normalizeSettings(settings);
   writeTextFileAtomically(getSettingsPath(), JSON.stringify(normalized, null, 2));
+  rememberNativeLanguage(normalized.language);
 }
 
 export function readSettingsWithMigration(): AppSettings {
@@ -100,7 +87,7 @@ function captureLegacyAllowlist(rawSettings: RawSettingsWithLegacyKey | null): v
 export function getGeminiApiKeyFromSecureStore(): string {
   const key = readSavedGeminiApiKey();
   if (!key) {
-    throw new Error('Gemini API key fehlt. Bitte in den Einstellungen speichern.');
+    throw new Error(nativeMessage('provider.saveKey', { provider: 'Gemini' }));
   }
   return key;
 }
@@ -108,7 +95,7 @@ export function getGeminiApiKeyFromSecureStore(): string {
 export function getOpenAiApiKeyFromSecureStore(): string {
   const key = readSavedOpenAiApiKey();
   if (!key) {
-    throw new Error('OpenAI API key fehlt. Bitte in den Einstellungen speichern.');
+    throw new Error(nativeMessage('provider.saveKey', { provider: 'OpenAI' }));
   }
   return key;
 }

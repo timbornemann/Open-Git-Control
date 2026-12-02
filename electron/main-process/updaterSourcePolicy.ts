@@ -1,3 +1,5 @@
+import { nativeText } from '../../src/shared/nativeTranslation';
+import { DEFAULT_LANGUAGE, type AppLanguage } from '../../src/shared/languages';
 import type { AppUpdater } from 'electron-updater';
 import source from '../../src/shared/updateSource.json';
 
@@ -16,9 +18,9 @@ const isPositiveSize = (value: unknown): value is number => typeof value === 'nu
 const isSha512 = (value: unknown): value is string =>
   typeof value === 'string' && /^[A-Za-z0-9+/]{86}==$/.test(value) && Buffer.from(value, 'base64').toString('base64') === value;
 
-export function assertOfficialUpdateInfo(info: unknown, platform: NodeJS.Platform = process.platform): void {
+export function assertOfficialUpdateInfo(info: unknown, platform: NodeJS.Platform = process.platform, language: AppLanguage = DEFAULT_LANGUAGE): void {
   const reject: () => never = () => {
-    throw new Error('Das Update wurde wegen ungueltiger Release-Metadaten blockiert.');
+    throw new Error(nativeText(language, 'updater.invalidMetadata'));
   };
   if (!isRecord(info) || typeof info.version !== 'string' || info.version.length > 64 || !VERSION_PATTERN.test(info.version)) reject();
   const platformName = platformNames[platform as keyof typeof platformNames];

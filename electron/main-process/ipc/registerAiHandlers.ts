@@ -1,3 +1,5 @@
+import { nativeMessage } from '../nativeMessage';
+import { normalizeAppLanguage, type AppLanguage } from '../../../src/shared/languages';
 import { repositorySecretScanAllowlistService } from '../repositorySecretScanAllowlist';
 import { ipcMain } from 'electron';
 import type { AiService, ReleaseCommitInput } from '../../AiService';
@@ -46,7 +48,7 @@ export function registerAiHandlers({
       const result = await aiService.testConnection(settings, getGeminiApiKeyFromSecureStore, getOpenAiApiKeyFromSecureStore);
       return { success: true, data: result };
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'KI-Verbindung fehlgeschlagen.';
+      const message = error instanceof Error ? error.message : nativeMessage('autoCommit.connectionFailed');
       return { success: false, error: message };
     }
   });
@@ -57,7 +59,7 @@ export function registerAiHandlers({
       const models = await aiService.listModels(settings, getGeminiApiKeyFromSecureStore, getOpenAiApiKeyFromSecureStore);
       return { success: true, data: models };
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'KI-Modelle konnten nicht geladen werden.';
+      const message = error instanceof Error ? error.message : nativeMessage('autoCommit.modelsFailed');
       return { success: false, error: message };
     }
   });
@@ -66,7 +68,7 @@ export function registerAiHandlers({
     try {
       const notes = String(params?.notes || '').trim();
       if (!notes) {
-        return { success: false, error: 'Bitte beschreibe die Aenderungen fuer die Commit-Message.' };
+        return { success: false, error: nativeMessage('autoCommit.describeChanges') };
       }
 
       const settings = readSettingsWithMigration();
@@ -74,7 +76,7 @@ export function registerAiHandlers({
 
       return { success: true, data: message };
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'KI Commit-Message konnte nicht erstellt werden.';
+      const message = error instanceof Error ? error.message : nativeMessage('autoCommit.generationFailed');
       return { success: false, error: message };
     }
   });
@@ -89,7 +91,7 @@ export function registerAiHandlers({
     }
 
     if (currentAiAutoCommitJob) {
-      const message = 'KI Auto-Commit laeuft bereits. Bitte den laufenden Job erst abschliessen oder abbrechen.';
+      const message = nativeMessage('autoCommit.alreadyRunning');
       // Do NOT emit through emitAiAutoCommitEvent here: that would overwrite the
       // tracked latest event of the STILL-RUNNING job with a 'failed' status
       // (its id), making the running job disappear from the UI. Only the caller
@@ -107,7 +109,7 @@ export function registerAiHandlers({
       id: jobId,
       operation: IpcChannel.GitAiAutoCommit,
       status: 'start',
-      message: 'KI Auto-Commit gestartet.',
+      message: nativeMessage('autoCommit.started'),
       details: { phase: 'snapshot', mode: 'normal', repoPath: repoJob.repoPath, generation: repoJob.generation },
       timestamp: Date.now(),
     });
@@ -167,7 +169,7 @@ export function registerAiHandlers({
         id: jobId,
         operation: IpcChannel.GitAiAutoCommit,
         status: terminalStatus,
-        message: result.summary || 'KI Auto-Commit abgeschlossen.',
+        message: result.summary || nativeMessage('autoCommit.finished'),
         details: {
           phase: terminalStatus,
           groups: result.groups,
@@ -185,12 +187,12 @@ export function registerAiHandlers({
 
       return { success: true, data: result };
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'KI Auto-Commit fehlgeschlagen.';
+      const message = error instanceof Error ? error.message : nativeMessage('autoCommit.failedRequest');
       const cancelRequested = currentAiAutoCommitJob?.id === jobId && currentAiAutoCommitJob.cancelRequested;
       const wasRepoSwitchCancel = error instanceof RepoJobCancelledError || (repoJob.signal.aborted && !cancelRequested);
       const wasUserCancel = cancelRequested;
       const wasCancelled = wasRepoSwitchCancel || wasUserCancel;
-      const cancelMessage = wasRepoSwitchCancel ? 'KI Auto-Commit wurde wegen Repository-Wechsel abgebrochen.' : 'KI Auto-Commit wurde abgebrochen.';
+      const cancelMessage = wasRepoSwitchCancel ? nativeMessage('autoCommit.repoChanged') : nativeMessage('autoCommit.cancelled');
 
       emitAiAutoCommitEvent(webContents, {
         id: jobId,
@@ -228,7 +230,7 @@ export function registerAiHandlers({
       id: currentAiAutoCommitJob.id,
       operation: IpcChannel.GitAiAutoCommit,
       status: 'progress',
-      message: 'Abbruch angefordert...',
+      message: nativeMessage('autoCommit.cancelRequested'),
       details: {
         ...previousDetails,
         phase,
@@ -265,7 +267,7 @@ export function registerAiHandlers({
         lastReleaseTag?: string | null;
         commits: ReleaseCommitInput[];
         repositoryHtmlUrl?: string | null;
-        language: 'de' | 'en';
+        language: AppLanguage;
         versionBump?: 'major' | 'minor' | 'patch';
         hints?: string[];
         projectInstructions?: string;
@@ -275,7 +277,7 @@ export function registerAiHandlers({
       try {
         const tagName = String(params?.tagName || '').trim();
         const releaseName = String(params?.releaseName || '').trim();
-        const language = params?.language === 'en' ? 'en' : 'de';
+        const language = normalizeAppLanguage(params?.language, 'de');
         const versionBump = params?.versionBump === 'major' || params?.versionBump === 'minor' ? params.versionBump : 'patch';
         const commits = Array.isArray(params?.commits) ? params.commits.slice(0, 400) : [];
         const hints = Array.isArray(params?.hints)
@@ -283,10 +285,10 @@ export function registerAiHandlers({
           : [];
 
         if (!tagName) {
-          return { success: false, error: 'Tag-Name ist erforderlich.' };
+          return { success: false, error: nativeMessage('github.release.tagRequired') };
         }
         if (!releaseName) {
-          return { success: false, error: 'Release-Name ist erforderlich.' };
+          return { success: false, error: nativeMessage('github.release.nameRequired') };
         }
 
         const settings = readSettingsWithMigration();
@@ -310,7 +312,7 @@ export function registerAiHandlers({
 
         return { success: true, data: generated };
       } catch (error: any) {
-        return { success: false, error: error?.message || 'KI Release Notes konnten nicht erstellt werden.' };
+        return { success: false, error: error?.message || nativeMessage('autoCommit.releaseFailed') };
       }
     },
   );

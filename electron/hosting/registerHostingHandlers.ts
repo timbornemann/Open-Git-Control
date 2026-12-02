@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import { BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -200,7 +201,7 @@ async function downloadArtifact(event: IpcMainInvokeEvent, input: HostingOperati
   const adapter = await service.authenticatedAdapter(input.repository.connectionId);
   const generation = service.generation(input.repository.connectionId);
   const window = BrowserWindow.fromWebContents(event.sender);
-  const options = { title: 'CI artifact herunterladen', defaultPath: 'artifact.zip' };
+  const options = { title: nativeMessage('dialogs.downloadArtifact'), defaultPath: 'artifact.zip' };
   const selected = window ? await dialog.showSaveDialog(window, options) : await dialog.showSaveDialog(options);
   if (selected.canceled || !selected.filePath) return null;
   const data = await adapter.downloadArtifact(input);

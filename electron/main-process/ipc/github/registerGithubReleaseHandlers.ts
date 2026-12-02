@@ -1,3 +1,4 @@
+import { nativeMessage } from '../../nativeMessage';
 import { parseGithubRemoteTarget } from '../../../github/releaseTargetIdentity';
 import { normalizeReleaseRevision } from '../../../github/releaseTargetInspection';
 import { ReleaseTargetWorkflow } from '../../../github/ReleaseTargetWorkflow';
@@ -67,15 +68,21 @@ async function localCommitishExists(gitService: GitService, repoPath: string, co
 }
 
 export function registerGithubReleaseHandlers({ gitService, githubService, readSettingsWithMigration, pushGuard }: RegisterGithubReleaseHandlersDeps): void {
-  const targets = new ReleaseTargetWorkflow({ gitService, githubService, getHost: () => readSettingsWithMigration().githubHost, pushGuard });
+  const targets = new ReleaseTargetWorkflow({
+    gitService,
+    githubService,
+    getHost: () => readSettingsWithMigration().githubHost,
+    pushGuard,
+  });
   ipcMain.handle(IpcChannel.GithubInspectReleaseTarget, async (event: IpcMainInvokeEvent, params: GitHubInspectReleaseTargetParamsDto) => {
     const authError = assertGithubAuthenticated(githubService);
     if (authError) return authError;
     try {
-      if (!params?.owner?.trim() || !params.repo?.trim() || !isValidReleaseTagName(params.tagName?.trim() || '')) throw new Error('Invalid release target.');
+      if (!params?.owner?.trim() || !params.repo?.trim() || !isValidReleaseTagName(params.tagName?.trim() || ''))
+        throw new Error(nativeMessage('github.release.invalidTarget'));
       return { success: true, data: await targets.inspect(event, { ...params, owner: params.owner.trim(), repo: params.repo.trim() }) };
     } catch (error) {
-      return { success: false, error: toErrorMessage(error, 'Release-Prüfung fehlgeschlagen.') };
+      return { success: false, error: toErrorMessage(error, nativeMessage('github.release.inspectFailed')) };
     }
   });
   const releaseAuthorizationsBySender = new Map<number, Map<number, ReleaseAssetAuthorization>>();
@@ -129,26 +136,26 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
     const releaseName = (params?.releaseName || '').trim();
 
     if (!tagName) {
-      return { success: false, error: 'Tag-Name ist erforderlich.' };
+      return { success: false, error: nativeMessage('github.release.tagRequired') };
     }
 
     if (!isValidReleaseTagName(tagName)) {
-      return { success: false, error: 'Invalid tag name.' };
+      return { success: false, error: nativeMessage('github.release.invalidTag') };
     }
 
     if (!releaseName) {
-      return { success: false, error: 'Release-Name ist erforderlich.' };
+      return { success: false, error: nativeMessage('github.release.nameRequired') };
     }
 
     const requestedRepoPath = String(params?.repoPath || '').trim();
     if (!requestedRepoPath) {
-      return { success: false, error: 'Repository path is required.' };
+      return { success: false, error: nativeMessage('github.release.repoPathRequired') };
     }
     let authorizedRepoPath: string;
     try {
       authorizedRepoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GithubCreateRelease);
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : 'Repository path is required.' };
+      return { success: false, error: error instanceof Error ? error.message : nativeMessage('github.release.repoPathRequired') };
     }
 
     try {
@@ -160,7 +167,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
       const settings = readSettingsWithMigration();
       const originTarget = parseGithubRemoteTarget(originUrl, settings.githubHost, githubService);
       if (!originTarget) {
-        return { success: false, error: 'The active repository has no matching GitHub origin.' };
+        return { success: false, error: nativeMessage('github.release.originMissing') };
       }
       if (
         originTarget.owner.toLowerCase() !==
@@ -172,7 +179,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
             .trim()
             .toLowerCase()
       ) {
-        return { success: false, error: 'Release target does not match the active repository origin.' };
+        return { success: false, error: nativeMessage('github.release.originMismatch') };
       }
       requireActiveRepositoryPath(authorizedRepoPath, gitService.getRepoPath(), IpcChannel.GithubCreateRelease);
       const currentAuthError = assertGithubAuthenticated(githubService);
@@ -192,7 +199,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
       rememberReleaseAuthorization(event, release.id, originTarget, authorizedRepoPath);
       return { success: true, data: release };
     } catch (error: unknown) {
-      return { success: false, error: toErrorMessage(error, 'Release konnte nicht erstellt werden.') };
+      return { success: false, error: toErrorMessage(error, nativeMessage('github.release.createFailed')) };
     }
   });
 
@@ -284,18 +291,18 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
       try {
         targetCommitish = normalizeReleaseRevision(params?.targetCommitish || 'HEAD', 'release target');
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : 'Invalid release target.' };
+        return { success: false, error: error instanceof Error ? error.message : nativeMessage('github.release.invalidTarget') };
       }
 
       if (!owner || !repo) {
-        return { success: false, error: 'Owner und Repository sind erforderlich.' };
+        return { success: false, error: nativeMessage('github.release.repoRequired') };
       }
 
       let repoPath: string;
       try {
         repoPath = requireActiveRepositoryPath(params?.repoPath, gitService.getRepoPath(), IpcChannel.GithubGetReleaseContext);
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : 'Repository path is required.' };
+        return { success: false, error: error instanceof Error ? error.message : nativeMessage('github.release.repoPathRequired') };
       }
 
       try {
@@ -349,7 +356,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
           },
         };
       } catch (error: unknown) {
-        return { success: false, error: toErrorMessage(error, 'Release-Kontext konnte nicht geladen werden.') };
+        return { success: false, error: toErrorMessage(error, nativeMessage('github.release.loadFailed')) };
       }
     },
   );

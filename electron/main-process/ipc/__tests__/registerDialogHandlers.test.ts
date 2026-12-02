@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { registerDialogHandlers } from '../registerDialogHandlers';
 
-const { handleMock, showOpenDialogMock } = vi.hoisted(() => ({
+const { readNativeLanguageMock, handleMock, showOpenDialogMock } = vi.hoisted(() => ({
+  readNativeLanguageMock: vi.fn(),
   handleMock: vi.fn(),
   showOpenDialogMock: vi.fn(),
 }));
@@ -20,6 +21,8 @@ vi.mock('electron', () => ({
   },
 }));
 
+vi.mock('../../settingsFile', () => ({ readNativeLanguage: readNativeLanguageMock }));
+
 vi.mock('../../fileAccessGrant', () => ({
   clearSelectedFileGrants: clearSelectedFileGrantsMock,
   grantSelectedFiles: grantSelectedFilesMock,
@@ -31,6 +34,7 @@ describe('registerDialogHandlers', () => {
 
   beforeEach(() => {
     handlers.clear();
+    readNativeLanguageMock.mockReturnValue('de');
     handleMock.mockReset();
     showOpenDialogMock.mockReset();
     clearSelectedFileGrantsMock.mockReset();
@@ -143,6 +147,7 @@ describe('registerDialogHandlers', () => {
     const gitService = { runCommandAtPath: vi.fn() } as any;
     registerDialogHandlers({ gitService });
 
+    readNativeLanguageMock.mockReturnValue('en');
     const selectFilesHandler = handlers.get('dialog:selectFiles');
     expect(selectFilesHandler).toBeTruthy();
 

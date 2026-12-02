@@ -1,3 +1,4 @@
+import { nativeText } from '../../src/shared/nativeTranslation';
 import type { AutoCommitContext, AutoCommitGroup } from './AutoCommitPlanTypes';
 import { fallbackPlannedMessage, validatePlannedMessage, type CommitPolicy } from './AutoCommitMessagePolicy';
 import { parseJsonFromText } from './jsonResponse';
@@ -53,10 +54,7 @@ export function fallbackAutoCommitPlan(context: AutoCommitContext, policy: Commi
         changeIds: changes.map((change) => change.id),
         ...fallbackPlannedMessage(changes, policy),
         messageSource: 'fallback' as const,
-        rationale:
-          policy.aiCommitMessageLanguage === 'de'
-            ? 'Gemeinsamer Ersatz-Commit nach fehlgeschlagener KI-Planung.'
-            : 'Combined fallback commit after AI planning failed.',
+        rationale: nativeText(policy.aiCommitMessageLanguage === 'auto' ? 'en' : policy.aiCommitMessageLanguage, 'commit.combinedFallback'),
       },
     ];
   });

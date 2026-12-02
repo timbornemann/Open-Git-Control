@@ -1,3 +1,4 @@
+import { nativeMessage } from '../../main-process/nativeMessage';
 export const safeString = (value: unknown, fallback = ''): string => (typeof value === 'string' ? value : fallback);
 
 export const uniqueSorted = (values: string[]): string[] => [...new Set(values)].sort((a, b) => a.localeCompare(b));
@@ -55,9 +56,9 @@ export async function fetchWithTimeout<T>(
     const errorName = error instanceof Error ? error.name : '';
     if (errorName === 'AbortError') {
       if (abortedByCancel || shouldCancel?.()) {
-        throw new Error('KI Auto-Commit wurde abgebrochen.');
+        throw new Error(nativeMessage('autoCommit.cancelled'));
       }
-      throw new Error(`KI Anfrage Zeitlimit ueberschritten (${Math.round(timeoutMs / 1000)}s).`);
+      throw new Error(nativeMessage('provider.timeout', { seconds: Math.round(timeoutMs / 1000) }));
     }
     throw error;
   } finally {

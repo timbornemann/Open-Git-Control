@@ -1,3 +1,5 @@
+import { getLocale } from '../../../../src/shared/languages';
+import { nativeText } from '../../../../src/shared/nativeTranslation';
 import * as path from 'node:path';
 import { BrowserWindow, dialog, ipcMain } from 'electron';
 import type { BranchBackupService } from '../../../git/BranchBackupService';
@@ -18,9 +20,9 @@ export function registerBranchBackupHandlers(backups: BranchBackupService) {
   ipcMain.handle(IpcChannel.StorageBranchBackups, () => respond(() => backups.overview()));
   ipcMain.handle(IpcChannel.StorageBranchBackupDirectory, (event) =>
     respond(async () => {
-      const german = readSettings().language === 'de';
+      const language = readSettings().language;
       const options = {
-        title: german ? 'Verzeichnis für Git-Sicherungen auswählen' : 'Choose Git backup directory',
+        title: nativeText(language, 'backup.chooseDirectory'),
         properties: ['openDirectory', 'createDirectory'] as ('openDirectory' | 'createDirectory')[],
       };
       const window = BrowserWindow.fromWebContents(event.sender);
@@ -55,30 +57,19 @@ export function registerBranchBackupHandlers(backups: BranchBackupService) {
         throw new Error('Choose a managed backup version.');
       }
       const preview = await backups.previewRemoval({ repositoryKey: selection.repositoryKey, versionId: selection.versionId });
-      const german = readSettings().language === 'de';
+      const language = readSettings().language;
       const count = preview.remove.length;
       const bytes = preview.remove.reduce((sum, backup) => sum + backup.bytes, 0);
-      const locale = german ? 'de-DE' : 'en-US';
+      const locale = getLocale(language);
       const size = formatBackupSize(bytes, locale);
       const date = preview.remove.length === 1 ? new Date(preview.remove[0].verifiedAt).toLocaleString(locale) : '';
       const options = {
         type: 'warning' as const,
-        message: german
-          ? count === 1
-            ? 'Sicherung endgültig löschen?'
-            : `${count} Sicherungen endgültig löschen?`
-          : count === 1
-            ? 'Permanently delete backup?'
-            : `Permanently delete ${count} backups?`,
-        detail: [
-          preview.repositoryPath ?? selection.repositoryKey,
-          date,
-          size,
-          preview.lastVersion ? (german ? 'Dies ist die letzte Version an diesem Speicherort.' : 'This is the last version at this destination.') : '',
-        ]
+        message: count === 1 ? nativeText(language, 'backup.removeOne') : nativeText(language, 'backup.removeMany', { count }),
+        detail: [preview.repositoryPath ?? selection.repositoryKey, date, size, preview.lastVersion ? nativeText(language, 'backup.lastVersion') : '']
           .filter(Boolean)
           .join('\n'),
-        buttons: german ? ['Abbrechen', 'Löschen'] : ['Cancel', 'Delete'],
+        buttons: [nativeText(language, 'actions.cancel'), nativeText(language, 'actions.delete')],
         defaultId: 0,
         cancelId: 0,
       };

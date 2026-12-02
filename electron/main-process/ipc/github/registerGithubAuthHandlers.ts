@@ -1,3 +1,4 @@
+import { nativeMessage } from '../../nativeMessage';
 import { ipcMain, type IpcMainInvokeEvent } from 'electron';
 import type { GitHubService } from '../../../GitHubService';
 import type { AppSettings } from '../../../settings';
@@ -32,7 +33,7 @@ export function registerGithubAuthHandlers({ githubService, readSettingsWithMigr
   };
   const isCurrentAuthAttempt = (generation: number): boolean => generation === authGeneration;
   const serviceGeneration = (): number => githubService.getAuthenticationGeneration();
-  const staleAuthError = () => ({ success: false, error: 'GitHub-Anmeldung wurde abgebrochen.' });
+  const staleAuthError = () => ({ success: false, error: nativeMessage('github.auth.cancelled') });
   const lastAuthenticationError = (): string | undefined => {
     const message = githubService.getLastAuthenticationFailure?.()?.message;
     return message ? getGithubUserFacingErrorMessage(message, 'GitHub authentication failed.') : undefined;
@@ -48,7 +49,7 @@ export function registerGithubAuthHandlers({ githubService, readSettingsWithMigr
     const normalizedHost = githubService.normalizeHost(host || settings.githubHost);
     const success = await githubService.authenticate(token, normalizedHost, () => isCurrentAuthAttempt(generation));
     if (!(success && isCurrentAuthAttempt(generation))) {
-      return { success: false, error: isCurrentAuthAttempt(generation) ? lastAuthenticationError() : 'GitHub-Anmeldung wurde abgebrochen.' };
+      return { success: false, error: isCurrentAuthAttempt(generation) ? lastAuthenticationError() : nativeMessage('github.auth.cancelled') };
     }
     const persist = persistGithubToken(token, normalizedHost);
     readGithubCatalogCache(normalizedHost, githubService.getUsername());
@@ -94,7 +95,7 @@ export function registerGithubAuthHandlers({ githubService, readSettingsWithMigr
         success: false,
         authenticated: false,
         username: null,
-        error: 'Saved GitHub token belongs to a different host.',
+        error: nativeMessage('github.auth.hostMismatch'),
       };
     }
     if (!savedToken.host && normalizedHost !== 'github.com') {
@@ -104,13 +105,13 @@ export function registerGithubAuthHandlers({ githubService, readSettingsWithMigr
         success: false,
         authenticated: false,
         username: null,
-        error: 'Saved legacy GitHub token is not host-bound. Please sign in again for this host.',
+        error: nativeMessage('github.auth.legacyHost'),
       };
     }
 
     const success = await githubService.authenticate(savedToken.token, normalizedHost, () => isCurrentAuthAttempt(generation));
     if (!isCurrentAuthAttempt(generation)) {
-      return { success: false, authenticated: false, username: null, error: 'GitHub-Anmeldung wurde abgebrochen.' };
+      return { success: false, authenticated: false, username: null, error: nativeMessage('github.auth.cancelled') };
     }
     if (!success) {
       const failure = githubService.getLastAuthenticationFailure?.();
@@ -148,7 +149,7 @@ export function registerGithubAuthHandlers({ githubService, readSettingsWithMigr
       if (!isCurrentAuthAttempt(generation) || serviceGeneration() !== startingServiceGeneration) return staleAuthError();
       return { success: true, data: flow };
     } catch (error: unknown) {
-      const message = toErrorMessage(error, 'Device Flow konnte nicht gestartet werden.');
+      const message = toErrorMessage(error, nativeMessage('github.auth.startFailed'));
       return { success: false, error: message };
     }
   });
@@ -159,7 +160,7 @@ export function registerGithubAuthHandlers({ githubService, readSettingsWithMigr
     try {
       const normalizedDeviceCode = (deviceCode || '').trim();
       if (!normalizedDeviceCode) {
-        return { success: false, error: 'device_code fehlt' };
+        return { success: false, error: nativeMessage('github.auth.codeMissing') };
       }
 
       const settings = readSettingsWithMigration();
@@ -184,7 +185,7 @@ export function registerGithubAuthHandlers({ githubService, readSettingsWithMigr
       const authenticated = await githubService.authenticate(result.accessToken, normalizedHost, () => isCurrentAuthAttempt(generation));
       if (!isCurrentAuthAttempt(generation)) return staleAuthError();
       if (!authenticated) {
-        return { success: false, error: lastAuthenticationError() || 'Authentifizierung mit Device-Flow Token fehlgeschlagen.' };
+        return { success: false, error: lastAuthenticationError() || nativeMessage('github.auth.deviceFailed') };
       }
 
       const persist = persistGithubToken(result.accessToken, normalizedHost);
@@ -199,7 +200,7 @@ export function registerGithubAuthHandlers({ githubService, readSettingsWithMigr
         error: persist.persistWarning,
       };
     } catch (error: unknown) {
-      const message = toErrorMessage(error, 'Device Flow Polling fehlgeschlagen.');
+      const message = toErrorMessage(error, nativeMessage('github.auth.pollFailed'));
       return { success: false, error: message };
     }
   });
@@ -219,7 +220,7 @@ export function registerGithubAuthHandlers({ githubService, readSettingsWithMigr
       const authenticated = await githubService.authenticate(tokenResult.accessToken, normalizedHost, () => isCurrentAuthAttempt(generation));
       if (!isCurrentAuthAttempt(generation)) return staleAuthError();
       if (!authenticated) {
-        return { success: false, error: lastAuthenticationError() || 'Authentifizierung mit GitHub CLI Token fehlgeschlagen.' };
+        return { success: false, error: lastAuthenticationError() || nativeMessage('github.auth.cliTokenFailed') };
       }
 
       const persist = persistGithubToken(tokenResult.accessToken, normalizedHost);
@@ -236,7 +237,7 @@ export function registerGithubAuthHandlers({ githubService, readSettingsWithMigr
       if (abortController.signal.aborted || !isCurrentAuthAttempt(generation) || serviceGeneration() !== startingServiceGeneration) {
         return staleAuthError();
       }
-      const message = toErrorMessage(error, 'GitHub 1-Klick Login fehlgeschlagen.');
+      const message = toErrorMessage(error, nativeMessage('github.auth.cliLoginFailed'));
       return { success: false, error: message };
     } finally {
       if (activeGithubCliLogin === abortController) {
@@ -252,7 +253,7 @@ export function registerGithubAuthHandlers({ githubService, readSettingsWithMigr
     try {
       clearSavedGithubTokenSecurely();
     } catch (error: unknown) {
-      persistenceError = toErrorMessage(error, 'Saved GitHub token could not be deleted.');
+      persistenceError = toErrorMessage(error, nativeMessage('github.auth.deleteFailed'));
     }
     githubService.logout();
     await clearGithubCatalogCache();

@@ -1,3 +1,4 @@
+import { nativeText } from '../../../src/shared/nativeTranslation';
 import type { AppSettings } from '../../settings';
 import type { AiConnectionResult, AiConnectionTestRequest, AiModelListRequest, AiProvider, AiTextRequest } from './AiProvider';
 import { AI_DISCOVERY_TIMEOUT_MS, fetchJsonWithTimeout, fetchWithTimeout, safeString, uniqueSorted } from './providerUtils';
@@ -11,13 +12,13 @@ export class OllamaProvider implements AiProvider {
 
   async testConnection({ settings }: AiConnectionTestRequest): Promise<AiConnectionResult> {
     const model = this.getSelectedModel(settings);
-    if (!model) throw new Error('Ollama Modell fehlt.');
+    if (!model) throw new Error(nativeText(settings.language, 'provider.missingModel', { provider: 'Ollama' }));
 
     const json = await fetchJsonWithTimeout<{ version?: unknown }>(
       `${settings.ollamaBaseUrl}/api/version`,
       {},
       AI_DISCOVERY_TIMEOUT_MS,
-      'Ollama nicht erreichbar',
+      nativeText(settings.language, 'provider.unreachable', { provider: 'Ollama' }),
     );
     const modelInfo = await fetchJsonWithTimeout<{ capabilities?: unknown }>(
       `${settings.ollamaBaseUrl}/api/show`,
@@ -27,11 +28,11 @@ export class OllamaProvider implements AiProvider {
         body: JSON.stringify({ model }),
       },
       AI_DISCOVERY_TIMEOUT_MS,
-      `Ollama Modell "${model}" ist nicht verfuegbar`,
+      nativeText(settings.language, 'provider.modelUnavailable', { provider: 'Ollama', model }),
     );
     const capabilities = Array.isArray(modelInfo.capabilities) ? modelInfo.capabilities : [];
     if (capabilities.length > 0 && !capabilities.includes('completion')) {
-      throw new Error(`Ollama Modell "${model}" unterstuetzt keine Textgenerierung.`);
+      throw new Error(nativeText(settings.language, 'provider.noText', { provider: 'Ollama', model }));
     }
     return {
       ok: true,
@@ -46,7 +47,7 @@ export class OllamaProvider implements AiProvider {
       `${settings.ollamaBaseUrl}/api/tags`,
       {},
       AI_DISCOVERY_TIMEOUT_MS,
-      'Ollama Modelle konnten nicht geladen werden',
+      nativeText(settings.language, 'provider.loadModels', { provider: 'Ollama' }),
     );
     const models = Array.isArray(data.models) ? data.models : [];
     return uniqueSorted(models.map((model) => safeString(model.name || model.model).trim()).filter(Boolean));
@@ -73,7 +74,9 @@ export class OllamaProvider implements AiProvider {
       async (response) => {
         if (!response.ok) {
           const text = await response.text();
-          throw new Error(`Ollama Anfrage fehlgeschlagen (${response.status}): ${text || response.statusText}`);
+          throw new Error(
+            nativeText(settings.language, 'provider.requestFailed', { provider: 'Ollama', status: response.status, reason: text || response.statusText }),
+          );
         }
 
         return response.json();

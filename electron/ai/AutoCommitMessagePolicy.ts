@@ -1,3 +1,4 @@
+import { nativeText } from '../../src/shared/nativeTranslation';
 import type { AppSettings } from '../settings';
 import type { AutoCommitChange } from './AutoCommitPlanTypes';
 import type { CommitMessage } from './aiServiceTypes';
@@ -37,21 +38,24 @@ export function validatePlannedMessage(value: unknown, settings: CommitPolicy): 
     .toLowerCase();
   const english = new Set(['add', 'fix', 'update', 'remove', 'improve', 'implement', 'refactor', 'rename', 'document', 'preserve']);
   const german = new Set(['füge', 'fuege', 'behebe', 'aktualisiere', 'entferne', 'verbessere', 'implementiere', 'benenne', 'dokumentiere', 'erhalte']);
-  if (settings.aiCommitMessageLanguage === 'de' ? english.has(firstWord) : german.has(firstWord)) throw new Error('Use the configured commit language.');
+  const language = settings.aiCommitMessageLanguage === 'auto' ? 'en' : settings.aiCommitMessageLanguage;
+  if ((language === 'de' && english.has(firstWord)) || (language === 'en' && german.has(firstWord))) throw new Error('Use the configured commit language.');
   return { title: title.trim(), description: description.replace(/\r\n/g, '\n').trim() };
 }
 
 export function fallbackPlannedMessage(changes: AutoCommitChange[], settings: CommitPolicy): CommitMessage {
-  const de = settings.aiCommitMessageLanguage === 'de';
-  const title = de ? 'aktualisiere die erfassten Änderungen' : 'update captured changes';
+  const language = settings.aiCommitMessageLanguage === 'auto' ? 'en' : settings.aiCommitMessageLanguage;
+  const title = nativeText(language, 'commit.title');
   const counts = new Map<string, number>();
   for (const change of changes) counts.set(change.status[0], (counts.get(change.status[0]) || 0) + 1);
-  const labels: Record<string, string> = de
-    ? { A: 'hinzugefügt', M: 'geändert', D: 'gelöscht', R: 'umbenannt', T: 'Typ geändert' }
-    : { A: 'added', M: 'modified', D: 'deleted', R: 'renamed', T: 'type changed' };
-  const stats = [...counts].map(([kind, count]) => `${count} ${labels[kind] || (de ? 'geändert' : 'changed')}`).join(', ');
+  const stats = [...counts]
+    .map(([kind, count]) => {
+      const key = ['A', 'M', 'D', 'R', 'T'].includes(kind) ? 'commit.status.' + kind : 'commit.unknownStatus';
+      return nativeText(language, 'commit.stat', { count, status: nativeText(language, key) });
+    })
+    .join(', ');
   const paths = [...new Set(changes.map((change) => change.path))];
-  const detail = `${de ? 'Erfasste Dateien' : 'Captured files'}: ${paths.length} (${stats}).`;
+  const detail = nativeText(language, 'commit.files', { count: paths.length, stats });
   return {
     title: settings.aiCommitMessageStyle === 'conventional' ? `chore: ${title}` : title,
     description:

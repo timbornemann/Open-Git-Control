@@ -1,3 +1,4 @@
+import { nativeText } from '../../src/shared/nativeTranslation';
 import { Menu } from 'electron';
 import type { BrowserWindow, ContextMenuParams, Event, MenuItemConstructorOptions } from 'electron';
 import type { AppSettings } from '../settings';
@@ -12,31 +13,6 @@ const TEXT_CONTROLS = new Set<ContextMenuParams['formControlType']>([
   'input-password',
   'text-area',
 ]);
-
-const LABELS = {
-  de: {
-    noSuggestions: 'Keine Korrekturvorschläge',
-    addToDictionary: 'Zum Wörterbuch hinzufügen',
-    undo: 'Rückgängig',
-    redo: 'Wiederholen',
-    cut: 'Ausschneiden',
-    copy: 'Kopieren',
-    paste: 'Einfügen',
-    delete: 'Löschen',
-    selectAll: 'Alles auswählen',
-  },
-  en: {
-    noSuggestions: 'No spelling suggestions',
-    addToDictionary: 'Add to dictionary',
-    undo: 'Undo',
-    redo: 'Redo',
-    cut: 'Cut',
-    copy: 'Copy',
-    paste: 'Paste',
-    delete: 'Delete',
-    selectAll: 'Select all',
-  },
-};
 
 export function installTextContextMenu(window: BrowserWindow, getLanguage: () => AppSettings['language']): void {
   const contents = window.webContents;
@@ -57,7 +33,7 @@ export function installTextContextMenu(window: BrowserWindow, getLanguage: () =>
     // Leave repository, file and graph context menus to their existing renderer handlers.
     if (!params.isEditable && !TEXT_CONTROLS.has(params.formControlType)) return;
 
-    const labels = LABELS[getLanguage()];
+    const language = getLanguage();
     const menuGeneration = generation;
     const run = (action: () => void) => () => {
       if (!disposed && generation === menuGeneration && !window.isDestroyed() && !contents.isDestroyed()) action();
@@ -74,9 +50,9 @@ export function installTextContextMenu(window: BrowserWindow, getLanguage: () =>
           click: run(() => contents.replaceMisspelling(suggestion)),
         });
       }
-      if (params.dictionarySuggestions.length === 0) template.push({ label: labels.noSuggestions, enabled: false });
+      if (params.dictionarySuggestions.length === 0) template.push({ label: nativeText(language, 'menu.noSuggestions'), enabled: false });
       template.push(
-        { label: labels.addToDictionary, click: run(() => contents.session.addWordToSpellCheckerDictionary(params.misspelledWord)) },
+        { label: nativeText(language, 'menu.addToDictionary'), click: run(() => contents.session.addWordToSpellCheckerDictionary(params.misspelledWord)) },
         { type: 'separator' },
       );
     }
@@ -84,27 +60,27 @@ export function installTextContextMenu(window: BrowserWindow, getLanguage: () =>
     const flags = params.editFlags;
     if (params.isEditable) {
       template.push(
-        { label: labels.undo, accelerator: 'CmdOrCtrl+Z', enabled: flags.canUndo, click: run(() => contents.undo()) },
+        { label: nativeText(language, 'menu.undo'), accelerator: 'CmdOrCtrl+Z', enabled: flags.canUndo, click: run(() => contents.undo()) },
         {
-          label: labels.redo,
+          label: nativeText(language, 'menu.redo'),
           accelerator: process.platform === 'win32' ? 'Ctrl+Y' : 'CmdOrCtrl+Shift+Z',
           enabled: flags.canRedo,
           click: run(() => contents.redo()),
         },
         { type: 'separator' },
-        { label: labels.cut, accelerator: 'CmdOrCtrl+X', enabled: flags.canCut, click: run(() => contents.cut()) },
+        { label: nativeText(language, 'menu.cut'), accelerator: 'CmdOrCtrl+X', enabled: flags.canCut, click: run(() => contents.cut()) },
       );
     }
-    template.push({ label: labels.copy, accelerator: 'CmdOrCtrl+C', enabled: flags.canCopy, click: run(() => contents.copy()) });
+    template.push({ label: nativeText(language, 'menu.copy'), accelerator: 'CmdOrCtrl+C', enabled: flags.canCopy, click: run(() => contents.copy()) });
     if (params.isEditable) {
       template.push(
-        { label: labels.paste, accelerator: 'CmdOrCtrl+V', enabled: flags.canPaste, click: run(() => contents.paste()) },
-        { label: labels.delete, enabled: flags.canDelete, click: run(() => contents.delete()) },
+        { label: nativeText(language, 'menu.paste'), accelerator: 'CmdOrCtrl+V', enabled: flags.canPaste, click: run(() => contents.paste()) },
+        { label: nativeText(language, 'menu.delete'), enabled: flags.canDelete, click: run(() => contents.delete()) },
       );
     }
     template.push(
       { type: 'separator' },
-      { label: labels.selectAll, accelerator: 'CmdOrCtrl+A', enabled: flags.canSelectAll, click: run(() => contents.selectAll()) },
+      { label: nativeText(language, 'menu.selectAll'), accelerator: 'CmdOrCtrl+A', enabled: flags.canSelectAll, click: run(() => contents.selectAll()) },
     );
 
     const menu = Menu.buildFromTemplate(template);

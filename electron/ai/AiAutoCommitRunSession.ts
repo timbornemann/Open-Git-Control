@@ -1,3 +1,4 @@
+import { nativeText } from '../../src/shared/nativeTranslation';
 import type { GitService } from '../GitService';
 import type { AppSettings } from '../settings';
 import type { AiProviderClient } from './AiProviderClient';
@@ -50,20 +51,21 @@ export class AiAutoCommitRunSession {
     const cancellation = setInterval(() => {
       if (this.shouldCancel()) this.control.abort();
     }, 100);
-    const timeoutError = new Error('AI Auto-Commit exceeded the 10-minute time limit. No further commits will be created.');
+    const timeoutError = new Error(nativeText(this.settings.language, 'autoCommit.timeout'));
     const timeout = setTimeout(() => this.control.abort(timeoutError), 10 * 60 * 1000);
     try {
       this.validateInputs();
-      this.emit('snapshot', 'Änderungsstände werden erfasst …', 5);
+      this.emit('snapshot', nativeText(this.settings.language, 'autoCommit.snapshot'), 5);
       const started = Date.now();
       const entries = parseStatusPorcelain(await this.git.getStatusPorcelainZAtPath(this.repoPath, this.control.signal));
-      if (entries.some((entry) => /^(UU|AA|DD|AU|UA|DU|UD)$/.test(entry.code))) throw new Error('Repository hat Konflikte. Bitte zuerst auflösen.');
-      if (!entries.length) throw new Error('Working Tree ist sauber. Keine Commits nötig.');
+      if (entries.some((entry) => /^(UU|AA|DD|AU|UA|DU|UD)$/.test(entry.code))) throw new Error(nativeText(this.settings.language, 'autoCommit.conflicts'));
+      if (!entries.length) throw new Error(nativeText(this.settings.language, 'autoCommit.clean'));
       await this.transaction.initialize(entries);
       this.snapshot = await this.transaction.getSnapshot();
       this.metrics.snapshotMs = Date.now() - started;
-      if (!this.snapshot.changes.length) throw new Error('Keine commitbaren Änderungen. Interne Änderungen in Submodulen müssen zuerst dort committet werden.');
-      if (this.snapshot.skippedPaths.length) this.warnings.push(`Interne Submodul-Änderungen bleiben offen: ${this.snapshot.skippedPaths.join(', ')}`);
+      if (!this.snapshot.changes.length) throw new Error(nativeText(this.settings.language, 'autoCommit.submoduleOnly'));
+      if (this.snapshot.skippedPaths.length)
+        this.warnings.push(nativeText(this.settings.language, 'autoCommit.skippedPaths', { paths: this.snapshot.skippedPaths.join(', ') }));
       // Check both transitions before transmitting context, including staged
       // secrets subsequently removed from the worktree snapshot.
       if (this.snapshot.changes.some((change) => change.source === 'staged')) await this.beforeCommit?.(this.snapshot.stagedIndexPath, this.snapshot.headTree);
@@ -72,7 +74,7 @@ export class AiAutoCommitRunSession {
       this.ensureActive();
       await this.preparePlan(this.snapshot);
       this.ensureActive();
-      this.emit('validating', `${this.groups.length} Commit-Gruppen vorbereitet`, 35);
+      this.emit('validating', nativeText(this.settings.language, 'autoCommit.prepared', { count: this.groups.length }), 35);
       const byId = new Map(this.snapshot.changes.map((change) => [change.id, change]));
       for (const [index, group] of this.groups.entries()) {
         this.ensureActive();
@@ -97,7 +99,11 @@ export class AiAutoCommitRunSession {
           } catch {
             /* Already durable. */
           }
-          this.emit('committing', `Commit erstellt: ${commit.subject}`, 35 + Math.floor((60 * (index + 1)) / this.groups.length));
+          this.emit(
+            'committing',
+            nativeText(this.settings.language, 'autoCommit.created', { subject: commit.subject }),
+            35 + Math.floor((60 * (index + 1)) / this.groups.length),
+          );
         } finally {
           this.metrics.gitMs += Date.now() - gitStarted;
         }
@@ -108,11 +114,15 @@ export class AiAutoCommitRunSession {
       const cancelled = !timedOut && (this.shouldCancel() || this.control.signal.aborted);
       let failure = timedOut ? timeoutError : error;
       if (!cancelled && failure instanceof Error && failure.name === 'AbortError') {
-        failure = new Error(`AI Auto-Commit failed during ${this.phase}: A required Git read was interrupted by another repository request.`, {
+        failure = new Error(nativeText(this.settings.language, 'autoCommit.interrupted', { phase: this.phase }), {
           cause: failure,
         });
       }
-      const message = cancelled ? 'KI Auto-Commit wurde abgebrochen.' : failure instanceof Error ? failure.message : 'AI Auto-Commit failed.';
+      const message = cancelled
+        ? nativeText(this.settings.language, 'autoCommit.cancelled')
+        : failure instanceof Error
+          ? failure.message
+          : nativeText(this.settings.language, 'autoCommit.failed');
       if (this.commits.length || cancelled) return this.finish(cancelled ? 'cancelled' : 'partial', message);
       throw failure;
     } finally {
@@ -130,7 +140,7 @@ export class AiAutoCommitRunSession {
   }
 
   private async preparePlan(snapshot: AutoCommitSnapshot): Promise<void> {
-    this.emit('context', 'Diffs und Zusammenhänge werden analysiert …', 12);
+    this.emit('context', nativeText(this.settings.language, 'autoCommit.analyzing'), 12);
     const started = Date.now();
     const builder = new AutoCommitContextBuilder(this.git, this.repoPath, this.control.signal);
     let context: AutoCommitContext = {
@@ -157,13 +167,13 @@ export class AiAutoCommitRunSession {
       this.metrics.contextMs = Date.now() - started;
       this.metrics.contextCacheHits = builder.objects.cacheHits;
       this.metrics.contextBytes = Buffer.byteLength(JSON.stringify(context));
-      this.emit('grouping', 'KI plant zusammenhängende Commits und Nachrichten …', 22);
+      this.emit('grouping', nativeText(this.settings.language, 'autoCommit.planning'), 22);
       plan = await planner.plan(context);
     } catch (error) {
       this.ensureActive();
       if (!(error instanceof AiPlanningUnavailable)) throw error;
       this.diagnostics.push(error.message);
-      this.warnings.push('KI-Planung fehlgeschlagen: gestagter Stand und übrige Änderungen werden jeweils als gemeinsamer Ersatz-Commit verarbeitet.');
+      this.warnings.push(nativeText(this.settings.language, 'autoCommit.planFailed'));
       plan = fallbackAutoCommitPlan(context, this.settings);
     } finally {
       this.metrics.aiMs = planner.aiMs;
@@ -210,7 +220,8 @@ export class AiAutoCommitRunSession {
     } catch {
       /* Known snapshot count remains available. */
     }
-    const summary = `${outcome === 'complete' ? 'KI Auto-Commit abgeschlossen' : outcome === 'cancelled' ? 'KI Auto-Commit abgebrochen' : 'KI Auto-Commit teilweise abgeschlossen'}: ${this.commits.length} Commit(s), ${remainingFiles} offene Datei(en).${error ? ` ${error}` : ''}`;
+    const completion = nativeText(this.settings.language, 'autoCommit.summary.' + outcome, { commits: this.commits.length, files: remainingFiles });
+    const summary = error ? completion + ' ' + error : completion;
     try {
       this.emit(outcome === 'complete' ? 'done' : outcome === 'cancelled' ? 'cancelled' : 'failed', summary, outcome === 'complete' ? 100 : undefined, {
         remainingFiles,
@@ -245,16 +256,18 @@ export class AiAutoCommitRunSession {
 
   private ensureActive(): void {
     this.verifySecretScanContext?.();
-    if (this.shouldCancel()) throw new Error('KI Auto-Commit wurde abgebrochen.');
+    if (this.shouldCancel()) throw new Error(nativeText(this.settings.language, 'autoCommit.cancelled'));
     this.control.signal.throwIfAborted();
   }
 
   private validateInputs(): void {
     this.ensureActive();
-    if (!this.repoPath.trim()) throw new Error('No repository selected.');
-    if (!this.settings.aiAutoCommitEnabled) throw new Error('AI Auto-Commit ist in den Einstellungen deaktiviert.');
-    if (!getSelectedAiModel(this.settings)) throw new Error('Kein KI-Modell konfiguriert.');
-    if (this.settings.aiProvider === 'gemini' && !this.getGeminiApiKey().trim()) throw new Error('Gemini API key fehlt.');
-    if (this.settings.aiProvider === 'openai' && !this.getOpenAiApiKey().trim()) throw new Error('OpenAI API key fehlt.');
+    if (!this.repoPath.trim()) throw new Error(nativeText(this.settings.language, 'autoCommit.selectRepo'));
+    if (!this.settings.aiAutoCommitEnabled) throw new Error(nativeText(this.settings.language, 'autoCommit.disabled'));
+    if (!getSelectedAiModel(this.settings)) throw new Error(nativeText(this.settings.language, 'autoCommit.missingModel'));
+    if (this.settings.aiProvider === 'gemini' && !this.getGeminiApiKey().trim())
+      throw new Error(nativeText(this.settings.language, 'provider.missingKey', { provider: 'Gemini' }));
+    if (this.settings.aiProvider === 'openai' && !this.getOpenAiApiKey().trim())
+      throw new Error(nativeText(this.settings.language, 'provider.missingKey', { provider: 'OpenAI' }));
   }
 }

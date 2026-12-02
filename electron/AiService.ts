@@ -1,3 +1,5 @@
+import { nativeText } from '../src/shared/nativeTranslation';
+import type { AppLanguage } from '../src/shared/languages';
 import type { GitService } from './GitService';
 import { gitService } from './GitService';
 import type { AiProvider, AppSettings } from './settings';
@@ -18,20 +20,20 @@ const aiProviderClient = new AiProviderClient();
 const assertGenerationConfigured = (settings: AppSettings, getGeminiApiKey: () => string, getOpenAiApiKey: () => string = () => '') => {
   const model = getSelectedAiModel(settings);
   if (!model) {
-    throw new Error('Kein KI-Modell konfiguriert.');
+    throw new Error(nativeText(settings.language, 'autoCommit.missingModel'));
   }
 
   if (settings.aiProvider === 'gemini') {
     const apiKey = getGeminiApiKey().trim();
     if (!apiKey) {
-      throw new Error('Gemini API key fehlt.');
+      throw new Error(nativeText(settings.language, 'provider.missingKey', { provider: 'Gemini' }));
     }
   }
 
   if (settings.aiProvider === 'openai') {
     const apiKey = getOpenAiApiKey().trim();
     if (!apiKey) {
-      throw new Error('OpenAI API key fehlt.');
+      throw new Error(nativeText(settings.language, 'provider.missingKey', { provider: 'OpenAI' }));
     }
   }
 };
@@ -77,7 +79,7 @@ export class AiService {
       lastReleaseTag?: string | null;
       commits: ReleaseCommitInput[];
       repositoryHtmlUrl?: string | null;
-      language: 'de' | 'en';
+      language: AppLanguage;
       versionBump: ReleaseVersionBump;
       hints?: string[];
       projectInstructions?: string;

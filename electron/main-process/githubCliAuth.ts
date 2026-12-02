@@ -1,3 +1,4 @@
+import { nativeMessage } from './nativeMessage';
 import { toolExecutable, toolEnvironment } from '../system-tools/toolRuntime';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
@@ -31,7 +32,7 @@ function formatExecError(error: unknown): string {
 
 function throwIfAborted(signal?: AbortSignal): void {
   if (signal?.aborted) {
-    throw new Error('GitHub CLI login was cancelled.');
+    throw new Error(nativeMessage('github.auth.cliCancelled'));
   }
 }
 
@@ -77,7 +78,7 @@ export async function runGithubCliOneClickLogin(githubHost?: string | null, sign
     await runGhCommand(['--version'], GITHUB_CLI_TOKEN_TIMEOUT_MS, signal);
   } catch {
     throwIfAborted(signal);
-    throw new Error(`GitHub CLI (gh) wurde nicht gefunden. Bitte installieren: ${GITHUB_CLI_INSTALL_URL}`);
+    throw new Error(nativeMessage('github.auth.cliMissing', { url: GITHUB_CLI_INSTALL_URL }));
   }
 
   const existingToken = await readGithubCliToken(host, signal);
@@ -94,12 +95,12 @@ export async function runGithubCliOneClickLogin(githubHost?: string | null, sign
   } catch (error: unknown) {
     throwIfAborted(signal);
     const detail = formatExecError(error);
-    throw new Error(`GitHub 1-Klick Login fehlgeschlagen (${host}). ${detail}`);
+    throw new Error(nativeMessage('github.auth.cliError', { host, detail }));
   }
 
   const token = await readGithubCliToken(host, signal);
   if (!token) {
-    throw new Error(`GitHub Login wurde abgeschlossen (${host}), aber kein Token wurde von gh geliefert.`);
+    throw new Error(nativeMessage('github.auth.cliMissingToken', { host }));
   }
 
   return { accessToken: token };
@@ -116,6 +117,6 @@ export async function inspectGithubCliLogin(githubHost?: string | null, signal?:
     return { username: user.login, host };
   } catch {
     throwIfAborted(signal);
-    throw new Error(`The GitHub CLI account for ${host} could not be verified. Sign in through the browser device flow instead.`);
+    throw new Error(nativeMessage('github.auth.cliUnverified', { host }));
   }
 }

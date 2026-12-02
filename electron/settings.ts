@@ -1,8 +1,9 @@
+import { normalizeAppLanguage, isAppLanguage, type AppLanguage } from '../src/shared/languages';
 import { normalizeShortcutOverrides, type ShortcutOverrides } from '../src/shared/keyboardShortcuts';
 
 export type AiProvider = 'ollama' | 'gemini' | 'openai';
 export type AiCommitMessageStyle = 'conventional' | 'plain' | 'detailed';
-export type AiCommitMessageLanguage = 'auto' | 'de' | 'en';
+export type AiCommitMessageLanguage = 'auto' | AppLanguage;
 export type AppTheme =
   | 'copper-night'
   | 'midnight-teal'
@@ -20,7 +21,7 @@ export type SecretScanStrictness = 'low' | 'medium' | 'high';
 export interface AppSettings {
   keyboardShortcuts?: ShortcutOverrides;
   theme: AppTheme;
-  language: 'de' | 'en';
+  language: AppLanguage;
   autoFetchIntervalMs: number;
   defaultBranch: string;
   confirmDangerousOps: boolean;
@@ -112,11 +113,6 @@ function normalizeTheme(value: unknown): AppSettings['theme'] {
   }
 }
 
-function normalizeLanguage(value: unknown): AppSettings['language'] {
-  if (value === 'de' || value === 'en') return value;
-  return DEFAULT_SETTINGS.language;
-}
-
 function normalizeAutoFetchInterval(value: unknown): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) {
@@ -160,7 +156,7 @@ function normalizeAiCommitMessageStyle(value: unknown): AiCommitMessageStyle {
 }
 
 function normalizeAiCommitMessageLanguage(value: unknown): AiCommitMessageLanguage {
-  if (value === 'de' || value === 'en') {
+  if (isAppLanguage(value)) {
     return value;
   }
   return 'auto';
@@ -264,7 +260,7 @@ export function normalizeSettings(input: Partial<AppSettings> | null | undefined
   return {
     keyboardShortcuts: normalizeShortcutOverrides(value.keyboardShortcuts),
     theme: normalizeTheme(value.theme),
-    language: normalizeLanguage(value.language),
+    language: normalizeAppLanguage(value.language, DEFAULT_SETTINGS.language),
     autoFetchIntervalMs: normalizeAutoFetchInterval(value.autoFetchIntervalMs),
     defaultBranch: normalizeDefaultBranch(value.defaultBranch),
     confirmDangerousOps: normalizeBoolean(value.confirmDangerousOps, DEFAULT_SETTINGS.confirmDangerousOps),

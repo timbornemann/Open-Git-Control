@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import { randomUUID } from 'node:crypto';
 import {
   SYSTEM_TOOL_IDS,
@@ -113,22 +114,20 @@ export class SystemToolsService {
   }
   async install(request: InstallSystemToolRequest): Promise<SystemToolInstallEvent> {
     if (!request || !isSystemToolId(request.toolId) || (request.acceptAgreements !== undefined && typeof request.acceptAgreements !== 'boolean'))
-      throw new Error('Invalid system tool request.');
-    if (this.installing) throw new Error('Another tool installation is already running.');
+      throw new Error(nativeMessage('systemTools.invalidRequest'));
+    if (this.installing) throw new Error(nativeMessage('systemTools.installRunning'));
     this.installing = true;
     const base = { operationId: randomUUID(), toolId: request.toolId };
     try {
       this.event({ ...base, phase: 'preparing' });
       const install = await this.plans.resolve(request.toolId);
-      if (!install?.plan.available || !install.executable)
-        throw new Error(install?.plan.reason || 'No supported package manager is available. Use the official installation instructions.');
+      if (!install?.plan.available || !install.executable) throw new Error(install?.plan.reason || nativeMessage('systemTools.noManager'));
       const signature = JSON.stringify([install.executable, install.args]);
-      if (request.acceptAgreements && this.agreements.get(request.toolId) !== signature)
-        throw new Error('Review the current package agreements before accepting them.');
+      if (request.acceptAgreements && this.agreements.get(request.toolId) !== signature) throw new Error(nativeMessage('systemTools.reviewAgreements'));
       this.event({ ...base, phase: 'installing' });
       const result = await executeToolInstall(install, request.acceptAgreements === true, this.run);
       if (requiresAgreements(result)) {
-        if (!result.output.trim()) throw new Error('Package agreements could not be read. Use the official installation instructions.');
+        if (!result.output.trim()) throw new Error(nativeMessage('systemTools.missingAgreements'));
         this.agreements.set(request.toolId, signature);
         const event: SystemToolInstallEvent = {
           ...base,
@@ -143,7 +142,7 @@ export class SystemToolsService {
         const event: SystemToolInstallEvent = {
           ...base,
           phase: installationCancelled(result, install.plan.method) ? 'cancelled' : 'failed',
-          detail: result.output || `The package manager exited with code ${result.exitCode}.`,
+          detail: result.output || nativeMessage('systemTools.exitCode', { exitCode: result.exitCode }),
         };
         this.event(event);
         return event;
@@ -155,9 +154,7 @@ export class SystemToolsService {
       const event: SystemToolInstallEvent = {
         ...base,
         phase: tool?.state === 'available' ? 'done' : 'failed',
-        ...(tool?.state === 'available'
-          ? {}
-          : { detail: 'The installer finished, but the tool is not usable yet. Recheck or restart the app after completing the installation.' }),
+        ...(tool?.state === 'available' ? {} : { detail: nativeMessage('systemTools.unusableAfterInstall') }),
       };
       this.event(event);
       return event;

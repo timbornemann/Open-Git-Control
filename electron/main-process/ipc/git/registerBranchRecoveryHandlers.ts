@@ -1,3 +1,4 @@
+import { nativeText } from '../../../../src/shared/nativeTranslation';
 import { randomUUID } from 'node:crypto';
 import * as path from 'node:path';
 import { app, BrowserWindow, dialog, ipcMain, type WebContents } from 'electron';
@@ -86,12 +87,12 @@ export function registerBranchRecoveryHandlers(gitService: GitService) {
         authorize(repo, IpcChannel.GitRepairBranch);
       };
       try {
-        const german = readSettings().language === 'de';
+        const language = readSettings().language;
         const options = {
           type: 'warning' as const,
-          message: german ? 'Branch-Verweis wiederherstellen?' : 'Restore branch reference?',
+          message: nativeText(language, 'recovery.restoreBranch'),
           detail: [confirmation.plan.inspection.problem.ref, candidate.oid, candidate.subject].filter(Boolean).join('\n'),
-          buttons: german ? ['Abbrechen', 'Wiederherstellen'] : ['Cancel', 'Restore'],
+          buttons: [nativeText(language, 'actions.cancel'), nativeText(language, 'actions.restore')],
           defaultId: 0,
           cancelId: 0,
           signal: job.signal,
