@@ -1,0 +1,4 @@
+{
+  "de": { "name": "Deutsch", "locale": "de-DE", "nameKey": "commitMessage.languages.german" },
+  "en": { "name": "English", "locale": "en-US", "nameKey": "commitMessage.languages.english" }
+}

@@ -15,6 +15,6 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["electron", "src/types/**/*.ts", "src/shared/**/*.ts", "src/shared/**/*.json"],
+  "include": ["electron", "src/types/**/*.ts", "src/shared/**/*.ts", "src/shared/**/*.json", "src/locales/**/*.json"],
   "exclude": ["electron/__tests__/**"]
 }
