@@ -7,3 +7,5 @@ export const extractGitObjectId = (value: unknown): string | null => {
 };
 
 export const isFullGitObjectId = (value: unknown): boolean => FULL_GIT_OBJECT_ID_PATTERN.test(String(value || '').trim());
+
+export const isNullGitObjectId = (hash: string): boolean => /^0{40}(?:0{24})?$/.test(hash);

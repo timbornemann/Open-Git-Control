@@ -1,5 +1,6 @@
 import React from 'react';
 import { useI18n } from '@/i18n';
+import { isNullGitObjectId } from '@/utils/gitObjectId';
 import type { GitFileBlameLineDto } from '@/types/git';
 import './fileDetailsPanels.css';
 
@@ -49,15 +50,16 @@ export const BlamePanel: React.FC<BlamePanelProps> = ({
         <div className="file-blame-panel__frame">
           <div className="file-blame-panel__lines">
             {lines.map((line) => {
-              const uncommitted = /^0{40}(?:0{24})?$/.test(line.commitHash);
+              const uncommitted = isNullGitObjectId(line.commitHash);
               const label = uncommitted ? t('ui.blamePanel.notCommittedYet') : line.abbrevHash;
+              const tooltip = uncommitted ? label : `${line.author} - ${line.summary}`;
               return (
                 <div
                   key={`${line.lineNumber}-${line.commitHash}`}
                   className="file-blame-line"
                   data-blame-line={line.lineNumber}
                   data-blame-hash={line.commitHash}
-                  title={isDetailed ? `${line.author} - ${line.summary}` : undefined}
+                  title={isDetailed ? tooltip : undefined}
                 >
                   <span className="file-blame-line__number" aria-label={t('ui.blamePanel.lineLineNumber', { lineNumber: line.lineNumber })}>
                     {line.lineNumber}

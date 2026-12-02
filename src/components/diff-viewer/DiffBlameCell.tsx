@@ -1,6 +1,7 @@
 import type { GitFileBlameLineDto } from '@/types/git';
 import type { ParsedLine } from '@/utils/diffParser';
 import { useI18n } from '@/i18n';
+import { isNullGitObjectId } from '@/utils/gitObjectId';
 import { formatBlameDate } from './diffViewerLabels';
 
 type DiffBlameCellProps = {
@@ -27,7 +28,7 @@ export const DiffBlameCell: React.FC<DiffBlameCellProps> = ({ line, prevLine, si
     return <div className="diff-blame-cell empty">{isBlameLoading && <span className="spinner-mini" />}</div>;
   }
 
-  const isUncommitted = blame.commitHash.startsWith('00000000');
+  const isUncommitted = isNullGitObjectId(blame.commitHash);
   const isClickable = !!onNavigateToCommit && !isUncommitted;
 
   let isNew = true;
@@ -45,20 +46,21 @@ export const DiffBlameCell: React.FC<DiffBlameCellProps> = ({ line, prevLine, si
     }
   };
 
+  const displayAuthor = isUncommitted ? t('generated.components.diff_viewer.diffblamecell.not_committed_yet_2c5ac479') : blame.author;
+  const tooltip = isUncommitted ? displayAuthor : `${blame.author} - ${blame.summary}`;
   if (!isNew) {
     return (
-      <div className={cellClass} onClick={handleClick} title={`${blame.author} - ${blame.summary}`}>
+      <div className={cellClass} onClick={handleClick} title={tooltip}>
         <span className="diff-blame-dot">&bull;</span>
       </div>
     );
   }
 
   const displayHash = isUncommitted ? '' : blame.abbrevHash || blame.commitHash.substring(0, 8);
-  const displayAuthor = isUncommitted ? t('generated.components.diff_viewer.diffblamecell.not_committed_yet_2c5ac479') : blame.author;
   const displayDate = isUncommitted ? '' : formatBlameDate(blame.authorTime, t);
 
   return (
-    <div className={cellClass} onClick={handleClick} title={`${blame.author} - ${blame.summary}`}>
+    <div className={cellClass} onClick={handleClick} title={tooltip}>
       {!isUncommitted && <span className="diff-blame-hash">{displayHash}</span>}
       <span className="diff-blame-author">{displayAuthor}</span>
       {!isUncommitted && <span className="diff-blame-date">{displayDate}</span>}
