@@ -215,8 +215,8 @@ describe('usePlannerAiActions', () => {
     };
     act(() => actions!.generateCommitMessageForStatus([item, linked]));
     const dialog = setConfirmDialog.mock.calls[0]?.[0] as ConfirmDialogState;
-    expect(dialog.message).toContain('1 unverknüpfte Einträge');
-    expect(dialog.message).toContain('1 verknüpfte Einträge warten auf den PR-Merge');
+    expect(dialog.message).toContain('1 unverknüpfter Eintrag wird danach als erledigt markiert');
+    expect(dialog.message).toContain('1 verknüpfter Eintrag wartet auf den PR-Merge');
     expect(aiClient.generateCommitMessage).not.toHaveBeenCalled();
   });
 
@@ -229,7 +229,7 @@ describe('usePlannerAiActions', () => {
 
     act(() => actions!.generateCommitMessageForStatus([item]));
     expect(host.querySelector('[role="dialog"]')).toBeTruthy();
-    expect(host.textContent).toContain(language === 'de' ? '1 sichtbaren Einträge' : '1 visible items');
+    expect(host.textContent).toContain(language === 'de' ? '1 sichtbaren Eintrag wird' : '1 visible item.');
     expect(host.textContent).toContain(language === 'de' ? 'erledigt' : 'done');
     act(() => {
       if (closeAction === 'escape') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

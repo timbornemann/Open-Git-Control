@@ -2573,7 +2573,7 @@
     "taskAndGit": "Task and Git",
     "theBranchIsMissingLocallyHistoryAnd": "The branch is missing locally. History and links are preserved. Assign a replacement in the options.",
     "loadingSavedHistory": "Loading saved history …",
-    "asOf": "As of:",
+    "asOf": "As of: {date}",
     "savedReferences": "Saved references",
     "refreshing": "Refreshing …",
     "commitsAndPrLinks": "Commits and PR links",
@@ -2679,7 +2679,11 @@
     "aiCommitMessageAddedToTheStaging": "AI commit message added to the staging view.",
     "createCommitMessageAndCompleteItems": "Create commit message and complete items?",
     "replaceCommitDraft": "Replace commit draft?",
-    "aSharedAiCommitMessageWillBe": "A shared AI commit message will be generated for all {itemsCount} visible items. Afterwards, {itemsCount2} unlinked items will be marked as done; {linkedCount} linked items will wait for their PR merge. Continue?",
+    "aSharedAiCommitMessageWillBe": {
+      "$plural": "count",
+      "one": "An AI commit message will be generated for {value} visible item. Afterwards, {unlinked}; {linked}. Continue?",
+      "other": "A shared AI commit message will be generated for all {value} visible items. Afterwards, {unlinked}; {linked}. Continue?"
+    },
     "theStagingViewAlreadyContainsACommit": "The staging view already contains a commit draft. The AI message will replace its title and description after confirmation.",
     "project": "Project",
     "affectedItems": "Affected items",
@@ -2689,7 +2693,17 @@
     "theAiMessageWillBeAddedTo": "The AI message will be added to the staging view as a commit draft.",
     "generateAndCompleteUnlinkedItems": "Generate and complete unlinked items",
     "generateAndMarkAsDone": "Generate and mark as done",
-    "createAiMessage": "Create AI message"
+    "createAiMessage": "Create AI message",
+    "unlinkedItems": {
+      "$plural": "count",
+      "one": "{value} unlinked item will be marked as done",
+      "other": "{value} unlinked items will be marked as done"
+    },
+    "linkedItems": {
+      "$plural": "count",
+      "one": "{value} linked item will wait for its PR merge",
+      "other": "{value} linked items will wait for their PR merge"
+    }
   },
   "usePlannerWorkDetails": {
     "theBranchAssignmentChangedDuringPrCreation": "The branch assignment changed during PR creation. Review the task workflow."
@@ -3263,7 +3277,11 @@
     "changeFrequencyAndLineChangesFromOrdinary": "Change frequency and line changes from ordinary commits. This is not a measurement of code complexity.",
     "fileCoupling": "File coupling",
     "whichFilesOftenChangeTogetherConnectionsAppear": "Which files often change together? Connections appear from three shared commits.",
-    "commitsWithOver50FilesAreExcluded": "commits with over 50 files are excluded here.",
+    "commitsWithOver50FilesAreExcluded": {
+      "$plural": "count",
+      "one": "{value} commit with over 50 files is excluded here.",
+      "other": "{value} commits with over 50 files are excluded here."
+    },
     "coverageNotes": "Coverage notes",
     "shallowRepositoryOnlyLocallyAvailableHistoryIs": "Shallow repository: only locally available history is included.",
     "someTextFilesCouldNotBeFully": "Some text files could not be fully attributed. Blame coverage is shown separately."

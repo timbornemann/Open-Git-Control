@@ -28,7 +28,7 @@ type UsePlannerAiActionsParams = {
 };
 
 export const usePlannerAiActions = ({ project, settings, activateRepositoryProject, markItemsDone, notify, setConfirmDialog }: UsePlannerAiActionsParams) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [isAiCommitGenerating, setIsAiCommitGenerating] = useState(false);
   const isGeneratingRef = useRef(false);
 
@@ -87,6 +87,7 @@ export const usePlannerAiActions = ({ project, settings, activateRepositoryProje
 
       const draft = getCommitFormDraft(repoPath, settings.commitTemplate);
       const linkedCount = items.filter((item) => item.projectId && activePlannerBranch(item as PlannerItem)).length;
+      const unlinkedCount = items.length - linkedCount;
       const hasDraft = Boolean(draft.commitMsg.trim() || draft.commitDescription.trim() || draft.subject.type || draft.subject.scope.trim());
       if (!confirmStatusAction && !hasDraft) {
         void run();
@@ -97,7 +98,12 @@ export const usePlannerAiActions = ({ project, settings, activateRepositoryProje
         variant: 'confirm',
         title: confirmStatusAction ? t('ui.usePlannerAiActions.createCommitMessageAndCompleteItems') : t('ui.usePlannerAiActions.replaceCommitDraft'),
         message: confirmStatusAction
-          ? t('ui.usePlannerAiActions.aSharedAiCommitMessageWillBe', { itemsCount: items.length, itemsCount2: items.length - linkedCount, linkedCount })
+          ? t('ui.usePlannerAiActions.aSharedAiCommitMessageWillBe', {
+              count: items.length,
+              value: items.length.toLocaleString(locale),
+              unlinked: t('ui.usePlannerAiActions.unlinkedItems', { count: unlinkedCount, value: unlinkedCount.toLocaleString(locale) }),
+              linked: t('ui.usePlannerAiActions.linkedItems', { count: linkedCount, value: linkedCount.toLocaleString(locale) }),
+            })
           : t('ui.usePlannerAiActions.theStagingViewAlreadyContainsACommit'),
         contextItems: [
           ...(confirmStatusAction
@@ -129,7 +135,7 @@ export const usePlannerAiActions = ({ project, settings, activateRepositoryProje
         onConfirm: run,
       });
     },
-    [activateRepositoryProject, markItemsDone, notify, project, setConfirmDialog, settings.aiCommitMessageLanguage, settings.commitTemplate, t],
+    [activateRepositoryProject, markItemsDone, notify, project, setConfirmDialog, settings.aiCommitMessageLanguage, settings.commitTemplate, locale, t],
   );
 
   return {

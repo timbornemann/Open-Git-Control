@@ -139,7 +139,11 @@ function AnalyticsDashboard({ repoPath, refreshTrigger, busy = false, onOpenFile
                   {snapshot.excludedCouplingCommits > 0 && (
                     <>
                       {' '}
-                      · {count(snapshot.excludedCouplingCommits, locale)} {t('ui.repositoryAnalyticsView.commitsWithOver50FilesAreExcluded')}
+                      ·{' '}
+                      {t('ui.repositoryAnalyticsView.commitsWithOver50FilesAreExcluded', {
+                        count: snapshot.excludedCouplingCommits,
+                        value: count(snapshot.excludedCouplingCommits, locale),
+                      })}
                     </>
                   )}
                 </p>

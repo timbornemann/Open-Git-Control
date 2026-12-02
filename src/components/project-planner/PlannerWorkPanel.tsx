@@ -103,7 +103,7 @@ export function PlannerWorkPanel({
           <div className="planner-work-refresh">
             <span className="planner-work-muted">
               {details?.checkedAt
-                ? t('ui.plannerWorkPanel.asOf') + ' ' + new Date(details.checkedAt).toLocaleString(locale)
+                ? t('ui.plannerWorkPanel.asOf', { date: new Date(details.checkedAt).toLocaleString(locale) })
                 : t('ui.plannerWorkPanel.savedReferences')}
             </span>
             <button type="button" className="planner-btn planner-btn-secondary" disabled={busy} onClick={() => void refresh()}>

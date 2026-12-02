@@ -2573,7 +2573,7 @@
     "taskAndGit": "Aufgabe und Git",
     "theBranchIsMissingLocallyHistoryAnd": "Der Branch fehlt lokal. Verlauf und Links bleiben erhalten. Einen Ersatzbranch kannst du in den Optionen zuordnen.",
     "loadingSavedHistory": "Gespeicherten Verlauf laden …",
-    "asOf": "Stand:",
+    "asOf": "Stand: {date}",
     "savedReferences": "Gespeicherte Verknüpfungen",
     "refreshing": "Aktualisieren …",
     "commitsAndPrLinks": "Commits und PR-Verknüpfungen",
@@ -2679,7 +2679,11 @@
     "aiCommitMessageAddedToTheStaging": "KI-Commit-Nachricht in die Staging-Ansicht übernommen.",
     "createCommitMessageAndCompleteItems": "Commit-Nachricht erstellen und Einträge abschließen?",
     "replaceCommitDraft": "Commit-Entwurf ersetzen?",
-    "aSharedAiCommitMessageWillBe": "Für alle {itemsCount} sichtbaren Einträge wird eine gemeinsame KI-Commit-Nachricht erstellt. {itemsCount2} unverknüpfte Einträge werden danach als erledigt markiert; {linkedCount} verknüpfte Einträge warten auf den PR-Merge. Fortfahren?",
+    "aSharedAiCommitMessageWillBe": {
+      "$plural": "count",
+      "one": "Für {value} sichtbaren Eintrag wird eine KI-Commit-Nachricht erstellt. {unlinked}; {linked}. Fortfahren?",
+      "other": "Für alle {value} sichtbaren Einträge wird eine gemeinsame KI-Commit-Nachricht erstellt. {unlinked}; {linked}. Fortfahren?"
+    },
     "theStagingViewAlreadyContainsACommit": "In der Staging-Ansicht gibt es bereits einen Commit-Entwurf. Die KI-Nachricht ersetzt Titel und Beschreibung erst nach deiner Bestätigung.",
     "project": "Projekt",
     "affectedItems": "Betroffene Einträge",
@@ -2689,7 +2693,17 @@
     "theAiMessageWillBeAddedTo": "Die KI-Nachricht wird als Commit-Entwurf in die Staging-Ansicht übernommen.",
     "generateAndCompleteUnlinkedItems": "Nachricht erstellen und unverknüpfte abschließen",
     "generateAndMarkAsDone": "Erstellen und als erledigt markieren",
-    "createAiMessage": "KI-Nachricht erstellen"
+    "createAiMessage": "KI-Nachricht erstellen",
+    "unlinkedItems": {
+      "$plural": "count",
+      "one": "{value} unverknüpfter Eintrag wird danach als erledigt markiert",
+      "other": "{value} unverknüpfte Einträge werden danach als erledigt markiert"
+    },
+    "linkedItems": {
+      "$plural": "count",
+      "one": "{value} verknüpfter Eintrag wartet auf den PR-Merge",
+      "other": "{value} verknüpfte Einträge warten auf den PR-Merge"
+    }
   },
   "usePlannerWorkDetails": {
     "theBranchAssignmentChangedDuringPrCreation": "Die Branch-Zuordnung hat sich während der PR-Erstellung geändert. Prüfe den Aufgaben-Workflow."
@@ -3263,7 +3277,11 @@
     "changeFrequencyAndLineChangesFromOrdinary": "Änderungshäufigkeit und Zeilenänderungen gewöhnlicher Commits. Dies ist keine Messung der Code-Komplexität.",
     "fileCoupling": "Dateikopplung",
     "whichFilesOftenChangeTogetherConnectionsAppear": "Welche Dateien ändern sich häufig zusammen? Verbindungen erscheinen ab drei gemeinsamen Commits.",
-    "commitsWithOver50FilesAreExcluded": "Commits mit über 50 Dateien sind hier ausgeschlossen.",
+    "commitsWithOver50FilesAreExcluded": {
+      "$plural": "count",
+      "one": "{value} Commit mit über 50 Dateien ist hier ausgeschlossen.",
+      "other": "{value} Commits mit über 50 Dateien sind hier ausgeschlossen."
+    },
     "coverageNotes": "Hinweise zur Abdeckung",
     "shallowRepositoryOnlyLocallyAvailableHistoryIs": "Flacher Klon: Die Auswertung umfasst nur die lokal vorhandene Historie.",
     "someTextFilesCouldNotBeFully": "Einige Textdateien konnten nicht vollständig zugeordnet werden. Die Blame-Abdeckung wird separat angezeigt."
