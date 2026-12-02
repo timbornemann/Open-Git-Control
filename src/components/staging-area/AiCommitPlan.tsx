@@ -2,7 +2,7 @@ import type { AiAutoCommitGroupDto } from '@/types/aiDtos';
 import { useI18n } from '@/i18n';
 
 export function AiCommitPlan({ groups }: { groups: AiAutoCommitGroupDto[] }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   if (!groups.length) return null;
   return (
     <details className="ai-commit-plan">
@@ -21,7 +21,7 @@ export function AiCommitPlan({ groups }: { groups: AiAutoCommitGroupDto[] }) {
                 <span className="ai-commit-plan-meta">
                   {group.source === 'staged' ? t('ui.aiCommitPlan.stagedSnapshot') : t('ui.aiCommitPlan.workingChanges')}
                   {' · '}
-                  {t('ui.counts.files', { count: group.paths.length, value: group.paths.length })}
+                  {t('ui.counts.files', { count: group.paths.length, value: group.paths.length.toLocaleString(locale) })}
                   {group.messageSource === 'fallback' && (
                     <strong>
                       {' · '}

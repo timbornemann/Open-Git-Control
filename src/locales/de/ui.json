@@ -2257,12 +2257,12 @@
   "repositoryActivityRail": {
     "couldNotOpenTheRepository": "Repository konnte nicht geöffnet werden.",
     "repositoriesWithChanges": "Repositories mit Änderungen",
-    "refreshFailedLastChecked": "Aktualisierung fehlgeschlagen. Letzter Stand:",
+    "refreshFailedLastChecked": "Aktualisierung fehlgeschlagen. Letzter Stand: {date}",
     "activeRepository": ", aktives Repository",
     "changedFiles": {
       "$plural": "count",
-      "one": "{count} geänderte Datei",
-      "other": "{count} geänderte Dateien"
+      "one": "{value} geänderte Datei",
+      "other": "{value} geänderte Dateien"
     }
   },
   "sidebarActivityBar": {
@@ -3784,15 +3784,10 @@
     "stopped": "Gestoppt",
     "cancelled": "Abgebrochen",
     "noShortcut": "Kein Tastenkürzel",
-    "generateCommitMessageFromNotesAiCommitMessageStyleLabel": "Commit-Message aus Notizen generieren ({aiCommitMessageStyleLabel})",
+    "generateCommitMessageFromNotesAiCommitMessageStyleLabel": "Commit-Nachricht aus Notizen generieren ({aiCommitMessageStyleLabel})",
     "aiAutoCommitIsTurnedOffIn": "KI-Auto-Commit ist in den Einstellungen ausgeschaltet.",
     "configureAiAutoCommit": "KI-Auto-Commit einstellen",
-    "conflicts": "Konflikte",
-    "fileCount": {
-      "$plural": "count",
-      "one": "Datei",
-      "other": "Dateien"
-    }
+    "conflicts": "Konflikte"
   },
   "stagingContextMenu": {
     "checkingGitLfs": "Git LFS wird geprüft…",

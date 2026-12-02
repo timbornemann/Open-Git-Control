@@ -25,7 +25,7 @@ type StashFileState = {
 };
 
 export const StashPanel: React.FC<Props> = ({ repoPath, onRepoChanged, setInputDialog, refreshTrigger }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const showToast = useAppToast();
   const [collapsed, setCollapsed] = useState(true);
   const [stashes, setStashes] = useState<GitStashEntryDto[]>([]);
@@ -347,7 +347,7 @@ export const StashPanel: React.FC<Props> = ({ repoPath, onRepoChanged, setInputD
         {collapsed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
         <Archive size={13} style={{ opacity: 0.7 }} />
         <span>{t('generated.components.staging_area.stashpanel.stashes_2446335b')}</span>
-        {stashes.length > 0 && !collapsed && <span className="stash-panel-count">{stashes.length}</span>}
+        {stashes.length > 0 && !collapsed && <span className="stash-panel-count">{stashes.length.toLocaleString(locale)}</span>}
       </button>
 
       {!collapsed && (

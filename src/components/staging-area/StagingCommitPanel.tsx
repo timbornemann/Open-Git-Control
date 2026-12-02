@@ -53,7 +53,7 @@ export const StagingCommitPanel: React.FC<StagingCommitPanelProps> = ({
   aiCommitMessageStyleLabel,
   openAiCommitMessageDialog,
 }) => {
-  const { t, language } = useI18n();
+  const { t, language, locale } = useI18n();
   const shortcuts = useKeyboardShortcuts();
   const commitShortcut = formatShortcut(getShortcutBinding('commit', shortcuts), language, /Mac/i.test(navigator.platform)).join('+');
   const openSettings = useOpenSettingsGroup();
@@ -143,8 +143,12 @@ export const StagingCommitPanel: React.FC<StagingCommitPanelProps> = ({
             <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>
               {[
                 phaseLabels[aiCommit.aiPhase],
-                aiCommit.aiGroupId !== null ? `${t('generated.components.staging_area.stagingcommitpanel.group_a3309056')}: ${aiCommit.aiGroupId}` : null,
-                aiCommit.aiGroupSize !== null ? `${aiCommit.aiGroupSize} ${t('ui.stagingCommitPanel.fileCount', { count: aiCommit.aiGroupSize })}` : null,
+                aiCommit.aiGroupId !== null
+                  ? t('ui.common.labelValue', { label: t('generated.components.staging_area.stagingcommitpanel.group_a3309056'), value: aiCommit.aiGroupId })
+                  : null,
+                aiCommit.aiGroupSize !== null
+                  ? t('ui.counts.files', { count: aiCommit.aiGroupSize, value: aiCommit.aiGroupSize.toLocaleString(locale) })
+                  : null,
               ]
                 .filter(Boolean)
                 .join(' | ')}
@@ -153,13 +157,22 @@ export const StagingCommitPanel: React.FC<StagingCommitPanelProps> = ({
               <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>
                 {[
                   aiCommit.aiProcessedFiles !== null
-                    ? `${t('generated.components.staging_area.stagingcommitpanel.processed_89e93a3d')}: ${aiCommit.aiProcessedFiles}`
+                    ? t('ui.common.labelValue', {
+                        label: t('generated.components.staging_area.stagingcommitpanel.processed_89e93a3d'),
+                        value: aiCommit.aiProcessedFiles.toLocaleString(locale),
+                      })
                     : null,
                   aiCommit.aiRemainingFiles !== null
-                    ? `${t('generated.components.staging_area.stagingcommitpanel.remaining_b60fcb0b')}: ${aiCommit.aiRemainingFiles}`
+                    ? t('ui.common.labelValue', {
+                        label: t('generated.components.staging_area.stagingcommitpanel.remaining_b60fcb0b'),
+                        value: aiCommit.aiRemainingFiles.toLocaleString(locale),
+                      })
                     : null,
                   aiCommit.aiTotalCommits !== null
-                    ? `${t('generated.components.staging_area.stagingcommitpanel.commits_6bfe0aa2')}: ${aiCommit.aiTotalCommits}`
+                    ? t('ui.common.labelValue', {
+                        label: t('generated.components.staging_area.stagingcommitpanel.commits_6bfe0aa2'),
+                        value: aiCommit.aiTotalCommits.toLocaleString(locale),
+                      })
                     : null,
                 ]
                   .filter(Boolean)
@@ -171,7 +184,10 @@ export const StagingCommitPanel: React.FC<StagingCommitPanelProps> = ({
                 style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                 title={aiCommit.aiLastCommit}
               >
-                {`${t('generated.components.staging_area.stagingcommitpanel.last_commit_6e505570')}: ${aiCommit.aiLastCommit}`}
+                {t('ui.common.labelValue', {
+                  label: t('generated.components.staging_area.stagingcommitpanel.last_commit_6e505570'),
+                  value: aiCommit.aiLastCommit,
+                })}
               </span>
             )}
           </div>

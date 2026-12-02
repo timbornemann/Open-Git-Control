@@ -100,7 +100,7 @@ export const RepoList: React.FC<Props> = ({
             {t('generated.components.sidebar.repolist.repos_6d1e0da7')}
           </span>
         </button>
-        <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', paddingRight: '4px' }}>{openRepos.length}</span>
+        <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', paddingRight: '4px' }}>{openRepos.length.toLocaleString(locale)}</span>
       </div>
 
       {!collapsed && (

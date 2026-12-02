@@ -81,7 +81,7 @@ describe('repository activity rail', () => {
     expect(buttons()[0].querySelector('.repository-activity-initial')?.textContent).toBe('AL');
     await act(async () => publishRepositoryActivity('/z/Beta', 12345));
     expect(buttons()[0].title).toContain('/z/Beta');
-    expect(buttons()[0].querySelector('.repository-activity-count')?.textContent).toBe('12345');
+    expect(buttons()[0].querySelector('.repository-activity-count')?.textContent).toBe('12.345');
     await act(async () => publishRepositoryActivity('/work/Alpha', 0));
     expect(buttons()).toHaveLength(2);
   });

@@ -15,7 +15,7 @@ type Props = {
 };
 
 export const LocalReposSidebarContent: React.FC<Props> = ({ activeRepo, count, isRestoringRepos, onOpenRepoTab, onOpenFolder, onCloneByUrl }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const logoMenu = useRepositoryIconMenu();
   const activeName = activeRepo?.split(/[\\/]/).filter(Boolean).pop() || activeRepo;
 
@@ -23,7 +23,7 @@ export const LocalReposSidebarContent: React.FC<Props> = ({ activeRepo, count, i
     <div className="local-repos-sidebar">
       <div className="local-repos-sidebar__count">
         <span>{t('ui.localReposSidebarContent.saved')}</span>
-        <strong>{count}</strong>
+        <strong>{count.toLocaleString(locale)}</strong>
       </div>
       <section className="local-repos-sidebar__workspace" aria-label={t('ui.localReposSidebarContent.activeRepository')}>
         <h2 className="local-repos-sidebar__group-label">{t('ui.localReposSidebarContent.activeRepository')}</h2>

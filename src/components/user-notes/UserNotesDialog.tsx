@@ -13,7 +13,7 @@ import './userNotes.css';
 type Props = { open: boolean; pages: UserNoteSummaryDto[]; initialId?: string; onClose: () => void };
 
 export function UserNotesDialog({ open, pages, initialId, onClose }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const handleMarkdownPreviewClick = useMarkdownPreviewNavigation();
   const [index, setIndex] = useState(0);
   const [html, setHtml] = useState('');
@@ -95,7 +95,7 @@ export function UserNotesDialog({ open, pages, initialId, onClose }: Props) {
             {t('ui.userNotesDialog.previous')}
           </Button>
           <span aria-live="polite">
-            {Math.min(index + 1, pages.length)} / {pages.length}
+            {Math.min(index + 1, pages.length).toLocaleString(locale)} / {pages.length.toLocaleString(locale)}
           </span>
           <Button variant="secondary" icon={<ChevronRight size={16} />} disabled={index >= pages.length - 1} onClick={() => setIndex((current) => current + 1)}>
             {t('ui.common.next')}

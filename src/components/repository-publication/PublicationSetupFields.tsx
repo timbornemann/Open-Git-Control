@@ -22,7 +22,7 @@ type Props = {
   update: (value: PublicationSelection) => void;
 };
 export function PublicationSetupFields({ step, context, selection, connection, connections, chooseAccount, created, busy, edit, update }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const setActiveTab = useUIStore((s) => s.setActiveTab);
   return (
     <>
@@ -151,7 +151,7 @@ export function PublicationSetupFields({ step, context, selection, connection, c
           <PublicationRefs context={context} selection={selection} disabled={busy} update={update} />
           {context.dirtyFiles > 0 && (
             <div className="publication-working-changes">
-              <strong>{t('ui.counts.uncommittedChanges', { count: context.dirtyFiles, value: context.dirtyFiles })}</strong>
+              <strong>{t('ui.counts.uncommittedChanges', { count: context.dirtyFiles, value: context.dirtyFiles.toLocaleString(locale) })}</strong>
               <p>{t('ui.publicationSetupFields.onlyCommitsAreUploadedCommitTheseChanges')}</p>
               <Button disabled={busy} onClick={() => window.dispatchEvent(new Event(APPLICATION_OPEN_STAGING_COMMIT_EVENT))}>
                 {t('ui.publicationSetupFields.openStaging')}

@@ -34,7 +34,7 @@ export function HostingCiPanel({
   capabilities: HostingCapabilities;
   repoPath?: string | null;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const onToast = useGitStore((state) => state.onToast);
   const revision = useHostingState((state) => state.revision);
   const filterId = useId();
@@ -129,7 +129,7 @@ export function HostingCiPanel({
         <div className="hosting-ci-toolbar__title">
           <Workflow size={17} aria-hidden="true" />
           <h2>{capabilities.runs ? t('ui.hostingCiPanel.runHistory') : t('ui.hostingCiPanel.buildStatus')}</h2>
-          {page.items.length > 0 && <span title={t('ui.hostingCiPanel.loadedRuns')}>{page.items.length}</span>}
+          {page.items.length > 0 && <span title={t('ui.hostingCiPanel.loadedRuns')}>{page.items.length.toLocaleString(locale)}</span>}
         </div>
         <div className="hosting-ci-toolbar__actions">
           <Button icon={<RefreshCw size={14} />} disabled={task.busy} onClick={refreshCi}>

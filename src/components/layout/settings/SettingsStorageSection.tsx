@@ -180,7 +180,7 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
                     {t('ui.settingsStorageSection.cleanupResult', {
                       date: new Date(report.finishedAt).toLocaleString(locale),
                       size: formatStorageBytes(report.removedBytes, locale, t),
-                      files: t('ui.counts.files', { count: report.removedFiles, value: report.removedFiles }),
+                      files: t('ui.counts.files', { count: report.removedFiles, value: report.removedFiles.toLocaleString(locale) }),
                     })}
                   </summary>
                   {[...(report.removed || []), ...report.deferred].map((item, i) => (

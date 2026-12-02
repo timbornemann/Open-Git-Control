@@ -47,8 +47,8 @@ export function RepositoryActivityRail() {
       <div className="repository-activity-rail" ref={visibilityRef}>
         {entries.map((entry) => {
           const active = normalizeRepoPathKey(entry.path) === normalizeRepoPathKey(activeRepo || '');
-          const countLabel = t('ui.repositoryActivityRail.changedFiles', { count: entry.changeCount });
-          const title = `${entry.name}\n${entry.path}\n${countLabel}${entry.failed ? `\n${t('ui.repositoryActivityRail.refreshFailedLastChecked')} ${new Date(entry.checkedAt).toLocaleString(locale)}` : ''}`;
+          const countLabel = t('ui.repositoryActivityRail.changedFiles', { count: entry.changeCount, value: entry.changeCount.toLocaleString(locale) });
+          const title = `${entry.name}\n${entry.path}\n${countLabel}${entry.failed ? `\n${t('ui.repositoryActivityRail.refreshFailedLastChecked', { date: new Date(entry.checkedAt).toLocaleString(locale) })}` : ''}`;
           return (
             <button
               type="button"
@@ -66,7 +66,7 @@ export function RepositoryActivityRail() {
             >
               <RepositoryIcon repoPath={entry.path} name={entry.name} />
               <span className="repository-activity-count" aria-hidden="true">
-                {entry.changeCount}
+                {entry.changeCount.toLocaleString(locale)}
               </span>
             </button>
           );

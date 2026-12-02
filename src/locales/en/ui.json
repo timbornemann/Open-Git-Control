@@ -2257,12 +2257,12 @@
   "repositoryActivityRail": {
     "couldNotOpenTheRepository": "Could not open the repository.",
     "repositoriesWithChanges": "Repositories with changes",
-    "refreshFailedLastChecked": "Refresh failed. Last checked:",
+    "refreshFailedLastChecked": "Refresh failed. Last checked: {date}",
     "activeRepository": ", active repository",
     "changedFiles": {
       "$plural": "count",
-      "one": "{count} changed file",
-      "other": "{count} changed files"
+      "one": "{value} changed file",
+      "other": "{value} changed files"
     }
   },
   "sidebarActivityBar": {
@@ -3787,12 +3787,7 @@
     "generateCommitMessageFromNotesAiCommitMessageStyleLabel": "Generate commit message from notes ({aiCommitMessageStyleLabel})",
     "aiAutoCommitIsTurnedOffIn": "AI auto-commit is turned off in settings.",
     "configureAiAutoCommit": "Configure AI auto-commit",
-    "conflicts": "Conflicts",
-    "fileCount": {
-      "$plural": "count",
-      "one": "file",
-      "other": "files"
-    }
+    "conflicts": "Conflicts"
   },
   "stagingContextMenu": {
     "checkingGitLfs": "Checking Git LFS…",

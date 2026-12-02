@@ -26,7 +26,7 @@ export function HostingReleases({
   localPaths?: string[];
   onClone?: (repository: HostedRepository) => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const readAppState = useAppStateReader();
   const activeRepo = useGitStore((state) => state.activeRepo);
   const revision = useHostingState((state) => state.revision);
@@ -68,7 +68,7 @@ export function HostingReleases({
         <div className="hosting-releases-toolbar__title">
           <Tag size={17} aria-hidden="true" />
           <h2>{capabilities.releases === 'native' ? t('ui.hostingReleases.releaseHistory') : t('ui.hostingReleases.tagHistory')}</h2>
-          {page.items.length > 0 && <span title={t('ui.hostingReleases.loadedVersions')}>{page.items.length}</span>}
+          {page.items.length > 0 && <span title={t('ui.hostingReleases.loadedVersions')}>{page.items.length.toLocaleString(locale)}</span>}
         </div>
         <div className="hosting-releases-toolbar__actions">
           {paths.length > 1 && (

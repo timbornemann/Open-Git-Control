@@ -14,7 +14,7 @@ import { ActionRequirement } from '@/components/ui/ActionRequirement';
 import { remoteConfigurationIssue } from './remoteConfigurationValidation';
 
 export function RemoteConfigurationView({ repoPath }: { repoPath: string | null }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const editor = useRemoteConfiguration(repoPath);
   const onPublish = useOptionalUIContext()?.onOpenRepositoryPublication;
   const [addRequest, setAddRequest] = useState<{ repoPath: string; id: number } | null>(null);
@@ -40,7 +40,7 @@ export function RemoteConfigurationView({ repoPath }: { repoPath: string | null 
             </span>
             <span>
               <Network size={14} aria-hidden="true" />
-              {t('ui.counts.remotes', { count: snapshot.remotes.length, value: snapshot.remotes.length })}
+              {t('ui.counts.remotes', { count: snapshot.remotes.length, value: snapshot.remotes.length.toLocaleString(locale) })}
             </span>
             <Button icon={<Plus size={14} />} disabled={editor.task.busy} onClick={addRemote}>
               {t('ui.remoteConfigurationView.addRemote')}

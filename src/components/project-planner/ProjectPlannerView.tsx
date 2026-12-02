@@ -46,7 +46,7 @@ export const ProjectPlannerView: React.FC = () => {
     activateRepositoryProject,
     notify,
   } = useProjectPlanner();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const settingsState = useSettingsContext();
   const { setConfirmDialog } = useUIContext();
   const labels = usePlannerLabels();
@@ -282,7 +282,7 @@ export const ProjectPlannerView: React.FC = () => {
           ))}
         </select>
         <span className="planner-result-count">
-          {filteredItems.length}/{itemsForSelectedProject.length}
+          {filteredItems.length.toLocaleString(locale)}/{itemsForSelectedProject.length.toLocaleString(locale)}
         </span>
       </div>
 
@@ -296,7 +296,7 @@ export const ProjectPlannerView: React.FC = () => {
                   {statusIcons[status]} {labels.status[status]}
                 </span>
                 <div className="planner-column-header-actions">
-                  <strong>{statusItems.length}</strong>
+                  <strong>{statusItems.length.toLocaleString(locale)}</strong>
                   <button
                     className="planner-column-add"
                     onClick={() => void plannerAiActions.copyStatusPrompt(statusItems)}

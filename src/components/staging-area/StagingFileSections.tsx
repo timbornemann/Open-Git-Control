@@ -226,7 +226,10 @@ export function StagingFileSections({
         const { section, expanded, files } = group;
         const listId = `${id}-${section}`;
         const total = status?.[section].length ?? files.length;
-        const count = isFiltering && files.length !== total ? `${files.length}/${total}` : files.length;
+        const count =
+          isFiltering && files.length !== total
+            ? `${files.length.toLocaleString(locale)}/${total.toLocaleString(locale)}`
+            : files.length.toLocaleString(locale);
         const Chevron = expanded ? ChevronDown : ChevronRight;
         const source = section === 'staged' ? 'staged' : 'unstaged';
         return (

@@ -40,7 +40,7 @@ const HighlightedPreview: React.FC<{ match: WorkingDirectorySearchMatchDto }> = 
 };
 
 export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenFile, onFilesChanged, activeFilePath = null }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { setConfirmDialog } = useUIContext();
   const setToast = useAppToastSetter();
   const [mode, setMode] = useState<WorkingDirectorySearchModeDto>('filename');
@@ -197,7 +197,7 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
       <button type="button" className="working-search-result-group__file" onClick={() => onOpenFile(fileResult.path)} title={fileResult.path}>
         <File size={14} />
         <strong>{fileResult.path}</strong>
-        <span>{fileResult.matches.length}</span>
+        <span>{fileResult.matches.length.toLocaleString(locale)}</span>
       </button>
       {fileResult.matches.map((match) => (
         <div className="working-search-match" key={`${match.line}:${match.column}`} data-search-line={match.line} data-search-column={match.column}>

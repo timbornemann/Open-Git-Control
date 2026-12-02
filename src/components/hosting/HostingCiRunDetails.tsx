@@ -84,7 +84,7 @@ export function HostingCiRunDetails({
   onDownload,
   onManualJob,
 }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const titleId = useId();
   const active = isHostingRunActive(run);
@@ -120,7 +120,7 @@ export function HostingCiRunDetails({
         <h4>
           <Layers size={14} aria-hidden="true" />
           {capabilities.jobs ? t('ui.hostingCiRunDetails.jobs') : t('ui.hostingCiRunDetails.steps2')}
-          {jobs.items.length > 0 && <span>{jobs.items.length}</span>}
+          {jobs.items.length > 0 && <span>{jobs.items.length.toLocaleString(locale)}</span>}
         </h4>
         {jobs.items.map((job) => (
           <CiJob key={job.id} job={job} capabilities={capabilities} busy={busy} actionBusy={actionBusy} onLog={onLog} onManualJob={onManualJob} />
@@ -153,7 +153,7 @@ export function HostingCiRunDetails({
         <h4>
           <Box size={14} aria-hidden="true" />
           {t('ui.hostingCiRunDetails.artifacts')}
-          {artifacts.items.length > 0 && <span>{artifacts.items.length}</span>}
+          {artifacts.items.length > 0 && <span>{artifacts.items.length.toLocaleString(locale)}</span>}
         </h4>
         {artifacts.items.map((artifact) => (
           <CiArtifact key={artifact.id} artifact={artifact} busy={busy} onDownload={onDownload} />
@@ -228,7 +228,7 @@ function CiJob({
   onLog,
   onManualJob,
 }: { job: HostingJob } & Pick<Props, 'capabilities' | 'busy' | 'actionBusy' | 'onLog' | 'onManualJob'>) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   return (
     <div className="hosting-job">
@@ -259,7 +259,7 @@ function CiJob({
           <summary>
             <ChevronRight size={13} className="hosting-job__chevron" aria-hidden="true" />
             {t('ui.hostingCiRunDetails.steps')}
-            <span>{job.steps.length}</span>
+            <span>{job.steps.length.toLocaleString(locale)}</span>
           </summary>
           <ol>
             {job.steps.map((step) => (

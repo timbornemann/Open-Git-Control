@@ -24,7 +24,7 @@ type Props = { query?: string; onClearSearch?: () => void };
 const searchableChapters = TUTORIAL_CHAPTERS.map((chapter) => ({ chapter, text: tutorialSearchText(chapter) }));
 
 export function SettingsTutorialSection({ query = '', onClearSearch }: Props) {
-  const { language, t } = useI18n();
+  const { language, t, locale } = useI18n();
   const [completed, setCompleted] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -131,7 +131,7 @@ export function SettingsTutorialSection({ query = '', onClearSearch }: Props) {
               >
                 <Icon size={15} aria-hidden="true" />
                 <span>{topicLabel(id)}</span>
-                <span className="tutorial-topic-count">{count}</span>
+                <span className="tutorial-topic-count">{count.toLocaleString(locale)}</span>
               </button>
             );
           })}

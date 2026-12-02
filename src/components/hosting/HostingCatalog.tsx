@@ -11,7 +11,7 @@ import { HostingActiveRepositoryMark, HostingRepositoryIcon, hostingLocalReposit
 import type { HostingProvider } from '@/types/hostingDtos';
 
 export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHostingCatalog> }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const state = useHostingState();
   const { activeRepo, repositories, connections, clones, task, pins, togglePin, activateLocal, clone, loadMore } = catalog;
   return (
@@ -52,7 +52,7 @@ export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHost
         </select>
       </div>
       <div className="hosting-results" role="status">
-        {t('ui.counts.repositories', { count: repositories.length, value: repositories.length })}
+        {t('ui.counts.repositories', { count: repositories.length, value: repositories.length.toLocaleString(locale) })}
         {catalog.refreshing && t('ui.hostingCatalog.updating2')}
       </div>
       <div className="hosting-catalog">

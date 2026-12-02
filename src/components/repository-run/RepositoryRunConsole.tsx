@@ -148,8 +148,8 @@ export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onO
           </button>
         ))}
         <span className="repository-run-console__counts">
-          <span className="is-error">{t('ui.counts.errors', { count: errors.length, value: errors.length })}</span>
-          <span className="is-warning">{t('ui.counts.warnings', { count: warnings.length, value: warnings.length })}</span>
+          <span className="is-error">{t('ui.counts.errors', { count: errors.length, value: errors.length.toLocaleString(locale) })}</span>
+          <span className="is-warning">{t('ui.counts.warnings', { count: warnings.length, value: warnings.length.toLocaleString(locale) })}</span>
         </span>
       </div>
       <div className="repository-run-console__tab-panel" id={`${tabId}-panel`} role="tabpanel" aria-labelledby={`${tabId}-${tab}`}>
