@@ -45,8 +45,8 @@ export function AnalyticsOverview({ snapshot, onPeriod, onPath, onVersion, onFil
           <h3>{t('ui.analyticsOverview.activity')}</h3>
           <p className="analytics-description">
             {t('ui.analyticsOverview.activitySummary', {
-              start: dateLabel(snapshot.totals.firstActivity, locale),
-              end: dateLabel(snapshot.totals.lastActivity, locale),
+              start: dateLabel(snapshot.totals.firstActivity, locale, t),
+              end: dateLabel(snapshot.totals.lastActivity, locale, t),
               commits: t('ui.counts.filteredCommits', { count: snapshot.filteredCommits, value: count(snapshot.filteredCommits, locale) }),
               merges: t('ui.counts.mergeCommits', { count: snapshot.totals.merges, value: count(snapshot.totals.merges, locale) }),
             })}

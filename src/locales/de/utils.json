@@ -1,4 +1,5 @@
 {
+  "display": { "noValue": "—", "shortNoValue": "-" },
   "plannerPrompt": {
     "labels": {
       "project": "Projekt: {name}",
@@ -117,7 +118,6 @@
     "actionStepValue": "{action} / {step}",
     "actionStepWithShell": "{action} / {step} ({shell})",
     "numberedStep": "{number}. {label}",
-    "emptyValue": "—",
     "noLocation": "Keine Dateiposition gemeldet.",
     "consoleError": "Konsolenfehler",
     "errorMessage": "Fehlermeldung:",

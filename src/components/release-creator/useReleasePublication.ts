@@ -203,8 +203,8 @@ export function useReleasePublication(params: Params) {
             contextItems: [
               { label: t('ui.useReleasePublication.repository'), value: snapshot.repository!.fullName },
               { label: t('ui.useReleasePublication.targetBranch'), value: inspection.targetBranch || input.target },
-              { label: t('ui.useReleasePublication.local'), value: inspection.localSha || '—' },
-              { label: t('ui.useReleasePublication.remote'), value: inspection.remoteSha || '—' },
+              { label: t('ui.useReleasePublication.local'), value: inspection.localSha || t('utils.display.noValue') },
+              { label: t('ui.useReleasePublication.remote'), value: inspection.remoteSha || t('utils.display.noValue') },
               ...(inspection.pushBlockedReason ? [{ label: t('ui.useReleasePublication.pushUnavailable'), value: inspection.pushBlockedReason }] : []),
             ],
             consequences: t('ui.useReleasePublication.withoutPushingTheReleaseExcludesLocalCommits'),

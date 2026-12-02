@@ -34,10 +34,10 @@ export const getCiBadgeStyles = (badge: string, t: CatalogTranslateFn) => {
 };
 
 export const formatDuration = (startedAt: string | null | undefined, finishedAt: string | null | undefined, t: CatalogTranslateFn, locale: string): string => {
-  if (!startedAt || !finishedAt) return '-';
+  if (!startedAt || !finishedAt) return t('utils.display.shortNoValue');
   const start = new Date(startedAt).getTime();
   const end = new Date(finishedAt).getTime();
-  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return '-';
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return t('utils.display.shortNoValue');
   const totalSec = Math.round((end - start) / 1000);
   const min = Math.floor(totalSec / 60);
   const sec = totalSec % 60;

@@ -131,7 +131,7 @@ function ChangeRow({ row, directory, onFile, onPath }: { row: AnalyticsChanges; 
         )}
       </td>
       <td>{count(row.authors, locale)}</td>
-      <td>{dateLabel(row.lastChanged, locale)}</td>
+      <td>{dateLabel(row.lastChanged, locale, t)}</td>
       <td>
         <button className="analytics-link" onClick={() => onPath(row.path === '.' ? '' : row.path)}>
           {t('ui.analyticsDetails.analyze')}

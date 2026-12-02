@@ -16,7 +16,7 @@ export function releaseTargetDialog(
     contextItems: [
       { label: t('ui.releaseTargetDialog.repository'), value: repository },
       { label: t('ui.releaseTargetDialog.targetBranch'), value: target.targetBranch || target.target },
-      { label: t('ui.releaseTargetDialog.localCommit'), value: target.localSha?.slice(0, 12) || '—' },
+      { label: t('ui.releaseTargetDialog.localCommit'), value: target.localSha?.slice(0, 12) || t('utils.display.noValue') },
       {
         label: t('ui.releaseTargetDialog.commitOnGitHub'),
         value: target.remoteSha?.slice(0, 12) || t('ui.releaseTargetDialog.branchDoesNotExistYet'),

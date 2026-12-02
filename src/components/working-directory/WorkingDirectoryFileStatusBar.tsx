@@ -2,6 +2,7 @@ import { useI18n, type CatalogTranslateFn } from '@/i18n';
 import React from 'react';
 import type { TextFileEncodingDto } from '@/shared/ipc/contracts/git';
 import { applyLineEnding, type LineEnding } from '@/utils/lineEndings';
+import { formatDateTime } from '@/utils/dateTime';
 import { getTextMetrics } from './textContentTransforms';
 
 type Props = {
@@ -32,12 +33,6 @@ const formatBytes = (bytes: number, locale: string, t: CatalogTranslateFn): stri
   return t('native.byteSize.' + units[index], { value: value.toLocaleString(locale, { maximumFractionDigits: 1 }) });
 };
 
-const formatDate = (value: string, locale: string): string => {
-  if (!value) return '—';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(date);
-};
-
 export const getEncodedTextByteLength = (text: string, encoding: TextFileEncodingDto, lineEnding: LineEnding): number => {
   const encodedText = applyLineEnding(text, lineEnding);
   if (encoding === 'utf16le' || encoding === 'utf16be') return encodedText.length * 2 + 2;
@@ -61,7 +56,9 @@ export const WorkingDirectoryFileStatusBar: React.FC<Props> = ({ text, encoding,
       <span data-file-metric="line-ending">{lineEnding === '\r\n' ? 'CRLF' : 'LF'}</span>
       {modifiedAt && (
         <span data-file-metric="modified" title={t('ui.workingDirectoryFileStatusBar.lastModificationOnDisk')}>
-          {t('ui.workingDirectoryFileStatusBar.modifiedAt', { date: formatDate(modifiedAt, locale) })}
+          {t('ui.workingDirectoryFileStatusBar.modifiedAt', {
+            date: formatDateTime(modifiedAt, locale, { dateStyle: 'short', timeStyle: 'short' }, modifiedAt),
+          })}
         </span>
       )}
     </div>

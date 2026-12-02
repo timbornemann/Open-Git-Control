@@ -53,7 +53,7 @@ export function AnalyticsHotspotTooltip({ id, anchor, row, directory }: { id: st
         </div>
         <div>
           <dt>{t('ui.analyticsHotspotTooltip.lastChange')}</dt>
-          <dd>{dateLabel(row.lastChanged, locale)}</dd>
+          <dd>{dateLabel(row.lastChanged, locale, t)}</dd>
         </div>
       </dl>
       <span className="analytics-heatmap-tooltip-hint">

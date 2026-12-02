@@ -41,7 +41,7 @@ export function buildRepositoryRunBugInfo(run: RepositoryRunStateDto, problem: R
     cancelled: t('utils.runReport.stopped'),
   }[run.status];
   const section = (label: string, value: string) => `${label}\n${normalizeTerminalText(value)}`;
-  const empty = t('utils.runReport.emptyValue');
+  const empty = t('utils.display.noValue');
   const stepName =
     stepIndex === undefined ? empty : t('utils.runReport.numberedStep', { number: (stepIndex + 1).toLocaleString(locale), label: step?.label || empty });
 

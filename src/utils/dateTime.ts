@@ -1,18 +1,26 @@
-export const formatDateTime = (value: string | number | Date, locale: string, options?: Intl.DateTimeFormatOptions): string => {
+import { APP_LANGUAGES, getLocale, normalizeAppLanguage } from '@/shared/languages';
+import { utilityText } from '@/shared/utilityMessages';
+
+const missingDate = (locale: string): string => {
+  const language = APP_LANGUAGES.find((language) => getLocale(language) === locale) ?? normalizeAppLanguage(locale.split('-')[0]);
+  return utilityText(language, 'display.shortNoValue');
+};
+
+export const formatDateTime = (value: string | number | Date, locale: string, options?: Intl.DateTimeFormatOptions, fallback?: string): string => {
   const parsed = value instanceof Date ? value : new Date(value);
-  if (!Number.isFinite(parsed.getTime())) return '-';
+  if (!Number.isFinite(parsed.getTime())) return fallback ?? missingDate(locale);
   return parsed.toLocaleString(locale, options);
 };
 
 export const formatTime = (value: string | number | Date, locale: string, options?: Intl.DateTimeFormatOptions): string => {
   const parsed = value instanceof Date ? value : new Date(value);
-  if (!Number.isFinite(parsed.getTime())) return '-';
+  if (!Number.isFinite(parsed.getTime())) return missingDate(locale);
   return parsed.toLocaleTimeString(locale, options);
 };
 
 export const formatDate = (value: string | number | Date, locale: string, options?: Intl.DateTimeFormatOptions): string => {
   const parsed = value instanceof Date ? value : new Date(value);
-  if (!Number.isFinite(parsed.getTime())) return '-';
+  if (!Number.isFinite(parsed.getTime())) return missingDate(locale);
   return parsed.toLocaleDateString(locale, options);
 };
 
@@ -28,7 +36,7 @@ const RELATIVE_TIME_UNITS: { name: Intl.RelativeTimeFormatUnit; seconds: number 
 
 export const formatRelativeTime = (value: string | number | Date, locale: string, now: Date = new Date()): string => {
   const parsed = value instanceof Date ? value : new Date(value);
-  if (!Number.isFinite(parsed.getTime())) return '-';
+  if (!Number.isFinite(parsed.getTime())) return missingDate(locale);
 
   const diffSeconds = Math.round((parsed.getTime() - now.getTime()) / 1000);
   const absSeconds = Math.abs(diffSeconds);

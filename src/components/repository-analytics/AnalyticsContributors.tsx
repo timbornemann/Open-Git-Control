@@ -46,15 +46,15 @@ export function AnalyticsContributors({ snapshot, onPerson }: { snapshot: Reposi
                   </button>
                   <small>{person.email}</small>
                 </td>
-                <td>{historyReady ? count(changes?.commits ?? 0, locale) : '—'}</td>
-                <td>{historyReady ? count(changes?.merges ?? 0, locale) : '—'}</td>
-                <td>{historyReady ? count(changes?.files ?? 0, locale) : '—'}</td>
-                <td className="analytics-added">{historyReady ? `+${count(changes?.additions ?? 0, locale)}` : '—'}</td>
-                <td className="analytics-deleted">{historyReady ? `−${count(changes?.deletions ?? 0, locale)}` : '—'}</td>
-                <td>{lines === null ? '—' : count(lines, locale)}</td>
+                <td>{historyReady ? count(changes?.commits ?? 0, locale) : t('utils.display.noValue')}</td>
+                <td>{historyReady ? count(changes?.merges ?? 0, locale) : t('utils.display.noValue')}</td>
+                <td>{historyReady ? count(changes?.files ?? 0, locale) : t('utils.display.noValue')}</td>
+                <td className="analytics-added">{historyReady ? `+${count(changes?.additions ?? 0, locale)}` : t('utils.display.noValue')}</td>
+                <td className="analytics-deleted">{historyReady ? `−${count(changes?.deletions ?? 0, locale)}` : t('utils.display.noValue')}</td>
+                <td>{lines === null ? t('utils.display.noValue') : count(lines, locale)}</td>
                 <td>
                   {share === null ? (
-                    '—'
+                    t('utils.display.noValue')
                   ) : (
                     <>
                       <span className="analytics-share" aria-hidden="true">

@@ -41,7 +41,7 @@ export function PublicationSummary({ record, selection, connection, busy, publis
           <dt>{t('ui.publicationSummary.contentToUpload')}</dt>
           <dd>
             {t('ui.publicationSummary.contentCounts', {
-              commitCount: record.commitCount ?? '—',
+              commitCount: record.commitCount ?? t('utils.display.noValue'),
               branchCount: record.branches.length,
               tagCount: record.tags.length,
             })}

@@ -46,11 +46,11 @@ export function HostingRepositoryOverview({
           </div>
           <div>
             <dt>{t('ui.hostingRepositoryOverview.account')}</dt>
-            <dd>{connection?.label ?? '—'}</dd>
+            <dd>{connection?.label ?? t('utils.display.noValue')}</dd>
           </div>
           <div>
             <dt>{t('ui.hostingRepositoryOverview.server')}</dt>
-            <dd title={connection?.baseUrl}>{connection?.baseUrl ?? '—'}</dd>
+            <dd title={connection?.baseUrl}>{connection?.baseUrl ?? t('utils.display.noValue')}</dd>
           </div>
           {repository.parent && (
             <div>

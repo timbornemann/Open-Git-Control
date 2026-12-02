@@ -78,7 +78,7 @@ export const FileHistoryPanel: React.FC<FileHistoryPanelProps> = ({
               </time>
             </span>
             <span className="file-history-entry__subject">{entry.subject || t('generated.components.commitdetails.no_message_e74e94fd')}</span>
-            <span className="file-history-entry__author">{entry.author || '-'}</span>
+            <span className="file-history-entry__author">{entry.author || t('utils.display.shortNoValue')}</span>
           </button>
         );
       })}

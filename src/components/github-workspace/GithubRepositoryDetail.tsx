@@ -178,11 +178,15 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
               </div>
               <div>
                 <dt>{t('ui.githubRepositoryDetail.updated')}</dt>
-                <dd>{repository.updatedAt ? new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date(repository.updatedAt)) : '—'}</dd>
+                <dd>
+                  {repository.updatedAt
+                    ? new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date(repository.updatedAt))
+                    : t('utils.display.noValue')}
+                </dd>
               </div>
               <div>
                 <dt>{t('ui.githubRepositoryDetail.defaultBranch')}</dt>
-                <dd>{details?.defaultBranch || '—'}</dd>
+                <dd>{details?.defaultBranch || t('utils.display.noValue')}</dd>
               </div>
               <div>
                 <dt>{t('ui.githubRepositoryDetail.localStatus')}</dt>

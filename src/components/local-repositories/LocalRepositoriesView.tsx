@@ -160,7 +160,7 @@ export const LocalRepositoriesView: React.FC = () => {
                     <small>{t('ui.localRepositoriesView.lastOpened')}</small>
                     {lastOpened && Number.isFinite(lastOpened)
                       ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(lastOpened))
-                      : '—'}
+                      : t('utils.display.noValue')}
                   </span>
                   <button
                     type="button"

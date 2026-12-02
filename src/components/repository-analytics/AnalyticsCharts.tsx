@@ -1,12 +1,13 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { formatCount as count } from '@/utils/numberFormatting';
-import { useI18n } from '@/i18n';
+import { useI18n, type CatalogTranslateFn } from '@/i18n';
 import type { AnalyticsFilters, AnalyticsPeriod, RepositoryAnalyticsSnapshot } from '@/shared/ipc/repositoryAnalytics';
 
 export { count };
 export { formatPercent as percent } from '@/utils/numberFormatting';
 export const percentWidth = (value: number) => `${100 * Math.max(0, Math.min(1, value))}%`;
-export const dateLabel = (date: number, locale: string) => (date ? new Date(date).toLocaleDateString(locale) : '—');
+export const dateLabel = (date: number, locale: string, t: CatalogTranslateFn) =>
+  date ? new Date(date).toLocaleDateString(locale) : t('utils.display.noValue');
 export function AnalyticsTable({
   headings,
   children,

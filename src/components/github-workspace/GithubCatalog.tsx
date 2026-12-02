@@ -164,7 +164,7 @@ export const GithubCatalog: React.FC<Props> = ({
                     </span>
                   </div>
                   <span className="github-repo-card__updated">
-                    {repo.updatedAt ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(repo.updatedAt)) : '—'}
+                    {repo.updatedAt ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(repo.updatedAt)) : t('utils.display.noValue')}
                   </span>
                   <div className="github-repo-card__actions">
                     <button

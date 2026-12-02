@@ -95,7 +95,7 @@ export const getRecoveryActionLabel = (entry: GitReflogEntryDto, t: CatalogTrans
 };
 
 export const getRecoveryDescription = (entry: GitReflogEntryDto, t: CatalogTranslateFn): string => {
-  const description = getRecoverySubjectParts(entry.subject).description;
+  const description = getRecoverySubjectParts(entry.subject).description || t('utils.display.shortNoValue');
   const kind = getRecoveryEntryKind(entry);
   if (kind === 'backup') return t('ui.recoveryCenterUtils.originalCommitOnDescription', { description });
   const checkout = kind === 'checkout' && /^moving from (.+) to (.+)$/.exec(description);
@@ -117,7 +117,7 @@ export const getRecoveryLoadViewState = (isLoading: boolean, entryCount: number,
 
 export const getRecoverySubjectParts = (subject: string): { action: string; description: string } => {
   const normalized = subject.trim();
-  if (!normalized) return { action: 'reflog', description: '-' };
+  if (!normalized) return { action: 'reflog', description: '' };
 
   const separatorIndex = normalized.indexOf(':');
   if (separatorIndex <= 0) return { action: 'reflog', description: normalized };
@@ -129,6 +129,5 @@ export const getRecoverySubjectParts = (subject: string): { action: string; desc
 };
 
 export const formatRecoveryDate = (value: string, locale: string): string => {
-  const formatted = formatDateTime(value, locale, { dateStyle: 'medium', timeStyle: 'short' });
-  return formatted === '-' ? value || '-' : formatted;
+  return formatDateTime(value, locale, { dateStyle: 'medium', timeStyle: 'short' }, value || undefined);
 };

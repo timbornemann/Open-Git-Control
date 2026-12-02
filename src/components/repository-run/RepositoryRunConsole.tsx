@@ -205,7 +205,7 @@ export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onO
               {run.exitCode !== undefined && (
                 <div>
                   <dt>{t('ui.repositoryRunConsole.exitCode')}</dt>
-                  <dd>{run.exitCode ?? '—'}</dd>
+                  <dd>{run.exitCode ?? t('utils.display.noValue')}</dd>
                 </div>
               )}
             </dl>

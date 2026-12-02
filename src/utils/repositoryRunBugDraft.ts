@@ -38,7 +38,7 @@ export function buildRepositoryRunBugDraft(run: RepositoryRunStateDto, problem: 
     : t('utils.runReport.noLocation');
   const excerpt = logExcerpt(run, problem, stepIndex, language);
   const action = t('ui.runActions.' + run.action);
-  const stepLabel = clip(normalizeTerminalText(step?.label || t('utils.runReport.emptyValue')), 160);
+  const stepLabel = clip(normalizeTerminalText(step?.label || t('utils.display.noValue')), 160);
   const section = (label: string, value: string) => `${label}\n${value}`;
   return {
     title: clip(message.replace(/\s+/g, ' ') || t('utils.runReport.consoleError'), 240),

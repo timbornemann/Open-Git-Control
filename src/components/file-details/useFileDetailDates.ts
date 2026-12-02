@@ -3,7 +3,7 @@ import { useI18n } from '@/i18n';
 export function useFileDetailDates() {
   const { t, locale } = useI18n();
   const formatDate = (dateString: string) => {
-    if (!dateString) return '-';
+    if (!dateString) return t('utils.display.shortNoValue');
     const parsed = new Date(dateString);
     if (Number.isNaN(parsed.getTime())) return dateString;
     return parsed.toLocaleString(locale, {
@@ -16,9 +16,9 @@ export function useFileDetailDates() {
   };
 
   const formatRelativeDate = (dateString: string) => {
-    if (!dateString) return '-';
+    if (!dateString) return t('utils.display.shortNoValue');
     const parsed = new Date(dateString);
-    if (Number.isNaN(parsed.getTime())) return '-';
+    if (Number.isNaN(parsed.getTime())) return t('utils.display.shortNoValue');
 
     const now = Date.now();
     const diffMs = now - parsed.getTime();
@@ -35,7 +35,7 @@ export function useFileDetailDates() {
   };
 
   const formatBlameDate = (dateString: string) => {
-    if (!dateString) return '-';
+    if (!dateString) return t('utils.display.shortNoValue');
     const parsed = new Date(dateString);
     if (Number.isNaN(parsed.getTime())) return dateString;
     return parsed.toLocaleDateString(locale, {

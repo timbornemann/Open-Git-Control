@@ -79,8 +79,8 @@ export const BlamePanel: React.FC<BlamePanelProps> = ({
                     </button>
                     {isDetailed && (
                       <>
-                        <span className="file-blame-line__author">{uncommitted ? label : line.author || '-'}</span>
-                        {!uncommitted && <span className="file-blame-line__date">{formatBlameDate?.(line.authorTime) || '-'}</span>}
+                        <span className="file-blame-line__author">{uncommitted ? label : line.author || t('utils.display.shortNoValue')}</span>
+                        {!uncommitted && <span className="file-blame-line__date">{formatBlameDate?.(line.authorTime) || t('utils.display.shortNoValue')}</span>}
                       </>
                     )}
                   </span>

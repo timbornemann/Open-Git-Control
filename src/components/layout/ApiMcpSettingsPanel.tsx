@@ -156,7 +156,7 @@ export const ApiMcpSettingsPanel: React.FC<ApiMcpSettingsPanelProps> = ({ aiSett
     authTokenSource === 'session'
       ? t('generated.components.layout.apimcpsettingspanel.until_app_restart_5c7de626')
       : apiInfo?.authTokenExpiresAt
-        ? formatDateTime(apiInfo.authTokenExpiresAt, locale) || '-'
+        ? formatDateTime(apiInfo.authTokenExpiresAt, locale) || t('utils.display.shortNoValue')
         : t('generated.components.layout.apimcpsettingspanel.persistent_33c50e91');
   const tokenManagerDisabled = !apiInfo?.authTokenManageable || isTokenActionRunning;
   const clearTokenDisabled = tokenManagerDisabled || !apiInfo?.authTokenPersistent;

@@ -136,11 +136,11 @@ export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved
         <>
           <dl className="dialog-context-list" data-tutorial="reword-context">
             <dt>{t('ui.commitMessageEditDialog.branch')}</dt>
-            <dd data-tutorial="reword-branch">{inspection.expectedBranch.replace(/^refs\/heads\//, '') || '—'}</dd>
+            <dd data-tutorial="reword-branch">{inspection.expectedBranch.replace(/^refs\/heads\//, '') || t('utils.display.noValue')}</dd>
             <dt>{t('ui.commitMessageEditDialog.commit')}</dt>
             <dd data-tutorial="reword-commit">{commitHash.slice(0, 12)}</dd>
             <dt>{t('ui.commitMessageEditDialog.followingCommits')}</dt>
-            <dd data-tutorial="reword-following">{inspection.commitCount ? inspection.commitCount - 1 : '—'}</dd>
+            <dd data-tutorial="reword-following">{inspection.commitCount ? inspection.commitCount - 1 : t('utils.display.noValue')}</dd>
           </dl>
           <div className="dialog-inputs">
             <label className="dialog-field">
