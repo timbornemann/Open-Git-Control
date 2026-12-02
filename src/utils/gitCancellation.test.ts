@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { nativeText } from '../shared/nativeTranslation';
+import { createLanguageTranslations } from '../i18nCore';
+import { describeGitFailure } from './gitFailure';
 import { isGitCancellation } from './gitCancellation';
 import { isGitOperationAborted } from '../components/commit-graph/commitGraphRequestUtils';
 
@@ -20,6 +23,13 @@ describe('explicit Git cancellation diagnostics', () => {
   ])('recognizes %s as a real cancellation', (value) => {
     expect(isGitCancellation(value)).toBe(true);
     expect(isGitOperationAborted(value)).toBe(true);
+  });
+  it('recognizes localized IPC cancellations even after switching the display language', () => {
+    const message = nativeText('de', 'output.gitSpawnOperations.gitFileReadAborted');
+    const { t } = createLanguageTranslations('en');
+    expect(isGitOperationAborted(new Error(message))).toBe(true);
+    expect(describeGitFailure(message, t)).toEqual({ kind: 'cancelled', explanation: t('utils.gitFailure.cancelled') });
+    expect(isGitCancellation('fatal: cannot open ' + message)).toBe(false);
   });
   it.each([
     "fatal: cannot lock ref 'refs/heads/abort-release': bad object",

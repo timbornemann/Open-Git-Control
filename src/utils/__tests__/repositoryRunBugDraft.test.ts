@@ -24,7 +24,7 @@ describe('repository run bug draft', () => {
     expect(draft).toMatchObject({ title: problem.message, status: 'bug', priority: 'medium', tags: ['Bug'] });
     expect(draft.description).toContain('src/main.ts:7:3');
     expect(draft.description).toContain('npm run check -- --pretty false');
-    expect(draft.description).toContain('Check types (powershell)');
+    expect(draft.description).toContain(language === 'de' ? 'Ausführen / Check types (powershell)' : 'run / Check types (powershell)');
     expect(draft.description).toContain(language === 'de' ? 'Fehlermeldung:' : 'Error message:');
     expect(draft.description).toContain('Before check');
     expect(draft.description).toContain('After check');

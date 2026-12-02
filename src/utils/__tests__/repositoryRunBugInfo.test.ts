@@ -32,7 +32,7 @@ describe('repository run bug info for copying', () => {
       'src/main.ts:7:3',
       ...problem.details!,
       'npm run check -- --pretty false',
-      'run / 1. Check types',
+      language === 'de' ? 'Ausführen / 1. Check types' : 'run / 1. Check types',
       'Shell: powershell',
       'Parser: typescript',
       run.repoPath,

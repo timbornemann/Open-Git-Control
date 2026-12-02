@@ -51,7 +51,10 @@ export function buildRepositoryRunBugInfo(run: RepositoryRunStateDto, problem: R
     ...(hint ? [section(t('utils.runReport.hint'), hint)] : []),
     section(t('utils.runReport.technicalDetails'), problem.details?.join('\n') || t('utils.runReport.noDetails')),
     section(t('utils.runReport.repository'), run.repoPath),
-    section(t('utils.runReport.actionStep'), `${run.action} / ${stepIndex === undefined ? '—' : `${stepIndex + 1}. ${step?.label || '—'}`}`),
+    section(
+      t('utils.runReport.actionStep'),
+      `${t('ui.runActions.' + run.action)} / ${stepIndex === undefined ? '—' : `${stepIndex + 1}. ${step?.label || '—'}`}`,
+    ),
     section(t('utils.runReport.executedCommand'), step?.command || t('utils.runReport.unavailable')),
     ...(step?.shell ? [t('utils.runReport.shell', { shell: step.shell })] : []),
     ...(step ? [t('utils.runReport.parser', { parser: step.parser })] : []),

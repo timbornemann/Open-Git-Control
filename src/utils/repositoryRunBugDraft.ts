@@ -47,7 +47,7 @@ export function buildRepositoryRunBugDraft(run: RepositoryRunStateDto, problem: 
       section(t('utils.runReport.repository'), clip(run.repoPath, 1_000)),
       section(
         t('utils.runReport.actionStep'),
-        `${run.action} / ${clip(normalizeTerminalText(step?.label || '—'), 160)}${step?.shell ? ` (${step.shell})` : ''}`,
+        `${t('ui.runActions.' + run.action)} / ${clip(normalizeTerminalText(step?.label || '—'), 160)}${step?.shell ? ` (${step.shell})` : ''}`,
       ),
       section(t('utils.runReport.excerpt'), excerpt || t('utils.runReport.noLog')),
     ].join('\n\n'),
