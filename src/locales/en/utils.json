@@ -239,12 +239,36 @@
     "const": "must be equal to constant",
     "pattern": "must match pattern \"{pattern}\"",
     "format": "must match format \"{format}\"",
-    "minLength": "must NOT have fewer than {limit} characters",
-    "maxLength": "must NOT have more than {limit} characters",
-    "minItems": "must NOT have fewer than {limit} items",
-    "maxItems": "must NOT have more than {limit} items",
-    "minProperties": "must NOT have fewer than {limit} properties",
-    "maxProperties": "must NOT have more than {limit} properties",
+    "minLength": {
+      "$plural": "limit",
+      "one": "must NOT have fewer than {limit} character",
+      "other": "must NOT have fewer than {limit} characters"
+    },
+    "maxLength": {
+      "$plural": "limit",
+      "one": "must NOT have more than {limit} character",
+      "other": "must NOT have more than {limit} characters"
+    },
+    "minItems": {
+      "$plural": "limit",
+      "one": "must NOT have fewer than {limit} item",
+      "other": "must NOT have fewer than {limit} items"
+    },
+    "maxItems": {
+      "$plural": "limit",
+      "one": "must NOT have more than {limit} item",
+      "other": "must NOT have more than {limit} items"
+    },
+    "minProperties": {
+      "$plural": "limit",
+      "one": "must NOT have fewer than {limit} property",
+      "other": "must NOT have fewer than {limit} properties"
+    },
+    "maxProperties": {
+      "$plural": "limit",
+      "one": "must NOT have more than {limit} property",
+      "other": "must NOT have more than {limit} properties"
+    },
     "uniqueItems": "must NOT have duplicate items (items ## {j} and {i} are identical)",
     "oneOf": "must match exactly one schema in oneOf",
     "anyOf": "must match a schema in anyOf",

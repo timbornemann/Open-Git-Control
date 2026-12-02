@@ -31,7 +31,7 @@ function issueKey({ keyword, params }: SchemaIssue): string {
 // JSON pointers, schema property names and literal values are data, in every language.
 export function formatJsonSchemaIssue(error: SchemaIssue, language: AppLanguage): string {
   const key = issueKey(error);
-  const vars = Object.fromEntries(Object.entries(error.params).map(([name, value]) => [name, String(value)]));
+  const vars = Object.fromEntries(Object.entries(error.params).map(([name, value]) => [name, typeof value === 'number' ? value : String(value)]));
   const detail = Object.hasOwn(utilsCatalogs.en.jsonSchemaIssue, key) ? utilityText(language, 'jsonSchemaIssue.' + key, vars) : error.message || error.keyword;
   return utilityText(language, 'jsonSchemaIssue.location', { path: error.instancePath || '$', detail });
 }

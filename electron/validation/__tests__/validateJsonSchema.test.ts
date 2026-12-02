@@ -36,6 +36,23 @@ describe('JSON Schema validation in the background worker', () => {
     };
     expect(await validate('{"name":"ok","extra":true}', object)).toEqual(['$: must NOT have unevaluated properties']);
   });
+  it.each([
+    ['minLength', '""', 'character', 'characters'],
+    ['maxLength', '"abc"', 'character', 'characters'],
+    ['minItems', '[]', 'item', 'items'],
+    ['maxItems', '[1,2,3]', 'item', 'items'],
+    ['minProperties', '{}', 'property', 'properties'],
+    ['maxProperties', '{"a":1,"b":2,"c":3}', 'property', 'properties'],
+  ])('uses the schema limit for singular and plural %s issues', async (keyword, source, singular, plural) => {
+    for (const [limit, noun] of [
+      [1, singular],
+      [2, plural],
+    ] as const) {
+      const request = { source, schemaSource: JSON.stringify({ [keyword]: limit }) };
+      expect(await validateJsonSchema(request, 'en')).toEqual([expect.stringContaining(`${limit} ${noun}`)]);
+      expect(await validateJsonSchema(request, 'de')).toEqual([expect.stringContaining(`beträgt ${limit}`)]);
+    }
+  });
   it('preserves JSONC comments, trailing commas and boolean schemas', async () => {
     await expect(validateJsonSchema({ source: '{/* comment */ "name":"Ada",}', schemaSource: '// schema\n{"type":"object",}' })).resolves.toEqual([]);
     await expect(validate('null', true)).resolves.toEqual([]);

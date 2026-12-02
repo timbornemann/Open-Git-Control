@@ -243,12 +243,30 @@
     "const": "muss dem vorgegebenen Wert entsprechen",
     "pattern": "muss dem Muster „{pattern}“ entsprechen",
     "format": "muss dem Format „{format}“ entsprechen",
-    "minLength": "die Mindestlänge beträgt {limit} Zeichen",
-    "maxLength": "die Höchstlänge beträgt {limit} Zeichen",
-    "minItems": "die Mindestanzahl an Elementen beträgt {limit}",
-    "maxItems": "die Höchstanzahl an Elementen beträgt {limit}",
-    "minProperties": "die Mindestanzahl an Eigenschaften beträgt {limit}",
-    "maxProperties": "die Höchstanzahl an Eigenschaften beträgt {limit}",
+    "minLength": {
+      "$plural": "limit",
+      "other": "die Mindestlänge beträgt {limit} Zeichen"
+    },
+    "maxLength": {
+      "$plural": "limit",
+      "other": "die Höchstlänge beträgt {limit} Zeichen"
+    },
+    "minItems": {
+      "$plural": "limit",
+      "other": "die Mindestanzahl an Elementen beträgt {limit}"
+    },
+    "maxItems": {
+      "$plural": "limit",
+      "other": "die Höchstanzahl an Elementen beträgt {limit}"
+    },
+    "minProperties": {
+      "$plural": "limit",
+      "other": "die Mindestanzahl an Eigenschaften beträgt {limit}"
+    },
+    "maxProperties": {
+      "$plural": "limit",
+      "other": "die Höchstanzahl an Eigenschaften beträgt {limit}"
+    },
     "uniqueItems": "darf keine doppelten Elemente enthalten (die Elemente {j} und {i} sind identisch)",
     "oneOf": "muss genau einem Schema in oneOf entsprechen",
     "anyOf": "muss mindestens einem Schema in anyOf entsprechen",
