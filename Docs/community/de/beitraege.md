@@ -67,9 +67,9 @@ Jede Sprache hat einen eigenen Ordner unter `src/locales/`. Um eine vorhandene �
 
 1. Kopiere für eine neue Sprache `src/locales/en/` in einen benachbarten Ordner mit dem gewünschten Sprachcode. Trage Code, Eigenname und Formatierungs-Locale in `src/locales/languages.json` ein.
 2. Übersetze die Werte. Benannte Platzhalter wie `{branch}` und `{count}` kannst du im Satz verschieben. `$plural` benennt die Zahl, die über die Wortform entscheidet. Hinterlege `other` sowie die Formen deiner Sprache, beispielsweise `one`, `few` oder `many`. Stimme in Tutorials die Übungseingaben, erwarteten Ergebnisse und Anweisungen aufeinander ab. Auch Leerzeichen und Zeilenumbrüche können dort wichtig sein.
-3. Führe nach der Registrierung `npm run i18n:generate` aus und übernimm die erzeugten Importe. `npm run i18n:check` prüft Katalogstruktur, Platzhalter und direkt im Code verwendete Schlüssel. Mit `npm run build` und `npm test` prüfst du die Anwendung.
+3. Führe nach der Registrierung `npm run i18n:generate` aus und übernimm die erzeugten Importe und Ressourcen für die Verknüpfungen des Wiederherstellungsprogramms. `npm run i18n:check` prüft die Katalogstruktur, Platzhalter und direkt verwendeten Schlüssel. Es meldet auch fest eingetragene Texte in JSX-Beschriftungen und Benachrichtigungen. Mit `npm run build` und `npm test` prüfst du die Anwendung.
 
-Ergänze für einen neuen Oberflächentext denselben Schlüssel in der `ui.json` jeder installierten Sprache. Der Aufruf kann beispielsweise `t('ui.repository.openBranch', { branch })` lauten. Kennungen, Befehle, Nutzereingaben und technische Originalausgaben behalten ihren Wortlaut.
+Ergänze für einen neuen Oberflächentext denselben Schlüssel in der `ui.json` jeder installierten Sprache. Der Aufruf kann beispielsweise `t('ui.repository.openBranch', { branch })` lauten. Verwende für Meldungen aus dem Electron-Hauptprozess `NativeMessageError` und für gemeinsam genutzte Funktionen `UtilityError`. So kann die Oberfläche die Meldung anhand ihres Schlüssels und ihrer Platzhalter in der aktiven Sprache ausgeben. Kennungen, Befehle, Nutzereingaben und Ausgaben externer Werkzeuge behalten ihren Wortlaut.
 
 ## Pull-Request-Ablauf
 

@@ -67,9 +67,9 @@ Each language has its own folder under `src/locales/`. To change an existing tra
 
 1. To add a language, copy `src/locales/en/` into a sibling folder named for its language code. Add the code, native display name and formatting locale to `src/locales/languages.json`.
 2. Translate the values. Keep named placeholders such as `{branch}` and `{count}`. They can move within a sentence. A `$plural` entry names the numeric variable used to select a form. Supply `other` and the forms your language needs, such as `one`, `few` or `many`. Keep tutorial exercise inputs, expected results and instructions consistent, including significant whitespace.
-3. Run `npm run i18n:generate` after registering a language and include the generated imports. Run `npm run i18n:check` to check the catalog structure, placeholders and literal keys used in the code. Use `npm run build` and `npm test` to verify the app.
+3. Run `npm run i18n:generate` after registering a language and include the generated imports and recovery shortcut resources. Run `npm run i18n:check` to check catalog structure, placeholders, literal keys and hard-coded text in JSX labels and notifications. Use `npm run build` and `npm test` to verify the app.
 
-For a new screen message, add the same key to each installed language's `ui.json` and call, for example, `t('ui.repository.openBranch', { branch })`. Keep identifiers, commands, user content and diagnostic output in their original form.
+For a new screen message, add the same key to each installed language's `ui.json` and call, for example, `t('ui.repository.openBranch', { branch })`. Use `NativeMessageError` for messages from the main process and `UtilityError` for shared operations. Their keys and named variables let the presentation layer render the message in the active language. Keep identifiers, commands, user content and diagnostic output from external tools in their original form.
 
 ## Pull Request Workflow
 

@@ -2,6 +2,102 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
 
+// Brand names, notation and editor examples that are displayed verbatim.
+const technicalLabels = new Set([
+  'Git',
+  'GitHub',
+  'GITHUB',
+  'GitHub Actions',
+  'GitHub CLI',
+  'Git LFS ·',
+  'MiB',
+  'Ollama',
+  'Google Gemini',
+  'OpenAI',
+  'Open-Git-Control',
+  'timbornemann/Open-Git-Control',
+  'branch.',
+  '.mergeOptions =',
+  'origin',
+  'dummy-example',
+  'path:docs/example.env',
+  '.Open-Git-Control/run.json',
+  'SHA-256',
+  'SHA-1',
+  'MD5',
+  'SSH',
+  'HEAD',
+  'README',
+  'MCP',
+  'IP',
+  'URL',
+  'LFS',
+  'ci.yml',
+  'AIza...',
+  'sk-...',
+  'gemini-2.0-flash',
+  'gpt-4.1-mini',
+  'llama3.1:8b',
+  'CRLF',
+  'LF',
+  'CO',
+  'MG',
+  'NF',
+  'SQ',
+  'FF',
+  'RN',
+  'DEL',
+  'FM',
+  'OP',
+  'OW',
+  'ST',
+  'ALL',
+  'IG',
+  'DIR',
+  'TOP',
+  'EXT',
+]);
+const visibleAttributes = new Set(['alt', 'aria-label', 'aria-description', 'title', 'placeholder', 'label', 'confirmLabel', 'cancelLabel']);
+
+function visibleLiterals(node) {
+  if (!node) return [];
+  if (ts.isStringLiteralLike(node) || ts.isJsxText(node)) return [node];
+  if (ts.isParenthesizedExpression(node) || ts.isJsxExpression(node)) return visibleLiterals(node.expression);
+  if (ts.isTemplateExpression(node)) return [node.head, ...node.templateSpans.map((span) => span.literal)];
+  if (ts.isConditionalExpression(node)) return [...visibleLiterals(node.whenTrue), ...visibleLiterals(node.whenFalse)];
+  if (ts.isBinaryExpression(node)) {
+    if (node.operatorToken.kind === ts.SyntaxKind.PlusToken) return [...visibleLiterals(node.left), ...visibleLiterals(node.right)];
+    if ([ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(node.operatorToken.kind))
+      return visibleLiterals(node.right);
+  }
+  return [];
+}
+
+function checkVisibleText(node, report) {
+  let value;
+  if (ts.isJsxText(node)) value = node;
+  else if (ts.isJsxAttribute(node) && visibleAttributes.has(node.name.getText())) value = node.initializer;
+  else if (ts.isJsxExpression(node) && (ts.isJsxElement(node.parent) || ts.isJsxFragment(node.parent))) value = node.expression;
+  else if (ts.isCallExpression(node)) {
+    const name = ts.isIdentifier(node.expression) ? node.expression.text : ts.isPropertyAccessExpression(node.expression) ? node.expression.name.text : '';
+    if (['setError', 'showToast', 'onToast', 'onError'].includes(name)) value = node.arguments[0];
+  } else if (ts.isNewExpression(node) && node.expression.getText() === 'Error') {
+    const argument = node.arguments?.[0];
+    if (argument && ts.isBinaryExpression(argument) && [ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(argument.operatorToken.kind))
+      value = argument.right;
+  }
+
+  for (const literal of visibleLiterals(value)) {
+    const text = ts.isJsxText(literal) ? literal.text.replace(/&(?:#\d+|#x[0-9a-f]+|[a-z]+);/gi, '') : literal.text;
+    const label = text.trim().replace(/\s+/g, ' ');
+    if (!/\p{L}/u.test(label) || technicalLabels.has(label)) continue;
+    // Some views keep a machine-readable status in state and translate it when rendering.
+    if (ts.isCallExpression(node) && node.expression.getText() === 'setError' && /^[a-z][a-z0-9-]*$/.test(label)) continue;
+    if (/^(?:https?:\/\/\S+|[^@\s]+@[^@\s]+\.\w+)$/.test(label)) continue;
+    report(literal, 'Move the visible text to a language catalog: ' + label);
+  }
+}
+
 function requiredVariables(value, names = new Set()) {
   if (typeof value === 'string') {
     for (const match of value.matchAll(/\{([a-zA-Z0-9_.-]+)\}/g)) names.add(match[1]);
@@ -22,27 +118,47 @@ function checkMessageKeys(root, catalog) {
       const { line } = source.getLineAndCharacterOfPosition(node.getStart());
       issues.push(path.relative(root, file) + ':' + (line + 1) + ': ' + message);
     }
+    function checkKey(node, key, args) {
+      const value = key.split('.').reduce((group, part) => (group && Object.hasOwn(group, part) ? group[part] : undefined), catalog);
+      if (typeof value !== 'string' && !value?.$plural) return report(node, 'Unknown translation key ' + key);
+      if (args && !(ts.isObjectLiteralExpression(args) && args.properties.every((p) => p.name && !ts.isComputedPropertyName(p.name)))) return;
+      const supplied = new Set(args?.properties.map((p) => p.name.text));
+      const expected = requiredVariables(value);
+      for (const variable of expected) if (!supplied.has(variable)) report(node, key + ' needs {' + variable + '}');
+      for (const variable of supplied) if (!expected.has(variable)) report(node, key + ' has unused {' + variable + '}');
+    }
     function visit(node) {
-      if (ts.isCallExpression(node)) {
+      if ((ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) && node.tagName.getText() === 'RichMessage') {
+        const prop = (name) => node.attributes.properties.find((attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText() === name)?.initializer;
+        const key = prop('messageKey');
+        if (key && ts.isStringLiteralLike(key)) checkKey(node, key.text, prop('values')?.expression);
+      }
+      checkVisibleText(node, report);
+      if (ts.isCallExpression(node) || (ts.isNewExpression(node) && node.arguments)) {
         const name = ts.isIdentifier(node.expression) ? node.expression.text : ts.isPropertyAccessExpression(node.expression) ? node.expression.name.text : '';
-        const keyIndex = ['nativeText', 'translateFromCatalog', 'expectedUiText'].includes(name) ? 1 : 0;
+        const keyIndex = ['nativeText', 'utilityText', 'translateFromCatalog', 'expectedUiText'].includes(name) ? 1 : 0;
         const keyArg = node.arguments[keyIndex];
         if (name === 'tr' && node.arguments.length === 2) report(node, 'Use a catalog key for this text pair.');
-        if (['t', 'translateFromCatalog', 'nativeText', 'nativeMessage', 'expectedUiText'].includes(name) && keyArg && ts.isStringLiteralLike(keyArg)) {
-          const native = name === 'nativeText' || name === 'nativeMessage';
+        if (
+          [
+            't',
+            'translateFromCatalog',
+            'nativeText',
+            'nativeMessage',
+            'expectedUiText',
+            'createMessageError',
+            'UtilityError',
+            'utilityText',
+            'NativeMessageError',
+          ].includes(name) &&
+          keyArg &&
+          ts.isStringLiteralLike(keyArg)
+        ) {
+          const native = ['nativeText', 'nativeMessage', 'NativeMessageError'].includes(name);
+          const utility = ['utilityText', 'UtilityError'].includes(name);
           const tutorialUi = name === 'expectedUiText' && node.arguments[0]?.text === 'ui';
-          const key = (native ? 'native.' : tutorialUi ? 'ui.' : '') + keyArg.text;
-          const value = key.split('.').reduce((group, part) => (group && Object.hasOwn(group, part) ? group[part] : undefined), catalog);
-          if (typeof value !== 'string' && !value?.$plural) report(node, 'Unknown translation key ' + key);
-          else {
-            const args = node.arguments[keyIndex + 1];
-            if (!args || (ts.isObjectLiteralExpression(args) && args.properties.every((p) => p.name && !ts.isComputedPropertyName(p.name)))) {
-              const supplied = new Set(args?.properties.map((p) => p.name.text));
-              const expected = requiredVariables(value);
-              for (const variable of expected) if (!supplied.has(variable)) report(node, key + ' needs {' + variable + '}');
-              for (const variable of supplied) if (!expected.has(variable)) report(node, key + ' has unused {' + variable + '}');
-            }
-          }
+          const key = (native ? 'native.' : utility ? 'utils.' : tutorialUi ? 'ui.' : '') + keyArg.text;
+          checkKey(node, key, node.arguments[keyIndex + 1]);
         }
       }
       ts.forEachChild(node, visit);
