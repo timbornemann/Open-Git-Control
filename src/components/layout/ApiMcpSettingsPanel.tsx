@@ -228,10 +228,25 @@ export const ApiMcpSettingsPanel: React.FC<ApiMcpSettingsPanelProps> = ({ aiSett
     [t],
   );
 
-  const nextTodosCurl = `curl "${baseUrl}/api/agent/next?repoPath=<REPO_PATH_URL_ENCODED>&limit=10" ${authHeader}`;
-  const createTodoCurl = `curl -X POST "${baseUrl}/api/todos" ${authHeader} -H "content-type: application/json" -d "{\\"repoPath\\":\\"<REPO_PATH>\\",\\"title\\":\\"Naechste Arbeit\\",\\"status\\":\\"planned\\",\\"priority\\":\\"high\\"}"`;
-  const listToolsCurl = `curl -X POST "${mcpUrl}" ${authHeader} -H "content-type: application/json" -d "{\\"jsonrpc\\":\\"2.0\\",\\"id\\":1,\\"method\\":\\"tools/list\\"}"`;
-  const callToolCurl = `curl -X POST "${mcpUrl}" ${authHeader} -H "content-type: application/json" -d "{\\"jsonrpc\\":\\"2.0\\",\\"id\\":2,\\"method\\":\\"tools/call\\",\\"params\\":{\\"name\\":\\"get_next_todos\\",\\"arguments\\":{\\"repoPath\\":\\"<REPO_PATH>\\",\\"limit\\":5}}}"`;
+  const repositoryPath = t('ui.apiMcpSettingsPanel.exampleRepositoryPath');
+  const nextTodosCurl = `curl "${baseUrl}/api/agent/next?repoPath=${t('ui.apiMcpSettingsPanel.exampleEncodedRepositoryPath')}&limit=10" ${authHeader}`;
+  const postJsonExample = (url: string, payload: object) => {
+    const json = JSON.stringify(payload).replace(/["\\`$]/g, '\\$&');
+    return `curl -X POST "${url}" ${authHeader} -H "content-type: application/json" -d "${json}"`;
+  };
+  const createTodoCurl = postJsonExample(`${baseUrl}/api/todos`, {
+    repoPath: repositoryPath,
+    title: t('ui.apiMcpSettingsPanel.exampleTodoTitle'),
+    status: 'planned',
+    priority: 'high',
+  });
+  const listToolsCurl = postJsonExample(mcpUrl, { jsonrpc: '2.0', id: 1, method: 'tools/list' });
+  const callToolCurl = postJsonExample(mcpUrl, {
+    jsonrpc: '2.0',
+    id: 2,
+    method: 'tools/call',
+    params: { name: 'get_next_todos', arguments: { repoPath: repositoryPath, limit: 5 } },
+  });
   const mcpConfig = buildAgentConfig(mcpUrl, authHeaderName, authToken);
 
   return (

@@ -28,7 +28,7 @@ export const useRepositoryCloneWorkflow = ({ onRepoCloned, setActiveTab, t }: Pa
       running.current = true;
       setIsCloning(true);
       setCloneLog([]);
-      setCloneRepoName(options.repoName || deriveRepoNameFromCloneSource(cloneSource));
+      setCloneRepoName(options.repoName || deriveRepoNameFromCloneSource(cloneSource, t('generated.components.layout.cloneprogressmodal.repository_3c2e75cb')));
       setCloneFinished(false);
       setCloneError(null);
       const cleanup = gitClient.onCloneProgress((line) => setCloneLog((previous) => [...previous, line]));
@@ -50,7 +50,7 @@ export const useRepositoryCloneWorkflow = ({ onRepoCloned, setActiveTab, t }: Pa
           path = result.repoPath;
         }
         setCloneFinished(true);
-        setCloneLog((previous) => [...previous, `SUCCESS: ${path}`]);
+        setCloneLog((previous) => [...previous, t('ui.useRepositoryCloneWorkflow.successLog', { path })]);
         const activated = await onRepoCloned(path);
         if (activated === false) return false;
         setActiveTab('repo');
@@ -58,7 +58,7 @@ export const useRepositoryCloneWorkflow = ({ onRepoCloned, setActiveTab, t }: Pa
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         setCloneError(message);
-        setCloneLog((previous) => [...previous, `ERROR: ${message}`]);
+        setCloneLog((previous) => [...previous, t('ui.useRepositoryCloneWorkflow.failureLog', { message })]);
         return false;
       } finally {
         cleanup();

@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appClient } from '@/services/appClient';
 import { gitClient } from '@/services/gitClient';
+import { createLanguageTranslations } from '@/i18nCore';
 import { useGithubCloneWorkflow } from './useGithubCloneWorkflow';
 
 describe('repository clone activation', () => {
@@ -34,7 +35,7 @@ describe('repository clone activation', () => {
     const onRepoCloned = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     let workflow!: ReturnType<typeof useGithubCloneWorkflow>;
     const Harness = () => {
-      workflow = useGithubCloneWorkflow({ onRepoCloned, setActiveTab, t: (key) => key });
+      workflow = useGithubCloneWorkflow({ onRepoCloned, setActiveTab, t: createLanguageTranslations('de').t });
       return null;
     };
     act(() => root.render(createElement(Harness)));
@@ -51,6 +52,7 @@ describe('repository clone activation', () => {
       activated = await workflow.cloneRepository('https://github.com/team/example.git');
     });
     expect(activated).toBe(true);
+    expect(workflow.cloneLog.at(-1)).toContain('ERFOLG:');
     expect(setActiveTab).toHaveBeenCalledWith('repo');
     expect(onRepoCloned).toHaveBeenCalledWith('C:/Clones/example');
   });

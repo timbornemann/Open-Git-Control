@@ -55,6 +55,7 @@ describe('provider-independent repository cloning', () => {
     expect(request).toHaveBeenNthCalledWith(1, 'resolveRepository', { connectionId: 'forgejo-private', url: repository.cloneUrl });
     expect(request).toHaveBeenNthCalledWith(2, 'clone', { repository: repository.ref, targetDir: 'C:/Clones', targetName: undefined, useSsh: false });
     expect(gitClient.gitClone).not.toHaveBeenCalled();
+    expect(workflow.cloneLog.at(-1)).toBe('SUCCESS: C:/Clones/repository');
     expect(onRepoCloned).toHaveBeenCalledWith('C:/Clones/repository');
     expect(setActiveTab).toHaveBeenCalledWith('repo');
   });

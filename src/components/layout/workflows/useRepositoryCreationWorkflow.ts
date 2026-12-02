@@ -57,7 +57,7 @@ export const useRepositoryCreationWorkflow = ({ cloneRepository, setInputDialog,
         const source = String(values.cloneSource || '').trim();
         if (!isCloneSourceLikelyRemote(source)) return;
         const cloned = await cloneRepository(source, {
-          repoName: deriveRepoNameFromCloneSource(source),
+          repoName: deriveRepoNameFromCloneSource(source, t('generated.components.layout.cloneprogressmodal.repository_3c2e75cb')),
           targetName: values.targetName?.trim() || undefined,
           connectionId: values.connectionId || undefined,
         });

@@ -26,10 +26,10 @@ describe('repoWorkflowUtils', () => {
   });
 
   it('derives clone target names and detects remote clone sources', () => {
-    expect(deriveRepoNameFromCloneSource('https://github.com/octo/hello-world.git')).toBe('hello-world');
-    expect(deriveRepoNameFromCloneSource('git@github.com:octo/service.git')).toBe('service');
-    expect(deriveRepoNameFromCloneSource('ssh://git@github.com/octo/api/')).toBe('api');
-    expect(deriveRepoNameFromCloneSource('')).toBe('repository');
+    expect(deriveRepoNameFromCloneSource('https://github.com/octo/hello-world.git', 'Repository')).toBe('hello-world');
+    expect(deriveRepoNameFromCloneSource('git@github.com:octo/service.git', 'Repository')).toBe('service');
+    expect(deriveRepoNameFromCloneSource('ssh://git@github.com/octo/api/', 'Repository')).toBe('api');
+    expect(deriveRepoNameFromCloneSource('', 'Repository')).toBe('Repository');
 
     expect(isCloneSourceLikelyRemote('https://github.com/octo/hello.git')).toBe(true);
     expect(isCloneSourceLikelyRemote('ssh://git@github.com/octo/hello.git')).toBe(true);

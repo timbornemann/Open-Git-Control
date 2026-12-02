@@ -1768,7 +1768,10 @@
     "urlsAndAccess": "URLs and access",
     "curlRequestExamples": "curl request examples",
     "port": "Port",
-    "openApi": "OpenAPI"
+    "openApi": "OpenAPI",
+    "exampleTodoTitle": "Next task",
+    "exampleRepositoryPath": "<REPO_PATH>",
+    "exampleEncodedRepositoryPath": "<REPO_PATH_URL_ENCODED>"
   },
   "branchContextMenu": {
     "branchActions": "Branch actions",
@@ -4344,7 +4347,10 @@
     "stagingAndCommit": "staging and commit"
   },
   "useRepositoryCloneWorkflow": {
-    "theRepositoryUrlDoesNotBelongTo": "The repository URL does not belong to the selected hosting account or is unavailable."
+    "theRepositoryUrlDoesNotBelongTo": "The repository URL does not belong to the selected hosting account or is unavailable.",
+    "successLog": "SUCCESS: {path}",
+    "githubSuccessLog": "SUCCESS: Repository cloned successfully to: {path}",
+    "failureLog": "ERROR: {message}"
   },
   "mainInspectorPane": {
     "inspectorView": "Inspector view",

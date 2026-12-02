@@ -1768,7 +1768,10 @@
     "urlsAndAccess": "URLs und Zugriff",
     "curlRequestExamples": "Aufrufbeispiele mit curl",
     "port": "Port",
-    "openApi": "OpenAPI"
+    "openApi": "OpenAPI",
+    "exampleTodoTitle": "Nächste Aufgabe",
+    "exampleRepositoryPath": "<REPO_PFAD>",
+    "exampleEncodedRepositoryPath": "<REPO_PFAD_URL_KODIERT>"
   },
   "branchContextMenu": {
     "branchActions": "Branch-Aktionen",
@@ -4344,7 +4347,10 @@
     "stagingAndCommit": "Staging und Commit"
   },
   "useRepositoryCloneWorkflow": {
-    "theRepositoryUrlDoesNotBelongTo": "Die Repository-URL gehört nicht zum gewählten Hosting-Konto oder ist nicht verfügbar."
+    "theRepositoryUrlDoesNotBelongTo": "Die Repository-URL gehört nicht zum gewählten Hosting-Konto oder ist nicht verfügbar.",
+    "successLog": "ERFOLG: {path}",
+    "githubSuccessLog": "ERFOLG: Repository erfolgreich geklont nach: {path}",
+    "failureLog": "FEHLER: {message}"
   },
   "mainInspectorPane": {
     "inspectorView": "Inspektoransicht",

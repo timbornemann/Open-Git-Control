@@ -38,7 +38,11 @@ export const useGithubCloneWorkflow = ({ onRepoCloned, setActiveTab, t }: Params
 
       setIsCloning(true);
       setCloneLog([]);
-      setCloneRepoName(options.repoName || options.targetName || deriveRepoNameFromCloneSource(normalizedCloneUrl));
+      setCloneRepoName(
+        options.repoName ||
+          options.targetName ||
+          deriveRepoNameFromCloneSource(normalizedCloneUrl, t('generated.components.layout.cloneprogressmodal.repository_3c2e75cb')),
+      );
       setCloneFinished(false);
       setCloneError(null);
 
@@ -50,10 +54,7 @@ export const useGithubCloneWorkflow = ({ onRepoCloned, setActiveTab, t }: Params
         const result = await gitClient.gitClone(normalizedCloneUrl, targetDir, options.targetName);
         if (result.success) {
           setCloneFinished(true);
-          setCloneLog((prev) => [
-            ...prev,
-            `SUCCESS: ${t('generated.components.layout.hooks.usegithubdomain.repository_cloned_successfully_to_667ce18e')}: ${result.repoPath}`,
-          ]);
+          setCloneLog((prev) => [...prev, t('ui.useRepositoryCloneWorkflow.githubSuccessLog', { path: result.repoPath })]);
           const activated = await onRepoCloned(result.repoPath);
           if (activated === false) return false;
           if (options.switchToRepoTab !== false) {
@@ -64,12 +65,12 @@ export const useGithubCloneWorkflow = ({ onRepoCloned, setActiveTab, t }: Params
 
         const errorMessage = result.error || t('generated.components.layout.hooks.usegithubdomain.unknown_error_2e5d0f05');
         setCloneError(errorMessage);
-        setCloneLog((prev) => [...prev, `ERROR: ${errorMessage}`]);
+        setCloneLog((prev) => [...prev, t('ui.useRepositoryCloneWorkflow.failureLog', { message: errorMessage })]);
         return false;
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : t('generated.components.layout.hooks.usegithubdomain.unknown_error_2e5d0f05');
         setCloneError(message);
-        setCloneLog((prev) => [...prev, `ERROR: ${message}`]);
+        setCloneLog((prev) => [...prev, t('ui.useRepositoryCloneWorkflow.failureLog', { message })]);
         return false;
       } finally {
         cleanup();
