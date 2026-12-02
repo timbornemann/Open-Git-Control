@@ -1,5 +1,7 @@
-import { nativeText } from '../../../src/shared/nativeTranslation';
-import { app, BrowserWindow, dialog, ipcMain } from 'electron';
+import { handleNativeRequest } from '../handleNativeRequest';
+import { nativeErrorMessage } from '../nativeMessage';
+import { nativeText, NativeMessageError } from '../../../src/shared/nativeTranslation';
+import { app, BrowserWindow, dialog } from 'electron';
 import * as path from 'node:path';
 import type { GitService } from '../../GitService';
 import { branchRepairId, type BranchRepairSnapshots } from '../../git/BranchRepairSnapshots';
@@ -94,33 +96,33 @@ export function registerStorageMaintenanceHandlers(deps: {
     try {
       return { success: true as const, data: await operation() };
     } catch (error) {
-      return { success: false as const, error: error instanceof Error ? error.message : String(error) };
+      return { success: false as const, error: nativeErrorMessage(error) };
     }
   };
-  ipcMain.handle(IpcChannel.StorageInspect, () =>
+  handleNativeRequest(IpcChannel.StorageInspect, () =>
     response(async () => {
       const value = await service.inspect();
       broadcast(value);
       return value;
     }),
   );
-  ipcMain.handle(IpcChannel.RepositoryUiGet, (_event, legacy: unknown) => response(() => readRepositoryUiPreferences(legacy)));
-  ipcMain.handle(IpcChannel.RepositoryUiUpdate, (_event, request) => response(() => updateRepositoryUiPreferences(request)));
-  ipcMain.handle(IpcChannel.StorageRun, (_event, request: unknown) =>
+  handleNativeRequest(IpcChannel.RepositoryUiGet, (_event, legacy: unknown) => response(() => readRepositoryUiPreferences(legacy)));
+  handleNativeRequest(IpcChannel.RepositoryUiUpdate, (_event, request) => response(() => updateRepositoryUiPreferences(request)));
+  handleNativeRequest(IpcChannel.StorageRun, (_event, request: unknown) =>
     response(async () => {
       const value = await service.run(validateMaintenanceRequest(request));
       broadcast(value);
       return value;
     }),
   );
-  ipcMain.handle(IpcChannel.StorageRestore, (_event, repo: unknown) =>
+  handleNativeRequest(IpcChannel.StorageRestore, (_event, repo: unknown) =>
     response(() => {
-      if (typeof repo !== 'string' || !path.isAbsolute(repo)) throw new Error('Choose a removed repository.');
+      if (typeof repo !== 'string' || !path.isAbsolute(repo)) throw new NativeMessageError('backend.storageMaintenance.chooseRemovedRepository');
       return service.restore(repo);
     }),
   );
   const recovery = new CommitMessageEditService(deps.gitService.runner);
-  ipcMain.handle(IpcChannel.StorageRecoveryList, () =>
+  handleNativeRequest(IpcChannel.StorageRecoveryList, () =>
     response(async () => {
       const result: CompletedRecoveryBackup[] = (await deps.branchRepairSnapshots?.list()) ?? [];
       const scanned = new Set<string>();
@@ -134,7 +136,7 @@ export function registerStorageMaintenanceHandlers(deps: {
       return result;
     }),
   );
-  ipcMain.handle(IpcChannel.StorageRecoveryRemove, (event, request: { repoPath: string; ids: string[] }) =>
+  handleNativeRequest(IpcChannel.StorageRecoveryRemove, (event, request: { repoPath: string; ids: string[] }) =>
     response(async () => {
       if (
         !request ||
@@ -144,7 +146,7 @@ export function registerStorageMaintenanceHandlers(deps: {
         request.ids.length > 100 ||
         request.ids.some((id) => typeof id !== 'string' || (!EDIT_ID.test(id) && !branchRepairId.test(id)))
       )
-        throw new Error('Choose completed recovery operations.');
+        throw new NativeMessageError('backend.commitMessageEdit.chooseCompletedRecoveryOperations');
       const resolveOwner = () =>
         readStoreData().repos.find((entry) => repositoryPathKey(entry.path) === repositoryPathKey(request.repoPath))?.path ||
         service.recoveryDirectories().find((common) => repositoryPathKey(common) === repositoryPathKey(request.repoPath));
@@ -152,10 +154,10 @@ export function registerStorageMaintenanceHandlers(deps: {
       const snapshotIds = request.ids.filter((id) => branchRepairId.test(id));
       const repo = editIds.length ? resolveOwner() : null;
       if (editIds.length && (!repo || busy(repo) || (await probeRepositoryHealth(repo)) !== 'available'))
-        throw new Error('Repository is unavailable or in use.');
+        throw new NativeMessageError('backend.storageMaintenance.repositoryUnavailableInUse');
       const common = repo ? probedCommonDirectory(repo) : null;
       const release = repo ? beginCommitProtection(repo) : null;
-      if (repo && !release) throw new Error('A protected operation is running.');
+      if (repo && !release) throw new NativeMessageError('backend.storageMaintenance.protectedOperationRunning');
       try {
         const language = readSettings().language;
         const result = await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender)!, {
@@ -169,7 +171,7 @@ export function registerStorageMaintenanceHandlers(deps: {
         });
         if (result.response !== 1) return 0;
         if (repo && (!resolveOwner() || (await probeRepositoryHealth(repo)) !== 'available' || probedCommonDirectory(repo) !== common))
-          throw new Error('Repository ownership changed.');
+          throw new NativeMessageError('backend.storageMaintenance.repositoryOwnershipChanged');
         const removedEdits = repo ? await recovery.removeCompletedBackups(repo, editIds) : 0;
         const removedSnapshots = snapshotIds.length ? ((await deps.branchRepairSnapshots?.remove(request.repoPath, snapshotIds)) ?? 0) : 0;
         return removedEdits + removedSnapshots;

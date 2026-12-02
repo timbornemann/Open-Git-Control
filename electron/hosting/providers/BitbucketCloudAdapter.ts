@@ -1,3 +1,5 @@
+import { nativeMessage } from '../../main-process/nativeMessage';
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
 import type { HostedRepository, HostedRepositoryRef, HostingChangeRequest, HostingConnection, HostingJob, HostingRun } from '../../../src/types/hostingDtos';
 import type { CredentialGetter } from '../HostingAdapter';
 import { HostingHttpError, HostingHttpTransport } from './HostingHttpTransport';
@@ -37,8 +39,7 @@ export class BitbucketCloudAdapter extends BaseHostingAdapter {
       dispatch: true,
       releases: 'downloads',
       releaseAssets: true,
-      reason:
-        'Tags and repository Downloads are separate resources. Pipeline artifacts and retry are available on the Bitbucket website. Merge cannot atomically enforce the checked source commit.',
+      reason: nativeMessage('backend.bitbucketCloudAdapter.tagsAndRepositoryDownloadsSeparateResourcesPipelineArtifacts'),
     });
     if (repository) {
       const branch = targetBranch || string(object((await this.json(this.path(repository))).mainbranch).name);
@@ -61,7 +62,7 @@ export class BitbucketCloudAdapter extends BaseHostingAdapter {
   private path(repository: HostedRepositoryRef): string {
     this.assertRepository(repository);
     const parts = repository.fullPath.split('/');
-    if (parts.length !== 2) throw new HostingHttpError(0, 'invalid_repository', 'Expected workspace/repository.');
+    if (parts.length !== 2) throw new HostingHttpError(0, 'invalid_repository', nativeMessage('backend.bitbucketCloudAdapter.expectedWorkspaceRepository'));
     return `repositories/${parts.map(encode).join('/')}`;
   }
   private link(row: Row, kind: string): string {
@@ -110,10 +111,10 @@ export class BitbucketCloudAdapter extends BaseHostingAdapter {
           (value.workspacePage !== null && typeof value.workspacePage !== 'string') ||
           (value.repositoryPage !== null && typeof value.repositoryPage !== 'string')
         )
-          throw new Error('Invalid cursor');
+          throw new NativeMessageError('backend.bitbucketCloudAdapter.invalidCursor');
         state = value as unknown as CatalogCursor;
       } catch {
-        throw new HostingHttpError(0, 'invalid_cursor', 'Invalid Bitbucket catalog cursor.');
+        throw new HostingHttpError(0, 'invalid_cursor', nativeMessage('backend.bitbucketCloudAdapter.invalidBitbucketCatalogCursor'));
       }
     } else {
       const workspaces = await this.page('user/workspaces', (row) => string(object(row.workspace).slug ?? row.slug));
@@ -144,14 +145,14 @@ export class BitbucketCloudAdapter extends BaseHostingAdapter {
       const more = state.index < state.workspaces.length || Boolean(state.workspacePage);
       if (result.items.length || !more) return { items: result.items, nextCursor: more ? JSON.stringify(state) : null };
     }
-    throw new HostingHttpError(0, 'pagination_limit', 'Too many empty workspace pages.');
+    throw new HostingHttpError(0, 'pagination_limit', nativeMessage('backend.bitbucketCloudAdapter.tooManyEmptyWorkspacePages'));
   }
   async repository(input: Input<'repository'>) {
     return this.mapRepository(await this.json(this.path(input.repository)));
   }
   async createRepository(input: Input<'createRepository'>) {
-    if (!input.namespace) throw new HostingHttpError(0, 'workspace_required', 'A Bitbucket workspace is required.');
-    if (!input.projectKey) throw new HostingHttpError(0, 'project_required', 'Select a Bitbucket project explicitly.');
+    if (!input.namespace) throw new HostingHttpError(0, 'workspace_required', nativeMessage('backend.bitbucketCloudAdapter.bitbucketWorkspaceRequired'));
+    if (!input.projectKey) throw new HostingHttpError(0, 'project_required', nativeMessage('backend.bitbucketCloudAdapter.selectBitbucketProjectExplicitly'));
     const slug = input.name.toLowerCase().replace(/\s+/g, '-');
     const repository = this.mapRepository(
       await this.json(`repositories/${encode(input.namespace)}/${encode(slug)}`, 'POST', {
@@ -169,13 +170,17 @@ export class BitbucketCloudAdapter extends BaseHostingAdapter {
       body.append('branch', repository.defaultBranch);
       const response = await this.http.request(`${this.path(repository.ref)}/src`, { method: 'POST', rawBody: body });
       if (response.status >= 300 && response.status < 400)
-        throw new HostingHttpError(response.status, 'unexpected_redirect', 'Repository initialization redirected unexpectedly.');
+        throw new HostingHttpError(
+          response.status,
+          'unexpected_redirect',
+          nativeMessage('backend.bitbucketCloudAdapter.repositoryInitializationRedirectedUnexpectedly'),
+        );
       await response.body?.cancel();
     }
     return repository;
   }
   async fork(input: Input<'fork'>) {
-    if (input.defaultBranchOnly) unsupported('Default-branch-only forks');
+    if (input.defaultBranchOnly) unsupported(nativeMessage('backend.bitbucketCloudAdapter.defaultBranchOnlyForks'));
     return this.mapRepository(
       await this.json(`${this.path(input.repository)}/forks`, 'POST', {
         name: input.name,
@@ -231,11 +236,11 @@ export class BitbucketCloudAdapter extends BaseHostingAdapter {
     );
   }
   async merge(input: Input<'merge'>): Promise<Output<'merge'>> {
-    if (!input.expectedHeadSha) throw new HostingHttpError(0, 'head_required', 'A checked source commit is required to merge.');
+    if (!input.expectedHeadSha) throw new HostingHttpError(0, 'head_required', nativeMessage('backend.bitbucketCloudAdapter.checkedSourceCommitRequiredMerge'));
     const route = `${this.path(input.repository)}/pullrequests/${encode(input.id)}`;
     const current = await this.json(route);
     if (string(object(object(current.source).commit).hash) !== input.expectedHeadSha)
-      throw new HostingHttpError(409, 'head_changed', 'The source commit changed. Refresh the pull request before merging.');
+      throw new HostingHttpError(409, 'head_changed', nativeMessage('backend.bitbucketCloudAdapter.sourceCommitChangedRefreshPullRequestBeforeMerging'));
     const target = object(object(current.destination).branch);
     const strategies = this.mergeStrategies(
       Array.isArray(target.merge_strategies) || !string(target.name)
@@ -243,14 +248,14 @@ export class BitbucketCloudAdapter extends BaseHostingAdapter {
         : await this.json(`${this.path(input.repository)}/refs/branches/${encode(string(target.name))}`),
     );
     const strategy = strategies.find((id) => this.mergeMethod(id) === input.method || id === input.method);
-    if (!strategy) unsupported('Selected Bitbucket Cloud target branch merge method');
+    if (!strategy) unsupported(nativeMessage('backend.bitbucketCloudAdapter.selectedBitbucketCloudTargetBranchMergeMethod'));
     const result = await this.json(`${route}/merge`, 'POST', {
       merge_strategy: strategy,
       close_source_branch: false,
     });
     return {
       merged: result.state === 'MERGED',
-      message: result.state === 'MERGED' ? 'Merged' : 'Bitbucket did not merge the pull request.',
+      message: result.state === 'MERGED' ? 'Merged' : nativeMessage('backend.bitbucketCloudAdapter.bitbucketDidNotMergePullRequest'),
       sha: string(object(result.merge_commit).hash) || undefined,
     };
   }
@@ -334,7 +339,7 @@ export class BitbucketCloudAdapter extends BaseHostingAdapter {
     };
   }
   async logs(input: Input<'logs'>) {
-    if (!input.jobId) throw new HostingHttpError(0, 'job_required', 'Select a pipeline step to view its log.');
+    if (!input.jobId) throw new HostingHttpError(0, 'job_required', nativeMessage('backend.bitbucketCloudAdapter.selectPipelineStepViewLog'));
     return this.http.textLog(`${this.path(input.repository)}/pipelines/${encode(input.runId)}/steps/${encode(input.jobId)}/log`);
   }
   async dispatch(input: Input<'dispatch'>): Promise<true> {
@@ -366,7 +371,7 @@ export class BitbucketCloudAdapter extends BaseHostingAdapter {
     );
   }
   async createRelease(input: Input<'createRelease'>) {
-    if (input.draft || input.prerelease) unsupported('Bitbucket release flags');
+    if (input.draft || input.prerelease) unsupported(nativeMessage('backend.bitbucketCloudAdapter.bitbucketReleaseFlags'));
     const tag = await this.json(`${this.path(input.repository)}/refs/tags`, 'POST', {
       name: input.tagName,
       message: input.body,
@@ -403,7 +408,8 @@ export class BitbucketCloudAdapter extends BaseHostingAdapter {
     let cursor: string | undefined;
     do {
       const existing = await this.page(route, (row) => string(row.name), cursor);
-      if (existing.items.includes(name)) throw new HostingHttpError(409, 'asset_exists', 'A repository download with this name already exists.');
+      if (existing.items.includes(name))
+        throw new HostingHttpError(409, 'asset_exists', nativeMessage('backend.bitbucketCloudAdapter.repositoryDownloadNameAlreadyExists'));
       cursor = existing.nextCursor ?? undefined;
     } while (cursor);
     const body = new FormData();

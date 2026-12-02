@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -60,12 +61,12 @@ export async function writeTextFileAtomicallyAsync(
     const prepared = await handle.stat();
     await assertManagedPathAsync(root, filePath);
     await assertManagedPathAsync(root, temporaryPath);
-    if (!(await mayPublish())) throw new Error('The destination changed while preparing its replacement.');
+    if (!(await mayPublish())) throw new NativeMessageError('backend.atomicFile.destinationChangedWhilePreparingReplacement');
     await fs.promises.rename(temporaryPath, filePath);
     const actual = await handle.stat();
     const identity = identityFromStat(actual);
     if (actual.size !== prepared.size || actual.mtimeMs !== prepared.mtimeMs || (await cacheFileIdentityAsync(filePath)) !== identity)
-      throw new Error('The destination changed after publishing its replacement.');
+      throw new NativeMessageError('backend.atomicFile.destinationChangedAfterPublishingReplacement');
     published?.(identity);
   } finally {
     if (handle) await handle.close().catch(() => undefined);

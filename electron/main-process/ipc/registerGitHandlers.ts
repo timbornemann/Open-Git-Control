@@ -1,4 +1,6 @@
-import { ipcMain } from 'electron';
+import { handleNativeRequest } from '../handleNativeRequest';
+import { nativeMessage, nativeErrorMessage } from '../nativeMessage';
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
 import { toolExecutable } from '../../system-tools/toolRuntime';
 import type { CommitStatsService } from '../../CommitStatsService';
 import type { GitService } from '../../GitService';
@@ -28,7 +30,7 @@ import { normalizeInteractiveRebaseTodo } from '../../git/RebaseService';
 import { repositoryPathKey, requireActiveRepositoryPath } from '../activeRepositoryAuthorization';
 import { readStoreData } from '../repoStore';
 import { normalizeRepositoryInitializationOptions, scaffoldInitializedRepository } from '../../git/RepositoryScaffolding';
-import { beginCommitProtection, ensureCommitProtectionIsIdle, COMMIT_PROTECTION_BUSY_ERROR } from '../RepositoryCommitProtection';
+import { beginCommitProtection, ensureCommitProtectionIsIdle } from '../RepositoryCommitProtection';
 import { recoverAutoCommitAtPath } from '../../ai/AutoCommitJournal';
 
 type RegisterGitHandlersDeps = {
@@ -80,17 +82,17 @@ export function registerGitHandlers({
   registerRepositoryActivityHandler({ gitService, readStoredRepoPaths, heads });
   const commitMessageEdits = registerCommitMessageEditHandlers({ gitService, repoJobRegistry, beginCommitProtection, ensureCommitProtectionIsIdle });
 
-  ipcMain.handle(IpcChannel.GitResolveRepoPath, async (_event: any, repoPath: string) => {
+  handleNativeRequest(IpcChannel.GitResolveRepoPath, async (_event: any, repoPath: string) => {
     toolExecutable('git');
     const requestedRepoPath = String(repoPath || '').trim();
-    if (!requestedRepoPath) throw new Error('Repository path is required.');
+    if (!requestedRepoPath) throw new NativeMessageError('backend.git.repositoryPathRequired');
     return gitService.resolveRepositoryPathAsync(requestedRepoPath);
   });
 
-  ipcMain.handle(IpcChannel.GitSetRepo, async (_event: any, repoPath: string) => {
+  handleNativeRequest(IpcChannel.GitSetRepo, async (_event: any, repoPath: string) => {
     toolExecutable('git');
     const requestedRepoPath = String(repoPath || '').trim();
-    if (!requestedRepoPath) throw new Error('Repository path is required.');
+    if (!requestedRepoPath) throw new NativeMessageError('backend.git.repositoryPathRequired');
     commitStatsService.interruptBackgroundWork();
     await gitService.setRepoPathAsync(requestedRepoPath);
     resetWorkingTreeWatches();
@@ -105,7 +107,7 @@ export function registerGitHandlers({
           id: createJobId('ai-recovery'),
           operation: IpcChannel.GitAiAutoCommit,
           status: 'done',
-          message: 'Interrupted AI commit recovered. No additional commit was created.',
+          message: nativeMessage('backend.git.interruptedAICommitRecoveredNoAdditionalCommitCreated'),
           details: { repoPath: activeRepoPath, phase: 'done' },
           timestamp: Date.now(),
         });
@@ -114,7 +116,7 @@ export function registerGitHandlers({
         id: createJobId('ai-recovery'),
         operation: IpcChannel.GitAiAutoCommit,
         status: 'failed',
-        message: error instanceof Error ? error.message : 'AI commit recovery needs inspection.',
+        message: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.git.aiCommitRecoveryNeedsInspection'),
         details: { repoPath: activeRepoPath, phase: 'failed' },
         timestamp: Date.now(),
       });
@@ -126,7 +128,7 @@ export function registerGitHandlers({
     return activeRepoPath;
   });
 
-  ipcMain.handle(IpcChannel.GitClearRepo, async () => {
+  handleNativeRequest(IpcChannel.GitClearRepo, async () => {
     resetWorkingTreeWatches();
     commitStatsService.interruptBackgroundWork();
     workingTreeService.setActiveRepo();
@@ -138,7 +140,7 @@ export function registerGitHandlers({
     return true;
   });
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitCreateCommit,
     async (
       event: any,
@@ -162,7 +164,7 @@ export function registerGitHandlers({
       try {
         const repoPath = requireActiveRepositoryPath(params.repoPath, gitService.getRepoPath(), IpcChannel.GitCreateCommit);
         const releaseCommitProtection = beginCommitProtection(repoPath);
-        if (!releaseCommitProtection) return { success: false, error: COMMIT_PROTECTION_BUSY_ERROR };
+        if (!releaseCommitProtection) return { success: false, error: nativeMessage('protection.busy') };
         try {
           const scanBlock = await secretScanCommitGuard.requireCommitSecretScanApproval(event, repoPath);
           if (scanBlock) {
@@ -195,7 +197,9 @@ export function registerGitHandlers({
           releaseCommitProtection();
         }
       } catch (error: any) {
-        const safeError = redactGitSensitiveText(error?.message || 'Commit failed.');
+        const safeError = redactGitSensitiveText(
+          (error instanceof Error ? nativeErrorMessage(error) : error?.message) || nativeMessage('output.git.commitFailed'),
+        );
         emitJobEvent(event.sender, {
           id: jobId,
           operation: 'git:commit',
@@ -208,14 +212,14 @@ export function registerGitHandlers({
     },
   );
 
-  ipcMain.handle(IpcChannel.GitScanCommitSecrets, async (event: any, params: { repoPath?: unknown } = {}) => {
+  handleNativeRequest(IpcChannel.GitScanCommitSecrets, async (event: any, params: { repoPath?: unknown } = {}) => {
     if (typeof params.repoPath !== 'string' || !params.repoPath.trim()) {
-      return { success: false, error: 'Repository path is required.' };
+      return { success: false, error: nativeMessage('backend.git.repositoryPathRequired') };
     }
     return secretScanCommitGuard.scanCommitSecrets(event, { repoPath: params.repoPath, recordRendererScan: true });
   });
 
-  ipcMain.handle(IpcChannel.GitApproveSecretScanCommit, async (event: any, requestedRepoPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitApproveSecretScanCommit, async (event: any, requestedRepoPath?: unknown) => {
     if (typeof requestedRepoPath !== 'string' || !requestedRepoPath.trim()) return { success: false };
     return secretScanCommitGuard.approveSecretScanCommit(event, requestedRepoPath);
   });
@@ -224,97 +228,106 @@ export function registerGitHandlers({
 
   registerGitDiffPreviewHandler({ gitService, commitStatsService });
 
-  ipcMain.handle(IpcChannel.GitCommand, async (event: any, commandName: unknown, ...rawArgs: unknown[]) => {
+  handleNativeRequest(IpcChannel.GitCommand, async (event: any, commandName: unknown, ...rawArgs: unknown[]) => {
     let repoPath: string;
     try {
       repoPath = requireActiveRepositoryPath(undefined, gitService.getRepoPath(), gitCommandAction(IpcChannel.GitCommand, commandName));
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : 'No repository selected.' };
+      return { success: false, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.ai.noRepositorySelected') };
     }
     if (commandName === 'push') {
       try {
         normalizeCommandArgs('push', rawArgs);
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : 'Invalid push arguments.' };
+        return { success: false, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.git.invalidPushArguments') };
       }
       const scanBlock = await secretScanPushGuard.requirePushSecretScanApproval(event, rawArgs, repoPath);
       if (scanBlock) return scanBlock;
       try {
         requireActiveRepositoryPath(repoPath, gitService.getRepoPath(), gitCommandAction(IpcChannel.GitCommand, commandName));
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : 'Requested repository is not the active repository.' };
+        return {
+          success: false,
+          error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.secretScanPushGuard.requestedRepositoryNotActiveRepository'),
+        };
       }
     }
     if (!isCommitCommand(commandName)) {
       try {
         ensureCommitProtectionIsIdle(repoPath);
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : COMMIT_PROTECTION_BUSY_ERROR };
+        return { success: false, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('protection.busy') };
       }
       return handleGitCommand(event, gitService, commandName, rawArgs, repoPath, heads);
     }
     const releaseCommitProtection = beginCommitProtection(repoPath);
-    if (!releaseCommitProtection) return { success: false, error: COMMIT_PROTECTION_BUSY_ERROR };
+    if (!releaseCommitProtection) return { success: false, error: nativeMessage('protection.busy') };
     try {
       const scanBlock = await secretScanCommitGuard.requireCommitSecretScanApproval(event, repoPath);
       if (scanBlock) return scanBlock;
       requireActiveRepositoryPath(repoPath, gitService.getRepoPath(), gitCommandAction(IpcChannel.GitCommand, commandName));
       return await handleGitCommand(event, gitService, commandName, rawArgs, repoPath, heads);
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? redactGitSensitiveText(error.message) : 'Commit failed.' };
+      return { success: false, error: error instanceof Error ? redactGitSensitiveText(nativeErrorMessage(error)) : nativeMessage('backend.git.commitFailed') };
     } finally {
       releaseCommitProtection();
     }
   });
 
-  ipcMain.handle(IpcChannel.GitCommandForRepo, async (event: any, requestedRepoPath: unknown, commandName: unknown, ...rawArgs: unknown[]) => {
+  handleNativeRequest(IpcChannel.GitCommandForRepo, async (event: any, requestedRepoPath: unknown, commandName: unknown, ...rawArgs: unknown[]) => {
     let repoPath: string;
     try {
       repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), gitCommandAction(IpcChannel.GitCommandForRepo, commandName));
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : 'Requested repository is not the active repository.' };
+      return {
+        success: false,
+        error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.secretScanPushGuard.requestedRepositoryNotActiveRepository'),
+      };
     }
     if (commandName === 'push') {
       try {
         normalizeCommandArgs('push', rawArgs);
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : 'Invalid push arguments.' };
+        return { success: false, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.git.invalidPushArguments') };
       }
       const scanBlock = await secretScanPushGuard.requirePushSecretScanApproval(event, rawArgs, repoPath);
       if (scanBlock) return scanBlock;
       try {
         requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), gitCommandAction(IpcChannel.GitCommandForRepo, commandName));
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : 'Requested repository is not the active repository.' };
+        return {
+          success: false,
+          error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.secretScanPushGuard.requestedRepositoryNotActiveRepository'),
+        };
       }
     }
     if (!isCommitCommand(commandName)) {
       try {
         ensureCommitProtectionIsIdle(repoPath);
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : COMMIT_PROTECTION_BUSY_ERROR };
+        return { success: false, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('protection.busy') };
       }
       return handleGitCommand(event, gitService, commandName, rawArgs, repoPath, heads);
     }
     const releaseCommitProtection = beginCommitProtection(repoPath);
-    if (!releaseCommitProtection) return { success: false, error: COMMIT_PROTECTION_BUSY_ERROR };
+    if (!releaseCommitProtection) return { success: false, error: nativeMessage('protection.busy') };
     try {
       const scanBlock = await secretScanCommitGuard.requireCommitSecretScanApproval(event, repoPath);
       if (scanBlock) return scanBlock;
       requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), gitCommandAction(IpcChannel.GitCommandForRepo, commandName));
       return await handleGitCommand(event, gitService, commandName, rawArgs, repoPath, heads);
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? redactGitSensitiveText(error.message) : 'Commit failed.' };
+      return { success: false, error: error instanceof Error ? redactGitSensitiveText(nativeErrorMessage(error)) : nativeMessage('backend.git.commitFailed') };
     } finally {
       releaseCommitProtection();
     }
   });
 
-  ipcMain.handle(IpcChannel.GitInteractiveRebase, async (_event: any, baseHash: unknown, todoLines: unknown, requestedRepoPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitInteractiveRebase, async (_event: any, baseHash: unknown, todoLines: unknown, requestedRepoPath?: unknown) => {
     try {
       const normalizedBase = String(baseHash || '').trim();
       if (!/^[0-9a-f]{7,64}$/i.test(normalizedBase)) {
-        return { success: false, error: 'Invalid base commit hash.' };
+        return { success: false, error: nativeMessage('backend.git.invalidBaseCommitHash') };
       }
 
       const normalizedTodo = normalizeInteractiveRebaseTodo(todoLines);
@@ -324,20 +337,20 @@ export function registerGitHandlers({
       const data = await gitService.startInteractiveRebaseAtPath(repoPath, normalizedBase, normalizedTodo);
       return { success: true, data };
     } catch (error: any) {
-      return { success: false, error: error.message };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitApplyPatch,
     async (_event: any, patch: unknown, options: { cached?: unknown; reverse?: unknown } = {}, requestedRepoPath?: unknown) => {
       try {
         const normalizedPatch = String(patch || '');
         if (!normalizedPatch.trim()) {
-          return { success: false, error: 'Patch is empty.' };
+          return { success: false, error: nativeMessage('backend.git.patchEmpty') };
         }
         if (normalizedPatch.length > 2_000_000) {
-          return { success: false, error: 'Patch is too large.' };
+          return { success: false, error: nativeMessage('backend.git.patchTooLarge') };
         }
 
         const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitApplyPatch);
@@ -348,12 +361,12 @@ export function registerGitHandlers({
         });
         return { success: true, data };
       } catch (error: any) {
-        return { success: false, error: error.message };
+        return { success: false, error: nativeErrorMessage(error) };
       }
     },
   );
 
-  ipcMain.handle(IpcChannel.GitStashBranch, async (event: any, params: { stashName?: unknown; branchName?: unknown; repoPath?: unknown } = {}) => {
+  handleNativeRequest(IpcChannel.GitStashBranch, async (event: any, params: { stashName?: unknown; branchName?: unknown; repoPath?: unknown } = {}) => {
     const jobId = createJobId('git-stash-branch');
     emitJobEvent(event.sender, {
       id: jobId,
@@ -378,17 +391,17 @@ export function registerGitHandlers({
         id: jobId,
         operation: 'git:stash-branch',
         status: 'failed',
-        message: error.message,
+        message: nativeErrorMessage(error),
         timestamp: Date.now(),
       });
-      return { success: false, error: error.message };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
 
-  ipcMain.handle(IpcChannel.GitRepoOriginUrl, async (_event: any, repoPath: string) => {
+  handleNativeRequest(IpcChannel.GitRepoOriginUrl, async (_event: any, repoPath: string) => {
     try {
       const requestedRepoPath = String(repoPath || '').trim();
-      if (!requestedRepoPath) throw new Error('Repository path is required.');
+      if (!requestedRepoPath) throw new NativeMessageError('backend.git.repositoryPathRequired');
 
       let authorizedRepoPath: string;
       try {
@@ -398,18 +411,18 @@ export function registerGitHandlers({
         // persisted main-owned paths. This exception never authorizes mutations.
         const requestedKey = repositoryPathKey(requestedRepoPath);
         const storedRepoPath = readStoredRepoPaths().find((storedPath) => repositoryPathKey(storedPath) === requestedKey);
-        if (!storedRepoPath) throw new Error('Requested repository is not an open repository.');
+        if (!storedRepoPath) throw new NativeMessageError('backend.repositoryActivityHandler.requestedRepositoryNotOpenRepository');
         authorizedRepoPath = storedRepoPath;
       }
 
       const url = await gitService.getRepoOriginUrl(authorizedRepoPath);
       return { success: true, data: url };
     } catch (error: any) {
-      return { success: false, error: error.message };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
 
-  ipcMain.handle(IpcChannel.GitClone, async (event, cloneUrl: string, targetDir: string, targetName?: string) => {
+  handleNativeRequest(IpcChannel.GitClone, async (event, cloneUrl: string, targetDir: string, targetName?: string) => {
     const webContents = event.sender;
     const jobId = createJobId('git-clone');
 
@@ -449,11 +462,11 @@ export function registerGitHandlers({
     return result;
   });
 
-  ipcMain.handle(IpcChannel.GitInit, async (_event: any, repoPath: string, options?: unknown) => {
+  handleNativeRequest(IpcChannel.GitInit, async (_event: any, repoPath: string, options?: unknown) => {
     try {
       const normalizedPath = String(repoPath || '').trim();
       if (!normalizedPath) {
-        return { success: false, error: 'Repository path is required.' };
+        return { success: false, error: nativeMessage('backend.git.repositoryPathRequired') };
       }
       const initializationOptions = options === undefined ? null : normalizeRepositoryInitializationOptions(options);
       const out = await gitService.runCommandAtPath(normalizedPath, ['init']);
@@ -464,7 +477,7 @@ export function registerGitHandlers({
       // `git init` was still running.
       return createdFiles ? { success: true, data: out, createdFiles } : { success: true, data: out };
     } catch (error: any) {
-      return { success: false, error: error.message };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
   return secretScanPushGuard;

@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { app } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -15,7 +17,7 @@ export class HostingStore<T extends { id: string }> {
   read(): HostingStoreData<T> {
     try {
       const value = JSON.parse(fs.readFileSync(this.filePath(), 'utf8')) as HostingStoreData<T>;
-      if (value.version !== 1 || !Array.isArray(value.connections)) throw new Error('Unsupported hosting connection store.');
+      if (value.version !== 1 || !Array.isArray(value.connections)) throw new NativeMessageError('backend.hostingStore.unsupportedHostingConnectionStore');
       const connections = value.connections.filter(this.validate);
       return {
         version: 1,
@@ -23,13 +25,14 @@ export class HostingStore<T extends { id: string }> {
         legacyGithubMigrated: value.legacyGithubMigrated === true,
       };
     } catch (error) {
-      if (fs.existsSync(this.filePath())) throw new Error('Hosting connections could not be read. The existing store was preserved.', { cause: error });
+      if (fs.existsSync(this.filePath()))
+        throw new Error(nativeMessage('backend.hostingStore.hostingConnectionsCouldNotReadExistingStorePreserved'), { cause: error });
       return { version: 1, connections: [], legacyGithubMigrated: false };
     }
   }
 
   write(data: HostingStoreData<T>): void {
-    if (data.version !== 1 || !data.connections.every(this.validate)) throw new Error('Invalid hosting connection store.');
+    if (data.version !== 1 || !data.connections.every(this.validate)) throw new NativeMessageError('backend.hostingStore.invalidHostingConnectionStore');
     writeTextFileAtomically(this.filePath(), JSON.stringify(data, null, 2));
   }
 }

@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { PlannerWorkBase, PlannerWorktree } from '../../src/types/plannerWork';
@@ -7,7 +8,7 @@ import { workDigest } from './PlannerWorkStore';
 export type WorkGit = { run(repo: string, args: string[]): Promise<string> };
 export const WORK_OID = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i;
 export async function workSha(git: WorkGit, repo: string, ref: string) {
-  if (!ref || ref.startsWith('-') || /[\0\r\n]/.test(ref)) throw new Error('Invalid Git reference.');
+  if (!ref || ref.startsWith('-') || /[\0\r\n]/.test(ref)) throw new NativeMessageError('backend.plannerWorkInspection.invalidGitReference');
   try {
     const sha = (await git.run(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`])).trim();
     return WORK_OID.test(sha) ? sha : '';
@@ -52,12 +53,13 @@ export async function workState(git: WorkGit, repo: string) {
   }
   const identities = changes.map((relative) => {
     const file = path.resolve(repo, relative);
-    if (!file.startsWith(path.resolve(repo) + path.sep)) throw new Error('Unsafe working-tree path.');
+    if (!file.startsWith(path.resolve(repo) + path.sep)) throw new NativeMessageError('backend.branchChangeState.unsafeWorkingTreePath');
     try {
       const parent = fs.realpathSync(path.dirname(file));
       const root = fs.realpathSync(repo);
       const inside = path.relative(root, parent);
-      if (inside === '..' || inside.startsWith(`..${path.sep}`) || path.isAbsolute(inside)) throw new Error('Unsafe working-tree path.');
+      if (inside === '..' || inside.startsWith(`..${path.sep}`) || path.isAbsolute(inside))
+        throw new NativeMessageError('backend.branchChangeState.unsafeWorkingTreePath');
       const stat = fs.lstatSync(file);
       return [
         relative,
@@ -86,7 +88,7 @@ export const WORK_OPERATION_MARKERS = ['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT
 export async function assertWorkIdle(git: WorkGit, repo: string) {
   for (const name of WORK_OPERATION_MARKERS) {
     const file = (await git.run(repo, ['rev-parse', '--git-path', name])).trim();
-    if (fs.existsSync(path.resolve(repo, file))) throw new Error('Finish the active Git operation before starting task work.');
+    if (fs.existsSync(path.resolve(repo, file))) throw new NativeMessageError('backend.plannerWorkInspection.finishActiveGitOperationBeforeStartingTaskWork');
   }
 }
 export async function workBases(git: WorkGit, repo: string): Promise<{ bases: PlannerWorkBase[]; defaultBase: string }> {

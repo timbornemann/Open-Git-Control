@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { gitConfigurationEntries } from './GitConfigurationEntries';
@@ -26,7 +27,7 @@ export async function readCleanupLocal(git: CleanupGit, repo: string): Promise<C
     .filter(Boolean)
     .map((line) => {
       const [ref, oid, timestamp, head] = line.replace(/\r$/, '').split('\0');
-      if (!ref?.startsWith('refs/heads/') || !CLEANUP_OID.test(oid)) throw new Error('Incomplete local branch inventory.');
+      if (!ref?.startsWith('refs/heads/') || !CLEANUP_OID.test(oid)) throw new NativeMessageError('backend.branchCleanupLocal.incompleteLocalBranchInventory');
       const name = ref.slice(11);
       if (head === '*') current = name;
       const date = Number(timestamp);
@@ -48,10 +49,10 @@ export async function readCleanupLocal(git: CleanupGit, repo: string): Promise<C
       const branchRef = fields.find((field) => field.startsWith('branch '))?.slice(7) ?? '';
       const head = fields.find((field) => field.startsWith('HEAD '))?.slice(5) ?? '';
       if (!worktreePath || (branchRef && !branchRef.startsWith('refs/heads/')) || (head && !CLEANUP_OID.test(head)))
-        throw new Error('Incomplete worktree inventory.');
+        throw new NativeMessageError('backend.branchCleanupLocal.incompleteWorktreeInventory');
       return { path: worktreePath, branch: branchRef.replace(/^refs\/heads\//, ''), head };
     });
-  if (!worktrees.length) throw new Error('Worktree inventory is unavailable.');
+  if (!worktrees.length) throw new NativeMessageError('backend.branchCleanupLocal.worktreeInventoryUnavailable');
   const worktreeDirs = path.join(commonDir, 'worktrees');
   const registeredDirs = fs.existsSync(worktreeDirs) ? fs.readdirSync(worktreeDirs).map((name) => path.join(worktreeDirs, name)) : [];
   const operation = [...new Set([gitDir, commonDir, ...registeredDirs])]

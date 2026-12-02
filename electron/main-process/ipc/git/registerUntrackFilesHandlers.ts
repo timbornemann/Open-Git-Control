@@ -1,4 +1,6 @@
-import { ipcMain } from 'electron';
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeErrorMessage } from '../../nativeMessage';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import type { GitService } from '../../../GitService';
 import { UntrackFilesService } from '../../../git/UntrackFilesService';
 import { UNTRACK_OPERATION_ID, type UntrackContext } from '../../../git/untrackFilesSnapshot';
@@ -18,19 +20,19 @@ export function registerUntrackFilesHandlers(
   const active = new Map<string, { ownerId: number; controller: AbortController }>();
   const owners = new Set<number>();
   const authorize = (repo: unknown) => requireActiveRepositoryPath(repo, gitService.getRepoPath(), 'git:untrackFiles');
-  const failure = (error: unknown) => ({ success: false as const, error: redactGitSensitiveText(error instanceof Error ? error.message : String(error)) });
+  const failure = (error: unknown) => ({ success: false as const, error: redactGitSensitiveText(nativeErrorMessage(error)) });
   for (const channel of [IpcChannel.GitInspectUntrackFiles, IpcChannel.GitExecuteUntrackFiles] as const) {
-    ipcMain.handle(channel, async (event, request: InspectUntrackFilesRequest | ExecuteUntrackFilesRequest) => {
+    handleNativeRequest(channel, async (event, request: InspectUntrackFilesRequest | ExecuteUntrackFilesRequest) => {
       let release: (() => void) | null | undefined;
       let finish: (() => void) | undefined;
       try {
         if (!request || typeof request.operationId !== 'string' || !UNTRACK_OPERATION_ID.test(request.operationId) || active.has(request.operationId))
-          throw new Error('Invalid or duplicate untracking operation.');
+          throw new NativeMessageError('backend.untrackFiles.invalidDuplicateUntrackingOperation');
         const repoPath = authorize(request.repoPath);
         ensureCommitProtectionIsIdle(repoPath);
         if (channel === IpcChannel.GitExecuteUntrackFiles) {
           release = beginCommitProtection(repoPath);
-          if (!release) throw new Error('Another protected repository operation is running.');
+          if (!release) throw new NativeMessageError('backend.branchChange.anotherProtectedRepositoryOperationRunning');
         }
         if (!owners.has(event.sender.id)) {
           owners.add(event.sender.id);
@@ -92,7 +94,7 @@ export function registerUntrackFilesHandlers(
       }
     });
   }
-  ipcMain.handle(IpcChannel.GitCancelUntrackFiles, (event, id: unknown) => {
+  handleNativeRequest(IpcChannel.GitCancelUntrackFiles, (event, id: unknown) => {
     if (typeof id !== 'string' || active.get(id)?.ownerId !== event.sender.id) return false;
     active.get(id)!.controller.abort();
     return true;

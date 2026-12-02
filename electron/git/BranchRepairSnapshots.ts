@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import * as fs from 'node:fs/promises';
@@ -22,16 +23,17 @@ export async function copyRepairMetadata(source: string, destination: string, si
       signal?.throwIfAborted();
       if (path.basename(file).endsWith('.lock')) return false;
       const stat = await fs.lstat(file);
-      if (stat.isSymbolicLink() || (!stat.isDirectory() && !stat.isFile())) throw new Error('Git metadata contains a redirected or special file.');
+      if (stat.isSymbolicLink() || (!stat.isDirectory() && !stat.isFile()))
+        throw new NativeMessageError('backend.branchRepairSnapshots.gitMetadataContainsRedirectedSpecialFile');
       return true;
     },
   });
 }
 
 export async function verifyIsolatableMetadata(repo: BranchRepository): Promise<void> {
-  if (!withinDirectory(repo.commonDir, repo.gitDir)) throw new Error('The worktree metadata is outside its common Git directory.');
+  if (!withinDirectory(repo.commonDir, repo.gitDir)) throw new NativeMessageError('backend.branchRepairSnapshots.worktreeMetadataOutsideCommonGitDirectory');
   if (await readRecoveryFile(repo.commonDir, path.join('objects', 'info', 'alternates'))) {
-    throw new Error('Git alternate object directories require a manual recovery.');
+    throw new NativeMessageError('backend.branchRepairSnapshots.gitAlternateObjectDirectoriesRequireManualRecovery');
   }
 }
 
@@ -43,7 +45,7 @@ export class BranchRepairSnapshots {
   async capture(repo: BranchRepository, ref: string, oid: string, signal?: AbortSignal): Promise<{ commonDir: string; release: () => void }> {
     const repoRoot = await fs.realpath(repo.repoPath);
     if (withinDirectory(repoRoot, this.root) || withinDirectory(repo.commonDir, this.root))
-      throw new Error('The repair snapshot must be outside the repository.');
+      throw new NativeMessageError('backend.branchRepairSnapshots.repairSnapshotMustOutsideRepository');
     const id = `branch-repair-${randomUUID()}`;
     const directory = path.join(this.root, id);
     await assertManagedPathAsync(this.root, directory);
@@ -107,14 +109,15 @@ export class BranchRepairSnapshots {
   }
 
   private async removeDirectory(directory: string) {
-    if (!branchRepairId.test(path.basename(directory)) || path.relative(path.dirname(directory), this.root)) throw new Error('Invalid repair snapshot path.');
+    if (!branchRepairId.test(path.basename(directory)) || path.relative(path.dirname(directory), this.root))
+      throw new NativeMessageError('backend.branchRepairSnapshots.invalidRepairSnapshotPath');
     const walk = async (current: string): Promise<void> => {
       await assertManagedPathAsync(this.root, current);
       for (const entry of await fs.readdir(current, { withFileTypes: true })) {
         const file = path.join(current, entry.name);
         await assertManagedPathAsync(this.root, file);
         if (entry.isDirectory()) await walk(file);
-        else if (!entry.isFile()) throw new Error('Repair snapshot contains an unexpected entry.');
+        else if (!entry.isFile()) throw new NativeMessageError('backend.branchRepairSnapshots.repairSnapshotContainsUnexpectedEntry');
       }
     };
     await walk(directory);

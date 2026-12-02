@@ -1,3 +1,4 @@
+import { nativeMessage } from '../../main-process/nativeMessage';
 import type { HostedRepository, HostedRepositoryRef, HostingCapabilities, HostingChangeRequest, HostingJob, HostingRun } from '../../../src/types/hostingDtos';
 import { HostingHttpError } from './HostingHttpTransport';
 import { BaseHostingAdapter, caps, encode, linkCursor, number, object, rows, safeCloneUrl, string, unsupported } from './providerUtils';
@@ -28,7 +29,7 @@ export class GitLabAdapter extends BaseHostingAdapter {
       dispatch: true,
       releases: 'native',
       releaseAssets: true,
-      reason: 'Merge follows the project merge strategy; retry repeats failed or cancelled jobs. GitLab has no native draft or prerelease flags.',
+      reason: nativeMessage('backend.gitLabAdapter.mergeFollowsProjectMergeStrategyRetryRepeatsFailed'),
     });
     if (repository) {
       const project = await this.json(this.path(repository));
@@ -42,7 +43,7 @@ export class GitLabAdapter extends BaseHostingAdapter {
           cancelRun: false,
           retryRun: false,
           dispatch: false,
-          reason: 'CI/CD is disabled for this project.',
+          reason: nativeMessage('backend.gitLabAdapter.ciCDDisabledProject'),
         });
         for (const feature of ['runs', 'jobs', 'logs', 'artifacts', 'cancelRun', 'retryRun', 'dispatch'] as const)
           if (result.availability?.[feature] === 'available') result.availability[feature] = 'disabled';
@@ -111,7 +112,7 @@ export class GitLabAdapter extends BaseHostingAdapter {
       if (match) return number(match.id);
       cursor = linkCursor(response.headers);
     } while (cursor);
-    throw new HostingHttpError(404, 'namespace_not_found', 'GitLab namespace was not found.');
+    throw new HostingHttpError(404, 'namespace_not_found', nativeMessage('backend.gitLabAdapter.gitlabNamespaceNotFound'));
   }
   async createRepository(input: Input<'createRepository'>) {
     const namespaceId = input.namespace ? await this.namespaceId(input.namespace) : undefined;
@@ -134,7 +135,7 @@ export class GitLabAdapter extends BaseHostingAdapter {
     return result;
   }
   async fork(input: Input<'fork'>) {
-    if (input.defaultBranchOnly) unsupported('Default-branch-only forks');
+    if (input.defaultBranchOnly) unsupported(nativeMessage('backend.bitbucketCloudAdapter.defaultBranchOnlyForks'));
     return this.mapRepository(
       await this.json(`${this.path(input.repository)}/fork`, 'POST', {
         namespace_id: input.namespace ? await this.namespaceId(input.namespace) : undefined,
@@ -211,9 +212,10 @@ export class GitLabAdapter extends BaseHostingAdapter {
     return this.mapChangeRequest(data, input.repository);
   }
   async merge(input: Input<'merge'>): Promise<Output<'merge'>> {
-    if (!input.expectedHeadSha) throw new HostingHttpError(0, 'head_required', 'A checked source commit is required to merge.');
-    if (!['merge', 'squash'].includes(input.method)) unsupported('Selected GitLab merge method');
-    if (!this.mergeMethods(await this.json(this.path(input.repository))).includes(input.method)) unsupported('Selected GitLab project merge method');
+    if (!input.expectedHeadSha) throw new HostingHttpError(0, 'head_required', nativeMessage('backend.bitbucketCloudAdapter.checkedSourceCommitRequiredMerge'));
+    if (!['merge', 'squash'].includes(input.method)) unsupported(nativeMessage('backend.gitLabAdapter.selectedGitLabMergeMethod'));
+    if (!this.mergeMethods(await this.json(this.path(input.repository))).includes(input.method))
+      unsupported(nativeMessage('backend.gitLabAdapter.selectedGitLabProjectMergeMethod'));
     const data = await this.json(`${this.path(input.repository)}/merge_requests/${encode(input.id)}/merge`, 'PUT', {
       sha: input.expectedHeadSha,
       squash: input.method === 'squash',
@@ -222,7 +224,7 @@ export class GitLabAdapter extends BaseHostingAdapter {
     const merged = data.state === 'merged';
     return {
       merged,
-      message: merged ? 'Merged' : 'GitLab did not merge the merge request.',
+      message: merged ? 'Merged' : nativeMessage('backend.gitLabAdapter.gitlabDidNotMergeMergeRequest'),
       sha: string(data.merge_commit_sha ?? data.squash_commit_sha) || undefined,
     };
   }
@@ -293,13 +295,14 @@ export class GitLabAdapter extends BaseHostingAdapter {
     return { sha: input.ref, state, checks };
   }
   async logs(input: Input<'logs'>) {
-    if (!input.jobId) throw new HostingHttpError(0, 'job_required', 'Select a GitLab job to view its log.');
+    if (!input.jobId) throw new HostingHttpError(0, 'job_required', nativeMessage('backend.gitLabAdapter.selectGitLabJobViewLog'));
     await this.checkedJob(input.repository, input.runId, input.jobId);
     return this.http.textLog(`${this.path(input.repository)}/jobs/${encode(input.jobId)}/trace`);
   }
   private async checkedJob(repository: HostedRepositoryRef, runId: string, jobId: string): Promise<Row> {
     const job = await this.json(`${this.path(repository)}/jobs/${encode(jobId)}`);
-    if (string(object(job.pipeline).id) !== runId) throw new HostingHttpError(0, 'invalid_job', 'Job does not belong to the selected pipeline.');
+    if (string(object(job.pipeline).id) !== runId)
+      throw new HostingHttpError(0, 'invalid_job', nativeMessage('backend.gitLabAdapter.jobDoesNotBelongSelectedPipeline'));
     return job;
   }
   async artifacts(input: Input<'artifacts'>) {
@@ -327,10 +330,10 @@ export class GitLabAdapter extends BaseHostingAdapter {
   async dispatch(input: Input<'dispatch'>): Promise<true> {
     if (input.workflow.startsWith('job:')) {
       const jobId = input.workflow.slice(4);
-      if (!/^\d+$/.test(jobId)) throw new HostingHttpError(0, 'invalid_job', 'Invalid manual job identifier.');
+      if (!/^\d+$/.test(jobId)) throw new HostingHttpError(0, 'invalid_job', nativeMessage('backend.gitLabAdapter.invalidManualJobIdentifier'));
       const job = await this.json(`${this.path(input.repository)}/jobs/${encode(jobId)}`);
       if (job.status !== 'manual' || string(job.ref) !== input.ref)
-        throw new HostingHttpError(409, 'job_changed', 'The selected manual job or reference changed.');
+        throw new HostingHttpError(409, 'job_changed', nativeMessage('backend.gitLabAdapter.selectedManualJobReferenceChanged'));
       await this.json(`${this.path(input.repository)}/jobs/${encode(jobId)}/play`, 'POST', {
         job_variables_attributes: Object.entries(input.inputs ?? {}).map(([key, value]) => ({ key, value })),
       });
@@ -365,7 +368,7 @@ export class GitLabAdapter extends BaseHostingAdapter {
     return this.arrayPage(`${this.path(input.repository)}/releases`, (row) => this.mapRelease(row, input.repository), input.cursor);
   }
   async releaseAssets(input: Input<'releaseAssets'>) {
-    if (!input.releaseId) throw new HostingHttpError(400, 'release_required', 'Select a release to list its assets.');
+    if (!input.releaseId) throw new HostingHttpError(400, 'release_required', nativeMessage('backend.gitHubAdapter.selectReleaseListAssets'));
     return this.arrayPage(
       `${this.path(input.repository)}/releases/${encode(input.releaseId)}/assets/links`,
       (row) => ({
@@ -377,7 +380,7 @@ export class GitLabAdapter extends BaseHostingAdapter {
     );
   }
   async createRelease(input: Input<'createRelease'>) {
-    if (input.draft || input.prerelease) unsupported('GitLab draft/prerelease flags');
+    if (input.draft || input.prerelease) unsupported(nativeMessage('backend.gitLabAdapter.gitlabDraftPrereleaseFlags'));
     return this.mapRelease(
       await this.json(`${this.path(input.repository)}/releases`, 'POST', {
         tag_name: input.tagName,

@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import type { GitHubOctokitProvider, MergeMethod, PullRequestApi, PullRequestDto } from './types';
 
 export class GitHubPullRequestService {
@@ -87,7 +88,7 @@ export class GitHubPullRequestService {
     return {
       sha: data.sha,
       merged,
-      message: data.message || (merged ? 'Merged' : 'GitHub did not merge the pull request.'),
+      message: data.message || (merged ? 'Merged' : nativeMessage('output.gitHubPullRequest.githubDidNotMergePullRequest')),
     };
   }
 }

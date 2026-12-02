@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -41,7 +42,7 @@ export class AnalyticsRules {
     await this.git.text(['-c', 'core.hooksPath=', 'init', '--quiet', '--template=', this.directory]);
     for (const entry of this.tree.filter((item) => /(^|\/)(\.gitignore|\.mailmap)$/.test(item.path) && item.mode.startsWith('100'))) {
       const target = path.resolve(this.directory, entry.path);
-      if (!target.startsWith(this.directory + path.sep)) throw new Error('Invalid analytics rules path.');
+      if (!target.startsWith(this.directory + path.sep)) throw new NativeMessageError('backend.analyticsRules.invalidAnalyticsRulesPath');
       await fs.promises.mkdir(path.dirname(target), { recursive: true });
       await fs.promises.writeFile(target, await this.git.object(entry.oid));
     }

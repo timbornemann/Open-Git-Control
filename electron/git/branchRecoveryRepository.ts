@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
@@ -45,7 +47,7 @@ export const recoveryOid = (value: string, format?: BranchRepository['format']) 
 export async function recoveryDirectoryKey(directory: string): Promise<string> {
   const canonical = await fs.realpath(directory);
   const stat = await fs.stat(canonical, { bigint: true });
-  if (!stat.isDirectory()) throw new Error('Git metadata directory is unavailable.');
+  if (!stat.isDirectory()) throw new NativeMessageError('backend.branchRecoveryRepository.gitMetadataDirectoryUnavailable');
   const key = process.platform === 'win32' ? canonical.toLowerCase() : canonical;
   return createHash('sha256').update(`${key}\0${stat.dev}:${stat.ino}`).digest('hex');
 }
@@ -54,16 +56,18 @@ export async function describeBranchRepository(git: BranchGitReader, repoPath: s
   const query = (args: string[]) => git.runResult(repoPath, args, branchReadOptions(options));
   const result = await query(['rev-parse', '--absolute-git-dir', '--git-common-dir', '--show-object-format', '--show-ref-format', '--is-bare-repository']);
   const fields = result.stdout.trimEnd().split(/\r?\n/);
-  if (result.exitCode !== 0 || fields.length !== 5 || !path.isAbsolute(fields[0])) throw new Error(result.stderr || 'Git metadata could not be located.');
+  if (result.exitCode !== 0 || fields.length !== 5 || !path.isAbsolute(fields[0]))
+    throw new Error(result.stderr || nativeMessage('backend.branchRecoveryRepository.gitMetadataCouldNotLocated'));
   const [gitDirectory, commonDirectory, objectFormat, storage, bare] = fields;
   const format = objectFormat === '--show-object-format' ? 'sha1' : objectFormat;
-  if ((format !== 'sha1' && format !== 'sha256') || (bare !== 'true' && bare !== 'false')) throw new Error('Unknown Git repository format.');
+  if ((format !== 'sha1' && format !== 'sha256') || (bare !== 'true' && bare !== 'false'))
+    throw new NativeMessageError('backend.branchRecoveryRepository.unknownGitRepositoryFormat');
   let refStorage = storage;
   if (storage === '--show-ref-format') {
     const configured = await query(['config', '--local', '--get', 'extensions.refStorage']);
     if (configured.exitCode === 1 && !configured.stderr) refStorage = 'files';
     else if (configured.exitCode === 0) refStorage = configured.stdout.trim();
-    else throw new Error(configured.stderr || 'Git ref storage could not be determined.');
+    else throw new Error(configured.stderr || nativeMessage('backend.branchRecoveryRepository.gitRefStorageCouldNotDetermined'));
   }
   const [gitDir, commonDir] = await Promise.all([fs.realpath(gitDirectory), fs.realpath(path.resolve(repoPath, commonDirectory))]);
   return { repoPath, gitDir, commonDir, key: await recoveryDirectoryKey(commonDir), format, refStorage, bare: bare === 'true' };
@@ -101,7 +105,7 @@ export async function packedBranchOid(repo: BranchRepository, ref: string): Prom
   for (const line of lines) {
     if (!line || line.startsWith('#') || line.startsWith('^')) continue;
     const space = line.indexOf(' ');
-    if (space < 0 || !recoveryOid(line.slice(0, space), repo.format)) throw new Error('The packed-refs file is invalid.');
+    if (space < 0 || !recoveryOid(line.slice(0, space), repo.format)) throw new NativeMessageError('backend.branchRecoveryRepository.packedRefsFileInvalid');
     if (line.slice(space + 1) === ref) return line.slice(0, space);
   }
   return undefined;
@@ -118,7 +122,7 @@ export async function readRecoveryReflog(repo: BranchRepository, ref: string): P
   if (!handle) return {};
   try {
     const stat = await handle.stat();
-    if (!stat.isFile()) throw new Error('Git reflog is not a regular file.');
+    if (!stat.isFile()) throw new NativeMessageError('backend.branchRecoveryRepository.gitReflogNotRegularFile');
     const tail = Buffer.alloc(Math.min(stat.size, 128 * 1024));
     const offset = stat.size - tail.length;
     const { bytesRead } = await handle.read(tail, 0, tail.length, offset);

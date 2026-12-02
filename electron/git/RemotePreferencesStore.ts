@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { app } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -15,7 +17,7 @@ export class RemotePreferencesStore {
     try {
       const input = JSON.parse(fs.readFileSync(this.filePath(), 'utf8')) as { version: number; repositories: Record<string, RemotePreferences> };
       if (![1, 2].includes(input.version) || !input.repositories || typeof input.repositories !== 'object' || Array.isArray(input.repositories))
-        throw new Error('Unsupported store.');
+        throw new NativeMessageError('backend.remotePreferencesStore.unsupportedStore');
       const repositories: Record<string, RemotePreferences> = Object.create(null);
       for (const [key, value] of Object.entries(input.repositories)) {
         const preferences = normalizeRemotePreferences(value);
@@ -29,7 +31,8 @@ export class RemotePreferencesStore {
       if (input.version === 1) writeTextFileAtomically(this.filePath(), `${JSON.stringify(store, null, 2)}\n`);
       return store;
     } catch (error) {
-      if (fs.existsSync(this.filePath())) throw new Error('Remote preferences could not be read. The existing file was preserved.', { cause: error });
+      if (fs.existsSync(this.filePath()))
+        throw new Error(nativeMessage('backend.remotePreferencesStore.remotePreferencesCouldNotReadExistingFilePreserved'), { cause: error });
       return { version: 2, repositories: Object.create(null) };
     }
   }

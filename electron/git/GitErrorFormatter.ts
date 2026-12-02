@@ -1,3 +1,4 @@
+import { nativeErrorMessage, nativeMessage, readNativeLanguage } from '../main-process/nativeMessage';
 import { createRepoUnavailableErrorMessage, isRepoUnavailableError } from '../../src/shared/git/errors';
 import { readGitProcessErrorText } from './GitProcessTypes';
 import { redactHostingSecrets } from '../hosting/hostingRedaction';
@@ -16,11 +17,12 @@ export const redactGitSensitiveText = (value: unknown): string => {
 export class GitErrorFormatter {
   normalizeGitError(error: unknown, args: string[]): Error {
     const gitOut = readGitProcessErrorText(error, 'stderr').trim() || readGitProcessErrorText(error, 'stdout').trim();
-    const fallbackMessage = readGitProcessErrorText(error, 'message') || 'Unknown git error';
+    const fallbackMessage =
+      (error instanceof Error ? nativeErrorMessage(error) : readGitProcessErrorText(error, 'message')) || nativeMessage('gitError.unknown');
     const detailedMessage = gitOut ? `${fallbackMessage}\nGit Output: ${gitOut}` : fallbackMessage;
     const isRepoUnavailable = isRepoUnavailableError(detailedMessage);
     const isExpectedNonFatal = this.isExpectedNonFatalGitError(args, detailedMessage, gitOut, readGitProcessErrorText(error, 'code'));
-    const finalMessage = isRepoUnavailable ? createRepoUnavailableErrorMessage(gitOut || fallbackMessage) : detailedMessage;
+    const finalMessage = isRepoUnavailable ? createRepoUnavailableErrorMessage(gitOut || fallbackMessage, readNativeLanguage()) : detailedMessage;
     const safeFinalMessage = redactGitSensitiveText(finalMessage);
 
     if (!isRepoUnavailable && !isExpectedNonFatal) {

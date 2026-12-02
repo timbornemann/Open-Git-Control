@@ -1,3 +1,5 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
+import { readNativeLanguage } from '../main-process/nativeMessage';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
@@ -23,7 +25,7 @@ const MAX_PROGRAM_DESCRIPTION_LENGTH = 400;
 
 const normalizeTemplateValue = (candidate: Record<string, unknown>, key: string, maxLength: number, label: string): string => {
   const value = typeof candidate[key] === 'string' ? candidate[key].trim() : '';
-  if (value.length > maxLength || /[\r\n\0]/.test(value)) throw new Error(`${label} is invalid.`);
+  if (value.length > maxLength || /[\r\n\0]/.test(value)) throw new NativeMessageError('backend.repositoryScaffolding.labelInvalid', { label });
   return value;
 };
 
@@ -31,7 +33,7 @@ export const normalizeRepositoryInitializationOptions = (value: unknown): Reposi
   const candidate = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
   const licenseValue = candidate.license ?? 'none';
   if (!isLicenseTemplateId(licenseValue)) {
-    throw new Error('Invalid license template.');
+    throw new NativeMessageError('backend.repositoryScaffolding.invalidLicenseTemplate');
   }
 
   const copyrightHolder = normalizeTemplateValue(candidate, 'copyrightHolder', MAX_COPYRIGHT_HOLDER_LENGTH, 'Copyright holder');
@@ -39,10 +41,11 @@ export const normalizeRepositoryInitializationOptions = (value: unknown): Reposi
   const programDescription = normalizeTemplateValue(candidate, 'programDescription', MAX_PROGRAM_DESCRIPTION_LENGTH, 'Program description');
   const requirements = getLicenseTemplateRequirements(licenseValue);
   if (requirements.requiresCopyrightHolder && !copyrightHolder) {
-    throw new Error('A copyright holder is required for the selected license.');
+    throw new NativeMessageError('backend.repositoryScaffolding.copyrightHolderRequiredSelectedLicense');
   }
-  if (requirements.requiresProgramName && !programName) throw new Error('A program name is required for the selected license.');
-  if (requirements.requiresProgramDescription && !programDescription) throw new Error('A program description is required for the selected license.');
+  if (requirements.requiresProgramName && !programName) throw new NativeMessageError('backend.repositoryScaffolding.programNameRequiredSelectedLicense');
+  if (requirements.requiresProgramDescription && !programDescription)
+    throw new NativeMessageError('backend.repositoryScaffolding.programDescriptionRequiredSelectedLicense');
 
   return {
     createReadme: candidate.createReadme === true,
@@ -70,7 +73,7 @@ export const scaffoldInitializedRepository = (repoPath: string, options: Reposit
 
   if (options.createReadme) {
     const readmePath = resolveRepositoryPathForCreate(repoPath, 'README.md', 'README path');
-    if (writeIfMissing(readmePath, buildOpenGitControlReadme(repositoryName))) createdFiles.push('README.md');
+    if (writeIfMissing(readmePath, buildOpenGitControlReadme(repositoryName, readNativeLanguage()))) createdFiles.push('README.md');
   }
 
   if (options.license !== 'none') {

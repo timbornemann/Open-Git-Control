@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'path';
 import type { GitRunner } from './GitRunner';
 import { cleanupPrivateTempDir, createPrivateTempDir, writePrivateTempFile } from './PrivateTempFiles';
@@ -32,7 +33,7 @@ export class RebaseService {
   async startInteractiveRebaseAtPath(repoPath: string, baseHash: string, todoLines: string[]): Promise<string> {
     const normalizedBase = (baseHash || '').trim();
     if (!COMMIT_HASH_RE.test(normalizedBase)) {
-      throw new Error('Invalid base commit hash for interactive rebase.');
+      throw new NativeMessageError('backend.rebase.invalidBaseCommitHashInteractiveRebase');
     }
 
     const normalizedLines = normalizeInteractiveRebaseTodo(todoLines);

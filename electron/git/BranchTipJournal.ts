@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'node:path';
 import { writeTextFileAtomicallyAsync } from '../main-process/atomicFile';
 import { readStorageJsonAsync } from '../main-process/storageSafety';
@@ -21,7 +22,7 @@ export class BranchTipJournal {
   private async read(key: string): Promise<Record<string, Tip>> {
     try {
       const value = await readStorageJsonAsync(this.directory, this.file(key));
-      if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid saved branch tips.');
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw new NativeMessageError('backend.branchTipJournal.invalidSavedBranchTips');
       return value as Record<string, Tip>;
     } catch (error) {
       if (isMissing(error)) return {};
@@ -66,7 +67,8 @@ export class BranchTipJournal {
     void (async () => {
       const repo = await describeBranchRepository(this.git, repoPath, options);
       const confirmed = await this.git.runResult(repoPath, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], options);
-      if (confirmed.exitCode !== 0 || confirmed.stdout.trim() !== oid || this.observed.get(key) !== oid) throw new Error('Branch tip changed.');
+      if (confirmed.exitCode !== 0 || confirmed.stdout.trim() !== oid || this.observed.get(key) !== oid)
+        throw new NativeMessageError('backend.branchTipJournal.branchTipChanged');
       await this.record(repo, { [ref]: oid }, checkedAt);
     })().catch(() => {
       if (this.observed.get(key) === oid) this.observed.delete(key);

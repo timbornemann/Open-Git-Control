@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { CommitEditGit } from './CommitEditGit';
@@ -27,7 +28,7 @@ export async function publishRewrite(
       current.refs !== snapshot.refs ||
       current.remoteConfig !== snapshot.remoteConfig
     ) {
-      throw new Error('Repository state changed during preparation. No rewritten commits were published.');
+      throw new NativeMessageError('backend.commitMessageEditPublication.repositoryStateChangedDuringPreparationNoRewrittenCommits');
     }
     writeJournal(journal);
     const verifyRefs = snapshot.refs

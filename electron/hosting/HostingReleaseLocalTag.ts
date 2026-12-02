@@ -1,3 +1,4 @@
+import { nativeMessage, nativeErrorMessage } from '../main-process/nativeMessage';
 import type { HostingLocalReleaseTag } from '../../src/types/hostingDtos';
 import { redactGitSensitiveText } from '../git/GitErrorFormatter';
 
@@ -15,7 +16,7 @@ export async function createHostingReleaseLocalTag(git: Git, name: string, targe
       : {
           ...result,
           status: 'conflict',
-          message: 'The existing local tag points to a different commit. Resolve the local tag conflict before retrying; the tag was not overwritten.',
+          message: nativeMessage('backend.hostingReleaseLocalTag.existingLocalTagPointsDifferentCommitResolveLocal'),
         };
   };
   try {
@@ -39,7 +40,9 @@ export async function createHostingReleaseLocalTag(git: Git, name: string, targe
       found || {
         ...result,
         status: 'failed',
-        message: redactGitSensitiveText(reason instanceof Error ? reason.message : 'The local release tag could not be created.'),
+        message: redactGitSensitiveText(
+          reason instanceof Error ? nativeErrorMessage(reason) : nativeMessage('output.hostingReleaseLocalTag.localReleaseTagCouldNotCreated'),
+        ),
       }
     );
   }

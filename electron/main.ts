@@ -1,4 +1,7 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { nativeErrorMessage } from './main-process/nativeMessage';
+import { handleNativeRequest } from './main-process/handleNativeRequest';
+import { NativeMessageError } from '../src/shared/nativeTranslation';
+import { app, BrowserWindow } from 'electron';
 import * as path from 'path';
 import { aiService } from './AiService';
 import { CommitStatsService } from './CommitStatsService';
@@ -115,19 +118,19 @@ if (isPrimaryInstance) {
 
   enforceProductionCommandLineSecurity(isDev);
 
-  ipcMain.handle(IpcChannel.PlanningApiGetInfo, async () => {
+  handleNativeRequest(IpcChannel.PlanningApiGetInfo, async () => {
     return buildPlanningApiInfo();
   });
 
-  ipcMain.handle(IpcChannel.PlanningApiGenerateToken, async (_event, lifetime: unknown) => {
+  handleNativeRequest(IpcChannel.PlanningApiGenerateToken, async (_event, lifetime: unknown) => {
     if (!isPlanningApiTokenLifetime(lifetime)) {
-      throw new Error('Invalid Planning API token lifetime.');
+      throw new NativeMessageError('backend.planningApiAuth.invalidPlanningAPITokenLifetime');
     }
     generateSavedPlanningApiAuthToken(lifetime);
     return buildPlanningApiInfo();
   });
 
-  ipcMain.handle(IpcChannel.PlanningApiClearSavedToken, async () => {
+  handleNativeRequest(IpcChannel.PlanningApiClearSavedToken, async () => {
     clearSavedPlanningApiAuthToken();
     return buildPlanningApiInfo();
   });
@@ -192,7 +195,7 @@ if (isPrimaryInstance) {
           console.log(`[planning-api] Listening at ${server.url}/api/`);
         })
         .catch((error) => {
-          planningApiError = error instanceof Error ? error.message : String(error);
+          planningApiError = nativeErrorMessage(error);
           console.error('[planning-api] Failed to start:', error);
         });
     }

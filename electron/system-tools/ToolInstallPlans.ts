@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { nativeMessage } from '../main-process/nativeMessage';
 import * as fs from 'node:fs';
 import type { SystemToolId, SystemToolInstallPlan } from '../../src/shared/ipc/systemTools';
@@ -83,7 +84,7 @@ export class ToolInstallPlans {
     if (!reason && executable) {
       try {
         const queryExecutable = method === 'apt-get' ? await this.resolver.find('apt-cache') : executable;
-        if (!queryExecutable) throw new Error('Package information is unavailable.');
+        if (!queryExecutable) throw new NativeMessageError('backend.toolInstallPlans.packageInformationUnavailable');
         const queryArgs =
           method === 'apt-get'
             ? ['policy', packageName]

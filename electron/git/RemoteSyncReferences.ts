@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash } from 'node:crypto';
 import type { Runner, RemoteTransferContext } from './remoteTransferModels';
 
@@ -6,7 +8,7 @@ const readRefs = (repoPath: string, git: Pick<Runner, 'runBuffer'>, signal?: Abo
   git.runBuffer(repoPath, ['for-each-ref', '--sort=refname', REF_FORMAT, ...prefixes], {
     signal,
     maxBytes: 16 * 1024 * 1024,
-    tooLargeMessage: 'Repository references exceed the remote sync limit.',
+    tooLargeMessage: nativeMessage('output.remoteSyncReferences.repositoryReferencesExceedRemoteSyncLimit'),
   });
 
 /** Ref identity changes for moves, deletions, annotated tags and symbolic refs, never FETCH_HEAD or timestamps. */
@@ -27,7 +29,7 @@ export async function adoptMissingRemoteTags(repoPath: string, remote: string, g
     const refs = new Map<string, string>();
     for (const line of raw.toString().split('\n').filter(Boolean)) {
       const [name, oid] = line.split('\0');
-      if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(oid)) throw new Error('Invalid remote tag reference.');
+      if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(oid)) throw new NativeMessageError('backend.remoteSyncReferences.invalidRemoteTagReference');
       refs.set(name, oid);
     }
     const candidates = [...refs]

@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { execFile } from 'node:child_process';
 import * as path from 'node:path';
 import { repositoryPathKey } from './activeRepositoryAuthorization';
@@ -45,7 +46,8 @@ export function probeRepositoryHealth(repoPath: string): Promise<RepositoryHealt
         try {
           if (error) throw error;
           const value = JSON.parse(stdout) as { health: RepositoryHealth; commonDirectory?: string };
-          if (!['available', 'missing', 'invalid', 'git-unavailable', 'unreachable'].includes(value.health)) throw new Error('Invalid probe.');
+          if (!['available', 'missing', 'invalid', 'git-unavailable', 'unreachable'].includes(value.health))
+            throw new NativeMessageError('backend.storageRepositoryHealth.invalidProbe');
           if (value.health === 'available' && typeof value.commonDirectory === 'string' && path.isAbsolute(value.commonDirectory)) {
             if (commonDirectories.size >= 10_000) commonDirectories.delete(commonDirectories.keys().next().value!);
             commonDirectories.set(repositoryPathKey(repoPath), value.commonDirectory);

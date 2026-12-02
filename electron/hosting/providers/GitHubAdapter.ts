@@ -1,3 +1,4 @@
+import { nativeMessage } from '../../main-process/nativeMessage';
 import type {
   HostedRepository,
   HostedRepositoryRef,
@@ -81,8 +82,8 @@ export class GitHubAdapter extends BaseHostingAdapter {
         ? {
             reason:
               major < 16
-                ? 'Forgejo 16 adds jobs, logs, artifacts and cancellation. Retry requires the Forgejo website.'
-                : 'Forgejo does not expose a public workflow retry endpoint.',
+                ? nativeMessage('backend.gitHubAdapter.forgejo16AddsJobsLogsArtifactsAndCancellation')
+                : nativeMessage('backend.gitHubAdapter.forgejoDoesNotExposePublicWorkflowRetryEndpoint'),
           }
         : {}),
     });
@@ -106,7 +107,7 @@ export class GitHubAdapter extends BaseHostingAdapter {
           cancelRun: false,
           retryRun: false,
           dispatch: false,
-          reason: 'Actions are disabled for this repository.',
+          reason: nativeMessage('backend.gitHubAdapter.actionsDisabledRepository'),
         });
         for (const feature of ['runs', 'jobs', 'steps', 'logs', 'artifacts', 'cancelRun', 'retryRun', 'dispatch'] as const)
           if (result.availability?.[feature] === 'available') result.availability[feature] = 'disabled';
@@ -126,7 +127,7 @@ export class GitHubAdapter extends BaseHostingAdapter {
   protected path(repository: HostedRepositoryRef): string {
     this.assertRepository(repository);
     const parts = repository.fullPath.split('/');
-    if (parts.length !== 2) throw new HostingHttpError(0, 'invalid_repository', 'Expected owner/repository.');
+    if (parts.length !== 2) throw new HostingHttpError(0, 'invalid_repository', nativeMessage('backend.gitHubAdapter.expectedOwnerRepository'));
     return `repos/${parts.map(encode).join('/')}`;
   }
   protected mapRepository(data: Row): HostedRepository {
@@ -179,7 +180,7 @@ export class GitHubAdapter extends BaseHostingAdapter {
       const readme = await this.json(`${this.path(repository.ref)}/contents/README.md`);
       await this.json(`${this.path(repository.ref)}/contents/README.md`, 'PUT', {
         content: Buffer.from(input.readmeContent).toString('base64'),
-        message: 'Initialize README',
+        message: nativeMessage('backend.gitHubAdapter.initializeREADME'),
         sha: readme.sha,
         branch: repository.defaultBranch,
       });
@@ -187,7 +188,7 @@ export class GitHubAdapter extends BaseHostingAdapter {
     return repository;
   }
   async fork(input: Input<'fork'>) {
-    if (this.forgejo && input.defaultBranchOnly) unsupported('Default-branch-only forks');
+    if (this.forgejo && input.defaultBranchOnly) unsupported(nativeMessage('backend.bitbucketCloudAdapter.defaultBranchOnlyForks'));
     return this.mapRepository(
       await this.json(`${this.path(input.repository)}/forks`, 'POST', {
         name: input.name,
@@ -252,8 +253,9 @@ export class GitHubAdapter extends BaseHostingAdapter {
     );
   }
   async merge(input: Input<'merge'>): Promise<Output<'merge'>> {
-    if (!input.expectedHeadSha) throw new HostingHttpError(0, 'head_required', 'A checked source commit is required to merge.');
-    if (!(await this.capabilities(input.repository)).mergeMethods.includes(input.method)) unsupported('Selected merge method');
+    if (!input.expectedHeadSha) throw new HostingHttpError(0, 'head_required', nativeMessage('backend.bitbucketCloudAdapter.checkedSourceCommitRequiredMerge'));
+    if (!(await this.capabilities(input.repository)).mergeMethods.includes(input.method))
+      unsupported(nativeMessage('backend.gitHubAdapter.selectedMergeMethod'));
     const data = await this.json(
       `${this.path(input.repository)}/pulls/${encode(input.id)}/merge`,
       this.forgejo ? 'POST' : 'PUT',
@@ -290,8 +292,8 @@ export class GitHubAdapter extends BaseHostingAdapter {
     const capabilities = await this.capabilities(repository);
     if (capabilities[feature]) return;
     const availability = capabilities.availability?.[feature];
-    if (availability === 'permission') throw new HostingHttpError(403, 'permission', 'This account cannot perform the operation.');
-    if (availability === 'disabled') throw new HostingHttpError(409, 'feature_disabled', 'This feature is disabled for this repository.');
+    if (availability === 'permission') throw new HostingHttpError(403, 'permission', nativeMessage('backend.gitHubAdapter.accountCannotPerformOperation'));
+    if (availability === 'disabled') throw new HostingHttpError(409, 'feature_disabled', nativeMessage('backend.gitHubAdapter.featureDisabledRepository'));
     unsupported(feature);
   }
   async runs(input: Input<'runs'>) {
@@ -363,7 +365,7 @@ export class GitHubAdapter extends BaseHostingAdapter {
       );
       statusCursor = linkCursor(next.headers);
     }
-    if (statusCursor) throw new HostingHttpError(0, 'pagination_limit', 'Too many status checks to verify completely.');
+    if (statusCursor) throw new HostingHttpError(0, 'pagination_limit', nativeMessage('backend.gitHubAdapter.tooManyStatusChecksVerifyCompletely'));
     if (!this.forgejo) {
       let cursor: string | undefined;
       do {
@@ -408,13 +410,13 @@ export class GitHubAdapter extends BaseHostingAdapter {
     await this.requireFeature('artifacts', input.repository);
     const metadata = await this.json(`${this.path(input.repository)}/actions/artifacts/${encode(input.artifactId)}`);
     const runId = string(this.forgejo ? metadata.run_id : object(metadata.workflow_run).id);
-    if (runId !== input.runId) throw new HostingHttpError(0, 'invalid_artifact', 'Artifact does not belong to the selected run.');
-    if (metadata.expired) throw new HostingHttpError(410, 'artifact_expired', 'Artifact has expired.');
+    if (runId !== input.runId) throw new HostingHttpError(0, 'invalid_artifact', nativeMessage('backend.gitHubAdapter.artifactDoesNotBelongSelectedRun'));
+    if (metadata.expired) throw new HostingHttpError(410, 'artifact_expired', nativeMessage('backend.gitHubAdapter.artifactHasExpired'));
     return this.http.download(`${this.path(input.repository)}/actions/artifacts/${encode(input.artifactId)}/zip`);
   }
   async dispatch(input: Input<'dispatch'>): Promise<true> {
     await this.requireFeature('dispatch', input.repository);
-    if (!input.workflow || !input.ref) throw new HostingHttpError(0, 'workflow_required', 'Workflow and reference are required.');
+    if (!input.workflow || !input.ref) throw new HostingHttpError(0, 'workflow_required', nativeMessage('backend.gitHubAdapter.workflowAndReferenceRequired'));
     await this.json(`${this.path(input.repository)}/actions/workflows/${encode(input.workflow)}/dispatches`, 'POST', { ref: input.ref, inputs: input.inputs });
     return true;
   }
@@ -444,7 +446,7 @@ export class GitHubAdapter extends BaseHostingAdapter {
     return this.paged(`${this.path(input.repository)}/releases`, (row) => this.mapRelease(row), input.cursor);
   }
   async releaseAssets(input: Input<'releaseAssets'>) {
-    if (!input.releaseId) throw new HostingHttpError(400, 'release_required', 'Select a release to list its assets.');
+    if (!input.releaseId) throw new HostingHttpError(400, 'release_required', nativeMessage('backend.gitHubAdapter.selectReleaseListAssets'));
     return this.paged(
       `${this.path(input.repository)}/releases/${encode(input.releaseId)}/assets`,
       (row) => ({

@@ -1,7 +1,8 @@
-import { nativeText } from '../../../../src/shared/nativeTranslation';
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeText, NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import { randomUUID } from 'node:crypto';
 import * as path from 'node:path';
-import { app, BrowserWindow, dialog, ipcMain, type WebContents } from 'electron';
+import { app, BrowserWindow, dialog, type WebContents } from 'electron';
 import type { GitService } from '../../../GitService';
 import { BranchBackupService } from '../../../git/BranchBackupService';
 import { BranchRecoveryService, type BranchRepairPlan } from '../../../git/BranchRecoveryService';
@@ -11,7 +12,7 @@ import { branchGitFailure, RepositoryHeadService } from '../../../git/Repository
 import { IpcChannel } from '../../../../src/types/ipcContract';
 import type { RepairBranchRequest } from '../../../../src/shared/ipc/branchRecovery';
 import { requireActiveRepositoryPath } from '../../activeRepositoryAuthorization';
-import { beginCommitProtection, COMMIT_PROTECTION_BUSY_ERROR } from '../../RepositoryCommitProtection';
+import { beginCommitProtection } from '../../RepositoryCommitProtection';
 import { repoJobRegistry } from '../../repoJobRegistry';
 import { onRepoStoreChanged, readStoreData } from '../../repoStore';
 import { readSettings } from '../../settingsStore';
@@ -40,7 +41,7 @@ export function registerBranchRecoveryHandlers(gitService: GitService) {
     }
   };
 
-  ipcMain.handle(IpcChannel.GitRepositoryHead, (_event, requested: unknown) =>
+  handleNativeRequest(IpcChannel.GitRepositoryHead, (_event, requested: unknown) =>
     respond(async () => {
       const repo = authorize(requested, IpcChannel.GitRepositoryHead);
       const head = await heads.read(repo, { requestedKind: 'interactive' });
@@ -48,7 +49,7 @@ export function registerBranchRecoveryHandlers(gitService: GitService) {
       return head;
     }),
   );
-  ipcMain.handle(IpcChannel.GitInspectBranchRecovery, (event, requested: unknown) =>
+  handleNativeRequest(IpcChannel.GitInspectBranchRecovery, (event, requested: unknown) =>
     respond(async () => {
       const repo = authorize(requested, IpcChannel.GitInspectBranchRecovery);
       confirmations.delete(event.sender);
@@ -66,7 +67,7 @@ export function registerBranchRecoveryHandlers(gitService: GitService) {
       }
     }),
   );
-  ipcMain.handle(IpcChannel.GitRepairBranch, (event, request: RepairBranchRequest) =>
+  handleNativeRequest(IpcChannel.GitRepairBranch, (event, request: RepairBranchRequest) =>
     respond(async () => {
       const repo = authorize(request?.repoPath, IpcChannel.GitRepairBranch);
       const confirmation = confirmations.get(event.sender);
@@ -78,12 +79,12 @@ export function registerBranchRecoveryHandlers(gitService: GitService) {
         confirmation.plan.repo?.repoPath !== repo ||
         confirmation.generation !== repoJobRegistry.getGeneration()
       )
-        throw new Error('The recovery review expired. Inspect the branch again.');
+        throw new NativeMessageError('backend.branchRecovery.recoveryReviewExpiredInspectBranchAgain');
       confirmations.delete(event.sender);
       const job = repoJobRegistry.begin(repo);
       const ensureActive = () => {
         job.ensureActive();
-        if (event.sender.isDestroyed()) throw new Error('Window closed.');
+        if (event.sender.isDestroyed()) throw new NativeMessageError('backend.branchRecovery.windowClosed');
         authorize(repo, IpcChannel.GitRepairBranch);
       };
       try {
@@ -102,7 +103,7 @@ export function registerBranchRecoveryHandlers(gitService: GitService) {
         if (choice.response !== 1) return null;
         ensureActive();
         const release = beginCommitProtection(repo);
-        if (!release) throw new Error(COMMIT_PROTECTION_BUSY_ERROR);
+        if (!release) throw new NativeMessageError('protection.busy');
         try {
           return await service.repair(confirmation.plan, candidate.oid, ensureActive, job.signal);
         } finally {

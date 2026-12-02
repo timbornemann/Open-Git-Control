@@ -1,4 +1,7 @@
-import { app, ipcMain } from 'electron';
+import { handleNativeRequest } from '../handleNativeRequest';
+import { nativeMessage, nativeErrorMessage } from '../nativeMessage';
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
+import { app } from 'electron';
 import { configureLfsInventory, referencedLfsObjects } from '../../git/GitLfsTransfers';
 import { pushPreflightSources } from '../../git/PushPreflightSources';
 import { GitLfsInventory } from '../../git/GitLfsInventory';
@@ -88,7 +91,7 @@ export function registerRemoteTransferHandlers({
   // attempts. A retry must still publish previously interrupted changes.
   const syncVersions = new Map<string, string>();
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.RemoteTransferRequest,
     // Typed dispatch keeps the path, job and guard checks shared for every operation.
     // eslint-disable-next-line complexity
@@ -102,13 +105,14 @@ export function registerRemoteTransferHandlers({
       const jobOperation = `git:${operation}`;
       try {
         if (!operations.has(operation) || !input || typeof input !== 'object' || typeof input.repoPath !== 'string' || !input.repoPath.trim())
-          throw new Error('Invalid remote transfer request.');
-        if (operation === 'fetch' && 'background' in input && typeof input.background !== 'boolean') throw new Error('Invalid background fetch mode.');
+          throw new NativeMessageError('backend.remoteTransfer.invalidRemoteTransferRequest');
+        if (operation === 'fetch' && 'background' in input && typeof input.background !== 'boolean')
+          throw new NativeMessageError('backend.remoteTransfer.invalidBackgroundFetchMode');
         if (operation === 'fetch') {
           const fetch = input as RemoteTransferOperations['fetch']['input'];
           if (['tagsOnly', 'includeTags'].some((key) => key in fetch && typeof fetch[key as 'tagsOnly' | 'includeTags'] !== 'boolean'))
-            throw new Error('Invalid fetch scope.');
-          if (fetch.tagsOnly && fetch.includeTags) throw new Error('Tag-only and combined fetch modes cannot be used together.');
+            throw new NativeMessageError('backend.remoteTransfer.invalidFetchScope');
+          if (fetch.tagsOnly && fetch.includeTags) throw new NativeMessageError('backend.remoteTransferValidation.tagOnlyAndCombinedFetchModesCannotUsed');
         }
         const readonly = operation === 'getRemotes' || operation === 'getPreferences' || operation === 'getPullConfiguration';
         try {
@@ -250,11 +254,13 @@ export function registerRemoteTransferHandlers({
         job.signal.removeEventListener('abort', abort);
         return { success: true, data };
       } catch (error) {
-        const message = redactGitSensitiveText(error instanceof Error ? error.message : 'Remote transfer failed.');
+        const message = redactGitSensitiveText(
+          error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.remoteTransfer.remoteTransferFailed'),
+        );
         const deferred =
           operation === 'fetch' &&
           (input as RemoteTransferOperations['fetch']['input'])?.background === true &&
-          (error instanceof BackgroundFetchPreemptedError || message === COMMIT_PROTECTION_BUSY_ERROR) &&
+          (error instanceof BackgroundFetchPreemptedError || (error instanceof Error && error.message === COMMIT_PROTECTION_BUSY_ERROR)) &&
           !controller?.signal.aborted &&
           repoPath &&
           repositoryPathKey(gitService.getRepoPath() || '') === repositoryPathKey(repoPath);
@@ -264,7 +270,7 @@ export function registerRemoteTransferHandlers({
               id: jobId,
               operation: jobOperation,
               status: 'cancelled',
-              message: 'Automatic fetch deferred for a foreground Git action.',
+              message: nativeMessage('backend.remoteTransfer.automaticFetchDeferredForegroundGitAction'),
               details: { repoPath, deferred: true },
               timestamp: Date.now(),
             });

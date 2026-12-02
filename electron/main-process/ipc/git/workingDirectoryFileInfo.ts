@@ -1,4 +1,6 @@
-import { ipcMain } from 'electron';
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeErrorMessage } from '../../nativeMessage';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import * as path from 'path';
 import { createHash } from 'crypto';
@@ -26,7 +28,7 @@ const parseFileHistoryEntries = (raw: string): GitFileHistoryEntryDto[] =>
     .filter((fields) => fields.length >= 5 && fields[0] && fields[1])
     .map(([hash, abbrevHash, author, date, subject]) => ({ hash, abbrevHash, author, date, subject }));
 
-const getErrorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+const getErrorMessage = (error: unknown): string => nativeErrorMessage(error);
 
 const calculateHashes = (filePath: string): Promise<{ sha256: string; sha1: string; md5: string }> =>
   new Promise((resolve, reject) => {
@@ -74,13 +76,13 @@ const getWorkingDirectoryGitStatus = (statusRaw: string, tracked: boolean) => {
 };
 
 export function registerWorkingDirectoryFileInfoHandler({ gitService, workingDirectoryPath }: RegisterWorkingDirectoryFileInfoHandlerDeps): void {
-  ipcMain.handle(IpcChannel.GitGetWorkingDirectoryFileInfo, async (_event: unknown, filePath: unknown, requestedRepoPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitGetWorkingDirectoryFileInfo, async (_event: unknown, filePath: unknown, requestedRepoPath?: unknown) => {
     try {
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitGetWorkingDirectoryFileInfo);
       const relativePath = asRepositoryFilePath(filePath);
       const resolvedPath = await workingDirectoryPath(repoPath, relativePath, 'File path');
       const stat = await fs.promises.stat(resolvedPath);
-      if (!stat.isFile()) throw new Error('Target path is not a file.');
+      if (!stat.isFile()) throw new NativeMessageError('backend.repositoryFiles.targetPathNotFile');
 
       const literalPathspec = toLiteralPathspec(relativePath, 'File path');
       const [trackedResult, statusResult, historyResult, hashesResult] = await Promise.allSettled([

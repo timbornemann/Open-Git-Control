@@ -1,3 +1,4 @@
+import { nativeMessage } from '../../main-process/nativeMessage';
 import type { HostedRepository, HostedRepositoryRef, HostingCapabilities, HostingChangeRequest } from '../../../src/types/hostingDtos';
 import { HostingHttpError, HostingHttpTransport } from './HostingHttpTransport';
 import { BaseHostingAdapter, caps, encode, number, object, rows, safeCloneUrl, string, unsupported } from './providerUtils';
@@ -21,7 +22,11 @@ export class BitbucketDataCenterAdapter extends BaseHostingAdapter {
       }
     }
     if (!username || username === 'anonymous')
-      throw new HostingHttpError(401, 'identity_unavailable', 'Bitbucket did not return the authenticated user identity.');
+      throw new HostingHttpError(
+        401,
+        'identity_unavailable',
+        nativeMessage('backend.bitbucketDataCenterAdapter.bitbucketDidNotReturnAuthenticatedUserIdentity'),
+      );
     const user = await this.json(`users/${encode(username)}`);
     return { id: string(user.id), username: string(user.name, username), serverVersion: string(properties.version) || this.connection.serverVersion };
   }
@@ -29,8 +34,7 @@ export class BitbucketDataCenterAdapter extends BaseHostingAdapter {
     const result = caps({
       ciLabel: 'External CI build status',
       mergeMethods: [],
-      reason:
-        'Bitbucket Data Center exposes build statuses. Jobs, logs, artifacts and CI actions require a connector for the linked CI system. Releases are Git tags. Merge cannot atomically enforce the checked source commit.',
+      reason: nativeMessage('backend.bitbucketDataCenterAdapter.bitbucketDataCenterExposesBuildStatusesJobsLogs'),
     });
     if (repository) {
       const repo = await this.json(this.path(repository));
@@ -61,7 +65,8 @@ export class BitbucketDataCenterAdapter extends BaseHostingAdapter {
   private path(repository: HostedRepositoryRef): string {
     this.assertRepository(repository);
     const [project, repo, ...extra] = repository.fullPath.split('/');
-    if (!project || !repo || extra.length) throw new HostingHttpError(0, 'invalid_repository', 'Expected project/repository.');
+    if (!project || !repo || extra.length)
+      throw new HostingHttpError(0, 'invalid_repository', nativeMessage('backend.bitbucketDataCenterAdapter.expectedProjectRepository'));
     return `projects/${encode(project)}/repos/${encode(repo)}`;
   }
   private fullPath(row: Row): string {
@@ -95,11 +100,12 @@ export class BitbucketDataCenterAdapter extends BaseHostingAdapter {
     query: Record<string, string | number | boolean | undefined> = {},
     transport = this.http,
   ) {
-    if (cursor && !/^\d+$/.test(cursor)) throw new HostingHttpError(0, 'invalid_cursor', 'Invalid Bitbucket page cursor.');
+    if (cursor && !/^\d+$/.test(cursor))
+      throw new HostingHttpError(0, 'invalid_cursor', nativeMessage('backend.bitbucketDataCenterAdapter.invalidBitbucketPageCursor'));
     const data = object((await transport.json(path, { query: { start: cursor ?? '0', limit: 50, ...query } })).data);
     const next = data.isLastPage === false ? string(data.nextPageStart) : null;
     if (next !== null && (!/^\d+$/.test(next) || Number(next) <= Number(cursor ?? 0)))
-      throw new HostingHttpError(0, 'invalid_response', 'Bitbucket returned an invalid next-page position.');
+      throw new HostingHttpError(0, 'invalid_response', nativeMessage('backend.bitbucketDataCenterAdapter.bitbucketReturnedInvalidNextPagePosition'));
     return { items: rows(data.values).map(map), nextCursor: next };
   }
   protected remotePath(url: string): string | null {
@@ -126,8 +132,10 @@ export class BitbucketDataCenterAdapter extends BaseHostingAdapter {
     return repository;
   }
   async createRepository(input: Input<'createRepository'>) {
-    if (!input.namespace) throw new HostingHttpError(0, 'project_required', 'An existing Bitbucket project key is required.');
-    if (input.initializeReadme || input.readmeContent !== undefined) unsupported('Initializing an empty Data Center repository with README through REST');
+    if (!input.namespace)
+      throw new HostingHttpError(0, 'project_required', nativeMessage('backend.bitbucketDataCenterAdapter.existingBitbucketProjectKeyRequired'));
+    if (input.initializeReadme || input.readmeContent !== undefined)
+      unsupported(nativeMessage('backend.bitbucketDataCenterAdapter.initializingEmptyDataCenterRepositoryREADMEThroughREST'));
     return this.mapRepository(
       await this.json(`projects/${encode(input.namespace)}/repos`, 'POST', {
         name: input.name,
@@ -139,7 +147,7 @@ export class BitbucketDataCenterAdapter extends BaseHostingAdapter {
     );
   }
   async fork(input: Input<'fork'>) {
-    if (input.defaultBranchOnly) unsupported('Default-branch-only forks');
+    if (input.defaultBranchOnly) unsupported(nativeMessage('backend.bitbucketCloudAdapter.defaultBranchOnlyForks'));
     return this.mapRepository(
       await this.json(this.path(input.repository), 'POST', { name: input.name, ...(input.namespace ? { project: { key: input.namespace } } : {}) }),
     );
@@ -195,19 +203,19 @@ export class BitbucketDataCenterAdapter extends BaseHostingAdapter {
     );
   }
   async merge(input: Input<'merge'>): Promise<Output<'merge'>> {
-    if (!input.expectedHeadSha) throw new HostingHttpError(0, 'head_required', 'A checked source commit is required to merge.');
+    if (!input.expectedHeadSha) throw new HostingHttpError(0, 'head_required', nativeMessage('backend.bitbucketCloudAdapter.checkedSourceCommitRequiredMerge'));
     const route = `${this.path(input.repository)}/pull-requests/${encode(input.id)}`;
     const current = await this.json(route);
     if (string(object(current.fromRef).latestCommit) !== input.expectedHeadSha || (input.version !== undefined && number(current.version) !== input.version))
-      throw new HostingHttpError(409, 'head_changed', 'The pull request changed. Refresh before merging.');
+      throw new HostingHttpError(409, 'head_changed', nativeMessage('backend.bitbucketDataCenterAdapter.pullRequestChangedRefreshBeforeMerging'));
     const strategy = (await this.mergeStrategies(input.repository)).find((id) => this.mergeMethod(id) === input.method || id === input.method);
-    if (!strategy) unsupported('Selected Data Center repository merge method');
+    if (!strategy) unsupported(nativeMessage('backend.bitbucketDataCenterAdapter.selectedDataCenterRepositoryMergeMethod'));
     const result = object(
       (await this.http.json(`${route}/merge`, { method: 'POST', query: { version: number(current.version) }, body: { strategyId: strategy } })).data,
     );
     return {
       merged: result.state === 'MERGED',
-      message: result.state === 'MERGED' ? 'Merged' : 'Bitbucket did not merge the pull request.',
+      message: result.state === 'MERGED' ? 'Merged' : nativeMessage('backend.bitbucketCloudAdapter.bitbucketDidNotMergePullRequest'),
       sha: string(object(result.properties).mergeCommit) || undefined,
     };
   }
@@ -215,7 +223,7 @@ export class BitbucketDataCenterAdapter extends BaseHostingAdapter {
     this.assertRepository(input.repository);
     const commits = await this.page(`${this.path(input.repository)}/commits`, (row) => string(row.id), undefined, { until: input.ref, limit: 1 });
     const sha = commits.items[0];
-    if (!sha) throw new HostingHttpError(404, 'commit_not_found', 'Commit was not found.');
+    if (!sha) throw new HostingHttpError(404, 'commit_not_found', nativeMessage('backend.bitbucketDataCenterAdapter.commitNotFound'));
     const transport = this.auxiliary('rest/build-status/1.0');
     const checks: Output<'status'>['checks'] = [];
     let cursor: string | undefined;
@@ -263,7 +271,7 @@ export class BitbucketDataCenterAdapter extends BaseHostingAdapter {
     );
   }
   async createRelease(input: Input<'createRelease'>) {
-    if (input.draft || input.prerelease) unsupported('Data Center release flags');
+    if (input.draft || input.prerelease) unsupported(nativeMessage('backend.bitbucketDataCenterAdapter.dataCenterReleaseFlags'));
     const tag = await this.json(`${this.path(input.repository)}/tags`, 'POST', { name: input.tagName, startPoint: input.target, message: input.body });
     return {
       id: string(tag.displayId, input.tagName),

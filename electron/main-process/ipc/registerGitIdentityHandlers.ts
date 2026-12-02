@@ -1,4 +1,7 @@
-import { BrowserWindow, ipcMain } from 'electron';
+import { handleNativeRequest } from '../handleNativeRequest';
+import { nativeErrorMessage } from '../nativeMessage';
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
+import { BrowserWindow } from 'electron';
 import * as path from 'path';
 import type { GitService } from '../../GitService';
 import { GitIdentityService } from '../../git/GitIdentityService';
@@ -19,28 +22,29 @@ export function registerGitIdentityHandlers(gitService: GitService) {
       !BrowserWindow.fromWebContents(event.sender) ||
       !isAllowedAppNavigation(event.senderFrame.url, { isDev: isDevelopmentRuntime(), mainProcessDir: path.join(__dirname, '../..') })
     )
-      throw new Error('Git identity configuration requires the trusted app window.');
-    if (!request || !['repository', 'global'].includes(request.scope)) throw new Error('Choose the Git configuration scope.');
+      throw new NativeMessageError('backend.gitIdentity.gitIdentityConfigurationRequiresTrustedAppWindow');
+    if (!request || !['repository', 'global'].includes(request.scope)) throw new NativeMessageError('backend.gitIdentity.chooseGitConfigurationScope');
     if (request.repoPath === null) {
       if (request.scope === 'global' && !gitService.getRepoPath()) return null;
-      throw new Error('The repository context changed. Reopen Git identity settings.');
+      throw new NativeMessageError('backend.gitIdentity.repositoryContextChangedReopenGitIdentitySettings');
     }
-    if (typeof request.repoPath !== 'string' || !request.repoPath.trim()) throw new Error('Choose a repository or the global Git configuration.');
+    if (typeof request.repoPath !== 'string' || !request.repoPath.trim())
+      throw new NativeMessageError('backend.gitIdentity.chooseRepositoryGlobalGitConfiguration');
     return requireActiveRepositoryPath(request.repoPath, gitService.getRepoPath(), 'git:identity');
   };
-  ipcMain.handle(IpcChannel.GitGetIdentity, async (event, request: GitIdentityRequest) => {
+  handleNativeRequest(IpcChannel.GitGetIdentity, async (event, request: GitIdentityRequest) => {
     try {
       const repoPath = authorize(event, request),
         generation = repoJobRegistry.getGeneration();
       const data = await service.read({ ...request, repoPath });
       authorize(event, { ...request, repoPath });
-      if (generation !== repoJobRegistry.getGeneration()) throw new Error('The repository changed while checking Git identity.');
+      if (generation !== repoJobRegistry.getGeneration()) throw new NativeMessageError('backend.gitIdentity.repositoryChangedWhileCheckingGitIdentity');
       return { success: true, data };
     } catch (error) {
-      return { success: false, error: redactGitSensitiveText(error instanceof Error ? error.message : String(error)) };
+      return { success: false, error: redactGitSensitiveText(nativeErrorMessage(error)) };
     }
   });
-  ipcMain.handle(IpcChannel.GitSaveIdentity, async (event, request: SaveGitIdentityRequest) => {
+  handleNativeRequest(IpcChannel.GitSaveIdentity, async (event, request: SaveGitIdentityRequest) => {
     try {
       const repoPath = authorize(event, request),
         generation = repoJobRegistry.getGeneration();
@@ -48,11 +52,11 @@ export function registerGitIdentityHandlers(gitService: GitService) {
       const data = await service.save({ ...request, repoPath }, () => {
         authorize(event, { ...request, repoPath });
         if (repoPath) ensureCommitProtectionIsIdle(repoPath);
-        if (generation !== repoJobRegistry.getGeneration()) throw new Error('The repository changed. Git identity setup was stopped.');
+        if (generation !== repoJobRegistry.getGeneration()) throw new NativeMessageError('backend.gitIdentity.repositoryChangedGitIdentitySetupStopped');
       });
       return { success: true, data };
     } catch (error) {
-      return { success: false, error: redactGitSensitiveText(error instanceof Error ? error.message : String(error)) };
+      return { success: false, error: redactGitSensitiveText(nativeErrorMessage(error)) };
     }
   });
 }

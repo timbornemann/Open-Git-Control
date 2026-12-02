@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { toolExecutable, toolEnvironment } from '../system-tools/toolRuntime';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -29,19 +31,21 @@ export async function cleanLfsContent(repoPath: string, filePath: string, input:
       output = Buffer.concat([output, chunk]);
       if (output.length > 4096) {
         proc.kill();
-        reject(new Error('Git LFS returned an invalid pointer.'));
+        reject(new NativeMessageError('backend.gitLfsObjects.gitLFSReturnedInvalidPointer'));
       }
     });
     proc.stderr.on('data', (chunk: Buffer) => {
       if (error.length < 65536) error += chunk.toString();
     });
     proc.on('error', reject);
-    proc.on('close', (code) => (code === 0 ? resolve() : reject(new Error(redactGitSensitiveText(error || 'Git LFS conversion failed.')))));
+    proc.on('close', (code) =>
+      code === 0 ? resolve() : reject(new Error(redactGitSensitiveText(error || nativeMessage('output.gitLfsObjects.gitLFSConversionFailed')))),
+    );
   });
   try {
     await Promise.all([completion, pipeline(input, proc.stdin)]);
     signal?.throwIfAborted();
-    if (!parseGitLfsPointer(output.toString())) throw new Error('Git LFS did not create a valid pointer.');
+    if (!parseGitLfsPointer(output.toString())) throw new NativeMessageError('backend.gitLfsObjects.gitLFSDidNotCreateValidPointer');
     return output;
   } finally {
     signal?.removeEventListener('abort', abort);
@@ -51,7 +55,7 @@ export async function cleanLfsContent(repoPath: string, filePath: string, input:
 }
 
 export async function exportGitBlob(repoPath: string, oid: string, outputPath: string, signal?: AbortSignal): Promise<void> {
-  if (!/^[a-f0-9]{40,64}$/.test(oid)) throw new Error('Invalid blob identity.');
+  if (!/^[a-f0-9]{40,64}$/.test(oid)) throw new NativeMessageError('backend.gitLfsObjects.invalidBlobIdentity');
   signal?.throwIfAborted();
   const proc = spawn(toolExecutable('git'), ['cat-file', 'blob', oid], {
     cwd: repoPath,
@@ -67,7 +71,9 @@ export async function exportGitBlob(repoPath: string, oid: string, outputPath: s
       if (error.length < 65536) error += chunk.toString();
     });
     proc.on('error', reject);
-    proc.on('close', (code) => (code === 0 ? resolve() : reject(new Error(redactGitSensitiveText(error || 'Could not read the selected blob.')))));
+    proc.on('close', (code) =>
+      code === 0 ? resolve() : reject(new Error(redactGitSensitiveText(error || nativeMessage('output.gitLfsObjects.couldNotReadSelectedBlob')))),
+    );
   });
   try {
     await Promise.all([completion, pipeline(proc.stdout, fs.createWriteStream(outputPath, { flags: 'wx', mode: 0o600 }))]);
@@ -81,12 +87,12 @@ export async function exportGitBlob(repoPath: string, oid: string, outputPath: s
 export async function localLfsObject(repoPath: string, pointer: GitLfsPointer, git: Pick<CommitEditGit, 'run'>): Promise<string | null> {
   const environment = await git.run(repoPath, ['lfs', 'env']);
   const mediaDirectory = /^LocalMediaDir=(.+)$/m.exec(environment)?.[1]?.trim();
-  if (!mediaDirectory) throw new Error('Could not locate the local Git LFS object store.');
+  if (!mediaDirectory) throw new NativeMessageError('backend.gitLfsObjects.couldNotLocateLocalGitLFSObjectStore');
   const directory = path.resolve(repoPath, mediaDirectory);
   const candidate = path.join(directory, pointer.oid.slice(0, 2), pointer.oid.slice(2, 4), pointer.oid);
   try {
     const stat = fs.lstatSync(candidate);
-    if (!stat.isFile() || stat.isSymbolicLink() || stat.size !== pointer.size) throw new Error('The local Git LFS object is invalid.');
+    if (!stat.isFile() || stat.isSymbolicLink() || stat.size !== pointer.size) throw new NativeMessageError('backend.gitLfsObjects.localGitLFSObjectInvalid');
     return candidate;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;

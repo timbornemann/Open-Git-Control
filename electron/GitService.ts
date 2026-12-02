@@ -1,3 +1,5 @@
+import { nativeMessage } from './main-process/nativeMessage';
+import { NativeMessageError } from '../src/shared/nativeTranslation';
 import * as path from 'path';
 import { GitScheduler } from './GitScheduler';
 import { shouldSuppressBareWorkTreeCommand } from './git/BareRepositoryPolicy';
@@ -90,7 +92,7 @@ export class GitService {
     const generation = ++this.repoSelectionGeneration;
     const resolvedRepoPath = await this.resolveRepositoryPathAsync(newPath);
     const isBare = await this.gitRunner.detectIsBareRepository(resolvedRepoPath);
-    if (generation !== this.repoSelectionGeneration) throw new Error('Repository selection changed.');
+    if (generation !== this.repoSelectionGeneration) throw new NativeMessageError('backend.git.repositorySelectionChanged');
     this.repoPath = resolvedRepoPath;
     this.bareState.setActive(resolvedRepoPath, isBare);
   }
@@ -125,7 +127,7 @@ export class GitService {
 
   private ensureRepoPath(): string {
     if (!this.repoPath) {
-      throw new Error('No repository path set.');
+      throw new NativeMessageError('backend.git.noRepositoryPathSet');
     }
     return this.repoPath;
   }
@@ -180,7 +182,7 @@ export class GitService {
   private readGitFileBufferAtPath(repoPath: string, revisionSpec: string, maxBytes: number): Promise<Buffer> {
     return this.gitRunner.runBuffer(repoPath, ['show', revisionSpec], {
       maxBytes,
-      tooLargeMessage: 'File is too large for Markdown preview.',
+      tooLargeMessage: nativeMessage('output.git.fileTooLargeMarkdownPreview'),
       requestedKind: 'interactive',
       commandName: 'show',
     });
@@ -203,7 +205,7 @@ export class GitService {
   async runCommandAtPath(repoPath: string, args: string[]): Promise<string> {
     const normalizedPath = (repoPath || '').trim();
     if (!normalizedPath) {
-      throw new Error('Repository path is required.');
+      throw new NativeMessageError('backend.git.repositoryPathRequired');
     }
     return this.gitRunner.run(normalizedPath, args);
   }
@@ -217,7 +219,7 @@ export class GitService {
   async runCommandAtPathWithEnv(repoPath: string, args: string[], envOverrides: NodeJS.ProcessEnv): Promise<string> {
     const normalizedPath = (repoPath || '').trim();
     if (!normalizedPath) {
-      throw new Error('Repository path is required.');
+      throw new NativeMessageError('backend.git.repositoryPathRequired');
     }
     return this.gitRunner.run(normalizedPath, args, { envOverrides });
   }
@@ -225,7 +227,7 @@ export class GitService {
   async runPollingCommandAtPath(repoPath: string, args: string[], coalesceKey?: string): Promise<string> {
     const normalizedPath = (repoPath || '').trim();
     if (!normalizedPath) {
-      throw new Error('Repository path is required.');
+      throw new NativeMessageError('backend.git.repositoryPathRequired');
     }
     return this.gitRunner.run(normalizedPath, args, {
       requestedKind: 'polling',
@@ -236,7 +238,7 @@ export class GitService {
   async runCommandAtPathWithSignal(repoPath: string, args: string[], signal: AbortSignal, kind: HistoryReadKind = 'background'): Promise<string> {
     const normalizedPath = (repoPath || '').trim();
     if (!normalizedPath) {
-      throw new Error('Repository path is required.');
+      throw new NativeMessageError('backend.git.repositoryPathRequired');
     }
     return this.gitRunner.run(normalizedPath, args, {
       signal,
@@ -423,7 +425,7 @@ export class GitService {
   async applyPatchAtPath(repoPath: string, patchText: string, options?: { cached?: boolean; reverse?: boolean }): Promise<string> {
     const patch = String(patchText || '');
     if (!patch.trim()) {
-      throw new Error('Patch content is empty.');
+      throw new NativeMessageError('backend.git.patchContentEmpty');
     }
 
     // A diff view can be one index update behind after a preceding hunk was
@@ -581,7 +583,7 @@ export class GitService {
     const normalizedPath = normalizeRepositoryRelativePath(relativePath);
     return this.gitRunner.runBuffer(repoPath, ['show', `:./${normalizedPath}`], {
       maxBytes,
-      tooLargeMessage: 'File is too large for AI context.',
+      tooLargeMessage: nativeMessage('output.git.fileTooLargeAIContext'),
       requestedKind: 'interactive',
       envOverrides: { GIT_INDEX_FILE: privateIndexPath, GIT_OPTIONAL_LOCKS: '0' },
     });
@@ -596,7 +598,7 @@ export class GitService {
   ): Promise<void> {
     const normalizedPath = (repoPath || '').trim();
     if (!normalizedPath) {
-      throw new Error('Repository path is required.');
+      throw new NativeMessageError('backend.git.repositoryPathRequired');
     }
     await this.gitRunner.streamLines(normalizedPath, args, onLine, signal, options);
   }
@@ -609,7 +611,7 @@ export class GitService {
   async streamCommandOutputAtPath(repoPath: string, args: string[], onLine: (line: string) => void, signal?: AbortSignal): Promise<string> {
     const normalizedPath = (repoPath || '').trim();
     if (!normalizedPath) {
-      throw new Error('Repository path is required.');
+      throw new NativeMessageError('backend.git.repositoryPathRequired');
     }
     return this.gitRunner.streamOutput(normalizedPath, args, onLine, signal);
   }

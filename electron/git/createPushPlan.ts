@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'crypto';
 import { assertPushSourceUnchanged } from './remoteSnapshot';
 import { capturePushRefs } from './capturePushRefs';
@@ -32,7 +34,7 @@ function assertReviewedSelection(input: RemoteTransferOperations['planPush']['in
     (input.expectedSelection !== undefined &&
       JSON.stringify(input.expectedSelection) !== JSON.stringify(createRemoteSelectionSnapshot('push', snapshot, preferences, input.remoteNames)))
   )
-    throw new Error('The branch, remote, or account binding changed. Open the selection again.');
+    throw new NativeMessageError('backend.createPushPlan.branchRemoteAccountBindingChangedOpenSelectionAgain');
 }
 
 export async function createPushPlan(
@@ -41,18 +43,19 @@ export async function createPushPlan(
   context: RemoteTransferContext,
   dependencies: Dependencies,
 ): Promise<StoredPlan> {
-  context.onProgress?.('Preparing push: checking repository settings.');
+  context.onProgress?.(nativeMessage('output.createPushPlan.preparingPushCheckingRepositorySettings'));
   const { snapshot, fingerprint: initialFingerprint } = await planningContext(dependencies);
   const credentialGenerations = Object.fromEntries(
     (dependencies.getPreferences().bindings ?? [])
       .filter((binding) => binding.repository && binding.credentialMode !== 'system')
       .map((binding) => [binding.repository!.connectionId, dependencies.getCredentialGeneration?.(binding.repository!.connectionId) ?? 0]),
   );
-  if (!Array.isArray(input.remoteNames) || !input.remoteNames.length || input.remoteNames.length > 32) throw new Error('Select at least one push remote.');
+  if (!Array.isArray(input.remoteNames) || !input.remoteNames.length || input.remoteNames.length > 32)
+    throw new NativeMessageError('backend.createPushPlan.selectLeastOnePushRemote');
   assertReviewedSelection(input, snapshot, dependencies.getPreferences());
   const targetUrls = resolvePushTargetUrls(input.targetUrls, snapshot, input.remoteNames);
   const targetBranches = input.targetBranches ? normalizeTargetBranches(input.targetBranches, input.remoteNames) : {};
-  if (input.force !== undefined && typeof input.force !== 'boolean') throw new Error('Invalid push mode.');
+  if (input.force !== undefined && typeof input.force !== 'boolean') throw new NativeMessageError('backend.createPushPlan.invalidPushMode');
   const { sourceBranch, destinationRef, sourceOid, branchRefs, tagNames, tagRefs, refs } = await capturePushRefs(
     repoPath,
     dependencies.git,
@@ -60,7 +63,7 @@ export async function createPushPlan(
     input,
   );
   const id = randomUUID();
-  context.onProgress?.('Preparing push: checking Git LFS files.');
+  context.onProgress?.(nativeMessage('output.createPushPlan.preparingPushCheckingGitLFSFiles'));
   const lfsObjects = await referencedLfsObjects(
     repoPath,
     refs.map((ref) => ref.sourceOid),
@@ -72,9 +75,9 @@ export async function createPushPlan(
     const targetDestinationRef = targetBranches[name] ? `refs/heads/${targetBranches[name]}` : destinationRef;
     await dependencies.git.run(repoPath, ['check-ref-format', targetDestinationRef]);
     const remote = snapshot.remotes.find((candidate) => candidate.name === name);
-    if (!remote) throw new Error('Unknown push remote.');
+    if (!remote) throw new NativeMessageError('backend.createPushPlan.unknownPushRemote');
     const grouped = remote.pushUrls.length > 1 && !snapshot.supportsPushUrlIsolation;
-    if (grouped && input.force) throw new Error('Force-with-lease requires isolated push URLs. Update Git or configure separate named remotes.');
+    if (grouped && input.force) throw new NativeMessageError('backend.createPushPlan.forceLeaseRequiresIsolatedPushURLsUpdateGit');
     for (const value of targetUrls[name]) {
       const url = remoteUrl(value);
       const target: GitPushTargetDto = { id: digest([id, name, url]).slice(0, 32), remoteName: name, url, destinationRef: targetDestinationRef, sourceOid };
@@ -93,7 +96,7 @@ export async function createPushPlan(
       targets.push(target);
     }
   }
-  if (!targets.length || targets.length > 64) throw new Error('Invalid push endpoint count.');
+  if (!targets.length || targets.length > 64) throw new NativeMessageError('backend.createPushPlan.invalidPushEndpointCount');
   const marker = `__ogc_transfer_scan_${id}__`;
   const dto: GitPushPlanDto = {
     id,
@@ -110,8 +113,8 @@ export async function createPushPlan(
     ...(lfsObjects.length ? { lfsObjects } : {}),
   };
   const fingerprint = await dependencies.fingerprint();
-  context.onProgress?.('Preparing push: verifying the selected sources and destinations.');
-  if (fingerprint !== initialFingerprint) throw new Error('Remote configuration or account bindings changed while planning. Review the push again.');
+  context.onProgress?.(nativeMessage('output.createPushPlan.preparingPushVerifyingSelectedSourcesAndDestinations'));
+  if (fingerprint !== initialFingerprint) throw new NativeMessageError('backend.createPushPlan.remoteConfigurationAccountBindingsChangedWhilePlanningReview');
   context.ensureActive();
   await assertPushSourceUnchanged(repoPath, dependencies.git, dto);
   const connections = Object.fromEntries(targets.map((target) => [target.id, dependencies.connectionId(target.remoteName, target.url)]));

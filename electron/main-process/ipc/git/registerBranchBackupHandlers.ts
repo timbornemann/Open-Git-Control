@@ -1,7 +1,8 @@
+import { handleNativeRequest } from '../../handleNativeRequest';
 import { getLocale } from '../../../../src/shared/languages';
-import { nativeText } from '../../../../src/shared/nativeTranslation';
+import { nativeText, NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import * as path from 'node:path';
-import { BrowserWindow, dialog, ipcMain } from 'electron';
+import { BrowserWindow, dialog } from 'electron';
 import type { BranchBackupService } from '../../../git/BranchBackupService';
 import { branchGitFailure } from '../../../git/RepositoryHeadService';
 import { IpcChannel } from '../../../../src/types/ipcContract';
@@ -17,8 +18,8 @@ export function registerBranchBackupHandlers(backups: BranchBackupService) {
     }
   };
 
-  ipcMain.handle(IpcChannel.StorageBranchBackups, () => respond(() => backups.overview()));
-  ipcMain.handle(IpcChannel.StorageBranchBackupDirectory, (event) =>
+  handleNativeRequest(IpcChannel.StorageBranchBackups, () => respond(() => backups.overview()));
+  handleNativeRequest(IpcChannel.StorageBranchBackupDirectory, (event) =>
     respond(async () => {
       const language = readSettings().language;
       const options = {
@@ -30,31 +31,31 @@ export function registerBranchBackupHandlers(backups: BranchBackupService) {
       return result.canceled || !result.filePaths[0] ? backups.overview() : backups.chooseDirectory(result.filePaths[0]);
     }),
   );
-  ipcMain.handle(IpcChannel.StorageBranchBackupDefaultDirectory, () => respond(() => backups.resetDirectory()));
-  ipcMain.handle(IpcChannel.StorageBranchBackupEnabled, (_event, enabled: unknown) =>
+  handleNativeRequest(IpcChannel.StorageBranchBackupDefaultDirectory, () => respond(() => backups.resetDirectory()));
+  handleNativeRequest(IpcChannel.StorageBranchBackupEnabled, (_event, enabled: unknown) =>
     respond(async () => {
-      if (typeof enabled !== 'boolean') throw new Error('Invalid backup setting.');
+      if (typeof enabled !== 'boolean') throw new NativeMessageError('backend.branchBackup.invalidBackupSetting');
       return backups.enable(enabled);
     }),
   );
-  ipcMain.handle(IpcChannel.StorageBranchBackupSelection, (_event, selection: Partial<BranchBackupSelection> | undefined) =>
+  handleNativeRequest(IpcChannel.StorageBranchBackupSelection, (_event, selection: Partial<BranchBackupSelection> | undefined) =>
     respond(async () => {
       if (typeof selection?.automatic !== 'boolean' || (selection.repoPath !== undefined && !absolutePath(selection.repoPath))) {
-        throw new Error('Choose local repositories for automatic backup.');
+        throw new NativeMessageError('backend.branchBackup.chooseLocalRepositoriesAutomaticBackup');
       }
       return backups.setSelection({ automatic: selection.automatic, repoPath: selection.repoPath });
     }),
   );
-  ipcMain.handle(IpcChannel.StorageBranchBackupNow, (_event, repoPath: unknown) =>
+  handleNativeRequest(IpcChannel.StorageBranchBackupNow, (_event, repoPath: unknown) =>
     respond(async () => {
-      if (!absolutePath(repoPath)) throw new Error('Choose a registered local repository.');
+      if (!absolutePath(repoPath)) throw new NativeMessageError('backend.branchBackup.chooseRegisteredLocalRepository');
       return backups.backupNow(repoPath);
     }),
   );
-  ipcMain.handle(IpcChannel.StorageBranchBackupRemove, (event, selection: Partial<BranchBackupRemoval> | undefined) =>
+  handleNativeRequest(IpcChannel.StorageBranchBackupRemove, (event, selection: Partial<BranchBackupRemoval> | undefined) =>
     respond(async () => {
       if (typeof selection?.repositoryKey !== 'string' || (selection.versionId !== undefined && typeof selection.versionId !== 'string')) {
-        throw new Error('Choose a managed backup version.');
+        throw new NativeMessageError('backend.branchBackup.chooseManagedBackupVersion');
       }
       const preview = await backups.previewRemoval({ repositoryKey: selection.repositoryKey, versionId: selection.versionId });
       const language = readSettings().language;

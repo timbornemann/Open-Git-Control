@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { StringDecoder } from 'node:string_decoder';
 import { runGitChunkStream } from './GitChunkStream';
 import { redactGitSensitiveText } from './GitErrorFormatter';
@@ -6,7 +7,8 @@ import type { GitLineFragment, GitLineHandler, GitLineStreamOptions } from './Gi
 const MAX_LINE_BYTES = 1024 * 1024;
 const FRAGMENT_CHARACTERS = 64 * 1024;
 export async function runGitLineConsumer(repo: string, args: string[], onLine: GitLineHandler, signal: AbortSignal, options: GitLineStreamOptions) {
-  if (options.fragmentLongLines && options.redactOutput !== false) throw new Error('Fragmented Git lines require an explicit raw-output consumer.');
+  if (options.fragmentLongLines && options.redactOutput !== false)
+    throw new NativeMessageError('backend.gitLineConsumer.fragmentedGitLinesRequireExplicitRawOutputConsumer');
   const decoder = new StringDecoder('utf8');
   let pending = '';
   let pendingBytes = 0;
@@ -21,7 +23,7 @@ export async function runGitLineConsumer(repo: string, args: string[], onLine: G
   const append = async (text: string) => {
     pendingBytes += Buffer.byteLength(text);
     if (pendingBytes > MAX_LINE_BYTES) {
-      if (!options.fragmentLongLines) throw new Error('Git stream line exceeded the 1 MB limit.');
+      if (!options.fragmentLongLines) throw new NativeMessageError('backend.gitLineConsumer.gitStreamLineExceeded1MBLimit');
       fragmented = true;
     }
     pending += text;

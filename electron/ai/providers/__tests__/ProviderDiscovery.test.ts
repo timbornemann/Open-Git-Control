@@ -27,7 +27,7 @@ describe('AI provider discovery validation', () => {
         getGeminiApiKey: () => 'gemini-key',
         getOpenAiApiKey: () => '',
       }),
-    ).rejects.toThrow('unterstuetzt keine Textgenerierung');
+    ).rejects.toThrow('does not support text generation');
     expect(fetchMock.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
   });
 
@@ -46,7 +46,7 @@ describe('AI provider discovery validation', () => {
         getGeminiApiKey: () => '',
         getOpenAiApiKey: () => '',
       }),
-    ).rejects.toThrow('unterstuetzt keine Textgenerierung');
+    ).rejects.toThrow('does not support text generation');
     expect(fetchMock.mock.calls[1][0]).toBe('http://127.0.0.1:11434/api/show');
     expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toEqual({ model: 'vision-only' });
     expect(fetchMock.mock.calls.every((call) => call[1]?.signal instanceof AbortSignal)).toBe(true);
@@ -72,7 +72,7 @@ describe('AI provider discovery validation', () => {
       getOpenAiApiKey: () => '',
     });
 
-    const assertion = expect(request).rejects.toThrow('Zeitlimit');
+    const assertion = expect(request).rejects.toThrow('timed out');
     await vi.advanceTimersByTimeAsync(15_001);
     await assertion;
   });

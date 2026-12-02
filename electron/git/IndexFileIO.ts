@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import { createHash } from 'node:crypto';
 
@@ -11,7 +12,7 @@ export async function indexFileHash(file: string): Promise<string | null> {
     throw error;
   }
   try {
-    if (!(await handle.stat()).isFile()) throw new Error('Only regular Git index files can be hashed.');
+    if (!(await handle.stat()).isFile()) throw new NativeMessageError('backend.indexFileIO.onlyRegularGitIndexFilesCanHashed');
     const hash = createHash('sha256');
     const buffer = Buffer.alloc(64 * 1024);
     for (;;) {

@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { AnalyticsComparison } from '../../src/shared/ipc/repositoryAnalytics';
 import type { AnalyticsGit } from './AnalyticsGit';
 import type { AnalyticsCache } from './AnalyticsCache';
@@ -40,7 +41,7 @@ export async function readComparison(git: AnalyticsGit, from: string, to: string
   parser.write(Buffer.from(`\x1e${to}\0\0\0\0${Math.floor(Date.now() / 1000)}\0\0`));
   await git.stream(['diff', '--no-ext-diff', '--no-textconv', '--raw', '--numstat', '--no-abbrev', '-M', '-z', from, to], (chunk) => parser.write(chunk));
   parser.finish();
-  if (!record) throw new Error('Could not read release comparison.');
+  if (!record) throw new NativeMessageError('backend.analyticsComparison.couldNotReadReleaseComparison');
   return record;
 }
 export async function buildComparison(

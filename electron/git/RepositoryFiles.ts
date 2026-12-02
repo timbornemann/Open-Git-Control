@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -62,11 +63,12 @@ export class RepositoryFiles {
   private async resolveLfsBuffer(repoPath: string, buffer: Buffer, maxBytes: number): Promise<Buffer> {
     const pointer = buffer.length <= 1024 ? parseGitLfsPointer(buffer.toString()) : null;
     if (!pointer || !this.gitReader) return buffer;
-    if (pointer.size > maxBytes) throw new Error('Git LFS content exceeds the preview size limit.');
+    if (pointer.size > maxBytes) throw new NativeMessageError('backend.repositoryFiles.gitLFSContentExceedsPreviewSizeLimit');
     const location = await localLfsObject(repoPath, pointer, this.gitReader);
-    if (!location) throw new Error('The selected Git LFS asset is not available locally.');
+    if (!location) throw new NativeMessageError('backend.repositoryFiles.selectedGitLFSAssetNotAvailableLocally');
     const contents = fs.readFileSync(location);
-    if (createHash('sha256').update(contents).digest('hex') !== pointer.oid) throw new Error('The selected Git LFS asset failed its integrity check.');
+    if (createHash('sha256').update(contents).digest('hex') !== pointer.oid)
+      throw new NativeMessageError('backend.repositoryFiles.selectedGitLFSAssetFailedIntegrityCheck');
     return contents;
   }
 
@@ -79,10 +81,10 @@ export class RepositoryFiles {
 
     const stat = fs.statSync(resolvedPath);
     if (!stat.isFile()) {
-      throw new Error('Target path is not a file.');
+      throw new NativeMessageError('backend.repositoryFiles.targetPathNotFile');
     }
     if (stat.size > 2 * 1024 * 1024) {
-      throw new Error('File is too large for inline conflict editing (>2MB).');
+      throw new NativeMessageError('backend.repositoryFiles.fileTooLargeInlineConflictEditing2MB');
     }
 
     // Decode with the file's detected encoding (not a hard-coded UTF-8) so that
@@ -168,7 +170,7 @@ export class RepositoryFiles {
       const createPath = resolveRepositoryPathForCreateWithoutSymlinks(repoPath, relativePath);
       const parentDirectory = path.dirname(createPath);
       if (!fs.existsSync(parentDirectory) || !fs.statSync(parentDirectory).isDirectory()) {
-        throw new Error('Target folder does not exist.');
+        throw new NativeMessageError('backend.repositoryFiles.targetFolderDoesNotExist');
       }
       writeRepositoryFileAtomically(createPath, encodeRepositoryFile(textValue, targetEncoding ?? 'utf8'), 0o644, beforePublish);
       return;
@@ -176,7 +178,7 @@ export class RepositoryFiles {
 
     const stat = fs.statSync(resolvedPath);
     if (!stat.isFile()) {
-      throw new Error('Target path is not a file.');
+      throw new NativeMessageError('backend.repositoryFiles.targetPathNotFile');
     }
 
     // Preserve the file's original byte encoding. Re-detecting from the current
@@ -185,7 +187,7 @@ export class RepositoryFiles {
     // are refused rather than corrupted.
     const detectedEncoding = detectRepositoryFileEncoding(fs.readFileSync(resolvedPath));
     if (detectedEncoding === 'binary') {
-      throw new Error('This file appears to be binary and cannot be edited as text.');
+      throw new NativeMessageError('backend.repositoryFileEncoding.fileAppearsBinaryAndCannotEditedAsText');
     }
     const encoding = targetEncoding ?? detectedEncoding;
 
@@ -196,7 +198,7 @@ export class RepositoryFiles {
     const resolvedPath = resolveExistingRepositoryPathWithoutSymlinks(repoPath, relativePath);
     const stat = fs.statSync(resolvedPath);
     if (!stat.isFile()) {
-      throw new Error('Target path is not a file.');
+      throw new NativeMessageError('backend.repositoryFiles.targetPathNotFile');
     }
     fs.unlinkSync(resolvedPath);
   }
@@ -208,7 +210,7 @@ export class RepositoryFiles {
   private getImageMimeType(relativePath: string): string {
     const mimeType = repositoryImageMimeType(relativePath);
     if (!mimeType) {
-      throw new Error('Only image assets can be loaded for Markdown preview.');
+      throw new NativeMessageError('backend.repositoryFiles.onlyImageAssetsCanLoadedMarkdownPreview');
     }
     return mimeType;
   }
@@ -221,12 +223,12 @@ export class RepositoryFiles {
     if (source === 'commit') {
       const normalizedHash = String(commitHash || '').trim();
       if (!COMMIT_HASH_RE.test(normalizedHash)) {
-        throw new Error('Invalid commit hash.');
+        throw new NativeMessageError('backend.history.invalidCommitHash');
       }
       return `${normalizedHash}:${relativePath}`;
     }
 
-    throw new Error('Working tree files are not addressed by a Git revision spec.');
+    throw new NativeMessageError('backend.repositoryFiles.workingTreeFilesNotAddressedByGitRevision');
   }
 
   private readWorkingTreeFileBuffer(repoPath: string, relativePath: string, maxBytes: number): Buffer {
@@ -235,10 +237,10 @@ export class RepositoryFiles {
 
     const stat = fs.statSync(resolvedPath);
     if (!stat.isFile()) {
-      throw new Error('Target path is not a file.');
+      throw new NativeMessageError('backend.repositoryFiles.targetPathNotFile');
     }
     if (stat.size > maxBytes) {
-      throw new Error('File is too large for Markdown preview.');
+      throw new NativeMessageError('backend.repositoryFiles.fileTooLargeMarkdownPreview');
     }
 
     return fs.readFileSync(resolvedPath);

@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -36,7 +38,7 @@ export class CommitMessageEditService {
   ) {}
 
   async inspect(repoPath: string, commitHash: string): Promise<CommitMessageEditInspection> {
-    if (!OBJECT_ID.test(commitHash)) throw new Error('Invalid full commit hash.');
+    if (!OBJECT_ID.test(commitHash)) throw new NativeMessageError('backend.commitMessageEdit.invalidFullCommitHash');
     await this.recover(repoPath);
     return this.runner.withExclusiveWrite(repoPath, 'inspect-commit-message', async (git) => {
       const commit = await readCommit(git, repoPath, commitHash);
@@ -75,7 +77,7 @@ export class CommitMessageEditService {
       !input.expectedBranch.startsWith('refs/heads/') ||
       !EDIT_ID.test(input.operationId)
     ) {
-      throw new Error('Invalid commit message edit request.');
+      throw new NativeMessageError('backend.commitMessageEdit.invalidCommitMessageEditRequest');
     }
     if (
       typeof input.title !== 'string' ||
@@ -84,12 +86,12 @@ export class CommitMessageEditService {
       /[\r\n\0]/.test(input.title) ||
       input.description.includes('\0')
     ) {
-      throw new Error('A single-line commit title and a valid description are required.');
+      throw new NativeMessageError('backend.commitMessageEdit.singleLineCommitTitleAndValidDescriptionRequired');
     }
     const title = input.title.trim();
     const description = input.description.replace(/\r\n/g, '\n');
     const message = `${title}${description ? `\n\n${description}` : ''}\n`;
-    if (Buffer.byteLength(message, 'utf8') > 100_000) throw new Error('Commit message is too long.');
+    if (Buffer.byteLength(message, 'utf8') > 100_000) throw new NativeMessageError('backend.commitMessageEdit.commitMessageTooLong');
     await this.recover(input.repoPath);
     return this.runner.withExclusiveWrite(
       input.repoPath,
@@ -100,7 +102,7 @@ export class CommitMessageEditService {
         await this.checkGitVersion(git.run.bind(git), input.repoPath);
         const snapshot = await inspectSnapshot(git, input.repoPath, input.commitHash);
         if (snapshot.head !== input.expectedHead || snapshot.branch !== input.expectedBranch)
-          throw new Error('The branch or HEAD changed. Close and reopen the commit editor.');
+          throw new NativeMessageError('backend.commitMessageEdit.branchHEADChangedCloseAndReopenCommitEditor');
         const original = splitMessage(snapshot.commits[0].message);
         if (title === original.title && description === original.description) {
           return { changed: false, oldHead: snapshot.head, newHead: snapshot.head, hashMapping: {}, backupRef: null };
@@ -215,10 +217,10 @@ export class CommitMessageEditService {
   }
   async removeCompletedBackups(repoPath: string, ids: string[]): Promise<number> {
     if (!Array.isArray(ids) || !ids.length || ids.length > 100 || ids.some((id) => typeof id !== 'string' || !EDIT_ID.test(id)))
-      throw new Error('Choose completed recovery operations.');
+      throw new NativeMessageError('backend.commitMessageEdit.chooseCompletedRecoveryOperations');
     return this.runner.withExclusiveWrite(repoPath, 'remove-completed-recovery-backups', async (git) => {
       const common = repositoryCommonDirectory(repoPath);
-      if (!common) throw new Error('Repository is unavailable.');
+      if (!common) throw new NativeMessageError('backend.commitMessageEdit.repositoryUnavailable');
       const journals = readJournals(common);
       const chosen = [...new Set(ids)].flatMap((id) => {
         const journal = journals.find((entry) => entry.id === id && entry.state === 'cleaned');
@@ -226,7 +228,7 @@ export class CommitMessageEditService {
         assertManagedPath(common, file);
         if (!journal) {
           if (!fs.existsSync(file)) return []; // Explicit retries after a completed removal are harmless.
-          throw new Error('Recovery operation is no longer completed or its ownership could not be verified.');
+          throw new NativeMessageError('backend.commitMessageEdit.recoveryOperationNoLongerCompletedOwnershipCouldNot');
         }
         return [journal];
       });
@@ -244,17 +246,19 @@ export class CommitMessageEditService {
         const file = path.join(journalDirectory(common), `${journal.id}.json`);
         assertManagedPath(common, file);
         const current = readJournals(common).find((entry) => entry.id === journal.id);
-        if (!current || JSON.stringify(current) !== JSON.stringify(journal)) throw new Error('Recovery journal changed. Existing data was preserved.');
+        if (!current || JSON.stringify(current) !== JSON.stringify(journal))
+          throw new NativeMessageError('backend.commitMessageEdit.recoveryJournalChangedExistingDataPreserved');
         return file;
       };
       for (const journal of chosen) {
         const ref = backupReference(journal);
         const oid = refs.get(ref);
-        if (oid && oid !== journal.oldHead) throw new Error('The recovery reference changed. Existing data was preserved.');
+        if (oid && oid !== journal.oldHead) throw new NativeMessageError('backend.commitMessageEdit.recoveryReferenceChangedExistingDataPreserved');
         if (oid) deletes.push(`delete ${ref} ${journal.oldHead}`);
         unchanged(journal);
       }
-      if (repositoryCommonDirectory(repoPath) !== common) throw new Error('Repository ownership changed. Existing data was preserved.');
+      if (repositoryCommonDirectory(repoPath) !== common)
+        throw new NativeMessageError('backend.commitMessageEdit.repositoryOwnershipChangedExistingDataPreserved');
       if (deletes.length) await git.input(repoPath, ['update-ref', '--stdin'], `start\n${deletes.join('\n')}\nprepare\ncommit\n`);
       // A crash here leaves completed journals; the next explicit request safely finishes the step.
       for (const journal of chosen) fs.unlinkSync(unchanged(journal));
@@ -265,7 +269,7 @@ export class CommitMessageEditService {
   private async checkGitVersion(run: (repo: string, args: string[]) => Promise<string>, repo: string) {
     const version = (await run(repo, ['--version'])).match(/git version (\d+)\.(\d+)/);
     if (!version || Number(version[1]) < 2 || (Number(version[1]) === 2 && Number(version[2]) < 48)) {
-      throw new CommitEditBlockedError('incomplete', 'Editing commit messages safely requires Git 2.48 or newer.');
+      throw new CommitEditBlockedError('incomplete', nativeMessage('backend.commitMessageEdit.editingCommitMessagesSafelyRequiresGit248'));
     }
   }
 }

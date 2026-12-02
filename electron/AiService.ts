@@ -1,4 +1,4 @@
-import { nativeText } from '../src/shared/nativeTranslation';
+import { nativeText, NativeMessageError } from '../src/shared/nativeTranslation';
 import type { AppLanguage } from '../src/shared/languages';
 import type { GitService } from './GitService';
 import { gitService } from './GitService';
@@ -126,7 +126,7 @@ export class AiService {
     }
 
     const repoPath = this.gitService.getRepoPath();
-    if (!repoPath) throw new Error('No repository selected.');
+    if (!repoPath) throw new NativeMessageError('backend.ai.noRepositorySelected');
     return this.autoCommitRunner.run(
       repoPath,
       repoPathOrSettings,

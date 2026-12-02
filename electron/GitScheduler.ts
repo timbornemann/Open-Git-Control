@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import * as path from 'path';
 import { repositoryCommonDirectory, physicalPathKey } from './git/RepositoryCommonDirectory';
@@ -53,7 +54,7 @@ const MAX_CONCURRENT_READS = 4;
 const MAX_BACKGROUND_READS = 3;
 
 const abortError = (): Error => {
-  const error = new Error('Git operation was aborted.');
+  const error = new NativeMessageError('backend.gitScheduler.gitOperationAborted');
   error.name = 'AbortError';
   return error;
 };

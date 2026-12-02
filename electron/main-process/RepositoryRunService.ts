@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'crypto';
 import { spawn, type ChildProcessWithoutNullStreams } from 'child_process';
 import { BrowserWindow } from 'electron';
@@ -77,16 +79,16 @@ export class RepositoryRunService {
    */
   async start(repoPath: string, action: RepositoryRunActionId, authorize?: (config: RepositoryRunConfigDto) => Promise<void>): Promise<RepositoryRunStateDto> {
     const assertCanStart = (): void => {
-      if (this.activeRun?.status === 'running') throw new Error('Another repository command is already running.');
+      if (this.activeRun?.status === 'running') throw new NativeMessageError('backend.repositoryRun.anotherRepositoryCommandAlreadyRunning');
       if (this.terminationUnconfirmedChild) {
-        throw new Error('The previous repository command may still be running. Wait until its process exit is confirmed before starting another command.');
+        throw new NativeMessageError('backend.repositoryRun.previousRepositoryCommandMayStillRunningWaitUntil');
       }
     };
     assertCanStart();
     const configState = this.configService.read(repoPath);
-    if (!configState.config) throw new Error(configState.error || 'Run configuration is invalid.');
+    if (!configState.config) throw new Error(configState.error || nativeMessage('backend.repositoryRun.runConfigurationInvalid'));
     if (!isRepositoryRunActionConfigured(configState.config, action, getRepositoryRunPlatform(process.platform))) {
-      throw new Error(`The ${action} action is not configured for this platform.`);
+      throw new NativeMessageError('backend.repositoryRun.actionActionNotConfiguredPlatform', { action });
     }
     const checks = await this.prerequisites.check(repoPath, configState.config.actions[action].steps);
     assertCanStart();
@@ -141,7 +143,7 @@ export class RepositoryRunService {
     const run = this.activeRun;
     if (!run || run.status !== 'running' || (runId && run.runId !== runId)) return false;
     run.cancelled = true;
-    this.appendSystemLine(run, 'Stopping command…');
+    this.appendSystemLine(run, nativeMessage('output.repositoryRun.stoppingCommand'));
     const child = run.child;
     if (child?.pid) {
       this.signalProcessTree(run, false);
@@ -166,7 +168,10 @@ export class RepositoryRunService {
       for (let index = 0; index < steps.length; index += 1) {
         if (run.cancelled) break;
         run.activeStepIndex = index;
-        this.appendSystemLine(run, `Starting step ${index + 1}/${steps.length}: ${steps[index].label}`);
+        this.appendSystemLine(
+          run,
+          nativeMessage('output.repositoryRun.startingStepValueCountValueValue', { value: index + 1, count: steps.length, valueValue: steps[index].label }),
+        );
         this.emitState();
         const exitCode = await this.executeStep(run, steps[index]);
         // A process is a step boundary even when it did not finish its last
@@ -177,23 +182,23 @@ export class RepositoryRunService {
         if (exitCode !== 0) {
           run.status = 'failed';
           run.exitCode = exitCode;
-          run.message = `Step ${index + 1} failed with exit code ${exitCode}.`;
+          run.message = nativeMessage('output.repositoryRun.stepValueFailedExitCodeExitCode', { value: index + 1, exitCode });
           this.appendSystemLine(run, run.message);
           return;
         }
       }
       if (run.cancelled) {
         run.status = 'cancelled';
-        run.message = 'Command stopped by user.';
+        run.message = nativeMessage('output.repositoryRun.commandStoppedByUser');
       } else {
         run.status = 'succeeded';
         run.exitCode = 0;
-        run.message = 'Command completed successfully.';
+        run.message = nativeMessage('output.repositoryRun.commandCompletedSuccessfully');
         this.appendSystemLine(run, run.message);
       }
     } catch (error) {
       run.status = run.cancelled ? 'cancelled' : 'failed';
-      run.message = error instanceof Error ? error.message : 'Command could not be started.';
+      run.message = error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.repositoryRun.commandCouldNotStarted');
       this.appendSystemLine(run, run.message);
     } finally {
       this.clearStopTimers(run);
@@ -207,7 +212,7 @@ export class RepositoryRunService {
 
   private executeStep(run: ActiveRun, step: RepositoryRunStepDto): Promise<number> {
     const platformCommand = getRunPlatformCommand(step, getRepositoryRunPlatform(process.platform));
-    if (!platformCommand) return Promise.reject(new Error(`Step "${step.label}" is not configured for this platform.`));
+    if (!platformCommand) return Promise.reject(new NativeMessageError('backend.repositoryRun.stepLabelNotConfiguredPlatform', { label: step.label }));
     const invocation = getShellInvocation(platformCommand.shell, platformCommand.command);
     return new Promise((resolve, reject) => {
       const child = spawn(invocation.executable, invocation.args, {
@@ -256,7 +261,10 @@ export class RepositoryRunService {
       try {
         killer = spawn(windowsSystemExecutable('taskkill.exe'), args, { windowsHide: true });
       } catch (error) {
-        this.appendSystemLine(run, `Could not ${force ? 'force-stop' : 'stop'} process tree: ${error instanceof Error ? error.message : String(error)}`);
+        this.appendSystemLine(
+          run,
+          nativeMessage('output.repositoryRun.couldNotValueProcessTreeDetail', { value: force ? 'force-stop' : 'stop', detail: nativeErrorMessage(error) }),
+        );
         if (!force) this.escalateStop(run);
         return;
       }
@@ -267,9 +275,11 @@ export class RepositoryRunService {
         this.appendSystemLine(run, message);
         if (!force) this.escalateStop(run);
       };
-      killer.once('error', (error) => handleFailure(`Could not ${force ? 'force-stop' : 'stop'} process tree: ${error.message}`));
+      killer.once('error', (error) =>
+        handleFailure(nativeMessage('output.repositoryRun.couldNotValueProcessTreeMessage', { value: force ? 'force-stop' : 'stop', message: error.message })),
+      );
       killer.once('close', (code) => {
-        if (code !== 0) handleFailure(`taskkill exited with code ${code ?? 'unknown'}.`);
+        if (code !== 0) handleFailure(nativeMessage('output.repositoryRun.taskkillExitedCodeValue', { value: code ?? 'unknown' }));
       });
       return;
     }
@@ -281,7 +291,7 @@ export class RepositoryRunService {
       try {
         child.kill(signal);
       } catch (error) {
-        this.appendSystemLine(run, `Could not send ${signal}: ${error instanceof Error ? error.message : String(error)}`);
+        this.appendSystemLine(run, nativeMessage('output.repositoryRun.couldNotSendSignalDetail', { signal, detail: nativeErrorMessage(error) }));
       }
     }
   }
@@ -293,11 +303,11 @@ export class RepositoryRunService {
       clearTimeout(run.stopTimer);
       run.stopTimer = null;
     }
-    this.appendSystemLine(run, 'Command did not stop in time; force-stopping it.');
+    this.appendSystemLine(run, nativeMessage('output.repositoryRun.commandDidNotStopInTimeForceStopping'));
     this.signalProcessTree(run, true);
     run.forceStopTimer = setTimeout(() => {
       if (run.status === 'running' && run.cancelled) {
-        this.appendSystemLine(run, 'Process termination could not be confirmed; marking the command as cancelled.');
+        this.appendSystemLine(run, nativeMessage('output.repositoryRun.processTerminationCouldNotConfirmedMarkingCommandAs'));
         if (run.child) this.blockNewRunsUntilExit(run.child);
         run.resolveActiveStep?.();
       }

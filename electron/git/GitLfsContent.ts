@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash } from 'node:crypto';
 import { parseGitLfsPointer, type GitLfsPointer } from '../../src/shared/ipc/gitLfs';
 import { detectRepositoryFileEncoding } from './RepositoryFileEncoding';
@@ -17,6 +18,6 @@ export function summarizeLfsContent(bytes: number, sample: Buffer): LfsContent {
 }
 export async function readLfsWorkingContent(filePath: string): Promise<LfsWorkingContent> {
   const { data, stat } = await readRepositoryFileBytes(filePath, LFS_SAMPLE_BYTES, true);
-  if (data.length !== Math.min(stat.size, LFS_SAMPLE_BYTES)) throw new Error('The file changed while reading its content sample.');
+  if (data.length !== Math.min(stat.size, LFS_SAMPLE_BYTES)) throw new NativeMessageError('backend.gitLfsContent.fileChangedWhileReadingContentSample');
   return { content: summarizeLfsContent(stat.size, data), mode: stat.mode, version: [stat.size, stat.mode, stat.mtimeMs, stat.ctimeMs, stat.ino] };
 }

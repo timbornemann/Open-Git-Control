@@ -93,7 +93,7 @@ const handleMcpToolsRoute = async (
 
 const routeApi = async (ctx: RequestContext): Promise<unknown> => {
   const [root, resource, idOrAction, nested] = ctx.segments;
-  if (root !== 'api') throw new ApiError(404, 'NOT_FOUND', 'Route not found.');
+  if (root !== 'api') throw new ApiError(404, 'NOT_FOUND', nativeMessage('backend.planningApiServer.routeNotFound'));
 
   if (!resource) {
     return apiIndex(ctx.baseUrl);
@@ -124,7 +124,7 @@ const routeApi = async (ctx: RequestContext): Promise<unknown> => {
   const mcpToolsRoute = await handleMcpToolsRoute(ctx, resource, idOrAction, nested);
   if (mcpToolsRoute.handled) return mcpToolsRoute.value;
 
-  throw new ApiError(404, 'NOT_FOUND', 'Route not found.');
+  throw new ApiError(404, 'NOT_FOUND', nativeMessage('backend.planningApiServer.routeNotFound'));
 };
 
 export async function startPlanningApiServer(options: PlanningApiServerOptions = {}): Promise<PlanningApiServerHandle> {

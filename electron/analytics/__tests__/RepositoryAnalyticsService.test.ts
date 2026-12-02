@@ -26,6 +26,8 @@ describe('offline repository analytics with real Git', () => {
       else {
         const result = await f.refresh();
         expect(result.project.unblamedFiles).toBe(1);
+        expect(result.warningKeys).toEqual(['output.repositoryAnalytics.someTextFilesCouldNotFullyAttributedBlame']);
+        expect(result.warningKeys).toHaveLength(result.warnings.length);
         expect(result.complete).toBe(false);
         expect(result.project.blamedLines).toBeGreaterThan(0);
       }

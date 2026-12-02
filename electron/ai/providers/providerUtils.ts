@@ -58,7 +58,8 @@ export async function fetchWithTimeout<T>(
       if (abortedByCancel || shouldCancel?.()) {
         throw new Error(nativeMessage('autoCommit.cancelled'));
       }
-      throw new Error(nativeMessage('provider.timeout', { seconds: Math.round(timeoutMs / 1000) }));
+      const seconds = Math.round(timeoutMs / 1000);
+      throw new Error(nativeMessage('provider.timeout', { seconds }));
     }
     throw error;
   } finally {

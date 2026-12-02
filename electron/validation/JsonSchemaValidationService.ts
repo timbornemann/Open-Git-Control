@@ -1,3 +1,4 @@
+import { nativeMessage, readNativeLanguage } from '../main-process/nativeMessage';
 import * as path from 'node:path';
 import { Worker } from 'node:worker_threads';
 import type { IpcResult } from '../../src/types/ipc';
@@ -13,13 +14,14 @@ export class JsonSchemaValidationService {
   constructor(private readonly options: Options = {}) {}
 
   async validate(input: unknown, signal?: AbortSignal): Promise<IpcResult<string[]>> {
-    if (!input || typeof input !== 'object') return failure('Invalid JSON Schema validation request.');
+    if (!input || typeof input !== 'object') return failure(nativeMessage('backend.jsonSchemaValidation.invalidJSONSchemaValidationRequest'));
     const { source, schemaSource } = input as Partial<JsonSchemaValidationRequest>;
-    if (typeof source !== 'string' || typeof schemaSource !== 'string') return failure('Invalid JSON Schema validation request.');
+    if (typeof source !== 'string' || typeof schemaSource !== 'string')
+      return failure(nativeMessage('backend.jsonSchemaValidation.invalidJSONSchemaValidationRequest'));
     if (source.length > JSON_SCHEMA_MAX_SOURCE_CHARS || schemaSource.length > JSON_SCHEMA_MAX_SCHEMA_CHARS)
-      return failure('JSON Schema validation input is too large.');
-    if (signal?.aborted) return failure('JSON Schema validation was cancelled.');
-    if (this.active >= 2) return failure('JSON Schema validation is busy. Try again shortly.');
+      return failure(nativeMessage('backend.jsonSchemaValidation.jsonSchemaValidationInputTooLarge'));
+    if (signal?.aborted) return failure(nativeMessage('backend.jsonSchemaValidation.jsonSchemaValidationCancelled'));
+    if (this.active >= 2) return failure(nativeMessage('backend.jsonSchemaValidation.jsonSchemaValidationBusyTryAgainShortly'));
     this.active++;
     try {
       return await this.run({ source, schemaSource }, signal);
@@ -35,11 +37,11 @@ export class JsonSchemaValidationService {
         task = this.options.createWorker
           ? this.options.createWorker(request)
           : new Worker(path.join(__dirname, 'jsonSchemaValidation.worker.js'), {
-              workerData: request,
+              workerData: { ...request, language: readNativeLanguage() },
               resourceLimits: { maxOldGenerationSizeMb: 128, stackSizeMb: 4 },
             });
       } catch {
-        resolve(failure('Could not start JSON Schema validation.'));
+        resolve(failure(nativeMessage('backend.jsonSchemaValidation.couldNotStartJSONSchemaValidation')));
         return;
       }
       let settled = false;
@@ -56,11 +58,14 @@ export class JsonSchemaValidationService {
             resolve(result);
           });
       };
-      const cancel = () => finish(failure('JSON Schema validation was cancelled.'));
-      const timer = setTimeout(() => finish(failure('JSON Schema validation timed out.')), this.options.timeoutMs ?? 10_000);
+      const cancel = () => finish(failure(nativeMessage('backend.jsonSchemaValidation.jsonSchemaValidationCancelled')));
+      const timer = setTimeout(
+        () => finish(failure(nativeMessage('backend.jsonSchemaValidation.jsonSchemaValidationTimedOut'))),
+        this.options.timeoutMs ?? 10_000,
+      );
       task.once('message', (result: IpcResult<string[]>) => finish(result));
-      task.once('error', () => finish(failure('JSON Schema validation worker failed.')));
-      task.once('exit', () => finish(failure('JSON Schema validation worker stopped unexpectedly.')));
+      task.once('error', () => finish(failure(nativeMessage('backend.jsonSchemaValidation.jsonSchemaValidationWorkerFailed'))));
+      task.once('exit', () => finish(failure(nativeMessage('backend.jsonSchemaValidation.jsonSchemaValidationWorkerStoppedUnexpectedly'))));
       signal?.addEventListener('abort', cancel, { once: true });
       if (signal?.aborted) cancel();
     });

@@ -1,4 +1,6 @@
-import { ipcMain, type IpcMainInvokeEvent } from 'electron';
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeMessage } from '../../nativeMessage';
+import { type IpcMainInvokeEvent } from 'electron';
 import type { GitHubService } from '../../../GitHubService';
 import { IpcChannel } from '../../../../src/types/ipcContract';
 import { githubReadFailure, assertGithubAuthenticated, getGithubApiErrorDetails, normalizePrState, toErrorMessage } from './githubHandlerUtils';
@@ -6,7 +8,9 @@ import { githubReadFailure, assertGithubAuthenticated, getGithubApiErrorDetails,
 const actionsError = (error: unknown, fallback: string): string => {
   const message = toErrorMessage(error, fallback);
   const { status } = getGithubApiErrorDetails(error);
-  return status === 403 || status === 404 ? `${message} Check repository Actions permissions and API limits.` : message;
+  return status === 403 || status === 404
+    ? nativeMessage('output.githubPullRequest.messageCheckRepositoryActionsPermissionsAndAPILimits', { message })
+    : message;
 };
 
 type RegisterGithubPullRequestHandlersDeps = {
@@ -14,7 +18,7 @@ type RegisterGithubPullRequestHandlersDeps = {
 };
 
 export function registerGithubPullRequestHandlers({ githubService }: RegisterGithubPullRequestHandlersDeps): void {
-  ipcMain.handle(IpcChannel.GithubGetPrs, async (_event: IpcMainInvokeEvent, owner: string, repo: string, state: string) => {
+  handleNativeRequest(IpcChannel.GithubGetPrs, async (_event: IpcMainInvokeEvent, owner: string, repo: string, state: string) => {
     const authError = assertGithubAuthenticated(githubService);
     if (authError) return authError;
 
@@ -22,11 +26,11 @@ export function registerGithubPullRequestHandlers({ githubService }: RegisterGit
       const prs = await githubService.getPullRequests(owner, repo, normalizePrState(state));
       return { success: true, data: prs };
     } catch (error: unknown) {
-      return githubReadFailure(error, 'Pull requests could not be loaded.');
+      return githubReadFailure(error, nativeMessage('backend.githubPullRequest.pullRequestsCouldNotLoaded'));
     }
   });
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GithubCreatePr,
     async (
       _event: IpcMainInvokeEvent,
@@ -46,12 +50,12 @@ export function registerGithubPullRequestHandlers({ githubService }: RegisterGit
         const pr = await githubService.createPullRequest(params.owner, params.repo, params.title, params.body, params.head, params.base);
         return { success: true, data: pr };
       } catch (error: unknown) {
-        return githubReadFailure(error, 'Pull request could not be created.');
+        return githubReadFailure(error, nativeMessage('backend.githubPullRequest.pullRequestCouldNotCreated'));
       }
     },
   );
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GithubGetWorkflowRuns,
     async (
       _event: IpcMainInvokeEvent,
@@ -74,12 +78,12 @@ export function registerGithubPullRequestHandlers({ githubService }: RegisterGit
         });
         return { success: true, data: runs };
       } catch (error: unknown) {
-        return githubReadFailure(error, 'Workflow runs could not be loaded.');
+        return githubReadFailure(error, nativeMessage('backend.githubPullRequest.workflowRunsCouldNotLoaded'));
       }
     },
   );
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GithubGetWorkflowRunsPage,
     async (
       _event: IpcMainInvokeEvent,
@@ -97,12 +101,12 @@ export function registerGithubPullRequestHandlers({ githubService }: RegisterGit
       try {
         return { success: true, data: await githubService.getWorkflowRunsPage(params.owner, params.repo, params) };
       } catch (error) {
-        return { success: false, error: actionsError(error, 'Workflow runs could not be loaded.') };
+        return { success: false, error: actionsError(error, nativeMessage('output.githubPullRequest.workflowRunsCouldNotLoaded')) };
       }
     },
   );
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GithubGetWorkflowJobsPage,
     async (
       _event: IpcMainInvokeEvent,
@@ -116,38 +120,41 @@ export function registerGithubPullRequestHandlers({ githubService }: RegisterGit
     ) => {
       const authError = assertGithubAuthenticated(githubService);
       if (authError) return authError;
-      if (!Number.isSafeInteger(params?.runId) || params.runId <= 0) return { success: false, error: 'Invalid workflow run.' };
+      if (!Number.isSafeInteger(params?.runId) || params.runId <= 0)
+        return { success: false, error: nativeMessage('backend.githubPullRequest.invalidWorkflowRun') };
       try {
         return { success: true, data: await githubService.getWorkflowJobsPage(params.owner, params.repo, params.runId, params.page, params.perPage) };
       } catch (error) {
-        return { success: false, error: actionsError(error, 'Workflow jobs could not be loaded.') };
+        return { success: false, error: actionsError(error, nativeMessage('output.githubPullRequest.workflowJobsCouldNotLoaded')) };
       }
     },
   );
 
-  ipcMain.handle(IpcChannel.GithubRerunFailedJobs, async (_event: IpcMainInvokeEvent, params: { owner: string; repo: string; runId: number }) => {
+  handleNativeRequest(IpcChannel.GithubRerunFailedJobs, async (_event: IpcMainInvokeEvent, params: { owner: string; repo: string; runId: number }) => {
     const authError = assertGithubAuthenticated(githubService);
     if (authError) return authError;
-    if (!Number.isSafeInteger(params?.runId) || params.runId <= 0) return { success: false, error: 'Invalid workflow run.' };
+    if (!Number.isSafeInteger(params?.runId) || params.runId <= 0)
+      return { success: false, error: nativeMessage('backend.githubPullRequest.invalidWorkflowRun') };
     try {
       return { success: true, data: await githubService.rerunFailedJobs(params.owner, params.repo, params.runId) };
     } catch (error) {
-      return { success: false, error: actionsError(error, 'Failed jobs could not be restarted. Check Actions write permission.') };
+      return { success: false, error: actionsError(error, nativeMessage('output.githubPullRequest.failedJobsCouldNotRestartedCheckActionsWrite')) };
     }
   });
 
-  ipcMain.handle(IpcChannel.GithubCancelWorkflowRun, async (_event: IpcMainInvokeEvent, params: { owner: string; repo: string; runId: number }) => {
+  handleNativeRequest(IpcChannel.GithubCancelWorkflowRun, async (_event: IpcMainInvokeEvent, params: { owner: string; repo: string; runId: number }) => {
     const authError = assertGithubAuthenticated(githubService);
     if (authError) return authError;
-    if (!Number.isSafeInteger(params?.runId) || params.runId <= 0) return { success: false, error: 'Invalid workflow run.' };
+    if (!Number.isSafeInteger(params?.runId) || params.runId <= 0)
+      return { success: false, error: nativeMessage('backend.githubPullRequest.invalidWorkflowRun') };
     try {
       return { success: true, data: await githubService.cancelWorkflowRun(params.owner, params.repo, params.runId) };
     } catch (error) {
-      return { success: false, error: actionsError(error, 'Workflow run could not be cancelled. Check Actions write permission.') };
+      return { success: false, error: actionsError(error, nativeMessage('output.githubPullRequest.workflowRunCouldNotCancelledCheckActionsWrite')) };
     }
   });
 
-  ipcMain.handle(IpcChannel.GithubGetStatusChecks, async (_event: IpcMainInvokeEvent, params: { owner: string; repo: string; ref: string }) => {
+  handleNativeRequest(IpcChannel.GithubGetStatusChecks, async (_event: IpcMainInvokeEvent, params: { owner: string; repo: string; ref: string }) => {
     const authError = assertGithubAuthenticated(githubService);
     if (authError) return authError;
 
@@ -155,11 +162,11 @@ export function registerGithubPullRequestHandlers({ githubService }: RegisterGit
       const checks = await githubService.getStatusChecks(params.owner, params.repo, params.ref);
       return { success: true, data: checks };
     } catch (error: unknown) {
-      return githubReadFailure(error, 'Status checks could not be loaded.');
+      return githubReadFailure(error, nativeMessage('backend.githubPullRequest.statusChecksCouldNotLoaded'));
     }
   });
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GithubMergePr,
     async (
       _event: IpcMainInvokeEvent,
@@ -179,7 +186,7 @@ export function registerGithubPullRequestHandlers({ githubService }: RegisterGit
       try {
         const pullNumber = Number(params?.pullNumber);
         if (!Number.isFinite(pullNumber) || pullNumber <= 0) {
-          return { success: false, error: 'Invalid pull request number.' };
+          return { success: false, error: nativeMessage('backend.githubPullRequest.invalidPullRequestNumber') };
         }
 
         const result = await githubService.mergePullRequest(
@@ -193,12 +200,12 @@ export function registerGithubPullRequestHandlers({ githubService }: RegisterGit
         );
 
         if (!result.merged) {
-          return { success: false, error: result.message || 'GitHub did not merge the pull request.' };
+          return { success: false, error: result.message || nativeMessage('backend.githubPullRequest.githubDidNotMergePullRequest') };
         }
 
         return { success: true, data: result };
       } catch (error: unknown) {
-        return githubReadFailure(error, 'Pull request could not be merged.');
+        return githubReadFailure(error, nativeMessage('backend.githubPullRequest.pullRequestCouldNotMerged'));
       }
     },
   );

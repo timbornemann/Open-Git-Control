@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash } from 'node:crypto';
 import type { PlannerItem, PlannerProject } from '../../src/types/projectPlanner';
 import { getOpenGitControlAssetPath } from './openGitControlDirectory';
@@ -16,13 +17,13 @@ export function loadWorkItem(repo: string, id: string) {
   const data = readRepositoryPlanningFile(workPlanningPath(repo), repo);
   const item = data.items.find((entry) => entry.id === id);
   const project = data.projects.find((entry) => entry.id === item?.projectId);
-  if (!item || !project) throw new Error('Planner task no longer exists in this repository.');
+  if (!item || !project) throw new NativeMessageError('backend.plannerWorkStore.plannerTaskNoLongerExistsInRepository');
   return { data, item, project, revision: workDigest(item) };
 }
 
 export function saveWorkItem(repo: string, item: PlannerItem, expectedRevision: string) {
   const current = loadWorkItem(repo, item.id);
-  if (current.revision !== expectedRevision) throw new Error('The task changed. Review the latest version before continuing.');
+  if (current.revision !== expectedRevision) throw new NativeMessageError('backend.plannerWorkStore.taskChangedReviewLatestVersionBeforeContinuing');
   const updated = { ...item, updatedAt: Math.max(Date.now(), current.item.updatedAt + 1) };
   const normalized = normalizeProjectPlannerData({ ...current.data, items: current.data.items.map((entry) => (entry.id === item.id ? updated : entry)) });
   writeRepositoryPlanningFile(workPlanningPath(repo), normalized);
@@ -35,11 +36,11 @@ export function carryWorkItem(repo: string, item: PlannerItem, project: PlannerP
   const data = readRepositoryPlanningFile(workPlanningPath(repo), repo);
   const existing = data.items.find((entry) => entry.id === item.id);
   if (data.projects.length && data.projects[0].id !== project.id)
-    throw new Error('The target branch has a different planning project. Reconcile it before assigning this task.');
+    throw new NativeMessageError('backend.plannerWorkStore.targetBranchHasDifferentPlanningProjectReconcileIt');
   if (existing && workDigest(workContent(existing)) !== workDigest(workContent(item)))
-    throw new Error('The target branch contains a conflicting version of this task. Reconcile it before assigning the branch.');
+    throw new NativeMessageError('backend.plannerWorkStore.targetBranchContainsConflictingVersionTaskReconcileIt');
   if (existing && allowedRevisions && !allowedRevisions.includes(workDigest(existing)))
-    throw new Error('The task changed during checkout. Review it before completing the assignment.');
+    throw new NativeMessageError('backend.plannerWorkStore.taskChangedDuringCheckoutReviewItBeforeCompleting');
   const updated = { ...item, updatedAt: Math.max(Date.now(), item.updatedAt + 1) };
   writeRepositoryPlanningFile(
     workPlanningPath(repo),

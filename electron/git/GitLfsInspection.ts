@@ -1,3 +1,5 @@
+import { nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
 import { setImmediate } from 'node:timers/promises';
@@ -19,9 +21,10 @@ export const lfsDigest = (value: unknown): string => createHash('sha256').update
 const fileExtension = (name: string): string | undefined => (/^\.[a-zA-Z0-9_-]+$/.test(path.posix.extname(name)) ? path.posix.extname(name) : undefined);
 
 export function validateLfsFile(file: GitLfsFileRequest): GitLfsFileRequest {
-  if (!file || !['staged', 'unstaged'].includes(file.source)) throw new Error('Invalid Git LFS file source.');
+  if (!file || !['staged', 'unstaged'].includes(file.source)) throw new NativeMessageError('backend.gitLfsInspection.invalidGitLFSFileSource');
   const normalized = path.posix.normalize(normalizeRepositoryRelativePath(file.path));
-  if (normalized.split('/').some((part) => part.toLowerCase().replace(/[. ]+$/, '') === '.git')) throw new Error('Git metadata is not a file target.');
+  if (normalized.split('/').some((part) => part.toLowerCase().replace(/[. ]+$/, '') === '.git'))
+    throw new NativeMessageError('backend.gitLfsInspection.gitMetadataNotFileTarget');
   return { path: normalized, source: file.source };
 }
 
@@ -154,7 +157,8 @@ export async function inspectLfsFiles(repoPath: string, input: GitLfsFileRequest
     });
   }
   if (blobCache) {
-    if (objectContext !== (await preview!.objectContext(repoPath, git))) throw new Error('Git object replacements changed during LFS inspection. Retry.');
+    if (objectContext !== (await preview!.objectContext(repoPath, git)))
+      throw new NativeMessageError('backend.gitLfsInspection.gitObjectReplacementsChangedDuringLFSInspectionRetry');
     blobCache.commit();
   }
   return result;
@@ -180,14 +184,15 @@ async function fileContent(
   let content = EMPTY_CONTENT;
   let diskPath: string | undefined, reason: string | undefined, diskVersion: number[] | undefined;
   try {
-    if (values.some((value) => value.stage !== '0')) throw new Error('Resolve the file conflict before using Git LFS.');
+    if (values.some((value) => value.stage !== '0')) throw new NativeMessageError('backend.gitLfsInspection.resolveFileConflictBeforeUsingGitLFS');
     if (['.gitattributes', '.gitmodules', '.lfsconfig', '.gitignore'].includes(path.posix.basename(file.path)))
-      throw new Error('Git control files cannot be stored in Git LFS.');
-    if (entry && !['100644', '100755'].includes(entry.mode)) throw new Error('Symlinks and submodules cannot be converted to Git LFS.');
+      throw new NativeMessageError('backend.gitLfsInspection.gitControlFilesCannotStoredInGitLFS');
+    if (entry && !['100644', '100755'].includes(entry.mode))
+      throw new NativeMessageError('backend.gitLfsInspection.symlinksAndSubmodulesCannotConvertedGitLFS');
     if (file.source === 'staged') {
-      if (!entry) throw new Error('The selected staged file no longer exists.');
+      if (!entry) throw new NativeMessageError('backend.gitLfsInspection.selectedStagedFileNoLongerExists');
       const blob = stagedSamples.get(entry.oid);
-      if (!blob) throw new Error('The selected staged blob cannot be read.');
+      if (!blob) throw new NativeMessageError('backend.gitLfsInspection.selectedStagedBlobCannotRead');
       content = blob;
     } else {
       diskPath = await resolver.existingWithoutSymlinks(file.path);
@@ -197,9 +202,9 @@ async function fileContent(
       mode = workingFileMode(mode, disk.mode, config);
       diskVersion = disk.version;
     }
-    if (!Number.isSafeInteger(content.bytes) || content.bytes < 0) throw new Error('Invalid file size.');
+    if (!Number.isSafeInteger(content.bytes) || content.bytes < 0) throw new NativeMessageError('backend.gitLfsInspection.invalidFileSize');
   } catch (error) {
-    reason = error instanceof Error ? error.message : String(error);
+    reason = nativeErrorMessage(error);
   }
   return { entry, mode, content, diskPath, diskVersion, reason };
 }
@@ -209,6 +214,6 @@ export async function indexFile(repoPath: string, filePath: string, git: Pick<Co
   const entries = output.split('\0').filter(Boolean);
   if (!entries.length) return null;
   const match = /^(100644|100755) ([a-f0-9]{40,64}) 0\t/.exec(entries[0]);
-  if (!match || entries.length !== 1) throw new Error('The attributes entry is conflicted or is not a regular file.');
+  if (!match || entries.length !== 1) throw new NativeMessageError('backend.gitLfsInspection.attributesEntryConflictedNotRegularFile');
   return { mode: match[1], oid: match[2] };
 }

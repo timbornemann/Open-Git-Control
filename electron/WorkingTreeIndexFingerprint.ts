@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../src/shared/nativeTranslation';
 import { StringDecoder } from 'node:string_decoder';
 import type { Hash } from 'node:crypto';
 import type { GitService } from './GitService';
@@ -11,7 +12,8 @@ export async function fingerprintWorkingTreeIndex(git: GitService, repo: string,
   const accept = (record: string) => {
     if (!record) return;
     const tab = record.indexOf('\t');
-    if (tab < 0 || !/^\d{6} [a-f0-9]{40,64} [0-3]$/.test(record.slice(0, tab))) throw new Error('Invalid Git index record.');
+    if (tab < 0 || !/^\d{6} [a-f0-9]{40,64} [0-3]$/.test(record.slice(0, tab)))
+      throw new NativeMessageError('backend.workingTreeIndexFingerprint.invalidGitIndexRecord');
     const file = record.slice(tab + 1);
     if (selected.has(file)) records.set(file, [...(records.get(file) || []), record]);
   };
@@ -30,12 +32,12 @@ export async function fingerprintWorkingTreeIndex(git: GitService, repo: string,
           accept(pending.slice(0, end));
           pending = pending.slice(end + 1);
         }
-        if (pending.length > 1024 * 1024) throw new Error('Git index record is too large.');
+        if (pending.length > 1024 * 1024) throw new NativeMessageError('backend.workingTreeIndexFingerprint.gitIndexRecordTooLarge');
       },
       signal || new AbortController().signal,
     );
     pending += decoder.end();
-    if (pending) throw new Error('Incomplete Git index record.');
+    if (pending) throw new NativeMessageError('backend.workingTreeIndexFingerprint.incompleteGitIndexRecord');
   } else {
     for (const [index, batch] of batches.entries()) {
       signal?.throwIfAborted();

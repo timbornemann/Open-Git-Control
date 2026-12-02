@@ -1,4 +1,7 @@
-import { BrowserWindow, WebContentsView, ipcMain, session, type WebContents } from 'electron';
+import { handleNativeRequest } from './handleNativeRequest';
+import { nativeMessage, readNativeLanguage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
+import { BrowserWindow, WebContentsView, session, type WebContents } from 'electron';
 import * as path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { TUTORIAL_CHANNELS, type TutorialLaunchContext } from '../../src/shared/tutorial/types';
@@ -14,12 +17,12 @@ type RunningTutorial = { view: WebContentsView; context: TutorialLaunchContext; 
 const running = new Map<number, RunningTutorial>();
 
 export function registerTutorialHandlers(store: TutorialProgressStore, isDev: boolean, mainProcessDir: string): void {
-  ipcMain.handle(TUTORIAL_CHANNELS.progress, () => store.snapshot());
-  ipcMain.handle(TUTORIAL_CHANNELS.acknowledge, () => store.acknowledge());
-  ipcMain.handle(TUTORIAL_CHANNELS.start, (event, input: unknown) => {
-    const request = resolveTutorialRequest(input);
+  handleNativeRequest(TUTORIAL_CHANNELS.progress, () => store.snapshot());
+  handleNativeRequest(TUTORIAL_CHANNELS.acknowledge, () => store.acknowledge());
+  handleNativeRequest(TUTORIAL_CHANNELS.start, (event, input: unknown) => {
+    const request = resolveTutorialRequest(input, readNativeLanguage());
     const parent = BrowserWindow.fromWebContents(event.sender);
-    if (!parent) return { success: false, error: 'Application window is unavailable.' };
+    if (!parent) return { success: false, error: nativeMessage('backend.tutorialHost.applicationWindowUnavailable') };
     const existing = running.get(parent.id);
     if (existing) {
       existing.view.webContents.focus();
@@ -113,19 +116,19 @@ export function registerTutorialHandlers(store: TutorialProgressStore, isDev: bo
   });
   const find = (contents: WebContents) => {
     const entry = [...running.values()].find((value) => value.view.webContents.id === contents.id);
-    if (!entry) throw new Error('Tutorial session is no longer active.');
+    if (!entry) throw new NativeMessageError('backend.tutorialHost.tutorialSessionNoLongerActive');
     return entry;
   };
-  ipcMain.handle(TUTORIAL_CHANNELS.context, (event) => find(event.sender).context);
-  ipcMain.handle(TUTORIAL_CHANNELS.ready, (event) => {
+  handleNativeRequest(TUTORIAL_CHANNELS.context, (event) => find(event.sender).context);
+  handleNativeRequest(TUTORIAL_CHANNELS.ready, (event) => {
     find(event.sender).ready();
   });
-  ipcMain.handle(TUTORIAL_CHANNELS.complete, (event, id: unknown) => {
+  handleNativeRequest(TUTORIAL_CHANNELS.complete, (event, id: unknown) => {
     find(event.sender);
-    if (typeof id !== 'string') throw new Error('Invalid chapter.');
+    if (typeof id !== 'string') throw new NativeMessageError('backend.tutorialHost.invalidChapter');
     return store.complete(id);
   });
-  ipcMain.handle(TUTORIAL_CHANNELS.close, (event, failed: unknown) => {
+  handleNativeRequest(TUTORIAL_CHANNELS.close, (event, failed: unknown) => {
     const active = find(event.sender);
     // Let invoke's reply reach the renderer before destroying its WebContents.
     setTimeout(() => active.close(failed === true), 50);

@@ -1,4 +1,6 @@
-import { ipcMain, type IpcMainInvokeEvent } from 'electron';
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
+import { type IpcMainInvokeEvent } from 'electron';
 import type { ReadRequest } from '../../../../src/shared/cache/resource';
 import { IpcChannel } from '../../../../src/types/ipcContract';
 import type { GitService } from '../../../GitService';
@@ -8,7 +10,7 @@ import { normalizeDiffPreviewArgs } from '../../diffPreviewPolicy';
 import { beginReadRequest } from '../../readRequests';
 
 export function registerGitDiffPreviewHandler({ gitService, commitStatsService }: { gitService: GitService; commitStatsService: CommitStatsService }) {
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitDiffPreview,
     async (
       event: IpcMainInvokeEvent,
@@ -34,7 +36,10 @@ export function registerGitDiffPreviewHandler({ gitService, commitStatsService }
         );
         return { success: true, data };
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : 'Git diff preview failed.' };
+        return {
+          success: false,
+          error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.gitDiffPreviewHandler.gitDiffPreviewFailed'),
+        };
       } finally {
         read.finish();
       }

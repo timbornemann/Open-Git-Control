@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { setImmediate } from 'node:timers/promises';
 import type { GitLfsPointer } from '../../src/shared/ipc/gitLfs';
 import type { GitRunOptions } from './GitProcessTypes';
@@ -29,7 +31,7 @@ type State = {
 type Transaction = Pick<State, 'namespace' | 'objects' | 'snapshots'> & { context: string; dirty: boolean };
 const objectLines = (data: Buffer): string[] => {
   const result = data.toString().trim().split('\n').filter(Boolean);
-  if (result.some((oid) => !gitObjectId.test(oid))) throw new Error('Invalid Git LFS inventory response.');
+  if (result.some((oid) => !gitObjectId.test(oid))) throw new NativeMessageError('backend.gitLfsInventory.invalidGitLFSInventoryResponse');
   return [...new Set(result)];
 };
 function abortable<T>(operation: Promise<T>, signal?: AbortSignal): Promise<T> {
@@ -50,7 +52,7 @@ export class GitLfsInventory {
   async read(repoPath: string, refs: string[], git: LfsObjectReader, requestedOptions: GitRunOptions = {}): Promise<GitLfsPointer[]> {
     requestedOptions.signal?.throwIfAborted();
     if (!refs.length) return [];
-    if (refs.some((oid) => !gitObjectId.test(oid))) throw new Error('Invalid Git LFS source revision.');
+    if (refs.some((oid) => !gitObjectId.test(oid))) throw new NativeMessageError('backend.gitLfsInventory.invalidGitLFSSourceRevision');
     const common = repositoryCommonDirectory(repoPath);
     const namespace = lfsInventoryHash(physicalPathKey(common ?? repoPath));
     let state = this.repositories.get(namespace);
@@ -129,7 +131,7 @@ export class GitLfsInventory {
     );
     const roots = new Map<string, 'commit' | 'tree' | 'blob'>();
     for (const info of resolved) {
-      if (!info || info.type === 'tag') throw new Error('Invalid Git LFS source revision.');
+      if (!info || info.type === 'tag') throw new NativeMessageError('backend.gitLfsInventory.invalidGitLFSSourceRevision');
       roots.set(info.oid, info.type);
     }
     const independent = [...roots.keys()].every((root) => transaction.snapshots.has(root))
@@ -140,13 +142,13 @@ export class GitLfsInventory {
       const inventory = await this.rootInventory(repo, root, roots.get(root)!, git, options, transaction);
       for (const { pointer } of inventory) {
         const existing = byOid.get(pointer.oid);
-        if (existing && existing.size !== pointer.size) throw new Error('Conflicting Git LFS object sizes.');
+        if (existing && existing.size !== pointer.size) throw new NativeMessageError('backend.gitLfsInventory.conflictingGitLFSObjectSizes');
         byOid.set(pointer.oid, pointer);
       }
     }
     options.signal?.throwIfAborted();
     if (context !== (await lfsHistoryContext(common, options)))
-      throw new Error('Repository history changed while inspecting Git LFS objects. Try the push again.');
+      throw new NativeMessageError('backend.gitLfsInventory.repositoryHistoryChangedWhileInspectingGitLFSObjects');
     if (context !== undefined) {
       if (transaction.dirty) {
         const document = this.boundedDocument(transaction);
@@ -168,10 +170,11 @@ export class GitLfsInventory {
       await git.runBuffer(repo, ['merge-base', '--independent', ...commits], {
         ...options,
         maxBytes: 65536,
-        tooLargeMessage: 'Too many Git LFS source revisions.',
+        tooLargeMessage: nativeMessage('output.gitLfsInventory.tooManyGitLFSSourceRevisions'),
       }),
     );
-    if (!independent.length || independent.some((oid) => !commits.includes(oid))) throw new Error('Invalid Git LFS source ancestry.');
+    if (!independent.length || independent.some((oid) => !commits.includes(oid)))
+      throw new NativeMessageError('backend.gitLfsInventory.invalidGitLFSSourceAncestry');
     return [...independent, ...[...roots].filter(([, kind]) => kind !== 'commit').map(([oid]) => oid)];
   }
 
@@ -197,10 +200,10 @@ export class GitLfsInventory {
       ...options,
       input: `${[root, ...available.map((snapshot) => `^${snapshot.root}`)].join('\n')}\n`,
       maxBytes: 16 * 1024 * 1024,
-      tooLargeMessage: 'Git LFS ancestry exceeds its inventory limit.',
+      tooLargeMessage: nativeMessage('output.gitLfsInventory.gitLFSAncestryExceedsInventoryLimit'),
     });
     const lines = graph.toString().trim().split('\n').filter(Boolean);
-    if (lines.some((line) => !gitObjectId.test(line.replace(/^-/, '')))) throw new Error('Invalid Git LFS source ancestry.');
+    if (lines.some((line) => !gitObjectId.test(line.replace(/^-/, '')))) throw new NativeMessageError('backend.gitLfsInventory.invalidGitLFSSourceAncestry');
     const boundaries = new Set(lines.filter((line) => line.startsWith('-')).map((line) => line.slice(1)));
     return available.filter((snapshot) => boundaries.has(snapshot.root));
   }
@@ -235,10 +238,10 @@ export class GitLfsInventory {
         ...options,
         input: `${[root, ...bases.map((base) => `^${base.root}`)].join('\n')}\n`,
         maxBytes: 64 * 1024 * 1024,
-        tooLargeMessage: 'Git LFS object inventory exceeded its limit.',
+        tooLargeMessage: nativeMessage('output.gitLfsInventory.gitLFSObjectInventoryExceededLimit'),
       }),
     );
-    if (!objects.includes(root)) throw new Error('Incomplete Git LFS object inventory.');
+    if (!objects.includes(root)) throw new NativeMessageError('backend.gitLfsInventory.incompleteGitLFSObjectInventory');
     const known = new Map<string, GitLfsPointer | null>();
     for (const oid of objects) {
       const value = transaction.objects.get(oid);
@@ -264,7 +267,7 @@ export class GitLfsInventory {
       remember,
     );
     await remember(known);
-    if (classifiedCount !== objects.length) throw new Error('Incomplete Git LFS object classification.');
+    if (classifiedCount !== objects.length) throw new NativeMessageError('backend.gitLfsInventory.incompleteGitLFSObjectClassification');
     const inventory = [...pointers].map(([blob, pointer]) => ({ blob, pointer }));
     if (inventory.length <= MAX_LFS_CACHE_OBJECTS) transaction.snapshots.set(root, { root, kind, pointers: inventory });
     while (transaction.snapshots.size > MAX_LFS_SNAPSHOTS) transaction.snapshots.delete(transaction.snapshots.keys().next().value!);

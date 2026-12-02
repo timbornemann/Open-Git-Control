@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { readStorageJson, assertManagedPath } from './storageSafety';
@@ -24,17 +25,19 @@ export function repositoryMetadataOwners(root: string): Map<string, string> {
   ]) {
     try {
       const data = readStorageJson(root, path.join(root, name)) as Json;
-      if (!data || !(name === 'repository-remotes.json' ? [1, 2] : [1]).includes(data.version)) throw new Error(`Unsupported ${name}.`);
+      if (!data || !(name === 'repository-remotes.json' ? [1, 2] : [1]).includes(data.version))
+        throw new NativeMessageError('backend.storageMetadata.unsupportedName', { name });
       if (name === 'repository-remotes.json' || name === 'repository-ui-state.json' || name === 'run-approvals.json') {
-        if (!data.repositories || typeof data.repositories !== 'object' || Array.isArray(data.repositories)) throw new Error(`Invalid ${name}.`);
+        if (!data.repositories || typeof data.repositories !== 'object' || Array.isArray(data.repositories))
+          throw new NativeMessageError('backend.storageMetadata.invalidName', { name });
         if (name === 'repository-ui-state.json' && !Object.values(data.repositories).every(isRepositoryUiPreferences))
-          throw new Error('Unsupported UI preferences.');
+          throw new NativeMessageError('backend.repositoryLocationMetadata.unsupportedUIPreferences');
         Object.keys(data.repositories).forEach(add);
       } else if (name === 'repository-publications.json') {
-        if (data.version !== 1 || !Array.isArray(data.publications)) throw new Error(`Invalid ${name}.`);
+        if (data.version !== 1 || !Array.isArray(data.publications)) throw new NativeMessageError('backend.storageMetadata.invalidName', { name });
         data.publications.forEach((record: Json) => add(record.selection?.repoPath));
       } else {
-        if (data.version !== 1 || !Array.isArray(data.repositories)) throw new Error(`Invalid ${name}.`);
+        if (data.version !== 1 || !Array.isArray(data.repositories)) throw new NativeMessageError('backend.storageMetadata.invalidName', { name });
         data.repositories.forEach((record: Json) => add(record.path));
       }
     } catch (error) {
@@ -57,21 +60,23 @@ export function protectedRepositoryReferences(root: string): Set<string> {
     [
       'project-planner.json',
       (data: Json) => {
-        if (data.version !== 1 || !Array.isArray(data.projects) || !Array.isArray(data.items)) throw new Error('Invalid planning data.');
+        if (data.version !== 1 || !Array.isArray(data.projects) || !Array.isArray(data.items))
+          throw new NativeMessageError('backend.storageMetadata.invalidPlanningData');
         return data.projects.map((project: Json) => project.repoPath);
       },
     ],
     [
       'repository-publications.json',
       (data: Json) => {
-        if (data.version !== 1 || !Array.isArray(data.publications)) throw new Error('Invalid publication records.');
+        if (data.version !== 1 || !Array.isArray(data.publications)) throw new NativeMessageError('backend.storageMetadata.invalidPublicationRecords');
         return data.publications.filter((record: Json) => record.stage !== 'complete').map((record: Json) => record.selection?.repoPath);
       },
     ],
     [
       'secret-scan-allowlist-migration.json',
       (data: Json) => {
-        if (data.version !== 1 || !Array.isArray(data.repositories) || !Array.isArray(data.rules)) throw new Error('Invalid migration records.');
+        if (data.version !== 1 || !Array.isArray(data.repositories) || !Array.isArray(data.rules))
+          throw new NativeMessageError('backend.storageMetadata.invalidMigrationRecords');
         return data.repositories.filter((record: Json) => record.complete !== true).map((record: Json) => record.path);
       },
     ],
@@ -81,7 +86,7 @@ export function protectedRepositoryReferences(root: string): Set<string> {
       const data = readStorageJson(root, path.join(root, name)) as Json;
       for (const repo of select(data)) {
         if (repo == null && name === 'project-planner.json') continue;
-        if (typeof repo !== 'string' || !path.isAbsolute(repo)) throw new Error(`Unclear repository owner in ${name}.`);
+        if (typeof repo !== 'string' || !path.isAbsolute(repo)) throw new NativeMessageError('backend.storageMetadata.unclearRepositoryOwnerInName', { name });
         protectedPaths.add(repositoryPathKey(repo));
       }
     } catch (error) {
@@ -112,13 +117,13 @@ export function pruneRepositoryMetadata(root: string, expired: Set<string>, dryR
     const before = JSON.stringify(data);
     if (name === 'repository-remotes.json' || name === 'repository-ui-state.json' || name === 'run-approvals.json') {
       if (!(name === 'repository-remotes.json' ? [1, 2] : [1]).includes(data.version) || !data.repositories || Array.isArray(data.repositories))
-        throw new Error(`Unsupported ${name}.`);
+        throw new NativeMessageError('backend.storageMetadata.unsupportedName', { name });
       for (const repo of Object.keys(data.repositories)) if (expired.has(repositoryPathKey(repo))) delete data.repositories[repo];
     } else if (name === 'repository-publications.json') {
-      if (data.version !== 1 || !Array.isArray(data.publications)) throw new Error('Unsupported publication records.');
+      if (data.version !== 1 || !Array.isArray(data.publications)) throw new NativeMessageError('backend.storageMetadata.unsupportedPublicationRecords');
       data.publications = data.publications.filter((record: Json) => record.stage !== 'complete' || !expired.has(repositoryPathKey(record.selection.repoPath)));
     } else {
-      if (data.version !== 1 || !Array.isArray(data.repositories)) throw new Error('Unsupported migration journal.');
+      if (data.version !== 1 || !Array.isArray(data.repositories)) throw new NativeMessageError('backend.storageMetadata.unsupportedMigrationJournal');
       data.repositories = data.repositories.filter((record: Json) => record.complete !== true || !expired.has(repositoryPathKey(record.path)));
     }
     if (JSON.stringify(data) !== before) {

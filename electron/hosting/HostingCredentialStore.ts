@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { app, safeStorage } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -54,9 +55,11 @@ export class HostingCredentialStore {
     if (!isSecureStorageAvailable()) return;
     try {
       const envelope = JSON.parse(fs.readFileSync(this.filePath(), 'utf8')) as EncryptedPayload;
-      if (envelope.version !== 1 || typeof envelope.encrypted !== 'string') throw new Error('Unsupported credential envelope.');
+      if (envelope.version !== 1 || typeof envelope.encrypted !== 'string')
+        throw new NativeMessageError('backend.hostingCredentialStore.unsupportedCredentialEnvelope');
       const payload = JSON.parse(safeStorage.decryptString(Buffer.from(envelope.encrypted, 'base64'))) as CredentialPayload;
-      if (payload.version !== 1 || !payload.entries || typeof payload.entries !== 'object') throw new Error('Unsupported credential payload.');
+      if (payload.version !== 1 || !payload.entries || typeof payload.entries !== 'object')
+        throw new NativeMessageError('backend.hostingCredentialStore.unsupportedCredentialPayload');
       for (const [id, credential] of Object.entries(payload.entries)) {
         if (id && validCredential(credential)) {
           this.entries.set(id, credential);
@@ -83,7 +86,7 @@ export class HostingCredentialStore {
 
   set(connectionId: string, credential: HostingCredential): boolean {
     this.load();
-    if (!connectionId || !validCredential(credential)) throw new Error('Invalid hosting credential.');
+    if (!connectionId || !validCredential(credential)) throw new NativeMessageError('backend.hostingCredentialStore.invalidHostingCredential');
     const previous = this.entries.get(connectionId);
     const wasPersistent = this.persistentIds.has(connectionId);
     this.entries.set(connectionId, { ...credential });
@@ -114,10 +117,11 @@ export class HostingCredentialStore {
     this.unregisterSecrets.get(connectionId)?.();
     this.unregisterSecrets.delete(connectionId);
     this.persistentIds.delete(connectionId);
-    if (this.loadFailure) throw new Error('The credential store is unreadable and was preserved. The current session was cleared.');
+    if (this.loadFailure) throw new NativeMessageError('backend.hostingCredentialStore.credentialStoreUnreadableAndPreservedCurrentSessionCleared');
     // Never report successful logout while an on-disk token remains usable.
     if (!isSecureStorageAvailable()) {
-      if (fs.existsSync(this.filePath())) throw new Error('Encrypted credential storage is unavailable. Saved credentials could not be removed.');
+      if (fs.existsSync(this.filePath()))
+        throw new NativeMessageError('backend.hostingCredentialStore.encryptedCredentialStorageUnavailableSavedCredentialsCouldNot');
       return;
     }
     this.persist();

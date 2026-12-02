@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { TrackWithGitLfsRequest } from '../../src/shared/ipc/gitLfs';
 import { inspectLfsFiles, type LfsInspection, type LfsReader } from './GitLfsInspection';
 
@@ -14,7 +15,7 @@ export async function inspectLfsTrackingTargets(request: TrackWithGitLfsRequest,
     git.run(request.repoPath, ['ls-files', '--unmerged', '-z']),
   ]);
   if (conflicts.split('\0').some((entry) => entry && matches(entry.slice(entry.indexOf('\t') + 1))))
-    throw new Error('Resolve conflicts in matching files before staging this file type.');
+    throw new NativeMessageError('backend.gitLfsTracking.resolveConflictsInMatchingFilesBeforeStagingFile');
   const stagedPaths = new Set(staged.split('\0'));
   const paths = [...new Set([...files.split('\0').filter((file) => file && matches(file)), selected.state.path])].sort();
   const targets = paths.map((file) =>
@@ -24,6 +25,6 @@ export async function inspectLfsTrackingTargets(request: TrackWithGitLfsRequest,
   );
   const inspected = await inspectLfsFiles(request.repoPath, targets, git);
   if (inspected.find((file) => file.state.path === selected.state.path)?.contentVersion !== selected.contentVersion)
-    throw new Error('The selected content changed during preparation.');
+    throw new NativeMessageError('backend.gitLfsTracking.selectedContentChangedDuringPreparation');
   return inspected.filter((file) => file.state.eligible);
 }

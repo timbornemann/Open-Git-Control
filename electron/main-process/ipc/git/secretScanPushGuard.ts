@@ -1,6 +1,9 @@
+import { normalizePushArgs, preflightSources, pushArgsKey } from './pushScanArgs';
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
+import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
 import { repositorySecretScanAllowlistService, type RepositorySecretScanAllowlistReader } from '../../repositorySecretScanAllowlist';
 import { createHash } from 'crypto';
-import { ipcMain } from 'electron';
 import type { GitService } from '../../../GitService';
 import type { SecretScanService, SecretScanResult } from '../../../SecretScanService';
 import { redactGitSensitiveText } from '../../../git/GitErrorFormatter';
@@ -59,20 +62,9 @@ const senderIdOf = (event: any): number | null => {
   return typeof id === 'number' ? id : null;
 };
 
-const normalizePushArgs = (rawArgs: unknown[]): string[] => rawArgs.filter((arg): arg is string => typeof arg === 'string');
-const preflightSources = (args: unknown): string[] =>
-  Array.isArray(args)
-    ? normalizePushArgs(args)
-        .slice(1)
-        .map((arg) => arg.split(':')[0])
-    : [];
 const outgoingScanCommits = (scope: PushSecretScanScope | null) => (scope ? [...scope.historyCommits, ...scope.tagCommits] : undefined);
-const pushArgsKey = (rawArgs: unknown[]): string =>
-  createHash('sha256')
-    .update(JSON.stringify(normalizePushArgs(rawArgs)), 'utf8')
-    .digest('hex');
-const PUSH_STATE_CHANGED_ERROR = 'Repository state changed after the secret scan. Run the secret scan again before pushing.';
-const PUSH_STATE_VERIFICATION_ERROR = 'Repository state could not be verified. Run the secret scan again before pushing.';
+const PUSH_STATE_CHANGED_ERROR = 'secretScan.pushChanged';
+const PUSH_STATE_VERIFICATION_ERROR = 'secretScan.pushUnverified';
 
 const completedScanProgress = (result: SecretScanResult) => ({
   phase: 'complete' as const,
@@ -88,7 +80,7 @@ async function immutablePushHead(gitService: GitService, repoPath: string) {
   const result = await gitService.runner.runResult(repoPath, ['rev-parse', '--verify', 'HEAD']);
   if (result.exitCode === 0) return result.stdout.trim();
   if ([1, 128].includes(result.exitCode)) return 'unresolved-head'; // Explicit source branches can be pushed from an unborn HEAD.
-  throw new Error(PUSH_STATE_VERIFICATION_ERROR);
+  throw new NativeMessageError(PUSH_STATE_VERIFICATION_ERROR);
 }
 
 /**
@@ -130,7 +122,7 @@ const readPushStateFingerprint = async (
     return hash.digest('hex');
   } catch {
     // Git/config diagnostics can contain credentials. Never echo them here.
-    throw new Error(PUSH_STATE_VERIFICATION_ERROR);
+    throw new NativeMessageError(PUSH_STATE_VERIFICATION_ERROR);
   }
 };
 
@@ -163,7 +155,7 @@ export function registerSecretScanPushGuard({
     const ensureActive = () => {
       repoJob.ensureActive();
       controller.signal.throwIfAborted();
-      if (repoJobRegistry.getGeneration() !== repoJob.generation) throw new Error(PUSH_STATE_CHANGED_ERROR);
+      if (repoJobRegistry.getGeneration() !== repoJob.generation) throw new NativeMessageError(PUSH_STATE_CHANGED_ERROR);
       requireActiveRepositoryPath(repoJob.repoPath, gitService.getRepoPath(), IpcChannel.GitScanPushSecrets);
     };
     const scope =
@@ -207,7 +199,7 @@ export function registerSecretScanPushGuard({
     try {
       repoPath = requireActiveRepositoryPath(params.repoPath, gitService.getRepoPath(), IpcChannel.GitScanPushSecrets);
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : 'Repository path is required.' };
+      return { success: false, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.git.repositoryPathRequired') };
     }
     const repoJob = repoJobRegistry.begin(repoPath);
     let resumePreflight = () => {};
@@ -222,7 +214,7 @@ export function registerSecretScanPushGuard({
       id: jobId,
       operation,
       status: 'start',
-      message: 'Secret scan started.',
+      message: nativeMessage('backend.secretScanCommitGuard.secretScanStarted'),
       details: { ...progressContext, secretScan: { phase: 'preparing', checkedLines: 0 } },
       timestamp: Date.now(),
     });
@@ -253,7 +245,7 @@ export function registerSecretScanPushGuard({
             id: jobId,
             operation,
             status: 'progress',
-            message: `Secret scan checked ${progress.checkedLines} added line(s).`,
+            message: nativeMessage('secretScan.checkedLines', { checkedLines: progress.checkedLines }),
             details: { ...progressContext, checkedLines: progress.checkedLines, secretScan: progress },
             timestamp: Date.now(),
           });
@@ -261,13 +253,13 @@ export function registerSecretScanPushGuard({
       });
       await pushScanScope?.assertCurrent(false);
       allowlistReader.assertVersion(repoJob.repoPath, allowlist.version);
-      if (scanStrictness !== readSettingsWithMigration().secretScanStrictness) throw new Error(PUSH_STATE_CHANGED_ERROR);
+      if (scanStrictness !== readSettingsWithMigration().secretScanStrictness) throw new NativeMessageError(PUSH_STATE_CHANGED_ERROR);
       ensureActive();
 
       const stateFingerprintAfter = bindsPushState ? await readPushStateFingerprint(gitService, repoJob.repoPath, allowlistReader, immutablePlan) : null;
       repoJob.ensureActive();
       if (stateFingerprintBefore !== stateFingerprintAfter) {
-        throw new Error(PUSH_STATE_CHANGED_ERROR);
+        throw new NativeMessageError(PUSH_STATE_CHANGED_ERROR);
       }
 
       const findingCount = result.findings.length;
@@ -282,7 +274,7 @@ export function registerSecretScanPushGuard({
           hasFindings: findingCount > 0,
           immutablePlan,
           verifyRemote: async (checkRemote = true) => {
-            if (scanStrictness !== readSettingsWithMigration().secretScanStrictness) throw new Error(PUSH_STATE_CHANGED_ERROR);
+            if (scanStrictness !== readSettingsWithMigration().secretScanStrictness) throw new NativeMessageError(PUSH_STATE_CHANGED_ERROR);
             await pushScanScope?.assertCurrent(checkRemote);
             allowlistReader.assertVersion(repoJob.repoPath, allowlist.version);
           },
@@ -295,7 +287,10 @@ export function registerSecretScanPushGuard({
         id: jobId,
         operation,
         status: 'done',
-        message: findingCount > 0 ? `Secret scan found ${findingCount} hit(s) in ${filesWithFindings} file(s).` : 'Secret scan finished with no hits.',
+        message:
+          findingCount > 0
+            ? nativeMessage('secretScan.hits', { count: findingCount, fileCount: filesWithFindings })
+            : nativeMessage('backend.secretScanCommitGuard.secretScanFinishedNoHits'),
         details: {
           ...progressContext,
           secretScan: completedScanProgress(result),
@@ -315,13 +310,15 @@ export function registerSecretScanPushGuard({
     } catch (error: any) {
       const cancelled = controller.signal.aborted;
       const safeError =
-        error?.message === PUSH_STATE_CHANGED_ERROR || error?.message === PUSH_STATE_VERIFICATION_ERROR
-          ? error.message
+        error instanceof NativeMessageError && (error.nativeKey === PUSH_STATE_CHANGED_ERROR || error.nativeKey === PUSH_STATE_VERIFICATION_ERROR)
+          ? nativeErrorMessage(error)
           : cancelled
-            ? 'Secret scan cancelled.'
+            ? nativeMessage('output.secretScanPushGuard.secretScanCancelled')
             : error?.name === 'AbortError'
-              ? 'Secret scan failed because a required Git read was interrupted.'
-              : redactGitSensitiveText(error?.message || 'Secret scan failed.');
+              ? nativeMessage('output.secretScanPushGuard.secretScanFailedBecauseRequiredGitReadInterrupted')
+              : redactGitSensitiveText(
+                  (error instanceof Error ? nativeErrorMessage(error) : error?.message) || nativeMessage('output.secretScanCommitGuard.secretScanFailed'),
+                );
       emitJobEvent(event.sender, {
         id: jobId,
         operation,
@@ -366,9 +363,12 @@ export function registerSecretScanPushGuard({
           await approval.verifyRemote?.();
           return null;
         }
-        return { success: false, error: PUSH_STATE_CHANGED_ERROR };
+        return { success: false, error: nativeMessage(PUSH_STATE_CHANGED_ERROR) };
       } catch (error) {
-        return { success: false, error: error instanceof Error ? redactGitSensitiveText(error.message) : PUSH_STATE_VERIFICATION_ERROR };
+        return {
+          success: false,
+          error: error instanceof Error ? redactGitSensitiveText(nativeErrorMessage(error)) : nativeMessage(PUSH_STATE_VERIFICATION_ERROR),
+        };
       }
     }
 
@@ -379,23 +379,26 @@ export function registerSecretScanPushGuard({
     });
     if (!scanResult.success || !scanResult.data) return scanResult as { success: false; error: string };
     if (scanResult.data.historyScanIncomplete)
-      return { success: false, error: 'The push history could not be fully scanned. Run the secret scan again before pushing.' };
+      return { success: false, error: nativeMessage('backend.secretScanPushGuard.pushHistoryCouldNotFullyScannedRunSecret') };
     if (scanResult.data.findings.length === 0) return null;
 
     try {
       requireActiveRepositoryPath(expectedRepoPath, gitService.getRepoPath(), 'git:command push secret-scan approval');
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : 'Requested repository is not the active repository.' };
+      return {
+        success: false,
+        error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.secretScanPushGuard.requestedRepositoryNotActiveRepository'),
+      };
     }
 
-    return { success: false, error: 'Potential secrets were detected. Confirm the in-app dialog before pushing.' };
+    return { success: false, error: nativeMessage('backend.secretScanPushGuard.potentialSecretsWereDetectedConfirmInAppDialog') };
   };
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitScanPushSecrets,
     async (event: any, params: { includeTags?: unknown; repoPath?: unknown; pushArgs?: unknown; progressId?: unknown } = {}) => {
       if (typeof params.repoPath !== 'string' || !params.repoPath.trim()) {
-        return { success: false, error: 'Repository path is required.' };
+        return { success: false, error: nativeMessage('backend.git.repositoryPathRequired') };
       }
       const result = await scanPushSecrets(event, {
         includeTags: params.includeTags,
@@ -408,7 +411,7 @@ export function registerSecretScanPushGuard({
     },
   );
 
-  ipcMain.handle(IpcChannel.GitApproveSecretScanPush, async (event: any, pushArgs: unknown, requestedRepoPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitApproveSecretScanPush, async (event: any, pushArgs: unknown, requestedRepoPath?: unknown) => {
     if (typeof requestedRepoPath !== 'string' || !requestedRepoPath.trim()) {
       return { success: false };
     }
@@ -454,9 +457,9 @@ export function registerSecretScanPushGuard({
     return { success: true };
   });
 
-  ipcMain.handle(IpcChannel.GitCancelSecretScan, async (_event: unknown, requestedRepoPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitCancelSecretScan, async (_event: unknown, requestedRepoPath?: unknown) => {
     if (typeof requestedRepoPath !== 'string' || !requestedRepoPath.trim()) {
-      return { success: false, cancelled: false, error: 'Repository path is required.' };
+      return { success: false, cancelled: false, error: nativeMessage('backend.git.repositoryPathRequired') };
     }
     try {
       requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitCancelSecretScan);
@@ -464,7 +467,7 @@ export function registerSecretScanPushGuard({
       return {
         success: false,
         cancelled: false,
-        error: error instanceof Error ? error.message : 'Requested repository is not the active repository.',
+        error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.secretScanPushGuard.requestedRepositoryNotActiveRepository'),
       };
     }
     const cancelled = Boolean(activeSecretScanController);

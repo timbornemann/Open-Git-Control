@@ -53,7 +53,7 @@ describe('updater original-source policy', () => {
   it('rejects embedded blockmap fields on Windows installers', () => {
     const info = { ...fixtureManifest('windows'), tag: `v${fixtureVersion}` };
     info.files[0].blockMapSize = 1;
-    expect(() => assertOfficialUpdateInfo(info, 'win32')).toThrow('Release-Metadaten');
+    expect(() => assertOfficialUpdateInfo(info, 'win32')).toThrow('release metadata');
   });
 
   it.each(['url', 'tag', 'sha512', 'size', 'path', 'packages', 'version', 'files'])('rejects unsafe %s in metadata before downloading', (key) => {
@@ -66,6 +66,6 @@ describe('updater original-source policy', () => {
     if (key === 'packages') info.packages = { x64: { path: 'https://evil.example/payload.7z' } };
     if (key === 'version') info.version = '2.4.6-beta.1';
     if (key === 'files') info.files = [];
-    expect(() => assertOfficialUpdateInfo(info, 'win32')).toThrow('Release-Metadaten');
+    expect(() => assertOfficialUpdateInfo(info, 'win32')).toThrow('release metadata');
   });
 });

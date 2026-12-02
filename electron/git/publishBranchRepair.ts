@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { assertManagedPathAsync } from '../main-process/storageSafety';
@@ -43,7 +44,8 @@ export async function preflightBranchRepair(publication: Publication, commonDir:
     await fs.mkdir(path.dirname(refFile), { recursive: true });
     await fs.writeFile(refFile, `${oid}\n`);
   }
-  if ((await run(['rev-parse', '--verify', 'HEAD^{commit}'])) !== oid) throw new Error('The repaired copy does not resolve to the chosen commit.');
+  if ((await run(['rev-parse', '--verify', 'HEAD^{commit}'])) !== oid)
+    throw new NativeMessageError('backend.publishBranchRepair.repairedCopyDoesNotResolveChosenCommit');
   await run(['fsck', '--full', '--no-dangling']);
   if (!repo.bare) {
     // Preserve Git's status interpretation in the copy without invoking external clean filters.
@@ -61,7 +63,7 @@ export async function preflightBranchRepair(publication: Publication, commonDir:
 async function acquireGitLock(root: string, file: string, mode = 0o600) {
   await assertManagedPathAsync(root, file);
   const handle = await fs.open(file, 'wx', mode).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === 'EEXIST') throw new Error(`Another Git operation is holding ${path.basename(file)}.`);
+    if (error.code === 'EEXIST') throw new NativeMessageError('backend.publishBranchRepair.anotherGitOperationHoldingValue', { value: path.basename(file) });
     throw error;
   });
   const identity = await handle.stat({ bigint: true });
@@ -74,7 +76,8 @@ async function acquireGitLock(root: string, file: string, mode = 0o600) {
   const validate = async () => {
     await assertManagedPathAsync(root, file);
     const actual = await fs.lstat(file, { bigint: true });
-    if (!actual.isFile() || actual.dev !== identity.dev || actual.ino !== identity.ino) throw new Error('The Git lock changed.');
+    if (!actual.isFile() || actual.dev !== identity.dev || actual.ino !== identity.ino)
+      throw new NativeMessageError('backend.publishBranchRepair.gitLockChanged');
   };
   return {
     handle,
@@ -112,7 +115,7 @@ export async function publishBranchRepair(git: GitRunner, publication: Publicati
           path.relative(commonDir, repo.commonDir) ||
           (await readRepairBasis(repo, ref, signal)).stamp !== basis.stamp
         )
-          throw new Error('The branch or index changed. Inspect it again.');
+          throw new NativeMessageError('backend.branchRecovery.branchIndexChangedInspectItAgain');
         ensureActive();
       };
       await check();
@@ -121,7 +124,8 @@ export async function publishBranchRepair(git: GitRunner, publication: Publicati
         await check();
         if (bundleFile) await writer.run(repo.repoPath, ['bundle', 'unbundle', bundleFile], persistentOptions);
         await check();
-        if ((await writer.run(repo.repoPath, ['cat-file', '-t', oid], persistentOptions)) !== 'commit') throw new Error('The chosen commit is unavailable.');
+        if ((await writer.run(repo.repoPath, ['cat-file', '-t', oid], persistentOptions)) !== 'commit')
+          throw new NativeMessageError('backend.publishBranchRepair.chosenCommitUnavailable');
         if (reason === 'broken-ref') {
           const current = await fs.lstat(refPath);
           const refLockPath = `${refPath}.lock`;
@@ -163,7 +167,7 @@ export async function publishBranchRepair(git: GitRunner, publication: Publicati
           );
         }
         const verified = await writer.run(repo.repoPath, ['rev-parse', '--verify', 'HEAD^{commit}'], { ...persistentOptions, ignoreAbort: true });
-        if (verified !== oid) throw new Error('The live repository did not resolve to the repaired commit.');
+        if (verified !== oid) throw new NativeMessageError('backend.publishBranchRepair.liveRepositoryDidNotResolveRepairedCommit');
       } finally {
         await headLock.release();
       }

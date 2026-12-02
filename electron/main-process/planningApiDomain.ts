@@ -1,3 +1,4 @@
+import { nativeMessage } from './nativeMessage';
 import type { PlannerItem, PlannerItemInput, PlannerPriority, PlannerProject, PlannerStatus } from './projectPlannerStore';
 import {
   PLANNER_PRIORITIES,
@@ -33,12 +34,12 @@ const isGitWorkingTreeRoot = (repoPath: string): boolean => {
 export const ensureApiRepositoryProject = (value: unknown): PlannerProject => {
   const repoPath = cleanString(value);
   if (!repoPath || !path.isAbsolute(repoPath)) {
-    throw new ApiError(400, 'REPOSITORY_PATH_INVALID', 'repoPath must be an absolute repository path.');
+    throw new ApiError(400, 'REPOSITORY_PATH_INVALID', nativeMessage('backend.planningApiDomain.repopathMustAbsoluteRepositoryPath'));
   }
   const repoKey = getRepositoryProjectKey(repoPath);
   const saved = readStoreData().repos.some((repo) => getRepositoryProjectKey(repo.path) === repoKey);
   if (!saved && !isGitWorkingTreeRoot(repoPath)) {
-    throw new ApiError(404, 'REPOSITORY_NOT_FOUND', 'repoPath must be a saved repository or the root of a Git working tree.');
+    throw new ApiError(404, 'REPOSITORY_NOT_FOUND', nativeMessage('backend.planningApiDomain.repopathMustSavedRepositoryRootGitWorkingTree'));
   }
   return ensureRepositoryProject(repoPath);
 };
@@ -129,7 +130,11 @@ export const parseStatus = (value: unknown, fieldName = 'status'): PlannerStatus
   if (!raw) return undefined;
   const normalized = Object.hasOwn(STATUS_ALIASES, raw) ? STATUS_ALIASES[raw] : undefined;
   if (!normalized) {
-    throw new ApiError(400, 'INVALID_STATUS', `${fieldName} must be one of ${PLANNER_STATUSES.join(', ')}.`);
+    throw new ApiError(
+      400,
+      'INVALID_STATUS',
+      nativeMessage('backend.planningApiDomain.fieldnameMustOnePLANNERSTATUSES', { fieldName, PLANNER_STATUSES: PLANNER_STATUSES.join(', ') }),
+    );
   }
   return normalized;
 };
@@ -139,7 +144,11 @@ export const parsePriority = (value: unknown): PlannerPriority | undefined => {
   if (!raw) return undefined;
   const normalized = Object.hasOwn(PRIORITY_ALIASES, raw) ? PRIORITY_ALIASES[raw] : undefined;
   if (!normalized) {
-    throw new ApiError(400, 'INVALID_PRIORITY', `priority must be one of ${PLANNER_PRIORITIES.join(', ')}.`);
+    throw new ApiError(
+      400,
+      'INVALID_PRIORITY',
+      nativeMessage('backend.planningApiDomain.priorityMustOnePLANNERPRIORITIES', { PLANNER_PRIORITIES: PLANNER_PRIORITIES.join(', ') }),
+    );
   }
   return normalized;
 };
@@ -153,7 +162,7 @@ const normalizeTagsInput = (value: unknown): string[] | undefined => {
       .map((entry) => entry.trim())
       .filter(Boolean);
   }
-  throw new ApiError(400, 'INVALID_TAGS', 'tags must be an array of strings or a comma separated string.');
+  throw new ApiError(400, 'INVALID_TAGS', nativeMessage('backend.planningApiDomain.tagsMustArrayStringsCommaSeparatedString'));
 };
 
 const calculateUrgencyRank = (item: PlannerItem): number => {
@@ -184,7 +193,7 @@ export const summarizeProject = (project: PlannerProject, allItems: PlannerItem[
 
 const findProjectByIdInData = (data: ReturnType<typeof readProjectPlannerData>, projectId: string): PlannerProject => {
   const project = data.projects.find((candidate) => candidate.id === projectId);
-  if (!project) throw new ApiError(404, 'PROJECT_NOT_FOUND', 'Project not found.');
+  if (!project) throw new ApiError(404, 'PROJECT_NOT_FOUND', nativeMessage('backend.projectPlanner.projectNotFound'));
   return project;
 };
 
@@ -193,9 +202,9 @@ export const findProjectById = (projectId: string): PlannerProject => findProjec
 const findProjectByNameInData = (data: ReturnType<typeof readProjectPlannerData>, projectName: string): PlannerProject => {
   const name = projectName.trim().toLowerCase();
   const matches = data.projects.filter((project) => project.name.toLowerCase() === name);
-  if (matches.length === 0) throw new ApiError(404, 'PROJECT_NOT_FOUND', 'Project not found.');
+  if (matches.length === 0) throw new ApiError(404, 'PROJECT_NOT_FOUND', nativeMessage('backend.projectPlanner.projectNotFound'));
   if (matches.length > 1) {
-    throw new ApiError(409, 'PROJECT_NAME_AMBIGUOUS', 'Multiple projects use this name. Use projectId instead.');
+    throw new ApiError(409, 'PROJECT_NAME_AMBIGUOUS', nativeMessage('backend.planningApiDomain.multipleProjectsUseNameUseProjectIdInstead'));
   }
   return matches[0];
 };
@@ -213,7 +222,7 @@ export const resolveProjectLocator = (input: JsonObject): PlannerProject => {
   const projectName = cleanString(input.projectName);
   if (projectName) return findProjectByNameInData(readProjectPlannerData(), projectName);
 
-  throw new ApiError(400, 'PROJECT_REQUIRED', 'Provide projectId, repoPath, or projectName.');
+  throw new ApiError(400, 'PROJECT_REQUIRED', nativeMessage('backend.planningApiDomain.provideProjectIdRepoPathProjectName'));
 };
 
 export const enrichTodos = (items: PlannerItem[], projects: PlannerProject[]): EnrichedTodo[] => {
@@ -273,9 +282,9 @@ export const getTodos = (options: TodoQueryOptions = {}): EnrichedTodo[] => {
 export const getTodoById = (itemId: string): EnrichedTodo => {
   const data = readProjectPlannerData();
   const item = data.items.find((candidate) => candidate.id === itemId);
-  if (!item) throw new ApiError(404, 'TODO_NOT_FOUND', 'Todo not found.');
+  if (!item) throw new ApiError(404, 'TODO_NOT_FOUND', nativeMessage('backend.plannerItemUpdates.todoNotFound'));
   const [enriched] = enrichTodos([item], data.projects);
-  if (!enriched) throw new ApiError(404, 'PROJECT_NOT_FOUND', 'Project not found.');
+  if (!enriched) throw new ApiError(404, 'PROJECT_NOT_FOUND', nativeMessage('backend.projectPlanner.projectNotFound'));
   return enriched;
 };
 
@@ -286,7 +295,7 @@ export const queryOptionsFromUrl = (url: URL, defaults: Partial<TodoQueryOptions
   const priorityValue = url.searchParams.get('priority') || url.searchParams.get('urgency') || undefined;
   const kind = url.searchParams.get('kind');
   if (kind && kind !== 'repository' && kind !== 'planned') {
-    throw new ApiError(400, 'INVALID_KIND', 'kind must be repository or planned.');
+    throw new ApiError(400, 'INVALID_KIND', nativeMessage('backend.planningApiDomain.kindMustRepositoryPlanned'));
   }
 
   return {
@@ -307,7 +316,7 @@ export const queryOptionsFromUrl = (url: URL, defaults: Partial<TodoQueryOptions
 
 export const itemInputFromBody = (body: JsonObject, defaultStatus?: PlannerStatus): PlannerItemInput => {
   const title = cleanString(body.title);
-  if (!title) throw new ApiError(400, 'TITLE_REQUIRED', 'title is required.');
+  if (!title) throw new ApiError(400, 'TITLE_REQUIRED', nativeMessage('backend.planningApiDomain.titleRequired'));
   return {
     title,
     description: cleanString(body.description),
@@ -332,18 +341,28 @@ export const itemUpdateFromBody = (body: JsonObject): Partial<PlannerItemInput> 
   const input: Partial<PlannerItemInput> = {};
   if ('title' in body) {
     const title = cleanString(body.title);
-    if (!title) throw new ApiError(400, 'TITLE_REQUIRED', 'title is required.');
+    if (!title) throw new ApiError(400, 'TITLE_REQUIRED', nativeMessage('backend.planningApiDomain.titleRequired'));
     input.title = title;
   }
   if ('description' in body) input.description = cleanString(body.description);
   if ('priority' in body) {
     const priority = parsePriority(body.priority);
-    if (!priority) throw new ApiError(400, 'INVALID_PRIORITY', `priority must be one of ${PLANNER_PRIORITIES.join(', ')}.`);
+    if (!priority)
+      throw new ApiError(
+        400,
+        'INVALID_PRIORITY',
+        nativeMessage('backend.planningApiDomain.priorityMustOnePLANNERPRIORITIES', { PLANNER_PRIORITIES: PLANNER_PRIORITIES.join(', ') }),
+      );
     input.priority = priority;
   }
   if ('status' in body || 'tab' in body) {
     const status = parseStatus(body.status ?? body.tab);
-    if (!status) throw new ApiError(400, 'INVALID_STATUS', `status must be one of ${PLANNER_STATUSES.join(', ')}.`);
+    if (!status)
+      throw new ApiError(
+        400,
+        'INVALID_STATUS',
+        nativeMessage('backend.planningApiDomain.statusMustOnePLANNERSTATUSES', { PLANNER_STATUSES: PLANNER_STATUSES.join(', ') }),
+      );
     input.status = status;
   }
   if ('tags' in body) input.tags = normalizeTagsInput(body.tags);
@@ -362,11 +381,16 @@ export const moveTodoFromBody = (itemId: string, body: JsonObject): EnrichedTodo
   const status = parseStatus(body.status ?? body.tab);
   const projectLocatorProvided = hasProjectLocator(body);
   if ('status' in body || 'tab' in body) {
-    if (!status) throw new ApiError(400, 'INVALID_STATUS', `status must be one of ${PLANNER_STATUSES.join(', ')}.`);
+    if (!status)
+      throw new ApiError(
+        400,
+        'INVALID_STATUS',
+        nativeMessage('backend.planningApiDomain.statusMustOnePLANNERSTATUSES', { PLANNER_STATUSES: PLANNER_STATUSES.join(', ') }),
+      );
   }
   const project = projectLocatorProvided ? resolveProjectLocator(body) : null;
   if (!status && !project) {
-    throw new ApiError(400, 'MOVE_TARGET_REQUIRED', 'Provide status/tab, projectId, repoPath, or projectName.');
+    throw new ApiError(400, 'MOVE_TARGET_REQUIRED', nativeMessage('backend.planningApiDomain.provideStatusTabProjectIdRepoPathProjectName'));
   }
   const moved = updatePlannerItem(itemId, { status }, { projectId: project?.id });
   return enrichTodos([moved], readProjectPlannerData().projects)[0];
@@ -375,7 +399,7 @@ export const moveTodoFromBody = (itemId: string, body: JsonObject): EnrichedTodo
 export const getProjects = (url: URL): ProjectSummary[] => {
   const kind = url.searchParams.get('kind');
   if (kind && kind !== 'repository' && kind !== 'planned') {
-    throw new ApiError(400, 'INVALID_KIND', 'kind must be repository or planned.');
+    throw new ApiError(400, 'INVALID_KIND', nativeMessage('backend.planningApiDomain.kindMustRepositoryPlanned'));
   }
   const data = readProjectPlannerData();
   return data.projects
@@ -419,7 +443,7 @@ export const listProjectsForTool = (args: JsonObject) => {
   const includeTodos = parseBoolean(args.includeTodos) === true;
   const kindRaw = cleanString(args.kind);
   if (kindRaw && kindRaw !== 'repository' && kindRaw !== 'planned') {
-    throw new ApiError(400, 'INVALID_KIND', 'kind must be repository or planned.');
+    throw new ApiError(400, 'INVALID_KIND', nativeMessage('backend.planningApiDomain.kindMustRepositoryPlanned'));
   }
   const projects = data.projects
     .filter((project) => !kindRaw || project.kind === kindRaw)

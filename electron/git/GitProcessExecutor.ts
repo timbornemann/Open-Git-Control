@@ -1,3 +1,5 @@
+import { readNativeLanguage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { toolExecutable, toolEnvironment } from '../system-tools/toolRuntime';
 import { createRepoUnavailableErrorMessage } from '../../src/shared/git/errors';
 import { GitErrorFormatter, redactGitSensitiveText } from './GitErrorFormatter';
@@ -51,11 +53,11 @@ export class GitProcessExecutor {
         }
 
         if (errorCode === 'ENOENT' && !isRepoPathAccessible(repoPath)) {
-          throw new Error(createRepoUnavailableErrorMessage());
+          throw new Error(createRepoUnavailableErrorMessage(undefined, readNativeLanguage()));
         }
 
         if (errorCode === 'ENOENT' && /spawn\s+git\s+enoent/i.test(readGitProcessErrorText(error, 'message'))) {
-          throw new Error('Git executable not found in PATH (spawn git ENOENT). Please install Git and restart the app.');
+          throw new NativeMessageError('backend.gitProcessExecutor.gitExecutableNotFoundInPATHSpawnGit');
         }
 
         if (!this.lockRecovery.isIndexLockError(error)) {

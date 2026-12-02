@@ -203,11 +203,11 @@ describe('UpdaterManager', () => {
 
     await expect(manager.checkForAppUpdates()).resolves.toEqual({
       success: false,
-      error: 'Die Update-Pruefung konnte nicht abgeschlossen werden. Bitte versuche es spaeter erneut.',
+      error: 'The update check could not be completed. Please try again later.',
     });
     expect(manager.getStatus()).toMatchObject({
       state: 'error',
-      error: 'Die Update-Pruefung konnte nicht abgeschlossen werden. Bitte versuche es spaeter erneut.',
+      error: 'The update check could not be completed. Please try again later.',
     });
   });
 
@@ -228,7 +228,7 @@ describe('UpdaterManager', () => {
 
     await expect(download).resolves.toEqual({
       success: false,
-      error: 'Der Update-Download hat das Zeitlimit ueberschritten und wurde abgebrochen.',
+      error: 'The update download timed out and was cancelled.',
     });
     expect(receivedToken).toMatchObject({ cancelled: true });
     expect(manager.getStatus()).toMatchObject({ state: 'error', downloaded: false });
@@ -347,7 +347,7 @@ describe('UpdaterManager', () => {
     });
     const manager = new UpdaterManager(false);
     manager.configureAutoUpdates(false);
-    await expect(manager.checkForAppUpdates()).resolves.toMatchObject({ success: false, error: expect.stringContaining('Release-Metadaten') });
+    await expect(manager.checkForAppUpdates()).resolves.toMatchObject({ success: false, error: expect.stringContaining('release metadata') });
     expect(autoUpdaterMock.downloadUpdate).not.toHaveBeenCalled();
     manager.dispose();
   });

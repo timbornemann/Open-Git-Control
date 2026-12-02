@@ -1,3 +1,5 @@
+import { nativeMessage } from './main-process/nativeMessage';
+import { NativeMessageError } from '../src/shared/nativeTranslation';
 import { SecretAllowlistMatcher, type SecretAllowlistRule } from './SecretAllowlistMatcher';
 import type { GitService } from './GitService';
 import { scanLfsSecrets } from './git/GitLfsSecretScanner';
@@ -27,7 +29,7 @@ function historyBatchPlan(background: boolean | undefined, cache: PreparedHistor
   const idleCached = Boolean(background && cache && commits.every((oid) => history.get(cache.keys.get(oid))));
   return { idleCached, batchSize: idleCached ? commits.length : background ? 8 : MAX_COMMITS_PER_DIFF_PROCESS };
 }
-const reuseNotes = (count: number) => (count ? [`Reused verified secret-scan results for ${count} commit(s).`] : []);
+const reuseNotes = (count: number) => (count ? [nativeMessage('secretScan.reusedResults', { count })] : []);
 function appendCachedFindings(findings: SecretScanFinding[], cached: HistoryScanEntry, source: SecretScanSource): boolean {
   for (const finding of cached.findings) {
     if (findings.length >= 1000) return true;
@@ -405,7 +407,7 @@ function parsePatchTargetPath(line: string): string | null {
 function normalizeSecretScanRevision(value: unknown, label: string): string {
   const revision = String(value || '').trim();
   if (!revision || revision.length > 255 || revision.startsWith('-') || /[\0\r\n]/.test(revision)) {
-    throw new Error(`Invalid ${label} for secret scan.`);
+    throw new NativeMessageError('backend.secretScan.invalidLabelSecretScan', { label });
   }
   return revision;
 }
@@ -414,7 +416,7 @@ function normalizeSecretScanRemote(value: unknown): string | undefined {
   const remote = String(value || '').trim();
   if (!remote) return undefined;
   if (remote.length > 512 || remote.startsWith('-') || /[\0\r\n]/.test(remote)) {
-    throw new Error('Invalid push destination remote for secret scan.');
+    throw new NativeMessageError('backend.secretScan.invalidPushDestinationRemoteSecretScan');
   }
   return remote;
 }
@@ -462,6 +464,7 @@ export class SecretScanService {
     const matcher = allowlistRules.some((rule) => rule.kind === 'regex') ? new SecretAllowlistMatcher(allowlistRules, options.signal) : undefined;
     try {
       const notes: string[] = [...(options.pushScanScope?.notes ?? [])];
+      const longLineNote = nativeMessage('backend.secretScan.veryLongLinesWereScannedInOverlappingSegments');
       const findings: SecretScanFinding[] = [];
       let historyScanIncomplete = options.pushScanScope?.historyScanIncomplete === true;
       let stagedLines = 0;
@@ -473,7 +476,7 @@ export class SecretScanService {
       const progress = new SecretScanProgress(options.onScanProgress, options.pushScanScope?.summary);
       progress.phase('preparing');
       const pushPlan = options.pushArgs && !options.pushScanScope ? await this.resolvePushPlan(options.repoPath, options.pushArgs) : null;
-      if (pushPlan && options.includePushHistory !== false) notes.push('Full history scan: this request has no verified endpoint-bound push plan.');
+      if (pushPlan && options.includePushHistory !== false) notes.push(nativeMessage('backend.secretScan.fullHistoryScanRequestHasNoVerifiedEndpoint'));
       const scannedCommits = new Set<string>();
       const scannedLfs = new Set<string>();
       const mediaCache: { value?: Promise<string> } = {};
@@ -533,12 +536,12 @@ export class SecretScanService {
             lineNumber: candidate.lineNumber,
             // A credential can begin in an earlier fragment. Never expose its
             // unrecognizable tail as context for another finding on that line.
-            contextLine: fragment ? '[REDACTED_SECRET] (long-line preview omitted)' : sanitizeContextLine(candidate.line),
+            contextLine: fragment ? nativeMessage('output.secretScan.redactedSECRETLongLinePreviewOmitted') : sanitizeContextLine(candidate.line),
           };
           recordHistoryFinding(activeHistoryEntry, detected);
           if (findings.length >= 1000) {
             if (!findingLimitNoted) {
-              notes.push('Secret scan finding limit reached (1000); additional findings were omitted.');
+              notes.push(nativeMessage('backend.secretScan.secretScanFindingLimitReached1000AdditionalFindings'));
               findingLimitNoted = true;
             }
             continue;
@@ -629,8 +632,8 @@ export class SecretScanService {
                   scanCandidate({ filePath, lineNumber, line: window, source }, { first, last, seen }),
                 );
                 if (activeHistoryEntry) activeHistoryEntry.longLines = true;
-                if (!notes.some((note) => note.startsWith('Very long lines'))) {
-                  notes.push('Very long lines were scanned in overlapping segments; only path allowlist rules apply to these lines.');
+                if (!notes.includes(longLineNote)) {
+                  notes.push(longLineNote);
                 }
                 line = line.slice(prefix);
               } else {
@@ -700,11 +703,10 @@ export class SecretScanService {
             else toPushLines += cached.checkedLines;
             reusedLines += cached.checkedLines;
             if (appendCachedFindings(findings, cached, source)) {
-              if (!findingLimitNoted) notes.push('Secret scan finding limit reached (1000); additional findings were omitted.');
+              if (!findingLimitNoted) notes.push(nativeMessage('backend.secretScan.secretScanFindingLimitReached1000AdditionalFindings'));
               findingLimitNoted = true;
             }
-            if (cached.longLines && !notes.some((note) => note.startsWith('Very long lines')))
-              notes.push('Very long lines were scanned in overlapping segments; only path allowlist rules apply to these lines.');
+            if (cached.longLines && !notes.includes(longLineNote)) notes.push(longLineNote);
           }
           const captured = cache ? new Map<string, HistoryScanEntry>() : undefined;
           if (missing.length)
@@ -767,14 +769,14 @@ export class SecretScanService {
             scannedSource = true;
             notes.push(
               commits.length > 0
-                ? `Scanned ${commits.length} commit(s) from requested push source ${revision}.`
-                : `No unpublished commits found for requested push source ${revision}.`,
+                ? nativeMessage('secretScan.scannedPushSource', { count: commits.length, revision })
+                : nativeMessage('backend.secretScan.noUnpublishedCommitsFoundRequestedPushSourceRevision', { revision }),
             );
           } catch (error) {
             if (isAbortError(error)) throw error;
             historyScanIncomplete = true;
             if (!continueOnFailure) throw error;
-            notes.push(`Could not inspect requested push source ${revision}; continuing with another safe scan source.`);
+            notes.push(nativeMessage('backend.secretScan.couldNotInspectRequestedPushSourceRevisionContinuing', { revision }));
           }
         }
         return scannedSource;
@@ -789,7 +791,11 @@ export class SecretScanService {
         const commitsRaw = await read(['rev-list', '--reverse', '--topo-order', `${upstreamRef}..HEAD`]);
         const commits = parseCommitList(commitsRaw);
         await scanCommits(commits, 'to-push');
-        notes.push(commits.length > 0 ? `Scanned ${commits.length} commit(s) ahead of ${upstreamRef}.` : `No commits found ahead of ${upstreamRef}.`);
+        notes.push(
+          commits.length > 0
+            ? nativeMessage('secretScan.scannedAhead', { count: commits.length, upstreamRef })
+            : nativeMessage('backend.secretScan.noCommitsFoundAheadUpstreamRef', { upstreamRef }),
+        );
       };
 
       const scanPushSourceCommits = async () => {
@@ -799,7 +805,7 @@ export class SecretScanService {
           if (!scannedRequestedSource && !requestedRevisions.includes('HEAD')) {
             const scannedHead = await scanRequestedRevisions(['HEAD'], true);
             if (!scannedHead) {
-              notes.push('Could not inspect a commit source for this push; the staged diff was still scanned.');
+              notes.push(nativeMessage('backend.secretScan.couldNotInspectCommitSourcePushStagedDiff'));
             }
           }
           return;
@@ -808,7 +814,7 @@ export class SecretScanService {
           // An explicit deletion refspec, push.default=nothing, or a tag-only
           // configured refspec intentionally has no branch source. Falling back to
           // @{upstream} here scans unrelated commits and can falsely block a push.
-          notes.push('The requested push has no branch commit source to scan.');
+          notes.push(nativeMessage('backend.secretScan.requestedPushHasNoBranchCommitSourceScan'));
           return;
         }
         try {
@@ -819,7 +825,7 @@ export class SecretScanService {
             await scanRequestedRevisions(['HEAD']);
           } catch (fallbackError) {
             if (isAbortError(fallbackError)) throw fallbackError;
-            throw new Error('Could not determine commits that would be pushed for the secret scan.');
+            throw new NativeMessageError('backend.secretScan.couldNotDetermineCommitsThatWouldPushedSecret');
           }
         }
       };
@@ -832,15 +838,15 @@ export class SecretScanService {
           const tagOnlyCommits = parseCommitList(tagOnlyCommitsRaw);
           await scanCommits(tagOnlyCommits, 'tag');
           if (tagOnlyCommits.length > 0) {
-            notes.push(`Tag scan checked ${tagOnlyCommits.length} commit(s) reachable from local tags but not remote refs.`);
+            notes.push(nativeMessage('secretScan.checkedTagCommits', { count: tagOnlyCommits.length }));
           }
         } catch (error) {
           if (isAbortError(error)) throw error;
-          throw new Error('Could not determine tag commits that would be pushed for the secret scan.');
+          throw new NativeMessageError('backend.secretScan.couldNotDetermineTagCommitsThatWouldPushed');
         }
       };
 
-      if (options.stagedBaseTree && !/^[0-9a-f]{40,64}$/.test(options.stagedBaseTree)) throw new Error('Invalid scan base tree.');
+      if (options.stagedBaseTree && !/^[0-9a-f]{40,64}$/.test(options.stagedBaseTree)) throw new NativeMessageError('backend.secretScan.invalidScanBaseTree');
       const includeStaged = includeStagedInScan(options);
       if (includeStaged) {
         progress.phase('staged');
@@ -852,7 +858,8 @@ export class SecretScanService {
       if (options.includePushHistory !== false) {
         progress.phase('preparing');
         if (options.background && options.preflightCommits) {
-          if (options.preflightCommits.some((oid) => !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(oid))) throw new Error('Invalid preflight commit.');
+          if (options.preflightCommits.some((oid) => !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(oid)))
+            throw new NativeMessageError('backend.secretScan.invalidPreflightCommit');
           await scanCommits(options.preflightCommits, 'to-push');
         } else if (options.pushScanScope) {
           await scanCommits(options.pushScanScope.historyCommits, 'to-push');
@@ -873,7 +880,7 @@ export class SecretScanService {
       progress.phase('verifying');
       const timedOutAllowlistRules = matcher?.timedOutCount ?? 0;
       if (timedOutAllowlistRules > 0) {
-        notes.push(`${timedOutAllowlistRules} allowlist regex rule(s) took too long to evaluate and were ignored. Simplify them in the repository allowlist.`);
+        notes.push(nativeMessage('secretScan.allowlistTimeout', { timedOutAllowlistRules }));
       }
 
       return {
@@ -1005,7 +1012,7 @@ export class SecretScanService {
       };
     }
     if (!currentBranch) {
-      throw new Error('Could not determine the source branch for the requested push secret scan.');
+      throw new NativeMessageError('backend.secretScan.couldNotDetermineSourceBranchRequestedPushSecret');
     }
     // With Git's default push modes (simple, current, and upstream), the
     // source that is sent is the commit currently checked out. Using HEAD

@@ -1,7 +1,8 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash, randomUUID } from 'crypto';
 import type { HostingOperation, HostingOperations } from '../../src/shared/ipc/contracts/hosting';
 import type { HostedRepositoryRef, HostingConnection, HostingConnectionInput } from '../../src/types/hostingDtos';
-import type { HostingAdapter, HostingAdapterFactory } from './HostingAdapter';
+import { ADAPTER_OPERATIONS, type HostingAdapter, type HostingAdapterFactory } from './HostingAdapter';
 import { createHostingAdapter } from './providers';
 import { HostingStore } from './HostingStore';
 import { HostingCredentialStore } from './HostingCredentialStore';
@@ -34,28 +35,6 @@ const isConnection = (value: unknown): value is HostingConnection => {
     return false;
   }
 };
-const ADAPTER_OPERATIONS = new Set<HostingOperation>([
-  'repository',
-  'createRepository',
-  'creationTargets',
-  'verifyCreationTarget',
-  'fork',
-  'branches',
-  'tags',
-  'changeRequests',
-  'createChangeRequest',
-  'merge',
-  'runs',
-  'jobs',
-  'status',
-  'logs',
-  'artifacts',
-  'dispatch',
-  'cancelRun',
-  'retryRun',
-  'releases',
-  'releaseAssets',
-]);
 
 export class HostingService {
   private loaded = false;
@@ -192,7 +171,7 @@ export class HostingService {
   connection(id: string): HostingConnection {
     this.load();
     const connection = this.connections.get(id);
-    if (!connection) throw new Error('Hosting connection not found.');
+    if (!connection) throw new NativeMessageError('backend.hosting.hostingConnectionNotFound');
     return { ...connection };
   }
 
@@ -245,7 +224,7 @@ export class HostingService {
         !current() ||
         client.getUsername() !== this.connection(connection.id).username
       )
-        throw new Error('The GitHub.com account changed before feedback submission.');
+        throw new NativeMessageError('backend.hosting.githubComAccountChangedBeforeFeedbackSubmission');
       return { client, dispose };
     } catch (error) {
       dispose();
@@ -268,8 +247,9 @@ export class HostingService {
     const existing = input.id ? this.connection(input.id) : undefined;
     const id = existing?.id || randomUUID();
     if (existing && (existing.provider !== input.provider || existing.baseUrl !== urls.baseUrl || existing.apiBaseUrl !== urls.apiBaseUrl))
-      throw new Error('Create a new connection to use a different provider or server.');
-    if (!String(input.label || '').trim() || input.label.length > 200) throw new Error('A connection name is required (maximum 200 characters).');
+      throw new NativeMessageError('backend.hosting.createNewConnectionUseDifferentProviderServer');
+    if (!String(input.label || '').trim() || input.label.length > 200)
+      throw new NativeMessageError('backend.hosting.connectionNameRequiredMaximum200Characters');
     if (
       input.oauth &&
       (typeof input.oauth.clientId !== 'string' ||
@@ -278,7 +258,7 @@ export class HostingService {
         typeof input.oauth.redirectUri !== 'string' ||
         input.oauth.redirectUri.length > 2000)
     )
-      throw new Error('Invalid OAuth application configuration.');
+      throw new NativeMessageError('backend.hosting.invalidOAuthApplicationConfiguration');
     this.auth.cancel(id);
     const oauth = input.oauth
       ? { clientId: input.oauth.clientId, redirectUri: input.oauth.redirectUri, allowHttpLoopback: input.oauth.allowHttpLoopback === true }
@@ -378,7 +358,7 @@ export class HostingService {
       hasControlCharacters(ref.fullPath) ||
       ref.fullPath.includes('\\')
     )
-      throw new Error('Invalid hosted repository reference.');
+      throw new NativeMessageError('backend.hosting.invalidHostedRepositoryReference');
     this.connection(ref.connectionId);
   }
 
@@ -388,7 +368,7 @@ export class HostingService {
     for (const value of urls) {
       const url = new URL(value);
       if (url.origin !== base.origin || !`${url.pathname}/`.startsWith(`${base.pathname.replace(/\/+$/, '')}/`))
-        throw new Error('The Git endpoint does not belong to the selected hosting connection.');
+        throw new NativeMessageError('backend.hosting.gitEndpointDoesNotBelongSelectedHostingConnection');
     }
     await this.authenticatedAdapter(id);
     const generation = this.auth.generation(id);
@@ -411,7 +391,7 @@ export class HostingService {
   createGitCredentialEnvironment(request: GitCredentialRequest) {
     const generation = this.generation(request.connectionId);
     if (request.expectedGeneration !== undefined && request.expectedGeneration !== generation)
-      throw new Error('The hosting session changed after transfer review. Review the push again.');
+      throw new NativeMessageError('backend.hosting.hostingSessionChangedAfterTransferReviewReviewPush');
     const signal = request.signal ? AbortSignal.any([request.signal, this.auth.signal(request.connectionId)]) : this.auth.signal(request.connectionId);
     return this.credentialBridge.createGitCredentialEnvironment({ ...request, signal });
   }
@@ -460,7 +440,7 @@ export class HostingService {
     if (params.repository) this.validateRepository(params.repository as HostedRepositoryRef);
     if (params.source) {
       this.validateRepository(params.source as HostedRepositoryRef);
-      if ((params.source as HostedRepositoryRef).connectionId !== id) throw new Error('Cross-provider change requests are not supported.');
+      if ((params.source as HostedRepositoryRef).connectionId !== id) throw new NativeMessageError('backend.hosting.crossProviderChangeRequestsNotSupported');
     }
     if (
       [
@@ -477,7 +457,7 @@ export class HostingService {
         'localWorkflows',
       ].includes(operation)
     )
-      throw new Error('This operation requires a main-process repository or file authorization context.');
+      throw new NativeMessageError('backend.hosting.operationRequiresMainProcessRepositoryFileAuthorizationContext');
     if (operation === 'capabilities') {
       const adapter = this.connection(id).hasCredentials ? await this.authenticatedAdapter(id) : this.adapter(id);
       return adapter.capabilities(params.repository as HostedRepositoryRef | undefined, params.targetBranch as string | undefined);
@@ -488,9 +468,9 @@ export class HostingService {
       return this.adapter(id).resolveCachedRepository(String(params.url || ''), (await this.catalog.cached(id)).items);
     const adapter = await this.authenticatedAdapter(id);
     if (operation === 'resolveRepository') return adapter.resolveRepository(String(params.url || ''));
-    if (!ADAPTER_OPERATIONS.has(operation)) throw new Error('Unknown hosting operation.');
+    if (!ADAPTER_OPERATIONS.has(operation)) throw new NativeMessageError('backend.hosting.unknownHostingOperation');
     const method = adapter[operation as keyof HostingAdapter];
-    if (typeof method !== 'function') throw new Error('Unknown hosting operation.');
+    if (typeof method !== 'function') throw new NativeMessageError('backend.hosting.unknownHostingOperation');
     return (method as (request: unknown) => Promise<unknown>).call(adapter, input);
   }
 }

@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'path';
 import { sanitizeArg } from './gitCommandPolicy';
 import { toLiteralPathspec } from '../git/RepositoryPathSafety';
@@ -16,7 +17,7 @@ function normalizeRepoRelativePath(value: unknown): string {
     normalizedForCheck.startsWith(':(') ||
     segments.includes('..')
   ) {
-    throw new Error('Diff path must be repository-relative.');
+    throw new NativeMessageError('backend.diffPreviewPolicy.diffPathMustRepositoryRelative');
   }
 
   return toLiteralPathspec(filePath, 'Diff path');
@@ -24,7 +25,7 @@ function normalizeRepoRelativePath(value: unknown): string {
 
 export function normalizeDiffPreviewArgs(args: unknown): string[] {
   if (!Array.isArray(args)) {
-    throw new Error('Diff arguments are required.');
+    throw new NativeMessageError('backend.diffPreviewPolicy.diffArgumentsRequired');
   }
 
   const command = sanitizeArg(args[0]);
@@ -42,11 +43,11 @@ export function normalizeDiffPreviewArgs(args: unknown): string[] {
     if (args.length === 6 && sanitizeArg(args[1]) === '--format=' && sanitizeArg(args[2]) === '--binary' && sanitizeArg(args[4]) === '--') {
       const commitHash = sanitizeArg(args[3]);
       if (!COMMIT_HASH_RE.test(commitHash)) {
-        throw new Error('Invalid commit hash.');
+        throw new NativeMessageError('backend.history.invalidCommitHash');
       }
       return ['show', '--format=', '--binary', commitHash, '--', normalizeRepoRelativePath(args[5])];
     }
   }
 
-  throw new Error('Unsupported diff preview command.');
+  throw new NativeMessageError('backend.diffPreviewPolicy.unsupportedDiffPreviewCommand');
 }

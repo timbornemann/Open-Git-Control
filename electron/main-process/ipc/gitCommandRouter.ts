@@ -1,3 +1,5 @@
+import { nativeErrorMessage } from '../nativeMessage';
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
 import type { GitService } from '../../GitService';
 import type { IpcResult } from '../../../src/types/ipc';
 import { branchGitFailure, type RepositoryHeadService } from '../../git/RepositoryHeadService';
@@ -156,7 +158,7 @@ const executeAdoptRemoteTag: GitCommandExecutor = async (context) => {
 
   const remoteObject = (await runInContext(context, ['rev-parse', '--verify', '--quiet', trackedRemoteRef])).trim();
   if (!/^[0-9a-f]{40,64}$/i.test(remoteObject)) {
-    throw new Error('Tracked remote tag could not be resolved.');
+    throw new NativeMessageError('backend.gitCommandRouter.trackedRemoteTagCouldNotResolved');
   }
 
   try {
@@ -164,7 +166,7 @@ const executeAdoptRemoteTag: GitCommandExecutor = async (context) => {
     // created between the existence check above and this update.
     await runInContext(context, ['update-ref', localRef, remoteObject, ZERO_OBJECT_ID]);
   } catch (error: unknown) {
-    if (/reference already exists|cannot lock ref/i.test(error instanceof Error ? error.message : String(error))) return '';
+    if (/reference already exists|cannot lock ref/i.test(nativeErrorMessage(error))) return '';
     throw error;
   }
   return '';
@@ -178,7 +180,7 @@ const executeConflictMarkResolved: GitCommandExecutor = async (context) => {
     context.gitService.runCommandAtPath(repoPath, ['check-attr', '-z', 'conflict-marker-size', '--', filePath]),
   ]);
   if (hasUnresolvedConflictMarkers(contents, parseConflictMarkerSize(markerSizeRaw))) {
-    throw new Error('Conflict markers remain in the file. Resolve them before marking the file as resolved.');
+    throw new NativeMessageError('backend.mergeConflict.conflictMarkersRemainInFileResolveThemBefore');
   }
   return context.gitService.runCommandAtPath(repoPath, ['add', '--', toLiteralPathspec(filePath)]);
 };
@@ -253,7 +255,8 @@ const COMMAND_EXECUTORS: Partial<Record<GitCommandName, GitCommandExecutor>> = {
     try {
       return await runInContext(context, ['submodule', 'status', '--recursive']);
     } catch (error: any) {
-      if (/no submodule mapping found in \.gitmodules for path/i.test(String(error?.message || ''))) return '';
+      if (/no submodule mapping found in \.gitmodules for path/i.test(String((error instanceof Error ? nativeErrorMessage(error) : error?.message) || '')))
+        return '';
       throw error;
     }
   },
@@ -309,7 +312,7 @@ export const handleGitCommand = async (
     const args = normalizeCommandArgs(commandName, rawArgs);
     if (heads && repoPath && (['commit', 'add', 'rm'].includes(commandName) || (commandName === 'reset' && (args[0] === '--' || args[0] === 'HEAD')))) {
       const head = await heads.read(repoPath, { requestedKind: 'interactive' });
-      if (commandName === 'rm' && head.kind !== 'unborn') throw new Error('The branch now has a commit. Refresh staging and try again.');
+      if (commandName === 'rm' && head.kind !== 'unborn') throw new NativeMessageError('backend.gitCommandRouter.branchNowHasCommitRefreshStagingAndTry');
       requireActiveRepositoryPath(repoPath, gitService.getRepoPath(), `git:${commandName}`);
     }
 
@@ -348,7 +351,7 @@ export const handleGitCommand = async (
         id: jobId,
         operation: `git:${commandName}`,
         status: 'failed',
-        message: error.message,
+        message: nativeErrorMessage(error),
         timestamp: Date.now(),
       });
     }

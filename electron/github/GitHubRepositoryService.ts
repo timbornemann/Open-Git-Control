@@ -1,3 +1,5 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
+import { readNativeLanguage, nativeMessage, nativeErrorMessage } from '../main-process/nativeMessage';
 import type { GithubRepositoryApi, GitHubOctokitProvider, GitHubRepositoryDto } from './types';
 import { buildOpenGitControlReadme } from '../../src/shared/licenseTemplates';
 
@@ -104,20 +106,24 @@ export class GitHubRepositoryService {
     try {
       const current = await octokit.rest.repos.getContent({ owner, repo: repository.name, path: 'README.md' });
       if (Array.isArray(current.data) || current.data.type !== 'file' || !current.data.sha) {
-        throw new Error('GitHub did not return the initial README file.');
+        throw new NativeMessageError('backend.gitHubRepository.githubDidNotReturnInitialREADMEFile');
       }
       await octokit.rest.repos.createOrUpdateFileContents({
         owner,
         repo: repository.name,
         path: 'README.md',
-        message: 'Add Open Git Control README template',
-        content: Buffer.from(buildOpenGitControlReadme(repository.name), 'utf8').toString('base64'),
+        message: nativeMessage('backend.gitHubRepository.addOpenGitControlREADMETemplate'),
+        content: Buffer.from(buildOpenGitControlReadme(repository.name, readNativeLanguage()), 'utf8').toString('base64'),
         sha: current.data.sha,
       });
       return { repository, brandedReadme: true };
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      return { repository, brandedReadme: false, warning: `Repository created with GitHub README. Open Git Control template could not be applied: ${reason}` };
+      const reason = nativeErrorMessage(error);
+      return {
+        repository,
+        brandedReadme: false,
+        warning: nativeMessage('backend.gitHubRepository.repositoryCreatedGitHubREADMEOpenGitControlTemplate', { reason }),
+      };
     }
   }
 
@@ -129,11 +135,11 @@ export class GitHubRepositoryService {
       branches.push(...(data as Array<{ name: string }>).map((branch) => branch.name));
       if (data.length < 100) return branches;
     }
-    throw new Error('Too many branches to list completely.');
+    throw new NativeMessageError('backend.gitHubRepository.tooManyBranchesListCompletely');
   }
 
   async getBranchesPage(owner: string, repo: string, page: number, signal?: AbortSignal): Promise<string[]> {
-    if (!Number.isInteger(page) || page < 1 || page > 100) throw new Error('Invalid branch page.');
+    if (!Number.isInteger(page) || page < 1 || page > 100) throw new NativeMessageError('backend.gitHubRepository.invalidBranchPage');
     const { data } = await this.getOctokit().rest.repos.listBranches({ owner, repo, page, per_page: 100, request: { signal } });
     return (data as Array<{ name: string }>).map((branch) => branch.name);
   }
@@ -144,7 +150,7 @@ export class GitHubRepositoryService {
     const normalizedRepo = String(repo || '').trim();
 
     if (!normalizedOwner || !normalizedRepo) {
-      throw new Error('Owner and repository are required.');
+      throw new NativeMessageError('backend.gitHubRepository.ownerAndRepositoryRequired');
     }
 
     const { data } = await octokit.rest.repos.get({
@@ -182,7 +188,7 @@ export class GitHubRepositoryService {
     const normalizedName = String(options.name || '').trim();
 
     if (!normalizedOwner || !normalizedRepo) {
-      throw new Error('Owner and repository are required.');
+      throw new NativeMessageError('backend.gitHubRepository.ownerAndRepositoryRequired');
     }
 
     const { data } = await octokit.rest.repos.createFork({

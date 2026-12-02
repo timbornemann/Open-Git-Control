@@ -25,7 +25,7 @@ describe('OpenAiProvider endpoint safety', () => {
         getGeminiApiKey: () => '',
         getOpenAiApiKey: () => 'sk-stored-key',
       }),
-    ).rejects.toThrow('OpenAI Base URL muss HTTPS verwenden.');
+    ).rejects.toThrow('The OpenAI base URL must use HTTPS.');
 
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -84,7 +84,7 @@ describe('OpenAiProvider endpoint safety', () => {
         getGeminiApiKey: () => '',
         getOpenAiApiKey: () => 'sk-test',
       }),
-    ).rejects.toThrow('kein unterstuetztes Text-Chat-Modell');
+    ).rejects.toThrow('not a supported text chat model');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -108,7 +108,7 @@ describe('OpenAiProvider endpoint safety', () => {
       getOpenAiApiKey: () => 'sk-test',
     });
 
-    const assertion = expect(request).rejects.toThrow('Zeitlimit');
+    const assertion = expect(request).rejects.toThrow('timed out');
     await vi.advanceTimersByTimeAsync(15_001);
     await assertion;
   });

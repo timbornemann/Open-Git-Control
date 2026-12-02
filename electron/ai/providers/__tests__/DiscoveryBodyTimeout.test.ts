@@ -25,7 +25,7 @@ describe('AI discovery response deadlines', () => {
       );
       const input = { settings: { ...DEFAULT_SETTINGS, ollamaModel: 'test' }, getGeminiApiKey: () => 'key', getOpenAiApiKey: () => 'key' };
       for (const operation of ['listModels', 'testConnection'] as const) {
-        const assertion = expect(provider[operation](input)).rejects.toThrow('Zeitlimit');
+        const assertion = expect(provider[operation](input)).rejects.toThrow('timed out');
         await vi.advanceTimersByTimeAsync(15_001);
         await assertion;
       }

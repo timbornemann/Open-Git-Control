@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash } from 'node:crypto';
 import { open } from 'node:fs/promises';
 import * as path from 'node:path';
@@ -32,7 +34,7 @@ async function readBoundaryFile(file: string): Promise<string> {
         if (!bytesRead) break;
         length += bytesRead;
       }
-      if (length === buffer.length) throw new Error('Secret scan history boundary exceeds its cache limit.');
+      if (length === buffer.length) throw new NativeMessageError('backend.secretScanHistoryCache.secretScanHistoryBoundaryExceedsCacheLimit');
       return buffer.subarray(0, length).toString('utf8');
     } finally {
       await handle.close();
@@ -98,7 +100,7 @@ export class SecretScanHistoryCache {
           ...options,
           input: `${missing.join('\n')}\n`,
           maxBytes: MAX_METADATA_BYTES,
-          tooLargeMessage: 'Secret scan cache metadata exceeds its limit.',
+          tooLargeMessage: nativeMessage('output.secretScanHistoryCache.secretScanCacheMetadataExceedsLimit'),
         })
       : Buffer.alloc(0);
     const fresh = new Map(missing.map((oid) => [oid, { paths: [] as string[], blobs: [] as Array<[string, string]> }]));
@@ -110,7 +112,7 @@ export class SecretScanHistoryCache {
       if (objectId.test(field) && fresh.has(field)) current = fresh.get(field);
       else {
         const delta = /^:\d{6} (\d{6}) [a-f0-9]{40,64} ([a-f0-9]{40,64}) [A-Z][0-9]*$/.exec(field);
-        if (!delta || !current || !parts[index + 1]) throw new Error('Secret scan cache metadata is invalid.');
+        if (!delta || !current || !parts[index + 1]) throw new NativeMessageError('backend.secretScanHistoryCache.secretScanCacheMetadataInvalid');
         const file = parts[++index];
         current.paths.push(file);
         if (['100644', '100755'].includes(delta[1]) && !/^0+$/.test(delta[2])) current.blobs.push([delta[2], file]);
@@ -124,10 +126,10 @@ export class SecretScanHistoryCache {
       if (!files.length) return attributes;
       const data = await git.runWithInput(repoPath, ['check-attr', '--all', '-z', '--stdin'], `${files.join('\0')}\0`, options);
       const fields = data.split('\0');
-      if (fields.pop() !== '' || fields.length % 3 !== 0) throw new Error('Secret scan cache attributes are invalid.');
+      if (fields.pop() !== '' || fields.length % 3 !== 0) throw new NativeMessageError('backend.secretScanHistoryCache.secretScanCacheAttributesInvalid');
       for (let index = 0; index + 2 < fields.length; index += 3) {
         const [file, attribute, value] = fields.slice(index, index + 3);
-        if (!pathSet.has(file) || !attribute) throw new Error('Secret scan cache attributes are invalid.');
+        if (!pathSet.has(file) || !attribute) throw new NativeMessageError('backend.secretScanHistoryCache.secretScanCacheAttributesInvalid');
         attributes.set(file, [...(attributes.get(file) ?? []), attribute, value]);
       }
       return attributes;
@@ -156,7 +158,7 @@ export class SecretScanHistoryCache {
         options.signal?.throwIfAborted();
         const files = [...new Set(oids.flatMap((oid) => details.get(oid)!.paths))].sort();
         if (context !== (await readContext()) || attributeKey(attributes, files) !== attributeKey(await readAttributes(files), files))
-          throw new Error('Git attributes or scan configuration changed during the secret scan. Run the scan again.');
+          throw new NativeMessageError('backend.secretScanHistoryCache.gitAttributesScanConfigurationChangedDuringSecretScan');
         // Publish immutable path metadata only after the same consistency check
         // that protects the findings. An interrupted read publishes no metadata.
         for (const [oid, value] of publishedMetadata ? [] : fresh) {

@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { nativeMessage } from '../main-process/nativeMessage';
 import {
   ACCESS_TOKEN_PATH,
@@ -97,7 +98,7 @@ export class GitHubAuthService {
       timeout = setTimeout(() => {
         timedOut = true;
         controller.abort();
-        reject(new Error(`${operation} timed out.`));
+        reject(new NativeMessageError('backend.gitHubAuth.operationTimedOut', { operation }));
       }, GITHUB_REQUEST_TIMEOUT_MS);
     });
     const abortFromParent = () => controller.abort();
@@ -136,7 +137,7 @@ export class GitHubAuthService {
 
       await this.runWithTimeout(
         (requestSignal) => octokit.rest.rateLimit.get({ request: { signal: requestSignal } } as any),
-        'GitHub token validation',
+        nativeMessage('output.gitHubAuth.githubTokenValidation'),
         signal,
       );
 
@@ -144,7 +145,7 @@ export class GitHubAuthService {
       try {
         const { data } = await this.runWithTimeout<{ data?: { login?: string | null } }>(
           (requestSignal) => octokit.rest.users.getAuthenticated({ request: { signal: requestSignal } } as any) as any,
-          'GitHub user lookup',
+          nativeMessage('output.gitHubAuth.githubUserLookup'),
           signal,
         );
         username = data?.login || null;
@@ -189,7 +190,7 @@ export class GitHubAuthService {
           body: params.toString(),
           signal,
         }),
-      'GitHub Device Flow request',
+      nativeMessage('output.gitHubAuth.githubDeviceFlowRequest'),
     );
 
     if (!response.ok) {
@@ -251,7 +252,7 @@ export class GitHubAuthService {
           body: params.toString(),
           signal,
         }),
-      'GitHub Device Flow token request',
+      nativeMessage('output.gitHubAuth.githubDeviceFlowTokenRequest'),
     );
 
     if (!response.ok) {
@@ -331,7 +332,7 @@ export class GitHubAuthService {
           body: body.toString(),
           signal,
         }),
-      'GitHub OAuth token exchange',
+      nativeMessage('output.gitHubAuth.githubOAuthTokenExchange'),
     );
 
     if (!response.ok) {

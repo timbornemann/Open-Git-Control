@@ -1,4 +1,4 @@
-import { nativeMessage } from '../main-process/nativeMessage';
+import { nativeMessage, nativeErrorMessage } from '../main-process/nativeMessage';
 type GithubErrorLike = {
   status?: unknown;
   message?: unknown;
@@ -49,7 +49,7 @@ function messageForStatus(status: number, fallback: string): string {
 export function getGithubUserFacingErrorMessage(error: unknown, fallback: string): string {
   const status = getGithubErrorStatus(error);
   const responseMessage = getGithubResponseMessage(error);
-  const message = responseMessage || getGithubRawErrorMessage(error);
+  const message = responseMessage || (error instanceof Error ? nativeErrorMessage(error) : getGithubRawErrorMessage(error));
 
   if (!message) return status === null ? fallback : messageForStatus(status, fallback);
   if (isHtmlErrorPage(message) || message.length > MAX_USER_FACING_ERROR_LENGTH) {

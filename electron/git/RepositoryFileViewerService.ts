@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -49,8 +51,7 @@ type Snapshot = {
   missing?: string;
 };
 const digest = (input: string | Buffer): string => createHash('sha256').update(input).digest('hex');
-const changedError = () =>
-  new Error('The selected file or repository context changed since it was opened. Your draft was kept. Reopen the file before saving.');
+const changedError = () => new NativeMessageError('backend.repositoryFileViewer.selectedFileRepositoryContextChangedSinceItOpened');
 
 export class RepositoryFileViewerService {
   constructor(
@@ -60,10 +61,11 @@ export class RepositoryFileViewerService {
 
   private validateContext(request: RepositoryFileContextDto): RepositoryFileContextDto {
     if (!request || typeof request.repoPath !== 'string' || !['unstaged', 'staged', 'commit'].includes(request.source))
-      throw new Error('Invalid repository file context.');
+      throw new NativeMessageError('backend.repositoryFileViewer.invalidRepositoryFileContext');
     const filePath = path.posix.normalize(normalizeRepositoryRelativePath(request.path));
-    if (filePath.split('/').some((part) => part.toLowerCase() === '.git')) throw new Error('File path cannot access Git metadata.');
-    if (request.source === 'commit' && !/^[0-9a-f]{7,64}$/i.test(request.commitHash || '')) throw new Error('Invalid commit hash.');
+    if (filePath.split('/').some((part) => part.toLowerCase() === '.git'))
+      throw new NativeMessageError('backend.repositoryFileViewer.filePathCannotAccessGitMetadata');
+    if (request.source === 'commit' && !/^[0-9a-f]{7,64}$/i.test(request.commitHash || '')) throw new NativeMessageError('backend.history.invalidCommitHash');
     return { ...request, path: filePath };
   }
 
@@ -72,7 +74,13 @@ export class RepositoryFileViewerService {
     try {
       const diskPath = resolveExistingRepositoryPathWithoutSymlinks(request.repoPath, request.path);
       const stat = fs.statSync(diskPath);
-      if (!stat.isFile()) return { version: digest(JSON.stringify(identity)), bytes: 0, editable: false, missing: 'This path is not a regular file.' };
+      if (!stat.isFile())
+        return {
+          version: digest(JSON.stringify(identity)),
+          bytes: 0,
+          editable: false,
+          missing: nativeMessage('backend.repositoryFileViewer.pathNotRegularFile'),
+        };
       const buffer = stat.size <= IMAGE_PREVIEW_LIMIT ? fs.readFileSync(diskPath) : undefined;
       return {
         diskPath,
@@ -90,8 +98,8 @@ export class RepositoryFileViewerService {
         editable: false,
         missing:
           (error as NodeJS.ErrnoException).code === 'ENOENT'
-            ? 'The working file is missing. Its changes remain available in Diff.'
-            : 'Symbolic links cannot be edited as regular files.',
+            ? nativeMessage('backend.repositoryFileViewer.workingFileMissingChangesRemainAvailableInDiff')
+            : nativeMessage('backend.repositoryFileViewer.symbolicLinksCannotEditedAsRegularFiles'),
       };
     }
   }
@@ -115,10 +123,10 @@ export class RepositoryFileViewerService {
         version: digest(JSON.stringify(identity)),
         bytes: 0,
         editable: false,
-        missing: 'The selected version has no file content. Its deletion remains available in Diff.',
+        missing: nativeMessage('backend.repositoryFileViewer.selectedVersionHasNoFileContentDeletionRemains'),
       };
     const match = request.source === 'staged' ? /^([A-Za-z?]) (\d{6}) ([0-9a-f]+) (\d)\t/.exec(record) : /^(\d{6}) (\w+) ([0-9a-f]+)\t/.exec(record);
-    if (!match) throw new Error('Could not inspect the selected Git entry.');
+    if (!match) throw new NativeMessageError('backend.repositoryFileViewer.couldNotInspectSelectedGitEntry');
     const mode = request.source === 'staged' ? match[2] : match[1];
     const oid = match[3];
     const flags = request.source === 'staged' ? match[1] : '';
@@ -138,12 +146,12 @@ export class RepositoryFileViewerService {
         bytes: 0,
         editable: false,
         missing: conflicted
-          ? 'Resolve this conflict in the conflict resolver before editing the staged file.'
-          : 'Submodules do not contain editable file content.',
+          ? nativeMessage('backend.repositoryFileViewer.resolveConflictInConflictResolverBeforeEditingStaged')
+          : nativeMessage('backend.repositoryFileViewer.submodulesDoNotContainEditableFileContent'),
       };
     const editable = request.source === 'staged' && ['100644', '100755'].includes(mode);
     const bytes = Number((await reader.run(request.repoPath, ['cat-file', '-s', oid])).trim());
-    if (!Number.isSafeInteger(bytes) || bytes < 0) throw new Error('Invalid Git blob size.');
+    if (!Number.isSafeInteger(bytes) || bytes < 0) throw new NativeMessageError('backend.repositoryFileViewer.invalidGitBlobSize');
     const snapshot: Snapshot = {
       version,
       bytes,
@@ -151,7 +159,12 @@ export class RepositoryFileViewerService {
       mode,
       flags,
       editable,
-      readOnlyReason: request.source === 'commit' ? 'Commit versions are read-only.' : editable ? undefined : 'Symbolic links cannot be edited in the index.',
+      readOnlyReason:
+        request.source === 'commit'
+          ? nativeMessage('backend.repositoryFileViewer.commitVersionsReadOnly')
+          : editable
+            ? undefined
+            : nativeMessage('backend.repositoryFileViewer.symbolicLinksCannotEditedInIndex'),
     };
     return this.resolveLfsSnapshot(request, snapshot, reader);
   }
@@ -162,7 +175,7 @@ export class RepositoryFileViewerService {
       const pointer = parseGitLfsPointer(`${raw.trimEnd()}\n`);
       if (pointer) {
         const diskPath = await localLfsObject(request.repoPath, pointer, reader).catch((error: unknown) => {
-          snapshot.missing = error instanceof Error ? error.message : String(error);
+          snapshot.missing = nativeErrorMessage(error);
           return null;
         });
         snapshot.bytes = pointer.size;
@@ -171,7 +184,7 @@ export class RepositoryFileViewerService {
         snapshot.lfs = { oid: pointer.oid, bytes: pointer.size, available: Boolean(diskPath) };
         if (!diskPath) {
           snapshot.editable = false;
-          snapshot.missing ??= 'The selected Git LFS object is not available locally. Pull its content from the selected remote.';
+          snapshot.missing ??= nativeMessage('backend.repositoryFileViewer.selectedGitLFSObjectNotAvailableLocallyPull');
         }
       }
     }
@@ -179,20 +192,21 @@ export class RepositoryFileViewerService {
   }
 
   private async buffer(request: RepositoryFileContextDto, snapshot: Snapshot, maxBytes = IMAGE_PREVIEW_LIMIT): Promise<Buffer> {
-    if (snapshot.bytes > maxBytes) throw new Error('The selected file exceeds the preview size limit.');
+    if (snapshot.bytes > maxBytes) throw new NativeMessageError('backend.repositoryFileViewer.selectedFileExceedsPreviewSizeLimit');
     if (snapshot.buffer) return snapshot.buffer;
     if (snapshot.lfs && snapshot.diskPath) {
       const buffer = fs.readFileSync(snapshot.diskPath);
-      if (buffer.length !== snapshot.bytes || digest(buffer) !== snapshot.lfs.oid) throw new Error('The selected Git LFS object failed its integrity check.');
+      if (buffer.length !== snapshot.bytes || digest(buffer) !== snapshot.lfs.oid)
+        throw new NativeMessageError('backend.repositoryFileViewer.selectedGitLFSObjectFailedIntegrityCheck');
       return buffer;
     }
     if (snapshot.oid)
       return this.runner.runBuffer(request.repoPath, ['cat-file', 'blob', snapshot.oid], {
         maxBytes,
-        tooLargeMessage: 'The selected file exceeds the preview size limit.',
+        tooLargeMessage: nativeMessage('output.repositoryFileViewer.selectedFileExceedsPreviewSizeLimit'),
       });
     if (snapshot.diskPath) return fs.readFileSync(snapshot.diskPath);
-    throw new Error(snapshot.missing || 'The selected file is unavailable.');
+    throw new Error(snapshot.missing || nativeMessage('backend.repositoryFileViewer.selectedFileUnavailable'));
   }
 
   async getPreview(input: RepositoryFilePreviewRequestDto): Promise<RepositoryFilePreviewDto> {
@@ -250,7 +264,7 @@ export class RepositoryFileViewerService {
         md5.update(chunk);
       }
       hashes = { sha256: sha256.digest('hex'), sha1: sha1.digest('hex'), md5: md5.digest('hex') };
-      if (hashes.sha256 !== snapshot.lfs.oid) throw new Error('The selected Git LFS object failed its integrity check.');
+      if (hashes.sha256 !== snapshot.lfs.oid) throw new NativeMessageError('backend.repositoryFileViewer.selectedGitLFSObjectFailedIntegrityCheck');
     } else {
       const buffer = await this.buffer(request, snapshot);
       hashes = { sha256: digest(buffer), sha1: createHash('sha1').update(buffer).digest('hex'), md5: createHash('md5').update(buffer).digest('hex') };
@@ -269,16 +283,19 @@ export class RepositoryFileViewerService {
 
   async save(input: SaveRepositoryFileRequestDto, ensureContext: () => void): Promise<SaveRepositoryFileResultDto> {
     const request = this.validateContext(input);
-    if (request.source === 'commit') throw new Error('Commit versions are read-only.');
-    if (typeof input.content !== 'string' || typeof input.expectedVersion !== 'string') throw new Error('Invalid file save request.');
-    if (!['utf8', 'utf8-bom', 'utf16le', 'utf16be', 'latin1'].includes(input.encoding)) throw new Error('Invalid text encoding.');
+    if (request.source === 'commit') throw new NativeMessageError('backend.repositoryFileViewer.commitVersionsReadOnly');
+    if (typeof input.content !== 'string' || typeof input.expectedVersion !== 'string')
+      throw new NativeMessageError('backend.repositoryFileViewer.invalidFileSaveRequest');
+    if (!['utf8', 'utf8-bom', 'utf16le', 'utf16be', 'latin1'].includes(input.encoding))
+      throw new NativeMessageError('backend.repositoryFileViewer.invalidTextEncoding');
     const contents = encodeRepositoryFile(input.content, input.encoding);
-    if (contents.length > FILE_PREVIEW_LIMIT) throw new Error('The edited file exceeds the text editor size limit (2 MiB).');
+    if (contents.length > FILE_PREVIEW_LIMIT) throw new NativeMessageError('backend.repositoryFileViewer.editedFileExceedsTextEditorSizeLimit2');
     return this.runner.withExclusiveWrite(request.repoPath, 'save repository file', async (git) => {
       ensureContext();
       const initial = await this.snapshot(request, git);
       if (initial.version !== input.expectedVersion) throw changedError();
-      if (!initial.editable || initial.missing) throw new Error(initial.readOnlyReason || initial.missing || 'This file cannot be edited.');
+      if (!initial.editable || initial.missing)
+        throw new Error(initial.readOnlyReason || initial.missing || nativeMessage('backend.repositoryFileViewer.fileCannotEdited'));
       let saved: Snapshot;
       if (request.source === 'unstaged') {
         await this.files.writeRepoFileAtPath(request.repoPath, request.path, input.content, input.encoding, () => {
@@ -296,14 +313,15 @@ export class RepositoryFileViewerService {
           const stored =
             current.lfs || filter === 'lfs' ? await cleanLfsContent(request.repoPath, request.path, Readable.from([contents]), git.signal) : contents;
           const oid = (await git.input(request.repoPath, ['hash-object', '-w', '--stdin', '--no-filters'], stored)).trim();
-          if (!/^[0-9a-f]{40,64}$/.test(oid)) throw new Error('Git did not create a valid file blob.');
+          if (!/^[0-9a-f]{40,64}$/.test(oid)) throw new NativeMessageError('backend.repositoryFileViewer.gitDidNotCreateValidFileBlob');
           const envOverrides = { GIT_INDEX_FILE: index };
           await git.input(request.repoPath, ['update-index', '-z', '--index-info'], `${current.mode} ${oid}\t${request.path}\0`, false, envOverrides);
           if (current.flags && current.flags === current.flags.toLowerCase())
             await git.run(request.repoPath, ['update-index', '--assume-unchanged', '--', request.path], { envOverrides });
           if (current.flags?.toUpperCase() === 'S') await git.run(request.repoPath, ['update-index', '--skip-worktree', '--', request.path], { envOverrides });
           const prepared = await this.snapshot(request, { run: (cwd, args, options) => git.run(cwd, args, { ...options, envOverrides }) });
-          if (prepared.oid !== oid || prepared.mode !== current.mode) throw new Error('The prepared index entry could not be verified.');
+          if (prepared.oid !== oid || prepared.mode !== current.mode)
+            throw new NativeMessageError('backend.repositoryFileViewer.preparedIndexEntryCouldNotVerified');
           await publish(async () => {
             ensureContext();
             if ((await this.snapshot(request, git)).version !== input.expectedVersion) throw changedError();

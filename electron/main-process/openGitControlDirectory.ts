@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import * as path from 'path';
 import { resolveRepositoryPathForCreate } from '../git/RepositoryPathSafety';
@@ -57,7 +58,7 @@ export function getOpenGitControlAssetPath(repoPath: string, fileName: string, l
   const physicalRepoPath = fs.realpathSync(repoPath);
   const directoryPath = path.join(physicalRepoPath, OPEN_GIT_CONTROL_DIRECTORY);
   if (pathExistsWithoutFollowingLinks(directoryPath) && fs.lstatSync(directoryPath).isSymbolicLink()) {
-    throw new Error('Open Git Control directory cannot be a symbolic link.');
+    throw new NativeMessageError('backend.openGitControlDirectory.openGitControlDirectoryCannotSymbolicLink');
   }
   return resolveRepositoryPathForCreate(physicalRepoPath, `${OPEN_GIT_CONTROL_DIRECTORY}/${fileName}`, label);
 }

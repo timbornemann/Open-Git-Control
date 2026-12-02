@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { ipcMain, type IpcMain, type IpcMainInvokeEvent } from 'electron';
 import { isAllowedAppNavigation } from './security';
 import { assertTutorialChannel } from './tutorialAuthorization';
@@ -12,7 +13,7 @@ export function requireTrustedIpcSender(event: IpcMainInvokeEvent, options: IpcS
     event.senderFrame !== event.sender.mainFrame ||
     !isAllowedAppNavigation(event.senderFrame.url, options)
   ) {
-    throw new Error('IPC requests must originate from the trusted application window.');
+    throw new NativeMessageError('backend.ipcSecurity.ipcRequestsMustOriginateFromTrustedApplicationWindow');
   }
 }
 

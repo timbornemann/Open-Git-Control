@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash } from 'node:crypto';
 import { StringDecoder } from 'node:string_decoder';
 import type { AnalyticsIdentity } from '../../src/shared/ipc/repositoryAnalytics';
@@ -32,9 +33,9 @@ export class AnalyticsLogParser {
   }
   finish(): void {
     this.pending += this.decoder.end();
-    if (this.pending.trim()) throw new Error('Incomplete analytics Git record.');
+    if (this.pending.trim()) throw new NativeMessageError('backend.analyticsParsing.incompleteAnalyticsGitRecord');
     this.consume(true);
-    if (this.tokens.some((token) => token.trim())) throw new Error('Incomplete analytics pathname.');
+    if (this.tokens.some((token) => token.trim())) throw new NativeMessageError('backend.analyticsParsing.incompleteAnalyticsPathname');
     this.publish();
   }
   private publish() {
@@ -99,7 +100,7 @@ export class AnalyticsLogParser {
         index += stat[3] ? 1 : 3;
         continue;
       }
-      if (token.trim() && final) throw new Error('Unrecognized analytics Git record.');
+      if (token.trim() && final) throw new NativeMessageError('backend.analyticsParsing.unrecognizedAnalyticsGitRecord');
       if (token.trim()) break;
       index++;
     }

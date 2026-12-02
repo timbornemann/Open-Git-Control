@@ -5,7 +5,7 @@ import type { HostedRepositoryRef } from '../../src/types/hostingDtos';
 export const CLEANUP_OID = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 export const CLEANUP_ID = /^[a-zA-Z0-9_-]{1,80}$/;
 export const cleanupDigest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-export const cleanupError = (error: unknown) => (error instanceof Error ? error.message : String(error));
+export { nativeErrorMessage as cleanupError } from '../main-process/nativeMessage';
 export type CleanupGit = { run(repo: string, args: string[], options?: { signal?: AbortSignal }): Promise<string> };
 export type CleanupLocalBranch = { name: string; ref: string; oid: string; lastCommitAt: number | null; remote: string; remoteRef: string };
 export type CleanupLocalState = {

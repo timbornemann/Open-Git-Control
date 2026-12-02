@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { HostingConnection } from '../../src/types/hostingDtos';
 
 const MAX_ERROR_BYTES = 8192;
@@ -42,22 +44,25 @@ export async function oauthExchangeError(connection: HostingConnection, response
   const payload = await readFailure(response);
   const code = typeof payload.error === 'string' && knownCodes.has(payload.error) ? payload.error : undefined;
   const description = typeof payload.error_description === 'string' ? payload.error_description.trim().toLowerCase() : '';
-  let reason = 'Check the OAuth application registration and its exact callback URL.';
+  let reason = nativeMessage('backend.hostingOAuthErrors.checkOAuthApplicationRegistrationAndExactCallbackURL');
   if (['unexpected redirect uri', 'redirect_uri mismatch', 'redirect uri mismatch'].includes(description)) {
-    reason = 'The callback URL does not match. Use the exact same address in the registered OAuth application and Open-Git-Control.';
+    reason = nativeMessage('backend.hostingOAuthErrors.callbackURLDoesNotMatchUseExactSame');
   } else if (description === 'failed pkce code challenge') {
-    reason = 'The server rejected the PKCE verification. Start a new browser sign-in and check the OAuth application configuration.';
+    reason = nativeMessage('backend.hostingOAuthErrors.serverRejectedPKCEVerificationStartNewBrowserSign');
   } else if (code === 'invalid_client' || ['invalid empty client secret', 'invalid client secret'].includes(description)) {
-    reason = 'The server rejected the OAuth Client ID or Client Secret.';
-    if (connection.provider === 'forgejo')
-      reason += ' A confidential Forgejo application requires its Client Secret in the browser sign-in settings. Public clients use PKCE without a secret.';
-    else reason += ' Check the credentials of the registered OAuth application.';
+    reason = nativeMessage('backend.hostingOAuthErrors.serverRejectedOAuthClientIDClientSecret');
+    if (connection.provider === 'forgejo') reason += nativeMessage('backend.hostingOAuthErrors.confidentialForgejoApplicationRequiresClientSecretInBrowser');
+    else reason += nativeMessage('backend.hostingOAuthErrors.checkCredentialsRegisteredOAuthApplication');
   } else if (code === 'invalid_grant' || code === 'unauthorized_client') {
-    reason = 'The authorization code was rejected or expired. Start a new browser sign-in and check the Client ID, Client Secret and callback URL.';
+    reason = nativeMessage('backend.hostingOAuthErrors.authorizationCodeRejectedExpiredStartNewBrowserSign');
   } else if (code === 'access_denied') {
-    reason = 'The server denied access to this OAuth application.';
+    reason = nativeMessage('backend.hostingOAuthErrors.serverDeniedAccessOAuthApplication');
   } else if (code === 'server_error' || code === 'temporarily_unavailable' || response.status >= 500) {
-    reason = 'The OAuth server is currently unavailable. Try signing in again later.';
+    reason = nativeMessage('backend.hostingOAuthErrors.oauthServerCurrentlyUnavailableTrySigningInAgain');
   }
-  return new Error(`OAuth sign-in failed (${response.status}${code ? `, ${code}` : ''}). ${reason}`);
+  return new NativeMessageError('backend.hostingOAuthErrors.oauthSignInFailedStatusValueReason', {
+    status: response.status,
+    value: code ? `, ${code}` : '',
+    reason,
+  });
 }

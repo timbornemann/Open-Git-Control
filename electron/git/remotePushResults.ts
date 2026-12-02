@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import type { GitPushBatchDto, GitPushTargetDto, GitPushTargetResultDto, GitPushTargetStatus } from '../../src/types/remoteTransfers';
 import type { GitProcessResult } from './GitProcessTypes';
 import { redactGitSensitiveText } from './GitErrorFormatter';
@@ -44,7 +45,9 @@ export function pushResult(target: GitPushTargetDto, result: GitProcessResult): 
   const message =
     messages.join('\n') ||
     result.stderr.trim() ||
-    (result.exitCode === 0 ? 'Git completed without ref status records; verify this endpoint before retrying.' : 'Git could not confirm publication.');
+    (result.exitCode === 0
+      ? nativeMessage('output.remotePushResults.gitCompletedWithoutRefStatusRecordsVerifyEndpoint')
+      : nativeMessage('output.remotePushResults.gitCouldNotConfirmPublication'));
   return { ...target, status, message: redactGitSensitiveText(message).slice(0, 16_384), refResults };
 }
 

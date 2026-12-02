@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { GitRunner } from './GitRunner';
@@ -16,9 +18,9 @@ export class CloneService {
   private normalizeCloneSource(value: string): string {
     const source = String(value || '').trim();
     if (!source || source.length > 2_000 || /[\0\r\n]/.test(source)) {
-      throw new Error('Clone source is invalid.');
+      throw new NativeMessageError('backend.clone.cloneSourceInvalid');
     }
-    assertSafeGitRemoteTransport(source, 'Git remote-helper clone sources are not allowed.');
+    assertSafeGitRemoteTransport(source, nativeMessage('output.clone.gitRemoteHelperCloneSourcesNotAllowed'));
     return source;
   }
 
@@ -45,7 +47,7 @@ export class CloneService {
   resolveCloneTargetPath(cloneSource: string, targetDir: string, targetName?: string): string {
     const rawTargetDir = String(targetDir || '').trim();
     if (!rawTargetDir) {
-      throw new Error('Clone target directory is required.');
+      throw new NativeMessageError('backend.clone.cloneTargetDirectoryRequired');
     }
 
     const resolvedTargetDir = path.resolve(rawTargetDir);
@@ -53,17 +55,17 @@ export class CloneService {
     try {
       targetDirStats = fs.statSync(resolvedTargetDir);
     } catch {
-      throw new Error(`Clone target directory does not exist: ${resolvedTargetDir}`);
+      throw new NativeMessageError('backend.clone.cloneTargetDirectoryDoesNotExistResolvedTargetDir', { resolvedTargetDir });
     }
     if (!targetDirStats.isDirectory()) {
-      throw new Error(`Clone target is not a directory: ${resolvedTargetDir}`);
+      throw new NativeMessageError('backend.clone.cloneTargetNotDirectoryResolvedTargetDir', { resolvedTargetDir });
     }
 
     const repoName = targetName ? this.sanitizeCloneTargetName(targetName) : this.deriveCloneRepoName(cloneSource);
     const repoPath = path.resolve(resolvedTargetDir, repoName);
     const relative = path.relative(resolvedTargetDir, repoPath);
     if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {
-      throw new Error('Clone target name resolves outside of the selected directory.');
+      throw new NativeMessageError('backend.clone.cloneTargetNameResolvesOutsideSelectedDirectory');
     }
     return repoPath;
   }
@@ -85,7 +87,7 @@ export class CloneService {
         resolve({
           success: false,
           repoPath: targetDir ? path.resolve(String(targetDir)) : '',
-          error: error?.message || 'Invalid clone target.',
+          error: (error instanceof Error ? nativeErrorMessage(error) : error?.message) || nativeMessage('backend.clone.invalidCloneTarget'),
         });
         return;
       }
@@ -94,7 +96,7 @@ export class CloneService {
         resolve({
           success: false,
           repoPath,
-          error: `Destination path already exists: ${repoPath}`,
+          error: nativeMessage('backend.clone.destinationPathAlreadyExistsRepoPath', { repoPath }),
         });
         return;
       }
@@ -108,7 +110,9 @@ export class CloneService {
             error: result.error,
           });
         })
-        .catch((error: unknown) => resolve({ success: false, repoPath, error: error instanceof Error ? error.message : 'Clone failed.' }));
+        .catch((error: unknown) =>
+          resolve({ success: false, repoPath, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.clone.cloneFailed') }),
+        );
     });
   }
 }

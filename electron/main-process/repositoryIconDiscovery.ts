@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -79,12 +80,12 @@ export async function discoverRepositoryIcons(repoPath: string, limits = { depth
 export async function readRepositoryIconSource(repoPath: string, relativePath: string): Promise<RepositoryIconSourceDto> {
   const filePath = resolveExistingRepositoryPathWithoutSymlinks(repoPath, relativePath);
   const mimeType = repositoryImageMimeType(relativePath);
-  if (!mimeType) throw new Error('Unsupported repository image format.');
+  if (!mimeType) throw new NativeMessageError('backend.repositoryIconDiscovery.unsupportedRepositoryImageFormat');
   const handle = await fs.open(filePath, 'r');
   try {
     const stat = await handle.stat();
     const limit = mimeType === 'image/svg+xml' ? REPOSITORY_ICON_MAX_SVG_BYTES : REPOSITORY_ICON_MAX_BYTES;
-    if (!stat.isFile() || stat.size > limit) throw new Error('Repository image is too large or not a regular file.');
+    if (!stat.isFile() || stat.size > limit) throw new NativeMessageError('backend.repositoryIconDiscovery.repositoryImageTooLargeNotRegularFile');
     // Read only the permitted bytes even if another process grows the file.
     const bytes = Buffer.alloc(stat.size + 1);
     let offset = 0;
@@ -93,10 +94,11 @@ export async function readRepositoryIconSource(repoPath: string, relativePath: s
       if (!read.bytesRead) break;
       offset += read.bytesRead;
     }
-    if (offset !== stat.size) throw new Error('Repository image changed while being read.');
+    if (offset !== stat.size) throw new NativeMessageError('backend.repositoryIconDiscovery.repositoryImageChangedWhileBeingRead');
     const buffer = bytes.subarray(0, stat.size);
     const after = await handle.stat();
-    if (after.size !== stat.size || after.mtimeMs !== stat.mtimeMs) throw new Error('Repository image changed while being read.');
+    if (after.size !== stat.size || after.mtimeMs !== stat.mtimeMs)
+      throw new NativeMessageError('backend.repositoryIconDiscovery.repositoryImageChangedWhileBeingRead');
     return {
       path: relativePath,
       version: createHash('sha256').update(buffer).digest('hex'),

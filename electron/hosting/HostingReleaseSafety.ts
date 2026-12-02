@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'crypto';
 import type { IpcMainInvokeEvent } from 'electron';
 import type { GitService } from '../GitService';
@@ -32,10 +34,10 @@ type State = {
 type Inspection = { id: string; key: string; generation: number; repoGeneration: number; expiresAt: number; state: State };
 const key = (input: HostingCreateRelease) => JSON.stringify([input.repoPath, input.repository, input.remoteName, input.tagName, input.target]);
 const pushRestriction = (branch: string | null, localSha: string | null, matchingEndpoint: boolean, currentBranch: string, behind: number) => {
-  if (!branch || !localSha) return 'Only an existing local branch can be pushed from the release creator.';
-  if (!matchingEndpoint) return 'No push endpoint matches this hosted repository.';
-  if (!currentBranch) return 'Check out a local branch before publishing a release branch.';
-  if (behind > 0) return 'Synchronize the local and remote histories before pushing.';
+  if (!branch || !localSha) return nativeMessage('output.hostingReleaseSafety.onlyExistingLocalBranchCanPushedFromRelease');
+  if (!matchingEndpoint) return nativeMessage('output.hostingReleaseSafety.noPushEndpointMatchesHostedRepository');
+  if (!currentBranch) return nativeMessage('output.hostingReleaseSafety.checkOutLocalBranchBeforePublishingReleaseBranch');
+  if (behind > 0) return nativeMessage('output.hostingReleaseSafety.synchronizeLocalAndRemoteHistoriesBeforePushing');
   return null;
 };
 const parseRefs = (value: string) =>
@@ -84,16 +86,17 @@ export class HostingReleaseSafety {
   private assertCurrent(input: HostingCreateRelease, generation: number, repoGeneration: number): void {
     requireActiveRepositoryPath(input.repoPath, this.deps.gitService.getRepoPath(), 'hosting:createRelease');
     if (this.deps.hostingService.generation(input.repository.connectionId) !== generation || repoJobRegistry.getGeneration() !== repoGeneration)
-      throw new Error('The repository or hosting account changed. Inspect the release again.');
+      throw new NativeMessageError('backend.hostingReleaseSafety.repositoryHostingAccountChangedInspectReleaseAgain');
   }
 
   private async validate(input: HostingCreateRelease, git: ReadGit): Promise<void> {
     this.deps.hostingService.validateRepository(input.repository);
     if (!input.remoteName || input.remoteName.startsWith('-') || /\s/.test(input.remoteName) || hasControlCharacters(input.remoteName))
-      throw new Error('Select a valid Git remote for the release.');
-    if (!input.tagName || input.tagName.startsWith('-')) throw new Error('A release tag is required.');
+      throw new NativeMessageError('backend.hostingReleaseSafety.selectValidGitRemoteRelease');
+    if (!input.tagName || input.tagName.startsWith('-')) throw new NativeMessageError('backend.hostingReleaseSafety.releaseTagRequired');
     await git(['check-ref-format', `refs/tags/${input.tagName}`]);
-    if (!input.target || input.target.startsWith('-') || hasControlCharacters(input.target)) throw new Error('A valid release target is required.');
+    if (!input.target || input.target.startsWith('-') || hasControlCharacters(input.target))
+      throw new NativeMessageError('backend.hostingReleaseSafety.validReleaseTargetRequired');
   }
 
   private async state(input: HostingCreateRelease, git: ReadGit): Promise<State> {
@@ -109,7 +112,7 @@ export class HostingReleaseSafety {
         break;
       }
     }
-    if (!fetchUrl) throw new Error('The selected remote has no endpoint for this hosted repository.');
+    if (!fetchUrl) throw new NativeMessageError('backend.hostingReleaseContext.selectedRemoteHasNoEndpointHostedRepository');
     const { target, head, currentBranch, branch: branchName, localSha, remoteSha } = await readReleaseRevision(input.target, fetchUrl, git);
     let ahead = localSha && !remoteSha ? Number((await git(['rev-list', '--count', localSha])).trim()) : 0;
     let behind = 0;
@@ -117,7 +120,8 @@ export class HostingReleaseSafety {
       await git(['fetch', '--no-tags', '--no-write-fetch-head', '--', fetchUrl, remoteSha], true);
       [ahead, behind] = (await git(['rev-list', '--left-right', '--count', `${localSha}...${remoteSha}`])).trim().split(/\s+/).map(Number);
     }
-    if (![ahead, behind].every((count) => Number.isSafeInteger(count) && count >= 0)) throw new Error('The release commit comparison failed.');
+    if (![ahead, behind].every((count) => Number.isSafeInteger(count) && count >= 0))
+      throw new NativeMessageError('backend.hostingReleaseSafety.releaseCommitComparisonFailed');
     const matchingPushUrls = await Promise.all(pushUrls.map(resolver.matches));
     resolver.assertCurrent();
     const pushBlockedReason = pushRestriction(branchName, localSha, matchingPushUrls.some(Boolean), currentBranch, behind);
@@ -197,14 +201,14 @@ export class HostingReleaseSafety {
   async create(event: IpcMainInvokeEvent, input: HostingCreateRelease) {
     const inspection = this.inspections.get(event.sender.id);
     if (!inspection || inspection.id !== input.inspectionId || inspection.key !== key(input) || inspection.expiresAt < Date.now())
-      throw new Error('Inspect the release target before publishing.');
+      throw new NativeMessageError('backend.hostingReleaseSafety.inspectReleaseTargetBeforePublishing');
     this.assertCurrent(input, inspection.generation, inspection.repoGeneration);
-    if (input.mode !== 'remote') throw new Error('Push through the transfer review and inspect again before creating the release.');
-    if (!inspection.state.canReleaseRemote) throw new Error('The target is not published on the selected endpoint.');
+    if (input.mode !== 'remote') throw new NativeMessageError('backend.hostingReleaseSafety.pushThroughTransferReviewAndInspectAgainBefore');
+    if (!inspection.state.canReleaseRemote) throw new NativeMessageError('backend.hostingReleaseSafety.targetNotPublishedOnSelectedEndpoint');
     this.inspections.delete(event.sender.id);
     const { gitService, hostingService } = this.deps;
     const releaseProtection = beginCommitProtection(input.repoPath);
-    if (!releaseProtection) throw new Error('Another repository write operation is running.');
+    if (!releaseProtection) throw new NativeMessageError('backend.hostingReleaseSafety.anotherRepositoryWriteOperationRunning');
     const job = repoJobRegistry.begin(input.repoPath);
     const lifecycle = AbortSignal.any([job.signal, hostingService.getConnectionSignal(input.repository.connectionId)]);
     try {
@@ -232,13 +236,14 @@ export class HostingReleaseSafety {
             }
           };
           const current = await this.state(input, read);
-          if (JSON.stringify(current) !== JSON.stringify(inspection.state)) throw new Error('The release state changed. Inspect the target again.');
+          if (JSON.stringify(current) !== JSON.stringify(inspection.state))
+            throw new NativeMessageError('backend.hostingReleaseSafety.releaseStateChangedInspectTargetAgain');
           const sha = current.remoteSha!;
           const localTag = (await read(['rev-parse', '--verify', `refs/tags/${input.tagName}^{commit}`]).catch(() => '')).trim();
-          if (localTag && localTag !== sha) throw new Error('The local release tag points to a different commit.');
+          if (localTag && localTag !== sha) throw new NativeMessageError('backend.hostingReleaseSafety.localReleaseTagPointsDifferentCommit');
           const tagRefs = parseRefs(await read(['ls-remote', '--', current.fetchUrl, `refs/tags/${input.tagName}`, `refs/tags/${input.tagName}^{}`], true));
           const existingTag = tagRefs.get(`refs/tags/${input.tagName}^{}`) || tagRefs.get(`refs/tags/${input.tagName}`);
-          if (existingTag && existingTag !== sha) throw new Error('The existing remote tag points to a different commit.');
+          if (existingTag && existingTag !== sha) throw new NativeMessageError('backend.hostingReleaseSafety.existingRemoteTagPointsDifferentCommit');
           const after = await this.state(input, read);
           if (
             after.head !== current.head ||
@@ -248,7 +253,7 @@ export class HostingReleaseSafety {
             JSON.stringify(after.pushUrls) !== JSON.stringify(current.pushUrls) ||
             after.remoteSha !== sha
           )
-            throw new Error('The published target changed before release creation.');
+            throw new NativeMessageError('backend.hostingReleaseSafety.publishedTargetChangedBeforeReleaseCreation');
           this.assertCurrent(input, inspection.generation, inspection.repoGeneration);
           const release = await (await hostingService.authenticatedAdapter(input.repository.connectionId)).createRelease({ ...input, target: sha });
           this.uploadAuthorizations.set(event.sender.id, {
@@ -331,7 +336,7 @@ export class HostingReleaseSafety {
       authorization.repoPath !== input.repoPath ||
       authorization.generation !== this.deps.hostingService.generation(input.repository.connectionId)
     )
-      throw new Error('The asset must belong to the release created by this window and account.');
+      throw new NativeMessageError('backend.hostingReleaseSafety.assetMustBelongReleaseCreatedByWindowAnd');
     requireActiveRepositoryPath(input.repoPath, this.deps.gitService.getRepoPath(), 'hosting:uploadAsset');
   }
 }

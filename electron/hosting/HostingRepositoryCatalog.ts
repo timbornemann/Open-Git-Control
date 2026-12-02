@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { HostedRepository, HostingConnection } from '../../src/types/hostingDtos';
 import type { HostingOperations } from '../../src/shared/ipc/contracts/hosting';
 import type { HostingAdapter } from './HostingAdapter';
@@ -20,7 +21,8 @@ export class HostingRepositoryCatalog {
   async cached(connectionId: string): Promise<HostingOperations['cachedRepositories']['output']> {
     const generation = this.context.generation(connectionId);
     await this.store.settleWrites?.();
-    if (generation !== this.context.generation(connectionId)) throw new Error('The hosting account changed while loading repositories.');
+    if (generation !== this.context.generation(connectionId))
+      throw new NativeMessageError('backend.hostingRepositoryCatalog.hostingAccountChangedWhileLoadingRepositories');
     const connection = this.context.connection(connectionId);
     return { items: connection.hasCredentials ? (this.store.read(connection) ?? []) : [], nextCursor: null, stale: true };
   }
@@ -31,7 +33,8 @@ export class HostingRepositoryCatalog {
     try {
       const adapter = await this.context.authenticatedAdapter(id);
       const page = await adapter.repositories(params);
-      if (generation !== this.context.generation(id)) throw new Error('The hosting account changed while loading repositories.');
+      if (generation !== this.context.generation(id))
+        throw new NativeMessageError('backend.hostingRepositoryCatalog.hostingAccountChangedWhileLoadingRepositories');
       if (!params.search) {
         const scan = !params.cursor ? { generation, cursor: null as string | null, items: [] as HostedRepository[] } : this.scans.get(id);
         if (scan && scan.generation === generation && (!params.cursor || scan.cursor === params.cursor)) {
@@ -43,7 +46,8 @@ export class HostingRepositoryCatalog {
           // Cache every successful page, including accounts with more than one
           // page that the user has not fully expanded yet.
           await this.store.write(this.context.connection(id), items);
-          if (generation !== this.context.generation(id)) throw new Error('The hosting account changed while loading repositories.');
+          if (generation !== this.context.generation(id))
+            throw new NativeMessageError('backend.hostingRepositoryCatalog.hostingAccountChangedWhileLoadingRepositories');
           if (!page.nextCursor) this.scans.delete(id);
         }
       }

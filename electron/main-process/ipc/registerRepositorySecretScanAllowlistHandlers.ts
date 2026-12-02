@@ -1,4 +1,6 @@
-import { ipcMain, type WebContents } from 'electron';
+import { handleNativeRequest } from '../handleNativeRequest';
+import { nativeMessage, nativeErrorMessage } from '../nativeMessage';
+import { type WebContents } from 'electron';
 import type { GitService } from '../../GitService';
 import { requireActiveRepositoryPath } from '../activeRepositoryAuthorization';
 import { OpenGitControlAssetWatcher } from '../OpenGitControlAssetWatcher';
@@ -37,7 +39,7 @@ export function registerRepositorySecretScanAllowlistHandlers({
     IpcChannel.RepositorySecretScanAllowlistSave,
     IpcChannel.RepositorySecretScanAllowlistAddPaths,
   ]) {
-    ipcMain.handle(operation, async (event, value: unknown) => {
+    handleNativeRequest(operation, async (event, value: unknown) => {
       const request = value && typeof value === 'object' ? (value as Record<string, unknown>) : { repoPath: value };
       let job: ReturnType<RepoJobRegistry['begin']> | undefined;
       try {
@@ -58,18 +60,30 @@ export function registerRepositorySecretScanAllowlistHandlers({
           event.sender.send(IpcChannel.RepositorySecretScanAllowlistChanged, repoPath);
         return { success: true, data: { ...data, ...(migration ? { migration } : {}) } };
       } catch (error) {
-        return { success: false, error: error instanceof Error ? error.message : 'Could not access repository secret-scan allowlist.' };
+        return {
+          success: false,
+          error:
+            error instanceof Error
+              ? nativeErrorMessage(error)
+              : nativeMessage('backend.repositorySecretScanAllowlist.couldNotAccessRepositorySecretScanAllowlist'),
+        };
       } finally {
         job?.complete();
       }
     });
   }
-  ipcMain.handle(IpcChannel.RepositorySecretScanAllowlistWatch, (event, value: unknown) => {
+  handleNativeRequest(IpcChannel.RepositorySecretScanAllowlistWatch, (event, value: unknown) => {
     try {
       getWatcher(event.sender).setRepository(value === null ? null : requireRepo(value));
       return { success: true, data: true };
     } catch (error) {
-      return { success: false, error: error instanceof Error ? error.message : 'Could not watch repository secret-scan allowlist.' };
+      return {
+        success: false,
+        error:
+          error instanceof Error
+            ? nativeErrorMessage(error)
+            : nativeMessage('backend.repositorySecretScanAllowlist.couldNotWatchRepositorySecretScanAllowlist'),
+      };
     }
   });
 }

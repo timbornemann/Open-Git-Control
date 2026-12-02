@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash } from 'node:crypto';
 import { Marked } from 'marked';
 import source from '../../src/shared/updateSource.json';
@@ -51,7 +52,7 @@ export function parseUserNote(markdown: string, id: string): { title: string; im
       for (const match of token.text.matchAll(/<img\b[^>]*?\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) add(match[1] ?? match[2] ?? match[3]);
     }
   });
-  if (Object.keys(imagePaths).length > MAX_USER_NOTE_IMAGES) throw new Error('Too many images in a user note.');
+  if (Object.keys(imagePaths).length > MAX_USER_NOTE_IMAGES) throw new NativeMessageError('backend.userNotesModel.tooManyImagesInUserNote');
   return { title: title || id, imagePaths };
 }
 

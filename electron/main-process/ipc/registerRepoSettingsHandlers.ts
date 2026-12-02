@@ -1,4 +1,7 @@
-import { app, ipcMain } from 'electron';
+import { handleNativeRequest } from '../handleNativeRequest';
+import { nativeErrorMessage } from '../nativeMessage';
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
+import { app } from 'electron';
 import type { AppSettings } from '../../settings';
 import { normalizeSettings } from '../../settings';
 import { validateShortcutOverrides } from '../../../src/shared/keyboardShortcuts';
@@ -48,31 +51,32 @@ function getValidOpenAiEndpointOrigin(value: unknown): string | null {
 }
 
 export function registerRepoSettingsHandlers({ updaterManager, userNotesManager, githubService, canonicalize }: RegisterRepoSettingsHandlersDeps): void {
-  ipcMain.handle(IpcChannel.ReposGetStored, async () => {
+  handleNativeRequest(IpcChannel.ReposGetStored, async () => {
     return readStoreData();
   });
 
-  ipcMain.handle(IpcChannel.ReposSetStored, async (_event: any, data: StoredData) => {
-    if ((data.revision || 0) !== (readStoreData().revision || 0)) throw new Error('Repository registry changed. Reload it before saving.');
+  handleNativeRequest(IpcChannel.ReposSetStored, async (_event: any, data: StoredData) => {
+    if ((data.revision || 0) !== (readStoreData().revision || 0))
+      throw new NativeMessageError('backend.repoSettings.repositoryRegistryChangedReloadItBeforeSaving');
     writeStoreData(data);
     return true;
   });
 
-  ipcMain.handle(IpcChannel.ReposMutate, async (_event, operation: RepositoryMutation) => {
+  handleNativeRequest(IpcChannel.ReposMutate, async (_event, operation: RepositoryMutation) => {
     try {
       return { success: true, data: operation?.kind === 'canonicalize' && canonicalize ? await canonicalize(operation) : mutateRepositoryStore(operation) };
     } catch (error) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
 
-  ipcMain.handle(IpcChannel.SettingsGet, async () => {
+  handleNativeRequest(IpcChannel.SettingsGet, async () => {
     return readSettingsWithMigration();
   });
 
-  ipcMain.handle(IpcChannel.SettingsSet, async (_event: any, partial: Partial<AppSettings>) => {
+  handleNativeRequest(IpcChannel.SettingsSet, async (_event: any, partial: Partial<AppSettings>) => {
     if (Object.prototype.hasOwnProperty.call(partial, 'keyboardShortcuts') && validateShortcutOverrides(partial.keyboardShortcuts)) {
-      throw new Error('Invalid or conflicting keyboard shortcuts.');
+      throw new NativeMessageError('backend.repoSettings.invalidConflictingKeyboardShortcuts');
     }
     const current = readSettingsWithMigration();
     const partialWithoutSecrets = { ...partial } as Partial<AppSettings> & {
@@ -135,12 +139,12 @@ export function registerRepoSettingsHandlers({ updaterManager, userNotesManager,
     return next;
   });
 
-  ipcMain.handle(IpcChannel.SettingsSetGeminiApiKey, async (_event: any, apiKey: unknown) => {
+  handleNativeRequest(IpcChannel.SettingsSetGeminiApiKey, async (_event: any, apiKey: unknown) => {
     const normalized = normalizeGeminiApiKey(apiKey);
     const current = readSettingsWithMigration();
     const saved = saveGeminiApiKeySecurely(normalized);
     if (normalized && !saved) {
-      throw new Error('OS-backed encryption is not available. The Gemini API key was not saved.');
+      throw new NativeMessageError('backend.repoSettings.osBackedEncryptionNotAvailableGeminiAPIKey');
     }
     const next = normalizeSettings({
       ...current,
@@ -150,7 +154,7 @@ export function registerRepoSettingsHandlers({ updaterManager, userNotesManager,
     return next;
   });
 
-  ipcMain.handle(IpcChannel.SettingsClearGeminiApiKey, async () => {
+  handleNativeRequest(IpcChannel.SettingsClearGeminiApiKey, async () => {
     const current = readSettingsWithMigration();
     clearSavedGeminiApiKeySecurely();
     const next = normalizeSettings({ ...current, hasGeminiApiKey: false });
@@ -158,12 +162,12 @@ export function registerRepoSettingsHandlers({ updaterManager, userNotesManager,
     return next;
   });
 
-  ipcMain.handle(IpcChannel.SettingsSetOpenAiApiKey, async (_event: any, apiKey: unknown) => {
+  handleNativeRequest(IpcChannel.SettingsSetOpenAiApiKey, async (_event: any, apiKey: unknown) => {
     const normalized = normalizeOpenAiApiKey(apiKey);
     const current = readSettingsWithMigration();
     const saved = saveOpenAiApiKeySecurely(normalized);
     if (normalized && !saved) {
-      throw new Error('OS-backed encryption is not available. The OpenAI API key was not saved.');
+      throw new NativeMessageError('backend.repoSettings.osBackedEncryptionNotAvailableOpenAIAPIKey');
     }
     const next = normalizeSettings({
       ...current,
@@ -173,7 +177,7 @@ export function registerRepoSettingsHandlers({ updaterManager, userNotesManager,
     return next;
   });
 
-  ipcMain.handle(IpcChannel.SettingsClearOpenAiApiKey, async () => {
+  handleNativeRequest(IpcChannel.SettingsClearOpenAiApiKey, async () => {
     const current = readSettingsWithMigration();
     clearSavedOpenAiApiKeySecurely();
     const next = normalizeSettings({ ...current, hasOpenAiApiKey: false });
@@ -181,7 +185,7 @@ export function registerRepoSettingsHandlers({ updaterManager, userNotesManager,
     return next;
   });
 
-  ipcMain.handle(IpcChannel.AppGetVersion, async () => {
+  handleNativeRequest(IpcChannel.AppGetVersion, async () => {
     return app.getVersion();
   });
 }

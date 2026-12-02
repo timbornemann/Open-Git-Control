@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'node:crypto';
 import type { PlannerItem, PlannerProject } from '../../src/types/projectPlanner';
 import type { PlannerWorkCache } from './PlannerWorkCache';
@@ -17,7 +18,8 @@ export class PlannerWorkRecovery {
     try {
       await this.cache.write(repo, `pending:${value.item.id}`, { id }, current, true);
       const index = (await this.cache.read<string[]>(repo, 'pending-starts', true)) || [];
-      if (index.length >= 100 && !index.includes(value.item.id)) throw new Error('Too many unfinished task checkouts. Recover them first.');
+      if (index.length >= 100 && !index.includes(value.item.id))
+        throw new NativeMessageError('backend.plannerWorkRecovery.tooManyUnfinishedTaskCheckoutsRecoverThemFirst');
       await this.cache.write(repo, 'pending-starts', [...new Set([...index, value.item.id])], current, true);
     } catch (error) {
       await this.cache.removeRecovery(repo, id);

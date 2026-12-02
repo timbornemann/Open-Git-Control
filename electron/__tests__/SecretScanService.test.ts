@@ -217,7 +217,7 @@ describe('SecretScanService diff scanning', () => {
 
     expect(result.findings).toHaveLength(1);
     expect(result.findings[0]).toMatchObject({ source: 'to-push', filePath: '.env' });
-    expect(result.notes.join('\n')).toContain('Scanned 2 commit(s) ahead of origin/main.');
+    expect(result.notes.join('\n')).toContain('Scanned 2 commits ahead of origin/main.');
   });
 
   it('accepts SHA-256 commit ids while enumerating outgoing commits', async () => {
@@ -306,7 +306,7 @@ describe('SecretScanService diff scanning', () => {
 
     expect(result.findings).toHaveLength(1);
     expect(result.findings[0].source).toBe('to-push');
-    expect(result.notes.join('\n')).toContain('Scanned 1 commit(s) from requested push source HEAD.');
+    expect(result.notes.join('\n')).toContain('Scanned 1 commit from requested push source HEAD.');
   });
 
   it('scans commits that would only be published by push --tags', async () => {

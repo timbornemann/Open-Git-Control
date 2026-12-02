@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -18,7 +19,8 @@ export type UntrackIndex = {
 export type UntrackFileSnapshot = { index: string[]; flag: string; working: string; ignored: boolean; blocked?: UntrackBlockReason };
 const list = (value: Buffer) => {
   const text = value.toString('utf8');
-  if (!Buffer.from(text).equals(value) || (text.length > 0 && !text.endsWith('\0'))) throw new Error('Incomplete or unsupported Git response.');
+  if (!Buffer.from(text).equals(value) || (text.length > 0 && !text.endsWith('\0')))
+    throw new NativeMessageError('backend.untrackFilesSnapshot.incompleteUnsupportedGitResponse');
   return text.split('\0').filter(Boolean);
 };
 const read = (git: CommitEditGit, repo: string, args: string[]) => git.buffer(repo, ['--no-optional-locks', ...args]);
@@ -29,7 +31,8 @@ export async function readUntrackIndex(git: CommitEditGit, repo: string): Promis
   const entries = new Map<string, string[]>();
   for (const record of records) {
     const tab = record.indexOf('\t');
-    if (tab < 0 || !/^\d{6} [0-9a-f]{40,64} [0-3]$/.test(record.slice(0, tab))) throw new Error('Incomplete Git index response.');
+    if (tab < 0 || !/^\d{6} [0-9a-f]{40,64} [0-3]$/.test(record.slice(0, tab)))
+      throw new NativeMessageError('backend.untrackFilesSnapshot.incompleteGitIndexResponse');
     const file = record.slice(tab + 1);
     entries.set(file, [...(entries.get(file) ?? []), record.slice(0, tab)]);
   }
@@ -45,7 +48,7 @@ export async function untrackRepositoryIdentity(git: CommitEditGit, repo: string
   const gitDir = await git.run(repo, ['rev-parse', '--absolute-git-dir']);
   const status = await read(git, repo, ['status', '--porcelain=v2', '--branch', '-z', '--untracked-files=no']);
   const head = list(status).filter((line) => /^# branch\.(?:oid|head) /.test(line));
-  if (head.length !== 2) throw new Error('Cannot determine the current branch and HEAD.');
+  if (head.length !== 2) throw new NativeMessageError('backend.untrackFilesSnapshot.cannotDetermineCurrentBranchAndHEAD');
   return JSON.stringify([gitDir, head]);
 }
 
@@ -66,7 +69,7 @@ async function workingFingerprint(repo: string, file: string, signal: AbortSigna
     throw error;
   }
   if (stat.isSymbolicLink()) return `link:${await fs.promises.readlink(target)}`;
-  if (!stat.isFile()) throw new Error('Unsupported working-tree entry.');
+  if (!stat.isFile()) throw new NativeMessageError('backend.untrackFilesSnapshot.unsupportedWorkingTreeEntry');
   if (stat.size > 256 * 1024 * 1024 || stat.size > budget.remaining) throw new RangeError('File is too large to inspect safely.');
   budget.remaining -= stat.size;
   const hash = createHash('sha256');
@@ -77,10 +80,10 @@ async function workingFingerprint(repo: string, file: string, signal: AbortSigna
     let bytes = 0;
     for await (const chunk of stream) {
       bytes += Buffer.byteLength(chunk);
-      if (bytes > stat.size) throw new Error('File changed while being read.');
+      if (bytes > stat.size) throw new NativeMessageError('backend.untrackFilesSnapshot.fileChangedWhileBeingRead');
       hash.update(chunk);
     }
-    if (bytes !== stat.size) throw new Error('File changed while being read.');
+    if (bytes !== stat.size) throw new NativeMessageError('backend.untrackFilesSnapshot.fileChangedWhileBeingRead');
   } finally {
     await handle.close();
   }

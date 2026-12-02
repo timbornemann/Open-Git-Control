@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { gitConfigurationEntries } from './GitConfigurationEntries';
 import { completeForcePushDestinations } from './GitPushDestination';
 
@@ -14,7 +15,7 @@ async function localReferences(read: ReadGit): Promise<Map<string, string>> {
       .filter(Boolean)
       .map((line) => {
         const [ref, oid] = line.split('\0');
-        if (!ref.startsWith('refs/') || !objectId.test(oid ?? '')) throw new Error('Could not snapshot push references.');
+        if (!ref.startsWith('refs/') || !objectId.test(oid ?? '')) throw new NativeMessageError('backend.gitPushLease.couldNotSnapshotPushReferences');
         return [ref, oid];
       }),
   );
@@ -35,7 +36,7 @@ function destinations(refspecs: string[], local: Map<string, string>): Set<strin
       continue;
     }
     const [source, destination] = refspec.split(':');
-    if (!destination?.startsWith('refs/')) throw new Error('Force-with-lease needs a fully qualified push destination.');
+    if (!destination?.startsWith('refs/')) throw new NativeMessageError('backend.gitPushDestination.forceLeaseNeedsFullyQualifiedPushDestination');
     if (source.includes('*')) {
       for (const ref of local.keys()) {
         const mapped = mapReference(ref, source, destination);
@@ -52,7 +53,7 @@ export async function pinPushLeases(args: string[], read: ReadGit): Promise<stri
   const remote = args[separator + 1];
   const options = args.slice(1, separator).filter((arg) => !['--no-mirror', '--no-force'].includes(arg));
   const leases = options.filter((arg) => arg === '--force-with-lease' || arg.startsWith(leasePrefix));
-  if (!leases.length) throw new Error('A force-with-lease push is required.');
+  if (!leases.length) throw new NativeMessageError('backend.gitPushLease.forceLeasePushRequired');
   const config = gitConfigurationEntries(await read(['config', '--null', '--list']));
   const local = await localReferences(read);
   const refspecs = await completeForcePushDestinations(
@@ -88,9 +89,9 @@ export async function pinPushLeases(args: string[], read: ReadGit): Promise<stri
       const colon = value.indexOf(':');
       const name = colon < 0 ? value : value.slice(0, colon);
       const ref = name.startsWith('refs/') ? name : [...targets].find((target) => target === `refs/heads/${name}` || target === `refs/tags/${name}`);
-      if (!ref) throw new Error('Force-with-lease needs an explicit destination ref.');
+      if (!ref) throw new NativeMessageError('backend.gitPushLease.forceLeaseNeedsExplicitDestinationRef');
       const oid = colon < 0 ? expected(ref) : value.slice(colon + 1);
-      if (oid && !objectId.test(oid)) throw new Error('Force-with-lease requires a full expected object ID.');
+      if (oid && !objectId.test(oid)) throw new NativeMessageError('backend.gitPushLease.forceLeaseRequiresFullExpectedObjectID');
       pinned.set(ref, oid);
     }
   }
@@ -114,7 +115,7 @@ export async function assertExplicitPushLeases(args: string[], read: ReadGit): P
   const protectedRefs = new Set<string>();
   for (const lease of leases) {
     const match = /^--force-with-lease=(refs\/[^\s:]+):((?:[0-9a-f]{40}|[0-9a-f]{64})?)$/i.exec(lease);
-    if (!match) throw new Error('Prepare the force push before confirmation. An explicit destination and expected object ID are required.');
+    if (!match) throw new NativeMessageError('backend.gitPushLease.prepareForcePushBeforeConfirmationExplicitDestinationAnd');
     protectedRefs.add(match[1]);
   }
   const refs = args.slice(separator + 2);
@@ -123,7 +124,7 @@ export async function assertExplicitPushLeases(args: string[], read: ReadGit): P
     const targets = destinations(refs, local);
     if (options.includes('--follow-tags')) for (const ref of local.keys()) if (ref.startsWith('refs/tags/')) targets.add(ref);
     for (const ref of targets) {
-      if (!protectedRefs.has(ref)) throw new Error('Push references changed after preparation. Prepare and confirm the force push again.');
+      if (!protectedRefs.has(ref)) throw new NativeMessageError('backend.gitPushLease.pushReferencesChangedAfterPreparationPrepareAndConfirm');
     }
   }
 }

@@ -154,7 +154,7 @@ describe('platform IPC handlers', () => {
     buildDiagnosticsReport.mockRejectedValueOnce('bad');
     await expect(handlers.get(IpcChannel.DiagnosticsReport)?.({})).resolves.toEqual({
       success: false,
-      error: 'Diagnostics konnten nicht erstellt werden.',
+      error: 'The diagnostic report could not be created.',
     });
   });
 

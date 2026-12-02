@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -69,7 +71,7 @@ export class StorageMaintenanceService {
   private checkStateFile() {
     try {
       const raw = JSON.stringify(readStorageJson(this.deps.root, this.stateFile()));
-      if (raw !== this.storedState) throw new Error('Maintenance state changed externally. Existing data was preserved.');
+      if (raw !== this.storedState) throw new NativeMessageError('backend.storageMaintenance.maintenanceStateChangedExternallyExistingDataPreserved');
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT' || this.storedState !== null) {
         this.loadError = error as Error;
@@ -111,13 +113,14 @@ export class StorageMaintenanceService {
     if (this.loadError) throw this.loadError;
     const key = repositoryPathKey(repo),
       ticket = this.state.removed[key];
-    if (!ticket || this.now() >= ticket.expiresAt) throw new Error('The repository return period expired.');
-    if ((await this.deps.probe(ticket.entry.path)) !== 'available') throw new Error('The repository is not available. Locate it before reopening.');
+    if (!ticket || this.now() >= ticket.expiresAt) throw new NativeMessageError('backend.storageMaintenance.repositoryReturnPeriodExpired');
+    if ((await this.deps.probe(ticket.entry.path)) !== 'available')
+      throw new NativeMessageError('backend.storageMaintenance.repositoryNotAvailableLocateItBeforeReopening');
     this.assertRunning();
     const current = this.deps.readRepos();
     if (!current.repos.some((entry) => repositoryPathKey(entry.path) === key)) {
       const latest = this.state.removed[key];
-      if (!latest || this.now() >= latest.expiresAt) throw new Error('The repository return period expired.');
+      if (!latest || this.now() >= latest.expiresAt) throw new NativeMessageError('backend.storageMaintenance.repositoryReturnPeriodExpired');
       this.deps.writeRepos({ ...current, repos: [...current.repos, latest.entry] });
     }
     delete this.state.removed[key];
@@ -161,7 +164,7 @@ export class StorageMaintenanceService {
     return this.execute(request);
   }
   private execute(request?: MaintenanceRequest): Promise<StorageOverview> {
-    if (this.stopped) return Promise.reject(new Error('Maintenance stopped.'));
+    if (this.stopped) return Promise.reject(new NativeMessageError('backend.storageMaintenance.maintenanceStopped'));
     if (this.running) {
       if (!request) return this.running;
       const existing = this.queued.get(request.mode);
@@ -194,7 +197,7 @@ export class StorageMaintenanceService {
           recovery: await this.recovery(),
           temporary: this.deps.temporary?.() || [],
         });
-        return { ...overview, blockedReason: error instanceof Error ? error.message : String(error) };
+        return { ...overview, blockedReason: nativeErrorMessage(error) };
       })
       .finally(() => {
         if (this.running === running) this.running = null;
@@ -203,7 +206,7 @@ export class StorageMaintenanceService {
     return running;
   }
   private assertRunning() {
-    if (this.stopped) throw new Error('Maintenance stopped.');
+    if (this.stopped) throw new NativeMessageError('backend.storageMaintenance.maintenanceStopped');
     this.checkStateFile();
   }
   private recovery(directories = this.state.commonDirectories): Promise<RecoveryInventory> {
@@ -292,7 +295,7 @@ export class StorageMaintenanceService {
     for (const file of files)
       if (file.managed || file.relative.startsWith('repository-icons/')) {
         try {
-          if (!(await recognizedCache(this.deps.root, file))) throw new Error('Unsupported format.');
+          if (!(await recognizedCache(this.deps.root, file))) throw new NativeMessageError('backend.storageMaintenance.unsupportedFormat');
         } catch {
           file.category = 'unknown';
           file.managed = false;
@@ -402,7 +405,8 @@ export class StorageMaintenanceService {
     }
   }
   private async perform(request?: MaintenanceRequest): Promise<StorageOverview> {
-    if (this.loadError) throw new Error('Maintenance state is unreadable; automatic deletion is disabled.', { cause: this.loadError });
+    if (this.loadError)
+      throw new Error(nativeMessage('backend.storageMaintenance.maintenanceStateUnreadableAutomaticDeletionDisabled'), { cause: this.loadError });
     const startedAt = this.now(),
       issues: StorageIssue[] = [];
     const report: MaintenanceReport = { startedAt, finishedAt: startedAt, removedBytes: 0, removedFiles: 0, removedRepositories: [], deferred: [], errors: [] };

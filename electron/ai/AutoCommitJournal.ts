@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { indexFileHash, syncIndexFile } from '../git/IndexFileIO';
@@ -25,7 +26,7 @@ export class AutoCommitJournal {
     await syncIndexFile(`${this.indexPath}.lock`);
     const originalIndexHash = await indexFileHash(this.indexPath);
     const preparedIndexHash = await indexFileHash(`${this.indexPath}.lock`);
-    if (!preparedIndexHash) throw new Error('The prepared Git index is missing.');
+    if (!preparedIndexHash) throw new NativeMessageError('backend.autoCommitJournal.preparedGitIndexMissing');
     const record: Journal = { ...value, version: 1, originalIndexHash, preparedIndexHash };
     const handle = await fs.promises.open(this.journalPath, 'wx', 0o600);
     try {
@@ -40,7 +41,8 @@ export class AutoCommitJournal {
   }
 
   async recover(run: AutoCommitGitRead): Promise<boolean> {
-    const blocked = () => new Error(`An interrupted AI commit needs inspection. HEAD/index differ from ${this.journalPath}; no files or refs were changed.`);
+    const blocked = () =>
+      new NativeMessageError('backend.autoCommitJournal.interruptedAICommitNeedsInspectionHEADIndexDiffer', { journalPath: this.journalPath });
     let record: Journal;
     try {
       record = JSON.parse((await readRepositoryFileBytes(this.journalPath, 64 * 1024)).data.toString('utf8'));

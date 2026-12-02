@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { StringDecoder } from 'node:string_decoder';
 import { detectRepositoryFileEncoding } from '../git/RepositoryFileEncoding';
 import type { AnalyticsGit } from './AnalyticsGit';
@@ -82,7 +83,7 @@ export async function readAnalyticsBlobs(git: AnalyticsGit, oids: string[], cach
         pending = Buffer.concat([pending, chunk]);
         while (pending.length) {
           if (separator) {
-            if (pending[0] !== 10) throw new Error('Invalid Git object separator.');
+            if (pending[0] !== 10) throw new NativeMessageError('backend.analyticsBlobs.invalidGitObjectSeparator');
             pending = pending.subarray(1);
             separator = false;
           }
@@ -90,7 +91,7 @@ export async function readAnalyticsBlobs(git: AnalyticsGit, oids: string[], cach
             const newline = pending.indexOf(10);
             if (newline < 0) break;
             const header = /^([0-9a-f]{40,64}) blob (\d+)$/.exec(pending.subarray(0, newline).toString('ascii'));
-            if (!header) throw new Error('A required analytics object is missing.');
+            if (!header) throw new NativeMessageError('backend.analyticsBlobs.requiredAnalyticsObjectMissing');
             current = header[1];
             remaining = Number(header[2]);
             counter = new BlobCounter();
@@ -109,7 +110,7 @@ export async function readAnalyticsBlobs(git: AnalyticsGit, oids: string[], cach
       },
       oids.slice(start, start + 128).join('\n') + '\n',
     );
-    if (pending.length || remaining >= 0 || separator) throw new Error('Incomplete analytics blob stream.');
+    if (pending.length || remaining >= 0 || separator) throw new NativeMessageError('backend.analyticsBlobs.incompleteAnalyticsBlobStream');
   }
 }
 
@@ -127,7 +128,7 @@ export async function classifySmallHistoricalBlobs(git: AnalyticsGit, cache: Ana
     for (const line of output.split(/\r?\n/)) {
       const match = /^([a-f0-9]{40,64}) (blob|commit) (\d+)$/.exec(line);
       if (!match) {
-        if (line.trim()) throw new Error('A required historical analytics object is missing.');
+        if (line.trim()) throw new NativeMessageError('backend.analyticsBlobs.requiredHistoricalAnalyticsObjectMissing');
         continue;
       }
       if (match[2] === 'blob' && Number(match[3]) <= 1024) small.push(match[1]);

@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { BranchHeadProblem, RepositoryHead } from '../../src/shared/ipc/branchRecovery';
 import type { IpcErrorResult } from '../../src/types/ipc';
 import type { GitRunner } from './GitRunner';
@@ -16,27 +18,21 @@ import {
 } from './branchRecoveryRepository';
 import { parseBranchStatus } from './branchStatusPorcelain';
 
-const messages: Record<BranchHeadProblem['reason'], string> = {
-  'broken-ref': 'Branch reference is damaged.',
-  'missing-ref': 'Branch reference is missing and a previous tip exists.',
-  'missing-commit': 'The commit referenced by HEAD is missing.',
-  unverifiable: 'The repository HEAD could not be verified.',
-};
-
-export class BranchHeadError extends Error {
+export class BranchHeadError extends NativeMessageError {
   constructor(
     readonly problem: BranchHeadProblem,
     readonly repository?: BranchRepository,
     detail?: string,
   ) {
-    super([messages[problem.reason], problem.ref, detail].filter(Boolean).join(' '));
+    const suffix = [problem.ref, detail].filter(Boolean).join(' ');
+    super(`branchHead.${problem.reason}`, { suffix: suffix ? ' ' + suffix : '' });
   }
 }
 
 export function branchGitFailure(error: unknown): IpcErrorResult {
   return {
     success: false,
-    error: error instanceof Error ? error.message : String(error),
+    error: nativeErrorMessage(error),
     ...(error instanceof BranchHeadError ? { headProblem: error.problem } : {}),
   };
 }
@@ -75,7 +71,7 @@ export class RepositoryHeadService {
     } catch (error) {
       options.signal?.throwIfAborted();
       if (error instanceof BranchHeadError || (error instanceof Error && error.name === 'AbortError')) throw error;
-      throw fail('unverifiable', false, undefined, undefined, error instanceof Error ? error.message : String(error));
+      throw fail('unverifiable', false, undefined, undefined, nativeErrorMessage(error));
     }
   }
 
@@ -109,7 +105,7 @@ export class RepositoryHeadService {
     } else {
       const reflog = await run(['reflog', 'exists', ref]);
       if (reflog.exitCode === 0) return true;
-      if (reflog.exitCode !== 1) throw new Error(reflog.stderr.trim() || 'The branch reflog could not be checked.');
+      if (reflog.exitCode !== 1) throw new Error(reflog.stderr.trim() || nativeMessage('backend.repositoryHead.branchReflogCouldNotChecked'));
     }
     return Boolean(await this.evidence.previousTip?.(repo, ref));
   }
@@ -123,7 +119,7 @@ export class RepositoryHeadService {
     options.signal?.throwIfAborted();
     if (result.exitCode !== 0) {
       await this.read(repoPath, options);
-      throw new Error(result.stderr.trim() || 'Git status failed.');
+      throw new Error(result.stderr.trim() || nativeMessage('backend.repositoryHead.gitStatusFailed'));
     }
     const parsed = parseBranchStatus(result.stdout);
     if (parsed.head?.kind === 'ready' && parsed.head.ref) {
@@ -131,7 +127,7 @@ export class RepositoryHeadService {
     }
     if (parsed.head) return { status: parsed.status, head: parsed.head };
     const head = await this.read(repoPath, options);
-    if (head.kind === 'ready') throw new Error('HEAD changed while reading Git status.');
+    if (head.kind === 'ready') throw new NativeMessageError('backend.repositoryHead.headChangedWhileReadingGitStatus');
     return { status: parsed.status, head };
   }
 }

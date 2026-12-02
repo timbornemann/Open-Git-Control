@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitService } from '../GitService';
 import type { HostingOperations } from '../../src/shared/ipc/contracts/hosting';
 import type { ReleaseContext } from '../../src/types/releaseNotes';
@@ -10,7 +12,8 @@ import { parseReleaseCommits, RELEASE_COMMIT_FORMAT } from '../main-process/pars
 
 const oidPattern = /^(?:[a-f\d]{40}|[a-f\d]{64})$/i;
 const revision = (value: string) => {
-  if (!value || value.length > 2000 || value.startsWith('-') || hasControlCharacters(value)) throw new Error('A valid release revision is required.');
+  if (!value || value.length > 2000 || value.startsWith('-') || hasControlCharacters(value))
+    throw new NativeMessageError('backend.hostingReleaseContext.validReleaseRevisionRequired');
   return value;
 };
 
@@ -29,7 +32,7 @@ export async function getHostingReleaseContext(
   const assertCurrent = () => {
     requireActiveRepositoryPath(repoPath, gitService.getRepoPath(), 'hosting:releaseContext');
     if (generation !== hostingService.generation(input.repository.connectionId) || repoGeneration !== repoJobRegistry.getGeneration())
-      throw new Error('The repository or hosting account changed while loading release history.');
+      throw new NativeMessageError('backend.hostingReleaseContext.repositoryHostingAccountChangedWhileLoadingReleaseHistory');
   };
   try {
     const adapter = await hostingService.authenticatedAdapter(input.repository.connectionId);
@@ -42,7 +45,7 @@ export async function getHostingReleaseContext(
       repository.ref.repositoryId !== input.repository.repositoryId ||
       repository.ref.fullPath !== input.repository.fullPath
     )
-      throw new Error('The hosting repository identity changed while loading release history.');
+      throw new NativeMessageError('backend.hostingReleaseContext.hostingRepositoryIdentityChangedWhileLoadingReleaseHistory');
     const existingTags: string[] = [];
     let cursor: string | undefined;
     for (let pageIndex = 0; pageIndex < 100; pageIndex++) {
@@ -50,7 +53,7 @@ export async function getHostingReleaseContext(
       const page = await adapter.tags({ repository: input.repository, cursor });
       existingTags.push(...page.items);
       if (!page.nextCursor) break;
-      if (pageIndex === 99) throw new Error('Too many tag pages to safely load the release context.');
+      if (pageIndex === 99) throw new NativeMessageError('backend.hostingReleaseContext.tooManyTagPagesSafelyLoadReleaseContext');
       cursor = page.nextCursor;
     }
     assertCurrent();
@@ -87,7 +90,7 @@ export async function getHostingReleaseContext(
             break;
           }
         }
-        if (!endpoint) throw new Error('The selected remote has no endpoint for this hosted repository.');
+        if (!endpoint) throw new NativeMessageError('backend.hostingReleaseContext.selectedRemoteHasNoEndpointHostedRepository');
         const advertised = async (ref: string) => {
           const raw = await read(['ls-remote', '--', endpoint, ref, `${ref}^{}`], true);
           const refs = new Map(
@@ -102,7 +105,7 @@ export async function getHostingReleaseContext(
           return refs.get(`${ref}^{}`) || refs.get(ref) || null;
         };
         const acquire = async (oid: string, ref: string) => {
-          if (!oidPattern.test(oid)) throw new Error('The hosting endpoint returned an invalid commit ID.');
+          if (!oidPattern.test(oid)) throw new NativeMessageError('backend.hostingReleaseContext.hostingEndpointReturnedInvalidCommitID');
           const exists = await read(['cat-file', '-e', `${oid}^{commit}`]).then(
             () => true,
             () => false,
@@ -112,7 +115,8 @@ export async function getHostingReleaseContext(
               ['fetch', '--no-tags', '--no-write-fetch-head', '--no-recurse-submodules', '--no-auto-maintenance', '--refmap=', '--', endpoint, ref],
               true,
             );
-          if ((await advertised(ref)) !== oid) throw new Error('The release reference changed while loading history. Refresh the context.');
+          if ((await advertised(ref)) !== oid)
+            throw new NativeMessageError('backend.hostingReleaseContext.releaseReferenceChangedWhileLoadingHistoryRefreshContext');
           return read(['rev-parse', '--verify', '--end-of-options', `${oid}^{commit}`]);
         };
         const target = revision(input.target);
@@ -136,7 +140,7 @@ export async function getHostingReleaseContext(
           if (oid) targetOid = await acquire(oid, selectedRef);
           else targetOid = '';
         }
-        if (!targetOid) throw new Error('The release target is not available locally or on the selected endpoint.');
+        if (!targetOid) throw new NativeMessageError('backend.hostingReleaseContext.releaseTargetNotAvailableLocallyOnSelectedEndpoint');
         const lastReleaseTag = releases.items.find((release) => release.tagName && !release.draft)?.tagName || null;
         const baseline = input.fromRef ? revision(input.fromRef) : lastReleaseTag;
         let previous: string | null = null;
@@ -165,7 +169,8 @@ export async function getHostingReleaseContext(
           commitsTarget: target,
           targetOid,
           fallbackUsed,
-          warning: commits.length > limit ? `Only the latest ${limit} commits are included in the release context.` : undefined,
+          warning:
+            commits.length > limit ? nativeMessage('backend.hostingReleaseContext.onlyLatestLimitCommitsIncludedInReleaseContext', { limit }) : undefined,
           commitsSinceLastRelease: commits.slice(0, limit),
         };
       },

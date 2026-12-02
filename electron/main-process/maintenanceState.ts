@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { MaintenanceReport, RemovedRepository, RepositoryHealth } from '../../src/shared/ipc/storageMaintenance';
 import type { StoredRepoEntry } from './repoStore';
 import * as path from 'node:path';
@@ -40,9 +41,9 @@ const validateAdditionalObservations = (value: Record<string, unknown>) => {
   // Version-one installations before recovery inventory have no recorded directories yet.
   value.commonDirectories ??= {};
   value.temporarySeen ??= {};
-  if (!timestampMap(value.temporarySeen)) throw new Error('Invalid temporary workspace observations.');
+  if (!timestampMap(value.temporarySeen)) throw new NativeMessageError('backend.maintenanceState.invalidTemporaryWorkspaceObservations');
   if (!object(value.commonDirectories) || Object.values(value.commonDirectories).some((dir) => typeof dir !== 'string' || !path.isAbsolute(dir)))
-    throw new Error('Invalid recovery ownership map.');
+    throw new NativeMessageError('backend.maintenanceState.invalidRecoveryOwnershipMap');
 };
 
 /** Fail closed: damaged or future state must never shorten a retention period. */
@@ -62,7 +63,7 @@ export function parseMaintenanceState(value: unknown): MaintenanceState {
     !Array.isArray(value.invalidated) ||
     value.invalidated.some((file) => typeof file !== 'string')
   )
-    throw new Error('Unsupported or damaged maintenance state.');
+    throw new NativeMessageError('backend.maintenanceState.unsupportedDamagedMaintenanceState');
   validateAdditionalObservations(value);
   for (const entry of Object.values(value.observations)) {
     if (
@@ -72,7 +73,7 @@ export function parseMaintenanceState(value: unknown): MaintenanceState {
       !Array.isArray(entry.days) ||
       entry.days.some((day) => typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day))
     )
-      throw new Error('Invalid repository observation.');
+      throw new NativeMessageError('backend.maintenanceState.invalidRepositoryObservation');
   }
   for (const ticket of Object.values(value.removed))
     if (
@@ -82,9 +83,10 @@ export function parseMaintenanceState(value: unknown): MaintenanceState {
       !Number.isFinite(ticket.expiresAt) ||
       Number(ticket.expiresAt) - Number(ticket.removedAt) < 30 * DAY
     )
-      throw new Error('Invalid repository return ticket.');
+      throw new NativeMessageError('backend.maintenanceState.invalidRepositoryReturnTicket');
   for (const owner of Object.values(value.orphanOwners))
-    if (!object(owner) || typeof owner.path !== 'string' || !Number.isFinite(owner.observedAt)) throw new Error('Invalid metadata owner observation.');
+    if (!object(owner) || typeof owner.path !== 'string' || !Number.isFinite(owner.observedAt))
+      throw new NativeMessageError('backend.maintenanceState.invalidMetadataOwnerObservation');
   if (
     value.reports.some(
       (report) =>
@@ -96,6 +98,6 @@ export function parseMaintenanceState(value: unknown): MaintenanceState {
         !Array.isArray(report.removedRepositories),
     )
   )
-    throw new Error('Invalid maintenance report.');
+    throw new NativeMessageError('backend.maintenanceState.invalidMaintenanceReport');
   return value as unknown as MaintenanceState;
 }

@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { isGitCommandName, MAX_ARGS_BY_GIT_COMMAND, type GitCommandName } from '../../src/shared/ipc/gitCommands';
 import { normalizeRepositoryRelativePath } from '../git/RepositoryPathSafety';
 import { parseMergeIntoBranchArgs } from './gitMergeCommandPolicy';
@@ -15,16 +16,16 @@ export function createJobId(operation: string): string {
 
 export function sanitizeArg(arg: unknown): string {
   if (typeof arg !== 'string') {
-    throw new Error('Invalid git argument type.');
+    throw new NativeMessageError('backend.gitCommandPolicy.invalidGitArgumentType');
   }
   if (!arg.trim()) {
-    throw new Error('Empty git arguments are not allowed.');
+    throw new NativeMessageError('backend.gitCommandPolicy.emptyGitArgumentsNotAllowed');
   }
   if (arg.length > 512) {
-    throw new Error('Git argument too long.');
+    throw new NativeMessageError('backend.gitCommandPolicy.gitArgumentTooLong');
   }
   if (/[\0\r\n]/.test(arg)) {
-    throw new Error('Control characters are not allowed in git arguments.');
+    throw new NativeMessageError('backend.gitCommandPolicy.controlCharactersNotAllowedInGitArguments');
   }
   return arg;
 }
@@ -35,20 +36,20 @@ export function normalizeArgs(args: unknown[]): string[] {
 
 export function assertAllowedGitCommand(commandName: unknown): asserts commandName is GitCommandName {
   if (!isGitCommandName(commandName)) {
-    throw new Error('Git command not allowed.');
+    throw new NativeMessageError('backend.gitCommandPolicy.gitCommandNotAllowed');
   }
 }
 
 const assertCommitHash = (value: string, label = 'commit hash'): void => {
   if (!COMMIT_HASH_RE.test(value)) {
-    throw new Error(`Invalid ${label}.`);
+    throw new NativeMessageError('backend.releaseTargetInspection.invalidLabel', { label });
   }
 };
 
 const assertAllOptions = (args: string[], allowed: ReadonlySet<string>, commandName: GitCommandName): void => {
   for (const arg of args) {
     if (!allowed.has(arg)) {
-      throw new Error(`Unsupported argument for git ${commandName}.`);
+      throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentGitCommandName', { commandName });
     }
   }
 };
@@ -57,11 +58,11 @@ const splitPathspecTail = (args: string[], commandName: GitCommandName): { befor
   const separator = args.indexOf('--');
   if (separator < 0) return { before: args, paths: [] };
   if (!PATHSPEC_COMMANDS.has(commandName)) {
-    throw new Error(`Pathspec separator is not supported for git ${commandName}.`);
+    throw new NativeMessageError('backend.gitCommandPolicy.pathspecSeparatorNotSupportedGitCommandName', { commandName });
   }
   const paths = args.slice(separator + 1);
   if (paths.length === 0) {
-    throw new Error('At least one repository-relative path is required after --.');
+    throw new NativeMessageError('backend.gitCommandPolicy.leastOneRepositoryRelativePathRequiredAfter');
   }
   paths.forEach((filePath) => normalizeRepositoryRelativePath(filePath, 'Pathspec'));
   return { before: args.slice(0, separator), paths };
@@ -71,16 +72,16 @@ const validateLogArgs = (args: string[]): void => {
   if (args.length >= 1) {
     const parsedLimit = Number(args[0]);
     if (!Number.isFinite(parsedLimit) || parsedLimit < 1 || parsedLimit > 5000) {
-      throw new Error('Invalid log limit.');
+      throw new NativeMessageError('backend.gitCommandPolicy.invalidLogLimit');
     }
   }
   if (args.length >= 2 && args[1] !== 'all' && args[1] !== 'head') {
-    throw new Error('Invalid log scope.');
+    throw new NativeMessageError('backend.gitCommandPolicy.invalidLogScope');
   }
   if (args.length >= 3) {
     const parsedOffset = Number(args[2]);
     if (!Number.isFinite(parsedOffset) || parsedOffset < 0 || parsedOffset > 50000) {
-      throw new Error('Invalid log offset.');
+      throw new NativeMessageError('backend.gitCommandPolicy.invalidLogOffset');
     }
   }
 };
@@ -89,28 +90,28 @@ const validateReflogArgs = (args: string[]): void => {
   if (args.length < 1) return;
   const parsedLimit = Number(args[0]);
   if (!Number.isFinite(parsedLimit) || parsedLimit < 1 || parsedLimit > 1000) {
-    throw new Error('Invalid reflog limit.');
+    throw new NativeMessageError('backend.gitCommandPolicy.invalidReflogLimit');
   }
 };
 
 const validateForensicHistoryArgs = (args: string[]): void => {
   const [searchType, targetPath, searchTerm = '', startRaw, endRaw, limitRaw = '200'] = args;
   if (!searchType || !['string', 'regex', 'line'].includes(searchType)) {
-    throw new Error('Invalid forensic search type.');
+    throw new NativeMessageError('backend.gitCommandPolicy.invalidForensicSearchType');
   }
   normalizeRepositoryRelativePath(targetPath, 'Forensic path');
   const parsedLimit = Number(limitRaw);
   if (!Number.isFinite(parsedLimit) || parsedLimit < 1 || parsedLimit > 500) {
-    throw new Error('Invalid forensic limit.');
+    throw new NativeMessageError('backend.gitCommandPolicy.invalidForensicLimit');
   }
   if (searchType === 'line') {
     const parsedStart = Number(startRaw);
     const parsedEnd = Number(endRaw);
-    if (!Number.isFinite(parsedStart) || parsedStart < 1) throw new Error('Invalid forensic start line.');
-    if (!Number.isFinite(parsedEnd) || parsedEnd < parsedStart) throw new Error('Invalid forensic end line.');
+    if (!Number.isFinite(parsedStart) || parsedStart < 1) throw new NativeMessageError('backend.gitCommandPolicy.invalidForensicStartLine');
+    if (!Number.isFinite(parsedEnd) || parsedEnd < parsedStart) throw new NativeMessageError('backend.gitCommandPolicy.invalidForensicEndLine');
     return;
   }
-  if (!searchTerm) throw new Error('Forensic search term is required.');
+  if (!searchTerm) throw new NativeMessageError('backend.gitCommandPolicy.forensicSearchTermRequired');
 };
 
 const validateStatusArgs = (args: string[]): void => {
@@ -137,19 +138,19 @@ const validateBranchArgs = (args: string[]): void => {
     assertSafeValue(args[2], 'branch name');
     return;
   }
-  throw new Error('Unsupported argument combination for git branch.');
+  throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitBranch');
 };
 
 const validateConfigArgs = (args: string[]): void => {
-  if (args.length !== 3 || args[0] !== '--local') throw new Error('Unsupported argument combination for git config.');
+  if (args.length !== 3 || args[0] !== '--local') throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitConfig');
   const [, key, value] = args;
   const match = key.match(/^branch\.([A-Za-z0-9][A-Za-z0-9._-]*)\.(remote|merge)$/);
-  if (!match) throw new Error('Unsupported Git config key.');
+  if (!match) throw new NativeMessageError('backend.gitCommandPolicy.unsupportedGitConfigKey');
   if (match[2] === 'remote') {
     assertSafeRemoteUrl(value);
     return;
   }
-  if (!/^refs\/pull\/\d+\/head$/.test(value)) throw new Error('Invalid pull request upstream ref.');
+  if (!/^refs\/pull\/\d+\/head$/.test(value)) throw new NativeMessageError('backend.gitCommandPolicy.invalidPullRequestUpstreamRef');
 };
 
 const validateRemoteArgs = (args: string[]): void => {
@@ -157,7 +158,7 @@ const validateRemoteArgs = (args: string[]): void => {
   const [action, ...values] = args;
   const expectedCounts: Record<string, number> = { 'get-url': 1, add: 2, remove: 1, rename: 2, 'set-url': 2 };
   if (!(action in expectedCounts) || values.length !== expectedCounts[action]) {
-    throw new Error('Unsupported argument combination for git remote.');
+    throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitRemote');
   }
   values.forEach((value) => assertSafeValue(value, 'remote name'));
   if (action === 'add' || action === 'set-url') {
@@ -181,7 +182,7 @@ const validateTagArgs = (args: string[]): void => {
     args.forEach((value, index) => assertSafeValue(value, index === 0 ? 'tag name' : 'tag target'));
     return;
   }
-  throw new Error('Unsupported argument combination for git tag.');
+  throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitTag');
 };
 
 const validateFetchArgs = (args: string[]): void => {
@@ -189,7 +190,7 @@ const validateFetchArgs = (args: string[]): void => {
   assertAllOptions(options, new Set(['--all', '--prune', '--tags', '--no-tags', '--quiet']), 'fetch');
   const values = args.filter((arg) => !arg.startsWith('-'));
   if (values.length > 2 || (options.includes('--all') && values.length > 0)) {
-    throw new Error('Unsupported argument combination for git fetch.');
+    throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitFetch');
   }
   if (values[0]) assertSafeRemoteUrl(values[0]);
   if (values[1]) assertSafeFetchRefspec(values[1]);
@@ -199,17 +200,17 @@ const TAG_REFERENCE_STATUS_FORMAT = '--format=%(refname)%00%(objectname)%00%(*ob
 
 const validateForEachRefArgs = (args: string[]): void => {
   if (args.length !== 3 || args[0] !== TAG_REFERENCE_STATUS_FORMAT || args[1] !== 'refs/tags') {
-    throw new Error('Unsupported argument combination for git for-each-ref.');
+    throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitEachRef');
   }
   const trackingRefPrefix = 'refs/ogc/remote-tags/';
   if (!args[2].startsWith(trackingRefPrefix) || args[2].length === trackingRefPrefix.length) {
-    throw new Error('Unsupported tag tracking reference.');
+    throw new NativeMessageError('backend.gitCommandPolicy.unsupportedTagTrackingReference');
   }
 };
 
 const validateAdoptRemoteTagArgs = (args: string[]): void => {
   if (args.length !== 2 || !/^[A-Za-z0-9._-]+$/.test(args[0]) || args[0].startsWith('-')) {
-    throw new Error('Invalid remote tag adoption request.');
+    throw new NativeMessageError('backend.gitCommandPolicy.invalidRemoteTagAdoptionRequest');
   }
   assertSafeValue(args[1], 'tag name');
 };
@@ -232,14 +233,14 @@ const validatePushArgs = (args: string[]): void => {
         arg !== '--set-upstream',
     )
   ) {
-    throw new Error('Unsupported argument for git push.');
+    throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentGitPush');
   }
   const values = args.filter((arg) => !arg.startsWith('-'));
   if (options.includes('--tags') && values.length > 0) {
-    throw new Error('Unsupported argument combination for git push.');
+    throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitPush');
   }
   if (values[0]) assertSafeRemoteUrl(values[0]);
-  if (options.includes('--force-with-lease=')) throw new Error('Invalid force-with-lease argument.');
+  if (options.includes('--force-with-lease=')) throw new NativeMessageError('backend.gitCommandPolicy.invalidForceLeaseArgument');
   for (const ref of values.slice(1)) {
     // Matching is needed when replaying a prepared default push; deletions remain forbidden.
     if (ref === ':' && options.some((option) => /^--force-with-lease=refs\/[^:]+:/.test(option))) continue;
@@ -252,7 +253,7 @@ const validateCheckoutArgs = (args: string[]): void => {
   if (paths.length > 0) {
     if (before.length === 0 || (before.length === 1 && ['--ours', '--theirs'].includes(before[0]))) return;
     if (before.length === 1 && !before[0].startsWith('-')) return assertSafeRevision(before[0], 'Checkout revision');
-    throw new Error('Unsupported argument combination for git checkout.');
+    throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitCheckout');
   }
   if (before.length === 1 && !before[0].startsWith('-')) return assertSafeRevision(before[0], 'Checkout revision');
   if (before.length >= 2 && before.length <= 3 && ['-b', '-B'].includes(before[0])) {
@@ -269,7 +270,7 @@ const validateCheckoutArgs = (args: string[]): void => {
     assertSafeRevision(before[3], 'Checkout revision');
     return;
   }
-  throw new Error('Unsupported argument combination for git checkout.');
+  throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitCheckout');
 };
 
 const validateCommitArgs = (args: string[]): void => {
@@ -278,42 +279,42 @@ const validateCommitArgs = (args: string[]): void => {
     const arg = args[index];
     if (['--amend', '--signoff', '--allow-empty'].includes(arg)) continue;
     if (arg === '-m' || arg === '--message') {
-      if (!args[index + 1]) throw new Error('Commit message is required.');
+      if (!args[index + 1]) throw new NativeMessageError('backend.gitCommandPolicy.commitMessageRequired');
       messageCount += 1;
       index += 1;
       continue;
     }
-    throw new Error('Unsupported argument for git commit.');
+    throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentGitCommit');
   }
-  if (messageCount === 0) throw new Error('Commit message is required.');
+  if (messageCount === 0) throw new NativeMessageError('backend.gitCommandPolicy.commitMessageRequired');
 };
 
 const validateResetArgs = (args: string[]): void => {
   const { before, paths } = splitPathspecTail(args, 'reset');
   if (paths.length > 0) {
     if (before.length === 0 || (before.length === 1 && before[0] === 'HEAD')) return;
-    throw new Error('Unsupported argument combination for git reset.');
+    throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitReset');
   }
   if (before.length === 1 && before[0] === 'HEAD') return;
   if (before.length === 2 && ['--soft', '--mixed', '--hard'].includes(before[0])) {
     assertCommitHash(before[1]);
     return;
   }
-  throw new Error('Unsupported argument combination for git reset.');
+  throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitReset');
 };
 
 const validateStashArgs = (args: string[]): void => {
   const { before, paths } = splitPathspecTail(args, 'stash');
   if (paths.length > 0) {
-    if (before[0] !== 'push') throw new Error('Unsupported stash pathspec operation.');
+    if (before[0] !== 'push') throw new NativeMessageError('backend.gitCommandPolicy.unsupportedStashPathspecOperation');
     let index = 1;
     if (before[index] === '-u' || before[index] === '--include-untracked') index += 1;
     if (before[index] === '-m') {
-      if (!before[index + 1]) throw new Error('Stash message is required.');
+      if (!before[index + 1]) throw new NativeMessageError('backend.gitCommandPolicy.stashMessageRequired');
       index += 2;
     }
     if (index === before.length) return;
-    throw new Error('Unsupported argument combination for git stash.');
+    throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitStash');
   }
   if (before.length === 1 && before[0] === 'pop') return;
   if (before.length === 2 && ['apply', 'pop', 'drop'].includes(before[0]) && STASH_REF_RE.test(before[1])) return;
@@ -330,17 +331,17 @@ const validateStashArgs = (args: string[]): void => {
     const offset = before[1] === '-u' || before[1] === '--include-untracked' ? 1 : 0;
     if (before.length === 3 + offset && before[1 + offset] === '-m' && before[2 + offset]) return;
   }
-  throw new Error('Unsupported argument combination for git stash.');
+  throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitStash');
 };
 
 const validateDiffArgs = (args: string[]): void => {
   const { before } = splitPathspecTail(args, 'diff');
   const options = before.filter((arg) => arg.startsWith('-'));
   if (options.some((arg) => !['--numstat', '--cached', '--name-status', '--stat', '--no-color', '-M', '-z'].includes(arg) && !/^--unified=\d+$/.test(arg))) {
-    throw new Error('Unsupported argument for git diff.');
+    throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentGitDiff');
   }
   const refs = before.filter((arg) => !arg.startsWith('-'));
-  if (refs.length > 2) throw new Error('Unsupported argument combination for git diff.');
+  if (refs.length > 2) throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitDiff');
   refs.forEach((ref) => assertSafeRevision(ref, 'Diff revision'));
 };
 
@@ -348,10 +349,10 @@ const validateShowArgs = (args: string[]): void => {
   const { before } = splitPathspecTail(args, 'show');
   const options = before.filter((arg) => arg.startsWith('-'));
   if (options.some((arg) => !['-s', '--quiet', '--name-status'].includes(arg) && !isSafeShowFormat(arg))) {
-    throw new Error('Unsupported argument for git show.');
+    throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentGitShow');
   }
   const refs = before.filter((arg) => !arg.startsWith('-'));
-  if (refs.length > 1) throw new Error('Unsupported argument combination for git show.');
+  if (refs.length > 1) throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitShow');
   refs.forEach((ref) => assertSafeRevision(ref, 'Show revision'));
 };
 
@@ -359,14 +360,14 @@ const validateAddArgs = (args: string[]): void => {
   const { before, paths } = splitPathspecTail(args, 'add');
   if (paths.length > 0 && before.length === 0) return;
   if (paths.length === 0 && before.length === 1 && ['-A', '--all', '.'].includes(before[0])) return;
-  throw new Error('Unsupported argument combination for git add.');
+  throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitAdd');
 };
 
 const validateMergeArgs = (args: string[]): void => {
   const options = args.filter((arg) => arg.startsWith('-'));
   assertAllOptions(options, new Set(['--no-ff', '--ff-only', '--squash', '--no-commit']), 'merge');
   const refs = args.filter((arg) => !arg.startsWith('-'));
-  if (refs.length !== 1) throw new Error('A merge target is required.');
+  if (refs.length !== 1) throw new NativeMessageError('backend.gitCommandPolicy.mergeTargetRequired');
   assertSafeValue(refs[0], 'merge target');
 };
 
@@ -376,11 +377,11 @@ const validateRevertArgs = (args: string[]): void => {
   assertCommitHash(args[args.length - 1] || '');
   let index = 0;
   if (options[index] === '-m') {
-    if (!/^[1-9]\d*$/.test(options[index + 1] || '')) throw new Error('Invalid revert mainline.');
+    if (!/^[1-9]\d*$/.test(options[index + 1] || '')) throw new NativeMessageError('backend.gitCommandPolicy.invalidRevertMainline');
     index += 2;
   }
   if (options[index] === '--no-edit') index += 1;
-  if (index !== options.length) throw new Error('Unsupported argument for git revert.');
+  if (index !== options.length) throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentGitRevert');
 };
 
 // eslint-disable-next-line complexity -- The exhaustive IPC allowlist is intentionally expressed as one command switch.
@@ -402,16 +403,16 @@ const validateCommandSpecificArgs = (commandName: GitCommandName, args: string[]
     case 'submoduleStatus':
     case 'submoduleUpdateInitRecursive':
     case 'submoduleSyncRecursive':
-      if (args.length > 0) throw new Error(`git ${commandName} does not accept arguments.`);
+      if (args.length > 0) throw new NativeMessageError('backend.gitCommandPolicy.gitCommandNameDoesNotAcceptArguments', { commandName });
       return;
     case 'commitDetails':
-      if (args.length !== 1) throw new Error('A commit hash is required.');
+      if (args.length !== 1) throw new NativeMessageError('backend.gitCommandPolicy.commitHashRequired');
       return assertCommitHash(args[0]);
     case 'conflictTakeOurs':
     case 'conflictTakeTheirs':
     case 'conflictTakeDeleted':
     case 'conflictMarkResolved':
-      if (args.length !== 1) throw new Error('A repository-relative file path is required.');
+      if (args.length !== 1) throw new NativeMessageError('backend.gitCommandPolicy.repositoryRelativeFilePathRequired');
       return void normalizeRepositoryRelativePath(args[0]);
     case 'branch':
       return validateBranchArgs(args);
@@ -441,7 +442,7 @@ const validateCommandSpecificArgs = (commandName: GitCommandName, args: string[]
     case 'rm': {
       const { before } = splitPathspecTail(args, 'rm');
       if (before.length !== 2 || !before.includes('--cached') || !before.includes('-f')) {
-        throw new Error('Only forced cached removal is supported for git rm.');
+        throw new NativeMessageError('backend.gitCommandPolicy.onlyForcedCachedRemovalSupportedGitRm');
       }
       return;
     }
@@ -458,7 +459,7 @@ const validateCommandSpecificArgs = (commandName: GitCommandName, args: string[]
     case 'add':
       return validateAddArgs(args);
     case 'cherry-pick':
-      if (args.length !== 1) throw new Error('A commit hash is required.');
+      if (args.length !== 1) throw new NativeMessageError('backend.gitCommandPolicy.commitHashRequired');
       return assertCommitHash(args[0]);
     case 'revert':
       return validateRevertArgs(args);

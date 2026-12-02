@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { PRIMARY_BRANCH_NAMES, PROTECTED_BRANCH_ERROR, isPrimaryBranchName } from '../../src/shared/git/branchProtection';
 import { gitConfigurationEntries } from './GitConfigurationEntries';
 import type { CommitEditGit } from './CommitEditGit';
@@ -28,5 +29,6 @@ export function assertLocalBranchDeletionAllowed(name: string, protectedNames: R
     protectedNames.has(name) ||
     isPrimaryBranchName(name) ||
     (process.platform === 'win32' && [...protectedNames].some((primary) => primary.toLowerCase() === name.toLowerCase()));
-  if (protectedName) throw new Error(`${PROTECTED_BRANCH_ERROR} Local primary branch "${name}" cannot be deleted.`);
+  if (protectedName)
+    throw new NativeMessageError('backend.localBranchProtection.protectedBRANCHERRORLocalPrimaryBranchNameCannot', { PROTECTED_BRANCH_ERROR, name });
 }

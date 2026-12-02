@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'crypto';
 import { writeTextFileAtomically } from './atomicFile';
 import { readBoundedTextFile, readBoundedTextFileAsync } from './boundedTextFile';
@@ -23,14 +24,14 @@ export const MAX_REPOSITORY_PLANNING_BYTES = 8 * 1024 * 1024;
 
 export function parsePlannerData(raw: string, fileLabel: string, prepare: (value: unknown) => unknown = (value) => value): ProjectPlannerData {
   const parsed = prepare(JSON.parse(raw) as unknown);
-  if (!parsed || typeof parsed !== 'object') throw new Error(`${fileLabel} is not a JSON object.`);
+  if (!parsed || typeof parsed !== 'object') throw new NativeMessageError('backend.repositoryPlanningFile.filelabelNotJSONObject', { fileLabel });
   const candidate = parsed as Partial<ProjectPlannerData>;
   if (candidate.version !== 1 || !Array.isArray(candidate.projects) || !Array.isArray(candidate.items)) {
-    throw new Error(`${fileLabel} has an unsupported or incomplete schema.`);
+    throw new NativeMessageError('backend.repositoryPlanningFile.filelabelHasUnsupportedIncompleteSchema', { fileLabel });
   }
   const normalized = normalizeProjectPlannerData(candidate);
   if (normalized.projects.length !== candidate.projects.length || normalized.items.length !== candidate.items.length) {
-    throw new Error(`${fileLabel} contains invalid or orphaned records.`);
+    throw new NativeMessageError('backend.repositoryPlanningFile.filelabelContainsInvalidOrphanedRecords', { fileLabel });
   }
   return normalized;
 }
@@ -46,7 +47,7 @@ const withRepositoryIdentity = (value: unknown, repoPath: string): unknown => {
   // could otherwise send fs.realpathSync to paths supplied by a committed
   // file, including a Windows network share, even though they are discarded.
   if (Array.isArray(candidate.projects) && candidate.projects.length > 1) {
-    throw new Error('Repository planning data may describe only one project.');
+    throw new NativeMessageError('backend.repositoryPlanningFile.repositoryPlanningDataMayDescribeOnlyOneProject');
   }
   const [first] = Array.isArray(candidate.projects) ? candidate.projects : [];
   if (!first || typeof first !== 'object') return value;
@@ -68,8 +69,8 @@ export function readRepositoryPlanningFile(planningPath: string, repoPath: strin
     raw = readBoundedTextFile(planningPath, MAX_REPOSITORY_PLANNING_BYTES, 'Repository planning data');
   } catch (error: unknown) {
     if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') return createEmptyProjectPlannerData();
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Repository planning data could not be read safely; the existing file was left untouched. ${message}`);
+    const message = error instanceof Error ? error : String(error);
+    throw new NativeMessageError('backend.repositoryPlanningFile.repositoryPlanningDataCouldNotReadSafelyExisting', { message });
   }
   try {
     return normalizeRepositoryPlannerData(
@@ -77,8 +78,8 @@ export function readRepositoryPlanningFile(planningPath: string, repoPath: strin
       repoPath,
     );
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Repository planning data could not be read safely; the existing file was left untouched. ${message}`);
+    const message = error instanceof Error ? error : String(error);
+    throw new NativeMessageError('backend.repositoryPlanningFile.repositoryPlanningDataCouldNotReadSafelyExisting', { message });
   }
 }
 
@@ -103,7 +104,8 @@ export function serializeRepositoryPlanningFile(data: ProjectPlannerData): strin
 
 export function writeRepositoryPlanningFile(planningPath: string, data: ProjectPlannerData): void {
   const text = serializeRepositoryPlanningFile(data);
-  if (Buffer.byteLength(text, 'utf8') > MAX_REPOSITORY_PLANNING_BYTES) throw new Error('Repository planning data is too large.');
+  if (Buffer.byteLength(text, 'utf8') > MAX_REPOSITORY_PLANNING_BYTES)
+    throw new NativeMessageError('backend.repositoryPlanningFile.repositoryPlanningDataTooLarge');
   writeTextFileAtomically(planningPath, text);
 }
 

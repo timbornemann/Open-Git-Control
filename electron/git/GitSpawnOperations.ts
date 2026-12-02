@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { toolExecutable, toolEnvironment } from '../system-tools/toolRuntime';
 import { spawn } from 'child_process';
 import { StringDecoder } from 'string_decoder';
@@ -64,7 +66,7 @@ export class GitSpawnOperations {
         signal.removeEventListener('abort', abort);
         void waitForStop().then(() => {
           if (signal.aborted) {
-            reject(createAbortError('Git file read was aborted.'));
+            reject(createAbortError(nativeMessage('output.gitSpawnOperations.gitFileReadAborted')));
             return;
           }
           if (tooLarge) {
@@ -76,7 +78,7 @@ export class GitSpawnOperations {
             return;
           }
           if (closeSignal) {
-            reject(createAbortError('Git file read was aborted.'));
+            reject(createAbortError(nativeMessage('output.gitSpawnOperations.gitFileReadAborted')));
             return;
           }
           if (code !== 0) {
@@ -126,7 +128,7 @@ export class GitSpawnOperations {
         signal.removeEventListener('abort', abort);
         void waitForStop().then(() => {
           if (signal.aborted) {
-            reject(createAbortError('Git command was aborted.'));
+            reject(createAbortError(nativeMessage('output.gitSpawnOperations.gitCommandAborted')));
             return;
           }
           if (code === 0) {
@@ -190,7 +192,7 @@ export class GitSpawnOperations {
         signal.removeEventListener('abort', abort);
         void waitForStop().then(() => {
           if (signal.aborted || (closeSignal && !truncated)) {
-            reject(createAbortError('Git diff preview was aborted.'));
+            reject(createAbortError(nativeMessage('output.gitSpawnOperations.gitDiffPreviewAborted')));
             return;
           }
           // --no-index uses exit code 1 for a successful diff with changes.
@@ -262,17 +264,18 @@ export class GitSpawnOperations {
         try {
           onLine(redactGitSensitiveText(line.trim()));
         } catch (error) {
-          fail(error instanceof Error ? error : new Error('Git progress delivery failed.'));
+          fail(error instanceof Error ? error : new NativeMessageError('backend.gitSpawnOperations.gitProgressDeliveryFailed'));
         }
       };
-      const oversized = () => fail(new Error(`Git stream line exceeded the ${MAX_STREAM_LINE_BYTES / 1024 / 1024} MB limit.`));
+      const oversized = () =>
+        fail(new NativeMessageError('backend.gitSpawnOperations.gitStreamLineExceededValueMBLimit', { value: MAX_STREAM_LINE_BYTES / 1024 / 1024 }));
       const stdoutProgress = createProgressCollector(emit, MAX_STREAM_LINE_BYTES, oversized);
       const stderrProgress = createProgressCollector(emit, MAX_STREAM_LINE_BYTES, oversized);
       const consume = (chunk: Buffer, collector: ReturnType<typeof createProgressCollector>, capture: (data: Buffer) => void) => {
         if (settled) return;
         outputBytes += chunk.length;
         if (outputBytes > MAX_STREAM_OUTPUT_BYTES) {
-          fail(new Error(`Git stream output exceeded the ${MAX_STREAM_OUTPUT_BYTES / 1024 / 1024} MB limit.`));
+          fail(new NativeMessageError('backend.gitSpawnOperations.gitStreamOutputExceededValueMBLimit', { value: MAX_STREAM_OUTPUT_BYTES / 1024 / 1024 }));
           return;
         }
         capture(chunk);
@@ -296,7 +299,7 @@ export class GitSpawnOperations {
         await waitForStop();
         if (signal.aborted || closeSignal) {
           settled = true;
-          reject(createAbortError('Git stream was aborted.'));
+          reject(createAbortError(nativeMessage('output.gitSpawnOperations.gitStreamAborted')));
           return;
         }
 
@@ -312,7 +315,7 @@ export class GitSpawnOperations {
   }
 
   cloneWithProgress(cloneUrl: string, repoPath: string, onProgress: (line: string) => void, options: GitTransferOptions = {}): Promise<GitCloneProgressResult> {
-    if (options.signal?.aborted) return Promise.resolve({ success: false, error: 'Git clone was aborted.' });
+    if (options.signal?.aborted) return Promise.resolve({ success: false, error: nativeMessage('backend.gitSpawnOperations.gitCloneAborted') });
     return new Promise((resolve) => {
       const progressTail: string[] = [];
       let settled = false;
@@ -346,7 +349,10 @@ export class GitSpawnOperations {
         settled = true;
         abort();
         void waitForStop().then(() =>
-          resolve({ success: false, error: `Git clone progress line exceeded the ${MAX_STREAM_LINE_BYTES / 1024 / 1024} MB limit.` }),
+          resolve({
+            success: false,
+            error: nativeMessage('backend.gitSpawnOperations.gitCloneProgressLineExceededValueMBLimit', { value: MAX_STREAM_LINE_BYTES / 1024 / 1024 }),
+          }),
         );
       };
       const stdoutProgress = createProgressCollector(emitProgress, MAX_STREAM_LINE_BYTES, failForOversizedProgress);
@@ -363,7 +369,7 @@ export class GitSpawnOperations {
         stdoutProgress.end();
         await waitForStop();
         if (options.signal?.aborted) {
-          resolve({ success: false, error: 'Git clone was aborted.' });
+          resolve({ success: false, error: nativeMessage('backend.gitSpawnOperations.gitCloneAborted') });
           return;
         }
         if (code === 0) {
@@ -374,7 +380,9 @@ export class GitSpawnOperations {
         const details = progressTail.slice(-4).join('\n').trim();
         resolve({
           success: false,
-          error: details || redactGitSensitiveText(`Git clone exited with code ${code} (source: ${cloneUrl}, target: ${repoPath})`),
+          error:
+            details ||
+            redactGitSensitiveText(nativeMessage('output.gitSpawnOperations.gitCloneExitedCodeCodeSourceCloneUrlTarget', { code, cloneUrl, repoPath })),
         });
       });
 

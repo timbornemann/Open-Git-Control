@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { LfsReader } from './GitLfsInspection';
 import { LFS_SAMPLE_BYTES } from './GitLfsRules';
 import { summarizeLfsContent, type LfsContent } from './GitLfsContent';
@@ -21,7 +22,8 @@ export async function readStagedLfsSamples(
       const match = /^([a-f0-9]{40,64}) blob (\d+)$/.exec(line);
       if (!match) continue; // Missing/non-blob entries are reported per file.
       const bytes = Number(match[2]);
-      if (!Number.isSafeInteger(bytes) || bytes < 0 || !group.includes(match[1])) throw new Error('Invalid Git LFS object metadata.');
+      if (!Number.isSafeInteger(bytes) || bytes < 0 || !group.includes(match[1]))
+        throw new NativeMessageError('backend.gitLfsBlobSamples.invalidGitLFSObjectMetadata');
       const previous = cache?.get(match[1]);
       if (previous?.bytes === bytes) result.set(match[1], previous);
       else pending.set(match[1], { bytes, sample: Buffer.alloc(0) });
@@ -35,19 +37,19 @@ export async function readStagedLfsSamples(
         const match = end >= 0 ? /^([a-f0-9]{40,64}) blob (\d+)$/.exec(data.subarray(position, end).toString()) : null;
         const entry = pending.get(oid)!;
         if (!match || match[1] !== oid || Number(match[2]) !== entry.bytes || data[end + 1 + entry.bytes] !== 10) {
-          throw new Error('Invalid Git LFS blob response.');
+          throw new NativeMessageError('backend.gitLfsBlobSamples.invalidGitLFSBlobResponse');
         }
         entry.sample = data.subarray(end + 1, end + 1 + entry.bytes);
         position = end + 1 + entry.bytes + 1;
       }
-      if (position !== data.length) throw new Error('Invalid Git LFS batch response.');
+      if (position !== data.length) throw new NativeMessageError('backend.gitLfsBlobSamples.invalidGitLFSBatchResponse');
     }
     for (const oid of group) {
       const entry = pending.get(oid);
       if (!entry) continue;
       if (entry.bytes >= 10 * 1024 * 1024) entry.sample = await git.prefix(repoPath, ['cat-file', 'blob', oid], LFS_SAMPLE_BYTES);
       if ((entry.bytes <= 1024 || entry.bytes >= 10 * 1024 * 1024) && entry.sample.length !== Math.min(entry.bytes, LFS_SAMPLE_BYTES))
-        throw new Error('Incomplete Git LFS content sample.');
+        throw new NativeMessageError('backend.gitLfsBlobSamples.incompleteGitLFSContentSample');
       const content = summarizeLfsContent(entry.bytes, entry.sample);
       result.set(oid, content);
       cache?.set(oid, content);

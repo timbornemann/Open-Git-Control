@@ -1,3 +1,4 @@
+import { readNativeLanguage } from '../main-process/nativeMessage';
 import * as fs from 'fs';
 import { createRepoUnavailableErrorMessage } from '../../src/shared/git/errors';
 
@@ -19,6 +20,6 @@ export const isRepoPathAccessible = (repoPath: string): boolean => {
 
 export const assertRepoPathAvailable = (repoPath: string): void => {
   if (!isRepoPathAccessible(repoPath)) {
-    throw new Error(createRepoUnavailableErrorMessage());
+    throw new Error(createRepoUnavailableErrorMessage(undefined, readNativeLanguage()));
   }
 };

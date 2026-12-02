@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -28,7 +29,7 @@ export const editWorktree = (id: string) => path.join(editTempRoot(id), 'worktre
 export const backupReference = (journal: EditJournal) => `${BACKUP_PREFIX}${journal.createdAt}-${journal.id}`;
 
 export function writeJournal(journal: EditJournal) {
-  if (!EDIT_ID.test(journal.id)) throw new Error('Invalid recovery ownership.');
+  if (!EDIT_ID.test(journal.id)) throw new NativeMessageError('backend.commitMessageEditJournal.invalidRecoveryOwnership');
   const directory = journalDirectory(journal.commonDir);
   assertManagedPath(journal.commonDir, directory);
   fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
@@ -40,7 +41,7 @@ export function writeJournal(journal: EditJournal) {
       (existing) => existing.id === journal.id && existing.oldHead === journal.oldHead && existing.repoPath === journal.repoPath,
     )
   )
-    throw new Error('Existing recovery journal has unsupported format or ownership.');
+    throw new NativeMessageError('backend.commitMessageEditJournal.existingRecoveryJournalHasUnsupportedFormatOwnership');
   writeTextFileAtomically(file, JSON.stringify(journal), journal.commonDir);
 }
 
@@ -90,19 +91,21 @@ export async function cleanupEditWorkspace(git: CommitEditGit, repo: string, jou
   releaseEditLocks(journal);
   const root = editTempRoot(journal.id);
   if (fs.existsSync(root)) {
-    if (fs.lstatSync(root).isSymbolicLink()) throw new Error('Refusing to clean a redirected commit-edit directory.');
+    if (fs.lstatSync(root).isSymbolicLink()) throw new NativeMessageError('backend.commitMessageEditJournal.refusingCleanRedirectedCommitEditDirectory');
     const owner = JSON.parse(fs.readFileSync(path.join(root, 'owner.json'), 'utf8')) as { id: string; commonDir: string };
     if (owner.id !== journal.id || physicalPathKey(owner.commonDir) !== physicalPathKey(journal.commonDir))
-      throw new Error('Commit-edit directory ownership does not match.');
+      throw new NativeMessageError('backend.commitMessageEditJournal.commitEditDirectoryOwnershipDoesNotMatch');
     const worktree = editWorktree(journal.id);
-    if (fs.existsSync(worktree) && fs.lstatSync(worktree).isSymbolicLink()) throw new Error('Refusing to clean a redirected commit-edit worktree.');
+    if (fs.existsSync(worktree) && fs.lstatSync(worktree).isSymbolicLink())
+      throw new NativeMessageError('backend.commitMessageEditJournal.refusingCleanRedirectedCommitEditWorktree');
     const list = await git.run(repo, ['worktree', 'list', '--porcelain', '-z'], { ignoreAbort: true });
     const registered = list.split('\0').some((field) => field.startsWith('worktree ') && physicalPathKey(field.slice(9)) === physicalPathKey(worktree));
     if (registered) {
       if (fs.existsSync(worktree)) {
         const gitDir = path.resolve(worktree, await git.run(worktree, ['rev-parse', '--git-dir'], { ignoreAbort: true }));
         const commonDir = path.resolve(worktree, await git.run(worktree, ['rev-parse', '--git-common-dir'], { ignoreAbort: true }));
-        if (physicalPathKey(commonDir) !== physicalPathKey(journal.commonDir)) throw new Error('Commit-edit worktree belongs to a different repository.');
+        if (physicalPathKey(commonDir) !== physicalPathKey(journal.commonDir))
+          throw new NativeMessageError('backend.commitMessageEditJournal.commitEditWorktreeBelongsDifferentRepository');
         if (['rebase-merge', 'rebase-apply'].some((dir) => fs.existsSync(path.join(gitDir, dir)))) {
           await git.run(worktree, ['rebase', '--abort'], { ignoreAbort: true });
         }

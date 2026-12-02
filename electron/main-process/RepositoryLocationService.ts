@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { app } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -15,21 +16,22 @@ export class RepositoryLocationService {
   ) {}
 
   private saved(requested: string, data: StoredData = readStoreData()): string {
-    if (typeof requested !== 'string' || !requested.trim() || !path.isAbsolute(requested)) throw new Error('Choose a saved repository.');
+    if (typeof requested !== 'string' || !requested.trim() || !path.isAbsolute(requested))
+      throw new NativeMessageError('backend.repositoryLocation.chooseSavedRepository');
     const entry = data.repos.find((repo) => repositoryPathKey(repo.path) === repositoryPathKey(requested));
-    if (!entry) throw new Error('The saved repository changed. Reopen its recovery dialog.');
+    if (!entry) throw new NativeMessageError('backend.repositoryLocation.savedRepositoryChangedReopenRecoveryDialog');
     return entry.path;
   }
 
   private async resolve(candidate: string): Promise<string> {
     toolExecutable('git');
-    if (!fs.statSync(candidate).isDirectory()) throw new Error('The selected location is not a directory.');
+    if (!fs.statSync(candidate).isDirectory()) throw new NativeMessageError('backend.repositoryLocation.selectedLocationNotDirectory');
     const options = { signal: AbortSignal.timeout(10_000) };
     const bare = (await this.git.run(candidate, ['rev-parse', '--is-bare-repository'], options)).trim();
-    if (!['true', 'false'].includes(bare)) throw new Error('The selected folder is not a Git repository.');
+    if (!['true', 'false'].includes(bare)) throw new NativeMessageError('backend.repositoryLocation.selectedFolderNotGitRepository');
     const root = (await this.git.run(candidate, ['rev-parse', bare === 'true' ? '--absolute-git-dir' : '--show-toplevel'], options)).trim();
-    if (!root || !path.isAbsolute(root)) throw new Error('The Git repository root could not be determined.');
-    if (!fs.statSync(root).isDirectory()) throw new Error('The Git repository root is unavailable.');
+    if (!root || !path.isAbsolute(root)) throw new NativeMessageError('backend.repositoryLocation.gitRepositoryRootCouldNotDetermined');
+    if (!fs.statSync(root).isDirectory()) throw new NativeMessageError('backend.repositoryLocation.gitRepositoryRootUnavailable');
     return path.resolve(root);
   }
 
@@ -45,7 +47,7 @@ export class RepositoryLocationService {
   async relocate(repoPath: string, candidate: string, current: () => void): Promise<string> {
     const saved = this.saved(repoPath);
     current();
-    if (typeof candidate !== 'string' || !path.isAbsolute(candidate)) throw new Error('Choose the new repository folder.');
+    if (typeof candidate !== 'string' || !path.isAbsolute(candidate)) throw new NativeMessageError('backend.repositoryLocation.chooseNewRepositoryFolder');
     const root = await this.resolve(candidate);
     current();
     if (repositoryPathKey(root) === repositoryPathKey(saved)) return root;
@@ -58,11 +60,11 @@ export class RepositoryLocationService {
       toolExecutable('git');
     }
     current();
-    if (originalAvailable) throw new Error('The original repository is available again. Use Recheck to reopen it.');
+    if (originalAvailable) throw new NativeMessageError('backend.repositoryLocation.originalRepositoryAvailableAgainUseRecheckReopenIt');
     const data = readStoreData();
     this.saved(saved, data);
     if (data.repos.some((repo) => repositoryPathKey(repo.path) === repositoryPathKey(root)))
-      throw new Error('The selected repository is already in your list. Its settings were not replaced.');
+      throw new NativeMessageError('backend.repositoryLocation.selectedRepositoryAlreadyInYourListSettingsWere');
     const next: StoredData = {
       ...data,
       revision: (data.revision || 0) + 1,
@@ -86,7 +88,8 @@ export class RepositoryLocationService {
     )
       return initial;
     const saved = this.saved(repoPath, initial);
-    if (typeof canonicalPath !== 'string' || !path.isAbsolute(canonicalPath)) throw new Error('An absolute canonical path is required.');
+    if (typeof canonicalPath !== 'string' || !path.isAbsolute(canonicalPath))
+      throw new NativeMessageError('backend.repositoryLocation.absoluteCanonicalPathRequired');
     // Equivalent path spellings need no migration or filesystem validation.
     // Background normalization must also leave unavailable saved entries alone.
     if (repositoryPathKey(saved) === repositoryPathKey(canonicalPath)) return initial;
@@ -96,7 +99,7 @@ export class RepositoryLocationService {
       repositoryPathKey(fs.realpathSync.native(root)) !== repositoryPathKey(fs.realpathSync.native(target)) ||
       repositoryPathKey(target) !== repositoryPathKey(canonicalPath)
     )
-      throw new Error('The canonical path must be the same Git repository root.');
+      throw new NativeMessageError('backend.repositoryLocation.canonicalPathMustSameGitRepositoryRoot');
     if (repositoryPathKey(saved) === repositoryPathKey(target)) return readStoreData();
     const data = readStoreData();
     this.saved(saved, data);

@@ -1,3 +1,5 @@
+import { nativeMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'crypto';
 import { app } from 'electron';
 import * as fs from 'fs';
@@ -82,8 +84,8 @@ const readLegacyData = (): ProjectPlannerData => {
     return parsePlannerData(fs.readFileSync(getLegacyStorePath(), 'utf8'), 'Planner data');
   } catch (error: unknown) {
     if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') return createEmptyProjectPlannerData();
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Planner data could not be read safely; the existing file was left untouched. ${message}`);
+    const message = error instanceof Error ? error : String(error);
+    throw new NativeMessageError('backend.projectPlannerStore.plannerDataCouldNotReadSafelyExistingFile', { message });
   }
 };
 
@@ -260,7 +262,7 @@ export function writeProjectPlannerData(data: ProjectPlannerData): ProjectPlanne
 
 export function ensureRepositoryProjectInData(data: ProjectPlannerData, repoPath: string): PlannerProject {
   const resolvedPath = normalizePlannerRepoPath(repoPath);
-  if (!resolvedPath) throw new ApiError(400, 'REPOSITORY_PATH_REQUIRED', 'Repository path is required.');
+  if (!resolvedPath) throw new ApiError(400, 'REPOSITORY_PATH_REQUIRED', nativeMessage('backend.git.repositoryPathRequired'));
   const existing = data.projects.find((project) => project.repoPath && getRepositoryProjectKey(project.repoPath) === getRepositoryProjectKey(resolvedPath));
   if (existing) return existing;
   const now = Date.now();
@@ -278,7 +280,7 @@ export function ensureRepositoryProjectInData(data: ProjectPlannerData, repoPath
 }
 
 export function ensureRepositoryProject(repoPath: string): PlannerProject {
-  if (!repositoryExists(repoPath)) throw new ApiError(404, 'REPOSITORY_NOT_FOUND', 'Repository path is not accessible.');
+  if (!repositoryExists(repoPath)) throw new ApiError(404, 'REPOSITORY_NOT_FOUND', nativeMessage('backend.projectPlannerStore.repositoryPathNotAccessible'));
   rememberRepositoryPath(repoPath);
   const data = readRepositoryData(repoPath);
   if (data.projects[0]) return data.projects[0];
@@ -288,7 +290,7 @@ export function ensureRepositoryProject(repoPath: string): PlannerProject {
 
 export function createPlannedProject(input: { name: string; description?: string }): PlannerProject {
   const name = cleanPlannerText(input?.name, 160);
-  if (!name) throw new ApiError(400, 'PROJECT_NAME_REQUIRED', 'Project name is required.');
+  if (!name) throw new ApiError(400, 'PROJECT_NAME_REQUIRED', nativeMessage('backend.projectPlannerStore.projectNameRequired'));
   const data = readLegacyData();
   const now = Date.now();
   const project: PlannerProject = {
@@ -316,7 +318,7 @@ const findProjectStorage = (projectId: string): Storage => {
     const project = data.projects.find((candidate) => candidate.id === projectId);
     if (project) return { repoPath, data, project };
   }
-  throw new ApiError(404, 'PROJECT_NOT_FOUND', 'Project not found.');
+  throw new ApiError(404, 'PROJECT_NOT_FOUND', nativeMessage('backend.projectPlanner.projectNotFound'));
 };
 const writeStorage = (storage: Storage, data: ProjectPlannerData): ProjectPlannerData => {
   if (storage.repoPath) return writeRepositoryData(storage.repoPath, data);
@@ -328,7 +330,7 @@ const writeStorage = (storage: Storage, data: ProjectPlannerData): ProjectPlanne
 export function updatePlannerProject(projectId: string, input: { name?: string; description?: string }): PlannerProject {
   const storage = findProjectStorage(projectId);
   const name = input.name === undefined ? storage.project.name : cleanPlannerText(input.name, 160);
-  if (!name) throw new ApiError(400, 'PROJECT_NAME_REQUIRED', 'Project name is required.');
+  if (!name) throw new ApiError(400, 'PROJECT_NAME_REQUIRED', nativeMessage('backend.projectPlannerStore.projectNameRequired'));
   const updated = {
     ...storage.project,
     name,
@@ -380,9 +382,10 @@ export function deleteRepositoryPlannerProjectByPath(repoPath: string): { delete
 
 /** Adds a validated item to an in-memory document without persisting it. */
 export function createPlannerItemInData(data: ProjectPlannerData, projectId: string, input: PlannerItemInput): PlannerItem {
-  if (!data.projects.some((project) => project.id === projectId)) throw new ApiError(404, 'PROJECT_NOT_FOUND', 'Project not found.');
+  if (!data.projects.some((project) => project.id === projectId))
+    throw new ApiError(404, 'PROJECT_NOT_FOUND', nativeMessage('backend.projectPlanner.projectNotFound'));
   const title = cleanPlannerText(input?.title, 240);
-  if (!title) throw new ApiError(400, 'TITLE_REQUIRED', 'Item title is required.');
+  if (!title) throw new ApiError(400, 'TITLE_REQUIRED', nativeMessage('backend.plannerItemUpdates.itemTitleRequired'));
   const now = Date.now();
   const item: PlannerItem = {
     id: randomUUID(),
@@ -409,7 +412,7 @@ export function createPlannerItem(projectId: string, input: PlannerItemInput): P
 const findItemStorage = (itemId: string): Storage => {
   const data = readProjectPlannerData();
   const item = data.items.find((candidate) => candidate.id === itemId);
-  if (!item) throw new ApiError(404, 'TODO_NOT_FOUND', 'Todo not found.');
+  if (!item) throw new ApiError(404, 'TODO_NOT_FOUND', nativeMessage('backend.plannerItemUpdates.todoNotFound'));
   return findProjectStorage(item.projectId);
 };
 
@@ -448,10 +451,12 @@ export function deletePlannerItem(itemId: string): void {
 
 export function convertProjectToRepository(projectId: string, repoPath: string): PlannerProject {
   const source = findProjectStorage(projectId);
-  if (source.project.kind !== 'planned') throw new ApiError(409, 'PROJECT_ALREADY_REPOSITORY', 'Project already has a repository.');
-  if (!repositoryExists(repoPath)) throw new ApiError(404, 'REPOSITORY_NOT_FOUND', 'Repository path is not accessible.');
+  if (source.project.kind !== 'planned')
+    throw new ApiError(409, 'PROJECT_ALREADY_REPOSITORY', nativeMessage('backend.projectPlanner.projectAlreadyHasRepository'));
+  if (!repositoryExists(repoPath)) throw new ApiError(404, 'REPOSITORY_NOT_FOUND', nativeMessage('backend.projectPlannerStore.repositoryPathNotAccessible'));
   const destination = readRepositoryData(repoPath);
-  if (destination.projects.length) throw new ApiError(409, 'REPOSITORY_PROJECT_EXISTS', 'A planning project already exists for this repository.');
+  if (destination.projects.length)
+    throw new ApiError(409, 'REPOSITORY_PROJECT_EXISTS', nativeMessage('backend.projectPlannerStore.planningProjectAlreadyExistsRepository'));
   const updated = { ...source.project, kind: 'repository' as const, repoPath: normalizePlannerRepoPath(repoPath), updatedAt: Date.now() };
   writeRepositoryData(repoPath, { version: 1, projects: [updated], items: source.data.items.filter((item) => item.projectId === projectId) }, false);
   writeStorage(source, {
@@ -464,12 +469,13 @@ export function convertProjectToRepository(projectId: string, repoPath: string):
 
 export function validateProjectFolderName(value: unknown): string {
   const folderName = cleanPlannerText(value, 100);
-  if (!folderName) throw new ApiError(400, 'PROJECT_FOLDER_REQUIRED', 'Project folder name is required.');
+  if (!folderName) throw new ApiError(400, 'PROJECT_FOLDER_REQUIRED', nativeMessage('backend.projectPlannerStore.projectFolderNameRequired'));
   // eslint-disable-next-line no-control-regex -- Windows folder names must reject ASCII control characters.
   if (folderName === '.' || folderName === '..' || /[<>:"/\\|?*\u0000-\u001F]/.test(folderName))
-    throw new ApiError(400, 'INVALID_PROJECT_FOLDER', 'Project folder name contains invalid characters.');
-  if (/[. ]$/.test(folderName)) throw new ApiError(400, 'INVALID_PROJECT_FOLDER', 'Project folder name must not end with a dot or space.');
+    throw new ApiError(400, 'INVALID_PROJECT_FOLDER', nativeMessage('backend.projectPlannerStore.projectFolderNameContainsInvalidCharacters'));
+  if (/[. ]$/.test(folderName))
+    throw new ApiError(400, 'INVALID_PROJECT_FOLDER', nativeMessage('backend.projectPlannerStore.projectFolderNameMustNotEndDotSpace'));
   if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(folderName))
-    throw new ApiError(400, 'INVALID_PROJECT_FOLDER', 'Project folder name is reserved by the operating system.');
+    throw new ApiError(400, 'INVALID_PROJECT_FOLDER', nativeMessage('backend.projectPlannerStore.projectFolderNameReservedByOperatingSystem'));
   return folderName;
 }

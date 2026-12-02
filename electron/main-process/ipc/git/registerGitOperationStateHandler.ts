@@ -1,6 +1,8 @@
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import * as path from 'path';
-import { ipcMain } from 'electron';
 import type { GitService } from '../../../GitService';
 import { IpcChannel } from '../../../../src/types/ipcContract';
 import type { GitSequencerOperationDto } from '../../../../src/types/gitDtos';
@@ -19,7 +21,7 @@ export const detectSequencerOperationInGitDir = (gitDir: string, pathExists: Pat
 
 export const readSequencerOperation = async (gitService: GitService, repoPath: string): Promise<GitSequencerOperationDto | null> => {
   const rawGitDir = (await gitService.runPollingCommandAtPath(repoPath, ['rev-parse', '--git-dir'], `sequencer-state:${repoPath}`)).trim();
-  if (!rawGitDir) throw new Error('Git directory could not be resolved.');
+  if (!rawGitDir) throw new NativeMessageError('backend.gitOperationStateHandler.gitDirectoryCouldNotResolved');
   const gitDir = path.isAbsolute(rawGitDir) ? rawGitDir : path.resolve(repoPath, rawGitDir);
   return detectSequencerOperationInGitDir(gitDir);
 };
@@ -30,13 +32,16 @@ type RegisterGitOperationStateHandlerDeps = {
 };
 
 export const registerGitOperationStateHandler = ({ gitService, readOperation = readSequencerOperation }: RegisterGitOperationStateHandlerDeps): void => {
-  ipcMain.handle(IpcChannel.GitSequencerState, async (_event: unknown, requestedRepoPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitSequencerState, async (_event: unknown, requestedRepoPath?: unknown) => {
     try {
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitSequencerState);
       const operation = await readOperation(gitService, repoPath);
       return { success: true, data: { operation } };
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : 'Could not determine the active Git operation.' };
+      return {
+        success: false,
+        error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.gitOperationStateHandler.couldNotDetermineActiveGitOperation'),
+      };
     }
   });
 };

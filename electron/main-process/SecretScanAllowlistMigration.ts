@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import * as path from 'path';
 import { writeTextFileAtomically } from './atomicFile';
@@ -49,7 +50,8 @@ export class SecretScanAllowlistMigration {
   private read(): Journal | null {
     try {
       const value = JSON.parse(fs.readFileSync(this.journalPath(), 'utf8')) as Journal;
-      if (value.version !== 1 || !Array.isArray(value.rules) || !Array.isArray(value.repositories)) throw new Error('Invalid allowlist migration journal.');
+      if (value.version !== 1 || !Array.isArray(value.rules) || !Array.isArray(value.repositories))
+        throw new NativeMessageError('backend.secretScanAllowlistMigration.invalidAllowlistMigrationJournal');
       return value;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
@@ -94,7 +96,7 @@ export class SecretScanAllowlistMigration {
       if (matching.length) this.files.addPaths(current.repoPath, matching, current.version);
     }
     const latest = this.read();
-    if (!latest) throw new Error('Allowlist migration journal disappeared.');
+    if (!latest) throw new NativeMessageError('backend.secretScanAllowlistMigration.allowlistMigrationJournalDisappeared');
     for (const candidate of latest.repositories.filter((candidate) => this.key(candidate.path) === key)) {
       candidate.complete = true;
       candidate.report = {

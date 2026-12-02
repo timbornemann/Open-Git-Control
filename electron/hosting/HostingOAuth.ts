@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomBytes, createHash, timingSafeEqual } from 'crypto';
 import { createServer, type Server } from 'http';
 import { shell } from 'electron';
@@ -35,17 +37,17 @@ export function oauthEndpoints(connection: HostingConnection): { authorize: stri
     };
   if (connection.provider === 'bitbucket-cloud')
     return { authorize: 'https://bitbucket.org/site/oauth2/authorize', token: 'https://bitbucket.org/site/oauth2/access_token', scope: '', pkce: false };
-  throw new Error('GitHub browser login uses the GitHub CLI or device login.');
+  throw new NativeMessageError('backend.hostingOAuth.githubBrowserLoginUsesGitHubCLIDeviceLogin');
 }
 
 function validateRedirect(connection: HostingConnection): URL {
   const uri = connection.oauth?.redirectUri;
-  if (!uri) throw new Error('Register an OAuth application and configure its exact localhost callback URL.');
+  if (!uri) throw new NativeMessageError('backend.hostingOAuth.registerOAuthApplicationAndConfigureExactLocalhostCallback');
   if (connection.provider === 'bitbucket-data-center' && !connection.oauth?.allowHttpLoopback)
-    throw new Error('The Bitbucket administrator must permit the registered HTTP loopback callback before desktop OAuth can be used.');
+    throw new NativeMessageError('backend.hostingOAuth.bitbucketAdministratorMustPermitRegisteredHTTPLoopbackCallback');
   const url = new URL(uri);
   if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(url.hostname) || !url.port || url.username || url.password || url.search || url.hash) {
-    throw new Error('Desktop OAuth requires an explicit http://127.0.0.1:<port>/<callback> redirect URI registered with the provider.');
+    throw new NativeMessageError('backend.hostingOAuth.desktopOAuthRequiresExplicitHttp12700');
   }
   return url;
 }
@@ -53,10 +55,10 @@ function validateRedirect(connection: HostingConnection): URL {
 async function postToken(connection: HostingConnection, params: URLSearchParams, clientSecret?: string, signal?: AbortSignal): Promise<HostingCredential> {
   const endpoints = oauthEndpoints(connection);
   const clientId = connection.oauth?.clientId?.trim();
-  if (!clientId) throw new Error('OAuth client ID is required.');
+  if (!clientId) throw new NativeMessageError('backend.hostingOAuth.oauthClientIDRequired');
   const headers: Record<string, string> = { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' };
   if (connection.provider === 'bitbucket-cloud') {
-    if (!clientSecret) throw new Error('Bitbucket Cloud requires your OAuth consumer key and secret.');
+    if (!clientSecret) throw new NativeMessageError('backend.hostingOAuth.bitbucketCloudRequiresYourOAuthConsumerKeyAnd');
     headers.Authorization = `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`;
   } else {
     params.set('client_id', clientId);
@@ -71,7 +73,8 @@ async function postToken(connection: HostingConnection, params: URLSearchParams,
   });
   if (!response.ok) throw await oauthExchangeError(connection, response);
   const payload = (await response.json()) as OAuthTokenResponse;
-  if (payload.error || typeof payload.access_token !== 'string' || !payload.access_token) throw new Error('The OAuth provider did not return an access token.');
+  if (payload.error || typeof payload.access_token !== 'string' || !payload.access_token)
+    throw new NativeMessageError('backend.hostingOAuth.oauthProviderDidNotReturnAccessToken');
   return {
     accessToken: payload.access_token,
     authType: 'oauth',
@@ -83,7 +86,7 @@ async function postToken(connection: HostingConnection, params: URLSearchParams,
 }
 
 export async function refreshOAuthCredential(connection: HostingConnection, credential: HostingCredential, signal?: AbortSignal): Promise<HostingCredential> {
-  if (!credential.refreshToken) throw new Error('The hosting session has expired. Please sign in again.');
+  if (!credential.refreshToken) throw new NativeMessageError('backend.hostingOAuth.hostingSessionHasExpiredPleaseSignInAgain');
   const params = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: credential.refreshToken });
   if (credential.redirectUri) params.set('redirect_uri', credential.redirectUri);
   const updated = await postToken(connection, params, credential.clientSecret, signal);
@@ -94,7 +97,7 @@ export async function browserOAuthLogin(connection: HostingConnection, clientSec
   const redirect = validateRedirect(connection);
   const endpoints = oauthEndpoints(connection);
   const clientId = connection.oauth?.clientId?.trim();
-  if (!clientId) throw new Error('Register an OAuth application and configure its client ID.');
+  if (!clientId) throw new NativeMessageError('backend.hostingOAuth.registerOAuthApplicationAndConfigureClientID');
   const state = base64url(randomBytes(32));
   const verifier = base64url(randomBytes(48));
   let server: Server | undefined;
@@ -109,7 +112,7 @@ export async function browserOAuthLogin(connection: HostingConnection, clientSec
         if (error) reject(error);
         else resolve(result!);
       };
-      onAbort = () => finish(new Error('Hosting login cancelled.'));
+      onAbort = () => finish(new NativeMessageError('backend.hostingOAuth.hostingLoginCancelled'));
       server = createServer((request, response) => {
         response.setHeader('Content-Type', 'text/plain; charset=utf-8');
         response.setHeader('Cache-Control', 'no-store');
@@ -119,12 +122,12 @@ export async function browserOAuthLogin(connection: HostingConnection, clientSec
           target = new URL(request.url || '/', redirect.origin);
         } catch {
           response.writeHead(400);
-          response.end('Invalid callback URL.');
+          response.end(nativeMessage('backend.hostingOAuth.invalidCallbackURL'));
           return;
         }
         if (request.method !== 'GET' || target.pathname !== redirect.pathname) {
           response.writeHead(404);
-          response.end('Not found.');
+          response.end(nativeMessage('backend.hostingOAuth.notFound'));
           return;
         }
         const received = target.searchParams.get('state') || '';
@@ -132,25 +135,25 @@ export async function browserOAuthLogin(connection: HostingConnection, clientSec
         const receivedBytes = Buffer.from(received);
         if (receivedBytes.length !== stateBytes.length || !timingSafeEqual(receivedBytes, stateBytes)) {
           response.writeHead(400);
-          response.end('Invalid login state.');
+          response.end(nativeMessage('backend.hostingOAuth.invalidLoginState'));
           return;
         }
         if (target.searchParams.has('error')) {
           response.writeHead(400);
-          response.end('Login was declined. Return to Open-Git-Control.');
-          finish(new Error('OAuth authorization was declined.'));
+          response.end(nativeMessage('backend.hostingOAuth.loginDeclinedReturnOpenGitControl'));
+          finish(new NativeMessageError('backend.hostingOAuth.oauthAuthorizationDeclined'));
           return;
         }
         const authorizationCode = target.searchParams.get('code');
         if (!authorizationCode) {
           response.writeHead(400);
-          response.end('Authorization code missing.');
+          response.end(nativeMessage('backend.hostingOAuth.authorizationCodeMissing'));
           return;
         }
-        response.end('Authorization received. Open-Git-Control is completing sign-in. Return to the app to see the result.');
+        response.end(nativeMessage('backend.hostingOAuth.authorizationReceivedOpenGitControlCompletingSignIn'));
         finish(undefined, authorizationCode);
       });
-      server.once('error', () => finish(new Error('The configured OAuth callback port is unavailable.')));
+      server.once('error', () => finish(new NativeMessageError('backend.hostingOAuth.configuredOAuthCallbackPortUnavailable')));
       server.listen(Number(redirect.port), redirect.hostname, () => {
         const authorization = new URL(endpoints.authorize);
         authorization.search = new URLSearchParams({
@@ -161,9 +164,9 @@ export async function browserOAuthLogin(connection: HostingConnection, clientSec
           ...(endpoints.scope ? { scope: endpoints.scope } : {}),
           ...(endpoints.pkce ? { code_challenge: base64url(createHash('sha256').update(verifier).digest()), code_challenge_method: 'S256' } : {}),
         }).toString();
-        void shell.openExternal(authorization.href).catch(() => finish(new Error('The login browser could not be opened.')));
+        void shell.openExternal(authorization.href).catch(() => finish(new NativeMessageError('backend.hostingOAuth.loginBrowserCouldNotOpened')));
       });
-      timer = setTimeout(() => finish(new Error('Browser login timed out.')), OAUTH_TIMEOUT_MS);
+      timer = setTimeout(() => finish(new NativeMessageError('backend.hostingOAuth.browserLoginTimedOut')), OAUTH_TIMEOUT_MS);
       signal.addEventListener('abort', onAbort, { once: true });
       if (signal.aborted) onAbort();
     });

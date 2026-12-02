@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'node:path';
 import type { BranchRecoveryCandidate, BranchRecoveryInspection, BranchRecoverySource } from '../../src/shared/ipc/branchRecovery';
 import { BranchHeadError, type RepositoryHeadService } from './RepositoryHeadService';
@@ -86,7 +88,8 @@ export class BranchRecoveryService {
           }
         }
       }
-      if ((await readRepairBasis(repo, ref, signal)).stamp !== basis.stamp) throw new Error('The branch or index changed. Inspect it again.');
+      if ((await readRepairBasis(repo, ref, signal)).stamp !== basis.stamp)
+        throw new NativeMessageError('backend.branchRecovery.branchIndexChangedInspectItAgain');
       return { repo, basis, candidates, inspection: { problem, candidates: candidates.map(({ bundle: _bundle, ...candidate }) => candidate) } };
     }
   }
@@ -101,7 +104,7 @@ export class BranchRecoveryService {
         : reason === 'missing-ref'
           ? basis.loose === null && !basis.packed
           : (basis.loose === null ? basis.packed : loose) === targetOid;
-    if (!agrees) throw new Error('The branch reference changed. Inspect it again.');
+    if (!agrees) throw new NativeMessageError('backend.branchRecovery.branchReferenceChangedInspectItAgain');
   }
 
   private objectListing(repoPath: string, args: string[], signal?: AbortSignal) {
@@ -110,7 +113,7 @@ export class BranchRecoveryService {
       requestedKind: 'preflight',
       envOverrides: branchRecoveryEnvironment,
       maxBytes: 64 * 1024 * 1024,
-      tooLargeMessage: 'The index or commit tree is too large for an exact comparison.',
+      tooLargeMessage: nativeMessage('output.branchRecovery.indexCommitTreeTooLargeExactComparison'),
     });
   }
 
@@ -135,10 +138,11 @@ export class BranchRecoveryService {
     const { repo, basis, inspection } = plan;
     const { ref, reason } = inspection.problem;
     const candidate = plan.candidates.find((entry) => entry.oid === oid);
-    if (!repo || !ref || !basis || !candidate) throw new Error('Choose a verified recovery candidate.');
+    if (!repo || !ref || !basis || !candidate) throw new NativeMessageError('backend.branchRecovery.chooseVerifiedRecoveryCandidate');
     ensureActive();
     await verifyIsolatableMetadata(repo);
-    if ((await readRepairBasis(repo, ref, signal)).stamp !== basis.stamp) throw new Error('The branch or index changed. Inspect it again.');
+    if ((await readRepairBasis(repo, ref, signal)).stamp !== basis.stamp)
+      throw new NativeMessageError('backend.branchRecovery.branchIndexChangedInspectItAgain');
     // A fresh diagnostic also catches a repaired object database with unchanged ref bytes.
     const current = await this.heads.read(repo.repoPath, { signal, requestedKind: 'preflight' }).catch((error: unknown) => {
       if (
@@ -150,7 +154,7 @@ export class BranchRecoveryService {
         return null;
       throw error;
     });
-    if (current) throw new Error('The branch is already readable. Inspect it again.');
+    if (current) throw new NativeMessageError('backend.branchRecovery.branchAlreadyReadableInspectItAgain');
     const directory = createPrivateTempDir('branch-repair');
     let snapshot: Awaited<ReturnType<BranchRepairSnapshots['capture']>> | undefined;
     try {

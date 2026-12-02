@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
+import { readNativeLanguage, rememberNativeLanguage } from '../../main-process/settingsFile';
 import { readPushSecretScanScope } from '../PushSecretScanScope';
 import type { Runner } from '../remoteTransferModels';
 
@@ -33,6 +35,19 @@ function fixture(advertisement = `${base}\trefs/heads/main\n`) {
 }
 
 describe('Main-owned push secret-scan scope safety', () => {
+  it('localizes the application-supplied reason for falling back to a full scan', async () => {
+    const previous = readNativeLanguage();
+    try {
+      rememberNativeLanguage('de');
+      const f = fixture();
+      f.advertise.mockRejectedValueOnce(new NativeMessageError('output.pushSecretScanScope.currentRemoteHistoryCouldNotVerified'));
+      const scope = await readPushSecretScanScope(f.dependencies);
+      expect(scope.summary.fallbackReasons[0]).toMatch(/^Vollständiger Historien-Scan.*Die aktuelle Remote-Historie konnte nicht verifiziert werden\.$/);
+    } finally {
+      rememberNativeLanguage(previous);
+    }
+  });
+
   it('keeps the verified destination base when an unrelated advertised branch has not been fetched', async () => {
     const f = fixture(`${base}\trefs/heads/main\n${absent}\trefs/heads/unfetched`);
     f.runWithInput.mockImplementation(async (_repo, args) => (args[0] === 'cat-file' ? `${base} commit\n${absent} missing\n` : source));

@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -21,7 +22,7 @@ const BACKSLASH_IS_SEPARATOR = process.platform === 'win32';
 export function normalizeRepositoryRelativePath(value: unknown, label = 'File path'): string {
   const rawPath = typeof value === 'string' ? value : value == null ? '' : String(value);
   if (rawPath.length === 0) {
-    throw new Error(`${label} is required.`);
+    throw new NativeMessageError('backend.repositoryPathSafety.labelRequired', { label });
   }
 
   const normalizedPath = BACKSLASH_IS_SEPARATOR ? rawPath.replace(/\\/g, '/') : rawPath;
@@ -33,7 +34,7 @@ export function normalizeRepositoryRelativePath(value: unknown, label = 'File pa
     segments.includes('..') ||
     CONTROL_CHARACTERS.test(rawPath)
   ) {
-    throw new Error(`${label} must be repository-relative.`);
+    throw new NativeMessageError('backend.repositoryPathSafety.labelMustRepositoryRelative', { label });
   }
 
   return normalizedPath;
@@ -59,7 +60,7 @@ export const assertOutsideGitMetadata = (relativePath: string, label: string): v
     return normalized === '.git' || normalized.startsWith('.git:');
   };
   if (segments.some(aliasesGitMetadata)) {
-    throw new Error(`${label} cannot access Git metadata.`);
+    throw new NativeMessageError('backend.repositoryPathSafety.labelCannotAccessGitMetadata', { label });
   }
 };
 
@@ -73,7 +74,7 @@ const assertNativePathOutsideGitMetadata = (physicalRepoPath: string, existingPa
   if (process.platform !== 'win32') return;
   const relative = path.relative(fs.realpathSync.native(physicalRepoPath), fs.realpathSync.native(existingPath));
   if (relative.startsWith('..') || path.isAbsolute(relative)) {
-    throw new Error(`${label} is outside the current repository.`);
+    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label });
   }
   assertOutsideGitMetadata(relative, label);
 };
@@ -90,7 +91,7 @@ export function resolveExistingRepositoryPath(repoPath: string, relativePath: un
   const physicalTargetPath = fs.realpathSync(candidatePath);
 
   if (!isInside(physicalRepoPath, physicalTargetPath)) {
-    throw new Error(`${label} is outside the current repository.`);
+    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label });
   }
   assertOutsideGitMetadata(path.relative(physicalRepoPath, physicalTargetPath), label);
   assertNativePathOutsideGitMetadata(physicalRepoPath, physicalTargetPath, label);
@@ -111,7 +112,7 @@ export function resolveExistingRepositoryPathWithoutSymlinks(repoPath: string, r
   const candidatePath = path.resolve(physicalRepoPath, normalizedPath);
 
   if (!isInside(physicalRepoPath, candidatePath)) {
-    throw new Error(`${label} is outside the current repository.`);
+    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label });
   }
 
   let currentPath = physicalRepoPath;
@@ -119,13 +120,13 @@ export function resolveExistingRepositoryPathWithoutSymlinks(repoPath: string, r
     if (!segment || segment === '.') continue;
     currentPath = path.join(currentPath, segment);
     if (fs.lstatSync(currentPath).isSymbolicLink()) {
-      throw new Error(`${label} cannot be accessed through a symbolic link.`);
+      throw new NativeMessageError('backend.repositoryPathSafety.labelCannotAccessedThroughSymbolicLink', { label });
     }
   }
 
   const physicalTargetPath = fs.realpathSync(candidatePath);
   if (!isInside(physicalRepoPath, physicalTargetPath)) {
-    throw new Error(`${label} is outside the current repository.`);
+    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label });
   }
   assertOutsideGitMetadata(path.relative(physicalRepoPath, physicalTargetPath), label);
   assertNativePathOutsideGitMetadata(physicalRepoPath, physicalTargetPath, label);
@@ -139,7 +140,7 @@ export function resolveRepositoryPathForCreateWithoutSymlinks(repoPath: string, 
   const physicalRepoPath = fs.realpathSync(repoPath);
   const candidatePath = path.resolve(physicalRepoPath, normalizedPath);
   if (!isInside(physicalRepoPath, candidatePath)) {
-    throw new Error(`${label} is outside the current repository.`);
+    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label });
   }
 
   let currentPath = physicalRepoPath;
@@ -148,7 +149,7 @@ export function resolveRepositoryPathForCreateWithoutSymlinks(repoPath: string, 
     currentPath = path.join(currentPath, segment);
     try {
       if (fs.lstatSync(currentPath).isSymbolicLink()) {
-        throw new Error(`${label} cannot be accessed through a symbolic link.`);
+        throw new NativeMessageError('backend.repositoryPathSafety.labelCannotAccessedThroughSymbolicLink', { label });
       }
     } catch (error: unknown) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') break;
@@ -172,14 +173,14 @@ export function resolveRepositoryPathForCreate(repoPath: string, relativePath: u
   while (!fs.existsSync(existingParent)) {
     const parent = path.dirname(existingParent);
     if (parent === existingParent) {
-      throw new Error(`${label} is outside the current repository.`);
+      throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label });
     }
     existingParent = parent;
   }
 
   const physicalParent = fs.realpathSync(existingParent);
   if (!isInside(physicalRepoPath, physicalParent, true)) {
-    throw new Error(`${label} is outside the current repository.`);
+    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label });
   }
   assertOutsideGitMetadata(path.relative(physicalRepoPath, physicalParent), label);
   assertNativePathOutsideGitMetadata(physicalRepoPath, physicalParent, label);

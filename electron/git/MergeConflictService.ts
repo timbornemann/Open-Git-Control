@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import type { GitRunner } from './GitRunner';
 import { normalizeRepositoryRelativePath, resolveExistingRepositoryPathWithoutSymlinks, toLiteralPathspec } from './RepositoryPathSafety';
@@ -35,7 +36,7 @@ export class MergeConflictService {
       this.runCommand(['check-attr', '-z', 'conflict-marker-size', '--', normalizedPath]),
     ]);
     if (hasUnresolvedConflictMarkers(contents, parseConflictMarkerSize(markerSizeRaw))) {
-      throw new Error('Conflict markers remain in the file. Resolve them before marking the file as resolved.');
+      throw new NativeMessageError('backend.mergeConflict.conflictMarkersRemainInFileResolveThemBefore');
     }
     return this.runCommand(['add', '--', toLiteralPathspec(filePath)]);
   }

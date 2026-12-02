@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'node:path';
 import type { GitLfsFileState } from '../../src/shared/ipc/gitLfs';
 import { detectRepositoryFileEncoding } from './RepositoryFileEncoding';
@@ -31,7 +32,8 @@ export function lfsContentRecommendation(filePath: string, bytes: number, binary
 /** Match git lfs track --filename: glob characters are literal, and Git C quoting preserves whitespace. */
 export function lfsAttributeRule(filePath: string, scope: 'file' | 'extension'): { attributesPath: string; rule: string; extension?: string } {
   const extension = path.posix.extname(filePath);
-  if (scope === 'extension' && (!extension || !/^\.[a-zA-Z0-9_-]+$/.test(extension))) throw new Error('This file has no safely usable extension.');
+  if (scope === 'extension' && (!extension || !/^\.[a-zA-Z0-9_-]+$/.test(extension)))
+    throw new NativeMessageError('backend.gitLfsRules.fileHasNoSafelyUsableExtension');
   const parent = path.posix.dirname(filePath);
   const attributesPath = scope === 'extension' || parent === '.' ? '.gitattributes' : `${parent}/.gitattributes`;
   const pattern = scope === 'extension' ? `*${extension}` : `/${path.posix.basename(filePath).replace(/[\\*?[\]]/g, '\\$&')}`;

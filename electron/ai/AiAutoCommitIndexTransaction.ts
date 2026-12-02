@@ -1,3 +1,5 @@
+import { nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { GitService } from '../GitService';
@@ -76,12 +78,12 @@ export class AiAutoCommitIndexTransaction {
   }
 
   async initialize(entries: StatusEntry[]): Promise<void> {
-    if (!this.supported) throw new Error('AI Auto-Commit requires isolated Git index support.');
+    if (!this.supported) throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.aiAutoCommitRequiresIsolatedGitIndexSupport');
     return this.exclusive(() => this.initializeSnapshot(entries));
   }
 
   private async initializeSnapshot(entries: StatusEntry[]): Promise<void> {
-    if (this.initialized) throw new Error('AI index transaction was already initialized.');
+    if (this.initialized) throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.aiIndexTransactionAlreadyInitialized');
     this.options.ensureActive?.();
     await assertAutoCommitState((args) => this.run(args));
     this.expectedHead = await this.readHead();
@@ -89,7 +91,7 @@ export class AiAutoCommitIndexTransaction {
     this.realIndexPath = await this.resolveRealIndexPath();
     this.journal = new AutoCommitJournal(this.realIndexPath);
     if (await this.journal.recover((args) => this.run(args))) {
-      throw new Error('Interrupted AI commit recovered. Inspect the repository, then start a new run if needed. No additional commit was created.');
+      throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.interruptedAICommitRecoveredInspectRepositoryThenStart');
     }
     const realIndexState = await this.readRealIndexState();
     this.expectedRealIndexTree = realIndexState.tree;
@@ -107,7 +109,7 @@ export class AiAutoCommitIndexTransaction {
       await this.runWithIndex(this.snapshotIndexPath, ['add', '-A', `--pathspec-from-file=${pathspecFile}`, '--pathspec-file-nul']);
     }
     this.snapshotTree = (await this.runWithIndex(this.snapshotIndexPath, ['write-tree'])).trim();
-    if (!this.snapshotTree) throw new Error('AI working-tree snapshot could not be created.');
+    if (!this.snapshotTree) throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.aiWorkingTreeSnapshotCouldNotCreated');
     this.committablePaths = await this.readSnapshotChangedPaths();
     this.nonCommittableSubmodulePaths = await this.readNonCommittableSubmodulePaths(entries);
     this.initialized = true;
@@ -116,12 +118,12 @@ export class AiAutoCommitIndexTransaction {
       (await this.readHeadRef()) !== this.expectedHeadRef ||
       (await this.readRealIndexState()).fingerprint !== this.expectedRealIndexFingerprint
     )
-      throw new Error('Repository changed during snapshot capture.');
+      throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.repositoryChangedDuringSnapshotCapture');
     this.options.ensureActive?.();
   }
 
   async getSnapshot(): Promise<AutoCommitSnapshot> {
-    if (!this.initialized || !this.snapshotTree) throw new Error('AI snapshot is unavailable.');
+    if (!this.initialized || !this.snapshotTree) throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.aiSnapshotUnavailable');
     // Required snapshot reads must survive interactive refreshes of the commit graph.
     const staged = await readSnapshotChanges((args) => this.run(args, 'interactive'), this.initialHeadTree, this.initialStagedTree, 'staged');
     const worktree = await readSnapshotChanges((args) => this.run(args, 'interactive'), this.initialStagedTree, this.snapshotTree, 'worktree');
@@ -152,11 +154,11 @@ export class AiAutoCommitIndexTransaction {
 
   async commit(batchFiles: Array<Pick<SnapshotFile, 'path' | 'originalPath'>>, message: CommitMessage, source: ChangeSource = 'worktree'): Promise<string> {
     if (!this.supported || !this.initialized || !this.snapshotTree || !this.realIndexPath || !this.expectedRealIndexTree) {
-      throw new Error('AI index transaction is not initialized.');
+      throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.aiIndexTransactionNotInitialized');
     }
 
     const affectedPaths = this.collectSnapshotPaths(batchFiles);
-    if (affectedPaths.length === 0) throw new Error('AI commit batch contains no paths.');
+    if (affectedPaths.length === 0) throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.aiCommitBatchContainsNoPaths');
 
     const batchIndexPath = path.join(this.tempDir, `batch-${Date.now()}-${Math.random().toString(16).slice(2)}.index`);
     const pathspecFile = this.writePathspecFile(`batch-${Date.now()}-${Math.random().toString(16).slice(2)}.paths`, affectedPaths);
@@ -167,9 +169,10 @@ export class AiAutoCommitIndexTransaction {
     if (updates) await this.applySnapshotEntries(batchIndexPath, updates);
     else await this.restorePathsFromTree(batchIndexPath, source === 'staged' ? this.initialStagedTree : this.snapshotTree, affectedPaths, pathspecFile);
     const expectedCommitTree = (await this.runWithIndex(batchIndexPath, ['write-tree'])).trim();
-    if (source === 'staged' && expectedCommitTree !== this.initialStagedTree) throw new Error('The staged commit must match the complete original index.');
+    if (source === 'staged' && expectedCommitTree !== this.initialStagedTree)
+      throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.stagedCommitMustMatchCompleteOriginalIndex');
     if (expectedCommitTree === baseTree) {
-      throw new Error('AI commit batch contains no changes that can be committed in the parent repository.');
+      throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.aiCommitBatchContainsNoChangesThatCan');
     }
     await this.beforeCommit?.(batchIndexPath, baseTree);
     return this.exclusive(() => this.publishBatch(batchIndexPath, pathspecFile, affectedPaths, expectedCommitTree, message, updates));
@@ -189,7 +192,7 @@ export class AiAutoCommitIndexTransaction {
     const currentHead = await this.readHead();
     const currentHeadRef = await this.readHeadRef();
     if (currentHead !== this.expectedHead || currentHeadRef !== this.expectedHeadRef) {
-      throw new Error('Repository HEAD changed while AI Auto-Commit was running. No commit was created.');
+      throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.repositoryHEADChangedWhileAIAutoCommitRunning');
     }
 
     const indexLockPath = `${this.realIndexPath!}.lock`;
@@ -203,11 +206,11 @@ export class AiAutoCommitIndexTransaction {
       const realIndexExisted = await this.seedLockedIndex(indexLockPath);
       const currentIndexFingerprint = realIndexExisted ? await this.fingerprintIndex(indexLockPath) : null;
       if (currentIndexFingerprint !== this.expectedRealIndexFingerprint) {
-        throw new Error('Git index changed while AI Auto-Commit was running. No commit was created.');
+        throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.gitIndexChangedWhileAIAutoCommitRunning');
       }
       const currentIndexTree = (await this.runWithIndex(indexLockPath, ['write-tree'])).trim();
       if (currentIndexTree !== this.expectedRealIndexTree) {
-        throw new Error('Git index changed while AI Auto-Commit was running. No commit was created.');
+        throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.gitIndexChangedWhileAIAutoCommitRunning');
       }
 
       // Prepare the exact real-index state that should become visible after a
@@ -225,7 +228,7 @@ export class AiAutoCommitIndexTransaction {
       // scheduled individually, so another process can still move a ref in
       // the interval between snapshot preparation and this commit.
       if ((await this.readHead()) !== this.expectedHead || (await this.readHeadRef()) !== this.expectedHeadRef) {
-        throw new Error('Repository HEAD changed while AI Auto-Commit was running. No commit was created.');
+        throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.repositoryHEADChangedWhileAIAutoCommitRunning');
       }
 
       // The unique reflog action is inherited by hooks and by Git processes
@@ -245,7 +248,7 @@ export class AiAutoCommitIndexTransaction {
       const createdHeadRef = await this.readHeadRef();
       const createdHead = await this.readTransactionRefValue(targetRef);
       if (!createdHead || createdHead === this.expectedHead) {
-        throw new Error('Git reported success but did not create an AI commit.');
+        throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.gitReportedSuccessButDidNotCreateAI');
       }
 
       const createdParents = await this.readCommitParents(createdHead);
@@ -256,7 +259,7 @@ export class AiAutoCommitIndexTransaction {
         createdParents.length !== expectedParents.length ||
         createdParents[0] !== expectedParents[0]
       ) {
-        throw new Error('Repository HEAD changed while the AI commit was being created.');
+        throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.repositoryHEADChangedWhileAICommitBeingCreated');
       }
 
       // Hooks inherit GIT_INDEX_FILE and are allowed to inspect the batch, but
@@ -264,13 +267,13 @@ export class AiAutoCommitIndexTransaction {
       // edits. Verify the durable commit tree and roll the ref back if needed.
       const committedTree = (await this.run(['rev-parse', `${createdHead}^{tree}`])).trim();
       if (committedTree !== expectedCommitTree) {
-        throw new Error('A Git hook changed the AI snapshot.');
+        throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.gitHookChangedAISnapshot');
       }
 
       try {
         await fs.promises.rename(indexLockPath, this.realIndexPath!);
       } catch (error) {
-        throw new Error(`AI commit index could not be finalized: ${error instanceof Error ? error.message : String(error)}`);
+        throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.aiCommitIndexCouldNotFinalizedDetail', { detail: nativeErrorMessage(error) });
       }
 
       this.expectedHead = createdHead;
@@ -285,10 +288,8 @@ export class AiAutoCommitIndexTransaction {
         );
         if (rollbackOutcome === 'unsafe') {
           preserveRecovery = true;
-          const message = error instanceof Error ? error.message : String(error);
-          throw new Error(
-            `${message} The repository ref was not rewritten because a concurrent non-AI ref update was detected; no foreign commit was removed.`,
-          );
+          const message = error instanceof Error ? error : String(error);
+          throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.messageRepositoryRefNotRewrittenBecauseConcurrentNon', { message });
         }
       }
       throw error;
@@ -377,7 +378,7 @@ export class AiAutoCommitIndexTransaction {
   }
 
   private async seedLockedIndex(indexLockPath: string): Promise<boolean> {
-    if (!this.realIndexPath) throw new Error('Git index path is unavailable.');
+    if (!this.realIndexPath) throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.gitIndexPathUnavailable');
     if (await copyIndexIfPresent(this.realIndexPath, indexLockPath)) return true;
     const emptyIndex = path.join(this.tempDir, 'empty.index');
     await this.initializePrivateIndex(emptyIndex, null);
@@ -388,7 +389,7 @@ export class AiAutoCommitIndexTransaction {
   private async resolveRealIndexPath(): Promise<string> {
     const raw = await this.run(['rev-parse', '--path-format=absolute', '--git-path', 'index']);
     const withoutTerminator = raw.replace(/\r?\n$/, '');
-    if (!withoutTerminator) throw new Error('Git index path could not be resolved.');
+    if (!withoutTerminator) throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.gitIndexPathCouldNotResolved');
     return path.isAbsolute(withoutTerminator) ? withoutTerminator : path.resolve(this.repoPath, withoutTerminator);
   }
 
@@ -472,7 +473,7 @@ export class AiAutoCommitIndexTransaction {
   }
 
   private async runWithIndex(indexPath: string, args: string[], envOverrides: NodeJS.ProcessEnv = {}): Promise<string> {
-    if (!this.git.runCommandAtPathWithEnv) throw new Error('Environment-isolated Git commands are unavailable.');
+    if (!this.git.runCommandAtPathWithEnv) throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.environmentIsolatedGitCommandsUnavailable');
     const env = {
       GIT_INDEX_FILE: indexPath,
       GIT_OPTIONAL_LOCKS: '0',

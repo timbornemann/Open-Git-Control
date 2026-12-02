@@ -1,4 +1,4 @@
-import { nativeMessage } from '../main-process/nativeMessage';
+import { nativeMessage, nativeErrorMessage } from '../main-process/nativeMessage';
 import { randomUUID } from 'node:crypto';
 import {
   SYSTEM_TOOL_IDS,
@@ -159,7 +159,7 @@ export class SystemToolsService {
       this.event(event);
       return event;
     } catch (error) {
-      const event: SystemToolInstallEvent = { ...base, phase: 'failed', detail: error instanceof Error ? error.message : String(error) };
+      const event: SystemToolInstallEvent = { ...base, phase: 'failed', detail: nativeErrorMessage(error) };
       this.event(event);
       return event;
     } finally {

@@ -1,4 +1,6 @@
-import { ipcMain } from 'electron';
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeErrorMessage } from '../../nativeMessage';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { GitService } from '../../../GitService';
@@ -25,14 +27,14 @@ const IMAGE_MIME_TYPES = new Map([
 ]);
 
 export function registerWorkingDirectoryPreviewHandler(gitService: GitService, workingDirectoryPath: WorkingDirectoryPathResolver): void {
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitGetWorkingDirectoryPreview,
     async (_event: unknown, filePath: unknown, requestedRepoPath?: unknown, allowLargeImage?: unknown) => {
       try {
         const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitGetWorkingDirectoryPreview);
         const resolvedPath = await workingDirectoryPath(repoPath, filePath, 'File path');
         const stat = await fs.promises.stat(resolvedPath);
-        if (!stat.isFile()) throw new Error('Target path is not a file.');
+        if (!stat.isFile()) throw new NativeMessageError('backend.repositoryFiles.targetPathNotFile');
         const extension = path.extname(resolvedPath).slice(1).toLowerCase();
         const mimeType = IMAGE_MIME_TYPES.get(extension) || null;
         if (stat.size > PREVIEW_LIMIT && (!mimeType || allowLargeImage !== true || stat.size > LARGE_IMAGE_PREVIEW_LIMIT)) {
@@ -82,7 +84,7 @@ export function registerWorkingDirectoryPreviewHandler(gitService: GitService, w
           },
         };
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) };
+        return { success: false, error: nativeErrorMessage(error) };
       }
     },
   );

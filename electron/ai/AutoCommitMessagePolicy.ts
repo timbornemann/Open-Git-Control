@@ -1,4 +1,4 @@
-import { nativeText } from '../../src/shared/nativeTranslation';
+import { nativeText, NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { AppSettings } from '../settings';
 import type { AutoCommitChange } from './AutoCommitPlanTypes';
 import type { CommitMessage } from './aiServiceTypes';
@@ -18,17 +18,18 @@ export const commitPolicyPrompt = (settings: CommitPolicy): string =>
   ].join('\n');
 
 export function validatePlannedMessage(value: unknown, settings: CommitPolicy): CommitMessage {
-  if (!value || typeof value !== 'object') throw new Error('Missing commit message.');
+  if (!value || typeof value !== 'object') throw new NativeMessageError('backend.autoCommitMessagePolicy.missingCommitMessage');
   const { title, description } = value as Record<string, unknown>;
   if (typeof title !== 'string' || !title.trim() || [...title.trim()].length > 72 || containsControl(title) || title.trim().endsWith('.')) {
-    throw new Error('Commit title must be a single nonempty line of at most 72 characters, without a trailing period.');
+    throw new NativeMessageError('backend.autoCommitMessagePolicy.commitTitleMustSingleNonemptyLineMost72');
   }
   if (typeof description !== 'string' || description.length > 2000 || containsControl(description, true) || /(?:^|\n)Signed-off-by:/i.test(description)) {
-    throw new Error('Invalid commit description.');
+    throw new NativeMessageError('backend.autoCommitMessagePolicy.invalidCommitDescription');
   }
-  if (settings.aiCommitMessageStyle === 'conventional' && !CONVENTIONAL.test(title.trim())) throw new Error('Use the configured Conventional Commit format.');
+  if (settings.aiCommitMessageStyle === 'conventional' && !CONVENTIONAL.test(title.trim()))
+    throw new NativeMessageError('backend.autoCommitMessagePolicy.useConfiguredConventionalCommitFormat');
   if (settings.aiCommitMessageStyle !== 'conventional' && CONVENTIONAL.test(title.trim()))
-    throw new Error('The configured style does not use a Conventional Commit prefix.');
+    throw new NativeMessageError('backend.autoCommitMessagePolicy.configuredStyleDoesNotUseConventionalCommitPrefix');
   // Catch clear language violations without rejecting identifiers, proper names
   // or short neutral titles. The prompt covers cases that cannot be proved locally.
   const firstWord = title
@@ -39,7 +40,8 @@ export function validatePlannedMessage(value: unknown, settings: CommitPolicy): 
   const english = new Set(['add', 'fix', 'update', 'remove', 'improve', 'implement', 'refactor', 'rename', 'document', 'preserve']);
   const german = new Set(['füge', 'fuege', 'behebe', 'aktualisiere', 'entferne', 'verbessere', 'implementiere', 'benenne', 'dokumentiere', 'erhalte']);
   const language = settings.aiCommitMessageLanguage === 'auto' ? 'en' : settings.aiCommitMessageLanguage;
-  if ((language === 'de' && english.has(firstWord)) || (language === 'en' && german.has(firstWord))) throw new Error('Use the configured commit language.');
+  if ((language === 'de' && english.has(firstWord)) || (language === 'en' && german.has(firstWord)))
+    throw new NativeMessageError('backend.autoCommitMessagePolicy.useConfiguredCommitLanguage');
   return { title: title.trim(), description: description.replace(/\r\n/g, '\n').trim() };
 }
 

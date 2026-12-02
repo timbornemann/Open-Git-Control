@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitService } from '../GitService';
 import type {
   AnalyticsRequest,
@@ -99,7 +101,8 @@ export class RepositoryAnalyticsService {
         },
         () => cache.settleWrites(),
       );
-      if (needed.some((hash) => !cache.data.commits.has(hash))) throw new Error('The local Git history could not be completely read.');
+      if (needed.some((hash) => !cache.data.commits.has(hash)))
+        throw new NativeMessageError('backend.repositoryAnalytics.localGitHistoryCouldNotCompletelyRead');
       await classifySmallHistoricalBlobs(git, cache, needed);
       const comparisonRecord = fromOid && toOid ? await readComparison(git, fromOid, toOid) : null;
       const allPaths = [
@@ -113,8 +116,13 @@ export class RepositoryAnalyticsService {
       );
       const records = selected.map((hash) => cache.data.commits.get(hash)!);
       const all = await aggregateAnalytics(records, rules, filters, cache.data.blobs, signal);
+      const warningKeys: string[] = [];
       const warnings: string[] = [];
-      if (shallow) warnings.push('Shallow repository: only locally available history is included.');
+      const addWarning = (key: string) => {
+        warningKeys.push(key);
+        warnings.push(nativeMessage(key));
+      };
+      if (shallow) addWarning('backend.repositoryAnalytics.shallowRepositoryOnlyLocallyAvailableHistoryIncluded');
       const comparison = comparisonRecord
         ? await buildComparison(git, cache, rules, comparisonRecord, comparisonHashes, from, to, fromOid, toOid, filters.path)
         : null;
@@ -141,6 +149,7 @@ export class RepositoryAnalyticsService {
         project: emptyProject(revision),
         comparison: comparison ? { ...comparison, paths: comparison.paths.slice(0, 100) } : null,
         warnings,
+        warningKeys,
         sections: ['history', 'comparison'],
       };
       const report: FullReport = { snapshot, all, commits: this.commitRows(records, rules, filters, cache), comparisonPaths: comparison?.paths ?? [] };
@@ -158,10 +167,10 @@ export class RepositoryAnalyticsService {
       if (context !== (await git.signature(tree))) {
         await cache.discardRecords();
         partial = undefined;
-        throw new Error('Repository attributes changed during the analysis. Refresh to capture the current rules.');
+        throw new NativeMessageError('backend.repositoryAnalytics.repositoryAttributesChangedDuringAnalysisRefreshCaptureCurrent');
       }
       snapshot.complete = warnings.length === 0 && snapshot.project.unblamedFiles === 0;
-      if (snapshot.project.unblamedFiles) snapshot.warnings.push('Some text files could not be fully attributed. Blame coverage is shown separately.');
+      if (snapshot.project.unblamedFiles) addWarning('output.repositoryAnalytics.someTextFilesCouldNotFullyAttributedBlame');
       snapshot.savedAt = Date.now();
       for (const person of snapshot.contributors) person.lines = snapshot.project.ownership.find((author) => author.id === person.id)?.lines ?? 0;
       snapshot.authors = [
@@ -225,7 +234,8 @@ export class RepositoryAnalyticsService {
   }
   details(request: AnalyticsDetailRequest): AnalyticsDetails {
     const report = this.reports.get(reportKey(request.repoPath, request.snapshotId));
-    if (!report || report.snapshot.repoPath !== request.repoPath) throw new Error('This analytics snapshot is no longer active. Refresh the dashboard.');
+    if (!report || report.snapshot.repoPath !== request.repoPath)
+      throw new NativeMessageError('backend.repositoryAnalytics.analyticsSnapshotNoLongerActiveRefreshDashboard');
     let rows: AnalyticsDetails['items'];
     switch (request.kind) {
       case 'commits':
@@ -251,7 +261,7 @@ export class RepositoryAnalyticsService {
         rows = report.comparisonPaths;
         break;
       default:
-        throw new Error('Invalid analytics detail kind.');
+        throw new NativeMessageError('backend.repositoryAnalytics.invalidAnalyticsDetailKind');
     }
     const offset = Number.isFinite(request.offset) ? Math.max(0, Math.floor(request.offset)) : 0;
     const limit = Number.isFinite(request.limit) ? Math.max(1, Math.min(200, Math.floor(request.limit))) : 100;

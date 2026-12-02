@@ -1,4 +1,7 @@
-import { app, ipcMain } from 'electron';
+import { handleNativeRequest } from '../handleNativeRequest';
+import { nativeErrorMessage } from '../nativeMessage';
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
+import { app } from 'electron';
 import type { GitService } from '../../GitService';
 import { hostingService } from '../../hosting/HostingService';
 import { IpcChannel } from '../../../src/types/ipcContract';
@@ -33,20 +36,21 @@ export function registerPlannerWorkHandlers(gitService: GitService, injected?: P
     IpcChannel.PlannerRefreshWork,
     IpcChannel.PlannerUpdateWork,
   ]) {
-    ipcMain.handle(channel, async (event, request: PlannerWorkRequest | PlannerStartWorkRequest | PlannerUpdateWorkRequest) => {
+    handleNativeRequest(channel, async (event, request: PlannerWorkRequest | PlannerStartWorkRequest | PlannerUpdateWorkRequest) => {
       let release: (() => void) | null | undefined;
       let job: ReturnType<typeof repoJobRegistry.begin> | undefined;
       const operationId = randomUUID();
       const emit = (status: 'start' | 'progress' | 'done' | 'failed', message?: string) =>
         emitJobEvent(event.sender, { id: operationId, operation: channel, status, timestamp: Date.now(), message, details: { repoPath: request?.repoPath } });
       try {
-        if (!request || typeof request.itemId !== 'string' || !request.itemId || request.itemId.length > 100) throw new Error('Invalid planner task.');
+        if (!request || typeof request.itemId !== 'string' || !request.itemId || request.itemId.length > 100)
+          throw new NativeMessageError('backend.plannerWork.invalidPlannerTask');
         const authorize = () => requireActiveRepositoryPath(request.repoPath, gitService.getRepoPath(), channel);
         request = { ...request, repoPath: authorize() };
         ensureCommitProtectionIsIdle(request.repoPath);
         if (channel === IpcChannel.PlannerStartWork || channel === IpcChannel.PlannerUpdateWork) {
           release = beginCommitProtection(request.repoPath);
-          if (!release) throw new Error('Another protected repository operation is running.');
+          if (!release) throw new NativeMessageError('backend.branchChange.anotherProtectedRepositoryOperationRunning');
         }
         job = repoJobRegistry.begin(request.repoPath);
         const controller = new AbortController();
@@ -82,7 +86,7 @@ export function registerPlannerWorkHandlers(gitService: GitService, injected?: P
           event.sender.removeListener('destroyed', destroyed);
         }
       } catch (error) {
-        const message = redactGitSensitiveText(error instanceof Error ? error.message : String(error));
+        const message = redactGitSensitiveText(nativeErrorMessage(error));
         emit('failed', message);
         return { success: false as const, error: message };
       } finally {

@@ -1,4 +1,7 @@
-import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent } from 'electron';
+import { handleNativeRequest } from '../handleNativeRequest';
+import { nativeErrorMessage } from '../nativeMessage';
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
+import { app, BrowserWindow, type IpcMainInvokeEvent } from 'electron';
 import * as path from 'node:path';
 import type { GitService } from '../../GitService';
 import { RepositoryAnalyticsService } from '../../analytics/RepositoryAnalyticsService';
@@ -19,10 +22,10 @@ export function registerRepositoryAnalyticsHandlers(gitService: GitService): Rep
       !BrowserWindow.fromWebContents(event.sender) ||
       !isAllowedAppNavigation(event.senderFrame.url, { isDev: isDevelopmentRuntime(), mainProcessDir: path.join(__dirname, '../..') })
     )
-      throw new Error('Analytics requires the trusted app window.');
+      throw new NativeMessageError('backend.repositoryAnalytics.analyticsRequiresTrustedAppWindow');
     return requireActiveRepositoryPath(repoPath, gitService.getRepoPath(), channel);
   };
-  ipcMain.handle(IpcChannel.GitAnalyticsSnapshot, async (event, request: AnalyticsRequest) => {
+  handleNativeRequest(IpcChannel.GitAnalyticsSnapshot, async (event, request: AnalyticsRequest) => {
     let read: ReturnType<typeof beginReadRequest> | undefined, job: ReturnType<typeof repoJobRegistry.begin> | undefined;
     try {
       const repoPath = authorize(event, request.repoPath, IpcChannel.GitAnalyticsSnapshot);
@@ -34,13 +37,13 @@ export function registerRepositoryAnalyticsHandlers(gitService: GitService): Rep
       authorize(event, repoPath, IpcChannel.GitAnalyticsSnapshot);
       return { success: true, data };
     } catch (error) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     } finally {
       read?.finish();
       job?.complete();
     }
   });
-  ipcMain.handle(IpcChannel.GitAnalyticsRefresh, async (event, request: AnalyticsRequest) => {
+  handleNativeRequest(IpcChannel.GitAnalyticsRefresh, async (event, request: AnalyticsRequest) => {
     let read: ReturnType<typeof beginReadRequest> | undefined, job: ReturnType<typeof repoJobRegistry.begin> | undefined;
     let controller: AbortController | undefined;
     const closed = () => controller?.abort();
@@ -65,7 +68,7 @@ export function registerRepositoryAnalyticsHandlers(gitService: GitService): Rep
       authorize(event, repoPath, IpcChannel.GitAnalyticsRefresh);
       return { success: true, data };
     } catch (error) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     } finally {
       read?.finish();
       job?.complete();
@@ -73,11 +76,11 @@ export function registerRepositoryAnalyticsHandlers(gitService: GitService): Rep
       if (controllers.get(event.sender.id) === controller) controllers.delete(event.sender.id);
     }
   });
-  ipcMain.handle(IpcChannel.GitAnalyticsDetails, async (event, request: AnalyticsDetailRequest) => {
+  handleNativeRequest(IpcChannel.GitAnalyticsDetails, async (event, request: AnalyticsDetailRequest) => {
     try {
       return { success: true, data: service.details({ ...request, repoPath: authorize(event, request.repoPath, IpcChannel.GitAnalyticsDetails) }) };
     } catch (error) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
   return service;

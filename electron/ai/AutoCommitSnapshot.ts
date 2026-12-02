@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { AutoCommitChange, ChangeSource } from './AutoCommitPlanTypes';
 
 export type AutoCommitGitRead = (args: string[]) => Promise<string>;
@@ -12,7 +13,7 @@ export async function readSnapshotChanges(run: AutoCommitGitRead, base: string, 
     const firstPath = raw[++index];
     const renamed = /^[RC]/.test(header[5]);
     const filePath = renamed ? raw[++index] : firstPath;
-    if (!filePath) throw new Error('Invalid Git snapshot path.');
+    if (!filePath) throw new NativeMessageError('backend.autoCommitSnapshot.invalidGitSnapshotPath');
     changes.push({
       id: `${source === 'staged' ? 's' : 'w'}${changes.length + 1}`,
       source,
@@ -50,12 +51,12 @@ export async function readSnapshotChanges(run: AutoCommitGitRead, base: string, 
 export async function assertAutoCommitState(run: AutoCommitGitRead): Promise<void> {
   const location = await run(['rev-parse', '--is-bare-repository', '--absolute-git-dir']);
   const separator = location.indexOf('\n');
-  if (location.slice(0, separator).trim() === 'true') throw new Error('AI Auto-Commit requires a working tree.');
-  if (separator < 0) throw new Error('Could not inspect repository operation state.');
+  if (location.slice(0, separator).trim() === 'true') throw new NativeMessageError('backend.autoCommitSnapshot.aiAutoCommitRequiresWorkingTree');
+  if (separator < 0) throw new NativeMessageError('backend.autoCommitSnapshot.couldNotInspectRepositoryOperationState');
   const directory = location.slice(separator + 1).replace(/\r?\n$/, '');
   const { existsSync } = await import('node:fs');
   const { join } = await import('node:path');
   for (const name of ['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply', 'sequencer', 'BISECT_START']) {
-    if (existsSync(join(directory, name))) throw new Error(`Finish the running Git operation (${name}) before AI Auto-Commit.`);
+    if (existsSync(join(directory, name))) throw new NativeMessageError('backend.autoCommitSnapshot.finishRunningGitOperationNameBeforeAIAuto', { name });
   }
 }

@@ -1,3 +1,4 @@
+import { nativeMessage } from '../../main-process/nativeMessage';
 import type { HostingConnection, HostedRepositoryRef, HostingRepositoryCreation } from '../../../src/types/hostingDtos';
 import type { HostingCreationTarget } from '../../../src/types/repositoryPublication';
 import type { HostingOperations } from '../../../src/shared/ipc/contracts/hosting';
@@ -11,7 +12,7 @@ const text = (v: unknown): string => (v == null ? '' : String(v));
 const enc = encodeURIComponent;
 const validIdentifier = (value: unknown): string => {
   if (typeof value !== 'string' || !value || value.length > 1000 || hasControlCharacters(value) || value.split('/').some((p) => !p || p === '.' || p === '..'))
-    throw new HostingHttpError(0, 'invalid_target', 'Choose a valid repository creation target.');
+    throw new HostingHttpError(0, 'invalid_target', nativeMessage('backend.creationTargets.chooseValidRepositoryCreationTarget'));
   return value;
 };
 const target = (
@@ -87,20 +88,21 @@ export async function verifyCreationTarget(
   if (connection.provider === 'github' || connection.provider === 'forgejo') {
     if (namespace.toLowerCase() === connection.username?.toLowerCase()) {
       const v = row((await http.json('user')).data);
-      if (text(v.login).toLowerCase() !== namespace.toLowerCase()) throw new HostingHttpError(0, 'account_changed', 'The authenticated account changed.');
+      if (text(v.login).toLowerCase() !== namespace.toLowerCase())
+        throw new HostingHttpError(0, 'account_changed', nativeMessage('backend.creationTargets.authenticatedAccountChanged'));
       return target(v.login, text(v.login), text(v.login), 'personal');
     }
     const v = row((await http.json(`orgs/${enc(namespace)}`)).data);
     const result = organizationTarget(connection.provider, v);
     if (result.namespace.toLowerCase() !== namespace.toLowerCase())
-      throw new HostingHttpError(0, 'invalid_target', 'The organization returned by the server does not match the selected target.');
+      throw new HostingHttpError(0, 'invalid_target', nativeMessage('backend.creationTargets.organizationReturnedByServerDoesNotMatchSelected'));
     // Creation is still subject to server policy; do not claim that membership grants administration.
     if (connection.provider === 'github' && (v.members_can_create_private_repositories === false || v.members_can_create_public_repositories === false)) {
       const membership = row((await http.json(`user/memberships/orgs/${enc(namespace)}`)).data);
       if (membership.role !== 'admin') result.visibility = result.visibility.filter((value) => v[`members_can_create_${value}_repositories`] !== false);
     }
     if (!result.visibility.includes(input.private ? 'private' : 'public'))
-      throw new HostingHttpError(403, 'permission_denied', 'The organization does not allow this repository visibility for your account.');
+      throw new HostingHttpError(403, 'permission_denied', nativeMessage('backend.creationTargets.organizationDoesNotAllowRepositoryVisibilityYourAccount'));
     return result;
   }
   if (connection.provider === 'gitlab') {
@@ -115,14 +117,14 @@ export async function verifyCreationTarget(
         if (found || !result.nextCursor) break;
         cursor = result.nextCursor;
       }
-      if (!found) throw new HostingHttpError(404, 'not_found', 'The namespace is not accessible to this account.');
+      if (!found) throw new HostingHttpError(404, 'not_found', nativeMessage('backend.creationTargets.namespaceNotAccessibleAccount'));
       v = row((await http.json(`namespaces/${enc(found.id)}`)).data);
     }
     const fullPath = validIdentifier(text(v.full_path));
     return target(v.id, fullPath, fullPath, v.kind === 'user' ? 'personal' : 'group');
   }
   if (connection.provider === 'bitbucket-cloud') {
-    if (!input.projectKey) throw new HostingHttpError(0, 'project_required', 'Select a Bitbucket project explicitly.');
+    if (!input.projectKey) throw new HostingHttpError(0, 'project_required', nativeMessage('backend.bitbucketCloudAdapter.selectBitbucketProjectExplicitly'));
     const workspace = row((await http.json(`workspaces/${enc(namespace)}`)).data);
     const project = row((await http.json(`workspaces/${enc(namespace)}/projects/${enc(validIdentifier(input.projectKey))}`)).data);
     return target(project.key, text(workspace.slug), text(project.name || project.key), 'project', {
@@ -157,5 +159,5 @@ export async function updateDefaultBranch(
     const response = row((await http.json(`projects/${enc(project)}/repos/${enc(slug)}/branches/default`)).data);
     confirmed = text(response.displayId || text(response.id).replace(/^refs\/heads\//, ''));
   }
-  if (confirmed !== branch) throw new HostingHttpError(0, 'setup_pending', 'The provider did not confirm the new default branch. Retry repository setup.');
+  if (confirmed !== branch) throw new HostingHttpError(0, 'setup_pending', nativeMessage('backend.creationTargets.providerDidNotConfirmNewDefaultBranchRetry'));
 }

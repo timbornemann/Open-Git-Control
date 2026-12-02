@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 
 const CHUNK_BYTES = 64 * 1024;
@@ -23,7 +24,7 @@ class JsonlDecoder {
   }
   private append(chunk: Buffer): void {
     this.pendingBytes += chunk.length;
-    if (this.pendingBytes > MAX_RECORD_BYTES) throw new Error('Unsupported oversized JSONL record.');
+    if (this.pendingBytes > MAX_RECORD_BYTES) throw new NativeMessageError('backend.boundedJsonl.unsupportedOversizedJSONLRecord');
     if (chunk.length) this.pending.push(chunk);
   }
   private consume(): string {

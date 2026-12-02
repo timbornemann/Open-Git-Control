@@ -1,10 +1,13 @@
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import { spawn } from 'child_process';
 import { randomUUID } from 'crypto';
-import { ipcMain, shell } from 'electron';
+import { shell } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
 import { pathToFileURL } from 'node:url';
-import type { GitService, RepositoryFileSource } from '../../../GitService';
+import type { GitService } from '../../../GitService';
 import { resolveExistingRepositoryPath, resolveRepositoryPathForCreate } from '../../../git/RepositoryPathSafety';
 import { repositoryPathKey, requireActiveRepositoryPath } from '../../activeRepositoryAuthorization';
 import { IpcChannel } from '../../../../src/types/ipcContract';
@@ -13,7 +16,7 @@ import { registerWorkingDirectoryFileInfoHandler } from './workingDirectoryFileI
 import { registerWorkingDirectoryFileCreationHandler } from './workingDirectoryFileCreation';
 import { registerWorkingDirectoryToolsHandlers } from './workingDirectoryTools';
 import { registerWorkingDirectoryPreviewHandler } from './workingDirectoryPreview';
-import { registerRepositoryFileViewerHandlers } from './repositoryFileViewer';
+import { normalizeRepositoryFileSource, registerRepositoryFileViewerHandlers } from './repositoryFileViewer';
 import { registerGitLfsHandlers } from './gitLfsHandlers';
 import { windowsSystemExecutable } from '../../../system-tools/windowsSystemExecutable';
 import { createRepositoryPathResolver } from '../../../git/RepositoryPathSafetyAsync';
@@ -28,26 +31,18 @@ type RegisterGitFileHandlersDeps = {
   heads?: RepositoryHeadService;
 };
 
-const REPOSITORY_FILE_SOURCES = new Set<RepositoryFileSource>(['unstaged', 'staged', 'commit']);
 const REPOSITORY_PATH_OPEN_ACTIONS = new Set(['reveal', 'open', 'openWith']);
 const TEXT_ENCODINGS = new Set<RepositoryTextEncoding>(['utf8', 'utf8-bom', 'utf16le', 'utf16be', 'latin1']);
 
 // Never trim a repository-relative path: leading/trailing whitespace is a
 // significant part of a Git filename. Only reject an entirely empty value.
 const asRepositoryFilePath = (value: unknown): string => (typeof value === 'string' ? value : value == null ? '' : String(value));
-const normalizeRepositoryFileSource = (value: unknown): RepositoryFileSource => {
-  const source = String(value || '').trim();
-  if (!REPOSITORY_FILE_SOURCES.has(source as RepositoryFileSource)) {
-    throw new Error('Invalid repository file source.');
-  }
-  return source as RepositoryFileSource;
-};
 const findExistingParentPath = (targetPath: string): string => {
   let currentPath = targetPath;
   while (!fs.existsSync(currentPath)) {
     const parentPath = path.dirname(currentPath);
     if (parentPath === currentPath) {
-      throw new Error('No existing parent directory was found.');
+      throw new NativeMessageError('backend.gitFile.noExistingParentDirectoryFound');
     }
     currentPath = parentPath;
   }
@@ -74,14 +69,14 @@ const readIgnoreFileSafely = (repoRoot: string): { targetPath: string; content: 
   }
   // Do not follow either kind of filesystem indirection. In particular,
   // appendFile follows dangling links and mutates the target of hard links.
-  if (targetStats.isSymbolicLink()) throw new Error('Ignore file must not be a symbolic link.');
-  if (!targetStats.isFile()) throw new Error('Ignore file must be a regular file.');
-  if (targetStats.nlink > 1) throw new Error('Ignore file must not have hard links.');
+  if (targetStats.isSymbolicLink()) throw new NativeMessageError('backend.gitFile.ignoreFileMustNotSymbolicLink');
+  if (!targetStats.isFile()) throw new NativeMessageError('backend.gitFile.ignoreFileMustRegularFile');
+  if (targetStats.nlink > 1) throw new NativeMessageError('backend.gitFile.ignoreFileMustNotHaveHardLinks');
 
   const physicalTargetPath = resolveExistingRepositoryPath(repoRoot, '.gitignore', 'Ignore file');
   const physicalStats = fs.lstatSync(physicalTargetPath);
   if (!physicalStats.isFile() || physicalStats.isSymbolicLink() || physicalStats.nlink > 1) {
-    throw new Error('Ignore file must be an unlinked regular file.');
+    throw new NativeMessageError('backend.gitFile.ignoreFileMustUnlinkedRegularFile');
   }
   return { targetPath, content: fs.readFileSync(physicalTargetPath, 'utf-8'), mode: targetStats.mode & 0o777 };
 };
@@ -119,7 +114,7 @@ const publishReplacement = async (preparedPath: string, targetPath: string, over
   let backupPath: string | null = null;
   let retainBackup = false;
   if (await pathExists(targetPath)) {
-    if (!overwrite) throw new Error('Target already exists.');
+    if (!overwrite) throw new NativeMessageError('backend.gitFile.targetAlreadyExists');
     backupPath = createSiblingTemporaryPath(targetPath, 'backup');
     ensureContext();
     await fs.promises.rename(targetPath, backupPath);
@@ -171,12 +166,12 @@ export function registerGitFileHandlers({
     return allowMissing ? resolver.forCreateWithoutSymlinks(value, label) : resolver.existingWithoutSymlinks(value, label);
   };
 
-  ipcMain.handle(IpcChannel.GitListWorkingDirectory, async (_event: unknown, requestedRepoPath?: unknown, requestedParentPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitListWorkingDirectory, async (_event: unknown, requestedRepoPath?: unknown, requestedParentPath?: unknown) => {
     try {
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitListWorkingDirectory);
       const parentPath = asRepositoryFilePath(requestedParentPath);
       const directoryPath = parentPath ? await workingDirectoryPathAsync(repoPath, parentPath, 'Directory path') : await fs.promises.realpath(repoPath);
-      if (!(await fs.promises.stat(directoryPath)).isDirectory()) throw new Error('Target path is not a directory.');
+      if (!(await fs.promises.stat(directoryPath)).isDirectory()) throw new NativeMessageError('backend.gitFile.targetPathNotDirectory');
       const entries: Array<{ path: string; name: string; kind: 'file' | 'directory'; bytes?: number }> = [];
       for (const item of await fs.promises.readdir(directoryPath, { withFileTypes: true })) {
         // Project dotfiles (for example .gitignore and .github) are ordinary
@@ -193,7 +188,7 @@ export function registerGitFileHandlers({
       }
       return { success: true, data: entries };
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
 
@@ -217,15 +212,16 @@ export function registerGitFileHandlers({
         return await withWorkingDirectoryWrite(gitService, repoPath, `Working-directory ${operation}`, ensureWriteAllowed, async (ensureContext) => {
           const sourcePath = await workingDirectoryPathAsync(repoPath, params.sourcePath, 'Source path');
           const targetPath = await workingDirectoryPathAsync(repoPath, params.targetPath, 'Target path', true);
-          if (sourcePath === targetPath || targetPath.startsWith(`${sourcePath}${path.sep}`)) throw new Error('A directory cannot be placed inside itself.');
-          if (!(await pathExists(path.dirname(targetPath)))) throw new Error('Target folder does not exist.');
+          if (sourcePath === targetPath || targetPath.startsWith(`${sourcePath}${path.sep}`))
+            throw new NativeMessageError('backend.gitFile.directoryCannotPlacedInsideItself');
+          if (!(await pathExists(path.dirname(targetPath)))) throw new NativeMessageError('backend.repositoryFiles.targetFolderDoesNotExist');
           ensureContext();
           const overwrite = params.overwrite === true;
           if (operation === 'move') {
             let backupPath: string | null = null;
             let retainBackup = false;
             if (await pathExists(targetPath)) {
-              if (!overwrite) return { success: false, error: 'Target already exists.' };
+              if (!overwrite) return { success: false, error: nativeMessage('backend.gitFile.targetAlreadyExists') };
               backupPath = createSiblingTemporaryPath(targetPath, 'backup');
               ensureContext();
               await fs.promises.rename(targetPath, backupPath);
@@ -253,12 +249,12 @@ export function registerGitFileHandlers({
           return { success: true, targetPath: String(params.targetPath) };
         });
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) };
+        return { success: false, error: nativeErrorMessage(error) };
       }
     };
-  ipcMain.handle(IpcChannel.GitMoveWorkingDirectoryEntry, mutateWorkingDirectory('move'));
-  ipcMain.handle(IpcChannel.GitCopyWorkingDirectoryEntry, mutateWorkingDirectory('copy'));
-  ipcMain.handle(IpcChannel.GitDeleteWorkingDirectoryEntry, async (_event: unknown, filePath: unknown, requestedRepoPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitMoveWorkingDirectoryEntry, mutateWorkingDirectory('move'));
+  handleNativeRequest(IpcChannel.GitCopyWorkingDirectoryEntry, mutateWorkingDirectory('copy'));
+  handleNativeRequest(IpcChannel.GitDeleteWorkingDirectoryEntry, async (_event: unknown, filePath: unknown, requestedRepoPath?: unknown) => {
     try {
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitDeleteWorkingDirectoryEntry);
       ensureWriteAllowed(repoPath);
@@ -269,32 +265,32 @@ export function registerGitFileHandlers({
       });
       return { success: true };
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
-  ipcMain.handle(IpcChannel.GitReadRepoFile, async (_event: unknown, filePath: unknown, requestedRepoPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitReadRepoFile, async (_event: unknown, filePath: unknown, requestedRepoPath?: unknown) => {
     try {
       const repositoryFilePath = asRepositoryFilePath(filePath);
       if (repositoryFilePath.length === 0) {
-        return { success: false, error: 'File path is required' };
+        return { success: false, error: nativeMessage('backend.gitFile.filePathRequired') };
       }
 
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitReadRepoFile);
       const data = await gitService.files.readRepoFileAtPath(repoPath, repositoryFilePath);
       return { success: true, data };
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitMarkdownPreviewFile,
     async (_event: unknown, params: { source?: unknown; path?: unknown; commitHash?: unknown; repoPath?: unknown } = {}) => {
       try {
         const source = normalizeRepositoryFileSource(params.source);
         const filePath = asRepositoryFilePath(params.path);
         if (filePath.length === 0) {
-          return { success: false, error: 'File path is required' };
+          return { success: false, error: nativeMessage('backend.gitFile.filePathRequired') };
         }
 
         const repoPath = requireActiveRepositoryPath(params.repoPath, gitService.getRepoPath(), IpcChannel.GitMarkdownPreviewFile);
@@ -306,19 +302,19 @@ export function registerGitFileHandlers({
         );
         return { success: true, data: { text } };
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) };
+        return { success: false, error: nativeErrorMessage(error) };
       }
     },
   );
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitRepoFileDataUrl,
     async (_event: unknown, params: { source?: unknown; path?: unknown; commitHash?: unknown; repoPath?: unknown } = {}) => {
       try {
         const source = normalizeRepositoryFileSource(params.source);
         const filePath = asRepositoryFilePath(params.path);
         if (filePath.length === 0) {
-          return { success: false, error: 'File path is required' };
+          return { success: false, error: nativeMessage('backend.gitFile.filePathRequired') };
         }
 
         const repoPath = requireActiveRepositoryPath(params.repoPath, gitService.getRepoPath(), IpcChannel.GitRepoFileDataUrl);
@@ -330,18 +326,18 @@ export function registerGitFileHandlers({
         );
         return { success: true, data };
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) };
+        return { success: false, error: nativeErrorMessage(error) };
       }
     },
   );
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitWriteRepoFile,
     async (_event: unknown, filePath: unknown, content: unknown, requestedRepoPath?: unknown, requestedEncoding?: unknown) => {
       try {
         const repositoryFilePath = asRepositoryFilePath(filePath);
         if (repositoryFilePath.length === 0) {
-          return { success: false, error: 'File path is required' };
+          return { success: false, error: nativeMessage('backend.gitFile.filePathRequired') };
         }
 
         const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitWriteRepoFile);
@@ -350,20 +346,20 @@ export function registerGitFileHandlers({
           typeof requestedEncoding === 'string' && TEXT_ENCODINGS.has(requestedEncoding as RepositoryTextEncoding)
             ? (requestedEncoding as RepositoryTextEncoding)
             : undefined;
-        if (requestedEncoding != null && !encoding) return { success: false, error: 'Unsupported text encoding.' };
+        if (requestedEncoding != null && !encoding) return { success: false, error: nativeMessage('backend.gitFile.unsupportedTextEncoding') };
         await gitService.files.writeRepoFileAtPath(repoPath, repositoryFilePath, typeof content === 'string' ? content : String(content ?? ''), encoding);
         return { success: true };
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) };
+        return { success: false, error: nativeErrorMessage(error) };
       }
     },
   );
 
-  ipcMain.handle(IpcChannel.GitDeleteRepoFile, async (_event: unknown, filePath: unknown, requestedRepoPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitDeleteRepoFile, async (_event: unknown, filePath: unknown, requestedRepoPath?: unknown) => {
     try {
       const repositoryFilePath = asRepositoryFilePath(filePath);
       if (repositoryFilePath.length === 0) {
-        return { success: false, error: 'File path is required' };
+        return { success: false, error: nativeMessage('backend.gitFile.filePathRequired') };
       }
 
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitDeleteRepoFile);
@@ -371,15 +367,15 @@ export function registerGitFileHandlers({
       await gitService.files.deleteRepoFileAtPath(repoPath, repositoryFilePath);
       return { success: true };
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
 
-  ipcMain.handle(IpcChannel.GitOpenRepositoryPath, async (_event: unknown, params: { path?: unknown; action?: unknown; repoPath?: unknown } = {}) => {
+  handleNativeRequest(IpcChannel.GitOpenRepositoryPath, async (_event: unknown, params: { path?: unknown; action?: unknown; repoPath?: unknown } = {}) => {
     try {
       const action = String(params.action || '');
       if (!REPOSITORY_PATH_OPEN_ACTIONS.has(action)) {
-        throw new Error('Invalid repository path action.');
+        throw new NativeMessageError('backend.gitFile.invalidRepositoryPathAction');
       }
 
       const relativePath = asRepositoryFilePath(params.path);
@@ -428,15 +424,15 @@ export function registerGitFileHandlers({
           // failures are never masked by the fallback.
         }
       }
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
 
-  ipcMain.handle(IpcChannel.GitOpenSubmodule, async (_event: unknown, submodulePath: unknown, requestedRepoPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitOpenSubmodule, async (_event: unknown, submodulePath: unknown, requestedRepoPath?: unknown) => {
     try {
       const relativePath = String(submodulePath || '').trim();
       if (!relativePath) {
-        return { success: false, error: 'Submodule path is required.' };
+        return { success: false, error: nativeMessage('backend.gitFile.submodulePathRequired') };
       }
 
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitOpenSubmodule);
@@ -445,28 +441,28 @@ export function registerGitFileHandlers({
       // shell.openPath executes files (.exe, .bat, .lnk …); a submodule is
       // always a directory, so never hand anything else to the shell here.
       if (!fs.statSync(resolvedPath).isDirectory()) {
-        return { success: false, error: 'Submodule path is not a directory.' };
+        return { success: false, error: nativeMessage('backend.gitFile.submodulePathNotDirectory') };
       }
 
       await openInDefaultApplication(resolvedPath);
 
       return { success: true };
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
 
-  ipcMain.handle(IpcChannel.GitAddIgnoreRule, async (_event: unknown, pattern: string, requestedRepoPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitAddIgnoreRule, async (_event: unknown, pattern: string, requestedRepoPath?: unknown) => {
     try {
       const normalizedPattern = String(pattern || '');
       if (!normalizedPattern.trim()) {
-        return { success: false, error: 'Pattern is required' };
+        return { success: false, error: nativeMessage('backend.gitFile.patternRequired') };
       }
       if (normalizedPattern.length > 400) {
-        return { success: false, error: 'Pattern is too long' };
+        return { success: false, error: nativeMessage('backend.gitFile.patternTooLong') };
       }
       if (/\r|\n/.test(normalizedPattern)) {
-        return { success: false, error: 'Pattern must be a single line' };
+        return { success: false, error: nativeMessage('backend.gitFile.patternMustSingleLine') };
       }
 
       // Pin the write to the repository the renderer requested, rejecting it if

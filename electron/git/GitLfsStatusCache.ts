@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import { createHash } from 'node:crypto';
 import * as path from 'node:path';
 import { toolEnvironment, toolRuntimeRevision } from '../system-tools/toolRuntime';
@@ -61,7 +62,7 @@ export class GitLfsStatusCache {
       result = { available: true };
     } catch (error) {
       if ((error as Error)?.name === 'AbortError') throw error;
-      result = { available: false, error: 'Git LFS is not installed or cannot be started. Install Git LFS and restart the application.' };
+      result = { available: false, error: nativeMessage('backend.gitLfsStatusCache.gitLFSNotInstalledCannotStartedInstallGit') };
     }
     repo.availability = { key, until: Date.now() + (result.available ? 30000 : 5000), result };
     return result;

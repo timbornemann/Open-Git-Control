@@ -1,3 +1,4 @@
+import { nativeErrorMessage } from '../main-process/nativeMessage';
 import { nativeText } from '../../src/shared/nativeTranslation';
 import type { GitService } from '../GitService';
 import type { AppSettings } from '../settings';
@@ -121,7 +122,7 @@ export class AiAutoCommitRunSession {
       const message = cancelled
         ? nativeText(this.settings.language, 'autoCommit.cancelled')
         : failure instanceof Error
-          ? failure.message
+          ? nativeErrorMessage(failure, this.settings.language)
           : nativeText(this.settings.language, 'autoCommit.failed');
       if (this.commits.length || cancelled) return this.finish(cancelled ? 'cancelled' : 'partial', message);
       throw failure;

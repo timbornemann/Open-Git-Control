@@ -1,3 +1,4 @@
+import { nativeMessage } from '../../main-process/nativeMessage';
 import { nativeText } from '../../../src/shared/nativeTranslation';
 import type { AppSettings } from '../../settings';
 import type { AiConnectionResult, AiConnectionTestRequest, AiModelListRequest, AiProvider, AiTextRequest } from './AiProvider';
@@ -38,7 +39,7 @@ export class OllamaProvider implements AiProvider {
       ok: true,
       provider: this.id,
       model,
-      detail: `Ollama ${safeString(json.version, 'unknown')}`,
+      detail: nativeMessage('backend.ollamaProvider.ollamaValue', { value: safeString(json.version, 'unknown') }),
     };
   }
 

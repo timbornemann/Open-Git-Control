@@ -111,7 +111,7 @@ describe('registerDialogHandlers', () => {
     expect(clearSelectedFileGrantsMock).toHaveBeenCalledWith(23);
     expect(showOpenDialogMock).toHaveBeenLastCalledWith({
       properties: ['openDirectory'],
-      title: 'Zielordner fuer Clone auswaehlen',
+      title: 'Zielordner zum Klonen auswählen',
     });
 
     showOpenDialogMock.mockResolvedValueOnce({ canceled: false, filePaths: ['D:/tmp/projects'] });
@@ -125,8 +125,8 @@ describe('registerDialogHandlers', () => {
     expect(clearSelectedFileGrantsMock).toHaveBeenCalledWith(17);
     expect(showOpenDialogMock).toHaveBeenLastCalledWith({
       properties: ['openDirectory', 'createDirectory'],
-      title: 'Speicherort fuer neues Projekt auswaehlen',
-      buttonLabel: 'Speicherort auswaehlen',
+      title: 'Speicherort für das neue Projekt auswählen',
+      buttonLabel: 'Speicherort auswählen',
     });
   });
 
@@ -156,7 +156,7 @@ describe('registerDialogHandlers', () => {
     expect(grantSelectedFilesMock).toHaveBeenCalledWith(42, ['D:/a.txt', 'D:/b.txt']);
     expect(showOpenDialogMock).toHaveBeenLastCalledWith({
       properties: ['openFile', 'multiSelections'],
-      title: 'Dateien auswaehlen',
+      title: 'Select files',
     });
   });
 });

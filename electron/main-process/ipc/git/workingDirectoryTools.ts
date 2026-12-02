@@ -1,5 +1,7 @@
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeErrorMessage } from '../../nativeMessage';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import { randomUUID } from 'crypto';
-import { ipcMain } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { GitService } from '../../../GitService';
@@ -61,15 +63,15 @@ const applyMoves = async (
   workingDirectoryPath: WorkingDirectoryPathResolver,
   ensureContext: () => void,
 ): Promise<void> => {
-  if (!Array.isArray(rawMoves) || rawMoves.length === 0) throw new Error('At least one move is required.');
-  if (rawMoves.length > 5000) throw new Error('Too many entries were selected.');
+  if (!Array.isArray(rawMoves) || rawMoves.length === 0) throw new NativeMessageError('backend.workingDirectoryTools.leastOneMoveRequired');
+  if (rawMoves.length > 5000) throw new NativeMessageError('backend.workingDirectoryTools.tooManyEntriesWereSelected');
   const moves: ResolvedMove[] = [];
   for (const [index, rawMove] of rawMoves.entries()) {
     const candidate = rawMove && typeof rawMove === 'object' ? (rawMove as Record<string, unknown>) : {};
     const sourcePath = await workingDirectoryPath(repoPath, candidate.sourcePath, `Source path ${index + 1}`);
     const targetPath = await workingDirectoryPath(repoPath, candidate.targetPath, `Target path ${index + 1}`, true);
     const sourceStats = await fs.promises.lstat(sourcePath);
-    if (sourceStats.isSymbolicLink()) throw new Error('Symbolic links cannot be moved with batch tools.');
+    if (sourceStats.isSymbolicLink()) throw new NativeMessageError('backend.workingDirectoryTools.symbolicLinksCannotMovedBatchTools');
     await assertWindowsWorkingDirectoryAccess(sourcePath);
     moves.push({
       sourcePath,
@@ -84,20 +86,21 @@ const applyMoves = async (
   for (const move of moves) {
     const source = pathKey(move.sourcePath);
     const target = pathKey(move.targetPath);
-    if (sourceKeys.has(source)) throw new Error('A source path appears more than once.');
-    if (targetKeys.has(target)) throw new Error('Two entries would receive the same target path.');
+    if (sourceKeys.has(source)) throw new NativeMessageError('backend.workingDirectoryTools.sourcePathAppearsMoreThanOnce');
+    if (targetKeys.has(target)) throw new NativeMessageError('backend.workingDirectoryTools.twoEntriesWouldReceiveSameTargetPath');
     sourceKeys.add(source);
     targetKeys.add(target);
-    if (move.sourceIsDirectory && isSameOrWithin(move.targetPath, move.sourcePath)) throw new Error('A folder cannot be moved inside itself.');
+    if (move.sourceIsDirectory && isSameOrWithin(move.targetPath, move.sourcePath))
+      throw new NativeMessageError('backend.workingDirectoryTools.folderCannotMovedInsideItself');
   }
   assertIndependentPaths(moves.map((move) => move.sourcePath));
   const movedDirectories = new Set(moves.filter((move) => move.sourceIsDirectory).map((move) => pathKey(move.sourcePath)));
   for (const move of moves) {
     if ((await pathExists(move.targetPath)) && !sourceKeys.has(pathKey(move.targetPath)))
-      throw new Error(`Target already exists: ${path.basename(move.targetPath)}`);
+      throw new NativeMessageError('backend.workingDirectoryTools.targetAlreadyExistsValue', { value: path.basename(move.targetPath) });
     let parent = path.dirname(move.targetPath);
     while (true) {
-      if (movedDirectories.has(pathKey(parent))) throw new Error('A target folder cannot be moved as part of the same operation.');
+      if (movedDirectories.has(pathKey(parent))) throw new NativeMessageError('backend.workingDirectoryTools.targetFolderCannotMovedAsPartSameOperation');
       const next = path.dirname(parent);
       if (next === parent) break;
       parent = next;
@@ -108,11 +111,12 @@ const applyMoves = async (
   try {
     for (const parentFolder of [...new Set(moves.map((move) => path.dirname(move.targetPath)))]) {
       if (await pathExists(parentFolder)) {
-        if (!(await fs.promises.stat(parentFolder)).isDirectory()) throw new Error('A target parent is not a folder.');
+        if (!(await fs.promises.stat(parentFolder)).isDirectory()) throw new NativeMessageError('backend.workingDirectoryTools.targetParentNotFolder');
         await assertWindowsWorkingDirectoryAccess(parentFolder);
         continue;
       }
-      if (!createParentFolders || !(await pathExists(path.dirname(parentFolder)))) throw new Error('Target folder does not exist.');
+      if (!createParentFolders || !(await pathExists(path.dirname(parentFolder))))
+        throw new NativeMessageError('backend.repositoryFiles.targetFolderDoesNotExist');
       ensureContext();
       await createWorkingDirectoryEntrySafely(parentFolder, 'folder');
       createdFolders.push(parentFolder);
@@ -151,7 +155,7 @@ const applyMoves = async (
 const scanEmptyFolder = async (folderPath: string, relativePath: string, includeSelf: boolean): Promise<{ empty: boolean; paths: string[] }> => {
   const nestedPaths: string[] = [];
   let containsContent = false;
-  if ((await fs.promises.lstat(folderPath)).isSymbolicLink()) throw new Error('Symbolic links cannot be scanned as folders.');
+  if ((await fs.promises.lstat(folderPath)).isSymbolicLink()) throw new NativeMessageError('backend.workingDirectoryTools.symbolicLinksCannotScannedAsFolders');
   for (const entry of await fs.promises.readdir(folderPath, { withFileTypes: true })) {
     if (entry.name.toLowerCase() === '.git') {
       containsContent = true;
@@ -172,11 +176,12 @@ const scanEmptyFolder = async (folderPath: string, relativePath: string, include
 };
 
 const deleteEmptyFolderTree = async (folderPath: string, ensureContext: () => void): Promise<void> => {
-  if ((await fs.promises.lstat(folderPath)).isSymbolicLink()) throw new Error('Symbolic links cannot be deleted as empty folders.');
+  if ((await fs.promises.lstat(folderPath)).isSymbolicLink())
+    throw new NativeMessageError('backend.workingDirectoryTools.symbolicLinksCannotDeletedAsEmptyFolders');
   for (const entry of await fs.promises.readdir(folderPath, { withFileTypes: true })) {
     const childPath = path.join(folderPath, entry.name);
     if (!entry.isDirectory() || entry.isSymbolicLink() || entry.name.toLowerCase() === '.git') {
-      throw new Error(`Folder is no longer empty: ${path.basename(folderPath)}`);
+      throw new NativeMessageError('backend.workingDirectoryTools.folderNoLongerEmptyValue', { value: path.basename(folderPath) });
     }
     await deleteEmptyFolderTree(childPath, ensureContext);
   }
@@ -196,15 +201,15 @@ const commonParent = (paths: string[]): string => {
 
 const collectZipEntries = async (sourcePath: string, archivePath: string, entries: ZipArchiveEntry[]): Promise<void> => {
   const stats = await fs.promises.lstat(sourcePath);
-  if (stats.isSymbolicLink()) throw new Error('Symbolic links cannot be added to an archive.');
+  if (stats.isSymbolicLink()) throw new NativeMessageError('backend.workingDirectoryTools.symbolicLinksCannotAddedArchive');
   if (stats.isFile()) {
     entries.push({ sourcePath, archivePath, kind: 'file', modifiedAt: stats.mtime });
-    if (entries.length > 65535) throw new Error('The selection contains too many files for a ZIP archive.');
+    if (entries.length > 65535) throw new NativeMessageError('backend.workingDirectoryTools.selectionContainsTooManyFilesZIPArchive');
     return;
   }
-  if (!stats.isDirectory()) throw new Error('Only files and folders can be archived.');
+  if (!stats.isDirectory()) throw new NativeMessageError('backend.workingDirectoryTools.onlyFilesAndFoldersCanArchived');
   entries.push({ sourcePath: null, archivePath, kind: 'directory', modifiedAt: stats.mtime });
-  if (entries.length > 65535) throw new Error('The selection contains too many files for a ZIP archive.');
+  if (entries.length > 65535) throw new NativeMessageError('backend.workingDirectoryTools.selectionContainsTooManyFilesZIPArchive');
   for (const item of (await fs.promises.readdir(sourcePath, { withFileTypes: true })).sort((left, right) => left.name.localeCompare(right.name))) {
     if (item.name.toLowerCase() === '.git') continue;
     await collectZipEntries(path.join(sourcePath, item.name), `${archivePath}/${item.name}`, entries);
@@ -217,7 +222,7 @@ export function registerWorkingDirectoryToolsHandlers({
   ensureWriteAllowed = () => {},
 }: RegisterWorkingDirectoryToolsHandlersDeps): void {
   registerWorkingDirectorySearchHandlers({ gitService });
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitApplyWorkingDirectoryMoves,
     async (_event: unknown, params: { moves?: unknown; createParentFolders?: unknown } = {}, requestedRepoPath?: unknown) => {
       try {
@@ -228,17 +233,17 @@ export function registerWorkingDirectoryToolsHandlers({
         );
         return { success: true };
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) };
+        return { success: false, error: nativeErrorMessage(error) };
       }
     },
   );
 
-  ipcMain.handle(IpcChannel.GitListWorkingDirectoryFolders, async (_event: unknown, requestedRepoPath?: unknown, rawParentPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitListWorkingDirectoryFolders, async (_event: unknown, requestedRepoPath?: unknown, rawParentPath?: unknown) => {
     try {
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitListWorkingDirectoryFolders);
       const relativeParentPath = asPath(rawParentPath);
       const folderPath = relativeParentPath ? await workingDirectoryPath(repoPath, relativeParentPath, 'Parent folder') : await fs.promises.realpath(repoPath);
-      if (!(await fs.promises.stat(folderPath)).isDirectory()) throw new Error('Parent path is not a folder.');
+      if (!(await fs.promises.stat(folderPath)).isDirectory()) throw new NativeMessageError('backend.workingDirectoryTools.parentPathNotFolder');
       const folders: string[] = [];
       for (const entry of await fs.promises.readdir(folderPath, { withFileTypes: true })) {
         if (entry.name.toLowerCase() === '.git' || !entry.isDirectory() || entry.isSymbolicLink()) continue;
@@ -252,34 +257,35 @@ export function registerWorkingDirectoryToolsHandlers({
       folders.sort((left, right) => left.localeCompare(right));
       return { success: true, data: folders };
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
 
-  ipcMain.handle(IpcChannel.GitFindEmptyWorkingDirectoryFolders, async (_event: unknown, rawFolderPaths: unknown, requestedRepoPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitFindEmptyWorkingDirectoryFolders, async (_event: unknown, rawFolderPaths: unknown, requestedRepoPath?: unknown) => {
     try {
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitFindEmptyWorkingDirectoryFolders);
-      if (!Array.isArray(rawFolderPaths)) throw new Error('Folder paths must be an array.');
+      if (!Array.isArray(rawFolderPaths)) throw new NativeMessageError('backend.workingDirectoryTools.folderPathsMustArray');
       const folderPaths = rawFolderPaths.map(asPath);
       const results: string[] = [];
       if (folderPaths.length === 0) results.push(...(await scanEmptyFolder(await fs.promises.realpath(repoPath), '', false)).paths);
       else
         for (const relativePath of folderPaths) {
           const folderPath = await workingDirectoryPath(repoPath, relativePath, 'Folder path');
-          if (!(await fs.promises.stat(folderPath)).isDirectory()) throw new Error('Only folders can be checked for emptiness.');
+          if (!(await fs.promises.stat(folderPath)).isDirectory()) throw new NativeMessageError('backend.workingDirectoryTools.onlyFoldersCanCheckedEmptiness');
           results.push(...(await scanEmptyFolder(folderPath, relativePath, true)).paths);
         }
       return { success: true, data: [...new Set(results)].filter(Boolean) };
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
 
-  ipcMain.handle(IpcChannel.GitDeleteEmptyWorkingDirectoryFolders, async (_event: unknown, rawFolderPaths: unknown, requestedRepoPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitDeleteEmptyWorkingDirectoryFolders, async (_event: unknown, rawFolderPaths: unknown, requestedRepoPath?: unknown) => {
     try {
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitDeleteEmptyWorkingDirectoryFolders);
       ensureWriteAllowed(repoPath);
-      if (!Array.isArray(rawFolderPaths) || rawFolderPaths.length === 0) throw new Error('At least one empty folder is required.');
+      if (!Array.isArray(rawFolderPaths) || rawFolderPaths.length === 0)
+        throw new NativeMessageError('backend.workingDirectoryTools.leastOneEmptyFolderRequired');
       await withWorkingDirectoryWrite(gitService, repoPath, IpcChannel.GitDeleteEmptyWorkingDirectoryFolders, ensureWriteAllowed, async (ensureContext) => {
         const paths: string[] = [];
         for (const relativePath of rawFolderPaths) paths.push(await workingDirectoryPath(repoPath, relativePath, 'Folder path'));
@@ -287,11 +293,11 @@ export function registerWorkingDirectoryToolsHandlers({
       });
       return { success: true };
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitCreateWorkingDirectoryArchive,
     async (_event: unknown, params: { sourcePaths?: unknown; targetPath?: unknown } = {}, requestedRepoPath?: unknown) => {
       let temporaryPath: string | null = null;
@@ -299,18 +305,21 @@ export function registerWorkingDirectoryToolsHandlers({
         const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitCreateWorkingDirectoryArchive);
         ensureWriteAllowed(repoPath);
         return await withWorkingDirectoryWrite(gitService, repoPath, IpcChannel.GitCreateWorkingDirectoryArchive, ensureWriteAllowed, async (ensureContext) => {
-          if (!Array.isArray(params.sourcePaths) || params.sourcePaths.length === 0) throw new Error('At least one archive source is required.');
+          if (!Array.isArray(params.sourcePaths) || params.sourcePaths.length === 0)
+            throw new NativeMessageError('backend.workingDirectoryTools.leastOneArchiveSourceRequired');
           const sourcePaths: string[] = [];
           for (const sourcePath of params.sourcePaths) sourcePaths.push(await workingDirectoryPath(repoPath, sourcePath, 'Archive source'));
           const targetPath = await workingDirectoryPath(repoPath, params.targetPath, 'Archive path', true);
-          if (await pathExists(targetPath)) throw new Error('Archive target already exists.');
-          if (!(await pathExists(path.dirname(targetPath)))) throw new Error('Archive target folder does not exist.');
-          if (sourcePaths.some((sourcePath) => path.basename(sourcePath).toLowerCase() === '.git')) throw new Error('Git metadata cannot be archived.');
+          if (await pathExists(targetPath)) throw new NativeMessageError('backend.workingDirectoryTools.archiveTargetAlreadyExists');
+          if (!(await pathExists(path.dirname(targetPath)))) throw new NativeMessageError('backend.workingDirectoryTools.archiveTargetFolderDoesNotExist');
+          if (sourcePaths.some((sourcePath) => path.basename(sourcePath).toLowerCase() === '.git'))
+            throw new NativeMessageError('backend.workingDirectoryTools.gitMetadataCannotArchived');
           for (const sourcePath of sourcePaths) {
             if ((await fs.promises.stat(sourcePath)).isDirectory() && isSameOrWithin(targetPath, sourcePath))
-              throw new Error('The archive cannot be created inside a selected folder.');
+              throw new NativeMessageError('backend.workingDirectoryTools.archiveCannotCreatedInsideSelectedFolder');
           }
-          if (new Set(sourcePaths.map(pathKey)).size !== sourcePaths.length) throw new Error('Select each archive source only once.');
+          if (new Set(sourcePaths.map(pathKey)).size !== sourcePaths.length)
+            throw new NativeMessageError('backend.workingDirectoryTools.selectEachArchiveSourceOnlyOnce');
           assertIndependentPaths(sourcePaths);
           const basePath = commonParent(sourcePaths);
           const entries: ZipArchiveEntry[] = [];
@@ -335,7 +344,7 @@ export function registerWorkingDirectoryToolsHandlers({
         });
       } catch (error: unknown) {
         if (temporaryPath) await fs.promises.rm(temporaryPath, { force: true }).catch(() => undefined);
-        return { success: false, error: error instanceof Error ? error.message : String(error) };
+        return { success: false, error: nativeErrorMessage(error) };
       }
     },
   );

@@ -1,4 +1,6 @@
-import { ipcMain } from 'electron';
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeErrorMessage, nativeMessage } from '../../nativeMessage';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import type { GitService } from '../../../GitService';
 import { DiffLineStagingService } from '../../../git/DiffLineStagingService';
 import type { ApplyDiffLineSelectionRequest } from '../../../../src/shared/ipc/diffLineSelection';
@@ -9,9 +11,9 @@ import { redactGitSensitiveText } from '../../../git/GitErrorFormatter';
 
 export function registerDiffLineSelectionHandler(gitService: GitService) {
   const service = new DiffLineStagingService(gitService.runner);
-  ipcMain.handle(IpcChannel.GitApplyDiffLineSelection, async (_event, request: ApplyDiffLineSelectionRequest) => {
+  handleNativeRequest(IpcChannel.GitApplyDiffLineSelection, async (_event, request: ApplyDiffLineSelectionRequest) => {
     try {
-      if (!request || typeof request.repoPath !== 'string' || !request.repoPath) throw new Error('Repository path is required.');
+      if (!request || typeof request.repoPath !== 'string' || !request.repoPath) throw new NativeMessageError('backend.git.repositoryPathRequired');
       const ensureActive = () => {
         const repo = requireActiveRepositoryPath(request?.repoPath, gitService.getRepoPath(), IpcChannel.GitApplyDiffLineSelection);
         ensureCommitProtectionIsIdle(repo);
@@ -19,7 +21,12 @@ export function registerDiffLineSelectionHandler(gitService: GitService) {
       ensureActive();
       return { success: true, data: await service.apply(request, ensureActive) };
     } catch (error) {
-      return { success: false, error: redactGitSensitiveText(error instanceof Error ? error.message : 'Applying selected lines failed.') };
+      return {
+        success: false,
+        error: redactGitSensitiveText(
+          error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.diffLineSelectionHandler.applyingSelectedLinesFailed'),
+        ),
+      };
     }
   });
 }

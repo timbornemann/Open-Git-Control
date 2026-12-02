@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as http from 'http';
 import * as crypto from 'crypto';
 import { URL } from 'url';
@@ -48,23 +50,23 @@ const requireTrustedRequestUrl = (request: http.IncomingMessage, host: string): 
   const hostnames = LOOPBACK_HOSTNAMES.has(configuredHostname) ? LOOPBACK_HOSTNAMES : new Set([configuredHostname]);
   const authorities = [...hostnames].map((hostname) => new URL(`http://${hostname}:${port}`).host);
   if (hosts?.length !== 1 || !authorities.includes(hosts[0].toLowerCase())) {
-    throw new ApiError(403, 'INVALID_HOST', 'The Host header must identify this Planning API server and its listening port.');
+    throw new ApiError(403, 'INVALID_HOST', nativeMessage('backend.planningApiServerHost.hostHeaderMustIdentifyPlanningAPIServerAnd'));
   }
 
   const baseUrl = new URL(`http://${hosts[0]}`);
   const origins = request.headersDistinct.origin;
   if (origins && (origins.length !== 1 || origins[0] !== baseUrl.origin)) {
-    throw new ApiError(403, 'FORBIDDEN_ORIGIN', 'Browser requests must originate from this Planning API server.');
+    throw new ApiError(403, 'FORBIDDEN_ORIGIN', nativeMessage('backend.planningApiServerHost.browserRequestsMustOriginateFromPlanningAPIServer'));
   }
 
   let url: URL;
   try {
     url = new URL(request.url || '/', baseUrl);
   } catch {
-    throw new ApiError(400, 'INVALID_REQUEST_TARGET', 'Invalid request URL.');
+    throw new ApiError(400, 'INVALID_REQUEST_TARGET', nativeMessage('backend.planningApiServerHost.invalidRequestURL'));
   }
   if (url.origin !== baseUrl.origin || url.username || url.password) {
-    throw new ApiError(400, 'INVALID_REQUEST_TARGET', 'The request URL must target this Planning API server.');
+    throw new ApiError(400, 'INVALID_REQUEST_TARGET', nativeMessage('backend.planningApiServerHost.requestURLMustTargetPlanningAPIServer'));
   }
   return url;
 };
@@ -96,7 +98,7 @@ const requireAuthorizedRequest = (request: http.IncomingMessage, url: URL, metho
   if (isPublicApiRequest(url, method)) return;
   const token = getRequestAuthToken(request);
   if (!token || !timingSafeTokenEquals(token, authToken)) {
-    throw new ApiError(401, 'UNAUTHORIZED', `Missing or invalid API token. Provide it as ${AUTH_HEADER_NAME} or Authorization: Bearer <token>.`);
+    throw new ApiError(401, 'UNAUTHORIZED', nativeMessage('backend.planningApiServerHost.missingInvalidAPITokenProvideItAsAUTH', { AUTH_HEADER_NAME }));
   }
 };
 
@@ -116,7 +118,7 @@ const readJsonBody = async (request: http.IncomingMessage): Promise<JsonObject> 
       total += chunk.length;
       if (total > MAX_BODY_BYTES) {
         rejectedForSize = true;
-        reject(new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large.'));
+        reject(new ApiError(413, 'PAYLOAD_TOO_LARGE', nativeMessage('backend.planningApiServerHost.requestBodyTooLarge')));
         return;
       }
       chunks.push(chunk);
@@ -131,12 +133,12 @@ const readJsonBody = async (request: http.IncomingMessage): Promise<JsonObject> 
       try {
         const parsed = JSON.parse(text);
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          reject(new ApiError(400, 'INVALID_JSON', 'Request body must be a JSON object.'));
+          reject(new ApiError(400, 'INVALID_JSON', nativeMessage('backend.planningApiServerHost.requestBodyMustJSONObject')));
           return;
         }
         resolve(parsed as JsonObject);
       } catch {
-        reject(new ApiError(400, 'INVALID_JSON', 'Request body is not valid JSON.'));
+        reject(new ApiError(400, 'INVALID_JSON', nativeMessage('backend.planningApiServerHost.requestBodyNotValidJSON')));
       }
     });
     request.on('error', reject);
@@ -152,7 +154,7 @@ const readMcpBody = async (request: http.IncomingMessage): Promise<McpBodyReadRe
       total += chunk.length;
       if (total > MAX_BODY_BYTES) {
         rejectedForSize = true;
-        reject(new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large.'));
+        reject(new ApiError(413, 'PAYLOAD_TOO_LARGE', nativeMessage('backend.planningApiServerHost.requestBodyTooLarge')));
         return;
       }
       chunks.push(chunk);
@@ -161,7 +163,7 @@ const readMcpBody = async (request: http.IncomingMessage): Promise<McpBodyReadRe
       if (rejectedForSize) return;
       const text = Buffer.concat(chunks).toString('utf8').trim();
       if (!text) {
-        reject(new ApiError(400, 'INVALID_JSON', 'Request body is required.'));
+        reject(new ApiError(400, 'INVALID_JSON', nativeMessage('backend.planningApiServerHost.requestBodyRequired')));
         return;
       }
       try {
@@ -179,7 +181,7 @@ const jsonRpcParseError = () =>
   ({
     jsonrpc: '2.0',
     id: null,
-    error: { code: -32700, message: 'Parse error' },
+    error: { code: -32700, message: nativeMessage('backend.planningApiServerHost.parseError') },
   }) as const;
 
 export const createPlanningApiRequestHandler =
@@ -192,7 +194,7 @@ export const createPlanningApiRequestHandler =
       if (request.headers.origin) setCorsHeaders(response, request.headers.origin);
       const method = (request.method || 'GET').toUpperCase() as HttpMethod;
       if (!['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'].includes(method)) {
-        throw new ApiError(405, 'METHOD_NOT_ALLOWED', 'Method not allowed.');
+        throw new ApiError(405, 'METHOD_NOT_ALLOWED', nativeMessage('backend.planningApiServerHost.methodNotAllowed'));
       }
       if (method === 'OPTIONS') {
         response.writeHead(204);
@@ -211,7 +213,7 @@ export const createPlanningApiRequestHandler =
       }
       if (url.pathname === '/mcp') {
         if (method !== 'POST') {
-          throw new ApiError(405, 'METHOD_NOT_ALLOWED', 'MCP endpoint expects HTTP POST with JSON-RPC payloads.');
+          throw new ApiError(405, 'METHOD_NOT_ALLOWED', nativeMessage('backend.planningApiServerHost.mcpEndpointExpectsHTTPPOSTJSONRPCPayloads'));
         }
         const body = await readMcpBody(request);
         if (body.kind === 'parse-error') {
@@ -239,7 +241,7 @@ export const createPlanningApiRequestHandler =
       }
       sendJson(response, 200, { success: true, data: result } satisfies ApiEnvelope<unknown>);
     } catch (error) {
-      const apiError = error instanceof ApiError ? error : new ApiError(500, 'INTERNAL_ERROR', error instanceof Error ? error.message : String(error));
+      const apiError = error instanceof ApiError ? error : new ApiError(500, 'INTERNAL_ERROR', nativeErrorMessage(error));
       sendJson(response, apiError.statusCode, {
         success: false,
         error: {
@@ -288,7 +290,7 @@ export async function startPlanningApiHost(options: PlanningApiServerOptions, de
     }
   }
 
-  throw new Error('Unable to start planning API server.');
+  throw new NativeMessageError('backend.planningApiServerHost.unableStartPlanningAPIServer');
 }
 
 function listenOnPort(server: http.Server, host: string, port: number): Promise<http.Server> {

@@ -1,3 +1,5 @@
+import { nativeMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash } from 'node:crypto';
 import source from '../../src/shared/updateSource.json';
 import { MAX_HTML_PREVIEW_BYTES } from '../../src/shared/htmlPreviewSecurity';
@@ -27,10 +29,14 @@ export async function fetchUserNotesSnapshot(previous: UserNotesSnapshot, signal
       // A tee'd response may never settle cancellation until its other reader
       // finishes. Start cancellation without making the error path wait for it.
       void response.body?.cancel().catch(() => undefined);
-      throw new Error(response.ok ? 'GitHub user notes response is too large.' : `GitHub user notes: HTTP ${response.status}.`);
+      throw new Error(
+        response.ok
+          ? nativeMessage('backend.userNotesRemote.githubUserNotesResponseTooLarge')
+          : nativeMessage('backend.userNotesRemote.githubUserNotesHTTPStatus', { status: response.status }),
+      );
     }
     const reader = response.body?.getReader();
-    if (!reader) throw new Error('GitHub user notes response has no body.');
+    if (!reader) throw new NativeMessageError('backend.userNotesRemote.githubUserNotesResponseHasNoBody');
     const chunks: Uint8Array[] = [];
     let length = 0;
     try {
@@ -38,7 +44,7 @@ export async function fetchUserNotesSnapshot(previous: UserNotesSnapshot, signal
         const { done, value } = await reader.read();
         if (done) break;
         length += value.byteLength;
-        if (length > MAX_RESPONSE_BYTES) throw new Error('GitHub user notes response is too large.');
+        if (length > MAX_RESPONSE_BYTES) throw new NativeMessageError('backend.userNotesRemote.githubUserNotesResponseTooLarge');
         chunks.push(value);
       }
     } finally {
@@ -51,7 +57,7 @@ export async function fetchUserNotesSnapshot(previous: UserNotesSnapshot, signal
   const tree = async (ref: string): Promise<TreeEntry[]> => {
     const data = await json(`/git/trees/${encodeURIComponent(ref)}`);
     if (!isRecord(data) || !isBlobSha(data.sha) || data.truncated !== false || !Array.isArray(data.tree))
-      throw new Error('Incomplete GitHub user notes directory.');
+      throw new NativeMessageError('backend.userNotesRemote.incompleteGitHubUserNotesDirectory');
     const paths = new Set<string>();
     return data.tree.map((entry: unknown) => {
       if (
@@ -66,32 +72,33 @@ export async function fetchUserNotesSnapshot(previous: UserNotesSnapshot, signal
         typeof entry.mode !== 'string' ||
         !isBlobSha(entry.sha)
       )
-        throw new Error('Invalid GitHub user notes directory.');
+        throw new NativeMessageError('backend.userNotesRemote.invalidGitHubUserNotesDirectory');
       paths.add(entry.path);
       return entry as TreeEntry;
     });
   };
   const blob = async (entry: TreeEntry, limit: number): Promise<Buffer> => {
     if (entry.type !== 'blob' || !['100644', '100755'].includes(entry.mode) || (entry.size !== undefined && entry.size > limit))
-      throw new Error('Unsupported or oversized user note file.');
+      throw new NativeMessageError('backend.userNotesRemote.unsupportedOversizedUserNoteFile');
     const data = await json(`/git/blobs/${entry.sha}`);
-    if (!isRecord(data) || data.sha !== entry.sha || data.encoding !== 'base64' || typeof data.content !== 'string') throw new Error('Invalid user note file.');
+    if (!isRecord(data) || data.sha !== entry.sha || data.encoding !== 'base64' || typeof data.content !== 'string')
+      throw new NativeMessageError('backend.userNotesRemote.invalidUserNoteFile');
     const bytes = Buffer.from(data.content, 'base64');
     if (bytes.length > limit || createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex') !== entry.sha)
-      throw new Error('User note file failed validation.');
+      throw new NativeMessageError('backend.userNotesRemote.userNoteFileFailedValidation');
     return bytes;
   };
 
   const repository = await json('');
   if (!isRecord(repository) || repository.id !== source.repositoryId || typeof repository.default_branch !== 'string' || !repository.default_branch)
-    throw new Error('Invalid user notes repository.');
+    throw new NativeMessageError('backend.userNotesRemote.invalidUserNotesRepository');
   let entries = await tree(repository.default_branch);
   const snapshot = emptyUserNotesSnapshot();
   // Walking immutable sub-tree SHAs gives a coherent snapshot without downloading the whole repository.
   for (const segment of USER_NOTES_FOLDER.split('/')) {
     const directory = entries.find((entry) => entry.path === segment);
     if (!directory) return { ...snapshot, checkedAt: Date.now() };
-    if (directory.type !== 'tree' || directory.mode !== '040000') throw new Error('User notes directory is not a regular Git tree.');
+    if (directory.type !== 'tree' || directory.mode !== '040000') throw new NativeMessageError('backend.userNotesRemote.userNotesDirectoryNotRegularGitTree');
     entries = await tree(directory.sha);
   }
   const rootEntries = entries;
@@ -135,12 +142,12 @@ export async function fetchUserNotesSnapshot(previous: UserNotesSnapshot, signal
       if (renderedBytes + bytes > MAX_HTML_PREVIEW_BYTES / 2) continue;
       renderedBytes += bytes;
       if (!snapshot.assets[image.sha]) snapshotBytes += bytes;
-      if (snapshotBytes > STORAGE_BUDGETS.auxiliary) throw new Error('User notes exceed the cache budget.');
+      if (snapshotBytes > STORAGE_BUDGETS.auxiliary) throw new NativeMessageError('backend.userNotesRemote.userNotesExceedCacheBudget');
       snapshot.assets[image.sha] = dataUrl;
     }
     const note = { id: entry.path, title, blobSha: entry.sha, markdown, images, revision: userNoteRevision(entry.sha, images) };
     snapshotBytes += Buffer.byteLength(JSON.stringify(note));
-    if (snapshotBytes > STORAGE_BUDGETS.auxiliary) throw new Error('User notes exceed the cache budget.');
+    if (snapshotBytes > STORAGE_BUDGETS.auxiliary) throw new NativeMessageError('backend.userNotesRemote.userNotesExceedCacheBudget');
     snapshot.notes.push(note);
   }
   snapshot.checkedAt = Date.now();

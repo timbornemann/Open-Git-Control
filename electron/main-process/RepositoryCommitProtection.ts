@@ -1,9 +1,10 @@
+import { nativeText, NativeMessageError } from '../../src/shared/nativeTranslation';
 import { repositoryPathKey } from './activeRepositoryAuthorization';
 import { repositoryCommonDirectory } from '../git/RepositoryCommonDirectory';
 
 const locks = new Set<string>();
 const aliases = new Map<string, string>();
-export const COMMIT_PROTECTION_BUSY_ERROR = 'A protected commit operation is running. Wait for it to finish before changing repository state.';
+export const COMMIT_PROTECTION_BUSY_ERROR = nativeText('en', 'protection.busy');
 const keyFor = (repoPath: string) => repositoryPathKey(repositoryCommonDirectory(repoPath) || repoPath);
 
 export function beginCommitProtection(repoPath: string): (() => void) | null {
@@ -23,5 +24,5 @@ export function isCommitProtectionBusy(repoPath: string, commonDir?: string): bo
 }
 
 export function ensureCommitProtectionIsIdle(repoPath: string): void {
-  if (locks.has(keyFor(repoPath))) throw new Error(COMMIT_PROTECTION_BUSY_ERROR);
+  if (locks.has(keyFor(repoPath))) throw new NativeMessageError('protection.busy');
 }

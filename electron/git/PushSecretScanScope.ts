@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitPushTargetDto } from '../../src/types/remoteTransfers';
 import { readFile } from 'fs/promises';
 import { resolve } from 'path';
@@ -34,13 +36,13 @@ function advertisedRefs(raw: string): Map<string, string> {
   for (const line of lines(raw)) {
     const [oid, ref, extra] = line.split('\t');
     if (!objectId.test(oid) || !/^refs\/(?:heads|tags)\/[^\s\0]+$/.test(ref ?? '') || extra !== undefined)
-      throw new Error('The server returned an invalid ref advertisement.');
-    if (refs.has(ref) && refs.get(ref) !== oid) throw new Error('The server returned conflicting ref advertisements.');
+      throw new NativeMessageError('backend.pushSecretScanScope.serverReturnedInvalidRefAdvertisement');
+    if (refs.has(ref) && refs.get(ref) !== oid) throw new NativeMessageError('backend.pushSecretScanScope.serverReturnedConflictingRefAdvertisements');
     refs.set(ref, oid.toLowerCase());
   }
   for (const ref of refs.keys()) {
     if (ref.endsWith('^{}') && (!ref.startsWith('refs/tags/') || !refs.has(ref.slice(0, -3))))
-      throw new Error('The server returned a tag without its original ref.');
+      throw new NativeMessageError('backend.pushSecretScanScope.serverReturnedTagWithoutOriginalRef');
   }
   return refs;
 }
@@ -58,16 +60,16 @@ async function commitBases(dependencies: Dependencies, oids: string[]): Promise<
   });
   context.ensureActive();
   const entries = lines(raw);
-  if (entries.length !== oids.length) throw new Error('The remote commit objects could not be verified locally.');
+  if (entries.length !== oids.length) throw new NativeMessageError('backend.pushSecretScanScope.remoteCommitObjectsCouldNotVerifiedLocally');
   const commits: string[] = [];
   for (let index = 0; index < oids.length; index++) {
     const [oid, type, extra] = entries[index].split(' ');
     if (oid !== oids[index] || extra !== undefined || !['commit', 'blob', 'tree', 'tag', 'missing'].includes(type))
-      throw new Error('At least one remote history object is unavailable locally. Fetch the selected endpoint to enable an incremental scan.');
+      throw new NativeMessageError('backend.pushSecretScanScope.leastOneRemoteHistoryObjectUnavailableLocallyFetch');
     // Tags can legitimately refer to blobs or trees; these exclude no commits.
     if (type === 'commit') commits.push(oid);
   }
-  if (!commits.length) throw new Error('All advertised remote commits are unavailable locally. Fetch the selected endpoint to enable an incremental scan.');
+  if (!commits.length) throw new NativeMessageError('backend.pushSecretScanScope.allAdvertisedRemoteCommitsUnavailableLocallyFetchSelected');
   return commits;
 }
 
@@ -83,7 +85,7 @@ async function outgoingCommits(dependencies: Dependencies, sources: string[], ba
   });
   context.ensureActive();
   const commits = lines(raw);
-  if (commits.some((oid) => !objectId.test(oid))) throw new Error('The complete push history could not be determined.');
+  if (commits.some((oid) => !objectId.test(oid))) throw new NativeMessageError('backend.pushSecretScanScope.completePushHistoryCouldNotDetermined');
   return commits;
 }
 
@@ -92,7 +94,8 @@ async function shallowBoundaries(dependencies: Dependencies): Promise<Set<string
   const file = (await git.run(repoPath, ['rev-parse', '--git-path', 'shallow'], { signal: context.signal })).trim();
   const boundaries = lines(await readFile(resolve(repoPath, file), 'utf8'));
   context.ensureActive();
-  if (!boundaries.length || boundaries.some((oid) => !objectId.test(oid))) throw new Error('The shallow history boundary could not be verified.');
+  if (!boundaries.length || boundaries.some((oid) => !objectId.test(oid)))
+    throw new NativeMessageError('backend.pushSecretScanScope.shallowHistoryBoundaryCouldNotVerified');
   return new Set(boundaries);
 }
 
@@ -104,7 +107,7 @@ export async function readPushSecretScanScope(dependencies: Dependencies): Promi
     const oid = (
       await git.run(repoPath, ['rev-parse', '--verify', `${ref.sourceOid}^{commit}`], { envOverrides: localEnvironment, signal: context.signal })
     ).trim();
-    if (!objectId.test(oid)) throw new Error('The selected push source does not reference a readable commit.');
+    if (!objectId.test(oid)) throw new NativeMessageError('backend.pushSecretScanScope.selectedPushSourceDoesNotReferenceReadableCommit');
     sourceCommits.push({ oid, tag: ref.destinationRef.startsWith('refs/tags/') });
   }
   context.ensureActive();
@@ -135,15 +138,23 @@ export async function readPushSecretScanScope(dependencies: Dependencies): Promi
         branch = await outgoingCommits(dependencies, branchSources, bases);
         tags = await outgoingCommits(dependencies, tagSources, bases);
         if ([...branch, ...tags].some((oid) => boundaries.has(oid)))
-          throw new Error('The missing commits include an incomplete history boundary (shallow clone).');
+          throw new NativeMessageError('backend.pushSecretScanScope.missingCommitsIncludeIncompleteHistoryBoundaryShallowClone');
       }
       verified.push({ target, key: advertisementKey(advertised) });
     } catch (error) {
       context.ensureActive();
       context.signal?.throwIfAborted();
       if ((error as Error)?.name === 'AbortError') throw error;
-      const reason = redactGitSensitiveText(error instanceof Error ? error.message : 'The current remote history could not be verified.');
-      fallbackReasons.push(`Full history scan for ${target.remoteName} (${displayUrl(target.url)}): ${reason}`);
+      const reason = redactGitSensitiveText(
+        error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.pushSecretScanScope.currentRemoteHistoryCouldNotVerified'),
+      );
+      fallbackReasons.push(
+        nativeMessage('output.pushSecretScanScope.fullHistoryScanRemoteNameValueReason', {
+          remoteName: target.remoteName,
+          value: displayUrl(target.url),
+          reason,
+        }),
+      );
       fullHistory ??= {
         branch: await outgoingCommits(dependencies, branchSources, []),
         tags: await outgoingCommits(dependencies, tagSources, []),
@@ -152,7 +163,7 @@ export async function readPushSecretScanScope(dependencies: Dependencies): Promi
       tags = fullHistory.tags;
       if ([...branch, ...tags].some((oid) => boundaries.has(oid))) {
         historyScanIncomplete = true;
-        fallbackReasons.push('The full history is unavailable in this shallow clone. Fetch the missing history before pushing.');
+        fallbackReasons.push(nativeMessage('output.pushSecretScanScope.fullHistoryUnavailableInShallowCloneFetchMissing'));
       }
     }
     branch.forEach((oid) => historyCommits.add(oid));
@@ -173,8 +184,8 @@ export async function readPushSecretScanScope(dependencies: Dependencies): Promi
     notes: [
       ...fallbackReasons,
       totalCommits
-        ? `Checking ${totalCommits} distinct commit(s) for ${targets.length} selected push endpoint(s).`
-        : 'No new commits at the selected push endpoints; the history scan was skipped.',
+        ? nativeMessage('secretScan.checkingTargets', { totalCommits, count: targets.length })
+        : nativeMessage('output.pushSecretScanScope.noNewCommitsSelectedPushEndpointsHistoryScan'),
     ],
     historyScanIncomplete: historyScanIncomplete || undefined,
     assertCurrent: async (checkRemote = true) => {
@@ -182,7 +193,7 @@ export async function readPushSecretScanScope(dependencies: Dependencies): Promi
       if (!checkRemote) return;
       for (const { target, key } of verified) {
         if (advertisementKey(advertisedRefs(await advertise(target))) !== key)
-          throw new Error('Remote history changed after the secret scan. Run the secret scan again before pushing.');
+          throw new NativeMessageError('backend.pushSecretScanScope.remoteHistoryChangedAfterSecretScanRunSecret');
         context.ensureActive();
       }
       await validatePlan();

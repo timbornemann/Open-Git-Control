@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { TUTORIAL_CHANNELS } from '../../src/shared/tutorial/types';
 
 const tutorialContents = new Set<number>();
@@ -9,5 +10,5 @@ export function registerTutorialContents(id: number): () => void {
 }
 
 export function assertTutorialChannel(id: number, channel: string): void {
-  if (tutorialContents.has(id) !== hostChannels.has(channel)) throw new Error('This IPC operation is not available in this renderer.');
+  if (tutorialContents.has(id) !== hostChannels.has(channel)) throw new NativeMessageError('backend.tutorialAuthorization.ipcOperationNotAvailableInRenderer');
 }

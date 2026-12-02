@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { HostingConnection, DeviceFlowPollDto, DeviceFlowStartDto } from '../../src/types/hostingDtos';
 import type { HostingAdapterFactory, ProviderCredential } from './HostingAdapter';
 import type { HostingCredentialStore, HostingCredential } from './HostingCredentialStore';
@@ -51,7 +52,7 @@ export class HostingAuth {
   }
 
   private assertCurrent(id: string, generation: number): void {
-    if (this.generation(id) !== generation) throw new Error('The hosting account changed or login was cancelled.');
+    if (this.generation(id) !== generation) throw new NativeMessageError('backend.hostingAuth.hostingAccountChangedLoginCancelled');
   }
 
   private providerCredential(credential: HostingCredential): ProviderCredential {
@@ -69,13 +70,13 @@ export class HostingAuth {
       });
       const identity = await adapter.authenticate();
       this.assertCurrent(id, generation);
-      if (!identity.id || !identity.username) throw new Error('The provider could not verify this account identity.');
+      if (!identity.id || !identity.username) throw new NativeMessageError('backend.hostingAuth.providerCouldNotVerifyAccountIdentity');
       if (expectedUsername && identity.username.toLowerCase() !== expectedUsername.toLowerCase())
-        throw new Error('The browser or CLI signed into a different account. Create a separate connection for that account.');
+        throw new NativeMessageError('backend.hostingAuth.browserCLISignedIntoDifferentAccountCreateSeparate');
       if (!connection.userId && connection.username && connection.username.toLowerCase() !== identity.username.toLowerCase())
-        throw new Error('This migrated connection belongs to a different account. Create a new connection for the new account.');
+        throw new NativeMessageError('backend.hostingAuth.migratedConnectionBelongsDifferentAccountCreateNewConnection');
       if (connection.userId && connection.userId !== identity.id)
-        throw new Error('This connection belongs to a different account. Create a separate connection for the new account.');
+        throw new NativeMessageError('backend.hostingAuth.connectionBelongsDifferentAccountCreateSeparateConnectionNew');
       const tokenPersisted = this.deps.credentials.set(id, { ...credential, username: identity.username });
       const authenticated = {
         ...connection,
@@ -96,7 +97,7 @@ export class HostingAuth {
   async login(id: string, token: string, email?: string, username?: string): Promise<HostingConnection> {
     const { generation } = this.begin(id);
     const accessToken = String(token || '').trim();
-    if (!accessToken || accessToken.length > 65536) throw new Error('A valid hosting token is required.');
+    if (!accessToken || accessToken.length > 65536) throw new NativeMessageError('backend.hostingAuth.validHostingTokenRequired');
     const secret = this.deps.credentials.get(id)?.clientSecret;
     return this.apply(id, { accessToken, authType: 'token', email, username, clientSecret: secret }, generation, username);
   }
@@ -109,7 +110,7 @@ export class HostingAuth {
 
   async browser(id: string): Promise<HostingConnection> {
     const connection = this.deps.getConnection(id);
-    if (connection.provider === 'github') throw new Error('Use GitHub browser device login, or review the GitHub CLI account before adopting it.');
+    if (connection.provider === 'github') throw new NativeMessageError('backend.hostingAuth.useGitHubBrowserDeviceLoginReviewGitHubCLI');
     const { generation, signal } = this.begin(id);
     const credential = await browserOAuthLogin(connection, this.deps.credentials.get(id)?.clientSecret, signal);
     return this.apply(id, credential, generation, connection.username || undefined);
@@ -117,7 +118,7 @@ export class HostingAuth {
 
   async cli(id: string, expectedUsername?: string): Promise<HostingConnection> {
     const connection = this.deps.getConnection(id);
-    if (connection.provider !== 'github') throw new Error('CLI login is available for GitHub connections.');
+    if (connection.provider !== 'github') throw new NativeMessageError('backend.hostingAuth.cliLoginAvailableGitHubConnections');
     const preview = this.cliPreviews.get(id);
     if (
       !expectedUsername ||
@@ -127,7 +128,7 @@ export class HostingAuth {
       preview.username !== expectedUsername ||
       preview.host !== new URL(connection.baseUrl).host
     )
-      throw new Error('Review and confirm the GitHub CLI account before signing in.');
+      throw new NativeMessageError('backend.hostingAuth.reviewAndConfirmGitHubCLIAccountBeforeSigning');
     const { generation, signal } = this.begin(id);
     const result = await runGithubCliOneClickLogin(new URL(connection.baseUrl).host, signal);
     return this.apply(id, { accessToken: result.accessToken, authType: 'oauth' }, generation, expectedUsername || connection.username || undefined);
@@ -135,7 +136,7 @@ export class HostingAuth {
 
   async inspectCli(id: string): Promise<{ username: string; host: string }> {
     const connection = this.deps.getConnection(id);
-    if (connection.provider !== 'github') throw new Error('CLI login is available for GitHub connections.');
+    if (connection.provider !== 'github') throw new NativeMessageError('backend.hostingAuth.cliLoginAvailableGitHubConnections');
     const { generation, signal } = this.begin(id);
     const result = await inspectGithubCliLogin(new URL(connection.baseUrl).host, signal);
     this.assertCurrent(id, generation);
@@ -145,7 +146,7 @@ export class HostingAuth {
 
   async startDevice(id: string): Promise<DeviceFlowStartDto> {
     const connection = this.deps.getConnection(id);
-    if (connection.provider !== 'github') throw new Error('Device login is available for GitHub connections.');
+    if (connection.provider !== 'github') throw new NativeMessageError('backend.hostingAuth.deviceLoginAvailableGitHubConnections');
     const { generation } = this.begin(id);
     const result = await new GitHubAuthService().startDeviceFlow(connection.oauth?.clientId, new URL(connection.baseUrl).host);
     this.assertCurrent(id, generation);
@@ -163,7 +164,7 @@ export class HostingAuth {
     const connection = this.deps.getConnection(id);
     const session = this.devices.get(id);
     if (!session || session.code !== code || session.generation !== this.generation(id) || session.expiresAt <= Date.now())
-      throw new Error('The device login expired or was cancelled.');
+      throw new NativeMessageError('backend.hostingAuth.deviceLoginExpiredCancelled');
     if (Date.now() < session.nextPollAt) return { status: 'pending', interval: session.interval };
     session.nextPollAt = Date.now() + session.interval * 1000;
     const result = await new GitHubAuthService().pollDeviceFlow(code, connection.oauth?.clientId, new URL(connection.baseUrl).host);
@@ -184,7 +185,7 @@ export class HostingAuth {
 
   async freshCredential(id: string): Promise<HostingCredential> {
     const credential = this.deps.credentials.get(id);
-    if (!credential?.accessToken) throw new Error('Sign in to this hosting connection.');
+    if (!credential?.accessToken) throw new NativeMessageError('backend.hostingAuth.signInHostingConnection');
     if (!credential.expiresAt || credential.expiresAt > Date.now() + 60_000) return credential;
     const pending = this.refreshes.get(id);
     if (pending) return pending;

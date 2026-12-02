@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -18,8 +20,8 @@ import { SharedWorkingTreeRead } from '../WorkingTreeStatsRead';
 function readAttributes(target: string): Buffer | null {
   try {
     const stat = fs.lstatSync(target);
-    if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink > 1) throw new Error('Git attributes must be an unlinked regular file.');
-    if (stat.size > 2 * 1024 * 1024) throw new Error('Git attributes file is too large.');
+    if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink > 1) throw new NativeMessageError('backend.gitLfs.gitAttributesMustUnlinkedRegularFile');
+    if (stat.size > 2 * 1024 * 1024) throw new NativeMessageError('backend.gitLfs.gitAttributesFileTooLarge');
     return fs.readFileSync(target);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
@@ -58,13 +60,13 @@ export class GitLfsService {
           signal,
           requestedKind: 'background',
           allowTruncation: true,
-          tooLargeMessage: 'Git sample is too large.',
+          tooLargeMessage: nativeMessage('output.gitLfs.gitSampleTooLarge'),
         }),
     };
   }
   async getStatus(request: GitLfsStatusRequest, signal?: AbortSignal): Promise<GitLfsStatus> {
     signal?.throwIfAborted();
-    if (!request || !Array.isArray(request.files) || request.files.length > 10000) throw new Error('Invalid Git LFS status request.');
+    if (!request || !Array.isArray(request.files) || request.files.length > 10000) throw new NativeMessageError('backend.gitLfs.invalidGitLFSStatusRequest');
     const controller = new AbortController();
     const work = this.previews.read(
       request.repoPath,
@@ -98,20 +100,20 @@ export class GitLfsService {
     onProgress?: (completed: number, total: number) => void,
   ): Promise<TrackWithGitLfsResult> {
     if (!request || !['file', 'extension'].includes(request.scope) || typeof request.expectedVersion !== 'string')
-      throw new Error('Invalid Git LFS tracking request.');
+      throw new NativeMessageError('backend.gitLfs.invalidGitLFSTrackingRequest');
     const staging = request.staging ?? 'selected';
     if (!['none', 'selected', 'matching'].includes(staging) || (staging === 'matching' && request.scope !== 'extension'))
-      throw new Error('Invalid Git LFS staging selection.');
+      throw new NativeMessageError('backend.gitLfs.invalidGitLFSStagingSelection');
     return this.runner.withExclusiveWrite(
       request.repoPath,
       'git-lfs-track',
       async (git) => {
-        if (!git.prefix) throw new Error('Git LFS inspection is unavailable.');
+        if (!git.prefix) throw new NativeMessageError('backend.gitLfs.gitLFSInspectionUnavailable');
         const reader = git as LfsReader;
         ensureContext();
         const [initial] = await inspectLfsFiles(request.repoPath, [request], reader);
         if (initial.state.version !== request.expectedVersion)
-          throw new Error('The file, branch or attributes changed. Refresh the file before converting it.');
+          throw new NativeMessageError('backend.gitLfs.fileBranchAttributesChangedRefreshFileBeforeConverting');
         if (!initial.state.eligible) throw new Error(initial.state.reason);
         const rule = lfsAttributeRule(initial.state.path, request.scope);
         const target = resolveRepositoryPathForCreateWithoutSymlinks(request.repoPath, rule.attributesPath);
@@ -127,21 +129,22 @@ export class GitLfsService {
             ensureContext();
             git.signal?.throwIfAborted();
             const current = readAttributes(target);
-            if (originalWork === null ? current !== null : !current?.equals(originalWork)) throw new Error('Git attributes changed during conversion.');
+            if (originalWork === null ? current !== null : !current?.equals(originalWork))
+              throw new NativeMessageError('backend.gitLfs.gitAttributesChangedDuringConversion');
             resolveRepositoryPathForCreateWithoutSymlinks(request.repoPath, rule.attributesPath);
             replaceAttributes(target, preparedWork, mode);
             replaced = true;
           };
           if (staging === 'none') {
             if ((await inspectLfsFiles(request.repoPath, [request], reader))[0].contentVersion !== initial.contentVersion)
-              throw new Error('The selected content changed before configuration.');
+              throw new NativeMessageError('backend.gitLfs.selectedContentChangedBeforeConfiguration');
             replaceWorkingRule();
             const effective = await lfsAttributes(request.repoPath, [initial.state.path], reader, false);
             if (request.scope === 'file' && effective.get(initial.state.path) !== 'lfs')
-              throw new Error('The working attributes override Git LFS for this file.');
+              throw new NativeMessageError('backend.gitLfs.workingAttributesOverrideGitLFSFile');
             ensureContext();
             git.signal?.throwIfAborted();
-            if (!readAttributes(target)?.equals(preparedWork)) throw new Error('Git attributes changed before publication.');
+            if (!readAttributes(target)?.equals(preparedWork)) throw new NativeMessageError('backend.gitLfs.gitAttributesChangedBeforePublication');
             replaced = false;
             return { path: initial.state.path, attributesPath: rule.attributesPath, bytes: initial.state.bytes, stagedFiles: 0 };
           }
@@ -154,7 +157,7 @@ export class GitLfsService {
             };
             const previous = await indexFile(request.repoPath, rule.attributesPath, isolated);
             if (previous && Number((await git.run(request.repoPath, ['cat-file', '-s', previous.oid])).trim()) > 2 * 1024 * 1024)
-              throw new Error('The staged Git attributes file is too large.');
+              throw new NativeMessageError('backend.gitLfs.stagedGitAttributesFileTooLarge');
             const originalIndex = previous ? await git.buffer(request.repoPath, ['cat-file', 'blob', previous.oid]) : null;
             const preparedIndex = appendLfsRule(originalIndex, rule.rule);
             const attributesOid = (await git.input(request.repoPath, ['hash-object', '-w', '--stdin', '--no-filters'], preparedIndex)).trim();
@@ -173,7 +176,7 @@ export class GitLfsService {
             ]);
             const matching = targets.filter((file) => cached.get(file.state.path) === 'lfs' && working.get(file.state.path) === 'lfs');
             if (staging === 'selected' && matching.length !== 1)
-              throw new Error('An existing attributes rule overrides this file type. Use the individual file action instead.');
+              throw new NativeMessageError('backend.gitLfs.existingAttributesRuleOverridesFileTypeUseIndividual');
             const updates: string[] = [];
             let selectedPointer: ReturnType<typeof parseGitLfsPointer> = null;
             onProgress?.(0, matching.length);
@@ -185,7 +188,7 @@ export class GitLfsService {
                 sourcePath = path.join(scratch!, `content-${number}`);
                 await exportGitBlob(request.repoPath, file.oid!, sourcePath, git.signal);
               }
-              if (!sourcePath) throw new Error('The selected file content is unavailable.');
+              if (!sourcePath) throw new NativeMessageError('backend.gitLfs.selectedFileContentUnavailable');
               const pointerBytes = await cleanLfsContent(request.repoPath, file.state.path, fs.createReadStream(sourcePath), git.signal);
               if (file.state.source === 'staged') fs.rmSync(sourcePath);
               const pointer = parseGitLfsPointer(pointerBytes.toString())!;
@@ -204,14 +207,14 @@ export class GitLfsService {
             await publish(async () => {
               ensureContext();
               git.signal?.throwIfAborted();
-              if (!readAttributes(target)?.equals(preparedWork)) throw new Error('Git attributes changed before publication.');
+              if (!readAttributes(target)?.equals(preparedWork)) throw new NativeMessageError('backend.gitLfs.gitAttributesChangedBeforePublication');
               const current = await inspectLfsFiles(
                 request.repoPath,
                 matching.map((file) => file.state),
                 reader,
               );
               if (current.some((file, number) => file.contentVersion !== matching[number].contentVersion))
-                throw new Error('The selected content changed before publication.');
+                throw new NativeMessageError('backend.gitLfs.selectedContentChangedBeforePublication');
               const [finalCached, finalWorking] = await Promise.all([
                 lfsAttributes(
                   request.repoPath,
@@ -227,7 +230,7 @@ export class GitLfsService {
                 ),
               ]);
               if (matching.some((file) => finalCached.get(file.state.path) !== 'lfs' || finalWorking.get(file.state.path) !== 'lfs'))
-                throw new Error('Git attributes changed before publication.');
+                throw new NativeMessageError('backend.gitLfs.gitAttributesChangedBeforePublication');
               ensureContext();
             });
             replaced = false;

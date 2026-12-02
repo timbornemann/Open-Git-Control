@@ -1,4 +1,5 @@
-import { ipcMain, type IpcMainInvokeEvent } from 'electron';
+import { handleNativeRequest } from './handleNativeRequest';
+import { type IpcMainInvokeEvent } from 'electron';
 import { IpcChannel } from '../../src/types/ipcContract';
 import type { ReadRequest } from '../../src/shared/cache/resource';
 
@@ -8,7 +9,7 @@ type ActiveRead = { controller: AbortController; id: string | null };
 const senders = new WeakMap<Sender, { reads: Set<ActiveRead>; destroyed: () => void }>();
 const key = (senderId: number, id: string) => `${senderId}:${id}`;
 export function registerReadCancellation() {
-  ipcMain.handle(IpcChannel.AppCancelRead, (event, id: unknown) => {
+  handleNativeRequest(IpcChannel.AppCancelRead, (event, id: unknown) => {
     if (typeof id === 'string' && id.length < 128) requests.get(key(event.sender.id, id))?.abort();
   });
 }

@@ -1,3 +1,5 @@
+import { nativeErrorMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { app } from 'electron';
 import { spawn } from 'node:child_process';
 import * as fs from 'node:fs/promises';
@@ -27,17 +29,16 @@ export function prepareRecoveryUpdater(): Promise<string> {
   return preparing;
 }
 async function prepare(): Promise<string> {
-  if (!app.isPackaged) throw new Error('The independent recovery updater is included in installed release builds.');
+  if (!app.isPackaged) throw new NativeMessageError('backend.recoveryUpdater.independentRecoveryUpdaterIncludedInInstalledReleaseBuilds');
   const root = recoveryRoot();
   const installation = currentRecoveryInstallation();
   const source = bundledRecoveryHelper();
   const metadata = await fs.lstat(source).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === 'ENOENT')
-      throw new Error('The recovery helper is missing. Download the standalone recovery helper from the official GitHub Releases page.');
+    if (error.code === 'ENOENT') throw new NativeMessageError('backend.recoveryUpdater.recoveryHelperMissingDownloadStandaloneRecoveryHelperFrom');
     throw error;
   });
   if (!metadata.isFile() || metadata.isSymbolicLink())
-    throw new Error('The recovery helper is missing. Download the standalone recovery helper from the official GitHub Releases page.');
+    throw new NativeMessageError('backend.recoveryUpdater.recoveryHelperMissingDownloadStandaloneRecoveryHelperFrom');
   const fingerprint = await hashFile(source);
   const directory = path.join(root, 'bin', app.getVersion(), fingerprint.slice(0, 32));
   const destination = path.join(directory, helperName());
@@ -58,8 +59,7 @@ async function prepare(): Promise<string> {
       await assertManagedPathAsync(root, temporary);
       await fs.copyFile(source, temporary, fs.constants.COPYFILE_EXCL);
       await fs.chmod(temporary, 0o700);
-      if ((await hashFile(temporary)) !== fingerprint)
-        throw new Error('The recovery helper changed while being copied. Retry after the app installation has finished.');
+      if ((await hashFile(temporary)) !== fingerprint) throw new NativeMessageError('backend.recoveryUpdater.recoveryHelperChangedWhileBeingCopiedRetryAfter');
       const handle = await fs.open(temporary, 'r+');
       try {
         await handle.sync();
@@ -87,7 +87,7 @@ export async function registerRecoveryShortcuts(executable: string): Promise<voi
     });
     const timeout = setTimeout(() => {
       child.kill();
-      reject(new Error('Recovery shortcut registration timed out.'));
+      reject(new NativeMessageError('backend.recoveryUpdater.recoveryShortcutRegistrationTimedOut'));
     }, 15_000);
     child.once('error', (error) => {
       clearTimeout(timeout);
@@ -95,7 +95,7 @@ export async function registerRecoveryShortcuts(executable: string): Promise<voi
     });
     child.once('close', (code) => {
       clearTimeout(timeout);
-      code === 0 ? resolve() : reject(new Error('Recovery shortcut registration failed.'));
+      code === 0 ? resolve() : reject(new NativeMessageError('backend.recoveryUpdater.recoveryShortcutRegistrationFailed'));
     });
   });
 }
@@ -118,6 +118,6 @@ export async function openRecoveryUpdater(): Promise<{ success: boolean; error?:
     });
     return { success: true };
   } catch (error) {
-    return { success: false, error: error instanceof Error ? error.message : String(error) };
+    return { success: false, error: nativeErrorMessage(error) };
   }
 }

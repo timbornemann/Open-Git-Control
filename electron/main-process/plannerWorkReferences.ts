@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { PlannerItemReferences } from '../../src/types/projectPlanner';
 import { plannerWorkReferenceKey } from '../../src/shared/plannerWork';
 import { workDigest } from './PlannerWorkStore';
@@ -7,7 +8,7 @@ export function mergeWorkReferences(source?: PlannerItemReferences, target?: Pla
   const result = structuredClone(source || { branches: [], pullRequests: [] });
   const active = target?.branches.find((entry) => entry.id === target.activeWorkflowId && !entry.completedBy);
   if (active && !result.branches.some((entry) => entry.id === active.id))
-    throw new Error('The base branch contains conflicting task references. Reconcile them before starting.');
+    throw new NativeMessageError('backend.plannerWorkReferences.baseBranchContainsConflictingTaskReferencesReconcileThem');
   for (const branch of target?.branches || []) {
     const known = result.branches.find((entry) => entry.id === branch.id);
     if (!known) {
@@ -20,7 +21,7 @@ export function mergeWorkReferences(source?: PlannerItemReferences, target?: Pla
       known.baseRef !== branch.baseRef ||
       (known.repository && branch.repository && workDigest(known.repository) !== workDigest(branch.repository))
     )
-      throw new Error('Conflicting workflow identity on the base branch. Reconcile it before starting.');
+      throw new NativeMessageError('backend.plannerWorkReferences.conflictingWorkflowIdentityOnBaseBranchReconcileIt');
     if (!known.repository && branch.repository) known.repository = branch.repository;
   }
   for (const reference of target?.pullRequests || [])

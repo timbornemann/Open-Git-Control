@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { HostingProvider } from '../../src/types/hostingDtos';
 import type { HostingHttpTransport, HostingHttpRequest } from './providers/HostingHttpTransport';
 
@@ -7,24 +8,27 @@ export const cleanupString = (value: unknown): string => (typeof value === 'stri
 
 function nextCleanupPage(provider: HostingProvider, data: CleanupRow, headers: Headers, count: number, totalCount: number, page: number, start: number) {
   if (provider === 'bitbucket-cloud') {
-    if (data.next !== undefined && data.next !== null && typeof data.next !== 'string') throw new Error('Invalid hosting pagination.');
+    if (data.next !== undefined && data.next !== null && typeof data.next !== 'string')
+      throw new NativeMessageError('backend.branchCleanupPages.invalidHostingPagination');
     const next = cleanupString(data.next);
-    if (!next && typeof data.size === 'number' && data.size !== totalCount) throw new Error('Incomplete hosting inventory.');
+    if (!next && typeof data.size === 'number' && data.size !== totalCount)
+      throw new NativeMessageError('backend.branchCleanupPages.incompleteHostingInventory');
     return { next, start };
   }
   if (provider === 'bitbucket-data-center') {
-    if (typeof data.isLastPage !== 'boolean') throw new Error('Incomplete hosting pagination.');
+    if (typeof data.isLastPage !== 'boolean') throw new NativeMessageError('backend.branchCleanupPages.incompleteHostingPagination');
     if (data.isLastPage) return { next: '', start };
-    if (!Number.isInteger(data.nextPageStart) || Number(data.nextPageStart) <= start) throw new Error('Invalid hosting pagination.');
+    if (!Number.isInteger(data.nextPageStart) || Number(data.nextPageStart) <= start)
+      throw new NativeMessageError('backend.branchCleanupPages.invalidHostingPagination');
     return { next: `start:${data.nextPageStart}`, start: Number(data.nextPageStart) };
   }
   const link = headers.get('link');
   let next = /<([^>]+)>;\s*rel="next"/.exec(link || '')?.[1] ?? '';
   if (provider === 'forgejo' && !next && !link) {
     const total = headers.get('x-total-count');
-    if (total === null || !/^\d+$/.test(total)) throw new Error('Forgejo did not return a complete branch inventory count.');
+    if (total === null || !/^\d+$/.test(total)) throw new NativeMessageError('backend.branchCleanupPages.forgejoDidNotReturnCompleteBranchInventoryCount');
     if (totalCount < Number(total)) next = `page:${page + 1}`;
-    else if (totalCount !== Number(total)) throw new Error('Hosting inventory changed while listing.');
+    else if (totalCount !== Number(total)) throw new NativeMessageError('backend.branchCleanupPages.hostingInventoryChangedWhileListing');
   } else if (!link && count === 100) next = `page:${page + 1}`;
   return { next, start };
 }
@@ -56,15 +60,15 @@ export async function readCleanupPages(
     const data = cleanupObject(response.data);
     const values = ['bitbucket-cloud', 'bitbucket-data-center'].includes(provider) ? data.values : response.data;
     if (!Array.isArray(values) || values.some((value) => !value || typeof value !== 'object' || Array.isArray(value)))
-      throw new Error('Incomplete hosting inventory.');
+      throw new NativeMessageError('backend.branchCleanupPages.incompleteHostingInventory');
     result.push(...(values as CleanupRow[]));
     const pagination = nextCleanupPage(provider, data, response.headers, values.length, result.length, page, start);
     const next = pagination.next;
     start = pagination.start;
     if (!next) return result;
-    if (!values.length || seen.has(next)) throw new Error('Hosting pagination did not advance.');
+    if (!values.length || seen.has(next)) throw new NativeMessageError('backend.branchCleanupPages.hostingPaginationDidNotAdvance');
     seen.add(next);
     cursor = next.startsWith('page:') || next.startsWith('start:') ? '' : next;
   }
-  throw new Error('Hosting inventory exceeds the complete-list limit.');
+  throw new NativeMessageError('backend.branchCleanupPages.hostingInventoryExceedsCompleteListLimit');
 }

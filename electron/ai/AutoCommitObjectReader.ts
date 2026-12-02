@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitService } from '../GitService';
 import { redactAiContext } from '../SecretScanService';
 
@@ -20,7 +22,7 @@ export class AutoCommitObjectReader {
   async initialize(tree: string): Promise<void> {
     const raw = await this.git.runner.runBuffer(this.repoPath, ['ls-tree', '-r', '-z', tree], {
       maxBytes: 32 * 1024 * 1024,
-      tooLargeMessage: 'AI repository inventory exceeds its context budget.',
+      tooLargeMessage: nativeMessage('output.autoCommitObjectReader.aiRepositoryInventoryExceedsContextBudget'),
       signal: this.signal,
     });
     for (const record of raw.toString('utf8').split('\0')) {
@@ -38,7 +40,7 @@ export class AutoCommitObjectReader {
     const metadata = await this.git.runner.runBuffer(this.repoPath, ['cat-file', '--batch-check=%(objectname) %(objecttype) %(objectsize)'], {
       input: `${missing.join('\n')}\n`,
       maxBytes: missing.length * 110 + 1024,
-      tooLargeMessage: 'AI blob inventory exceeds its budget.',
+      tooLargeMessage: nativeMessage('output.autoCommitObjectReader.aiBlobInventoryExceedsBudget'),
       signal: this.signal,
     });
     let batch: string[] = [];
@@ -49,15 +51,15 @@ export class AutoCommitObjectReader {
       const buffer = await this.git.runner.runBuffer(this.repoPath, ['cat-file', '--batch'], {
         input: `${batch.join('\n')}\n`,
         maxBytes: size + batch.length * 110 + 1024,
-        tooLargeMessage: 'AI blob batch exceeds its context budget.',
+        tooLargeMessage: nativeMessage('output.autoCommitObjectReader.aiBlobBatchExceedsContextBudget'),
         signal: this.signal,
       });
       let offset = 0;
       while (offset < buffer.length) {
         const newline = buffer.indexOf(10, offset);
-        if (newline < 0) throw new Error('Invalid Git blob response.');
+        if (newline < 0) throw new NativeMessageError('backend.autoCommitObjectReader.invalidGitBlobResponse');
         const header = /^([0-9a-f]+) blob (\d+)$/.exec(buffer.subarray(offset, newline).toString());
-        if (!header) throw new Error('Invalid Git blob response.');
+        if (!header) throw new NativeMessageError('backend.autoCommitObjectReader.invalidGitBlobResponse');
         const length = Number(header[2]);
         const content = buffer.subarray(newline + 1, newline + 1 + length);
         if (!content.includes(0)) {

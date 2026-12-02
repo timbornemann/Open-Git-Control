@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import * as fs from 'node:fs/promises';
@@ -27,7 +28,7 @@ async function indexDigest(repo: BranchRepository, signal?: AbortSignal): Promis
   const file = path.join(repo.gitDir, 'index');
   await assertManagedPathAsync(repo.gitDir, file);
   try {
-    if (!(await fs.lstat(file)).isFile()) throw new Error('Git index is not a regular file.');
+    if (!(await fs.lstat(file)).isFile()) throw new NativeMessageError('backend.branchRepairBasis.gitIndexNotRegularFile');
     const digest = createHash('sha256');
     for await (const chunk of createReadStream(file, { signal })) digest.update(chunk);
     return digest.digest('hex');
@@ -49,7 +50,8 @@ export async function readRepairBasis(repo: BranchRepository, ref: string, signa
     recoveryDirectoryKey(repo.gitDir),
     recoveryDirectoryKey(repo.commonDir),
   ]);
-  if (head?.toString('utf8').trimEnd() !== `ref: ${ref}` || commonDirKey !== repo.key) throw new Error('The active branch changed. Inspect it again.');
+  if (head?.toString('utf8').trimEnd() !== `ref: ${ref}` || commonDirKey !== repo.key)
+    throw new NativeMessageError('backend.branchRepairBasis.activeBranchChangedInspectItAgain');
   for (const [root, lock] of [
     [repo.gitDir, 'index.lock'],
     [repo.commonDir, 'packed-refs.lock'],
@@ -61,7 +63,7 @@ export async function readRepairBasis(repo: BranchRepository, ref: string, signa
         throw error;
       },
     );
-    if (locked) throw new Error('Another Git operation is holding a metadata lock.');
+    if (locked) throw new NativeMessageError('backend.branchRepairBasis.anotherGitOperationHoldingMetadataLock');
   }
   const stamp = createHash('sha256')
     .update(JSON.stringify([gitDirKey, commonDirKey, head.toString('base64'), loose?.toString('base64'), packed, branchLog, headLog, index]))

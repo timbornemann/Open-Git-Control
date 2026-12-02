@@ -77,7 +77,7 @@ describe('keyboard shortcut settings persistence', () => {
       { saveFile: { key: 'F12', primary: false, shift: false, alt: false } },
       { unknown: null },
     ]) {
-      await expect(set({ language: 'en', keyboardShortcuts } as Partial<AppSettings>)).rejects.toThrow('Invalid or conflicting');
+      await expect(set({ language: 'en', keyboardShortcuts } as Partial<AppSettings>)).rejects.toThrow('Ungültige oder kollidierende');
       expect(stored()).toBe(original);
     }
     expect((await get()).language).toBe('de');

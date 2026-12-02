@@ -1,4 +1,6 @@
-import { ipcMain } from 'electron';
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeErrorMessage } from '../../nativeMessage';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import type { GitService } from '../../../GitService';
 import { CommitMessageEditService } from '../../../git/CommitMessageEditService';
 import { EDIT_ID } from '../../../git/commitMessageEditJournal';
@@ -19,14 +21,14 @@ type Dependencies = {
 export function registerCommitMessageEditHandlers(deps: Dependencies) {
   const service = new CommitMessageEditService(deps.gitService.runner);
   const active = new Map<string, { senderId: number; controller: AbortController }>();
-  const failure = (error: unknown) => ({ success: false as const, error: redactGitSensitiveText(error instanceof Error ? error.message : String(error)) });
+  const failure = (error: unknown) => ({ success: false as const, error: redactGitSensitiveText(nativeErrorMessage(error)) });
   const authorize = (repo: unknown, channel: string) => requireActiveRepositoryPath(repo, deps.gitService.getRepoPath(), channel);
 
-  ipcMain.handle(IpcChannel.GitInspectCommitMessageEdit, async (_event, request: { repoPath?: unknown; commitHash?: unknown } = {}) => {
+  handleNativeRequest(IpcChannel.GitInspectCommitMessageEdit, async (_event, request: { repoPath?: unknown; commitHash?: unknown } = {}) => {
     try {
       const repoPath = authorize(request.repoPath, IpcChannel.GitInspectCommitMessageEdit);
       deps.ensureCommitProtectionIsIdle(repoPath);
-      if (typeof request.commitHash !== 'string') throw new Error('Invalid commit hash.');
+      if (typeof request.commitHash !== 'string') throw new NativeMessageError('backend.history.invalidCommitHash');
       const data = await service.inspect(repoPath, request.commitHash);
       authorize(repoPath, IpcChannel.GitInspectCommitMessageEdit);
       return { success: true, data };
@@ -35,15 +37,15 @@ export function registerCommitMessageEditHandlers(deps: Dependencies) {
     }
   });
 
-  ipcMain.handle(IpcChannel.GitRewordCommitMessage, async (event, request: RewordCommitMessageRequest) => {
+  handleNativeRequest(IpcChannel.GitRewordCommitMessage, async (event, request: RewordCommitMessageRequest) => {
     let release: (() => void) | undefined;
     let finish: (() => void) | undefined;
     try {
       if (!request || typeof request.operationId !== 'string' || !EDIT_ID.test(request.operationId) || active.has(request.operationId))
-        throw new Error('Invalid or duplicate commit edit operation.');
+        throw new NativeMessageError('backend.commitMessageEdit.invalidDuplicateCommitEditOperation');
       const repoPath = authorize(request.repoPath, IpcChannel.GitRewordCommitMessage);
       const protection = deps.beginCommitProtection(repoPath);
-      if (!protection) throw new Error('Another protected commit operation is running.');
+      if (!protection) throw new NativeMessageError('backend.commitMessageEdit.anotherProtectedCommitOperationRunning');
       release = protection;
       const job = deps.repoJobRegistry.begin(repoPath);
       const controller = new AbortController();
@@ -93,7 +95,7 @@ export function registerCommitMessageEditHandlers(deps: Dependencies) {
     }
   });
 
-  ipcMain.handle(IpcChannel.GitCancelCommitMessageEdit, (event, operationId: unknown) => {
+  handleNativeRequest(IpcChannel.GitCancelCommitMessageEdit, (event, operationId: unknown) => {
     if (typeof operationId !== 'string') return false;
     const operation = active.get(operationId);
     if (!operation || operation.senderId !== event.sender.id) return false;
@@ -101,7 +103,7 @@ export function registerCommitMessageEditHandlers(deps: Dependencies) {
     return true;
   });
 
-  ipcMain.handle(IpcChannel.GitCommitMessageEditBackups, async (_event, requestedRepo: unknown) => {
+  handleNativeRequest(IpcChannel.GitCommitMessageEditBackups, async (_event, requestedRepo: unknown) => {
     try {
       const repoPath = authorize(requestedRepo, IpcChannel.GitCommitMessageEditBackups);
       return { success: true, data: await service.backups(repoPath) };

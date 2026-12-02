@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitRunner } from './GitRunner';
 import type { GitLfsPointer } from '../../src/shared/ipc/gitLfs';
 import { GitLfsInventory } from './GitLfsInventory';
@@ -55,7 +57,7 @@ export async function lfsEndpoint(
   const match =
     output.split(/\r?\n/).find((line) => line.startsWith(`Endpoint (${remote})=`)) || output.split(/\r?\n/).find((line) => line.startsWith('Endpoint='));
   const endpoint = configured.trim() || match?.slice(match.indexOf('=') + 1).replace(/ \(auth=.*\)$/, '');
-  if (!endpoint) throw new Error('Git LFS could not resolve this remote endpoint.');
+  if (!endpoint) throw new NativeMessageError('backend.gitLfsTransfers.gitLFSCouldNotResolveRemoteEndpoint');
   return remoteUrl(endpoint);
 }
 
@@ -92,7 +94,7 @@ export function lfsTransferEnvironment(base: NodeJS.ProcessEnv, remote: string, 
 export async function lfsConfigurationStamp(repoPath: string, git: Pick<GitRunner, 'runResult'> & Partial<Pick<GitRunner, 'runBuffer'>>): Promise<string> {
   try {
     const file = resolveExistingRepositoryPathWithoutSymlinks(repoPath, '.lfsconfig');
-    if (fs.statSync(file).size > 1024 * 1024) throw new Error('Git LFS configuration is too large.');
+    if (fs.statSync(file).size > 1024 * 1024) throw new NativeMessageError('backend.gitLfsTransfers.gitLFSConfigurationTooLarge');
     return fs.readFileSync(file).toString('base64');
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
@@ -101,13 +103,13 @@ export async function lfsConfigurationStamp(repoPath: string, git: Pick<GitRunne
       const data = await git.runBuffer(repoPath, ['cat-file', '--batch'], {
         input: `${revisions.join('\n')}\n`,
         maxBytes: 2 * 1024 * 1024 + 1024,
-        tooLargeMessage: 'Git LFS configuration is too large.',
+        tooLargeMessage: nativeMessage('output.gitLfsTransfers.gitLFSConfigurationTooLarge'),
       });
       let position = 0;
       const values: Array<string | undefined> = [];
       for (const revision of revisions) {
         const end = data.indexOf(10, position);
-        if (end < 0) throw new Error('Invalid Git LFS configuration response.');
+        if (end < 0) throw new NativeMessageError('backend.gitLfsTransfers.invalidGitLFSConfigurationResponse');
         const header = data.subarray(position, end).toString('utf8');
         position = end + 1;
         if (header === `${revision} missing`) {
@@ -117,11 +119,11 @@ export async function lfsConfigurationStamp(repoPath: string, git: Pick<GitRunne
         const match = /^[a-f0-9]{40,64} blob (\d+)$/.exec(header);
         const size = Number(match?.[1]);
         if (!match || !Number.isSafeInteger(size) || size > 1024 * 1024 || position + size >= data.length || data[position + size] !== 10)
-          throw new Error('Invalid or oversized Git LFS configuration.');
+          throw new NativeMessageError('backend.gitLfsTransfers.invalidOversizedGitLFSConfiguration');
         values.push(data.subarray(position, position + size).toString('base64'));
         position += size + 1;
       }
-      if (position !== data.length) throw new Error('Invalid Git LFS configuration response.');
+      if (position !== data.length) throw new NativeMessageError('backend.gitLfsTransfers.invalidGitLFSConfigurationResponse');
       return values[0] ?? values[1] ?? '';
     }
     const index = await git.runResult(repoPath, ['show', ':.lfsconfig']);
@@ -147,7 +149,7 @@ export async function uploadLfsObjects(
   // Object IDs come from the captured revisions, not from the current branch or working tree.
   for (let offset = 0; offset < objects.length; offset += 100) {
     signal?.throwIfAborted();
-    progress?.(`Uploading Git LFS objects: ${remote}`, {
+    progress?.(nativeMessage('output.gitLfsTransfers.uploadingGitLFSObjectsRemote', { remote }), {
       phase: 'lfs-upload',
       remote,
       processedObjects: offset,

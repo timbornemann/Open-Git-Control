@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import type { GitJobKind } from '../GitScheduler';
 import { GitScheduler } from '../GitScheduler';
 import { GitErrorFormatter } from './GitErrorFormatter';
@@ -235,10 +236,11 @@ export class GitRunner {
       command,
       async (activeSignal) => {
         const uninterrupted = new AbortController().signal;
+        const tooLargeMessage = nativeMessage('output.gitLfs.gitSampleTooLarge');
         const git: CommitEditGit = {
           signal: activeSignal,
           prefix: (cwd, args, maxBytes, input) =>
-            this.spawnOperations.runBuffer(cwd, args, { maxBytes, input, tooLargeMessage: 'Git sample is too large.', allowTruncation: true }, activeSignal),
+            this.spawnOperations.runBuffer(cwd, args, { maxBytes, input, tooLargeMessage, allowTruncation: true }, activeSignal),
           run: (cwd, args, options = {}) => {
             const commandSignal = options.ignoreAbort ? undefined : (options.signal ?? activeSignal);
             commandSignal?.throwIfAborted();
@@ -265,7 +267,7 @@ export class GitRunner {
               args,
               {
                 maxBytes: 20 * 1024 * 1024,
-                tooLargeMessage: 'Commit data is too large.',
+                tooLargeMessage: nativeMessage('output.gitRunner.commitDataTooLarge'),
                 envOverrides: { GIT_NO_REPLACE_OBJECTS: '1' },
               },
               activeSignal,

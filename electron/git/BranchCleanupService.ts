@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'node:crypto';
 import type {
   BranchCleanupCandidate,
@@ -69,7 +70,7 @@ export class BranchCleanupService {
       Object.keys(overrides).length > 65 ||
       Object.entries(overrides).some(([key, value]) => !CLEANUP_ID.test(key) || typeof value !== 'string' || !CLEANUP_ID.test(value))
     )
-      throw new Error('Invalid comparison targets.');
+      throw new NativeMessageError('backend.branchCleanup.invalidComparisonTargets');
     this.prunePlans(context.ownerId);
     context.progress('checking');
     const configuration = await this.deps.remotes.configuration(request.repoPath);
@@ -112,7 +113,7 @@ export class BranchCleanupService {
       current.worktreeVersion !== local.worktreeVersion ||
       current.operation !== local.operation
     )
-      throw new Error('Repository state changed during inspection. Inspect again.');
+      throw new NativeMessageError('backend.branchCleanup.repositoryStateChangedDuringInspectionInspectAgain');
     const createdAt = this.now();
     const inspection: BranchCleanupInspection = {
       id: randomUUID(),
@@ -154,16 +155,17 @@ export class BranchCleanupService {
       new Set(request.selectedIds).size !== request.selectedIds.length ||
       !Array.isArray(request.confirmedUnmergedIds)
     )
-      throw new Error('Invalid cleanup selection.');
+      throw new NativeMessageError('backend.branchCleanup.invalidCleanupSelection');
     const selected = request.selectedIds.map((id) => {
       const candidate = plan.analysis.candidates.find((entry) => entry.id === id);
       if (!candidate || candidate.blocks.length || (candidate.kind === 'server' && candidate.classification === 'other'))
-        throw new Error('The selection contains a protected or unknown branch.');
-      if (candidate.requiresForce && !request.confirmedUnmergedIds.includes(id)) throw new Error('Unmerged branches require explicit additional confirmation.');
+        throw new NativeMessageError('backend.branchCleanup.selectionContainsProtectedUnknownBranch');
+      if (candidate.requiresForce && !request.confirmedUnmergedIds.includes(id))
+        throw new NativeMessageError('backend.branchCleanup.unmergedBranchesRequireExplicitAdditionalConfirmation');
       return candidate;
     });
     if (request.confirmedUnmergedIds.some((id) => !selected.some((candidate) => candidate.id === id && candidate.requiresForce)))
-      throw new Error('Invalid unmerged-branch confirmation.');
+      throw new NativeMessageError('backend.branchCleanup.invalidUnmergedBranchConfirmation');
     return { plan, selected };
   }
 

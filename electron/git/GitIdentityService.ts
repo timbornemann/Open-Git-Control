@@ -1,3 +1,5 @@
+import { nativeErrorMessage, nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash } from 'crypto';
 import { homedir } from 'os';
 import type { GitRunner } from './GitRunner';
@@ -24,7 +26,8 @@ export class GitIdentityService {
 
   private async config(repoPath: string, global: boolean, run: (cwd: string, args: string[]) => Promise<GitProcessResult>) {
     const result = await run(repoPath, ['config', ...(global ? ['--global'] : []), '--includes', '--null', '--get-regexp', identityKeys]);
-    if (result.exitCode !== 0 && result.exitCode !== 1) throw new Error(redactGitSensitiveText(result.stderr || 'Git configuration could not be read.'));
+    if (result.exitCode !== 0 && result.exitCode !== 1)
+      throw new Error(redactGitSensitiveText(result.stderr || nativeMessage('output.gitIdentity.gitConfigurationCouldNotRead')));
     return result.stdout;
   }
 
@@ -35,7 +38,7 @@ export class GitIdentityService {
       (request.repoPath !== null && typeof request.repoPath !== 'string') ||
       (request.scope === 'repository' && !request.repoPath)
     )
-      throw new Error('Choose a repository or the global Git configuration.');
+      throw new NativeMessageError('backend.gitIdentity.chooseRepositoryGlobalGitConfiguration');
     const { repoPath, scope } = request;
     const cwd = repoPath || homedir();
     const global = await this.config(cwd, true, run);
@@ -50,7 +53,7 @@ export class GitIdentityService {
         run(cwd, ['-c', 'user.useConfigOnly=true', 'var', 'GIT_COMMITTER_IDENT']),
         run(cwd, ['rev-parse', '--absolute-git-dir']),
       ]);
-      if (gitDirectory.exitCode !== 0) throw new Error('The selected path is not a usable Git repository.');
+      if (gitDirectory.exitCode !== 0) throw new NativeMessageError('backend.gitIdentity.selectedPathNotUsableGitRepository');
       config = effective;
       directory = gitDirectory.stdout.trim();
       authorIdentity = author.exitCode === 0 ? parseIdentity(author.stdout) : null;
@@ -87,8 +90,8 @@ export class GitIdentityService {
       !/^[a-f\d]{64}$/.test(request.expectedRevision) ||
       (request.scope === 'repository' && !request.repoPath)
     )
-      throw new Error('Enter a valid Git name and email and choose repository or global configuration.');
-    if (this.saving) throw new Error('Git identity configuration is already being saved.');
+      throw new NativeMessageError('backend.gitIdentity.enterValidGitNameAndEmailAndChoose');
+    if (this.saving) throw new NativeMessageError('backend.gitIdentity.gitIdentityConfigurationAlreadyBeingSaved');
     this.saving = true;
     const cwd = request.repoPath || homedir();
     try {
@@ -99,14 +102,15 @@ export class GitIdentityService {
             return { stdout: await git.run(cwd, args), stderr: '', exitCode: 0 };
           } catch (error) {
             git.signal?.throwIfAborted();
-            const message = error instanceof Error ? error.message : String(error);
-            return { stdout: '', stderr: message, exitCode: message === 'Git exited with code 1.' ? 1 : 128 };
+            const message = nativeErrorMessage(error);
+            return { stdout: '', stderr: message, exitCode: message === nativeMessage('output.gitIdentity.gitExitedCode1') ? 1 : 128 };
           }
         };
         current();
         const before = await this.read(request, run);
         current();
-        if (before.revision !== request.expectedRevision) throw new Error('Git identity configuration changed. Reload the current values before saving.');
+        if (before.revision !== request.expectedRevision)
+          throw new NativeMessageError('backend.gitIdentity.gitIdentityConfigurationChangedReloadCurrentValuesBefore');
         const desired = { name: request.name.trim(), email: request.email.trim() };
         const values = identityConfigValues(await this.config(cwd, request.scope === 'global', run));
         const entries: [string, string][] = [
@@ -130,9 +134,7 @@ export class GitIdentityService {
           result.email !== desired.email ||
           (author && (['name', 'email'] as const).some((field) => desired[field] !== before[field] && author[field] !== desired[field]))
         )
-          throw new Error(
-            'Git still uses different identity values. An environment or command-line override takes precedence; check GIT_AUTHOR_EMAIL, GIT_COMMITTER_EMAIL and Git configuration.',
-          );
+          throw new NativeMessageError('backend.gitIdentity.gitStillUsesDifferentIdentityValuesEnvironmentCommand');
         current();
         return result;
       });

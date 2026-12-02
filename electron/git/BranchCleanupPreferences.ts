@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { BranchCleanupPreferences } from '../../src/shared/ipc/branchCleanup';
@@ -12,7 +13,7 @@ export class BranchCleanupPreferencesStore {
 
   private key(repoPath: string) {
     const common = repositoryCommonDirectory(repoPath);
-    if (!common) throw new Error('Repository common directory is unavailable.');
+    if (!common) throw new NativeMessageError('backend.branchCleanupPreferences.repositoryCommonDirectoryUnavailable');
     return physicalPathKey(common);
   }
 
@@ -20,7 +21,7 @@ export class BranchCleanupPreferencesStore {
     if (!fs.existsSync(this.filePath())) return Object.create(null);
     const stored = JSON.parse(fs.readFileSync(this.filePath(), 'utf8')) as { version: number; repositories: Record<string, BranchCleanupPreferences> };
     if (stored.version !== 1 || !stored.repositories || typeof stored.repositories !== 'object' || Array.isArray(stored.repositories))
-      throw new Error('Branch cleanup preferences could not be read. The existing file was preserved.');
+      throw new NativeMessageError('backend.branchCleanupPreferences.branchCleanupPreferencesCouldNotReadExistingFile');
     const result: Record<string, BranchCleanupPreferences> = Object.create(null);
     for (const [key, value] of Object.entries(stored.repositories)) result[key] = normalizeCleanupPreferences(value);
     return result;

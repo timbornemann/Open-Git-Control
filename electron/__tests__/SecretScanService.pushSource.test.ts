@@ -176,7 +176,7 @@ describe('SecretScanService push source selection', () => {
     const result = await service.scanPushDiffs({ repoPath: '/tmp/repo', strictness: 'low', allowlistText: '', pushArgs: [] });
 
     expect(result.historyScanIncomplete).toBeUndefined();
-    expect(result.notes).toContain('Scanned 1 commit(s) from requested push source HEAD.');
+    expect(result.notes).toContain('Scanned 1 commit from requested push source HEAD.');
   });
 
   it('honors push.default=matching instead of scanning only HEAD', async () => {

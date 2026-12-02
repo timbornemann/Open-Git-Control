@@ -1,13 +1,14 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { HostingConnectionInput, HostingProvider } from '../../src/types/hostingDtos';
 
 export const HOSTING_PROVIDERS: readonly HostingProvider[] = ['github', 'forgejo', 'gitlab', 'bitbucket-cloud', 'bitbucket-data-center'];
 export const hasControlCharacters = (value: string): boolean => [...value].some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
 
 export function normalizeHostingUrl(value: string): string {
-  if (typeof value !== 'string' || value.length > 2000 || hasControlCharacters(value)) throw new Error('Invalid hosting URL.');
+  if (typeof value !== 'string' || value.length > 2000 || hasControlCharacters(value)) throw new NativeMessageError('backend.hostingNetwork.invalidHostingURL');
   const url = new URL(String(value).trim());
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash)
-    throw new Error('Hosting URLs must use HTTPS without credentials, query parameters or fragments.');
+    throw new NativeMessageError('backend.hostingUrls.hostingURLsMustUseHTTPSWithoutCredentialsQuery');
   return url.href.replace(/\/+$/, '');
 }
 
@@ -16,11 +17,11 @@ export function hostingUrl(base: string, suffix: string): string {
 }
 
 export function normalizeConnectionUrls(input: HostingConnectionInput): { baseUrl: string; apiBaseUrl: string } {
-  if (!HOSTING_PROVIDERS.includes(input.provider)) throw new Error('Unknown hosting provider.');
+  if (!HOSTING_PROVIDERS.includes(input.provider)) throw new NativeMessageError('backend.hostingUrls.unknownHostingProvider');
   const baseUrl = normalizeHostingUrl(input.baseUrl);
   const base = new URL(baseUrl);
   if (input.provider === 'bitbucket-cloud' && baseUrl !== 'https://bitbucket.org')
-    throw new Error('Bitbucket Cloud uses https://bitbucket.org. Choose Data Center for an own server.');
+    throw new NativeMessageError('backend.hostingUrls.bitbucketCloudUsesHttpsBitbucketOrgChooseData');
   const defaults = {
     github: baseUrl === 'https://github.com' ? 'https://api.github.com' : hostingUrl(baseUrl, 'api/v3'),
     forgejo: hostingUrl(baseUrl, 'api/v1'),
@@ -33,6 +34,6 @@ export function normalizeConnectionUrls(input: HostingConnectionInput): { baseUr
   const trustedPublicApi =
     (input.provider === 'github' && baseUrl === 'https://github.com' && api.origin === 'https://api.github.com') ||
     (input.provider === 'bitbucket-cloud' && api.origin === 'https://api.bitbucket.org');
-  if (!trustedPublicApi && api.origin !== base.origin) throw new Error('The API URL must belong to this hosting server.');
+  if (!trustedPublicApi && api.origin !== base.origin) throw new NativeMessageError('backend.hostingUrls.apiURLMustBelongHostingServer');
   return { baseUrl, apiBaseUrl };
 }

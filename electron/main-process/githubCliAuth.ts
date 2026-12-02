@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { nativeMessage } from './nativeMessage';
 import { toolExecutable, toolEnvironment } from '../system-tools/toolRuntime';
 import { execFile } from 'child_process';
@@ -21,7 +22,7 @@ function formatExecError(error: unknown): string {
   }
 
   if (!(error instanceof Error)) {
-    return 'Unknown command error.';
+    return nativeMessage('output.githubCliAuth.unknownCommandError');
   }
 
   const execError = error as ExecErrorLike;
@@ -113,7 +114,7 @@ export async function inspectGithubCliLogin(githubHost?: string | null, signal?:
   try {
     const { stdout } = await runGhCommand(['api', 'user', '--hostname', host], GITHUB_CLI_TOKEN_TIMEOUT_MS, signal);
     const user = JSON.parse(stdout) as { login?: unknown; id?: unknown };
-    if (typeof user.login !== 'string' || !user.login || !user.id) throw new Error('Identity missing.');
+    if (typeof user.login !== 'string' || !user.login || !user.id) throw new NativeMessageError('backend.githubCliAuth.identityMissing');
     return { username: user.login, host };
   } catch {
     throwIfAborted(signal);

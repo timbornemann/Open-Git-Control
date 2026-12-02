@@ -1,3 +1,4 @@
+import { nativeErrorMessage } from '../nativeMessage';
 import { IpcChannel } from '../../../src/types/ipcContract';
 export type JobEventStatus = 'start' | 'progress' | 'done' | 'failed' | 'cancelled';
 
@@ -23,7 +24,7 @@ export function emitJobEvent(webContents: Electron.WebContents, event: JobEventP
       eventId: `${event.id}-${event.timestamp}-${++emittedJobEventSequence}`,
     });
   } catch (error: any) {
-    if (/object has been destroyed/i.test(String(error?.message || ''))) return;
+    if (/object has been destroyed/i.test(String((error instanceof Error ? nativeErrorMessage(error) : error?.message) || ''))) return;
     throw error;
   }
 }
@@ -39,7 +40,7 @@ export function sendToWebContents(webContents: Electron.WebContents, channel: st
     if (!webContents || webContents.isDestroyed?.()) return;
     webContents.send(channel, ...args);
   } catch (error: any) {
-    if (/object has been destroyed/i.test(String(error?.message || ''))) return;
+    if (/object has been destroyed/i.test(String((error instanceof Error ? nativeErrorMessage(error) : error?.message) || ''))) return;
     throw error;
   }
 }

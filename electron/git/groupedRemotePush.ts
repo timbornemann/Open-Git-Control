@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitPushTargetDto, GitPushTargetResultDto } from '../../src/types/remoteTransfers';
 import { redactGitSensitiveText } from './GitErrorFormatter';
 import type { CredentialEnvironmentFactory, RemoteTransferContext, Runner, StoredPlan } from './remoteTransferModels';
@@ -10,8 +12,7 @@ import { gitPushProgress } from './GitLfsTransferProgress';
 export function assertGroupedCredentialChoices(targets: GitPushTargetDto[], connections: Record<string, string | null>): void {
   for (const name of new Set(targets.filter((target) => target.grouped).map((target) => target.remoteName))) {
     const accounts = new Set(targets.filter((target) => target.remoteName === name).map((target) => connections[target.id]));
-    if (accounts.size > 1)
-      throw new Error('This Git cannot select different hosting accounts within a grouped remote. Use separate named remotes or update Git.');
+    if (accounts.size > 1) throw new NativeMessageError('backend.groupedRemotePush.gitCannotSelectDifferentHostingAccountsWithinGrouped');
   }
 }
 
@@ -25,7 +26,7 @@ export async function runGroupedRemotePush(
   context: RemoteTransferContext,
   advertised: (target: GitPushTargetDto, refs: PublishedRef[]) => Promise<Map<string, string>>,
 ): Promise<GitPushTargetResultDto[]> {
-  if (plan.dto.force) throw new Error('Force-with-lease requires isolated push URLs. Use separate named remotes or update Git.');
+  if (plan.dto.force) throw new NativeMessageError('backend.groupedRemotePush.forceLeaseRequiresIsolatedPushURLsUseSeparate');
   assertGroupedCredentialChoices(targets, plan.connections);
   const first = targets[0];
   const connectionId = plan.connections[first.id];
@@ -66,7 +67,7 @@ export async function runGroupedRemotePush(
     }
     const actualUrls = new Set(lines(await git.run(repoPath, ['remote', 'get-url', '--push', '--all', first.remoteName], { envOverrides, signal })));
     if (actualUrls.size !== targets.length || targets.some((target) => !actualUrls.has(target.url)))
-      throw new Error('The grouped push URL list changed after review. Create a new push plan.');
+      throw new NativeMessageError('backend.groupedRemotePush.groupedPushURLListChangedAfterReviewCreate');
     result = await git.runResult(
       repoPath,
       [
@@ -86,7 +87,7 @@ export async function runGroupedRemotePush(
   }
   const outcomes: GitPushTargetResultDto[] = [];
   for (const target of targets) {
-    context.onProgress?.(`Verifying grouped push: ${target.remoteName} (${target.url})`);
+    context.onProgress?.(nativeMessage('output.groupedRemotePush.verifyingGroupedPushRemoteNameUrl', { remoteName: target.remoteName, url: target.url }));
     try {
       context.ensureActive();
       const actual = await advertised(target, refs);
@@ -96,21 +97,23 @@ export async function runGroupedRemotePush(
         status: actual.get(ref.destinationRef) === ref.sourceOid ? ('up-to-date' as const) : ('unknown' as const),
         message:
           actual.get(ref.destinationRef) === ref.sourceOid
-            ? 'The captured revision is present on this endpoint.'
-            : 'Publication of the captured revision could not be confirmed.',
+            ? nativeMessage('backend.groupedRemotePush.capturedRevisionPresentOnEndpoint')
+            : nativeMessage('backend.groupedRemotePush.publicationCapturedRevisionCouldNotConfirmed'),
       }));
       const confirmed = refResults.every((ref) => ref.status === 'up-to-date');
       outcomes.push({
         ...target,
         status: confirmed ? (result.exitCode === 0 && summary.status !== 'up-to-date' ? 'success' : 'up-to-date') : 'unknown',
-        message: confirmed ? 'All captured refs were verified on this grouped endpoint.' : redactGitSensitiveText(summary.message),
+        message: confirmed ? nativeMessage('backend.groupedRemotePush.allCapturedRefsWereVerifiedOnGroupedEndpoint') : redactGitSensitiveText(summary.message),
         refResults,
       });
     } catch (error) {
       outcomes.push({
         ...target,
         status: 'unknown',
-        message: redactGitSensitiveText(error instanceof Error ? error.message : 'Grouped endpoint publication is unknown.'),
+        message: redactGitSensitiveText(
+          error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.groupedRemotePush.groupedEndpointPublicationUnknown'),
+        ),
       });
     }
   }

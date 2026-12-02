@@ -1,3 +1,5 @@
+import { nativeMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { app } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -94,11 +96,11 @@ export function readStoreData(): StoredData {
       !Array.isArray(parsed.repos) ||
       parsed.repos.some((repo) => !repo || typeof repo.path !== 'string' || !path.isAbsolute(repo.path))
     )
-      throw new Error('Invalid repository registry.');
+      throw new NativeMessageError('backend.repoStore.invalidRepositoryRegistry');
     return normalizeStoredData(parsed);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
-      throw new Error('Repository registry could not be read. Existing data was preserved.', { cause: error });
+      throw new Error(nativeMessage('backend.repoStore.repositoryRegistryCouldNotReadExistingDataPreserved'), { cause: error });
     return { repos: [], activeRepo: null, sortBy: DEFAULT_REPO_SORT_BY };
   }
 }
@@ -139,10 +141,11 @@ export function writeStoreData(data: StoredData): void {
 
 /** Small main-process operations cannot reintroduce entries from a stale renderer snapshot. */
 export function mutateRepositoryStore(operation: RepositoryMutation): StoredData {
-  if (!operation || typeof operation !== 'object') throw new Error('Invalid repository operation.');
+  if (!operation || typeof operation !== 'object') throw new NativeMessageError('backend.repoStore.invalidRepositoryOperation');
   const data = readStoreData();
   const requested = 'path' in operation ? operation.path : null;
-  if (requested !== null && (typeof requested !== 'string' || !path.isAbsolute(requested))) throw new Error('An absolute repository path is required.');
+  if (requested !== null && (typeof requested !== 'string' || !path.isAbsolute(requested)))
+    throw new NativeMessageError('backend.repoStore.absoluteRepositoryPathRequired');
   const entry = data.repos.find((repo) => requested !== null && repositoryPathKey(repo.path) === repositoryPathKey(requested));
   switch (operation.kind) {
     case 'add':
@@ -153,37 +156,38 @@ export function mutateRepositoryStore(operation: RepositoryMutation): StoredData
       if (entry && data.activeRepo && repositoryPathKey(data.activeRepo) === repositoryPathKey(entry.path)) data.activeRepo = null;
       break;
     case 'metadata':
-      if (!entry) throw new Error('The repository is no longer registered.');
+      if (!entry) throw new NativeMessageError('backend.repoStore.repositoryNoLongerRegistered');
       if (operation.pinned !== undefined) {
-        if (typeof operation.pinned !== 'boolean') throw new Error('Invalid pin value.');
+        if (typeof operation.pinned !== 'boolean') throw new NativeMessageError('backend.repoStore.invalidPinValue');
         entry.pinned = operation.pinned;
       }
       if (operation.lastOpened !== undefined) {
-        if (!Number.isFinite(operation.lastOpened)) throw new Error('Invalid repository timestamp.');
+        if (!Number.isFinite(operation.lastOpened)) throw new NativeMessageError('backend.repoStore.invalidRepositoryTimestamp');
         entry.lastOpened = operation.lastOpened;
       }
       break;
     case 'activate':
-      if (operation.path !== null && !entry) throw new Error('The repository is no longer registered.');
+      if (operation.path !== null && !entry) throw new NativeMessageError('backend.repoStore.repositoryNoLongerRegistered');
       data.activeRepo = entry?.path || null;
       break;
     case 'sort':
-      if (normalizeRepoSortBy(operation.sortBy) !== operation.sortBy) throw new Error('Invalid sort order.');
+      if (normalizeRepoSortBy(operation.sortBy) !== operation.sortBy) throw new NativeMessageError('backend.repoStore.invalidSortOrder');
       data.sortBy = operation.sortBy;
       break;
     case 'canonicalize': {
-      if (typeof operation.canonicalPath !== 'string' || !path.isAbsolute(operation.canonicalPath)) throw new Error('An absolute canonical path is required.');
+      if (typeof operation.canonicalPath !== 'string' || !path.isAbsolute(operation.canonicalPath))
+        throw new NativeMessageError('backend.repositoryLocation.absoluteCanonicalPathRequired');
       if (!entry && data.repos.some((repo) => repositoryPathKey(repo.path) === repositoryPathKey(operation.canonicalPath))) return data;
-      if (!entry) throw new Error('The repository is no longer registered.');
+      if (!entry) throw new NativeMessageError('backend.repoStore.repositoryNoLongerRegistered');
       if (repositoryPathKey(fs.realpathSync.native(entry.path)) !== repositoryPathKey(fs.realpathSync.native(operation.canonicalPath)))
-        throw new Error('Repository aliases must refer to the same directory.');
+        throw new NativeMessageError('backend.repoStore.repositoryAliasesMustReferSameDirectory');
       const wasActive = data.activeRepo && repositoryPathKey(data.activeRepo) === repositoryPathKey(entry.path);
       entry.path = operation.canonicalPath;
       if (wasActive) data.activeRepo = entry.path;
       break;
     }
     default:
-      throw new Error('Unsupported repository operation.');
+      throw new NativeMessageError('backend.repoStore.unsupportedRepositoryOperation');
   }
   writeStoreData(data);
   return readStoreData();

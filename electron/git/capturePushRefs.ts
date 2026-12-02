@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { readPushSource } from './remoteSnapshot';
 import { refName } from './remoteTransferValidation';
 import type { Runner } from './remoteTransferModels';
@@ -17,7 +18,7 @@ export async function capturePushRefs(repoPath: string, git: Runner, currentBran
       input.destinationBranch !== undefined ||
       input.targetBranches !== undefined)
   )
-    throw new Error('Explicit branch mappings require one to 64 branches without force or conflicting branch options.');
+    throw new NativeMessageError('backend.capturePushRefs.explicitBranchMappingsRequireOne64BranchesWithout');
   const primary = branchTargets?.[0];
   const source = await readPushSource(
     repoPath,
@@ -26,9 +27,9 @@ export async function capturePushRefs(repoPath: string, git: Runner, currentBran
     primary ? { ...input, sourceBranch: primary.sourceBranch, destinationBranch: primary.destinationBranch } : input,
   );
   const branchRefs = branchTargets ? ([] as NonNullable<GitPushPlanDto['branchRefs']>) : undefined;
-  if (!Array.isArray(input.tagNames ?? [])) throw new Error('Invalid selected tags.');
+  if (!Array.isArray(input.tagNames ?? [])) throw new NativeMessageError('backend.capturePushRefs.invalidSelectedTags');
   const tagNames = [...new Set(input.tagNames ?? [])];
-  if (tagNames.length > 64) throw new Error('Invalid selected tags.');
+  if (tagNames.length > 64) throw new NativeMessageError('backend.capturePushRefs.invalidSelectedTags');
   const refs: PublishedRef[] = branchRefs ? [] : [{ sourceOid: source.sourceOid, destinationRef: source.destinationRef }];
   for (const mapping of branchTargets ?? []) {
     const captured = await readPushSource(repoPath, git, currentBranch, {
@@ -36,7 +37,8 @@ export async function capturePushRefs(repoPath: string, git: Runner, currentBran
       sourceBranch: mapping.sourceBranch,
       destinationBranch: mapping.destinationBranch,
     });
-    if (refs.some((ref) => ref.destinationRef === captured.destinationRef)) throw new Error('Each destination branch may be selected only once.');
+    if (refs.some((ref) => ref.destinationRef === captured.destinationRef))
+      throw new NativeMessageError('backend.capturePushRefs.eachDestinationBranchMaySelectedOnlyOnce');
     refs.push({ sourceOid: captured.sourceOid, destinationRef: captured.destinationRef });
     branchRefs!.push({
       sourceBranch: captured.sourceBranch,

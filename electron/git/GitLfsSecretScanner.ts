@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import type { GitRunner } from './GitRunner';
@@ -49,7 +51,7 @@ export async function scanLfsSecrets(
     : await git.runBuffer(repoPath, args, {
         input: commits ? `${commits.join('\n')}\n` : undefined,
         maxBytes: 8 * 1024 * 1024,
-        tooLargeMessage: 'Git LFS scan metadata exceeds its limit.',
+        tooLargeMessage: nativeMessage('output.gitLfsSecretScanner.gitLFSScanMetadataExceedsLimit'),
         envOverrides: options.envOverrides,
         signal: options.signal,
         requestedKind: options.requestedKind,
@@ -76,7 +78,7 @@ export async function scanLfsSecrets(
           return mediaDirectory;
         },
       });
-      if (!location) throw new Error('LFS content is not available locally');
+      if (!location) throw new NativeMessageError('backend.gitLfsSecretScanner.lfsContentNotAvailableLocally');
       const descriptor = fs.openSync(location, 'r');
       let sample: Buffer;
       try {
@@ -90,7 +92,7 @@ export async function scanLfsSecrets(
         for (const target of targets) seen.add(`${target}:${pointer.oid}`);
         continue;
       }
-      if (pointer.size > MAX_LFS_TEXT_BYTES) throw new Error('LFS text exceeds the secret scan size limit');
+      if (pointer.size > MAX_LFS_TEXT_BYTES) throw new NativeMessageError('backend.gitLfsSecretScanner.lfsTextExceedsSecretScanSizeLimit');
       const decoder = new TextDecoder(
         encoding === 'utf16be' ? 'utf-16be' : encoding === 'utf16le' ? 'utf-16le' : encoding === 'latin1' ? 'windows-1252' : 'utf-8',
       );
@@ -102,12 +104,12 @@ export async function scanLfsSecrets(
         let end: number;
         while ((end = pending.indexOf('\n')) >= 0) {
           const line = pending.slice(0, end).replace(/\r$/, '');
-          if (line.length > MAX_LINE_CHARACTERS) throw new Error('LFS text has a line exceeding the scan limit');
+          if (line.length > MAX_LINE_CHARACTERS) throw new NativeMessageError('backend.gitLfsSecretScanner.lfsTextHasLineExceedingScanLimit');
           for (const filePath of targets) await onLine({ filePath, line, lineNumber });
           lineNumber++;
           pending = pending.slice(end + 1);
         }
-        if (pending.length > MAX_LINE_CHARACTERS) throw new Error('LFS text has a line exceeding the scan limit');
+        if (pending.length > MAX_LINE_CHARACTERS) throw new NativeMessageError('backend.gitLfsSecretScanner.lfsTextHasLineExceedingScanLimit');
         if (finish && pending) for (const filePath of targets) await onLine({ filePath, line: pending, lineNumber });
       };
       for await (const chunk of fs.createReadStream(location)) {
@@ -116,11 +118,13 @@ export async function scanLfsSecrets(
         await consume(decoder.decode(chunk, { stream: true }));
       }
       await consume(decoder.decode(), true);
-      if (hash.digest('hex') !== pointer.oid) throw new Error('LFS content failed its integrity check');
+      if (hash.digest('hex') !== pointer.oid) throw new NativeMessageError('backend.gitLfsSecretScanner.lfsContentFailedIntegrityCheck');
       for (const target of targets) seen.add(`${target}:${pointer.oid}`);
     } catch (error) {
       options.signal?.throwIfAborted();
-      notes.push(`Could not scan Git LFS content for ${targets.join(', ')}: ${error instanceof Error ? error.message : String(error)}.`);
+      notes.push(
+        nativeMessage('backend.gitLfsSecretScanner.couldNotScanGitLFSContentTargetsDetail', { targets: targets.join(', '), detail: nativeErrorMessage(error) }),
+      );
     }
   }
   return notes;

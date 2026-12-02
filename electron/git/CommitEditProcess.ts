@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { toolExecutable, toolEnvironment } from '../system-tools/toolRuntime';
 import { spawn } from 'node:child_process';
 import { redactGitSensitiveText } from './GitErrorFormatter';
@@ -22,7 +24,7 @@ export function runCommitEditProcess(cwd: string, args: string[], signal?: Abort
     const collect = (target: Buffer[]) => (data: Buffer) => {
       size += data.length;
       if (size > 20 * 1024 * 1024) {
-        failure = new Error('Commit edit Git output exceeded its size limit.');
+        failure = new NativeMessageError('backend.commitEditProcess.commitEditGitOutputExceededSizeLimit');
         stop();
       } else target.push(data);
     };
@@ -37,11 +39,14 @@ export function runCommitEditProcess(cwd: string, args: string[], signal?: Abort
       signal?.removeEventListener('abort', stop);
       void waitForStop().then(() => {
         if (signal?.aborted) {
-          const error = new Error('Git operation was aborted.');
+          const error = new NativeMessageError('backend.gitScheduler.gitOperationAborted');
           error.name = 'AbortError';
           reject(error);
         } else if (failure) reject(failure);
-        else if (code !== 0) reject(new Error(redactGitSensitiveText(Buffer.concat(stderr).toString('utf8') || `Git exited with code ${code}.`)));
+        else if (code !== 0)
+          reject(
+            new Error(redactGitSensitiveText(Buffer.concat(stderr).toString('utf8') || nativeMessage('output.commitEditProcess.gitExitedCodeCode', { code }))),
+          );
         else resolve(Buffer.concat(stdout).toString('utf8').trimEnd());
       });
     });

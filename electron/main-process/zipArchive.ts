@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import { once } from 'events';
 import { finished } from 'stream/promises';
@@ -101,14 +102,14 @@ const endOfCentralDirectory = (entryCount: number, centralSize: number, centralO
 const normalizeArchivePath = (value: string, directory: boolean): string => {
   const normalized = value.replace(/\\/g, '/').replace(/^\/+/, '');
   if (!normalized || normalized.split('/').some((segment) => !segment || segment === '.' || segment === '..')) {
-    throw new Error('Archive entry path is invalid.');
+    throw new NativeMessageError('backend.zipArchive.archiveEntryPathInvalid');
   }
   return directory && !normalized.endsWith('/') ? `${normalized}/` : normalized;
 };
 
 export async function createZipArchive(targetPath: string, entries: ZipArchiveEntry[]): Promise<void> {
-  if (entries.length === 0) throw new Error('At least one archive entry is required.');
-  if (entries.length > MAX_UINT16) throw new Error('The selection contains too many files for a ZIP archive.');
+  if (entries.length === 0) throw new NativeMessageError('backend.zipArchive.leastOneArchiveEntryRequired');
+  if (entries.length > MAX_UINT16) throw new NativeMessageError('backend.workingDirectoryTools.selectionContainsTooManyFilesZIPArchive');
 
   const stream = fs.createWriteStream(targetPath, { flags: 'wx' });
   // Attach error handling before opening/writing: filesystem stream errors can
@@ -123,8 +124,8 @@ export async function createZipArchive(targetPath: string, entries: ZipArchiveEn
   const seenNames = new Set<string>();
   const write = async (buffer: Buffer): Promise<void> => {
     if (streamFailure) throw streamFailure;
-    if (stream.destroyed) throw new Error('The ZIP output stream was closed.');
-    if (written + buffer.length > MAX_UINT32) throw new Error('The ZIP archive exceeds the 4 GB limit.');
+    if (stream.destroyed) throw new NativeMessageError('backend.zipArchive.zipOutputStreamClosed');
+    if (written + buffer.length > MAX_UINT32) throw new NativeMessageError('backend.zipArchive.zipArchiveExceeds4GBLimit');
     if (!stream.write(buffer)) await once(stream, 'drain');
     written += buffer.length;
   };
@@ -133,10 +134,10 @@ export async function createZipArchive(targetPath: string, entries: ZipArchiveEn
     await once(stream, 'open');
     for (const entry of entries) {
       const archivePath = normalizeArchivePath(entry.archivePath, entry.kind === 'directory');
-      if (seenNames.has(archivePath)) throw new Error(`Archive entry "${archivePath}" appears more than once.`);
+      if (seenNames.has(archivePath)) throw new NativeMessageError('backend.zipArchive.archiveEntryArchivePathAppearsMoreThanOnce', { archivePath });
       seenNames.add(archivePath);
       const name = Buffer.from(archivePath, 'utf8');
-      if (name.length > MAX_UINT16) throw new Error(`Archive entry "${archivePath}" has a path that is too long.`);
+      if (name.length > MAX_UINT16) throw new NativeMessageError('backend.zipArchive.archiveEntryArchivePathHasPathThatTooLong', { archivePath });
       const { date, time } = toDosDateTime(entry.modifiedAt);
       const offset = written;
       const flags = UTF8_FLAG | (entry.kind === 'file' ? DATA_DESCRIPTOR_FLAG : 0);
@@ -146,12 +147,12 @@ export async function createZipArchive(targetPath: string, entries: ZipArchiveEn
       let size = 0;
       let crc = 0;
       if (entry.kind === 'file') {
-        if (!entry.sourcePath) throw new Error(`Archive file "${archivePath}" has no source path.`);
+        if (!entry.sourcePath) throw new NativeMessageError('backend.zipArchive.archiveFileArchivePathHasNoSourcePath', { archivePath });
         let runningCrc = MAX_UINT32;
         for await (const value of fs.createReadStream(entry.sourcePath)) {
           const chunk = Buffer.isBuffer(value) ? value : Buffer.from(value);
           size += chunk.length;
-          if (size > MAX_UINT32) throw new Error(`Archive entry "${archivePath}" exceeds the 4 GB limit.`);
+          if (size > MAX_UINT32) throw new NativeMessageError('backend.zipArchive.archiveEntryArchivePathExceeds4GBLimit', { archivePath });
           runningCrc = updateCrc32(runningCrc, chunk);
           await write(chunk);
         }

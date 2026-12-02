@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { app, BrowserWindow } from 'electron';
 import { isUserNoteId, USER_NOTES_CHECK_INTERVAL_MS, type UserNoteDto, type UserNoteIdentity, type UserNotesStatusDto } from '../../src/shared/userNotes';
 import { IpcChannel } from '../../src/types/ipcContract';
@@ -49,7 +51,7 @@ export class UserNotesManager {
     for (const result of results) {
       if (result.status === 'rejected') {
         this.state = 'error';
-        this.error = result.reason instanceof Error ? result.reason.message : String(result.reason);
+        this.error = nativeErrorMessage(result.reason);
       }
     }
   }
@@ -70,9 +72,10 @@ export class UserNotesManager {
 
   async getNote(identity: UserNoteIdentity): Promise<UserNoteDto> {
     await this.ready;
-    if (!identity || !isUserNoteId(identity.id) || typeof identity.revision !== 'string') throw new Error('Invalid user note identity.');
+    if (!identity || !isUserNoteId(identity.id) || typeof identity.revision !== 'string')
+      throw new NativeMessageError('backend.userNotes.invalidUserNoteIdentity');
     const note = this.snapshot.notes.find((item) => item.id === identity.id && item.revision === identity.revision);
-    if (!note) throw new Error('This user note is no longer available. Reopen the notes to see the latest version.');
+    if (!note) throw new NativeMessageError('backend.userNotes.userNoteNoLongerAvailableReopenNotesSee');
     const images: Record<string, string> = Object.create(null);
     for (const [reference, image] of Object.entries(note.images)) {
       if (image.sha && this.snapshot.assets[image.sha]) images[reference] = this.snapshot.assets[image.sha];
@@ -106,7 +109,7 @@ export class UserNotesManager {
       identities.length > 5000 ||
       identities.some((entry) => !entry || !isUserNoteId(entry.id) || typeof entry.revision !== 'string' || !/^[a-f0-9]{64}$/.test(entry.revision))
     )
-      return { success: false, error: 'Invalid user notes acknowledgements.' };
+      return { success: false, error: nativeMessage('backend.userNotes.invalidUserNotesAcknowledgements') };
     return this.enqueue(async () => {
       try {
         const next = { ...this.acknowledgements };
@@ -118,14 +121,14 @@ export class UserNotesManager {
         this.emit(this.status());
         return { success: true };
       } catch (error) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) };
+        return { success: false, error: nativeErrorMessage(error) };
       }
     });
   }
 
   async check(automatic = false): Promise<ActionResult> {
     await this.ready;
-    if (this.stopped || (automatic && !this.enabled)) return { success: false, error: 'Automatic user notes checks are disabled.' };
+    if (this.stopped || (automatic && !this.enabled)) return { success: false, error: nativeMessage('backend.userNotes.automaticUserNotesChecksDisabled') };
     if (this.running) {
       if (!this.controller?.signal.aborted) return this.running;
       await this.running;
@@ -144,7 +147,7 @@ export class UserNotesManager {
   }
 
   private async run(controller: AbortController): Promise<ActionResult> {
-    const timeout = setTimeout(() => controller.abort(new Error('User notes check timed out.')), 2 * 60 * 1000);
+    const timeout = setTimeout(() => controller.abort(new NativeMessageError('backend.userNotes.userNotesCheckTimedOut')), 2 * 60 * 1000);
     timeout.unref();
     try {
       const next = await this.synchronize(this.snapshot, controller.signal);
@@ -164,8 +167,8 @@ export class UserNotesManager {
     } catch (error) {
       const cancelled = controller.signal.aborted && !controller.signal.reason?.message?.includes('timed out');
       this.state = cancelled ? (this.snapshot.checkedAt ? 'ready' : 'idle') : 'error';
-      this.error = cancelled ? null : error instanceof Error ? error.message : String(error);
-      return { success: false, error: this.error || 'User notes check cancelled.' };
+      this.error = cancelled ? null : nativeErrorMessage(error);
+      return { success: false, error: this.error || nativeMessage('backend.userNotes.userNotesCheckCancelled') };
     } finally {
       clearTimeout(timeout);
       if (!this.stopped) this.emit(this.status());

@@ -1,4 +1,7 @@
-import { app, ipcMain } from 'electron';
+import { handleNativeRequest } from '../handleNativeRequest';
+import { nativeMessage, nativeErrorMessage } from '../nativeMessage';
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
+import { app } from 'electron';
 import * as os from 'os';
 import type { GitHubService } from '../../GitHubService';
 import { IpcChannel } from '../../../src/types/ipcContract';
@@ -31,13 +34,13 @@ export function registerFeedbackHandlers({ githubService, hasPublicGithubConnect
         ? { directSubmissionAvailable: true, reason: null }
         : { directSubmissionAvailable: false, reason: 'not-authenticated' }
       : capabilityFor(githubService);
-  ipcMain.handle(IpcChannel.FeedbackGetCapability, async () => capability());
+  handleNativeRequest(IpcChannel.FeedbackGetCapability, async () => capability());
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.FeedbackPreview,
     async (_event: unknown, input: FeedbackReportInputDto, delivery?: 'browser'): Promise<IpcResult<FeedbackReportPreviewDto>> => {
       try {
-        if (delivery !== undefined && delivery !== 'browser') throw new Error('Invalid feedback delivery.');
+        if (delivery !== undefined && delivery !== 'browser') throw new NativeMessageError('backend.feedback.invalidFeedbackDelivery');
         const prepared = prepareFeedbackReport(input, {
           appVersion: app.getVersion(),
           platform: `${process.platform} ${os.release()} ${process.arch}`,
@@ -56,12 +59,15 @@ export function registerFeedbackHandlers({ githubService, hasPublicGithubConnect
           },
         };
       } catch (error) {
-        return { success: false, error: error instanceof Error ? redactFeedbackText(error.message) : 'Invalid feedback report.' };
+        return {
+          success: false,
+          error: error instanceof Error ? redactFeedbackText(nativeErrorMessage(error)) : nativeMessage('backend.feedback.invalidFeedbackReport'),
+        };
       }
     },
   );
 
-  ipcMain.handle(IpcChannel.FeedbackSubmit, async (_event: unknown, input: FeedbackReportInputDto): Promise<FeedbackReportSubmissionResultDto> => {
+  handleNativeRequest(IpcChannel.FeedbackSubmit, async (_event: unknown, input: FeedbackReportInputDto): Promise<FeedbackReportSubmissionResultDto> => {
     let prepared: ReturnType<typeof prepareFeedbackReport>;
     try {
       prepared = prepareFeedbackReport(input, {
@@ -69,7 +75,11 @@ export function registerFeedbackHandlers({ githubService, hasPublicGithubConnect
         platform: `${process.platform} ${os.release()} ${process.arch}`,
       });
     } catch (error: unknown) {
-      return { success: false, code: 'VALIDATION_FAILED', error: error instanceof Error ? redactFeedbackText(error.message) : 'Invalid feedback report.' };
+      return {
+        success: false,
+        code: 'VALIDATION_FAILED',
+        error: error instanceof Error ? redactFeedbackText(nativeErrorMessage(error)) : nativeMessage('backend.feedback.invalidFeedbackReport'),
+      };
     }
 
     const available = capability();
@@ -77,7 +87,10 @@ export function registerFeedbackHandlers({ githubService, hasPublicGithubConnect
       return {
         success: false,
         code: 'DIRECT_UNAVAILABLE',
-        error: available.reason === 'wrong-host' ? 'Direct reports require a GitHub.com session.' : 'Direct reports require GitHub authentication.',
+        error:
+          available.reason === 'wrong-host'
+            ? nativeMessage('backend.feedback.directReportsRequireGitHubComSession')
+            : nativeMessage('backend.feedback.directReportsRequireGitHubAuthentication'),
         ...(prepared.fallbackUrl ? { fallbackUrl: prepared.fallbackUrl } : {}),
       };
     }
@@ -85,16 +98,16 @@ export function registerFeedbackHandlers({ githubService, hasPublicGithubConnect
     let session: Awaited<ReturnType<NonNullable<typeof createPublicGithubSession>>> = null;
     try {
       session = (await createPublicGithubSession?.()) || null;
-      if (createPublicGithubSession && !session) throw new Error('Sign in to a GitHub.com connection before submitting feedback.');
+      if (createPublicGithubSession && !session) throw new NativeMessageError('backend.feedback.signInGitHubComConnectionBeforeSubmittingFeedback');
       const client = session?.client || githubService;
-      if (!capabilityFor(client).directSubmissionAvailable) throw new Error('Sign in to a GitHub.com connection before submitting feedback.');
+      if (!capabilityFor(client).directSubmissionAvailable) throw new NativeMessageError('backend.feedback.signInGitHubComConnectionBeforeSubmittingFeedback');
       const issue = await client.createFeedbackIssue(prepared.title, prepared.body, prepared.label);
       return { success: true, data: { issueNumber: issue.number, htmlUrl: issue.htmlUrl, deduplicated: false } };
     } catch (error: unknown) {
       return {
         success: false,
         code: 'GITHUB_FAILED',
-        error: error instanceof Error ? redactFeedbackText(error.message) : 'GitHub issue could not be created.',
+        error: error instanceof Error ? redactFeedbackText(nativeErrorMessage(error)) : nativeMessage('backend.feedback.githubIssueCouldNotCreated'),
         ...(prepared.fallbackUrl ? { fallbackUrl: prepared.fallbackUrl } : {}),
       };
     } finally {

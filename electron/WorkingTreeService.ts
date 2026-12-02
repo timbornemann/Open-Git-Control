@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../src/shared/nativeTranslation';
 import { createHash } from 'crypto';
 import * as fs from 'fs';
 import type { GitService } from './GitService';
@@ -33,7 +34,7 @@ type StableWorkingTreeState = {
 };
 
 const SNAPSHOT_STABILITY_ATTEMPTS = 3;
-const staleSnapshotError = (): Error => new Error('Working tree snapshot is stale.');
+const staleSnapshotError = (): Error => new NativeMessageError('backend.workingTree.workingTreeSnapshotStale');
 
 const parseNumstat = (raw: string) => {
   const stats = { files: 0, additions: 0, deletions: 0 };
@@ -87,7 +88,7 @@ export class WorkingTreeService {
     const started = performance.now();
     signal?.throwIfAborted();
     const repoPath = requestedRepoPath || this.gitService.getRepoPath();
-    if (!repoPath) throw new Error('No repository path set.');
+    if (!repoPath) throw new NativeMessageError('backend.git.noRepositoryPathSet');
     const sample = (await this.isBare(repoPath))
       ? await this.getBareStatus(repoPath, signal, priority)
       : await this.getStatusSample(repoPath, signal, priority);
@@ -99,7 +100,7 @@ export class WorkingTreeService {
   async getSnapshot(requestedRepoPath?: string, signal?: AbortSignal): Promise<WorkingTreeSnapshot> {
     signal?.throwIfAborted();
     const repoPath = requestedRepoPath || this.gitService.getRepoPath();
-    if (!repoPath) throw new Error('No repository path set.');
+    if (!repoPath) throw new NativeMessageError('backend.git.noRepositoryPathSet');
     const existing = this.snapshotInFlight.get(repoPath);
     if (existing && !existing.controller.signal.aborted) return existing.observe(signal);
     const repoGeneration = this.repoGeneration;
@@ -250,7 +251,7 @@ export class WorkingTreeService {
       }
     }
 
-    throw new Error('Working tree changed repeatedly while creating a snapshot. Please retry.');
+    throw new NativeMessageError('backend.workingTree.workingTreeChangedRepeatedlyWhileCreatingSnapshotPlease');
   }
 
   private async getStatusSample(repoPath: string, signal?: AbortSignal, priority: 'interactive' | 'background' = 'background'): Promise<StatusSample> {

@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
 import type { HostingAdapterFactory } from '../HostingAdapter';
 import { GitHubAdapter, ForgejoAdapter } from './GitHubAdapter';
 import { GitLabAdapter } from './GitLabAdapter';
@@ -17,7 +18,7 @@ export const createHostingAdapter: HostingAdapterFactory = (connection, credenti
     case 'bitbucket-data-center':
       return new BitbucketDataCenterAdapter(connection, credentials);
     default:
-      throw new Error('Unsupported hosting provider.');
+      throw new NativeMessageError('backend.index.unsupportedHostingProvider');
   }
 };
 export { GitHubAdapter, ForgejoAdapter, GitLabAdapter, BitbucketCloudAdapter, BitbucketDataCenterAdapter };

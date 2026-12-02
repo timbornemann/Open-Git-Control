@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { assertSafeRemoteUrl } from '../main-process/gitCommandArguments';
 
 type ReadGit = (args: string[]) => Promise<string>;
@@ -28,7 +29,8 @@ export async function completeForcePushDestinations(refspecs: string[], remote: 
             .filter(Boolean)
             .map((line) => {
               const [oid, ref] = line.split('\t');
-              if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(oid) || !ref?.startsWith('refs/')) throw new Error('Could not resolve the push destination.');
+              if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(oid) || !ref?.startsWith('refs/'))
+                throw new NativeMessageError('backend.gitPushDestination.couldNotResolvePushDestination');
               return ref;
             }),
         );
@@ -39,16 +41,16 @@ export async function completeForcePushDestinations(refspecs: string[], remote: 
     const resolved = new Set<string>();
     for (const refs of advertised) {
       const matches = refs.filter((ref) => candidates.includes(ref));
-      if (matches.length > 1) throw new Error('The push destination is ambiguous. Specify a fully qualified destination ref.');
+      if (matches.length > 1) throw new NativeMessageError('backend.gitPushDestination.pushDestinationAmbiguousSpecifyFullyQualifiedDestinationRef');
       if (matches.length === 1) resolved.add(matches[0]);
       else {
         const full = (await read(['rev-parse', '--verify', '--symbolic-full-name', source])).trim();
         const namespace = /^(refs\/(?:heads|tags)\/)/.exec(full)?.[1];
-        if (!namespace) throw new Error('Force-with-lease needs a fully qualified push destination.');
+        if (!namespace) throw new NativeMessageError('backend.gitPushDestination.forceLeaseNeedsFullyQualifiedPushDestination');
         resolved.add(`${namespace}${destination}`);
       }
     }
-    if (resolved.size !== 1) throw new Error('Push endpoints resolve different destinations. Specify a fully qualified destination ref.');
+    if (resolved.size !== 1) throw new NativeMessageError('backend.gitPushDestination.pushEndpointsResolveDifferentDestinationsSpecifyFullyQualified');
     result.push(`${source}:${[...resolved][0]}`);
   }
   return result;

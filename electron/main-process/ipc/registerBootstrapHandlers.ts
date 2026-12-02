@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron';
+import { handleNativeRequest } from '../handleNativeRequest';
 import { IpcChannel } from '../../../src/types/ipcContract';
 import type { PreviewSnapshot } from '../../../src/shared/cache/resource';
 import { readSettingsWithMigration } from '../settingsStore';
@@ -12,7 +12,7 @@ const repoKey = (value: string) => {
 };
 
 export function registerBootstrapHandlers() {
-  ipcMain.handle(IpcChannel.AppBootstrap, async () => {
+  handleNativeRequest(IpcChannel.AppBootstrap, async () => {
     const settings = readSettingsWithMigration();
     const repositories = readStoreData();
     const recent = new Set(
@@ -32,7 +32,7 @@ export function registerBootstrapHandlers() {
     );
     return { settings, repositories, snapshots, systemTools: systemToolsService.snapshot() };
   });
-  ipcMain.handle(IpcChannel.AppSavePreviews, async (_event, entries: unknown) => {
+  handleNativeRequest(IpcChannel.AppSavePreviews, async (_event, entries: unknown) => {
     if (!Array.isArray(entries)) return;
     const repositories = new Set(readStoreData().repos.map((repo) => repoKey(repo.path)));
     await savePreviewCache(entries, (entry: PreviewSnapshot) => entry.key[1] !== 'github' && (entry.key[1] === 'planner' || repositories.has(entry.key[2])));

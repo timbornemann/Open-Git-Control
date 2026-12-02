@@ -1,4 +1,7 @@
-import { ipcMain, type IpcMainInvokeEvent, type WebContents } from 'electron';
+import { handleNativeRequest } from '../handleNativeRequest';
+import { nativeErrorMessage, nativeMessage } from '../nativeMessage';
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
+import { type IpcMainInvokeEvent, type WebContents } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { GitService } from '../../GitService';
@@ -32,7 +35,10 @@ const success = <T>(data: T) => ({ success: true as const, data });
 const failure = (error: unknown) =>
   error instanceof ApiError
     ? { success: false as const, error: error.message, code: error.code }
-    : { success: false as const, error: error instanceof Error ? error.message : String(error || 'Unknown error') };
+    : {
+        success: false as const,
+        error: error instanceof Error ? nativeErrorMessage(error) : String(error || nativeMessage('output.projectPlanner.unknownError')),
+      };
 
 const plannerSubscribers = new Set<WebContents>();
 let plannerChangeBroadcasterRegistered = false;
@@ -77,14 +83,14 @@ const syncPlanningWatchers = (): void => {
 export function registerProjectPlannerHandlers({ gitService }: RegisterProjectPlannerHandlersDeps): void {
   ensurePlannerChangeBroadcaster();
   syncPlanningWatchers();
-  ipcMain.handle(IpcChannel.PlannerGetData, async (event: IpcMainInvokeEvent) => {
+  handleNativeRequest(IpcChannel.PlannerGetData, async (event: IpcMainInvokeEvent) => {
     rememberPlannerSubscriber(event);
     const data = await readProjectPlannerDataAsync();
     syncPlanningWatchers();
     return success(data);
   });
 
-  ipcMain.handle(IpcChannel.PlannerEnsureRepositoryProject, async (_event: unknown, repoPath: string) => {
+  handleNativeRequest(IpcChannel.PlannerEnsureRepositoryProject, async (_event: unknown, repoPath: string) => {
     try {
       return success(ensureRepositoryProject(repoPath));
     } catch (error) {
@@ -92,7 +98,7 @@ export function registerProjectPlannerHandlers({ gitService }: RegisterProjectPl
     }
   });
 
-  ipcMain.handle(IpcChannel.PlannerCreateProject, async (_event: unknown, input: { name: string; description?: string }) => {
+  handleNativeRequest(IpcChannel.PlannerCreateProject, async (_event: unknown, input: { name: string; description?: string }) => {
     try {
       return success(createPlannedProject(input));
     } catch (error) {
@@ -100,7 +106,7 @@ export function registerProjectPlannerHandlers({ gitService }: RegisterProjectPl
     }
   });
 
-  ipcMain.handle(IpcChannel.PlannerUpdateProject, async (_event: unknown, projectId: string, input: { name?: string; description?: string }) => {
+  handleNativeRequest(IpcChannel.PlannerUpdateProject, async (_event: unknown, projectId: string, input: { name?: string; description?: string }) => {
     try {
       return success(updatePlannerProject(projectId, input));
     } catch (error) {
@@ -108,7 +114,7 @@ export function registerProjectPlannerHandlers({ gitService }: RegisterProjectPl
     }
   });
 
-  ipcMain.handle(IpcChannel.PlannerDeleteProject, async (_event: unknown, projectId: string) => {
+  handleNativeRequest(IpcChannel.PlannerDeleteProject, async (_event: unknown, projectId: string) => {
     try {
       deletePlannerProject(projectId);
       return success(true);
@@ -117,7 +123,7 @@ export function registerProjectPlannerHandlers({ gitService }: RegisterProjectPl
     }
   });
 
-  ipcMain.handle(IpcChannel.PlannerDeleteRepositoryProjectByPath, async (_event: unknown, repoPath: string) => {
+  handleNativeRequest(IpcChannel.PlannerDeleteRepositoryProjectByPath, async (_event: unknown, repoPath: string) => {
     try {
       return success(deleteRepositoryPlannerProjectByPath(repoPath));
     } catch (error) {
@@ -125,7 +131,7 @@ export function registerProjectPlannerHandlers({ gitService }: RegisterProjectPl
     }
   });
 
-  ipcMain.handle(IpcChannel.PlannerCreateItem, async (_event: unknown, projectId: string, input: Record<string, unknown>) => {
+  handleNativeRequest(IpcChannel.PlannerCreateItem, async (_event: unknown, projectId: string, input: Record<string, unknown>) => {
     try {
       return success(createPlannerItem(projectId, input as never));
     } catch (error) {
@@ -133,7 +139,7 @@ export function registerProjectPlannerHandlers({ gitService }: RegisterProjectPl
     }
   });
 
-  ipcMain.handle(IpcChannel.PlannerUpdateItem, async (_event: unknown, itemId: string, input: Record<string, unknown>) => {
+  handleNativeRequest(IpcChannel.PlannerUpdateItem, async (_event: unknown, itemId: string, input: Record<string, unknown>) => {
     try {
       return success(updatePlannerItem(itemId, input as never));
     } catch (error) {
@@ -141,7 +147,7 @@ export function registerProjectPlannerHandlers({ gitService }: RegisterProjectPl
     }
   });
 
-  ipcMain.handle(IpcChannel.PlannerDeleteItem, async (_event: unknown, itemId: string) => {
+  handleNativeRequest(IpcChannel.PlannerDeleteItem, async (_event: unknown, itemId: string) => {
     try {
       deletePlannerItem(itemId);
       return success(true);
@@ -150,7 +156,7 @@ export function registerProjectPlannerHandlers({ gitService }: RegisterProjectPl
     }
   });
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.PlannerMaterializeProject,
     async (event: IpcMainInvokeEvent, projectId: string, parentDirectory: string, requestedFolderName: string) => {
       let targetPath: string | null = null;
@@ -159,21 +165,21 @@ export function registerProjectPlannerHandlers({ gitService }: RegisterProjectPl
       let repoStoreUpdated = false;
       try {
         const projectBeforeConversion = readProjectPlannerData().projects.find((project) => project.id === projectId);
-        if (!projectBeforeConversion) throw new Error('Project not found.');
-        if (projectBeforeConversion.kind !== 'planned') throw new Error('Project already has a repository.');
+        if (!projectBeforeConversion) throw new NativeMessageError('backend.projectPlanner.projectNotFound');
+        if (projectBeforeConversion.kind !== 'planned') throw new NativeMessageError('backend.projectPlanner.projectAlreadyHasRepository');
 
         const requestedParentPath = String(parentDirectory || '').trim();
-        if (!requestedParentPath) throw new Error('Selected parent directory is required.');
+        if (!requestedParentPath) throw new NativeMessageError('backend.projectPlanner.selectedParentDirectoryRequired');
         const parentPath = getAuthorizedProjectParentDirectory(event?.sender?.id, requestedParentPath);
-        if (!parentPath) throw new Error('Selected parent directory is not authorized. Please choose it again.');
+        if (!parentPath) throw new NativeMessageError('backend.projectPlanner.selectedParentDirectoryNotAuthorizedPleaseChooseIt');
 
         const folderName = validateProjectFolderName(requestedFolderName);
         targetPath = path.resolve(parentPath, folderName);
         if (path.dirname(targetPath) !== parentPath) {
-          throw new Error('Project folder must be created directly inside the selected directory.');
+          throw new NativeMessageError('backend.projectPlanner.projectFolderMustCreatedDirectlyInsideSelectedDirectory');
         }
         if (fs.existsSync(targetPath)) {
-          throw new Error('A file or folder with this name already exists.');
+          throw new NativeMessageError('backend.projectPlanner.fileFolderNameAlreadyExists');
         }
 
         fs.mkdirSync(targetPath);

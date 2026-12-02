@@ -1,3 +1,4 @@
+import { nativeErrorMessage } from '../main-process/nativeMessage';
 import { nativeText } from '../../src/shared/nativeTranslation';
 import type { AppLanguage } from '../../src/shared/languages';
 import type { AppSettings } from '../settings';
@@ -93,7 +94,7 @@ export async function generateReleaseNotes(
     const markdown = stripEmptyBreakingChangesSections(result);
     if (markdown) return { markdown, source: 'ai' };
   } catch (error: unknown) {
-    providerFailure = error instanceof Error ? error.message : providerFailure;
+    providerFailure = error instanceof Error ? nativeErrorMessage(error, params.language) : providerFailure;
   }
 
   return {

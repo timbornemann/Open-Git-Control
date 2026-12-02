@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitService } from '../GitService';
 import type { CommitRecord, TreeEntry } from './AnalyticsTypes';
 import { AnalyticsLogParser, LOG_FORMAT, parseTree } from './AnalyticsParsing';
@@ -56,7 +57,7 @@ export class AnalyticsGit {
     const file = (await this.text(['rev-parse', '--path-format=absolute', '--git-path', 'info/attributes'])).trim();
     let attributes = '';
     if (fs.existsSync(file)) {
-      if (fs.statSync(file).size > 4 * 1024 * 1024) throw new Error('Repository attributes are too large to capture safely.');
+      if (fs.statSync(file).size > 4 * 1024 * 1024) throw new NativeMessageError('backend.analyticsGit.repositoryAttributesTooLargeCaptureSafely');
       attributes = digest(fs.readFileSync(file).toString('base64'));
     }
     const version = await (this.versionPromise ??= this.text(['version']));
@@ -74,7 +75,7 @@ export class AnalyticsGit {
     let bytes = 0;
     await this.stream(['cat-file', 'blob', oid], (chunk) => {
       bytes += chunk.length;
-      if (bytes > maxBytes) throw new Error('Analytics configuration file is too large.');
+      if (bytes > maxBytes) throw new NativeMessageError('backend.analyticsGit.analyticsConfigurationFileTooLarge');
       chunks.push(chunk);
     });
     return Buffer.concat(chunks);
@@ -82,7 +83,7 @@ export class AnalyticsGit {
   async membership(roots: string[]): Promise<string[]> {
     if (!roots.length) return [];
     const values = (await this.text(['rev-list', '--stdin'], roots.join('\n') + '\n')).trim().split(/\r?\n/).filter(Boolean);
-    if (values.some((value) => !/^[0-9a-f]{40,64}$/.test(value))) throw new Error('Invalid analytics commit list.');
+    if (values.some((value) => !/^[0-9a-f]{40,64}$/.test(value))) throw new NativeMessageError('backend.analyticsGit.invalidAnalyticsCommitList');
     return values;
   }
   async commits(hashes: string[], onCommit: (record: CommitRecord) => void, afterChunk?: () => Promise<void>): Promise<void> {

@@ -1,3 +1,5 @@
+import { nativeMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { physicalPathKey } from '../git/RepositoryCommonDirectory';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -8,14 +10,14 @@ import { branchFileDigest, branchFileOid, changeDiffOptions, type BranchChangeSt
 import { workDigest } from './PlannerWorkStore';
 
 export async function inspectChangeTarget(git: WorkGit, repo: string, target: BranchChangeTarget, state: BranchChangeState) {
-  if (!target || !['existing', 'create', 'detached'].includes(target.kind)) throw new Error('Invalid checkout target.');
+  if (!target || !['existing', 'create', 'detached'].includes(target.kind)) throw new NativeMessageError('backend.branchChangeGit.invalidCheckoutTarget');
   const ref = target.kind === 'detached' ? target.ref : target.branch;
-  if (!ref || ref.startsWith('-') || /[\0\r\n]/.test(ref)) throw new Error('Invalid checkout target.');
+  if (!ref || ref.startsWith('-') || /[\0\r\n]/.test(ref)) throw new NativeMessageError('backend.branchChangeGit.invalidCheckoutTarget');
   if (target.kind !== 'detached') await git.run(repo, ['check-ref-format', '--branch', target.branch]);
   const existing = target.kind === 'detached' ? '' : await workSha(git, repo, `refs/heads/${target.branch}`);
-  if (target.kind === 'create' && existing) throw new Error('The branch name is already in use.');
+  if (target.kind === 'create' && existing) throw new NativeMessageError('backend.branchChangeGit.branchNameAlreadyInUse');
   const sha = target.kind === 'create' ? await workSha(git, repo, target.startPoint) : target.kind === 'detached' ? await workSha(git, repo, ref) : existing;
-  if (!sha) throw new Error('The checkout target is missing. Refresh the branch list.');
+  if (!sha) throw new NativeMessageError('backend.branchChangeGit.checkoutTargetMissingRefreshBranchList');
   let directory = '';
   let occupied: string | undefined;
   for (const token of state.worktrees.split('\0')) {
@@ -34,23 +36,23 @@ export function safeBranchChangeGit(git: CommitEditGit): CommitEditGit {
 }
 export async function branchChangeBlocks(git: WorkGit, repo: string, state: BranchChangeState) {
   const blocks: string[] = [];
-  if (!state.head) blocks.push('Create the initial commit before parking changes.');
+  if (!state.head) blocks.push(nativeMessage('output.branchChangeGit.createInitialCommitBeforeParkingChanges'));
   if (state.identities.some(([, digest]) => typeof digest === 'string' && digest.startsWith('directory:')))
-    blocks.push('Handle modified submodules or nested repositories before parking changes.');
+    blocks.push(nativeMessage('output.branchChangeGit.handleModifiedSubmodulesNestedRepositoriesBeforeParkingChanges'));
   // The verified per-worktree Git directory is already in the snapshot. Avoid
   // starting a separate Git process for every operation marker on each check.
   if (WORK_OPERATION_MARKERS.some((name) => fs.existsSync(path.join(state.gitDir, name)))) {
-    blocks.push('Finish the active Git operation first.');
+    blocks.push(nativeMessage('output.branchChangeGit.finishActiveGitOperationFirst'));
   }
   if (state.files.some((file) => file.index === 'U' || file.worktree === 'U' || ['AA', 'DD'].includes(file.index + file.worktree)))
-    blocks.push('Resolve existing conflicts first.');
+    blocks.push(nativeMessage('output.branchChangeGit.resolveExistingConflictsFirst'));
   const porcelain = await git.run(repo, ['status', '--porcelain=v2', '-z', '--untracked-files=no']);
   if (
     porcelain
       .split('\0')
       .some((row) => (/^[12] /.test(row) && /^S.[^.]/.test(row.split(' ')[2] || '')) || (/^[12] /.test(row) && /^S..[^.]/.test(row.split(' ')[2] || '')))
   )
-    blocks.push('Commit or stash changes inside modified submodules first.');
+    blocks.push(nativeMessage('output.branchChangeGit.commitStashChangesInsideModifiedSubmodulesFirst'));
   return blocks;
 }
 export function changeCheckoutArgs(target: BranchChangeTarget) {
@@ -91,14 +93,16 @@ export async function savedChangeFiles(git: WorkGit, repo: string, oid: string) 
   return { files: [...files.values()], parents };
 }
 export async function verifyChangeStash(git: CommitEditGit, repo: string, oid: string, state: BranchChangeState) {
-  if ((await workSha(git, repo, `${oid}^1`)) !== state.head) throw new Error('The stash base changed during creation.');
+  if ((await workSha(git, repo, `${oid}^1`)) !== state.head) throw new NativeMessageError('backend.branchChangeGit.stashBaseChangedDuringCreation');
   const work = await git.run(repo, ['diff', ...changeDiffOptions, `${oid}^1`, oid]);
   const index = await git.run(repo, ['diff', ...changeDiffOptions, `${oid}^1`, `${oid}^2`]);
-  if (workDigest(work) !== state.workPatch || workDigest(index) !== state.indexPatch) throw new Error('The saved changes differ from the reviewed state.');
+  if (workDigest(work) !== state.workPatch || workDigest(index) !== state.indexPatch)
+    throw new NativeMessageError('backend.branchChangeGit.savedChangesDifferFromReviewedState');
   const untracked = state.files.filter((file) => file.index === '?');
   const extra = await workSha(git, repo, `${oid}^3`);
   const paths = extra ? (await git.run(repo, ['ls-tree', '-r', '--name-only', '-z', extra])).split('\0').filter(Boolean).sort() : [];
-  if (workDigest(paths) !== workDigest(untracked.map((file) => file.path).sort())) throw new Error('The saved new files differ from the reviewed state.');
+  if (workDigest(paths) !== workDigest(untracked.map((file) => file.path).sort()))
+    throw new NativeMessageError('backend.branchChangeGit.savedNewFilesDifferFromReviewedState');
   const saved = extra ? (await git.run(repo, ['ls-tree', '-r', '-z', extra])).split('\0').filter(Boolean) : [];
   for (const file of untracked) {
     const oid = saved
@@ -106,12 +110,12 @@ export async function verifyChangeStash(git: CommitEditGit, repo: string, oid: s
       ?.split('\t')[0]
       .split(' ')[2];
     if (oid !== state.identities.find(([name]) => name === file.path)?.[2])
-      throw new Error('A new file changed while the stash was created. The stash is retained.');
+      throw new NativeMessageError('backend.branchChangeGit.newFileChangedWhileStashCreatedStashRetained');
   }
 }
 /** A successful apply must still be present before its only backup is removed. All checks are read-only. */
 export async function verifyRestoredChange(git: CommitEditGit, repo: string, oid: string, head: string) {
-  if ((await workSha(git, repo, 'HEAD')) !== head) throw new Error('The branch changed during restoration.');
+  if ((await workSha(git, repo, 'HEAD')) !== head) throw new NativeMessageError('backend.branchChangeGit.branchChangedDuringRestoration');
   for (const [options, target] of [
     [[], oid],
     [['--cached'], `${oid}^2`],
@@ -126,6 +130,6 @@ export async function verifyRestoredChange(git: CommitEditGit, repo: string, oid
     const relative = row.slice(row.indexOf('\t') + 1);
     const expected = row.split('\t')[0].split(' ')[2];
     const actual = await branchFileDigest(repo, relative, format);
-    if ((await branchFileOid(git, repo, relative, actual)) !== expected) throw new Error('A restored new file changed.');
+    if ((await branchFileOid(git, repo, relative, actual)) !== expected) throw new NativeMessageError('backend.branchChangeGit.restoredNewFileChanged');
   }
 }

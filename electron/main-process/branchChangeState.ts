@@ -1,3 +1,5 @@
+import { nativeMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -12,10 +14,11 @@ export async function branchFileDigest(repo: string, relative: string, format = 
   const root = fs.realpathSync(repo);
   const file = path.resolve(root, relative);
   const inside = path.relative(root, file);
-  if (!inside || inside === '..' || inside.startsWith(`..${path.sep}`) || path.isAbsolute(inside)) throw new Error('Unsafe working-tree path.');
+  if (!inside || inside === '..' || inside.startsWith(`..${path.sep}`) || path.isAbsolute(inside))
+    throw new NativeMessageError('backend.branchChangeState.unsafeWorkingTreePath');
   let parent = path.dirname(file);
   while (parent !== root) {
-    if (fs.existsSync(parent) && fs.lstatSync(parent).isSymbolicLink()) throw new Error('Redirected working-tree path.');
+    if (fs.existsSync(parent) && fs.lstatSync(parent).isSymbolicLink()) throw new NativeMessageError('backend.branchChangeState.redirectedWorkingTreePath');
     parent = path.dirname(parent);
   }
   try {
@@ -42,7 +45,7 @@ export async function branchFileDigest(repo: string, relative: string, format = 
         !opened.isFile() ||
         physicalPathKey(fs.realpathSync(path.dirname(file))) !== physicalPathKey(path.dirname(file))
       )
-        throw new Error('The file path changed during inspection.');
+        throw new NativeMessageError('backend.branchChangeState.filePathChangedDuringInspection');
       for await (const chunk of handle.createReadStream({ autoClose: false })) {
         hash.update(chunk);
         blob.update(chunk);
@@ -71,7 +74,7 @@ export function branchChangeFiles(status: string): BranchChangeFile[] {
 }
 export const changeDiffOptions = ['--binary', '--no-ext-diff', '--no-textconv', '--no-renames'];
 export async function readBranchChangeState(git: WorkGit, repo: string, progress?: BranchChangeReporter) {
-  progress?.('Reading repository and worktrees', { phase: 'repository' });
+  progress?.(nativeMessage('output.branchChangeState.readingRepositoryAndWorktrees'), { phase: 'repository' });
   const head = await workSha(git, repo, 'HEAD');
   const branch = (await git.run(repo, ['symbolic-ref', '--quiet', '--short', 'HEAD']).catch(() => '')).trim();
   const status = await git.run(repo, ['status', '--porcelain=v1', '-z', '--untracked-files=all']);
@@ -83,7 +86,12 @@ export async function readBranchChangeState(git: WorkGit, repo: string, progress
   let lastUpdate = 0;
   for (const file of files) {
     if (!identities.length || Date.now() - lastUpdate >= 150) {
-      progress?.('Checking changed file contents', { phase: 'files', processedFiles: identities.length, totalFiles: files.length, path: file.path });
+      progress?.(nativeMessage('output.branchChangeState.checkingChangedFileContents'), {
+        phase: 'files',
+        processedFiles: identities.length,
+        totalFiles: files.length,
+        path: file.path,
+      });
       lastUpdate = Date.now();
     }
     const identity = await branchFileDigest(repo, file.path, format);
@@ -91,14 +99,14 @@ export async function readBranchChangeState(git: WorkGit, repo: string, progress
     const blob = file.index === '?' ? await branchFileOid(git, repo, file.path, identity) : 'blob' in identity ? identity.blob : '';
     identities.push([file.path, identity.digest, blob]);
   }
-  progress?.('Checking changed file contents', { phase: 'files', processedFiles: files.length, totalFiles: files.length });
+  progress?.(nativeMessage('output.branchChangeState.checkingChangedFileContents'), { phase: 'files', processedFiles: files.length, totalFiles: files.length });
   if (files.some((file) => file.index === 'D' || file.worktree === 'D')) {
     for (const options of [[], ['--cached']]) {
       const rows = (await git.run(repo, ['diff', ...options, '--numstat', '--no-renames', '--no-ext-diff', '--no-textconv', '-z'])).split('\0');
       for (const file of files) file.binary ||= rows.includes(`-\t-\t${file.path}`);
     }
   }
-  progress?.('Checking index and working changes', { phase: 'safety' });
+  progress?.(nativeMessage('output.branchChangeState.checkingIndexAndWorkingChanges'), { phase: 'safety' });
   const index = await git.run(repo, ['ls-files', '--stage', '-z']);
   const workPatch = head ? await git.run(repo, ['diff', ...changeDiffOptions, head]) : '';
   const indexPatch = head ? await git.run(repo, ['diff', '--cached', ...changeDiffOptions, head]) : '';

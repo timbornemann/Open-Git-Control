@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { HostedRepositoryRef, RepositoryEndpoint } from '../../src/types/hostingDtos';
 import { assertSafeGitRemoteTransport } from './GitRemoteTransportSafety';
 import type {
@@ -22,34 +23,35 @@ export function remoteName(value: unknown): string {
     value.includes('..') ||
     value.endsWith('/')
   )
-    throw new Error('Invalid remote name.');
+    throw new NativeMessageError('backend.remoteTransferValidation.invalidRemoteName');
   return value;
 }
 
 export function remoteUrl(value: unknown): string {
   if (typeof value !== 'string' || !value.trim() || value.length > 4_096 || hasControls(value) || value.startsWith('-'))
-    throw new Error('Invalid Git remote URL.');
+    throw new NativeMessageError('backend.remoteTransferValidation.invalidGitRemoteURL');
   const url = value.trim();
-  if (url.startsWith('-')) throw new Error('Invalid Git remote URL.');
+  if (url.startsWith('-')) throw new NativeMessageError('backend.remoteTransferValidation.invalidGitRemoteURL');
   assertSafeGitRemoteTransport(url);
   const scheme = /^([a-z][a-z0-9+.-]*):\/\//i.exec(url)?.[1]?.toLowerCase();
-  if (scheme && !['https', 'http', 'ssh', 'git', 'file', 'ftp', 'ftps'].includes(scheme)) throw new Error('Unsupported Git remote transport.');
+  if (scheme && !['https', 'http', 'ssh', 'git', 'file', 'ftp', 'ftps'].includes(scheme))
+    throw new NativeMessageError('backend.gitRemoteTransportSafety.unsupportedGitRemoteTransport');
   if (scheme) {
     const parsed = new URL(url);
     if ((['http', 'https', 'ftp', 'ftps'].includes(scheme) && parsed.username) || parsed.password || parsed.search || parsed.hash)
-      throw new Error('Use a credential-free remote URL and bind a hosting account instead.');
+      throw new NativeMessageError('backend.remoteTransferValidation.useCredentialFreeRemoteURLAndBindHosting');
   }
   return url;
 }
 
 export function refName(value: unknown): string {
   if (typeof value !== 'string' || !value || value.length > 1_024 || hasControls(value) || /[\s~^:?*\[\\]/.test(value) || value.startsWith('-'))
-    throw new Error('Invalid branch or tag name.');
+    throw new NativeMessageError('backend.remoteTransferValidation.invalidBranchTagName');
   return value;
 }
 
 export function remoteFetchArguments(name: string, tagsOnly: boolean): string[] {
-  if (typeof tagsOnly !== 'boolean') throw new Error('Invalid fetch mode.');
+  if (typeof tagsOnly !== 'boolean') throw new NativeMessageError('backend.remoteTransferValidation.invalidFetchMode');
   return [
     'fetch',
     '--prune',
@@ -63,7 +65,7 @@ export function remoteFetchArguments(name: string, tagsOnly: boolean): string[] 
 
 export function remoteFetchConfiguration(name: string, options: { tagsOnly?: boolean; includeTags?: boolean }) {
   remoteName(name);
-  if (options.includeTags && options.tagsOnly) throw new Error('Tag-only and combined fetch modes cannot be used together.');
+  if (options.includeTags && options.tagsOnly) throw new NativeMessageError('backend.remoteTransferValidation.tagOnlyAndCombinedFetchModesCannotUsed');
   const args = remoteFetchArguments(name, options.tagsOnly === true);
   if (options.includeTags) args.splice(1, 0, '--atomic', '--no-prune-tags');
   // Append a process-local mapping without replacing configured branch fetches,
@@ -75,27 +77,28 @@ export function remoteFetchConfiguration(name: string, options: { tagsOnly?: boo
 
 function repositoryRef(value: unknown): HostedRepositoryRef | undefined {
   if (value === undefined || value === null) return undefined;
-  if (typeof value !== 'object') throw new Error('Invalid hosted repository binding.');
+  if (typeof value !== 'object') throw new NativeMessageError('backend.remoteTransferValidation.invalidHostedRepositoryBinding');
   const candidate = value as HostedRepositoryRef;
   if (
     ![candidate.connectionId, candidate.repositoryId, candidate.fullPath].every(
       (field) => typeof field === 'string' && field.length > 0 && field.length <= 2_048 && !hasControls(field),
     )
   )
-    throw new Error('Invalid hosted repository binding.');
+    throw new NativeMessageError('backend.remoteTransferValidation.invalidHostedRepositoryBinding');
   return { connectionId: candidate.connectionId, repositoryId: candidate.repositoryId, fullPath: candidate.fullPath };
 }
 
 function stringList(value: unknown, normalize: (value: unknown) => string, limit: number): string[] {
-  if (!Array.isArray(value) || value.length > limit) throw new Error('Invalid remote preference list.');
+  if (!Array.isArray(value) || value.length > limit) throw new NativeMessageError('backend.remoteTransferValidation.invalidRemotePreferenceList');
   return [...new Set(value.map(normalize))];
 }
 
 function endpointBindings(value: unknown): RepositoryEndpoint[] {
-  if (!Array.isArray(value) || value.length > 128) throw new Error('Invalid endpoint bindings.');
+  if (!Array.isArray(value) || value.length > 128) throw new NativeMessageError('backend.remoteTransferValidation.invalidEndpointBindings');
   const bindings = value.map((binding) => {
-    if (!binding || typeof binding !== 'object') throw new Error('Invalid endpoint binding.');
-    if (binding.credentialMode !== undefined && !['hosting', 'system'].includes(binding.credentialMode)) throw new Error('Invalid endpoint credential mode.');
+    if (!binding || typeof binding !== 'object') throw new NativeMessageError('backend.remoteTransferValidation.invalidEndpointBinding');
+    if (binding.credentialMode !== undefined && !['hosting', 'system'].includes(binding.credentialMode))
+      throw new NativeMessageError('backend.remoteTransferValidation.invalidEndpointCredentialMode');
     return {
       remoteName: remoteName(binding.remoteName),
       url: remoteUrl(binding.url),
@@ -104,26 +107,27 @@ function endpointBindings(value: unknown): RepositoryEndpoint[] {
     };
   });
   const keys = bindings.map((binding) => `${binding.remoteName}\0${binding.url}`);
-  if (new Set(keys).size !== keys.length) throw new Error('An endpoint can only be bound to one hosting account.');
+  if (new Set(keys).size !== keys.length) throw new NativeMessageError('backend.remoteTransferValidation.endpointCanOnlyBoundOneHostingAccount');
   return bindings;
 }
 
 function objectEntries(value: unknown, limit: number, description: string): [string, unknown][] {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`Invalid ${description}.`);
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new NativeMessageError('backend.remoteTransferValidation.invalidDescription', { description });
   const entries = Object.entries(value);
-  if (entries.length > limit) throw new Error(`Too many ${description}.`);
+  if (entries.length > limit) throw new NativeMessageError('backend.remoteTransferValidation.tooManyDescription', { description });
   return entries;
 }
 
 function selectionAction(value: string): RemoteTransferAction {
-  if (!['fetch', 'pull', 'push'].includes(value)) throw new Error('Invalid transfer selection action.');
+  if (!['fetch', 'pull', 'push'].includes(value)) throw new NativeMessageError('backend.remoteTransferValidation.invalidTransferSelectionAction');
   return value as RemoteTransferAction;
 }
 
 function normalizeSelectionModes(value: unknown): Partial<Record<RemoteTransferAction, RemoteSelectionMode>> {
   return Object.fromEntries(
     objectEntries(value, 3, 'selection modes').map(([action, mode]) => {
-      if (mode !== 'remember' && mode !== 'ask') throw new Error('Invalid transfer selection mode.');
+      if (mode !== 'remember' && mode !== 'ask') throw new NativeMessageError('backend.remoteTransferValidation.invalidTransferSelectionMode');
       return [selectionAction(action), mode];
     }),
   );
@@ -135,19 +139,21 @@ function normalizeSelectionSnapshots(value: unknown): Partial<Record<RemoteTrans
       selectionAction(action);
       const input = value as RemoteSelectionSnapshot;
       if (!input || typeof input !== 'object' || !Array.isArray(input.remotes) || !input.remotes.length || input.remotes.length > 32)
-        throw new Error('Invalid transfer selection snapshot.');
-      if (action !== 'push' && input.remotes.length !== 1) throw new Error('A source selection must contain exactly one remote.');
+        throw new NativeMessageError('backend.remoteTransferValidation.invalidTransferSelectionSnapshot');
+      if (action !== 'push' && input.remotes.length !== 1)
+        throw new NativeMessageError('backend.remoteTransferValidation.sourceSelectionMustContainExactlyOneRemote');
       const remotes = input.remotes.map((remote) => {
-        if (!remote || typeof remote !== 'object') throw new Error('Invalid transfer selection remote.');
+        if (!remote || typeof remote !== 'object') throw new NativeMessageError('backend.remoteTransferValidation.invalidTransferSelectionRemote');
         const name = remoteName(remote.name);
         const urls = stringList(remote.urls, remoteUrl, 128);
-        if (!urls.length) throw new Error('A selected remote needs a URL.');
+        if (!urls.length) throw new NativeMessageError('backend.remoteTransferValidation.selectedRemoteNeedsURL');
         const bindings = endpointBindings(remote.bindings);
         if (bindings.some((binding) => binding.remoteName !== name || !urls.includes(binding.url)))
-          throw new Error('Selection binding does not match its endpoint.');
+          throw new NativeMessageError('backend.remoteTransferValidation.selectionBindingDoesNotMatchEndpoint');
         return { name, urls, bindings };
       });
-      if (new Set(remotes.map((remote) => remote.name)).size !== remotes.length) throw new Error('Duplicate selected remote.');
+      if (new Set(remotes.map((remote) => remote.name)).size !== remotes.length)
+        throw new NativeMessageError('backend.remoteTransferValidation.duplicateSelectedRemote');
       return [action, { remotes }];
     }),
   );
@@ -167,14 +173,15 @@ function normalizePushBranchMappings(value: unknown): Record<string, Record<stri
 }
 
 export function normalizeRemotePreferences(value: unknown): RemotePreferences {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid remote preferences.');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new NativeMessageError('backend.remoteTransferValidation.invalidRemotePreferences');
   const input = value as RemotePreferences;
   const result: RemotePreferences = {};
   if (input.hostingRemote !== undefined) result.hostingRemote = remoteName(input.hostingRemote);
   if (input.fetchRemote !== undefined) result.fetchRemote = remoteName(input.fetchRemote);
   if (input.pullRemote !== undefined) result.pullRemote = remoteName(input.pullRemote);
   if (input.pullStrategy !== undefined) {
-    if (!['default', 'rebase', 'merge', 'ff-only'].includes(input.pullStrategy)) throw new Error('Invalid pull strategy.');
+    if (!['default', 'rebase', 'merge', 'ff-only'].includes(input.pullStrategy))
+      throw new NativeMessageError('backend.remoteTransferValidation.invalidPullStrategy');
     result.pullStrategy = input.pullStrategy;
   }
   if (input.selectionModes !== undefined) result.selectionModes = normalizeSelectionModes(input.selectionModes);
@@ -185,13 +192,14 @@ export function normalizeRemotePreferences(value: unknown): RemotePreferences {
   if (input.pushRemotes !== undefined) result.pushRemotes = stringList(input.pushRemotes, remoteName, 32);
   if (input.bindings !== undefined) result.bindings = endpointBindings(input.bindings);
   if (input.profiles !== undefined) {
-    if (!Array.isArray(input.profiles) || input.profiles.length > 32) throw new Error('Invalid push profiles.');
+    if (!Array.isArray(input.profiles) || input.profiles.length > 32) throw new NativeMessageError('backend.remoteTransferValidation.invalidPushProfiles');
     const ids = new Set<string>();
     result.profiles = input.profiles.map((profile) => {
       if (typeof profile.id !== 'string' || !/^[a-z0-9_-]{1,128}$/i.test(profile.id) || ids.has(profile.id))
-        throw new Error('Invalid push profile identifier.');
+        throw new NativeMessageError('backend.remoteTransferValidation.invalidPushProfileIdentifier');
       ids.add(profile.id);
-      if (typeof profile.name !== 'string' || !profile.name.trim() || profile.name.length > 128) throw new Error('Invalid push profile name.');
+      if (typeof profile.name !== 'string' || !profile.name.trim() || profile.name.length > 128)
+        throw new NativeMessageError('backend.remoteTransferValidation.invalidPushProfileName');
       return {
         id: profile.id,
         name: profile.name.trim(),
@@ -204,17 +212,17 @@ export function normalizeRemotePreferences(value: unknown): RemotePreferences {
   }
   if (input.activeProfileId !== undefined) {
     if (typeof input.activeProfileId !== 'string' || !result.profiles?.some((profile) => profile.id === input.activeProfileId))
-      throw new Error('Unknown active push profile.');
+      throw new NativeMessageError('backend.remoteTransferValidation.unknownActivePushProfile');
     result.activeProfileId = input.activeProfileId;
   }
   return result;
 }
 
 export function normalizeTargetBranches(value: unknown, names: string[]): Record<string, string> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid target branch mapping.');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new NativeMessageError('backend.remoteTransferValidation.invalidTargetBranchMapping');
   const entries = Object.entries(value);
   if (entries.length > 32 || entries.some(([name]) => !names.includes(remoteName(name))))
-    throw new Error('Target branch mapping references an unselected remote.');
+    throw new NativeMessageError('backend.remoteTransferValidation.targetBranchMappingReferencesUnselectedRemote');
   return Object.fromEntries(entries.map(([name, branch]) => [name, refName(branch)]));
 }
 
@@ -236,21 +244,22 @@ export function resolvePushTargetUrls(value: unknown, snapshot: GitRemoteSnapsho
   const selections = value === undefined ? [] : objectEntries(value, 32, 'push target URL selections');
   const overrides = Object.fromEntries(
     selections.map(([name, urls]) => {
-      if (!names.includes(remoteName(name))) throw new Error('Push URL selection references an unselected remote.');
+      if (!names.includes(remoteName(name))) throw new NativeMessageError('backend.remoteTransferValidation.pushURLSelectionReferencesUnselectedRemote');
       const selected = stringList(urls, remoteUrl, 128);
-      if (!selected.length) throw new Error('A push URL selection cannot be empty.');
+      if (!selected.length) throw new NativeMessageError('backend.remoteTransferValidation.pushURLSelectionCannotEmpty');
       return [name, selected];
     }),
   );
   return Object.fromEntries(
     [...new Set(names.map(remoteName))].map((name) => {
       const remote = snapshot.remotes.find((candidate) => candidate.name === name);
-      if (!remote) throw new Error('Unknown push remote.');
+      if (!remote) throw new NativeMessageError('backend.createPushPlan.unknownPushRemote');
       const nativeUrls = [...new Set(remote.pushUrls.map(remoteUrl))];
       const urls = Object.hasOwn(overrides, name) ? overrides[name] : nativeUrls;
-      if (!urls.length || urls.some((url) => !nativeUrls.includes(url))) throw new Error('Selected push URL does not belong to this remote.');
+      if (!urls.length || urls.some((url) => !nativeUrls.includes(url)))
+        throw new NativeMessageError('backend.remoteTransferValidation.selectedPushURLDoesNotBelongRemote');
       if (!snapshot.supportsPushUrlIsolation && remote.pushUrls.length > 1 && urls.length !== nativeUrls.length)
-        throw new Error('Targeted push URL selection requires isolated push URLs. Configure separate named remotes or update Git.');
+        throw new NativeMessageError('backend.remoteTransferValidation.targetedPushURLSelectionRequiresIsolatedPushURLs');
       return [name, urls];
     }),
   );
@@ -260,7 +269,7 @@ export function resolvePushTargetUrls(value: unknown, snapshot: GitRemoteSnapsho
 export function gitConfigurationEnvironment(entries: [string, string][], base: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   const env = { ...base };
   let count = Number(env.GIT_CONFIG_COUNT ?? 0);
-  if (!Number.isInteger(count) || count < 0 || count > 256) throw new Error('Invalid Git runtime configuration.');
+  if (!Number.isInteger(count) || count < 0 || count > 256) throw new NativeMessageError('backend.remoteTransferValidation.invalidGitRuntimeConfiguration');
   for (const [key, value] of entries) {
     env[`GIT_CONFIG_KEY_${count}`] = key;
     env[`GIT_CONFIG_VALUE_${count}`] = value;

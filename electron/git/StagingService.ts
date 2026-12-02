@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitRunner } from './GitRunner';
 import type { CommitEditGit } from './CommitEditGit';
 import { CommitService } from './CommitService';
@@ -66,7 +67,7 @@ export class StagingService {
   }
 
   stageCommandAtPath(repo: string, args: string[], assertReady?: () => void): Promise<string> {
-    if (args[0] !== 'add') return Promise.reject(new Error('Expected a staging command.'));
+    if (args[0] !== 'add') return Promise.reject(new NativeMessageError('backend.staging.expectedStagingCommand'));
     return this.execute(
       repo,
       async (git) => {

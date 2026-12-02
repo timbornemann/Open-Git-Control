@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomBytes } from 'crypto';
 import { createServer, type Server } from 'http';
 import * as fs from 'fs';
@@ -19,7 +20,7 @@ export type GitCredentialIdentity = { username: string; password: string; isCurr
 function destination(value: string): string {
   const url = new URL(value);
   if (url.protocol !== 'https:' || url.password || url.search || url.hash)
-    throw new Error('Account credentials can only be supplied to an exact HTTPS Git endpoint.');
+    throw new NativeMessageError('backend.hostingCredentialBridge.accountCredentialsCanOnlySuppliedExactHTTPSGit');
   url.username = '';
   return url.href.replace(/\/+$/, '').replace(/\.git$/, '');
 }
@@ -27,7 +28,8 @@ function destination(value: string): string {
 function configEnvironment(base: NodeJS.ProcessEnv, helper: string, urls: string[]): NodeJS.ProcessEnv {
   const result = { ...base };
   let count = Number(result.GIT_CONFIG_COUNT || process.env.GIT_CONFIG_COUNT || 0);
-  if (!Number.isSafeInteger(count) || count < 0 || count > 1000) throw new Error('Invalid inherited Git configuration.');
+  if (!Number.isSafeInteger(count) || count < 0 || count > 1000)
+    throw new NativeMessageError('backend.hostingCredentialBridge.invalidInheritedGitConfiguration');
   const endpointUrls = new Set(
     urls.flatMap((value) => {
       const url = new URL(value);
@@ -73,7 +75,7 @@ export class HostingCredentialBridge {
 
   async createGitCredentialEnvironment(request: GitCredentialRequest): Promise<GitCredentialEnvironment> {
     const urls = new Set(request.urls.map(destination));
-    if (!urls.size) throw new Error('An exact HTTPS destination is required for account authentication.');
+    if (!urls.size) throw new NativeMessageError('backend.hostingCredentialBridge.exactHTTPSDestinationRequiredAccountAuthentication');
     request.signal?.throwIfAborted();
     const identity = await this.credentialFor(request.connectionId, [...urls]);
     const gitUrls = [...urls];
@@ -83,7 +85,7 @@ export class HostingCredentialBridge {
       try {
         endpoint = new URL(value);
       } catch {
-        throw new Error('This LFS endpoint requires system credentials.');
+        throw new NativeMessageError('backend.hostingCredentialBridge.lfsEndpointRequiresSystemCredentials');
       }
       const related = gitUrls.some((gitUrl) => {
         const git = new URL(gitUrl);
@@ -92,7 +94,7 @@ export class HostingCredentialBridge {
           [git.pathname, `${git.pathname}.git`].some((prefix) => endpoint.pathname.replace(/\/+$/, '') === `${prefix}/info/lfs`)
         );
       });
-      if (!related) throw new Error('This LFS endpoint requires system credentials. Hosting account credentials are restricted to the selected repository.');
+      if (!related) throw new NativeMessageError('backend.hostingCredentialBridge.lfsEndpointRequiresSystemCredentialsHostingAccountCredentials');
       urls.add(destination(value));
     }
     request.signal?.throwIfAborted();
@@ -135,8 +137,9 @@ export class HostingCredentialBridge {
               !urls.has(destination(`https://${fields.host}/${fields.path}`)) ||
               !identity.isCurrent()
             )
-              throw new Error('Unbound credential request.');
-            if (/\r|\n/.test(identity.username) || /\r|\n/.test(identity.password)) throw new Error('Invalid credential response.');
+              throw new NativeMessageError('backend.hostingCredentialBridge.unboundCredentialRequest');
+            if (/\r|\n/.test(identity.username) || /\r|\n/.test(identity.password))
+              throw new NativeMessageError('backend.hostingCredentialBridge.invalidCredentialResponse');
             outgoing.setHeader('Cache-Control', 'no-store');
             outgoing.end(`username=${identity.username}\npassword=${identity.password}\n\n`);
           } catch {
@@ -150,7 +153,7 @@ export class HostingCredentialBridge {
         server!.listen(0, '127.0.0.1', () => {
           const address = server!.address();
           if (address && typeof address === 'object') resolve(address.port);
-          else reject(new Error('Credential broker could not listen.'));
+          else reject(new NativeMessageError('backend.hostingCredentialBridge.credentialBrokerCouldNotListen'));
         });
       });
       fs.writeFileSync(path.join(directory, 'broker.json'), JSON.stringify({ port, key }), { mode: 0o600, flag: 'wx' });

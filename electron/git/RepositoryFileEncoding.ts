@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 /**
  * Byte-encoding detection and lossless round-tripping for files edited through
  * the inline conflict editor.
@@ -75,7 +76,7 @@ export function detectRepositoryFileEncoding(buffer: Buffer): RepositoryFileEnco
 
 const decodeUtf16be = (body: Buffer): string => {
   if (body.length % 2 !== 0) {
-    throw new Error('This file appears to be binary and cannot be edited as text.');
+    throw new NativeMessageError('backend.repositoryFileEncoding.fileAppearsBinaryAndCannotEditedAsText');
   }
   const swapped = Buffer.from(body);
   swapped.swap16();
@@ -90,7 +91,7 @@ export function decodeRepositoryFile(buffer: Buffer): DecodedRepositoryFile {
   const encoding = detectRepositoryFileEncoding(buffer);
   switch (encoding) {
     case 'binary':
-      throw new Error('This file appears to be binary and cannot be edited as text.');
+      throw new NativeMessageError('backend.repositoryFileEncoding.fileAppearsBinaryAndCannotEditedAsText');
     case 'utf8-bom':
       return { encoding, text: buffer.subarray(UTF8_BOM.length).toString('utf8') };
     case 'utf16le':
@@ -123,7 +124,7 @@ export function encodeRepositoryFile(text: string, encoding: RepositoryTextEncod
     case 'latin1':
       for (const character of text) {
         if ((character.codePointAt(0) || 0) > 0xff) {
-          throw new Error('The edited text contains characters that cannot be represented in the original Latin-1 encoding.');
+          throw new NativeMessageError('backend.repositoryFileEncoding.editedTextContainsCharactersThatCannotRepresentedIn');
         }
       }
       return Buffer.from(text, 'latin1');

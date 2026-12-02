@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import type { GitLfsPointer } from '../../src/shared/ipc/gitLfs';
 import type { RemoteTransferContext } from './remoteTransferModels';
 
@@ -30,7 +31,7 @@ export function lfsProgressReporter(remote: string, objects: GitLfsPointer[] | u
 /** Hooks remain enabled; their LFS checks and server-side publication are still part of the push. */
 export function gitPushProgress(remote: string, progress: RemoteTransferContext['onProgress']) {
   const publishing = { phase: 'publishing' as const, remote };
-  progress?.(`Publishing Git refs: ${remote}`, publishing);
+  progress?.(nativeMessage('output.gitLfsTransferProgress.publishingGitRefsRemote', { remote }), publishing);
   const lfs = lfsProgressReporter(remote, undefined, (message, transfer) => progress?.(message, transfer?.phase === 'lfs-finalizing' ? publishing : transfer));
   return (message: string) => {
     if (!lfs(message)) progress?.(message, publishing);

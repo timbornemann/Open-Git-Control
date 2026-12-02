@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
@@ -36,12 +37,12 @@ export class UntrackFilesService {
   }
 
   async inspect(request: InspectUntrackFilesRequest, context: UntrackContext): Promise<UntrackFilesInspection> {
-    if (typeof request.path !== 'string' || request.path.length > 4096) throw new Error('Invalid file path.');
+    if (typeof request.path !== 'string' || request.path.length > 4096) throw new NativeMessageError('backend.untrackFiles.invalidFilePath');
     const file = path.posix.normalize(normalizeRepositoryRelativePath(request.path));
     assertOutsideGitMetadata(file, 'File path');
     const scopes = untrackScopeOptions(file);
     const scope = scopes.find((option) => option.kind === request.scope);
-    if (!scope) throw new Error('This scope is not available for the selected file.');
+    if (!scope) throw new NativeMessageError('backend.untrackFiles.scopeNotAvailableSelectedFile');
     const repo = canonicalRepo(request.repoPath);
     return this.runner.withExclusiveWrite(
       repo,
@@ -52,7 +53,7 @@ export class UntrackFilesService {
         const identity = await untrackRepositoryIdentity(git, repo);
         const state = await readUntrackIndex(git, repo);
         const files = [...state.entries.keys()].filter((entry) => matchesUntrackScope(entry, scope)).sort();
-        if (files.length > 10_000) throw new Error('Too many matching files. Choose a smaller folder or a single file.');
+        if (files.length > 10_000) throw new NativeMessageError('backend.untrackFiles.tooManyMatchingFilesChooseSmallerFolderSingle');
         const snapshots = new Map<string, UntrackFileSnapshot>();
         const budget = untrackSnapshotBudget();
         const candidates: UntrackFilesInspection['candidates'] = [];
@@ -69,7 +70,7 @@ export class UntrackFilesService {
           });
         }
         context.ensureActive();
-        if (identity !== (await untrackRepositoryIdentity(git, repo))) throw new Error('Repository changed. Inspect the files again.');
+        if (identity !== (await untrackRepositoryIdentity(git, repo))) throw new NativeMessageError('backend.untrackFiles.repositoryChangedInspectFilesAgain');
         const inspection: UntrackFilesInspection = { planId: randomUUID(), expiresAt: Date.now() + LIFETIME, scope: request.scope, scopes, candidates };
         // Bounded, session-only plans; no background cleanup timer.
         for (const [id, plan] of this.plans) if (plan.inspection.expiresAt <= Date.now() || plan.ownerId === context.ownerId) this.plans.delete(id);
@@ -85,7 +86,7 @@ export class UntrackFilesService {
     const plan = this.plans.get(request.planId);
     if (!plan || plan.inspection.expiresAt <= Date.now()) return { status: 'stale', reason: 'expired' };
     if (plan.ownerId !== context.ownerId || plan.repo !== canonicalRepo(request.repoPath))
-      throw new Error('This preview belongs to another window or repository.');
+      throw new NativeMessageError('backend.untrackFiles.previewBelongsAnotherWindowRepository');
     if (plan.generation !== context.generation) return { status: 'stale', reason: 'repository' };
     if (
       !Array.isArray(request.selectedIds) ||
@@ -93,10 +94,10 @@ export class UntrackFilesService {
       request.selectedIds.length > plan.inspection.candidates.length ||
       new Set(request.selectedIds).size !== request.selectedIds.length
     )
-      throw new Error('Invalid file selection.');
+      throw new NativeMessageError('backend.untrackFiles.invalidFileSelection');
     const byId = new Map(plan.inspection.candidates.map((candidate) => [candidate.id, candidate]));
     const selected = request.selectedIds.map((id) => byId.get(id));
-    if (selected.some((candidate) => !candidate || candidate.blocked)) throw new Error('The selection contains an unavailable file.');
+    if (selected.some((candidate) => !candidate || candidate.blocked)) throw new NativeMessageError('backend.untrackFiles.selectionContainsUnavailableFile');
     const files = selected.map((candidate) => candidate!.path);
     return this.runner.withExclusiveWrite(
       plan.repo,
@@ -118,7 +119,7 @@ export class UntrackFilesService {
             }
           }
           context.ensureActive();
-          if (stale) throw new Error('The file preview changed.');
+          if (stale) throw new NativeMessageError('backend.untrackFiles.filePreviewChanged');
         };
         try {
           context.progress('validate');

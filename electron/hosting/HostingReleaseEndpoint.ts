@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { HostedRepositoryRef } from '../../src/types/hostingDtos';
 import type { HostingAdapter } from './HostingAdapter';
 import { RemotePreferencesStore } from '../git/RemotePreferencesStore';
@@ -26,7 +27,8 @@ export function releaseEndpointResolver(repoPath: string, remoteName: string, re
       return sameRepository((await adapter.resolveRepository(url))?.ref, repository);
     },
     assertCurrent: () => {
-      if (JSON.stringify(bindings()) !== stamp) throw new Error('The release remote account binding changed. Inspect the endpoint again.');
+      if (JSON.stringify(bindings()) !== stamp)
+        throw new NativeMessageError('backend.hostingReleaseEndpoint.releaseRemoteAccountBindingChangedInspectEndpointAgain');
     },
   };
 }

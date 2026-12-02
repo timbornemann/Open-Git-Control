@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'node:path';
 import { STORAGE_BUDGETS } from '../../src/shared/ipc/storageMaintenance';
 import { writeTextFileAtomicallyAsync } from './atomicFile';
@@ -16,7 +17,7 @@ export class UserNotesStore {
   private async read<T>(name: string, validate: (value: unknown) => value is T, limit: number): Promise<T | null> {
     try {
       const value = await readStorageJsonAsync(this.root, path.join(this.root, name), limit);
-      if (!validate(value)) throw new Error('The saved user notes format is unsupported.');
+      if (!validate(value)) throw new NativeMessageError('backend.userNotesStore.savedUserNotesFormatUnsupported');
       return value;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
@@ -35,13 +36,14 @@ export class UserNotesStore {
   }
 
   async saveSnapshot(snapshot: UserNotesSnapshot, current: () => boolean): Promise<void> {
-    if (!isUserNotesSnapshot(snapshot)) throw new Error('Invalid user notes snapshot.');
+    if (!isUserNotesSnapshot(snapshot)) throw new NativeMessageError('backend.userNotesStore.invalidUserNotesSnapshot');
     const text = JSON.stringify(snapshot);
     const file = path.join(this.root, SNAPSHOT_FILE);
     await serializeAuxiliaryWrite(this.root, async () => {
       const identity = await cacheFileIdentityAsync(file);
       await this.read(SNAPSHOT_FILE, isUserNotesSnapshot, STORAGE_BUDGETS.auxiliary);
-      if (!(await canPersistAuxiliary(this.root, file, Buffer.byteLength(text)))) throw new Error('User notes exceed the available cache budget.');
+      if (!(await canPersistAuxiliary(this.root, file, Buffer.byteLength(text))))
+        throw new NativeMessageError('backend.userNotesStore.userNotesExceedAvailableCacheBudget');
       await writeTextFileAtomicallyAsync(file, text, this.root, async () => current() && (await cacheFileIdentityAsync(file)) === identity);
       recordCacheUse(file);
     });
@@ -49,9 +51,9 @@ export class UserNotesStore {
 
   async saveAcknowledgements(revisions: Record<string, string>): Promise<void> {
     const value = { version: 1, source: USER_NOTES_SOURCE, revisions };
-    if (!isUserNotesAcknowledgements(value)) throw new Error('Invalid user notes acknowledgements.');
+    if (!isUserNotesAcknowledgements(value)) throw new NativeMessageError('backend.userNotes.invalidUserNotesAcknowledgements');
     const text = JSON.stringify(value);
-    if (Buffer.byteLength(text) > 1024 * 1024) throw new Error('Too many user notes acknowledgements.');
+    if (Buffer.byteLength(text) > 1024 * 1024) throw new NativeMessageError('backend.userNotesStore.tooManyUserNotesAcknowledgements');
     const file = path.join(this.root, ACKNOWLEDGEMENTS_FILE);
     const identity = await cacheFileIdentityAsync(file);
     await this.read(ACKNOWLEDGEMENTS_FILE, isUserNotesAcknowledgements, 1024 * 1024);

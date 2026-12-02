@@ -1,4 +1,4 @@
-import { nativeText } from '../../src/shared/nativeTranslation';
+import { nativeText, NativeMessageError } from '../../src/shared/nativeTranslation';
 import { DEFAULT_LANGUAGE, type AppLanguage } from '../../src/shared/languages';
 import type { UpdateInfo } from 'electron-updater';
 
@@ -93,7 +93,7 @@ export function waitForUpdaterState<T extends { state: string }>(read: () => T, 
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       clearInterval(interval);
-      reject(new Error(`Updater status timeout while waiting for: ${targets.join(', ')}`));
+      reject(new NativeMessageError('backend.updaterSupport.updaterStatusTimeoutWhileWaitingTargets', { targets: targets.join(', ') }));
     }, timeoutMs);
     const interval = setInterval(() => {
       const state = read();

@@ -1,7 +1,10 @@
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import { beginReadRequest } from '../../readRequests';
 import type { ReadRequest } from '../../../../src/shared/cache/resource';
 import type { FileHistoryOptionsDto } from '../../../../src/shared/ipc/fileHistory';
-import { ipcMain, type IpcMainInvokeEvent, type WebContents } from 'electron';
+import { type IpcMainInvokeEvent, type WebContents } from 'electron';
 import type { CommitStatsPriority, CommitStatsService } from '../../../CommitStatsService';
 import type { GitService } from '../../../GitService';
 import type { WorkingTreeService } from '../../../WorkingTreeService';
@@ -36,7 +39,7 @@ export function registerGitHistoryHandlers({
     }
   });
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitCommitLogPage,
     async (event: IpcMainInvokeEvent, params: { repoPath?: unknown; limit?: unknown; offset?: unknown; scope?: unknown; readRequest?: ReadRequest } = {}) => {
       const request = beginReadRequest(event, params.readRequest);
@@ -93,7 +96,7 @@ export function registerGitHistoryHandlers({
     },
   );
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitRequestCommitStats,
     async (event: IpcMainInvokeEvent, hashes: unknown, requestedPriority: unknown, requestedRepoPath?: unknown) => {
       try {
@@ -105,12 +108,12 @@ export function registerGitHistoryHandlers({
         const data = await commitStatsService.requestStats(normalizedHashes, priority, repoPath);
         return { success: true, data };
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) };
+        return { success: false, error: nativeErrorMessage(error) };
       }
     },
   );
 
-  ipcMain.handle(IpcChannel.GitWorkingTreeStatus, async (event: IpcMainInvokeEvent, requestedRepoPath?: unknown, readRequest?: ReadRequest) => {
+  handleNativeRequest(IpcChannel.GitWorkingTreeStatus, async (event: IpcMainInvokeEvent, requestedRepoPath?: unknown, readRequest?: ReadRequest) => {
     const request = beginReadRequest(event, readRequest);
     try {
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitWorkingTreeStatus);
@@ -129,7 +132,7 @@ export function registerGitHistoryHandlers({
     }
   });
 
-  ipcMain.handle(IpcChannel.GitWorkingTreeSnapshot, async (event: IpcMainInvokeEvent, requestedRepoPath?: unknown, readRequest?: ReadRequest) => {
+  handleNativeRequest(IpcChannel.GitWorkingTreeSnapshot, async (event: IpcMainInvokeEvent, requestedRepoPath?: unknown, readRequest?: ReadRequest) => {
     const request = beginReadRequest(event, readRequest);
     try {
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitWorkingTreeSnapshot);
@@ -141,13 +144,13 @@ export function registerGitHistoryHandlers({
     }
   });
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitWorkingTreeStats,
     async (event: IpcMainInvokeEvent, snapshotId: unknown, requestedRepoPath?: unknown, readRequest?: ReadRequest) => {
       const request = beginReadRequest(event, readRequest);
       try {
         const normalizedId = String(snapshotId || '').trim();
-        if (!normalizedId) throw new Error('Snapshot ID is required.');
+        if (!normalizedId) throw new NativeMessageError('backend.gitHistory.snapshotIDRequired');
         const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitWorkingTreeStats);
         return { success: true, data: await workingTreeService.getStats(normalizedId, repoPath, request.signal) };
       } catch (error: unknown) {
@@ -158,7 +161,7 @@ export function registerGitHistoryHandlers({
     },
   );
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitFileBlameRange,
     async (
       _event: unknown,
@@ -172,89 +175,92 @@ export function registerGitHistoryHandlers({
       try {
         commitStatsService.interruptBackgroundWork();
         const normalizedPath = String(filePath ?? '');
-        if (!normalizedPath) throw new Error('File path is required.');
+        if (!normalizedPath) throw new NativeMessageError('backend.gitHistory.filePathRequired');
         const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitFileBlameRange);
         const normalizedCommitHash = String(commitHash || '').trim() || undefined;
         if (requestedSource !== undefined && requestedSource !== 'staged' && requestedSource !== 'unstaged') {
-          throw new Error('Invalid blame source.');
+          throw new NativeMessageError('backend.gitHistory.invalidBlameSource');
         }
-        if (requestedSource === 'staged' && normalizedCommitHash) throw new Error('Staged blame cannot target a commit.');
+        if (requestedSource === 'staged' && normalizedCommitHash) throw new NativeMessageError('backend.gitHistory.stagedBlameCannotTargetCommit');
         const raw =
           requestedSource === 'staged'
             ? await gitService.history.getStagedFileBlameRange(normalizedPath, Number(startLine), Number(lineCount), repoPath)
             : await gitService.history.getFileBlameRange(normalizedPath, normalizedCommitHash, Number(startLine), Number(lineCount), repoPath);
         return { success: true, data: parseFileBlame(raw) };
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) };
+        return { success: false, error: nativeErrorMessage(error) };
       }
     },
   );
 
-  ipcMain.handle(IpcChannel.GitStashes, async (_event: unknown, requestedRepoPath?: unknown) => {
+  handleNativeRequest(IpcChannel.GitStashes, async (_event: unknown, requestedRepoPath?: unknown) => {
     try {
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitStashes);
       const raw = await gitService.runCommandAtPath(repoPath, ['stash', 'list', '--format=%gd%x1f%H%x1f%gs%x00', '--max-count=200']);
       return { success: true, data: parseStashList(raw) };
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitFileHistory,
     async (_event: unknown, filePath: string, commitHash?: string, limit: number = 100, requestedRepoPath?: unknown, options?: FileHistoryOptionsDto) => {
       try {
         const normalizedPath = String(filePath ?? '');
         if (!normalizedPath) {
-          return { success: false, error: 'File path is required' };
+          return { success: false, error: nativeMessage('backend.gitFile.filePathRequired') };
         }
 
         const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitFileHistory);
-        if (options !== undefined && (!options || typeof options !== 'object' || Array.isArray(options))) throw new Error('Invalid file history options.');
-        if (options?.includeFuture !== undefined && typeof options.includeFuture !== 'boolean') throw new Error('Invalid file history scope.');
-        if (options?.offset !== undefined && (!Number.isSafeInteger(options.offset) || options.offset < 0)) throw new Error('Invalid file history offset.');
+        if (options !== undefined && (!options || typeof options !== 'object' || Array.isArray(options)))
+          throw new NativeMessageError('backend.gitHistory.invalidFileHistoryOptions');
+        if (options?.includeFuture !== undefined && typeof options.includeFuture !== 'boolean')
+          throw new NativeMessageError('backend.gitHistory.invalidFileHistoryScope');
+        if (options?.offset !== undefined && (!Number.isSafeInteger(options.offset) || options.offset < 0))
+          throw new NativeMessageError('backend.gitHistory.invalidFileHistoryOffset');
         const raw = await gitService.history.getFileHistory(normalizedPath, limit, commitHash, repoPath, ...(options ? [options] : []));
         return { success: true, data: parseFileHistory(raw) };
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) };
+        return { success: false, error: nativeErrorMessage(error) };
       }
     },
   );
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GitFileBlame,
     async (_event: unknown, filePath: string, commitHash?: string, requestedRepoPath?: unknown, requestedSource?: unknown) => {
       try {
         const normalizedPath = String(filePath ?? '');
         if (!normalizedPath) {
-          return { success: false, error: 'File path is required' };
+          return { success: false, error: nativeMessage('backend.gitFile.filePathRequired') };
         }
 
         const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitFileBlame);
         if (requestedSource !== undefined && requestedSource !== 'staged' && requestedSource !== 'unstaged') {
-          throw new Error('Invalid blame source.');
+          throw new NativeMessageError('backend.gitHistory.invalidBlameSource');
         }
-        if (requestedSource === 'staged' && commitHash) throw new Error('Staged blame cannot target a commit.');
+        if (requestedSource === 'staged' && commitHash) throw new NativeMessageError('backend.gitHistory.stagedBlameCannotTargetCommit');
         const raw =
           requestedSource === 'staged'
             ? await gitService.history.getStagedFileBlame(normalizedPath, repoPath)
             : await gitService.history.getFileBlame(normalizedPath, commitHash, repoPath);
         return { success: true, data: parseFileBlame(raw) };
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) };
+        return { success: false, error: nativeErrorMessage(error) };
       }
     },
   );
 
-  ipcMain.handle(IpcChannel.GitGetFileTimelineData, async (_event: unknown, limit?: number, requestedRepoPath?: unknown, commitHash?: unknown) => {
+  handleNativeRequest(IpcChannel.GitGetFileTimelineData, async (_event: unknown, limit?: number, requestedRepoPath?: unknown, commitHash?: unknown) => {
     try {
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitGetFileTimelineData);
       if (commitHash !== undefined && (typeof commitHash !== 'string' || !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/i.test(commitHash)))
-        throw new Error('Timeline requires a valid captured commit ID.');
+        throw new NativeMessageError('backend.history.timelineRequiresValidCapturedCommitID');
       const commits = await gitService.history.getFileTimelineData(limit, repoPath, ...(commitHash === undefined ? [] : [commitHash as string]));
       return { success: true, data: commits };
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   });
   return resetWatches;

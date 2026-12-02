@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import { assertManagedPathAsync } from './storageSafety';
 import { cacheFileIdentityAsync, identityFromStat } from './cacheFileIdentity';
@@ -15,10 +16,10 @@ export async function appendOwnedCacheFile(root: string, file: string, text: str
   try {
     const before = identityFromStat(await handle.stat());
     if ((expected !== null && before !== expected) || (await cacheFileIdentityAsync(file)) !== before)
-      throw new Error('The cache changed while preparing its append.');
+      throw new NativeMessageError('backend.appendOwnedCacheFile.cacheChangedWhilePreparingAppend');
     await handle.writeFile(text, 'utf8');
     const identity = identityFromStat(await handle.stat());
-    if ((await cacheFileIdentityAsync(file)) !== identity) throw new Error('The cache changed during its append.');
+    if ((await cacheFileIdentityAsync(file)) !== identity) throw new NativeMessageError('backend.appendOwnedCacheFile.cacheChangedDuringAppend');
     return identity;
   } finally {
     await handle.close();

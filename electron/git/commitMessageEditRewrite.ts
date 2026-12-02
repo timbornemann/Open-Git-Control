@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'node:path';
 import type { CommitEditGit } from './CommitEditGit';
 import type { CommitRecord, EditSnapshot } from './commitMessageEditInspection';
@@ -73,7 +74,7 @@ export async function verifyRewrite(git: CommitEditGit, worktree: string, origin
   const hashes = (await git.run(worktree, ['rev-list', '--reverse', '--topo-order', ...(parent ? [`${parent}..${newHead}`] : [newHead])]))
     .split('\n')
     .filter(Boolean);
-  if (hashes.length !== original.length) throw new Error('Reword verification failed: commit count changed.');
+  if (hashes.length !== original.length) throw new NativeMessageError('backend.commitMessageEditRewrite.rewordVerificationFailedCommitCountChanged');
   const mapping: Record<string, string> = {};
   for (let index = 0; index < hashes.length; index++) {
     const old = original[index];
@@ -85,14 +86,12 @@ export async function verifyRewrite(git: CommitEditGit, worktree: string, origin
       next.parents.join(' ') !== expectedParents.join(' ') ||
       next.message !== (index === 0 ? message : old.message)
     ) {
-      throw new Error(
-        'Reword verification failed: a hook or Git changed content, authorship, order, or an unexpected message. The original branch was not changed.',
-      );
+      throw new NativeMessageError('backend.commitMessageEditRewrite.rewordVerificationFailedHookGitChangedContentAuthorship');
     }
     mapping[old.hash] = next.hash;
   }
   if (await git.run(worktree, ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignore-submodules=none'])) {
-    throw new Error('The isolated worktree was changed by a hook. The original branch was not changed.');
+    throw new NativeMessageError('backend.commitMessageEditRewrite.isolatedWorktreeChangedByHookOriginalBranchNot');
   }
   return mapping;
 }

@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
@@ -18,7 +19,7 @@ export function assertIndependentPaths(paths: string[]): void {
   for (const selected of paths) {
     let parent = path.dirname(selected);
     while (true) {
-      if (keys.has(pathKey(parent))) throw new Error('Select either a folder or entries inside it, not both.');
+      if (keys.has(pathKey(parent))) throw new NativeMessageError('backend.workingDirectoryAsyncFs.selectEitherFolderEntriesInsideItNotBoth');
       const next = path.dirname(parent);
       if (next === parent) break;
       parent = next;

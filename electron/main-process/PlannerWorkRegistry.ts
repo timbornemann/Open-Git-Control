@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { PlannerItem } from '../../src/types/projectPlanner';
 import { activePlannerBranch } from '../../src/shared/plannerWork';
 import type { PlannerWorkCache } from './PlannerWorkCache';
@@ -47,7 +48,7 @@ export class PlannerWorkRegistry {
   }
   async assertAvailable(repo: string, itemId: string, branch: string) {
     const other = (await this.read(repo)).find((entry) => entry.branch === branch && entry.itemId !== itemId);
-    if (other) throw new Error(`Branch is already assigned to task: ${other.title}`);
+    if (other) throw new NativeMessageError('backend.plannerWorkRegistry.branchAlreadyAssignedTaskTitle', { title: other.title });
   }
   rename(repo: string, before: string, after: string) {
     const update = this.pending

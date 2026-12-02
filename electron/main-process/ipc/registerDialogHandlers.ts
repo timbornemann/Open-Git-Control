@@ -1,5 +1,6 @@
+import { handleNativeRequest } from '../handleNativeRequest';
 import { nativeMessage } from '../nativeMessage';
-import { dialog, ipcMain, type WebContents } from 'electron';
+import { dialog, type WebContents } from 'electron';
 import type { GitService } from '../../GitService';
 import { IpcChannel } from '../../../src/types/ipcContract';
 import { clearSelectedFileGrants, grantSelectedFiles, grantSelectedProjectParentDirectory } from '../fileAccessGrant';
@@ -20,7 +21,7 @@ const ensureGrantCleanup = (sender: WebContents): void => {
 };
 
 export function registerDialogHandlers({ gitService }: RegisterDialogHandlersDeps): void {
-  ipcMain.handle(IpcChannel.DialogOpenDirectory, async () => {
+  handleNativeRequest(IpcChannel.DialogOpenDirectory, async () => {
     const { canceled, filePaths } = await dialog.showOpenDialog({
       properties: ['openDirectory'],
     });
@@ -43,7 +44,7 @@ export function registerDialogHandlers({ gitService }: RegisterDialogHandlersDep
     return { path: repositoryPath, isRepo };
   });
 
-  ipcMain.handle(IpcChannel.DialogSelectDirectory, async (event) => {
+  handleNativeRequest(IpcChannel.DialogSelectDirectory, async (event) => {
     const { canceled, filePaths } = await dialog.showOpenDialog({
       properties: ['openDirectory'],
       title: nativeMessage('dialogs.cloneDestination'),
@@ -56,7 +57,7 @@ export function registerDialogHandlers({ gitService }: RegisterDialogHandlersDep
     return selectedPath;
   });
 
-  ipcMain.handle(IpcChannel.DialogSelectProjectParentDirectory, async (event) => {
+  handleNativeRequest(IpcChannel.DialogSelectProjectParentDirectory, async (event) => {
     const { canceled, filePaths } = await dialog.showOpenDialog({
       properties: ['openDirectory', 'createDirectory'],
       title: nativeMessage('dialogs.projectParent'),
@@ -70,7 +71,7 @@ export function registerDialogHandlers({ gitService }: RegisterDialogHandlersDep
     return selectedPath;
   });
 
-  ipcMain.handle(IpcChannel.DialogSelectFiles, async (event) => {
+  handleNativeRequest(IpcChannel.DialogSelectFiles, async (event) => {
     const { canceled, filePaths } = await dialog.showOpenDialog({
       properties: ['openFile', 'multiSelections'],
       title: nativeMessage('dialogs.selectFiles'),

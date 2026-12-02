@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { spawn } from 'node:child_process';
 import type { ExecFileAsyncResult, GitExecFileOptions } from './GitProcessTypes';
 import { gitProcessTree } from './GitProcessTree';
@@ -46,11 +47,17 @@ export function runGitExecFile(file: string, args: string[], options: GitExecFil
       void waitForStop().then(() => {
         const result = { stdout: Buffer.concat(stdout).toString('utf8'), stderr: Buffer.concat(stderr).toString('utf8') };
         if (options.signal?.aborted) {
-          reject(Object.assign(new Error('Git operation was aborted.'), { name: 'AbortError' }));
+          reject(Object.assign(new NativeMessageError('backend.gitScheduler.gitOperationAborted'), { name: 'AbortError' }));
         } else if (failure) {
           reject(Object.assign(failure, result));
         } else if (code !== 0) {
-          reject(Object.assign(new Error(`Command failed: ${file} ${args.join(' ')}\n${result.stderr}`), result, { code, signal }));
+          reject(
+            Object.assign(
+              new NativeMessageError('backend.gitExecFileProcess.commandFailedFileArgsStderr', { file, args: args.join(' '), stderr: result.stderr }),
+              result,
+              { code, signal },
+            ),
+          );
         } else resolve(result);
       });
     });

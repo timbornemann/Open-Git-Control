@@ -29,7 +29,7 @@ describe('AI generation timeout includes the response body', () => {
       userPrompt: '',
       timeoutMs: 1000,
     });
-    const assertion = expect(call).rejects.toThrow('Zeitlimit');
+    const assertion = expect(call).rejects.toThrow('timed out after 1 second.');
     await vi.advanceTimersByTimeAsync(1001);
     await assertion;
   });

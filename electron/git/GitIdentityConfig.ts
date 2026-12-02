@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import type { CommitEditGit } from './CommitEditGit';
@@ -32,7 +33,7 @@ export async function writeIdentityConfig(git: CommitEditGit, cwd: string, scope
   // Git reports the root file it just wrote, including custom global/XDG paths.
   const origins = (await git.run(cwd, ['config', flag, '--no-includes', '--show-origin', '--null', '--get-all', 'user.email'])).split('\0').filter(Boolean);
   const origin = origins[origins.length - 2];
-  if (!origin?.startsWith('file:')) throw new Error('Git did not confirm a writable identity configuration file.');
+  if (!origin?.startsWith('file:')) throw new NativeMessageError('backend.gitIdentityConfig.gitDidNotConfirmWritableIdentityConfigurationFile');
   const target = await fs.realpath(path.resolve(cwd, origin.slice(5)));
   const lock = `${target}.lock`;
   const mode = (await fs.stat(target)).mode & 0o777;
@@ -58,7 +59,8 @@ export async function writeIdentityConfig(git: CommitEditGit, cwd: string, scope
       }
     }
     const prepared = identityConfigValues(await git.run(cwd, ['config', '--file', candidate, '--no-includes', '--null', '--get-regexp', identityKeys]));
-    if (!entries.every(([key, value]) => prepared.get(key) === value)) throw new Error('Git identity configuration could not be verified.');
+    if (!entries.every(([key, value]) => prepared.get(key) === value))
+      throw new NativeMessageError('backend.gitIdentityConfig.gitIdentityConfigurationCouldNotVerified');
     current();
     await handle.writeFile(await fs.readFile(candidate));
     await handle.chmod(mode);
@@ -66,7 +68,8 @@ export async function writeIdentityConfig(git: CommitEditGit, cwd: string, scope
     await handle.close();
     closed = true;
     current();
-    if (!(await fs.readFile(target)).equals(original)) throw new Error('Git identity configuration changed while saving. Reload before trying again.');
+    if (!(await fs.readFile(target)).equals(original))
+      throw new NativeMessageError('backend.gitIdentityConfig.gitIdentityConfigurationChangedWhileSavingReloadBefore');
     await fs.rename(lock, target);
     committed = true;
   } finally {

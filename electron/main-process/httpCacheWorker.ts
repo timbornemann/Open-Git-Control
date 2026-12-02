@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { app, session } from 'electron';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
@@ -13,7 +14,8 @@ if (isHttpCacheWorker) {
     const index = process.argv.indexOf(HTTP_CACHE_WORKER_FLAG);
     const profile = process.argv[index + 1],
       nonce = process.argv[index + 2];
-    if (!profile || !path.isAbsolute(profile) || path.basename(profile) !== 'browser-cache-maintenance') throw new Error('Invalid maintenance profile.');
+    if (!profile || !path.isAbsolute(profile) || path.basename(profile) !== 'browser-cache-maintenance')
+      throw new NativeMessageError('backend.httpCacheWorker.invalidMaintenanceProfile');
     const root = path.dirname(profile);
     const owner = readStorageJson(root, path.join(profile, 'owner.json')) as {
       version: number;
@@ -31,7 +33,7 @@ if (isHttpCacheWorker) {
       !Number.isSafeInteger(owner.pid) ||
       owner.pid <= 0
     )
-      throw new Error('Invalid maintenance ownership.');
+      throw new NativeMessageError('backend.httpCacheWorker.invalidMaintenanceOwnership');
     process.kill(owner.pid, 0);
     const pending = [profile];
     while (pending.length) {

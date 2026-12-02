@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitRemoteDto, GitPullRecoveryDto, RemoteTransferOperations } from '../../src/types/remoteTransfers';
 import type { RemoteTransferContext, Runner } from './remoteTransferModels';
 import { redactGitSensitiveText } from './GitErrorFormatter';
@@ -70,7 +72,8 @@ export async function inspectPullRecovery(
     git.runResult(repoPath, ['show-ref', '--verify', '--quiet', defaultRef], { signal }),
   ]);
   for (const result of [current, local])
-    if (![0, 1].includes(result.exitCode)) throw new Error(redactGitSensitiveText(result.stderr || 'Could not inspect local branches.'));
+    if (![0, 1].includes(result.exitCode))
+      throw new Error(redactGitSensitiveText(result.stderr || nativeMessage('output.remotePull.couldNotInspectLocalBranches')));
   context.ensureActive();
   return {
     branchExists,
@@ -89,7 +92,8 @@ export async function preparePullRecovery(
 ): Promise<GitPullRecoveryDto> {
   const expected = refName(input.defaultBranch);
   const recovery = await inspectPullRecovery(repoPath, input, context, git, envOverrides, signal);
-  if (recovery.branchExists || recovery.defaultBranch?.name !== expected) throw new Error('The remote branches changed. Review pull recovery again.');
+  if (recovery.branchExists || recovery.defaultBranch?.name !== expected)
+    throw new NativeMessageError('backend.remotePull.remoteBranchesChangedReviewPullRecoveryAgain');
   context.ensureActive();
   try {
     await git.streamOutput(

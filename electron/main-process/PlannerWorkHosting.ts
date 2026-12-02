@@ -1,3 +1,5 @@
+import { nativeMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { HostingService } from '../hosting/HostingService';
 import type { PlannerBranchReference, PlannerRepositoryReference } from '../../src/types/projectPlanner';
 import type { PlannerWorkChangeRequest } from '../../src/types/plannerWork';
@@ -56,7 +58,7 @@ export class PlannerWorkHosting implements PlannerHostingReader {
     signal.throwIfAborted();
     const result = await pending.work;
     signal.throwIfAborted();
-    if (version !== this.version()) throw new Error('The hosting session changed during refresh.');
+    if (version !== this.version()) throw new NativeMessageError('backend.plannerWorkHosting.hostingSessionChangedDuringRefresh');
     if (result.source) this.pending.set(workDigest([configuration, version, result.source]), pending);
     return {
       ...result,
@@ -104,8 +106,8 @@ export class PlannerWorkHosting implements PlannerHostingReader {
     if (sources.length !== 1)
       throw new Error(
         sources.length
-          ? 'Multiple hosting sources match. Select a unique hosting binding for this repository.'
-          : 'No authenticated hosting source matches this repository. Cached references remain available.',
+          ? nativeMessage('backend.plannerWorkHosting.multipleHostingSourcesMatchSelectUniqueHostingBinding')
+          : nativeMessage('backend.plannerWorkHosting.noAuthenticatedHostingSourceMatchesRepositoryCachedReferences'),
       );
     const source = sources[0];
     const connection = this.hosting.connection(source.ref.connectionId);
@@ -120,10 +122,10 @@ export class PlannerWorkHosting implements PlannerHostingReader {
       let cursor: string | undefined;
       const cursors = new Set<string>();
       for (let page = 0; ; page++) {
-        if (page >= 100 || (cursor && cursors.has(cursor))) throw new Error('Incomplete change-request inventory.');
+        if (page >= 100 || (cursor && cursors.has(cursor))) throw new NativeMessageError('backend.plannerWorkHosting.incompleteChangeRequestInventory');
         if (cursor) cursors.add(cursor);
         const result = await this.hosting.request('changeRequests', { repository: target, state: 'all', cursor });
-        if (result.stale) throw new Error('Change-request inventory is stale.');
+        if (result.stale) throw new NativeMessageError('backend.plannerWorkHosting.changeRequestInventoryStale');
         for (const request of result.items) {
           if (request.source.repositoryId !== source.ref.repositoryId || request.source.fullPath !== source.ref.fullPath) continue;
           this.addRequest(requests, request, portable, target.repositoryId, target.fullPath, branch.id);
@@ -142,10 +144,10 @@ export class PlannerWorkHosting implements PlannerHostingReader {
     fullPath: string,
     workflowId: string,
   ) {
-    if (!request.id || !WORK_OID.test(request.headSha)) throw new Error('Change-request source revision is incomplete.');
+    if (!request.id || !WORK_OID.test(request.headSha)) throw new NativeMessageError('backend.plannerWorkHosting.changeRequestSourceRevisionIncomplete');
     const url = new URL(request.htmlUrl);
     if (url.origin !== new URL(source.server).origin || !['http:', 'https:'].includes(url.protocol) || url.username || url.password)
-      throw new Error('Invalid change-request link.');
+      throw new NativeMessageError('backend.plannerWorkHosting.invalidChangeRequestLink');
     const candidate = {
       ...source,
       repositoryId,

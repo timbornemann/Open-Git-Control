@@ -1,4 +1,4 @@
-import { nativeMessage, readNativeLanguage } from '../main-process/nativeMessage';
+import { nativeMessage, readNativeLanguage, nativeErrorMessage } from '../main-process/nativeMessage';
 import type { AppLanguage } from '../../src/shared/languages';
 import { randomUUID } from 'crypto';
 import type { IpcMainInvokeEvent } from 'electron';
@@ -224,7 +224,7 @@ export class ReleaseTargetWorkflow {
       notify('done', 'done', nativeMessage('github.release.done'));
       return result;
     } catch (error) {
-      const message = error instanceof Error ? error.message : nativeMessage('github.release.failed');
+      const message = error instanceof Error ? nativeErrorMessage(error) : nativeMessage('github.release.failed');
       const detail = pushed ? nativeMessage('github.release.pushedUnconfirmed', { message }) : message;
       notify('failed', 'failed', detail);
       throw new Error(detail);

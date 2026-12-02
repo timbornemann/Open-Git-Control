@@ -1,4 +1,6 @@
-import { ipcMain, shell } from 'electron';
+import { handleNativeRequest } from './handleNativeRequest';
+import { nativeMessage, nativeErrorMessage } from './nativeMessage';
+import { shell } from 'electron';
 import type { BrowserWindow } from 'electron';
 import { IpcChannel } from '../../src/types/ipcContract';
 
@@ -20,7 +22,7 @@ export function isAllowedExternalUrl(value: unknown): value is string {
 
 export async function openExternalUrl(value: unknown): Promise<{ success: boolean; error?: string }> {
   if (!isAllowedExternalUrl(value)) {
-    return { success: false, error: 'External URL is not allowed.' };
+    return { success: false, error: nativeMessage('backend.externalLinks.externalURLNotAllowed') };
   }
 
   try {
@@ -29,13 +31,13 @@ export async function openExternalUrl(value: unknown): Promise<{ success: boolea
   } catch (error) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : String(error),
+      error: nativeErrorMessage(error),
     };
   }
 }
 
 export function registerExternalLinkHandlers(): void {
-  ipcMain.handle(IpcChannel.ExternalOpen, async (_event: unknown, url: unknown) => openExternalUrl(url));
+  handleNativeRequest(IpcChannel.ExternalOpen, async (_event: unknown, url: unknown) => openExternalUrl(url));
 }
 
 export function installExternalWindowHandler(window: BrowserWindow): void {

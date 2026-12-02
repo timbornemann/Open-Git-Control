@@ -1,4 +1,4 @@
-import { nativeMessage } from './nativeMessage';
+import { nativeMessage, nativeErrorMessage } from './nativeMessage';
 import { PLANNER_PRIORITIES, PLANNER_STATUSES, createPlannedProject, deletePlannerItem } from './projectPlannerStore';
 import type { JsonObject } from './planningApiTypes';
 import { MCP_PROTOCOL_VERSION, SERVER_NAME, ApiError } from './planningApiTypes';
@@ -39,22 +39,22 @@ export const callMcpTool = async (name: string, args: JsonObject): Promise<unkno
     }
     case 'update_todo': {
       const itemId = cleanString(args.itemId);
-      if (!itemId) throw new ApiError(400, 'TODO_REQUIRED', 'itemId is required.');
+      if (!itemId) throw new ApiError(400, 'TODO_REQUIRED', nativeMessage('backend.mcpServer.itemidRequired'));
       return updateTodoFromBody(itemId, args);
     }
     case 'move_todo': {
       const itemId = cleanString(args.itemId);
-      if (!itemId) throw new ApiError(400, 'TODO_REQUIRED', 'itemId is required.');
+      if (!itemId) throw new ApiError(400, 'TODO_REQUIRED', nativeMessage('backend.mcpServer.itemidRequired'));
       return moveTodoFromBody(itemId, args);
     }
     case 'delete_todo': {
       const itemId = cleanString(args.itemId);
-      if (!itemId) throw new ApiError(400, 'TODO_REQUIRED', 'itemId is required.');
+      if (!itemId) throw new ApiError(400, 'TODO_REQUIRED', nativeMessage('backend.mcpServer.itemidRequired'));
       deletePlannerItem(itemId);
       return { deleted: true };
     }
     default:
-      throw new ApiError(404, 'TOOL_NOT_FOUND', `Unknown tool: ${name}`);
+      throw new ApiError(404, 'TOOL_NOT_FOUND', nativeMessage('backend.mcpServer.unknownToolName', { name }));
   }
 };
 
@@ -167,7 +167,7 @@ export const getMcpTools = () => [
 export const handleMcpRpc = async (payload: unknown, serverVersion: string): Promise<unknown> => {
   if (Array.isArray(payload)) {
     if (payload.length === 0) {
-      return jsonRpcError(null, -32600, 'Invalid Request');
+      return jsonRpcError(null, -32600, nativeMessage('backend.mcpServer.invalidRequest'));
     }
     const responses = (await Promise.all(payload.map((entry) => handleMcpMessage(entry, serverVersion)))).filter((entry) => entry !== null);
     return responses.length > 0 ? responses : null;
@@ -225,7 +225,7 @@ const isStructuredValue = (value: unknown): boolean => isJsonObject(value) || Ar
 
 const handleMcpMessage = async (message: unknown, serverVersion: string): Promise<unknown> => {
   if (!isJsonObject(message)) {
-    return jsonRpcError(null, -32600, 'Invalid Request');
+    return jsonRpcError(null, -32600, nativeMessage('backend.mcpServer.invalidRequest'));
   }
 
   const request = message;
@@ -236,7 +236,7 @@ const handleMcpMessage = async (message: unknown, serverVersion: string): Promis
   const rawParams = request.params === undefined ? {} : request.params;
 
   if (request.jsonrpc !== '2.0' || !method || (hasId && !isValidRequestId(id)) || !isStructuredValue(rawParams)) {
-    return isNotification ? null : jsonRpcError(null, -32600, 'Invalid Request');
+    return isNotification ? null : jsonRpcError(null, -32600, nativeMessage('backend.mcpServer.invalidRequest'));
   }
 
   // A JSON-RPC notification is a valid request without an id. It is still
@@ -271,7 +271,7 @@ const handleMcpMessage = async (message: unknown, serverVersion: string): Promis
         break;
       case 'tools/call': {
         if (!isJsonObject(rawParams)) {
-          response = jsonRpcError(id, -32602, 'Invalid params');
+          response = jsonRpcError(id, -32602, nativeMessage('backend.mcpServer.invalidParams'));
           break;
         }
         const params = rawParams;
@@ -286,14 +286,14 @@ const handleMcpMessage = async (message: unknown, serverVersion: string): Promis
         break;
       }
       default:
-        response = jsonRpcError(id, -32601, `Method not found: ${method}`);
+        response = jsonRpcError(id, -32601, nativeMessage('backend.mcpServer.methodNotFoundMethod', { method }));
         break;
     }
     return isNotification ? null : response;
   } catch (error) {
     const apiError = error instanceof ApiError ? error : null;
     const response = jsonRpcResult(id, {
-      content: [{ type: 'text', text: apiError ? `${apiError.code}: ${apiError.message}` : error instanceof Error ? error.message : String(error) }],
+      content: [{ type: 'text', text: apiError ? `${apiError.code}: ${apiError.message}` : nativeErrorMessage(error) }],
       ...(apiError ? { structuredContent: { error: { code: apiError.code, message: apiError.message } } } : {}),
       isError: true,
     });

@@ -1,3 +1,5 @@
+import { nativeErrorMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
@@ -51,14 +53,16 @@ export class RepositoryIconService {
     return path.join(this.deps.directory, `${createHash('sha256').update(repositoryPathKey(repo)).digest('hex')}.json`);
   }
   private allowed(repo: string) {
-    if (typeof repo !== 'string' || !repo.trim() || !path.isAbsolute(repo)) throw new Error('An absolute saved repository path is required.');
+    if (typeof repo !== 'string' || !repo.trim() || !path.isAbsolute(repo))
+      throw new NativeMessageError('backend.repositoryIcon.absoluteSavedRepositoryPathRequired');
     const saved = this.deps.storedPaths().find((candidate) => repositoryPathKey(candidate) === repositoryPathKey(repo));
-    if (!saved) throw new Error('Repository logos are only available for saved repositories.');
+    if (!saved) throw new NativeMessageError('backend.repositoryIcon.repositoryLogosOnlyAvailableSavedRepositories');
     return saved;
   }
   private current(record: IconRecord) {
     this.allowed(record.repoPath);
-    if (!record.alive || this.records.get(repositoryPathKey(record.repoPath)) !== record) throw new Error('Repository logo context changed.');
+    if (!record.alive || this.records.get(repositoryPathKey(record.repoPath)) !== record)
+      throw new NativeMessageError('backend.repositoryIcon.repositoryLogoContextChanged');
   }
   private snapshot(record: IconRecord): RepositoryIconStateDto {
     const { repoPath, mode, manualPath, selectionVersion, revision, thumbnail, candidates, limited, status, error } = record;
@@ -101,7 +105,7 @@ export class RepositoryIconService {
         if (!(await canPersistAuxiliary(path.dirname(this.deps.directory), file, Buffer.byteLength(JSON.stringify(data))))) {
           data = { ...data, thumbnail: null, candidates: [], stamp: null, scannedAt: 0 };
           if (!(await canPersistAuxiliary(path.dirname(this.deps.directory), file, Buffer.byteLength(JSON.stringify(data)))))
-            throw new Error('Repository logo selection could not be saved because the storage cache limit is reached.');
+            throw new NativeMessageError('backend.repositoryIcon.repositoryLogoSelectionCouldNotSavedBecauseStorage');
         }
         this.current(record);
         if (record.revision !== revision) return;
@@ -221,7 +225,7 @@ export class RepositoryIconService {
       record.status = 'scanning';
       record.error = null;
       this.changed(record);
-      if (!(await fs.stat(record.repoPath)).isDirectory()) throw new Error('Repository directory is unavailable.');
+      if (!(await fs.stat(record.repoPath)).isDirectory()) throw new NativeMessageError('backend.repositoryIcon.repositoryDirectoryUnavailable');
       if (force || this.now() - record.scannedAt >= 300_000) {
         const found = await discoverRepositoryIcons(record.repoPath);
         this.current(record);
@@ -255,7 +259,7 @@ export class RepositoryIconService {
     } catch (error) {
       if (!record.alive || record.selectionVersion !== selectionVersion) return;
       record.status = 'unavailable';
-      record.error = error instanceof Error ? error.message : String(error);
+      record.error = nativeErrorMessage(error);
       record.checkedAt = this.now();
       try {
         this.changed(record);
@@ -273,12 +277,13 @@ export class RepositoryIconService {
   async choose(repo: string, choice: RepositoryIconChoiceDto) {
     const record = await this.record(repo);
     if (!(await mayReplaceCacheAsync(this.deps.directory, this.file(record.repoPath), (value) => supportedIcon(value, record.repoPath))))
-      throw new Error('The existing logo format is unsupported. Its data was preserved.');
-    if (!choice || !['auto', 'manual', 'initials'].includes(choice.mode)) throw new Error('Invalid repository logo selection.');
+      throw new NativeMessageError('backend.repositoryIcon.existingLogoFormatUnsupportedDataPreserved');
+    if (!choice || !['auto', 'manual', 'initials'].includes(choice.mode)) throw new NativeMessageError('backend.repositoryIcon.invalidRepositoryLogoSelection');
     const manualPath = choice.mode === 'manual' ? normalizeRepositoryRelativePath(choice.path) : null;
     if (manualPath) await this.readSource(repo, manualPath);
     this.current(record);
-    if (record.selectionVersion !== choice.expectedSelectionVersion) throw new Error('Repository logo selection changed. Reopen the selection dialog.');
+    if (record.selectionVersion !== choice.expectedSelectionVersion)
+      throw new NativeMessageError('backend.repositoryIcon.repositoryLogoSelectionChangedReopenSelectionDialog');
     const previous = {
       mode: record.mode,
       manualPath: record.manualPath,
@@ -321,7 +326,7 @@ export class RepositoryIconService {
       record.mode === 'initials' ||
       (record.mode === 'manual' ? record.manualPath !== request.path : !record.candidates.includes(request.path))
     )
-      throw new Error('Repository logo changed while its preview was being generated.');
+      throw new NativeMessageError('backend.repositoryIcon.repositoryLogoChangedWhilePreviewBeingGenerated');
     record.thumbnail = { path: source.path, version: source.version, dataUrl: png };
     record.stamp = { mtimeMs: source.mtimeMs, bytes: source.bytes };
     this.changed(record);

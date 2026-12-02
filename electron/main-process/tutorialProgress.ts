@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { writeTextFileAtomically } from './atomicFile';
@@ -41,7 +42,7 @@ export class TutorialProgressStore {
   }
 
   complete(chapterId: string): TutorialProgressDto {
-    if (!knownChapters.has(chapterId)) throw new Error('Unknown tutorial chapter.');
+    if (!knownChapters.has(chapterId)) throw new NativeMessageError('backend.tutorialProgress.unknownTutorialChapter');
     return this.update({ ...this.state, completedChapters: [...new Set([...this.state.completedChapters, chapterId])] });
   }
 

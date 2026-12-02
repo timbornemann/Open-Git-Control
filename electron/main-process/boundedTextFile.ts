@@ -1,9 +1,10 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 
 const openFlags = fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0) | (fs.constants.O_NONBLOCK ?? 0);
 const assertFile = (stat: fs.Stats, maxBytes: number, label: string): void => {
-  if (!stat.isFile()) throw new Error(`${label} must be a regular file.`);
-  if (stat.size > maxBytes) throw new Error(`${label} is too large.`);
+  if (!stat.isFile()) throw new NativeMessageError('backend.boundedTextFile.labelMustRegularFile', { label });
+  if (stat.size > maxBytes) throw new NativeMessageError('backend.boundedTextFile.labelTooLarge', { label });
 };
 
 /** Read at most limit + 1 bytes, even if the file grows after its initial stat. */
@@ -19,7 +20,7 @@ export function readBoundedTextFile(filePath: string, maxBytes: number, label: s
       const count = fs.readSync(descriptor, buffer, 0, Math.min(buffer.length, maxBytes + 1 - total), total);
       if (!count) break;
       total += count;
-      if (total > maxBytes) throw new Error(`${label} is too large.`);
+      if (total > maxBytes) throw new NativeMessageError('backend.boundedTextFile.labelTooLarge', { label });
       chunks.push(Buffer.from(buffer.subarray(0, count)));
     }
     return Buffer.concat(chunks, total).toString('utf8');
@@ -40,7 +41,7 @@ export async function readBoundedTextFileAsync(filePath: string, maxBytes: numbe
       const { bytesRead } = await descriptor.read(buffer, 0, Math.min(buffer.length, maxBytes + 1 - total), total);
       if (!bytesRead) break;
       total += bytesRead;
-      if (total > maxBytes) throw new Error(`${label} is too large.`);
+      if (total > maxBytes) throw new NativeMessageError('backend.boundedTextFile.labelTooLarge', { label });
       chunks.push(Buffer.from(buffer.subarray(0, bytesRead)));
     }
     return Buffer.concat(chunks, total).toString('utf8');

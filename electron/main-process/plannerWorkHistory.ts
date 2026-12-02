@@ -1,3 +1,5 @@
+import { nativeMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { PlannerBranchReference } from '../../src/types/projectPlanner';
 import type { PlannerWorkDetails, PlannerCommitReference } from '../../src/types/plannerWork';
 import { WORK_OID, workAncestor, workSha, type WorkGit } from './plannerWorkInspection';
@@ -9,11 +11,25 @@ export async function readWorkHistory(git: WorkGit, repo: string, branch: Planne
   if (headSha === previous.headSha && previous.historyIncomplete === historyIncomplete) return { ...previous, branchMissing: false };
   let base = branch.baseSha;
   if (!(await workAncestor(git, repo, base, headSha))) {
-    if (historyIncomplete) return { ...previous, headSha, historyIncomplete: true, checkedAt: Date.now(), error: 'The local history is incomplete.' };
+    if (historyIncomplete)
+      return { ...previous, headSha, historyIncomplete: true, checkedAt: Date.now(), error: nativeMessage('backend.plannerWork.localHistoryIncomplete') };
     const target = await workSha(git, repo, branch.baseRef);
-    if (!target) return { ...previous, headSha, historyIncomplete: true, error: 'The branch history changed and its comparison base is unavailable.' };
+    if (!target)
+      return {
+        ...previous,
+        headSha,
+        historyIncomplete: true,
+        error: nativeMessage('backend.plannerWorkHistory.branchHistoryChangedAndComparisonBaseUnavailable'),
+      };
     base = (await git.run(repo, ['merge-base', headSha, target]).catch(() => '')).trim();
-    if (!WORK_OID.test(base)) return { ...previous, headSha, historyIncomplete: true, checkedAt: Date.now(), error: 'Incomplete branch history.' };
+    if (!WORK_OID.test(base))
+      return {
+        ...previous,
+        headSha,
+        historyIncomplete: true,
+        checkedAt: Date.now(),
+        error: nativeMessage('backend.plannerWorkHistory.incompleteBranchHistory'),
+      };
   }
   const output = await git.run(repo, ['log', '--first-parent', '--max-count=501', '--format=%H%x00%ct%x00%s', `${base}..${headSha}`]);
   const current: PlannerCommitReference[] = output
@@ -23,7 +39,7 @@ export async function readWorkHistory(git: WorkGit, repo: string, branch: Planne
     .slice(0, 500)
     .map((row) => {
       const [sha, timestamp, subject] = row.split('\0');
-      if (!WORK_OID.test(sha)) throw new Error('Invalid commit revision.');
+      if (!WORK_OID.test(sha)) throw new NativeMessageError('backend.plannerWorkHistory.invalidCommitRevision');
       return { sha, timestamp: Number(timestamp) * 1000, subject: (subject || '').slice(0, 240), state: 'current' };
     });
   const replaced = previous.commits.filter((commit) => !current.some((entry) => entry.sha === commit.sha)).slice(0, 500);

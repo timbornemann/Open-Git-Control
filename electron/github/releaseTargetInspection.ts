@@ -1,4 +1,4 @@
-import { nativeText } from '../../src/shared/nativeTranslation';
+import { nativeText, NativeMessageError } from '../../src/shared/nativeTranslation';
 import { DEFAULT_LANGUAGE, type AppLanguage } from '../../src/shared/languages';
 import type { GitHubReleaseTargetDto } from '../../src/types/githubDtos';
 
@@ -12,7 +12,8 @@ export type ReleaseTargetState = Omit<GitHubReleaseTargetDto, 'inspectionId'> & 
 
 export const normalizeReleaseRevision = (value: unknown, label: string): string => {
   const revision = String(value || '').trim();
-  if (!revision || revision.length > 255 || revision.startsWith('-') || /[\0\r\n]/.test(revision)) throw new Error(`Invalid ${label}.`);
+  if (!revision || revision.length > 255 || revision.startsWith('-') || /[\0\r\n]/.test(revision))
+    throw new NativeMessageError('backend.releaseTargetInspection.invalidLabel', { label });
   return revision;
 };
 
@@ -147,14 +148,10 @@ export async function inspectReleaseTargetState(
 export async function validatePublishedReleaseTag(git: ReleaseGitRead, state: ReleaseTargetState, tagName: string, sha: string): Promise<void> {
   const ref = `refs/tags/${tagName}`;
   const local = await localReleaseCommit(git, ref);
-  if (local && local !== sha)
-    throw new Error(`Local tag "${tagName}" points to a different commit than the release target. Delete or move the local tag, or use a new tag name.`);
+  if (local && local !== sha) throw new NativeMessageError('backend.releaseTargetInspection.localTagTagNamePointsDifferentCommitThanRelease', { tagName });
   const refs = await remoteReleaseRefs(git, state.fetchUrl, [ref, `${ref}^{}`]);
   const remote = refs.get(`${ref}^{}`) || refs.get(ref);
-  if (remote && remote !== sha)
-    throw new Error(
-      `Remote tag "${tagName}" points to a different commit than the release target. Refresh the repository and align the tag, or use a new tag name.`,
-    );
+  if (remote && remote !== sha) throw new NativeMessageError('backend.releaseTargetInspection.remoteTagTagNamePointsDifferentCommitThanRelease', { tagName });
 }
 
 export const releasePushArgs = (state: ReleaseTargetState): string[] => [

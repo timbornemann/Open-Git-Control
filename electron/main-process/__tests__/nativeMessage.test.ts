@@ -2,7 +2,9 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { expect, it, vi } from 'vitest';
-import { nativeMessage } from '../nativeMessage';
+import { NativeMessageError, nativeText } from '../../../src/shared/nativeTranslation';
+import { nativeErrorMessage, nativeMessage } from '../nativeMessage';
+import { rememberNativeLanguage } from '../settingsFile';
 import { readSettings, writeSettings } from '../settingsStore';
 
 const { getPath } = vi.hoisted(() => ({ getPath: vi.fn() }));
@@ -28,4 +30,33 @@ it('reads the saved language once and follows subsequent settings reads and writ
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
+});
+
+it('renders an application error in the current language and preserves its diagnostic text and arguments', () => {
+  const error = new NativeMessageError('schema.invalid', { detail: 'Details {literal}' });
+  try {
+    rememberNativeLanguage('de');
+    expect(nativeErrorMessage(error)).toBe('Ungültiges JSON-Schema: Details {literal}');
+    expect(error.message).toBe('Invalid JSON Schema: Details {literal}');
+    expect(nativeErrorMessage(new Error('fatal: external {diagnostic}'))).toBe('fatal: external {diagnostic}');
+
+    rememberNativeLanguage('en');
+    expect(nativeErrorMessage(error)).toBe(error.message);
+  } finally {
+    rememberNativeLanguage('en');
+  }
+});
+
+it('inflects the finding count and file count independently', () => {
+  expect(nativeText('de', 'secretScan.hits', { count: 2, fileCount: 1 })).toBe('Der Secret-Scan hat 2 Treffer in 1 Datei gefunden.');
+  expect(nativeText('en', 'secretScan.hits', { count: 1, fileCount: 1 })).toBe('Secret scan found 1 hit in 1 file.');
+  expect(nativeText('en', 'secretScan.hits', { count: 2, fileCount: 2 })).toBe('Secret scan found 2 hits in 2 files.');
+});
+
+it('renders nested application errors in the requested language and preserves the English diagnostic chain', () => {
+  const cause = new NativeMessageError('gitError.unknown');
+  const error = new NativeMessageError('schema.invalid', { detail: cause });
+  expect(error.message).toBe('Invalid JSON Schema: Unknown git error');
+  expect(nativeErrorMessage(error, 'de')).toBe('Ungültiges JSON-Schema: Unbekannter Git-Fehler');
+  expect(nativeErrorMessage(error, 'en')).toBe(error.message);
 });

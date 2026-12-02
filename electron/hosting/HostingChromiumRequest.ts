@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { net } from 'electron';
 import { Readable, type Writable } from 'node:stream';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
@@ -29,7 +30,7 @@ export function hostingManualFetch(input: Request): Promise<Response> {
     const fail = (reason: unknown) => {
       if (failed) return;
       failed = true;
-      const error = reason instanceof Error ? reason : new Error('Hosting request failed.');
+      const error = reason instanceof Error ? reason : new NativeMessageError('backend.hostingChromiumRequest.hostingRequestFailed');
       cleanup();
       reject(error);
       incoming?.destroy(error);

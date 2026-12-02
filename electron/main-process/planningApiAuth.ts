@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as crypto from 'crypto';
 import type { SavedPlanningApiToken } from './secureStore';
 import {
@@ -65,7 +66,7 @@ const getExpiryForLifetime = (lifetime: PlanningApiTokenLifetime, now = Date.now
   if (lifetime === 'day') return now + DAY_MS;
   if (lifetime === 'month') return now + 30 * DAY_MS;
   if (lifetime === 'year') return now + 365 * DAY_MS;
-  throw new Error('Invalid Planning API token lifetime.');
+  throw new NativeMessageError('backend.planningApiAuth.invalidPlanningAPITokenLifetime');
 };
 
 export function getPlanningApiAuthState(): PlanningApiAuthState {
@@ -105,10 +106,10 @@ export function getPlanningApiAuthState(): PlanningApiAuthState {
 
 export function generateSavedPlanningApiAuthToken(lifetime: PlanningApiTokenLifetime): PlanningApiAuthState {
   if (getConfiguredToken()) {
-    throw new Error('OPEN_GIT_CONTROL_API_TOKEN is set and overrides generated Planning API tokens.');
+    throw new NativeMessageError('backend.planningApiAuth.openGITCONTROLAPITOKENSetAndOverrides');
   }
   if (!isSecureStorageAvailable()) {
-    throw new Error('OS-backed encryption is not available. The Planning API token was not saved.');
+    throw new NativeMessageError('backend.planningApiAuth.osBackedEncryptionNotAvailablePlanningAPIToken');
   }
 
   const now = Date.now();
@@ -119,7 +120,7 @@ export function generateSavedPlanningApiAuthToken(lifetime: PlanningApiTokenLife
   };
 
   if (!savePlanningApiTokenSecurely(savedToken)) {
-    throw new Error('Planning API token could not be saved securely.');
+    throw new NativeMessageError('backend.planningApiAuth.planningAPITokenCouldNotSavedSecurely');
   }
 
   activeState = fromSavedToken(savedToken);

@@ -1,3 +1,5 @@
+import { nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { CommitEditGit } from './CommitEditGit';
@@ -21,7 +23,7 @@ export async function withPrivateIndex<T>(
   try {
     await acquireRealIndexLock(lock);
   } catch (error) {
-    throw new Error(`The Git index is busy. Close the other Git operation and try again. ${error instanceof Error ? error.message : String(error)}`);
+    throw new NativeMessageError('backend.privateIndex.gitIndexBusyCloseOtherGitOperationAnd', { detail: nativeErrorMessage(error) });
   }
   let tempDir: string | null = null;
   let ownsLock = true;
@@ -45,7 +47,7 @@ export async function withPrivateIndex<T>(
       // retaining the lock and checking for foreign changes before promotion.
       await validate();
       const current = await indexFileHash(actualIndex);
-      if (current !== fingerprint) throw new Error('The Git index changed outside the lock. Your draft was kept.');
+      if (current !== fingerprint) throw new NativeMessageError('backend.privateIndex.gitIndexChangedOutsideLockYourDraftKept');
       git.signal?.throwIfAborted();
       await fs.promises.rename(lock, actualIndex);
       ownsLock = false;

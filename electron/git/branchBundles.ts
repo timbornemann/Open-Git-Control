@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import * as fs from 'node:fs/promises';
@@ -57,7 +59,8 @@ function parseBundleRefs(raw: string, repo: BranchRepository): Record<string, st
     const space = line.indexOf(' ');
     const oid = line.slice(0, space);
     const ref = line.slice(space + 1);
-    if (space === -1 || !validLocalRef(ref) || !recoveryOid(oid, repo.format) || Object.hasOwn(refs, ref)) throw new Error('Invalid bundle branch list.');
+    if (space === -1 || !validLocalRef(ref) || !recoveryOid(oid, repo.format) || Object.hasOwn(refs, ref))
+      throw new NativeMessageError('backend.branchBundles.invalidBundleBranchList');
     refs[ref] = oid;
   }
   return refs;
@@ -77,9 +80,9 @@ export async function readBranchTips(git: Pick<GitRunner, 'runResult'>, repo: Br
     ['for-each-ref', '--format=%(objectname) %(refname)%00%(objecttype)', 'refs/heads/'],
     branchReadOptions({ requestedKind: 'preflight', signal }),
   );
-  if (result.exitCode !== 0 || result.stderr.trim()) throw new Error(result.stderr.trim() || 'Local branches could not be read.');
+  if (result.exitCode !== 0 || result.stderr.trim()) throw new Error(result.stderr.trim() || nativeMessage('backend.branchBundles.localBranchesCouldNotRead'));
   const lines = result.stdout.trimEnd().split(/\r?\n/).filter(Boolean);
-  if (lines.some((line) => !line.endsWith('\0commit'))) throw new Error('A local branch does not point to a commit.');
+  if (lines.some((line) => !line.endsWith('\0commit'))) throw new NativeMessageError('backend.branchBundles.localBranchDoesNotPointCommit');
   return parseBundleRefs(lines.map((line) => line.slice(0, -7)).join('\n'), repo);
 }
 
@@ -96,7 +99,7 @@ export class BranchBundleStore {
 
   private async checkRoot(root: string) {
     const resolved = await fs.realpath(root);
-    if (path.relative(root, resolved) || !(await fs.stat(resolved)).isDirectory()) throw new Error('The backup directory changed.');
+    if (path.relative(root, resolved) || !(await fs.stat(resolved)).isDirectory()) throw new NativeMessageError('backend.branchBackup.backupDirectoryChanged');
     await assertManagedPathAsync(root, path.join(root, storageName));
   }
 
@@ -104,7 +107,7 @@ export class BranchBundleStore {
     await this.checkRoot(root);
     const directory = path.join(root, storageName, repo.key);
     if ([await fs.realpath(repo.repoPath), repo.commonDir, repo.gitDir].some((base) => withinDirectory(base, directory))) {
-      throw new Error('The backup directory must be outside the repository.');
+      throw new NativeMessageError('backend.branchBundles.backupDirectoryMustOutsideRepository');
     }
     await assertManagedPathAsync(root, directory);
     return directory;
@@ -137,7 +140,7 @@ export class BranchBundleStore {
   }
 
   async versionsByKey(root: string, key: string): Promise<BranchBundle[]> {
-    if (!branchBundleRepositoryKey.test(key)) throw new Error('Invalid backup repository.');
+    if (!branchBundleRepositoryKey.test(key)) throw new NativeMessageError('backend.branchBundles.invalidBackupRepository');
     const directory = path.join(root, storageName, key);
     await assertManagedPathAsync(root, directory);
     const entries = await fs.readdir(directory, { withFileTypes: true }).catch((error: unknown) => {
@@ -166,7 +169,7 @@ export class BranchBundleStore {
       const file = path.join(temporary, bundleName);
       await assertManagedPathAsync(bundle.directory, bundle.file);
       await fs.copyFile(bundle.file, file);
-      if ((await digestFile(file, signal)) !== bundle.digest) throw new Error('Bundle checksum does not match.');
+      if ((await digestFile(file, signal)) !== bundle.digest) throw new NativeMessageError('backend.branchBundles.bundleChecksumDoesNotMatch');
       const verification = path.join(temporary, 'verify.git');
       await fs.mkdir(verification);
       await fs.writeFile(emptyGitConfig(temporary), '', { flag: 'wx', mode: 0o600 });
@@ -174,9 +177,10 @@ export class BranchBundleStore {
       const run = (args: string[]) => runCommitEditProcess(verification, args, signal, envOverrides);
       await run(['init', '--bare', '--template=', ...(repo.format === 'sha256' ? ['--object-format=sha256'] : [])]);
       const listed = await this.git.runResult(verification, ['bundle', 'list-heads', file], { signal, envOverrides });
-      if (listed.exitCode !== 0) throw new Error(listed.stderr.trim() || 'Could not read the bundle branch list.');
+      if (listed.exitCode !== 0) throw new Error(listed.stderr.trim() || nativeMessage('backend.branchBundles.couldNotReadBundleBranchList'));
       const refs = parseBundleRefs(listed.stdout, repo);
-      if (!sameBranchTips(refs, bundle.refs) || !Object.keys(refs).length) throw new Error('Bundle branch tips do not match its manifest.');
+      if (!sameBranchTips(refs, bundle.refs) || !Object.keys(refs).length)
+        throw new NativeMessageError('backend.branchBundles.bundleBranchTipsDoNotMatchManifest');
       await run(['bundle', 'verify', file]);
       await run(['bundle', 'unbundle', file]);
       await this.git.runWithInput(
@@ -213,7 +217,8 @@ export class BranchBundleStore {
       const digest = await digestFile(file, signal);
       const draft = { directory: pending, file, refs, digest };
       await this.withVerifiedBundle(draft, repo, signal, async () => {});
-      if (!sameBranchTips(refs, await readBranchTips(this.git, repo, signal))) throw new Error('Local branches changed during backup.');
+      if (!sameBranchTips(refs, await readBranchTips(this.git, repo, signal)))
+        throw new NativeMessageError('backend.branchBundles.localBranchesChangedDuringBackup');
       const verifiedAt = Date.now();
       const id = `v1-${verifiedAt}-${randomUUID()}`;
       const manifest = { version: 1, repositoryKey: repo.key, repoPath: repo.repoPath, verifiedAt, id, refs, digest, format: repo.format };
@@ -227,10 +232,10 @@ export class BranchBundleStore {
       signal.throwIfAborted();
       const publication = path.join(directory, id);
       await assertManagedPathAsync(root, publication);
-      if ((await recoveryDirectoryKey(root)) !== rootKey) throw new Error('The backup directory changed.');
+      if ((await recoveryDirectoryKey(root)) !== rootKey) throw new NativeMessageError('backend.branchBackup.backupDirectoryChanged');
       await fs.rename(pending, publication);
       const published = await readManagedBundle(root, publication, repo.key);
-      if (!published) throw new Error('The published backup could not be read.');
+      if (!published) throw new NativeMessageError('backend.branchBundles.publishedBackupCouldNotRead');
       return published;
     } finally {
       await this.removeFolder(root, pending, true).catch(() => {});
@@ -251,22 +256,23 @@ export class BranchBundleStore {
     for (const version of expected) {
       const directory = path.join(root, storageName, version.repositoryKey, version.id);
       if (!branchBundleRepositoryKey.test(version.repositoryKey) || !branchBundleId.test(version.id) || path.relative(directory, version.directory)) {
-        throw new Error('Invalid managed backup path.');
+        throw new NativeMessageError('backend.branchBundles.invalidManagedBackupPath');
       }
       const observed = await readManagedBundle(root, directory, version.repositoryKey);
-      if (!observed || observed.identity !== version.identity) throw new Error('The backup changed. Review the selection again.');
+      if (!observed || observed.identity !== version.identity) throw new NativeMessageError('backend.branchBundles.backupChangedReviewSelectionAgain');
       await this.removalFiles(root, directory);
     }
     for (const version of expected) await this.removeFolder(root, version.directory);
   }
 
   private async removalFiles(root: string, directory: string, pending = false): Promise<string[]> {
-    if (this.readers.has(directory)) throw new Error('This backup is being verified or restored.');
+    if (this.readers.has(directory)) throw new NativeMessageError('backend.branchBundles.backupBeingVerifiedRestored');
     await assertManagedPathAsync(root, directory);
     const entries = await fs.readdir(directory, { withFileTypes: true });
     const allowed = pending ? [manifestName, bundleName, `${bundleName}.lock`] : [manifestName, bundleName];
-    if (entries.some((entry) => !entry.isFile() || !allowed.includes(entry.name))) throw new Error('Backup folder contains unfamiliar files.');
-    if (!pending && entries.length !== allowed.length) throw new Error('The backup changed. Review the selection again.');
+    if (entries.some((entry) => !entry.isFile() || !allowed.includes(entry.name)))
+      throw new NativeMessageError('backend.branchBundles.backupFolderContainsUnfamiliarFiles');
+    if (!pending && entries.length !== allowed.length) throw new NativeMessageError('backend.branchBundles.backupChangedReviewSelectionAgain');
     return allowed.filter((name) => entries.some((entry) => entry.name === name)).map((name) => path.join(directory, name));
   }
 

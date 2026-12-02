@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { BranchCleanupHostingMetadata } from '../../src/shared/ipc/branchCleanup';
 import type { RemotePreferences } from '../../src/types/remoteTransfers';
 import * as path from 'node:path';
@@ -28,15 +30,16 @@ export function parseCleanupAdvertisement(output: string) {
   let defaultBranch = '';
   for (const line of output.split(/\r?\n/).filter(Boolean)) {
     const fields = line.split('\t');
-    if (fields.length !== 2) throw new Error('Incomplete remote branch inventory.');
+    if (fields.length !== 2) throw new NativeMessageError('backend.branchCleanupRemotes.incompleteRemoteBranchInventory');
     const [oid, ref] = fields;
     if (oid.startsWith('ref: ')) {
-      if (ref !== 'HEAD' || !oid.startsWith('ref: refs/heads/')) throw new Error('Invalid remote default branch.');
+      if (ref !== 'HEAD' || !oid.startsWith('ref: refs/heads/')) throw new NativeMessageError('backend.branchCleanupRemotes.invalidRemoteDefaultBranch');
       defaultBranch = oid.slice('ref: refs/heads/'.length);
     } else {
-      if (!CLEANUP_OID.test(oid)) throw new Error('Invalid remote branch revision.');
+      if (!CLEANUP_OID.test(oid)) throw new NativeMessageError('backend.branchCleanupRemotes.invalidRemoteBranchRevision');
       if (ref === 'HEAD') continue;
-      if (!ref.startsWith('refs/heads/') || heads.has(ref.slice(11))) throw new Error('Incomplete remote branch inventory.');
+      if (!ref.startsWith('refs/heads/') || heads.has(ref.slice(11)))
+        throw new NativeMessageError('backend.branchCleanupRemotes.incompleteRemoteBranchInventory');
       heads.set(ref.slice(11), oid);
     }
   }
@@ -68,7 +71,7 @@ export class BranchCleanupRemotes {
         });
       }
     }
-    if (endpoints.length > 64) throw new Error('Too many remote endpoints for a complete cleanup inspection.');
+    if (endpoints.length > 64) throw new NativeMessageError('backend.branchCleanupRemotes.tooManyRemoteEndpointsCompleteCleanupInspection');
     return { endpoints, preferences, fingerprint: cleanupDigest([config, preferences, this.deps.accountVersion()]) };
   }
 
@@ -145,7 +148,7 @@ export class BranchCleanupRemotes {
           }
           const checked = await advertise();
           if (cleanupDigest([...checked.heads].sort()) !== cleanupDigest([...state.heads].sort()) || checked.defaultBranch !== state.defaultBranch)
-            throw new Error('Remote branches changed while downloading. Inspect again.');
+            throw new NativeMessageError('backend.branchCleanupRemotes.remoteBranchesChangedWhileDownloadingInspectAgain');
         }
         context.ensureActive();
         state.complete = true;
@@ -153,10 +156,15 @@ export class BranchCleanupRemotes {
       try {
         state.metadata = await this.deps.metadata(endpoint, context.signal);
         if (state.metadata?.defaultBranch && state.defaultBranch && state.metadata.defaultBranch !== state.defaultBranch) {
-          state.metadata = { ...state.metadata, complete: false, problem: 'The server default branch changed during inspection. Inspect again.' };
+          state.metadata = {
+            ...state.metadata,
+            complete: false,
+            problem: nativeMessage('output.branchCleanupRemotes.serverDefaultBranchChangedDuringInspectionInspectAgain'),
+          };
         }
         if (!state.defaultBranch) state.defaultBranch = state.metadata?.defaultBranch ?? '';
-        if (!state.metadata?.complete) state.problem = state.metadata?.problem || 'Server protection and open change requests could not be verified.';
+        if (!state.metadata?.complete)
+          state.problem = state.metadata?.problem || nativeMessage('output.branchCleanupRemotes.serverProtectionAndOpenChangeRequestsCouldNot');
       } catch (error) {
         context.ensureActive();
         state.problem = cleanupError(error);
@@ -217,7 +225,10 @@ export class BranchCleanupRemotes {
         ),
       );
       if (!actual.heads.has(name)) return { status: 'deleted' as const, message: 'deleted' };
-      return { status: 'failed' as const, message: actual.heads.get(name) !== oid ? 'changed' : message || 'Server rejected deletion.' };
+      return {
+        status: 'failed' as const,
+        message: actual.heads.get(name) !== oid ? 'changed' : message || nativeMessage('backend.branchCleanupRemotes.serverRejectedDeletion'),
+      };
     } catch (error) {
       return { status: 'unknown' as const, message: `${message}\n${cleanupError(error)}`.trim() };
     }

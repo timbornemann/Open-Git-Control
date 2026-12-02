@@ -1,6 +1,29 @@
-import type { HostingOperations } from '../../src/shared/ipc/contracts/hosting';
+import type { HostingOperation, HostingOperations } from '../../src/shared/ipc/contracts/hosting';
 import type { BranchCleanupHostingMetadata } from '../../src/shared/ipc/branchCleanup';
 import type { HostedRepository, HostedRepositoryRef, HostingCapabilities, HostingConnection, HostingReleaseAsset } from '../../src/types/hostingDtos';
+
+export const ADAPTER_OPERATIONS = new Set<HostingOperation>([
+  'repository',
+  'createRepository',
+  'creationTargets',
+  'verifyCreationTarget',
+  'fork',
+  'branches',
+  'tags',
+  'changeRequests',
+  'createChangeRequest',
+  'merge',
+  'runs',
+  'jobs',
+  'status',
+  'logs',
+  'artifacts',
+  'dispatch',
+  'cancelRun',
+  'retryRun',
+  'releases',
+  'releaseAssets',
+]);
 
 export interface ProviderCredential {
   accessToken: string;

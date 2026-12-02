@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { RepositoryHead } from '../../src/shared/ipc/branchRecovery';
 import { recoveryOid, validLocalRef } from './branchRecoveryRepository';
 
@@ -18,7 +19,7 @@ export function parseBranchStatus(raw: string): { head: RepositoryHead | null; s
     let pathStart = 0;
     for (let part = 0; part < metadataFields; part++) {
       pathStart = field.indexOf(' ', pathStart) + 1;
-      if (!pathStart) throw new Error('Invalid Git status record.');
+      if (!pathStart) throw new NativeMessageError('backend.branchStatusPorcelain.invalidGitStatusRecord');
     }
     const code = field.slice(2, 4).replace(/\./g, ' ');
     paths.push(`${code} ${field.slice(pathStart)}`);

@@ -1,5 +1,7 @@
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeErrorMessage } from '../../nativeMessage';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import { execFile } from 'child_process';
-import { ipcMain } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { GitService } from '../../../GitService';
@@ -196,7 +198,7 @@ export function registerWorkingDirectoryFileCreationHandler({
       const relativePath = asRepositoryFilePath(entryPath);
       await withWorkingDirectoryWrite(gitService, repoPath, 'Create working-directory entry', ensureWriteAllowed, async (ensureContext) => {
         const targetPath = await workingDirectoryPath(repoPath, relativePath, kind === 'file' ? 'File path' : 'Folder path', true);
-        if (!(await fs.promises.stat(path.dirname(targetPath))).isDirectory()) throw new Error('Target folder does not exist.');
+        if (!(await fs.promises.stat(path.dirname(targetPath))).isDirectory()) throw new NativeMessageError('backend.repositoryFiles.targetFolderDoesNotExist');
         ensureContext();
 
         // Windows parent ACLs may not propagate usable access to new children.
@@ -206,10 +208,10 @@ export function registerWorkingDirectoryFileCreationHandler({
       });
       return { success: true, targetPath: relativePath };
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
+      return { success: false, error: nativeErrorMessage(error) };
     }
   };
 
-  ipcMain.handle(IpcChannel.GitCreateWorkingDirectoryFile, createEntry('file'));
-  ipcMain.handle(IpcChannel.GitCreateWorkingDirectoryFolder, createEntry('folder'));
+  handleNativeRequest(IpcChannel.GitCreateWorkingDirectoryFile, createEntry('file'));
+  handleNativeRequest(IpcChannel.GitCreateWorkingDirectoryFolder, createEntry('folder'));
 }

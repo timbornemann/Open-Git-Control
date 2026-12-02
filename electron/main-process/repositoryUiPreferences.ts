@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { app } from 'electron';
 import * as path from 'node:path';
 import { readStorageJson } from './storageSafety';
@@ -16,12 +17,12 @@ function validateMap(value: unknown): asserts value is Store['repositories'] {
     Array.isArray(value) ||
     Object.entries(value).some(([repo, entry]) => !path.isAbsolute(repo) || !isRepositoryUiPreferences(entry))
   )
-    throw new Error('Unsupported repository UI preferences.');
+    throw new NativeMessageError('backend.repositoryUiPreferences.unsupportedRepositoryUIPreferences');
 }
 function read(): Store {
   try {
     const stored = readStorageJson(root(), file()) as Store;
-    if (!stored || stored.version !== 1) throw new Error('Unsupported UI preferences version.');
+    if (!stored || stored.version !== 1) throw new NativeMessageError('backend.repositoryUiPreferences.unsupportedUIPreferencesVersion');
     validateMap(stored.repositories);
     return stored;
   } catch (error) {
@@ -48,9 +49,9 @@ export function readRepositoryUiPreferences(legacy?: unknown): Store['repositori
 }
 export function updateRepositoryUiPreferences(request: { repoPath: string; patch: RepositoryUiPreferences }): Store['repositories'] {
   if (!request || typeof request.repoPath !== 'string' || !path.isAbsolute(request.repoPath) || !isRepositoryUiPreferences(request.patch))
-    throw new Error('Invalid UI preferences update.');
+    throw new NativeMessageError('backend.repositoryUiPreferences.invalidUIPreferencesUpdate');
   const entry = readStoreData().repos.find((repo) => repositoryPathKey(repo.path) === repositoryPathKey(request.repoPath));
-  if (!entry) throw new Error('The repository is no longer registered.');
+  if (!entry) throw new NativeMessageError('backend.repoStore.repositoryNoLongerRegistered');
   const stored = read(),
     key = repositoryPathKey(entry.path);
   stored.repositories[key] = { ...stored.repositories[key], ...request.patch };

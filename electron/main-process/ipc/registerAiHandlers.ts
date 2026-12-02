@@ -1,7 +1,8 @@
-import { nativeMessage } from '../nativeMessage';
+import { handleNativeRequest } from '../handleNativeRequest';
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
+import { nativeMessage, nativeErrorMessage } from '../nativeMessage';
 import { normalizeAppLanguage, type AppLanguage } from '../../../src/shared/languages';
 import { repositorySecretScanAllowlistService } from '../repositorySecretScanAllowlist';
-import { ipcMain } from 'electron';
 import type { AiService, ReleaseCommitInput } from '../../AiService';
 import type { SecretScanService } from '../../SecretScanService';
 import type { AppSettings } from '../../settings';
@@ -12,7 +13,7 @@ import type { JobEventPayload } from './jobEvents';
 import { emitJobEvent } from './jobEvents';
 import { IpcChannel } from '../../../src/types/ipcContract';
 import { requireActiveRepositoryPath } from '../activeRepositoryAuthorization';
-import { beginCommitProtection, COMMIT_PROTECTION_BUSY_ERROR } from '../RepositoryCommitProtection';
+import { beginCommitProtection } from '../RepositoryCommitProtection';
 import { normalizeReleaseNotesInstructions } from '../../../src/shared/releaseNotesInstructions';
 
 type RegisterAiHandlersDeps = {
@@ -42,29 +43,29 @@ export function registerAiHandlers({
     emitJobEvent(webContents, payload);
   };
 
-  ipcMain.handle(IpcChannel.AiTestConnection, async () => {
+  handleNativeRequest(IpcChannel.AiTestConnection, async () => {
     try {
       const settings = readSettingsWithMigration();
       const result = await aiService.testConnection(settings, getGeminiApiKeyFromSecureStore, getOpenAiApiKeyFromSecureStore);
       return { success: true, data: result };
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : nativeMessage('autoCommit.connectionFailed');
+      const message = error instanceof Error ? nativeErrorMessage(error) : nativeMessage('autoCommit.connectionFailed');
       return { success: false, error: message };
     }
   });
 
-  ipcMain.handle(IpcChannel.AiListModels, async () => {
+  handleNativeRequest(IpcChannel.AiListModels, async () => {
     try {
       const settings = readSettingsWithMigration();
       const models = await aiService.listModels(settings, getGeminiApiKeyFromSecureStore, getOpenAiApiKeyFromSecureStore);
       return { success: true, data: models };
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : nativeMessage('autoCommit.modelsFailed');
+      const message = error instanceof Error ? nativeErrorMessage(error) : nativeMessage('autoCommit.modelsFailed');
       return { success: false, error: message };
     }
   });
 
-  ipcMain.handle(IpcChannel.AiGenerateCommitMessage, async (_event, params: { notes?: string }) => {
+  handleNativeRequest(IpcChannel.AiGenerateCommitMessage, async (_event, params: { notes?: string }) => {
     try {
       const notes = String(params?.notes || '').trim();
       if (!notes) {
@@ -76,18 +77,18 @@ export function registerAiHandlers({
 
       return { success: true, data: message };
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : nativeMessage('autoCommit.generationFailed');
+      const message = error instanceof Error ? nativeErrorMessage(error) : nativeMessage('autoCommit.generationFailed');
       return { success: false, error: message };
     }
   });
 
-  ipcMain.handle(IpcChannel.GitAiAutoCommit, async (event: any, params: { repoPath?: unknown } = {}) => {
+  handleNativeRequest(IpcChannel.GitAiAutoCommit, async (event: any, params: { repoPath?: unknown } = {}) => {
     const webContents = event.sender;
     let repoPath: string;
     try {
       repoPath = requireActiveRepositoryPath(params?.repoPath, getActiveRepoPath(), IpcChannel.GitAiAutoCommit);
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : 'No repository selected.' };
+      return { success: false, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.ai.noRepositorySelected') };
     }
 
     if (currentAiAutoCommitJob) {
@@ -100,7 +101,7 @@ export function registerAiHandlers({
     }
 
     const releaseProtection = beginCommitProtection(repoPath);
-    if (!releaseProtection) return { success: false, error: COMMIT_PROTECTION_BUSY_ERROR };
+    if (!releaseProtection) return { success: false, error: nativeMessage('protection.busy') };
     const jobId = createJobId('git-aiAutoCommit');
     const repoJob = repoJobRegistry.begin(repoPath);
     currentAiAutoCommitJob = { id: jobId, repoPath: repoJob.repoPath, generation: repoJob.generation, cancelRequested: false };
@@ -157,9 +158,9 @@ export function registerAiHandlers({
               stagedBaseTree: baseTree,
             });
             verifySecretScanContext();
-            if (scan.historyScanIncomplete) throw new Error(`Git LFS content could not be fully scanned. ${scan.notes.join(' ')}`);
+            if (scan.historyScanIncomplete) throw new NativeMessageError('backend.ai.gitLFSContentCouldNotFullyScannedScan', { scan: scan.notes.join(' ') });
             if (scan.findings.length > 0) {
-              throw new Error('Potential secrets were detected in the AI commit snapshot. Remove them or configure an explicit allowlist before committing.');
+              throw new NativeMessageError('backend.ai.potentialSecretsWereDetectedInAICommitSnapshot');
             }
           },
         },
@@ -187,7 +188,7 @@ export function registerAiHandlers({
 
       return { success: true, data: result };
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : nativeMessage('autoCommit.failedRequest');
+      const message = error instanceof Error ? nativeErrorMessage(error) : nativeMessage('autoCommit.failedRequest');
       const cancelRequested = currentAiAutoCommitJob?.id === jobId && currentAiAutoCommitJob.cancelRequested;
       const wasRepoSwitchCancel = error instanceof RepoJobCancelledError || (repoJob.signal.aborted && !cancelRequested);
       const wasUserCancel = cancelRequested;
@@ -213,7 +214,7 @@ export function registerAiHandlers({
     }
   });
 
-  ipcMain.handle(IpcChannel.GitCancelAiAutoCommit, async (event: any) => {
+  handleNativeRequest(IpcChannel.GitCancelAiAutoCommit, async (event: any) => {
     if (!currentAiAutoCommitJob) {
       return { success: true, canceled: false };
     }
@@ -244,7 +245,7 @@ export function registerAiHandlers({
     return { success: true, canceled: true };
   });
 
-  ipcMain.handle(IpcChannel.GitGetAiAutoCommitState, async () => {
+  handleNativeRequest(IpcChannel.GitGetAiAutoCommitState, async () => {
     if (
       !currentAiAutoCommitJob ||
       latestAiAutoCommitEvent?.id !== currentAiAutoCommitJob.id ||
@@ -257,7 +258,7 @@ export function registerAiHandlers({
     return { success: true, data: latestAiAutoCommitEvent };
   });
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.AiGenerateReleaseNotes,
     async (
       _event,
@@ -312,7 +313,7 @@ export function registerAiHandlers({
 
         return { success: true, data: generated };
       } catch (error: any) {
-        return { success: false, error: error?.message || nativeMessage('autoCommit.releaseFailed') };
+        return { success: false, error: (error instanceof Error ? nativeErrorMessage(error) : error?.message) || nativeMessage('autoCommit.releaseFailed') };
       }
     },
   );

@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'crypto';
 import type { GitService } from '../GitService';
 import type { HostingService } from './HostingService';
@@ -45,10 +47,10 @@ function checkedSelection(raw: PublicationSelection, repoPath: string): Publicat
     typeof creation.private !== 'boolean' ||
     (creation.description && creation.description.length > 2000)
   )
-    throw new Error('Use a repository name with letters, numbers, dots, underscores or hyphens (at most 100 characters).');
+    throw new NativeMessageError('backend.repositoryPublication.useRepositoryNameLettersNumbersDotsUnderscoresHyphens');
   if (!['https', 'ssh'].includes(raw.transport) || !['connection', 'system'].includes(raw.credentialMode) || typeof raw.makePrimary !== 'boolean')
-    throw new Error('Invalid repository connection options.');
-  if (raw.transport === 'ssh' && raw.credentialMode !== 'system') throw new Error('SSH uses your system credentials.');
+    throw new NativeMessageError('backend.repositoryPublication.invalidRepositoryConnectionOptions');
+  if (raw.transport === 'ssh' && raw.credentialMode !== 'system') throw new NativeMessageError('backend.repositoryPublication.sshUsesYourSystemCredentials');
   return {
     repoPath,
     creation,
@@ -75,7 +77,7 @@ export class RepositoryPublicationService {
   }
   private async locked<T>(repoPath: string, operation: () => Promise<T>): Promise<T> {
     const key = repositoryPathKey(this.repo(repoPath));
-    if (this.busy.has(key)) throw new Error('A repository publication is already running.');
+    if (this.busy.has(key)) throw new NativeMessageError('backend.repositoryPublication.repositoryPublicationAlreadyRunning');
     this.busy.add(key);
     this.cancellations.set(key, new AbortController());
     try {
@@ -94,7 +96,8 @@ export class RepositoryPublicationService {
     const generation = repoJobRegistry.getGeneration();
     const result = await publicationGitContext(repoPath, this.deps.gitService.runner);
     this.repo(repoPath);
-    if (generation !== repoJobRegistry.getGeneration()) throw new Error('The repository changed while loading publication details.');
+    if (generation !== repoJobRegistry.getGeneration())
+      throw new NativeMessageError('backend.repositoryPublication.repositoryChangedWhileLoadingPublicationDetails');
     return { ...result, publications: this.store.list(repoPath).map(publicationDto) };
   }
   private async scope(record: StoredPublication) {
@@ -108,18 +111,18 @@ export class RepositoryPublicationService {
       this.cancellations.get(repositoryPathKey(repoPath))!.signal,
     ]);
     const current = () => {
-      if (signal.aborted) throw new Error('Repository publication was cancelled. Completed steps remain available for resuming.');
+      if (signal.aborted) throw new NativeMessageError('backend.repositoryPublication.repositoryPublicationCancelledCompletedStepsRemainAvailableResuming');
       this.repo(repoPath);
       if (
         generation !== service.generation(record.selection.creation.connectionId) ||
         repoGeneration !== repoJobRegistry.getGeneration() ||
         record.accountKey !== publicationAccountKey(service.connection(record.selection.creation.connectionId))
       )
-        throw new Error('The repository or hosting account changed. Review the publication before continuing.');
+        throw new NativeMessageError('backend.repositoryPublication.repositoryHostingAccountChangedReviewPublicationBeforeContinuing');
     };
     current();
     const gitDirectory = (await this.deps.gitService.runner.run(repoPath, ['rev-parse', '--absolute-git-dir'])).trim();
-    if (gitDirectory !== record.gitDirectory) throw new Error('The local Git repository was replaced.');
+    if (gitDirectory !== record.gitDirectory) throw new NativeMessageError('backend.repositoryPublication.localGitRepositoryReplaced');
     current();
     return { adapter, current, signal };
   }
@@ -142,7 +145,7 @@ export class RepositoryPublicationService {
           repoGeneration !== repoJobRegistry.getGeneration() ||
           accountKey !== publicationAccountKey(service.connection(creation.connectionId))
         )
-          throw new Error('Repository, account or publication context changed during preparation. Review the selection again.');
+          throw new NativeMessageError('backend.repositoryPublication.repositoryAccountPublicationContextChangedDuringPreparationReview');
       };
       const target = await adapter.verifyCreationTarget(creation);
       const capabilities = await adapter.capabilities();
@@ -150,25 +153,26 @@ export class RepositoryPublicationService {
         throw new HostingHttpError(
           capabilities.availability?.createRepository === 'permission' ? 403 : 501,
           capabilities.availability?.createRepository === 'permission' ? 'permission_denied' : 'unsupported',
-          'Repository creation is not available for this hosting account.',
+          nativeMessage('backend.repositoryPublication.repositoryCreationNotAvailableHostingAccount'),
         );
       const refs = await capturePublicationRefs(selection, this.deps.gitService.runner);
       const gitDirectory = (await this.deps.gitService.runner.run(repoPath, ['rev-parse', '--absolute-git-dir'])).trim();
       const snapshot = await readRemoteSnapshot(repoPath, this.deps.gitService.runner, false);
       const head = await this.deps.gitService.runner.runResult(repoPath, ['rev-parse', '--verify', 'HEAD']);
       let record = input.publicationId ? this.store.get(repoPath, input.publicationId) : undefined;
-      if (!record?.repository && snapshot.remotes.some((r) => r.name === name)) throw new Error('This remote name already exists. Choose an unused name.');
+      if (!record?.repository && snapshot.remotes.some((r) => r.name === name))
+        throw new NativeMessageError('backend.repositoryPublication.remoteNameAlreadyExistsChooseUnusedName');
       if (record) {
-        if (record.stage === 'complete') throw new Error('This publication is complete. Start a new publication for another upload.');
-        if (record.accountKey !== accountKey) throw new Error('Resume with the same hosting account that created this repository.');
+        if (record.stage === 'complete') throw new NativeMessageError('backend.repositoryPublication.publicationCompleteStartNewPublicationAnotherUpload');
+        if (record.accountKey !== accountKey) throw new NativeMessageError('backend.repositoryPublication.resumeSameHostingAccountThatCreatedRepository');
         const withoutRefs = (s: PublicationSelection) => ({ ...s, branches: [], tagNames: [] });
         if (record.stage !== 'prepared' && !same(withoutRefs(record.selection), withoutRefs(selection)))
-          throw new Error('An existing publication retains its repository and remote. Start a new publication for another target.');
+          throw new NativeMessageError('backend.repositoryPublication.existingPublicationRetainsRepositoryAndRemoteStartNew');
         if (record.repository) await this.verifyConnected(record, false);
       }
       this.repo(repoPath);
       if (generation !== service.generation(creation.connectionId) || repoGeneration !== repoJobRegistry.getGeneration())
-        throw new Error('Repository or account changed during preparation.');
+        throw new NativeMessageError('backend.repositoryPublication.repositoryAccountChangedDuringPreparation');
       const now = new Date().toISOString();
       const expectedName = service.connection(creation.connectionId).provider === 'bitbucket-cloud' ? creation.name.toLowerCase() : creation.name;
       record = {
@@ -208,7 +212,7 @@ export class RepositoryPublicationService {
     const snapshot = await readRemoteSnapshot(record.selection.repoPath, publicationReader(git), false);
     const remote = snapshot.remotes.find((r) => r.name === record.selection.remoteName);
     if (!remote) {
-      if (required) throw new Error('The publication remote was removed. Restore its verified URL before continuing.');
+      if (required) throw new NativeMessageError('backend.repositoryPublication.publicationRemoteRemovedRestoreVerifiedURLBeforeContinuing');
       return false;
     }
     const binding = this.preferences.read(record.selection.repoPath).bindings?.find((b) => b.remoteName === remote.name && b.url === record.remoteUrl);
@@ -218,7 +222,7 @@ export class RepositoryPublicationService {
       !same(binding?.repository, record.repository?.ref) ||
       (binding?.credentialMode === 'system') !== (record.selection.credentialMode === 'system')
     )
-      throw new Error('The publication remote or account binding changed. No other endpoint will be used.');
+      throw new NativeMessageError('backend.repositoryPublication.publicationRemoteAccountBindingChangedNoOtherEndpoint');
     return true;
   }
   async connect(input: HostingOperations['connectPublication']['input']) {
@@ -228,7 +232,7 @@ export class RepositoryPublicationService {
       try {
         await assertPublicationRefs(record, this.deps.gitService.runner);
         if ((await publicationFingerprint(input.repoPath, this.deps.gitService.runner, this.preferences)) !== record.fingerprint)
-          throw new Error('Remote configuration changed. Review the publication before continuing.');
+          throw new NativeMessageError('backend.repositoryPublication.remoteConfigurationChangedReviewPublicationBeforeContinuing');
         if (['creating', 'uncertain'].includes(record.stage)) {
           const reviewedCandidate = record.candidate;
           const existing = await this.lookup(record, adapter);
@@ -236,13 +240,12 @@ export class RepositoryPublicationService {
           record.stage = 'uncertain';
           record.candidate = existing ?? undefined;
           if (existing && (!input.confirmCandidate || !same(reviewedCandidate?.ref, existing.ref))) {
-            record.message =
-              'The server contains a repository at this name. Confirm its current identity explicitly before resuming; creation will not be repeated.';
+            record.message = nativeMessage('output.repositoryPublication.serverContainsRepositoryNameConfirmCurrentIdentityExplicitly');
             this.store.save(record);
             return publicationDto(record);
           }
           if (!existing && !input.retryCreation) {
-            record.message = 'The server confirms this name is currently absent. You can explicitly retry creation.';
+            record.message = nativeMessage('output.repositoryPublication.serverConfirmsNameCurrentlyAbsentYouCanExplicitly');
             this.store.save(record);
             return publicationDto(record);
           }
@@ -254,11 +257,11 @@ export class RepositoryPublicationService {
         }
         if (record.stage === 'prepared') {
           if (await this.lookup(record, adapter))
-            throw new HostingHttpError(409, 'name_conflict', 'A repository with this name already exists. Choose another name; it will not be adopted.');
+            throw new HostingHttpError(409, 'name_conflict', nativeMessage('backend.repositoryPublication.repositoryNameAlreadyExistsChooseAnotherNameIt'));
           current();
           await assertPublicationRefs(record, this.deps.gitService.runner);
           if ((await publicationFingerprint(input.repoPath, this.deps.gitService.runner, this.preferences)) !== record.fingerprint)
-            throw new Error('Remote configuration changed before repository creation.');
+            throw new NativeMessageError('backend.repositoryPublication.remoteConfigurationChangedBeforeRepositoryCreation');
           record.stage = 'creating';
           this.store.save(record);
           try {
@@ -272,7 +275,7 @@ export class RepositoryPublicationService {
           }
         }
         current();
-        if (!record.repository) throw new Error('The provider did not confirm repository creation.');
+        if (!record.repository) throw new NativeMessageError('backend.repositoryPublication.providerDidNotConfirmRepositoryCreation');
         this.deps.hostingService.validateRepository(record.repository.ref);
         const verified = await adapter.repository({ repository: record.repository.ref });
         current();
@@ -281,17 +284,18 @@ export class RepositoryPublicationService {
           verified.private !== record.selection.creation.private ||
           verified.ref.fullPath.toLowerCase() !== record.expectedPath.toLowerCase()
         )
-          throw new Error('The provider returned an unexpected repository identity or visibility.');
+          throw new NativeMessageError('backend.repositoryPublication.providerReturnedUnexpectedRepositoryIdentityVisibility');
         record.repository = verified;
         const url = record.selection.transport === 'ssh' ? verified.sshUrl : verified.cloneUrl;
         if (!url || (record.selection.transport === 'https' && !url.startsWith('https://')))
-          throw new Error('The selected transport is unavailable for this repository.');
+          throw new NativeMessageError('backend.repositoryPublication.selectedTransportUnavailableRepository');
         remoteUrl(url);
-        if (record.selection.transport === 'ssh' && safeCloneUrl(url, true) !== url) throw new Error('The provider returned an invalid SSH clone URL.');
+        if (record.selection.transport === 'ssh' && safeCloneUrl(url, true) !== url)
+          throw new NativeMessageError('backend.repositoryPublication.providerReturnedInvalidSSHCloneURL');
         // SSH can use a separate hostname or port. Its URL comes from the verified API
         // repository; validate the canonical HTTPS identity without guessing SSH aliases.
         if (!same((await adapter.resolveRepository(record.selection.transport === 'ssh' ? verified.cloneUrl : url))?.ref, verified.ref))
-          throw new Error('The clone URL could not be verified against the created repository.');
+          throw new NativeMessageError('backend.repositoryPublication.cloneURLCouldNotVerifiedAgainstCreatedRepository');
         current();
         record.remoteUrl = url;
         this.store.save(record);
@@ -299,7 +303,7 @@ export class RepositoryPublicationService {
         if (record.stage === 'created') {
           if (!(await this.verifyConnected(record, false))) {
             const protection = beginCommitProtection(input.repoPath);
-            if (!protection) throw new Error('Another repository write operation is running.');
+            if (!protection) throw new NativeMessageError('backend.hostingReleaseSafety.anotherRepositoryWriteOperationRunning');
             try {
               await connectPublicationGit(record, this.deps.gitService, this.preferences, current, signal);
             } finally {
@@ -312,7 +316,7 @@ export class RepositoryPublicationService {
         } else await this.verifyConnected(record, true);
         return publicationDto(record);
       } catch (error) {
-        record.message = redactGitSensitiveText(error instanceof Error ? error.message : String(error));
+        record.message = redactGitSensitiveText(nativeErrorMessage(error));
         this.store.save(record);
         throw error;
       }
@@ -324,7 +328,7 @@ export class RepositoryPublicationService {
       const { adapter, current, signal } = await this.scope(record);
       if (record.stage === 'complete') return publicationDto(record);
       if (!record.repository || !record.remoteUrl || !['connected', 'uploaded', 'setup-pending'].includes(record.stage))
-        throw new Error('Connect the created repository before completing publication.');
+        throw new NativeMessageError('backend.repositoryPublication.connectCreatedRepositoryBeforeCompletingPublication');
       await this.verifyConnected(record, true);
       await assertPublicationRefs(record, this.deps.gitService.runner);
       const service = this.deps.hostingService,
@@ -357,13 +361,13 @@ export class RepositoryPublicationService {
           );
           if (refs.some((ref) => actual.get(ref.ref) !== ref.oid)) {
             if (input.inspectOnly) return publicationDto(record);
-            throw new Error('Upload is not fully confirmed at the selected endpoint. Retry missing refs before repository setup.');
+            throw new NativeMessageError('backend.repositoryPublication.uploadNotFullyConfirmedSelectedEndpointRetryMissing');
           }
         }
         current();
         record.stage = 'uploaded';
         if ((await publicationFingerprint(repoPath, this.deps.gitService.runner, this.preferences)) !== record.fingerprint)
-          throw new Error('Remote settings changed before completing publication. Review the publication again.');
+          throw new NativeMessageError('backend.repositoryPublication.remoteSettingsChangedBeforeCompletingPublicationReviewPublication');
         this.store.save(record);
         if (input.inspectOnly) return publicationDto(record);
         if (record.branches.length) {
@@ -374,7 +378,7 @@ export class RepositoryPublicationService {
           current();
         }
         const protection = beginCommitProtection(repoPath);
-        if (!protection) throw new Error('Another repository write operation is running.');
+        if (!protection) throw new NativeMessageError('backend.hostingReleaseSafety.anotherRepositoryWriteOperationRunning');
         try {
           await this.deps.gitService.runner.withExclusiveWrite(
             repoPath,
@@ -384,7 +388,7 @@ export class RepositoryPublicationService {
               await this.verifyConnected(record, true, git);
               await assertPublicationRefs(record, git);
               if ((await publicationFingerprint(repoPath, git, this.preferences)) !== record.fingerprint)
-                throw new Error('Remote settings changed before final setup. Review the publication again.');
+                throw new NativeMessageError('backend.repositoryPublication.remoteSettingsChangedBeforeFinalSetupReviewPublication');
               if (!record.initialRemoteCount || record.selection.makePrimary) {
                 for (const branch of record.branches) {
                   await git.run(
@@ -402,7 +406,7 @@ export class RepositoryPublicationService {
                   current();
                   const trackingRef = `refs/remotes/${record.selection.remoteName}/${branch.destinationBranch}`;
                   if ((await git.run(repoPath, ['rev-parse', '--verify', trackingRef])).trim() !== branch.sourceOid)
-                    throw new Error('The published branch changed at the endpoint before tracking setup. Review the server state before continuing.');
+                    throw new NativeMessageError('backend.repositoryPublication.publishedBranchChangedEndpointBeforeTrackingSetupReview');
                   await git.run(repoPath, ['config', '--local', `branch.${branch.sourceBranch}.remote`, record.selection.remoteName]);
                   await git.run(repoPath, ['config', '--local', `branch.${branch.sourceBranch}.merge`, `refs/heads/${branch.destinationBranch}`]);
                   await git.run(repoPath, ['config', '--local', `branch.${branch.sourceBranch}.pushRemote`, record.selection.remoteName]);
@@ -422,12 +426,12 @@ export class RepositoryPublicationService {
           protection();
         }
         record.stage = record.branches.length ? 'complete' : 'connected';
-        record.message = record.branches.length ? undefined : 'Repository created and connected. Create the first commit in Staging, then resume publication.';
+        record.message = record.branches.length ? undefined : nativeMessage('output.repositoryPublication.repositoryCreatedAndConnectedCreateFirstCommitIn');
         this.store.save(record);
         return publicationDto(record);
       } catch (error) {
         if (record.stage === 'uploaded') record.stage = 'setup-pending';
-        record.message = redactGitSensitiveText(error instanceof Error ? error.message : String(error));
+        record.message = redactGitSensitiveText(nativeErrorMessage(error));
         this.store.save(record);
         throw error;
       } finally {

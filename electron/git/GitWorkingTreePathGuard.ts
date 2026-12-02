@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { assertOutsideGitMetadata, normalizeRepositoryRelativePath } from './RepositoryPathSafety';
@@ -31,12 +32,13 @@ export async function createGitPathChecker(repo: string): Promise<(file: string)
     if (entry.isFile() && leaf && !(process.platform === 'win32' && segment.includes('~'))) return false;
     const physical = await fs.realpath(current);
     const resolved = path.relative(root, physical);
-    if (resolved === '..' || resolved.startsWith(`..${path.sep}`) || path.isAbsolute(resolved)) throw new Error('Git path is outside the current repository.');
+    if (resolved === '..' || resolved.startsWith(`..${path.sep}`) || path.isAbsolute(resolved))
+      throw new NativeMessageError('backend.gitWorkingTreePathGuard.gitPathOutsideCurrentRepository');
     assertOutsideGitMetadata(resolved, 'Git path');
     return false;
   };
   return async (file) => {
-    if (process.platform === 'win32' && /^[a-z]:/i.test(file)) throw new Error('Git path must be repository-relative.');
+    if (process.platform === 'win32' && /^[a-z]:/i.test(file)) throw new NativeMessageError('backend.gitWorkingTreePathGuard.gitPathMustRepositoryRelative');
     const relative = normalizeRepositoryRelativePath(file, 'Git path');
     assertOutsideGitMetadata(relative, 'Git path');
     const parts = relative.split('/').filter((part) => part && part !== '.');

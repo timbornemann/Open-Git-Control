@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import { repositorySecretScanAllowlistService, type RepositorySecretScanAllowlistReader } from '../../repositorySecretScanAllowlist';
 import { createHash } from 'crypto';
 import type { GitService } from '../../../GitService';
@@ -36,8 +38,8 @@ export type SecretScanCommitGuard = {
 };
 
 const senderIdOf = (event: any): number | null => (typeof event?.sender?.id === 'number' ? event.sender.id : null);
-const COMMIT_STATE_CHANGED_ERROR = 'Repository state changed after the secret scan. Run the secret scan again before committing.';
-const COMMIT_STATE_VERIFICATION_ERROR = 'Repository state could not be verified. Run the secret scan again before committing.';
+const COMMIT_STATE_CHANGED_ERROR = 'secretScan.commitChanged';
+const COMMIT_STATE_VERIFICATION_ERROR = 'secretScan.commitUnverified';
 
 const readCommitStateFingerprint = async (gitService: GitService, repoPath: string, allowlistReader: RepositorySecretScanAllowlistReader): Promise<string> => {
   try {
@@ -57,7 +59,7 @@ const readCommitStateFingerprint = async (gitService: GitService, repoPath: stri
     hash.update(allowlistReader.read(repoPath).version, 'utf8');
     return hash.digest('hex');
   } catch {
-    throw new Error(COMMIT_STATE_VERIFICATION_ERROR);
+    throw new NativeMessageError(COMMIT_STATE_VERIFICATION_ERROR);
   }
 };
 
@@ -65,7 +67,7 @@ const emptyScanResult = (strictness: AppSettings['secretScanStrictness']): Secre
   scanned: false,
   strictness,
   findings: [],
-  notes: ['Secret scan before commit is disabled.'],
+  notes: [nativeMessage('output.secretScanCommitGuard.secretScanBeforeCommitDisabled')],
   stats: { checkedLines: 0, stagedLines: 0, toPushLines: 0, tagLines: 0 },
 });
 
@@ -84,7 +86,7 @@ export function registerSecretScanCommitGuard({
     try {
       repoPath = requireActiveRepositoryPath(params.repoPath, gitService.getRepoPath(), IpcChannel.GitScanCommitSecrets);
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : 'Repository path is required.' };
+      return { success: false, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.git.repositoryPathRequired') };
     }
 
     const settings = readSettingsWithMigration();
@@ -99,7 +101,7 @@ export function registerSecretScanCommitGuard({
       id: jobId,
       operation,
       status: 'start',
-      message: 'Secret scan started.',
+      message: nativeMessage('backend.secretScanCommitGuard.secretScanStarted'),
       timestamp: Date.now(),
     });
 
@@ -117,7 +119,7 @@ export function registerSecretScanCommitGuard({
             id: jobId,
             operation,
             status: 'progress',
-            message: `Secret scan checked ${checkedLines} added line(s).`,
+            message: nativeMessage('secretScan.checkedLines', { checkedLines }),
             details: { checkedLines },
             timestamp: Date.now(),
           });
@@ -128,9 +130,10 @@ export function registerSecretScanCommitGuard({
       const stateFingerprintAfter = await readCommitStateFingerprint(gitService, repoJob.repoPath, allowlistReader);
       repoJob.ensureActive();
       if (stateFingerprintBefore !== stateFingerprintAfter) {
-        throw new Error(COMMIT_STATE_CHANGED_ERROR);
+        throw new NativeMessageError(COMMIT_STATE_CHANGED_ERROR);
       }
-      if (result.historyScanIncomplete) throw new Error(`Git LFS content could not be fully scanned. ${result.notes.join(' ')}`);
+      if (result.historyScanIncomplete)
+        throw new NativeMessageError('backend.secretScanCommitGuard.gitLFSContentCouldNotFullyScannedResult', { result: result.notes.join(' ') });
 
       if (params.recordRendererScan) {
         const record: CommitScanRecord = {
@@ -150,14 +153,16 @@ export function registerSecretScanCommitGuard({
         operation,
         status: 'done',
         message:
-          result.findings.length > 0 ? `Secret scan found ${result.findings.length} hit(s) in ${fileCount} file(s).` : 'Secret scan finished with no hits.',
+          result.findings.length > 0
+            ? nativeMessage('secretScan.hits', { count: result.findings.length, fileCount })
+            : nativeMessage('backend.secretScanCommitGuard.secretScanFinishedNoHits'),
         details: { strictness: result.strictness, findingCount: result.findings.length, filesWithFindings: fileCount, checkedLines: result.stats.checkedLines },
         timestamp: Date.now(),
       });
       return { success: true, data: result };
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Secret scan failed.';
-      const safeError = message === COMMIT_STATE_CHANGED_ERROR || message === COMMIT_STATE_VERIFICATION_ERROR ? message : redactGitSensitiveText(message);
+      const message = error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.secretScanCommitGuard.secretScanFailed');
+      const safeError = redactGitSensitiveText(message);
       emitJobEvent(event.sender, { id: jobId, operation, status: 'failed', message: safeError, timestamp: Date.now() });
       return { success: false, error: safeError };
     } finally {
@@ -199,16 +204,16 @@ export function registerSecretScanCommitGuard({
         const stateFingerprint = await readCommitStateFingerprint(gitService, expectedRepoPath, allowlistReader);
         requireActiveRepositoryPath(expectedRepoPath, gitService.getRepoPath(), 'git:commit secret-scan approval');
         if (stateFingerprint === approval.stateFingerprint) return null;
-        return { success: false, error: COMMIT_STATE_CHANGED_ERROR };
+        return { success: false, error: nativeMessage(COMMIT_STATE_CHANGED_ERROR) };
       } catch {
-        return { success: false, error: COMMIT_STATE_VERIFICATION_ERROR };
+        return { success: false, error: nativeMessage(COMMIT_STATE_VERIFICATION_ERROR) };
       }
     }
 
     const scanResult = await scanCommitSecrets(event, { repoPath: expectedRepoPath, recordRendererScan: false });
     if (!scanResult.success) return scanResult;
     if (scanResult.data.findings.length === 0) return null;
-    return { success: false, error: 'Potential secrets were detected. Confirm the in-app dialog before committing.' };
+    return { success: false, error: nativeMessage('backend.secretScanCommitGuard.potentialSecretsWereDetectedConfirmInAppDialog') };
   };
 
   return {

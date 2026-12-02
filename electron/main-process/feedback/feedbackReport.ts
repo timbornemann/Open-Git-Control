@@ -1,3 +1,5 @@
+import { nativeMessage } from '../nativeMessage';
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
 import {
   FEEDBACK_REPORT_AREAS,
   FEEDBACK_TITLE_MAX,
@@ -50,7 +52,7 @@ export const redactFeedbackText = (value: unknown, redactPaths = false): string 
 
 const requiredText = (value: unknown, label: string, max = FEEDBACK_TEXT_MAX, redactPaths = false): string => {
   const normalized = redactFeedbackText(value, redactPaths).trim();
-  if (!normalized) throw new Error(`${label} is required.`);
+  if (!normalized) throw new NativeMessageError('backend.repositoryPathSafety.labelRequired', { label });
   return normalized.slice(0, max);
 };
 
@@ -61,8 +63,27 @@ const normalizedArea = (value: unknown): FeedbackReportAreaDto =>
 
 const markdownValue = (value: string): string => value.replace(/```/g, '``\u200b`');
 
-const environmentMarkdown = (environment: FeedbackEnvironment, area: string, source: string): string =>
-  [`- Open-Git-Control: ${environment.appVersion}`, `- Platform: ${environment.platform}`, `- Area: ${area}`, `- Source: ${source}`].join('\n');
+const areaKeys: Record<FeedbackReportAreaDto, string> = {
+  'Repository workspace': 'feedback.areas.workspace',
+  'Commit graph': 'feedback.areas.graph',
+  'Staging and commits': 'feedback.areas.staging',
+  'Diff viewer': 'feedback.areas.diff',
+  'Conflict resolver': 'feedback.areas.conflict',
+  'GitHub integration': 'feedback.areas.github',
+  'Release creator': 'feedback.areas.release',
+  'Project planning': 'feedback.areas.planner',
+  Settings: 'feedback.areas.settings',
+  'Packaging and auto-update': 'feedback.areas.packaging',
+  Other: 'feedback.areas.other',
+};
+
+const environmentMarkdown = (environment: FeedbackEnvironment, area: FeedbackReportAreaDto, source: string): string =>
+  nativeMessage('feedback.environmentDetails', {
+    version: environment.appVersion,
+    platform: environment.platform,
+    area: nativeMessage(areaKeys[area]),
+    source,
+  });
 
 const formArea = (category: FeedbackReportInputDto['category'], area: FeedbackReportAreaDto): string => {
   if (category === 'question') {
@@ -81,11 +102,12 @@ const formArea = (category: FeedbackReportInputDto['category'], area: FeedbackRe
 };
 
 export function prepareFeedbackReport(input: FeedbackReportInputDto, environment: FeedbackEnvironment): PreparedFeedbackReport {
-  if (!input || !Object.prototype.hasOwnProperty.call(categoryConfig, input.category)) throw new Error('Invalid feedback category.');
-  if (input.submissionMode !== 'manual') throw new Error('Only manual feedback reports are supported.');
+  if (!input || !Object.prototype.hasOwnProperty.call(categoryConfig, input.category))
+    throw new NativeMessageError('backend.feedbackReport.invalidFeedbackCategory');
+  if (input.submissionMode !== 'manual') throw new NativeMessageError('backend.feedbackReport.onlyManualFeedbackReportsSupported');
   const config = categoryConfig[input.category];
   const area = normalizedArea(input.area);
-  const source = input.source === 'error-toast' ? 'Error toast' : 'Settings';
+  const source = input.source === 'error-toast' ? nativeMessage('feedback.errorToast') : nativeMessage('feedback.areas.settings');
   const environmentBlock = environmentMarkdown(environment, area, source);
   const fields: FeedbackFormField[] = [];
   let description: string;
@@ -96,19 +118,19 @@ export function prepareFeedbackReport(input: FeedbackReportInputDto, environment
     return text;
   };
   if (input.category === 'bug') {
-    description = add('actual', 'Actual behavior', input.actual, true);
-    add('steps', 'Steps to reproduce', input.steps);
-    add('expected', 'Expected behavior', input.expected);
+    description = add('actual', nativeMessage('backend.feedbackReport.actualBehavior'), input.actual, true);
+    add('steps', nativeMessage('backend.feedbackReport.stepsReproduce'), input.steps);
+    add('expected', nativeMessage('backend.feedbackReport.expectedBehavior'), input.expected);
     diagnostics = optionalText(input.diagnostics, FEEDBACK_DIAGNOSTICS_MAX);
   } else if (input.category === 'feature') {
-    description = add('problem', 'Idea or opportunity', input.problem, true);
-    add('workflow', 'Desired workflow', input.desiredWorkflow);
-    add('proposal', 'Proposed solution', input.proposal);
-    add('value', 'User value', input.value);
+    description = add('problem', nativeMessage('backend.feedbackReport.ideaOpportunity'), input.problem, true);
+    add('workflow', nativeMessage('backend.feedbackReport.desiredWorkflow'), input.desiredWorkflow);
+    add('proposal', nativeMessage('backend.feedbackReport.proposedSolution'), input.proposal);
+    add('value', nativeMessage('backend.feedbackReport.userValue'), input.value);
   } else {
     description = add('question', 'Question', input.question, true);
     add('context', 'Context', input.context);
-    add('tried', 'What I already tried', input.tried);
+    add('tried', nativeMessage('backend.feedbackReport.whatIAlreadyTried'), input.tried);
   }
   const stripPrefix = (value: string) => value.replace(/^\[(?:Bug|Feature|Question)\]:\s*/i, '').trim();
   const firstLine = (value: string) =>
@@ -120,14 +142,18 @@ export function prepareFeedbackReport(input: FeedbackReportInputDto, environment
   const title = `${config.prefix} ${Array.from(rawTitle)
     .slice(0, FEEDBACK_TITLE_MAX - config.prefix.length - 1)
     .join('')}`;
-  fields.push({ id: 'environment', heading: 'Environment', value: environmentBlock });
+  fields.push({ id: 'environment', heading: nativeMessage('feedback.environment'), value: environmentBlock });
   const body = [
     ...fields.map((field) => `## ${field.heading}\n${field.value}`),
-    ...(diagnostics ? [`## Diagnostics\n\`\`\`text\n${markdownValue(diagnostics)}\n\`\`\``] : []),
+    ...(diagnostics ? [`## ${nativeMessage('feedback.diagnostics')}\n\`\`\`text\n${markdownValue(diagnostics)}\n\`\`\``] : []),
   ].join('\n\n');
   const browser = buildFeedbackFallback(config.template, title, [
     ...fields,
-    { id: input.category === 'question' ? 'area' : 'affected-area', heading: 'Affected area', value: formArea(input.category, area) },
+    {
+      id: input.category === 'question' ? 'area' : 'affected-area',
+      heading: nativeMessage('backend.feedbackReport.affectedArea'),
+      value: formArea(input.category, area),
+    },
   ]);
   return {
     title,

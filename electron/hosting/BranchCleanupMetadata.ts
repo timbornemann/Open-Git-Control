@@ -1,3 +1,5 @@
+import { nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { BranchCleanupHostingMetadata } from '../../src/shared/ipc/branchCleanup';
 import type { HostedRepositoryRef, HostingConnection } from '../../src/types/hostingDtos';
 import type { CredentialGetter } from './HostingAdapter';
@@ -118,7 +120,7 @@ export async function readHostingBranchCleanupMetadata(
       result.branches.some((branch) => !branch.name || !CLEANUP_OID.test(branch.oid) || branch.protected === null) ||
       new Set(result.branches.map((branch) => branch.name)).size !== result.branches.length
     )
-      throw new Error('Branch protection inventory is incomplete.');
+      throw new NativeMessageError('backend.branchCleanupMetadata.branchProtectionInventoryIncomplete');
     const requestRepositories = [{ route, path: repository.fullPath, id: String(rawRepo.id ?? repository.repositoryId) }];
     const parent = obj(rawRepo.parent ?? rawRepo.forked_from_project ?? rawRepo.origin);
     const parentPath = str(parent.full_name ?? parent.path_with_namespace) || (parent.slug ? `${str(obj(parent.project).key)}/${str(parent.slug)}` : '');
@@ -132,7 +134,7 @@ export async function readHostingBranchCleanupMetadata(
     result.complete = true;
   } catch (error) {
     signal?.throwIfAborted();
-    result.problem = error instanceof Error ? error.message : String(error);
+    result.problem = nativeErrorMessage(error);
   }
   return result;
 }

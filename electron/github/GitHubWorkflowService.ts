@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type {
   CheckRunApi,
   CheckRunConclusion,
@@ -118,7 +119,7 @@ export class GitHubWorkflowService {
     const octokit = this.getOctokit();
     const normalizedRef = (ref || '').trim();
     if (!normalizedRef) {
-      throw new Error('Ref is required');
+      throw new NativeMessageError('backend.gitHubWorkflow.refRequired');
     }
 
     const perPage = 100;
@@ -134,10 +135,10 @@ export class GitHubWorkflowService {
         pageRuns.forEach((run) => runs.set(run.id, run));
 
         if ((reportedTotal !== null && runs.size >= reportedTotal) || pageRuns.length < perPage) break;
-        if (page === maxPages) throw new Error('GitHub returned too many check runs to verify completely.');
+        if (page === maxPages) throw new NativeMessageError('backend.gitHubWorkflow.githubReturnedTooManyCheckRunsVerifyCompletely');
       }
       if (reportedTotal !== null && runs.size < reportedTotal) {
-        throw new Error(`GitHub check-run response was incomplete (${runs.size}/${reportedTotal}).`);
+        throw new NativeMessageError('backend.gitHubWorkflow.githubCheckRunResponseIncompleteSizeReportedTotal', { size: runs.size, reportedTotal });
       }
       return [...runs.values()];
     };
@@ -159,10 +160,10 @@ export class GitHubWorkflowService {
         pageContexts.forEach((status) => contexts.set(status.id, status));
 
         if ((reportedTotal !== null && contexts.size >= reportedTotal) || pageContexts.length < perPage) break;
-        if (page === maxPages) throw new Error('GitHub returned too many status contexts to verify completely.');
+        if (page === maxPages) throw new NativeMessageError('backend.gitHubWorkflow.githubReturnedTooManyStatusContextsVerifyCompletely');
       }
       if (reportedTotal !== null && contexts.size < reportedTotal) {
-        throw new Error(`GitHub status response was incomplete (${contexts.size}/${reportedTotal}).`);
+        throw new NativeMessageError('backend.gitHubWorkflow.githubStatusResponseIncompleteSizeReportedTotal', { size: contexts.size, reportedTotal });
       }
       return { contexts: [...contexts.values()], sha, state };
     };

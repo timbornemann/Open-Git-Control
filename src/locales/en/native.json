@@ -135,7 +135,11 @@
   },
   "storage": {
     "removeBackups": "Remove recovery backups",
-    "confirmRemoval": "Remove {count} selected recovery backups?",
+    "confirmRemoval": {
+      "$plural": "count",
+      "one": "Remove {count} selected recovery backup?",
+      "other": "Remove {count} selected recovery backups?"
+    },
     "recoveryLoss": "This recovery option will be lost. Git objects are not removed with git gc."
   },
   "run": {
@@ -143,12 +147,12 @@
     "confirm": "Run commands from this repository?"
   },
   "dialogs": {
-    "cloneDestination": "Zielordner fuer Clone auswaehlen",
-    "projectParent": "Speicherort fuer neues Projekt auswaehlen",
-    "chooseLocation": "Speicherort auswaehlen",
-    "selectFiles": "Dateien auswaehlen",
+    "cloneDestination": "Choose a destination folder for the clone",
+    "projectParent": "Choose a location for the new project",
+    "chooseLocation": "Choose a location",
+    "selectFiles": "Select files",
     "repositoryImages": "Repository images",
-    "downloadArtifact": "CI artifact herunterladen"
+    "downloadArtifact": "Download CI artifact"
   },
   "release": {
     "sections": {
@@ -173,7 +177,7 @@
     "instruction": "Write in English.",
     "releaseTypeInstruction": "Explicitly call this a {type} release in the opening summary.",
     "failed": "AI generation failed; deterministic release notes were generated instead. {providerFailure}",
-    "emptyProvider": "Der KI-Provider lieferte keine Release Notes."
+    "emptyProvider": "The AI provider returned no release notes."
   },
   "commit": {
     "examples": {
@@ -197,140 +201,148 @@
     "combinedFallback": "Combined fallback commit after AI planning failed."
   },
   "updater": {
-    "installedOnly": "Auto-Updates sind nur in der installierten App verfuegbar.",
-    "downloadFailed": "Update konnte nicht heruntergeladen werden.",
-    "checkFailed": "Update-Pruefung fehlgeschlagen.",
-    "unavailable": "Es ist kein herunterladbares Update verfuegbar.",
-    "timeout": "Der Update-Download hat das Zeitlimit ueberschritten und wurde abgebrochen.",
+    "installedOnly": "Automatic updates are only available in the installed app.",
+    "downloadFailed": "The update could not be downloaded.",
+    "checkFailed": "The update check failed.",
+    "unavailable": "No downloadable update is available.",
+    "timeout": "The update download timed out and was cancelled.",
     "cancelled": "Update download cancelled.",
-    "notDownloaded": "Es wurde noch kein Update heruntergeladen.",
+    "notDownloaded": "No update has been downloaded yet.",
     "recoveryBusy": "The independent recovery updater is active for this installation. Finish or cancel it before updating here.",
-    "unknown": "Unbekannter Update-Fehler.",
-    "unreachable": "Der Update-Server konnte nicht erreicht werden. Bitte pruefe deine Internetverbindung und versuche es spaeter erneut.",
-    "retry": "Die Update-Pruefung konnte nicht abgeschlossen werden. Bitte versuche es spaeter erneut.",
-    "invalidMetadata": "Das Update wurde wegen ungueltiger Release-Metadaten blockiert."
+    "unknown": "Unknown update error.",
+    "unreachable": "The update server could not be reached. Check your internet connection and try again later.",
+    "retry": "The update check could not be completed. Please try again later.",
+    "invalidMetadata": "The update was blocked because the release metadata is invalid."
   },
   "autoCommit": {
-    "snapshot": "Änderungsstände werden erfasst …",
-    "conflicts": "Repository hat Konflikte. Bitte zuerst auflösen.",
-    "clean": "Working Tree ist sauber. Keine Commits nötig.",
-    "submoduleOnly": "Keine commitbaren Änderungen. Interne Änderungen in Submodulen müssen zuerst dort committet werden.",
-    "cancelled": "KI Auto-Commit wurde abgebrochen.",
+    "snapshot": "Capturing changes …",
+    "conflicts": "The repository has conflicts. Resolve them first.",
+    "clean": "The working tree is clean. No commits are needed.",
+    "submoduleOnly": "There are no changes to commit. Commit changes inside submodules in their own repositories first.",
+    "cancelled": "AI Auto-Commit was cancelled.",
     "failed": "AI Auto-Commit failed.",
-    "analyzing": "Diffs und Zusammenhänge werden analysiert …",
-    "planning": "KI plant zusammenhängende Commits und Nachrichten …",
-    "planFailed": "KI-Planung fehlgeschlagen: gestagter Stand und übrige Änderungen werden jeweils als gemeinsamer Ersatz-Commit verarbeitet.",
+    "analyzing": "Analyzing diffs and related changes …",
+    "planning": "AI is planning related changes and commit messages …",
+    "planFailed": "AI planning failed. Staged and remaining changes will each be processed as a separate fallback commit.",
     "timeout": "AI Auto-Commit exceeded the 10-minute time limit. No further commits will be created.",
     "selectRepo": "No repository selected.",
-    "disabled": "AI Auto-Commit ist in den Einstellungen deaktiviert.",
-    "missingModel": "Kein KI-Modell konfiguriert.",
-    "skippedPaths": "Interne Submodul-Änderungen bleiben offen: {paths}",
-    "prepared": "{count} Commit-Gruppen vorbereitet",
-    "created": "Commit erstellt: {subject}",
+    "disabled": "AI Auto-Commit is disabled in Settings.",
+    "missingModel": "No AI model is configured.",
+    "skippedPaths": "Changes inside submodules are still pending: {paths}",
+    "prepared": "Commit groups prepared: {count}",
+    "created": "Commit created: {subject}",
     "interrupted": "AI Auto-Commit failed during {phase}: A required Git read was interrupted by another repository request.",
     "summary": {
-      "complete": "KI Auto-Commit abgeschlossen: {commits} Commit(s), {files} offene Datei(en).",
-      "cancelled": "KI Auto-Commit abgebrochen: {commits} Commit(s), {files} offene Datei(en).",
-      "partial": "KI Auto-Commit teilweise abgeschlossen: {commits} Commit(s), {files} offene Datei(en)."
+      "complete": "AI Auto-Commit complete. Commits created: {commits}. Files still open: {files}.",
+      "cancelled": "AI Auto-Commit cancelled. Commits created: {commits}. Files still open: {files}.",
+      "partial": "AI Auto-Commit partially completed. Commits created: {commits}. Files still open: {files}."
     },
-    "connectionFailed": "KI-Verbindung fehlgeschlagen.",
-    "modelsFailed": "KI-Modelle konnten nicht geladen werden.",
-    "describeChanges": "Bitte beschreibe die Aenderungen fuer die Commit-Message.",
-    "generationFailed": "KI Commit-Message konnte nicht erstellt werden.",
-    "alreadyRunning": "KI Auto-Commit laeuft bereits. Bitte den laufenden Job erst abschliessen oder abbrechen.",
-    "started": "KI Auto-Commit gestartet.",
-    "finished": "KI Auto-Commit abgeschlossen.",
-    "failedRequest": "KI Auto-Commit fehlgeschlagen.",
-    "repoChanged": "KI Auto-Commit wurde wegen Repository-Wechsel abgebrochen.",
-    "cancelRequested": "Abbruch angefordert...",
-    "releaseFailed": "KI Release Notes konnten nicht erstellt werden."
+    "connectionFailed": "Could not connect to the AI provider.",
+    "modelsFailed": "Could not load the AI models.",
+    "describeChanges": "Describe the changes for the commit message.",
+    "generationFailed": "The AI commit message could not be generated.",
+    "alreadyRunning": "AI Auto-Commit is already running. Finish or cancel the current job first.",
+    "started": "AI Auto-Commit started.",
+    "finished": "AI Auto-Commit completed.",
+    "failedRequest": "AI Auto-Commit failed.",
+    "repoChanged": "AI Auto-Commit was cancelled because the active repository changed.",
+    "cancelRequested": "Cancellation requested …",
+    "releaseFailed": "Could not generate AI release notes."
   },
   "provider": {
-    "missingKey": "{provider} API key fehlt.",
-    "missingModel": "{provider} Modell fehlt.",
-    "unreachable": "{provider} nicht erreichbar",
-    "connected": "{provider} API erreichbar",
-    "loadModels": "{provider} Modelle konnten nicht geladen werden",
-    "noText": "{provider} Modell \"{model}\" unterstuetzt keine Textgenerierung.",
-    "requestFailed": "{provider} Anfrage fehlgeschlagen ({status}): {reason}",
-    "notChatModel": "{provider} Modell \"{model}\" ist kein unterstuetztes Text-Chat-Modell.",
-    "invalidOpenAiUrl": "OpenAI Base URL ist ungueltig.",
-    "secureOpenAiUrl": "OpenAI Base URL muss HTTPS verwenden.",
-    "modelUnavailable": "{provider} Modell \"{model}\" ist nicht verfuegbar",
-    "timeout": "KI Anfrage Zeitlimit ueberschritten ({seconds}s).",
-    "saveKey": "{provider} API key fehlt. Bitte in den Einstellungen speichern."
+    "missingKey": "Missing API key for {provider}.",
+    "missingModel": "No model configured for {provider}.",
+    "unreachable": "{provider} is unreachable",
+    "connected": "The {provider} API is reachable",
+    "loadModels": "Could not load models for {provider}",
+    "noText": "The {provider} model \"{model}\" does not support text generation.",
+    "requestFailed": "The {provider} request failed ({status}): {reason}",
+    "notChatModel": "The {provider} model \"{model}\" is not a supported text chat model.",
+    "invalidOpenAiUrl": "The OpenAI base URL is invalid.",
+    "secureOpenAiUrl": "The OpenAI base URL must use HTTPS.",
+    "modelUnavailable": "The {provider} model \"{model}\" is unavailable",
+    "timeout": {
+      "$plural": "seconds",
+      "one": "The AI request timed out after {seconds} second.",
+      "other": "The AI request timed out after {seconds} seconds."
+    },
+    "saveKey": "Missing API key for {provider}. Save it in Settings."
   },
   "github": {
     "release": {
-      "inspectFailed": "Release-Prüfung fehlgeschlagen.",
-      "createFailed": "Release konnte nicht erstellt werden.",
-      "repoRequired": "Owner und Repository sind erforderlich.",
-      "loadFailed": "Release-Kontext konnte nicht geladen werden.",
+      "inspectFailed": "Release inspection failed.",
+      "createFailed": "The release could not be created.",
+      "repoRequired": "Owner and repository are required.",
+      "loadFailed": "The release context could not be loaded.",
       "invalidTarget": "Invalid release target.",
       "invalidTag": "Invalid tag name.",
       "repoPathRequired": "Repository path is required.",
       "originMissing": "The active repository has no matching GitHub origin.",
       "originMismatch": "Release target does not match the active repository origin.",
-      "shallow": "Die unvollständige lokale Historie erlaubt keine sichere Release-Prüfung. Bitte die Historie zuerst vollständig laden.",
-      "comparisonFailed": "Commit-Vergleich fehlgeschlagen.",
-      "remoteBranchChanged": "Der entfernte Branch wurde geändert. Bitte den Release erneut prüfen.",
-      "tagNotPublished": "Der gewählte Tag ist auf GitHub nicht verfügbar. Bitte zuerst manuell pushen.",
-      "tagMismatch": "Lokaler und entfernter Ziel-Tag zeigen auf unterschiedliche Commits.",
+      "shallow": "The local history is incomplete. Fetch the full history before checking the release.",
+      "comparisonFailed": "Commit comparison failed.",
+      "remoteBranchChanged": "The remote branch changed. Check the release again.",
+      "tagNotPublished": "The selected tag is unavailable on GitHub. Push it manually first.",
+      "tagMismatch": "The local and remote target tags point to different commits.",
       "invalidCommit": "Invalid release commit.",
-      "commitNotPublished": "Der gewählte Commit oder Tag ist auf GitHub nicht verfügbar. Bitte zuerst manuell pushen.",
-      "branchMissing": "Der gewählte Ziel-Branch ist lokal und auf GitHub nicht vorhanden.",
-      "branchRequired": "Nur ein vorhandener lokaler Ziel-Branch kann hier hochgeladen werden.",
-      "pushUrlMismatch": "Die Push-URLs passen nicht zum Release-Repository. Bitte die Remote-Konfiguration prüfen.",
-      "diverged": "Lokale und entfernte Historie sind auseinander gelaufen. Bitte zuerst manuell synchronisieren.",
-      "repositoryChanged": "Der lokale Repository-Zustand wurde geändert. Bitte den Release erneut prüfen.",
-      "localChanged": "Der lokale Release-Zustand wurde geändert. Bitte den Release erneut prüfen.",
-      "remoteChanged": "Der entfernte Release-Zustand wurde geändert. Bitte den Release erneut prüfen.",
-      "inspectionExpired": "Der Release-Zustand wurde geändert oder die Prüfung ist abgelaufen. Bitte den Release erneut prüfen.",
-      "networkTimeout": "Die Release-Netzwerkprüfung hat das Zeitlimit von 60 Sekunden überschritten.",
+      "commitNotPublished": "The selected commit or tag is unavailable on GitHub. Push it manually first.",
+      "branchMissing": "The target branch does not exist locally or on GitHub.",
+      "branchRequired": "Only an existing local target branch can be pushed here.",
+      "pushUrlMismatch": "The push URLs do not match the release repository. Check the remote configuration.",
+      "diverged": "Local and remote history have diverged. Synchronize them manually first.",
+      "repositoryChanged": "The local repository state changed. Check the release again.",
+      "localChanged": "The local release state changed. Check the release again.",
+      "remoteChanged": "The remote release state changed. Check the release again.",
+      "inspectionExpired": "The release state changed or the inspection expired. Check the release again.",
+      "networkTimeout": "The release network check timed out after 60 seconds.",
       "invalidMode": "Invalid release publication mode.",
-      "cannotPush": "Dieser Release-Stand kann nicht gepusht werden.",
-      "branchNotPublished": "Der Ziel-Branch ist auf GitHub noch nicht vorhanden.",
-      "writeBusy": "Im Repository läuft bereits eine Schreiboperation. Bitte danach erneut versuchen.",
-      "checking": "Release-Ziel wird geprüft.",
-      "guardUnavailable": "Die Push-Sicherheitsprüfung ist nicht verfügbar.",
-      "pushing": "Commits werden hochgeladen.",
-      "creating": "Release wird erstellt.",
-      "done": "Release erstellt.",
-      "failed": "Release fehlgeschlagen.",
-      "pushedUnconfirmed": "Die Commits wurden gepusht, der Release wurde nicht bestätigt: {message}",
-      "tagExists": "Tag existiert bereits. Bitte anderen Tag waehlen oder bestehenden Tag verwenden.",
-      "invalidTargetCommit": "Ungueltiger targetCommitish. Bitte Branch-Name oder Commit-SHA pruefen.",
-      "permissionDenied": "Keine Berechtigung fuer dieses Repository. Bitte Token-Rechte pruefen.",
-      "tagRequired": "Tag-Name ist erforderlich.",
-      "nameRequired": "Release-Name ist erforderlich."
+      "cannotPush": "This release state cannot be pushed.",
+      "branchNotPublished": "The target branch does not exist on GitHub yet.",
+      "writeBusy": "A write operation is already running in this repository. Try again when it finishes.",
+      "checking": "Checking the release target.",
+      "guardUnavailable": "The push safety check is unavailable.",
+      "pushing": "Pushing commits.",
+      "creating": "Creating release.",
+      "done": "Release created.",
+      "failed": "Release failed.",
+      "pushedUnconfirmed": "The commits were pushed, but the release was not confirmed: {message}",
+      "tagExists": "The tag already exists. Choose another tag or use the existing one.",
+      "invalidTargetCommit": "Invalid targetCommitish. Check the branch name or commit SHA.",
+      "permissionDenied": "Permission denied for this repository. Check your token permissions.",
+      "tagRequired": "A tag name is required.",
+      "nameRequired": "A release name is required."
     },
     "auth": {
-      "cancelled": "GitHub-Anmeldung wurde abgebrochen.",
+      "cancelled": "GitHub sign-in was cancelled.",
       "hostMismatch": "Saved GitHub token belongs to a different host.",
       "legacyHost": "Saved legacy GitHub token is not host-bound. Please sign in again for this host.",
-      "startFailed": "Device Flow konnte nicht gestartet werden.",
-      "codeMissing": "device_code fehlt",
-      "deviceFailed": "Authentifizierung mit Device-Flow Token fehlgeschlagen.",
-      "pollFailed": "Device Flow Polling fehlgeschlagen.",
-      "cliTokenFailed": "Authentifizierung mit GitHub CLI Token fehlgeschlagen.",
-      "cliLoginFailed": "GitHub 1-Klick Login fehlgeschlagen.",
+      "startFailed": "The device authorization flow could not be started.",
+      "codeMissing": "Missing device_code",
+      "deviceFailed": "Authentication with the device flow token failed.",
+      "pollFailed": "Polling the device authorization flow failed.",
+      "cliTokenFailed": "Authentication with the GitHub CLI token failed.",
+      "cliLoginFailed": "One-click GitHub sign-in failed.",
       "deleteFailed": "Saved GitHub token could not be deleted.",
       "failed": "GitHub authentication failed.",
-      "deviceNotConfigured": "Device Flow nicht konfiguriert. Bitte GitHub OAuth Client ID in den Einstellungen setzen oder GITHUB_OAUTH_CLIENT_ID bereitstellen.",
-      "startStatus": "Device Flow konnte nicht gestartet werden ({status}).",
-      "incompleteDeviceResponse": "Unvollstaendige Device-Flow Antwort erhalten.",
-      "missingClientId": "GitHub OAuth Client ID fehlt (Settings oder GITHUB_OAUTH_CLIENT_ID).",
-      "tokenStatus": "Token-Abfrage fehlgeschlagen ({status}).",
-      "missingToken": "Kein Access Token in der Antwort enthalten.",
-      "browserNotConfigured": "OAuth Browser Login ist nicht konfiguriert (GitHub OAuth Client ID fehlt).",
-      "exchangeFailed": "OAuth Token-Austausch fehlgeschlagen ({status}).",
-      "missingOauthToken": "Kein Access Token in der OAuth-Antwort enthalten.",
+      "deviceNotConfigured": "Device flow is not configured. Set the GitHub OAuth client ID in Settings or provide GITHUB_OAUTH_CLIENT_ID.",
+      "startStatus": "The device authorization flow could not be started ({status}).",
+      "incompleteDeviceResponse": "The device authorization response was incomplete.",
+      "missingClientId": "Missing GitHub OAuth client ID (Settings or GITHUB_OAUTH_CLIENT_ID).",
+      "tokenStatus": "The token request failed ({status}).",
+      "missingToken": "The response did not contain an access token.",
+      "browserNotConfigured": "Browser sign-in with OAuth is not configured (missing GitHub OAuth client ID).",
+      "exchangeFailed": "OAuth token exchange failed ({status}).",
+      "missingOauthToken": "The OAuth response did not contain an access token.",
       "operationCancelled": "{operation} was cancelled.",
-      "operationTimeout": "{operation} timed out after {seconds} seconds. Check your network connection and GitHub host.",
+      "operationTimeout": {
+        "$plural": "seconds",
+        "one": "{operation} timed out after {seconds} second. Check your network connection and GitHub host.",
+        "other": "{operation} timed out after {seconds} seconds. Check your network connection and GitHub host."
+      },
       "cliCancelled": "GitHub CLI login was cancelled.",
-      "cliMissing": "GitHub CLI (gh) wurde nicht gefunden. Bitte installieren: {url}",
-      "cliError": "GitHub 1-Klick Login fehlgeschlagen ({host}). {detail}",
-      "cliMissingToken": "GitHub Login wurde abgeschlossen ({host}), aber kein Token wurde von gh geliefert.",
+      "cliMissing": "GitHub CLI (gh) was not found. To install it, visit {url}",
+      "cliError": "One-click GitHub sign-in failed ({host}). {detail}",
+      "cliMissingToken": "GitHub sign-in completed ({host}), but gh did not return a token.",
       "cliUnverified": "The GitHub CLI account for {host} could not be verified. Sign in through the browser device flow instead."
     },
     "errors": {
@@ -346,7 +358,7 @@
   "diagnostics": {
     "clipboardSize": "Clipboard text must be non-empty and at most 8 MiB.",
     "clipboardFailed": "Could not write to the system clipboard.",
-    "createFailed": "Diagnostics konnten nicht erstellt werden."
+    "createFailed": "The diagnostic report could not be created."
   },
   "systemTools": {
     "wingetMissing": "WinGet is not installed or cannot be found.",
@@ -452,28 +464,2212 @@
       "description": "Local API for repository todos, project planning, and agent tools."
     },
     "help": {
-      "language": "de",
+      "language": "en",
       "title": "Open-Git-Control Planning API",
-      "rest": "REST-Endpunkte",
-      "method": "Methode",
-      "path": "Pfad",
-      "purpose": "Zweck",
+      "rest": "REST endpoints",
+      "method": "Method",
+      "path": "Path",
+      "purpose": "Purpose",
       "rpc": "MCP JSON-RPC",
-      "health": "Status, verfuegbare Tabs und Prioritaeten.",
-      "openApi": "Maschinenlesbare API-Beschreibung.",
-      "projects": "Planungsprojekte lesen oder erstellen.",
-      "project": "Projekt lesen, umbenennen oder loeschen.",
-      "projectTodos": "Todos eines Projekts lesen oder erstellen.",
-      "repositories": "Bekannte Repositories mit Planner-Projekt.",
-      "ensureRepository": "Planner-Projekt fuer {repoPath} sicherstellen.",
-      "todos": "Todos projektuebergreifend lesen oder erstellen.",
-      "todo": "Todo lesen, aktualisieren oder loeschen.",
-      "moveTodo": "Todo in anderen Tab oder ein anderes Projekt verschieben.",
-      "tools": "Agenten-Toolkatalog.",
-      "callTool": "Tool per {request} ausfuehren.",
-      "intro": "Lokale API fuer Projektplanung, Repository-Todos und Agenten-Werkzeuge. Base URL: {apiUrl}. MCP JSON-RPC: {mcpUrl}.",
-      "auth": "Alle Daten- und MCP-Endpunkte benoetigen ein pro App-Prozess erzeugtes Token. Sende es als {header} oder {bearer}.",
-      "rpcHelp": "Der Endpunkt {endpoint} unterstuetzt {initialize}, {list} und {call}."
+      "health": "Status, available tabs and priorities.",
+      "openApi": "Machine-readable API description.",
+      "projects": "Read or create planning projects.",
+      "project": "Read, rename or delete a project.",
+      "projectTodos": "Read or create tasks in a project.",
+      "repositories": "Known repositories and their planning projects.",
+      "ensureRepository": "Find or create the planning project for {repoPath}.",
+      "todos": "Read or create tasks across projects.",
+      "todo": "Read, update or delete a task.",
+      "moveTodo": "Move a task to another tab or project.",
+      "tools": "Catalog of agent tools.",
+      "callTool": "Run a tool using {request}.",
+      "intro": "Local API for project planning, repository tasks and agent tools. Base URL: {apiUrl}. MCP JSON-RPC: {mcpUrl}.",
+      "auth": "All data and MCP endpoints require a token generated for the current app process. Send it as {header} or {bearer}.",
+      "rpcHelp": "The {endpoint} endpoint supports {initialize}, {list} and {call}."
     }
+  },
+  "backend": {
+    "ai": {
+      "noRepositorySelected": "No repository selected.",
+      "potentialSecretsWereDetectedInAICommitSnapshot": "Potential secrets were detected in the AI commit snapshot. Remove them or configure an explicit allowlist before committing.",
+      "gitLFSContentCouldNotFullyScannedScan": "Git LFS content could not be fully scanned. {scan}"
+    },
+    "gitHub": {
+      "notAuthenticated": "Not authenticated"
+    },
+    "gitScheduler": {
+      "gitOperationAborted": "Git operation was aborted."
+    },
+    "git": {
+      "repositoryPathRequired": "Repository path is required.",
+      "patchContentEmpty": "Patch content is empty.",
+      "noRepositoryPathSet": "No repository path set.",
+      "repositorySelectionChanged": "Repository selection changed.",
+      "patchTooLarge": "Patch is too large.",
+      "patchEmpty": "Patch is empty.",
+      "invalidBaseCommitHash": "Invalid base commit hash.",
+      "commitFailed": "Commit failed.",
+      "invalidPushArguments": "Invalid push arguments.",
+      "aiCommitRecoveryNeedsInspection": "AI commit recovery needs inspection.",
+      "interruptedAICommitRecoveredNoAdditionalCommitCreated": "Interrupted AI commit recovered. No additional commit was created."
+    },
+    "secretAllowlistMatcher": {
+      "workerStoppedBeforeMatchingCompleted": "The worker stopped before matching completed.",
+      "secretAllowlistMatcherFailedMessage": "Secret allowlist matcher failed: {message}"
+    },
+    "secretScan": {
+      "couldNotDetermineSourceBranchRequestedPushSecret": "Could not determine the source branch for the requested push secret scan.",
+      "invalidPreflightCommit": "Invalid preflight commit.",
+      "invalidScanBaseTree": "Invalid scan base tree.",
+      "couldNotDetermineTagCommitsThatWouldPushed": "Could not determine tag commits that would be pushed for the secret scan.",
+      "couldNotDetermineCommitsThatWouldPushedSecret": "Could not determine commits that would be pushed for the secret scan.",
+      "requestedPushHasNoBranchCommitSourceScan": "The requested push has no branch commit source to scan.",
+      "couldNotInspectCommitSourcePushStagedDiff": "Could not inspect a commit source for this push; the staged diff was still scanned.",
+      "noCommitsFoundAheadUpstreamRef": "No commits found ahead of {upstreamRef}.",
+      "couldNotInspectRequestedPushSourceRevisionContinuing": "Could not inspect requested push source {revision}; continuing with another safe scan source.",
+      "noUnpublishedCommitsFoundRequestedPushSourceRevision": "No unpublished commits found for requested push source {revision}.",
+      "veryLongLinesWereScannedInOverlappingSegments": "Very long lines were scanned in overlapping segments; only path allowlist rules apply to these lines.",
+      "secretScanFindingLimitReached1000AdditionalFindings": "Secret scan finding limit reached (1000); additional findings were omitted.",
+      "fullHistoryScanRequestHasNoVerifiedEndpoint": "Full history scan: this request has no verified endpoint-bound push plan.",
+      "invalidPushDestinationRemoteSecretScan": "Invalid push destination remote for secret scan.",
+      "invalidLabelSecretScan": "Invalid {label} for secret scan."
+    },
+    "workingTreeIndexFingerprint": {
+      "incompleteGitIndexRecord": "Incomplete Git index record.",
+      "gitIndexRecordTooLarge": "Git index record is too large.",
+      "invalidGitIndexRecord": "Invalid Git index record."
+    },
+    "workingTree": {
+      "workingTreeChangedRepeatedlyWhileCreatingSnapshotPlease": "Working tree changed repeatedly while creating a snapshot. Please retry.",
+      "workingTreeSnapshotStale": "Working tree snapshot is stale."
+    },
+    "aiAutoCommitIndexTransaction": {
+      "environmentIsolatedGitCommandsUnavailable": "Environment-isolated Git commands are unavailable.",
+      "gitIndexPathCouldNotResolved": "Git index path could not be resolved.",
+      "gitIndexPathUnavailable": "Git index path is unavailable.",
+      "messageRepositoryRefNotRewrittenBecauseConcurrentNon": "{message} The repository ref was not rewritten because a concurrent non-AI ref update was detected; no foreign commit was removed.",
+      "aiCommitIndexCouldNotFinalizedDetail": "AI commit index could not be finalized: {detail}",
+      "gitHookChangedAISnapshot": "A Git hook changed the AI snapshot.",
+      "repositoryHEADChangedWhileAICommitBeingCreated": "Repository HEAD changed while the AI commit was being created.",
+      "gitReportedSuccessButDidNotCreateAI": "Git reported success but did not create an AI commit.",
+      "repositoryHEADChangedWhileAIAutoCommitRunning": "Repository HEAD changed while AI Auto-Commit was running. No commit was created.",
+      "gitIndexChangedWhileAIAutoCommitRunning": "Git index changed while AI Auto-Commit was running. No commit was created.",
+      "aiCommitBatchContainsNoChangesThatCan": "AI commit batch contains no changes that can be committed in the parent repository.",
+      "stagedCommitMustMatchCompleteOriginalIndex": "The staged commit must match the complete original index.",
+      "aiCommitBatchContainsNoPaths": "AI commit batch contains no paths.",
+      "aiIndexTransactionNotInitialized": "AI index transaction is not initialized.",
+      "aiSnapshotUnavailable": "AI snapshot is unavailable.",
+      "repositoryChangedDuringSnapshotCapture": "Repository changed during snapshot capture.",
+      "aiWorkingTreeSnapshotCouldNotCreated": "AI working-tree snapshot could not be created.",
+      "interruptedAICommitRecoveredInspectRepositoryThenStart": "Interrupted AI commit recovered. Inspect the repository, then start a new run if needed. No additional commit was created.",
+      "aiIndexTransactionAlreadyInitialized": "AI index transaction was already initialized.",
+      "aiAutoCommitRequiresIsolatedGitIndexSupport": "AI Auto-Commit requires isolated Git index support."
+    },
+    "autoCommitGlobalPlanner": {
+      "contextSummaryMissing": "Context summary missing.",
+      "contextSummaryOmittedChanges": "Context summary omitted changes.",
+      "incompleteDuplicateContextSummary": "Incomplete or duplicate context summary.",
+      "invalidContextSummary": "Invalid context summary.",
+      "aiPlanMissing": "AI plan missing."
+    },
+    "autoCommitJournal": {
+      "interruptedAICommitNeedsInspectionHEADIndexDiffer": "An interrupted AI commit needs inspection. HEAD/index differ from {journalPath}; no files or refs were changed.",
+      "preparedGitIndexMissing": "The prepared Git index is missing."
+    },
+    "autoCommitMessagePolicy": {
+      "useConfiguredCommitLanguage": "Use the configured commit language.",
+      "configuredStyleDoesNotUseConventionalCommitPrefix": "The configured style does not use a Conventional Commit prefix.",
+      "useConfiguredConventionalCommitFormat": "Use the configured Conventional Commit format.",
+      "invalidCommitDescription": "Invalid commit description.",
+      "commitTitleMustSingleNonemptyLineMost72": "Commit title must be a single nonempty line of at most 72 characters, without a trailing period.",
+      "missingCommitMessage": "Missing commit message."
+    },
+    "autoCommitObjectReader": {
+      "invalidGitBlobResponse": "Invalid Git blob response."
+    },
+    "autoCommitPlanValidator": {
+      "relatedChangesFromAndMustStayTogetherReason": "Related changes {from} and {to} must stay together ({reason}).",
+      "missingChangeIDsValue": "Missing change IDs: {value}",
+      "eachGroupNeedsShortFactualRationale": "Each group needs a short factual rationale.",
+      "allStagedChangesMustFormExactlyFirstCommit": "All staged changes must form exactly the first commit.",
+      "stagedAndWorktreeChangesMustSeparate": "Staged and worktree changes must be separate.",
+      "changeAssignedMoreThanOnceId": "Change assigned more than once: {id}",
+      "unknownChangeIDValue": "Unknown change ID: {value}",
+      "eachGroupMustContainChangeIds": "Each group must contain changeIds.",
+      "invalidGroup": "Invalid group.",
+      "returnNonemptyGroupsArray": "Return a nonempty groups array.",
+      "planResponseExceedsSizeLimit": "Plan response exceeds its size limit."
+    },
+    "autoCommitPrivateIndex": {
+      "gitIndexBusyAIAutoCommitDidNot": "Git index is busy. AI Auto-Commit did not modify it: {detail}"
+    },
+    "autoCommitSnapshot": {
+      "finishRunningGitOperationNameBeforeAIAuto": "Finish the running Git operation ({name}) before AI Auto-Commit.",
+      "couldNotInspectRepositoryOperationState": "Could not inspect repository operation state.",
+      "aiAutoCommitRequiresWorkingTree": "AI Auto-Commit requires a working tree.",
+      "invalidGitSnapshotPath": "Invalid Git snapshot path."
+    },
+    "ollamaProvider": {
+      "ollamaValue": "Ollama {value}"
+    },
+    "analyticsBlobs": {
+      "requiredHistoricalAnalyticsObjectMissing": "A required historical analytics object is missing.",
+      "incompleteAnalyticsBlobStream": "Incomplete analytics blob stream.",
+      "requiredAnalyticsObjectMissing": "A required analytics object is missing.",
+      "invalidGitObjectSeparator": "Invalid Git object separator."
+    },
+    "analyticsComparison": {
+      "couldNotReadReleaseComparison": "Could not read release comparison."
+    },
+    "analyticsGit": {
+      "invalidAnalyticsCommitList": "Invalid analytics commit list.",
+      "analyticsConfigurationFileTooLarge": "Analytics configuration file is too large.",
+      "repositoryAttributesTooLargeCaptureSafely": "Repository attributes are too large to capture safely."
+    },
+    "analyticsParsing": {
+      "unrecognizedAnalyticsGitRecord": "Unrecognized analytics Git record.",
+      "incompleteAnalyticsPathname": "Incomplete analytics pathname.",
+      "incompleteAnalyticsGitRecord": "Incomplete analytics Git record."
+    },
+    "analyticsRefs": {
+      "invalidAnalyticsAggregation": "Invalid analytics aggregation.",
+      "startDateMustPrecedeEndDate": "The start date must precede the end date.",
+      "invalidAnalyticsDate": "Invalid analytics date.",
+      "invalidAnalyticsFilter": "Invalid analytics filter.",
+      "analyticsFiltersRequired": "Analytics filters are required.",
+      "selectedAnalyticsRevisionNoLongerAvailable": "The selected analytics revision is no longer available."
+    },
+    "analyticsRules": {
+      "invalidAnalyticsRulesPath": "Invalid analytics rules path."
+    },
+    "repositoryAnalytics": {
+      "invalidAnalyticsDetailKind": "Invalid analytics detail kind.",
+      "analyticsSnapshotNoLongerActiveRefreshDashboard": "This analytics snapshot is no longer active. Refresh the dashboard.",
+      "repositoryAttributesChangedDuringAnalysisRefreshCaptureCurrent": "Repository attributes changed during the analysis. Refresh to capture the current rules.",
+      "shallowRepositoryOnlyLocallyAvailableHistoryIncluded": "Shallow repository: only locally available history is included.",
+      "localGitHistoryCouldNotCompletelyRead": "The local Git history could not be completely read.",
+      "analyticsRequiresTrustedAppWindow": "Analytics requires the trusted app window."
+    },
+    "branchBackup": {
+      "invalidGitObjectDirectory": "Invalid Git object directory.",
+      "invalidGitDirectoryPointer": "Invalid Git directory pointer.",
+      "backupDirectoryChanged": "The backup directory changed.",
+      "backupSelectionChangedReviewItAgain": "The backup selection changed. Review it again.",
+      "newestBackupFailedIntegrityCheckCreateNewVerified": "The newest backup failed its integrity check. Create a new verified backup before cleaning up earlier versions.",
+      "selectedBackupVersionsNoLongerAvailable": "The selected backup versions are no longer available.",
+      "chooseManagedBackupVersion": "Choose a managed backup version.",
+      "defaultBackupDirectoryInsideRepositoryChooseAnotherDestination": "The default backup directory is inside this repository. Choose another destination.",
+      "chooseRegisteredLocalRepository": "Choose a registered local repository.",
+      "chooseDirectoryOutsideGitRepositories": "Choose a directory outside Git repositories.",
+      "backupDirectoryMustOutsideLocalRepositories": "The backup directory must be outside the local repositories.",
+      "chooseBackupDirectory": "Choose a backup directory.",
+      "chooseLocalRepositoriesAutomaticBackup": "Choose local repositories for automatic backup.",
+      "invalidBackupSetting": "Invalid backup setting."
+    },
+    "branchCleanupPreferences": {
+      "branchCleanupPreferencesCouldNotReadExistingFile": "Branch cleanup preferences could not be read. The existing file was preserved.",
+      "repositoryCommonDirectoryUnavailable": "Repository common directory is unavailable."
+    },
+    "branchCleanupRemotes": {
+      "serverRejectedDeletion": "Server rejected deletion.",
+      "remoteBranchesChangedWhileDownloadingInspectAgain": "Remote branches changed while downloading. Inspect again.",
+      "tooManyRemoteEndpointsCompleteCleanupInspection": "Too many remote endpoints for a complete cleanup inspection.",
+      "incompleteRemoteBranchInventory": "Incomplete remote branch inventory.",
+      "invalidRemoteBranchRevision": "Invalid remote branch revision.",
+      "invalidRemoteDefaultBranch": "Invalid remote default branch."
+    },
+    "branchCleanup": {
+      "invalidUnmergedBranchConfirmation": "Invalid unmerged-branch confirmation.",
+      "unmergedBranchesRequireExplicitAdditionalConfirmation": "Unmerged branches require explicit additional confirmation.",
+      "selectionContainsProtectedUnknownBranch": "The selection contains a protected or unknown branch.",
+      "invalidCleanupSelection": "Invalid cleanup selection.",
+      "repositoryStateChangedDuringInspectionInspectAgain": "Repository state changed during inspection. Inspect again.",
+      "invalidComparisonTargets": "Invalid comparison targets.",
+      "invalidDuplicateCleanupOperation": "Invalid or duplicate cleanup operation."
+    },
+    "branchRecovery": {
+      "branchAlreadyReadableInspectItAgain": "The branch is already readable. Inspect it again.",
+      "branchIndexChangedInspectItAgain": "The branch or index changed. Inspect it again.",
+      "chooseVerifiedRecoveryCandidate": "Choose a verified recovery candidate.",
+      "branchReferenceChangedInspectItAgain": "The branch reference changed. Inspect it again.",
+      "windowClosed": "Window closed.",
+      "recoveryReviewExpiredInspectBranchAgain": "The recovery review expired. Inspect the branch again."
+    },
+    "branchRepairSnapshots": {
+      "repairSnapshotContainsUnexpectedEntry": "Repair snapshot contains an unexpected entry.",
+      "invalidRepairSnapshotPath": "Invalid repair snapshot path.",
+      "repairSnapshotMustOutsideRepository": "The repair snapshot must be outside the repository.",
+      "gitAlternateObjectDirectoriesRequireManualRecovery": "Git alternate object directories require a manual recovery.",
+      "worktreeMetadataOutsideCommonGitDirectory": "The worktree metadata is outside its common Git directory.",
+      "gitMetadataContainsRedirectedSpecialFile": "Git metadata contains a redirected or special file."
+    },
+    "branchTipJournal": {
+      "branchTipChanged": "Branch tip changed.",
+      "invalidSavedBranchTips": "Invalid saved branch tips."
+    },
+    "clone": {
+      "cloneFailed": "Clone failed.",
+      "destinationPathAlreadyExistsRepoPath": "Destination path already exists: {repoPath}",
+      "invalidCloneTarget": "Invalid clone target.",
+      "cloneTargetNameResolvesOutsideSelectedDirectory": "Clone target name resolves outside of the selected directory.",
+      "cloneTargetNotDirectoryResolvedTargetDir": "Clone target is not a directory: {resolvedTargetDir}",
+      "cloneTargetDirectoryDoesNotExistResolvedTargetDir": "Clone target directory does not exist: {resolvedTargetDir}",
+      "cloneTargetDirectoryRequired": "Clone target directory is required.",
+      "cloneSourceInvalid": "Clone source is invalid."
+    },
+    "commitEditProcess": {
+      "commitEditGitOutputExceededSizeLimit": "Commit edit Git output exceeded its size limit."
+    },
+    "commitMessageEdit": {
+      "editingCommitMessagesSafelyRequiresGit248": "Editing commit messages safely requires Git 2.48 or newer.",
+      "repositoryOwnershipChangedExistingDataPreserved": "Repository ownership changed. Existing data was preserved.",
+      "recoveryReferenceChangedExistingDataPreserved": "The recovery reference changed. Existing data was preserved.",
+      "recoveryJournalChangedExistingDataPreserved": "Recovery journal changed. Existing data was preserved.",
+      "recoveryOperationNoLongerCompletedOwnershipCouldNot": "Recovery operation is no longer completed or its ownership could not be verified.",
+      "repositoryUnavailable": "Repository is unavailable.",
+      "chooseCompletedRecoveryOperations": "Choose completed recovery operations.",
+      "branchHEADChangedCloseAndReopenCommitEditor": "The branch or HEAD changed. Close and reopen the commit editor.",
+      "commitMessageTooLong": "Commit message is too long.",
+      "singleLineCommitTitleAndValidDescriptionRequired": "A single-line commit title and a valid description are required.",
+      "invalidCommitMessageEditRequest": "Invalid commit message edit request.",
+      "invalidFullCommitHash": "Invalid full commit hash.",
+      "anotherProtectedCommitOperationRunning": "Another protected commit operation is running.",
+      "invalidDuplicateCommitEditOperation": "Invalid or duplicate commit edit operation."
+    },
+    "commit": {
+      "leastOnePathRequired": "At least one path is required.",
+      "commitTitleRequired": "Commit title is required."
+    },
+    "diffLineStaging": {
+      "invalidDiffLineSelectionRequest": "Invalid diff line selection request."
+    },
+    "gitExecFileProcess": {
+      "commandFailedFileArgsStderr": "Command failed: {file} {args}\n{stderr}"
+    },
+    "gitIdentityConfig": {
+      "gitIdentityConfigurationChangedWhileSavingReloadBefore": "Git identity configuration changed while saving. Reload before trying again.",
+      "gitIdentityConfigurationCouldNotVerified": "Git identity configuration could not be verified.",
+      "gitDidNotConfirmWritableIdentityConfigurationFile": "Git did not confirm a writable identity configuration file."
+    },
+    "gitIdentity": {
+      "gitStillUsesDifferentIdentityValuesEnvironmentCommand": "Git still uses different identity values. An environment or command-line override takes precedence; check GIT_AUTHOR_EMAIL, GIT_COMMITTER_EMAIL and Git configuration.",
+      "gitIdentityConfigurationChangedReloadCurrentValuesBefore": "Git identity configuration changed. Reload the current values before saving.",
+      "gitIdentityConfigurationAlreadyBeingSaved": "Git identity configuration is already being saved.",
+      "enterValidGitNameAndEmailAndChoose": "Enter a valid Git name and email and choose repository or global configuration.",
+      "selectedPathNotUsableGitRepository": "The selected path is not a usable Git repository.",
+      "chooseRepositoryGlobalGitConfiguration": "Choose a repository or the global Git configuration.",
+      "repositoryChangedGitIdentitySetupStopped": "The repository changed. Git identity setup was stopped.",
+      "repositoryChangedWhileCheckingGitIdentity": "The repository changed while checking Git identity.",
+      "repositoryContextChangedReopenGitIdentitySettings": "The repository context changed. Reopen Git identity settings.",
+      "chooseGitConfigurationScope": "Choose the Git configuration scope.",
+      "gitIdentityConfigurationRequiresTrustedAppWindow": "Git identity configuration requires the trusted app window."
+    },
+    "gitLfsBlobSamples": {
+      "incompleteGitLFSContentSample": "Incomplete Git LFS content sample.",
+      "invalidGitLFSBatchResponse": "Invalid Git LFS batch response.",
+      "invalidGitLFSBlobResponse": "Invalid Git LFS blob response.",
+      "invalidGitLFSObjectMetadata": "Invalid Git LFS object metadata."
+    },
+    "gitLfsContent": {
+      "fileChangedWhileReadingContentSample": "The file changed while reading its content sample."
+    },
+    "gitLfsInspection": {
+      "attributesEntryConflictedNotRegularFile": "The attributes entry is conflicted or is not a regular file.",
+      "invalidFileSize": "Invalid file size.",
+      "selectedStagedBlobCannotRead": "The selected staged blob cannot be read.",
+      "selectedStagedFileNoLongerExists": "The selected staged file no longer exists.",
+      "symlinksAndSubmodulesCannotConvertedGitLFS": "Symlinks and submodules cannot be converted to Git LFS.",
+      "gitControlFilesCannotStoredInGitLFS": "Git control files cannot be stored in Git LFS.",
+      "resolveFileConflictBeforeUsingGitLFS": "Resolve the file conflict before using Git LFS.",
+      "gitObjectReplacementsChangedDuringLFSInspectionRetry": "Git object replacements changed during LFS inspection. Retry.",
+      "gitMetadataNotFileTarget": "Git metadata is not a file target.",
+      "invalidGitLFSFileSource": "Invalid Git LFS file source."
+    },
+    "gitLfsInventory": {
+      "incompleteGitLFSObjectClassification": "Incomplete Git LFS object classification.",
+      "incompleteGitLFSObjectInventory": "Incomplete Git LFS object inventory.",
+      "invalidGitLFSSourceAncestry": "Invalid Git LFS source ancestry.",
+      "repositoryHistoryChangedWhileInspectingGitLFSObjects": "Repository history changed while inspecting Git LFS objects. Try the push again.",
+      "conflictingGitLFSObjectSizes": "Conflicting Git LFS object sizes.",
+      "invalidGitLFSSourceRevision": "Invalid Git LFS source revision.",
+      "invalidGitLFSInventoryResponse": "Invalid Git LFS inventory response."
+    },
+    "gitLfsObjects": {
+      "localGitLFSObjectInvalid": "The local Git LFS object is invalid.",
+      "couldNotLocateLocalGitLFSObjectStore": "Could not locate the local Git LFS object store.",
+      "invalidBlobIdentity": "Invalid blob identity.",
+      "gitLFSDidNotCreateValidPointer": "Git LFS did not create a valid pointer.",
+      "gitLFSReturnedInvalidPointer": "Git LFS returned an invalid pointer."
+    },
+    "gitLfsPointers": {
+      "invalidGitLFSPointerSize": "Invalid Git LFS pointer size.",
+      "invalidGitLFSMetadataResponse": "Invalid Git LFS metadata response.",
+      "gitLFSSourceObjectNotAvailableLocally": "A Git LFS source object is not available locally.",
+      "invalidGitBlobIdentity": "Invalid Git blob identity."
+    },
+    "gitLfsRules": {
+      "fileHasNoSafelyUsableExtension": "This file has no safely usable extension."
+    },
+    "gitLfsSecretScanner": {
+      "couldNotScanGitLFSContentTargetsDetail": "Could not scan Git LFS content for {targets}: {detail}.",
+      "lfsContentFailedIntegrityCheck": "LFS content failed its integrity check",
+      "lfsTextHasLineExceedingScanLimit": "LFS text has a line exceeding the scan limit",
+      "lfsTextExceedsSecretScanSizeLimit": "LFS text exceeds the secret scan size limit",
+      "lfsContentNotAvailableLocally": "LFS content is not available locally"
+    },
+    "gitLfs": {
+      "gitAttributesChangedBeforePublication": "Git attributes changed before publication.",
+      "selectedContentChangedBeforePublication": "The selected content changed before publication.",
+      "selectedFileContentUnavailable": "The selected file content is unavailable.",
+      "existingAttributesRuleOverridesFileTypeUseIndividual": "An existing attributes rule overrides this file type. Use the individual file action instead.",
+      "stagedGitAttributesFileTooLarge": "The staged Git attributes file is too large.",
+      "workingAttributesOverrideGitLFSFile": "The working attributes override Git LFS for this file.",
+      "selectedContentChangedBeforeConfiguration": "The selected content changed before configuration.",
+      "gitAttributesChangedDuringConversion": "Git attributes changed during conversion.",
+      "fileBranchAttributesChangedRefreshFileBeforeConverting": "The file, branch or attributes changed. Refresh the file before converting it.",
+      "gitLFSInspectionUnavailable": "Git LFS inspection is unavailable.",
+      "invalidGitLFSStagingSelection": "Invalid Git LFS staging selection.",
+      "invalidGitLFSTrackingRequest": "Invalid Git LFS tracking request.",
+      "invalidGitLFSStatusRequest": "Invalid Git LFS status request.",
+      "gitAttributesFileTooLarge": "Git attributes file is too large.",
+      "gitAttributesMustUnlinkedRegularFile": "Git attributes must be an unlinked regular file."
+    },
+    "gitLfsStatusCache": {
+      "gitLFSNotInstalledCannotStartedInstallGit": "Git LFS is not installed or cannot be started. Install Git LFS and restart the application."
+    },
+    "gitLfsTracking": {
+      "selectedContentChangedDuringPreparation": "The selected content changed during preparation.",
+      "resolveConflictsInMatchingFilesBeforeStagingFile": "Resolve conflicts in matching files before staging this file type."
+    },
+    "gitLfsTransfers": {
+      "invalidGitLFSConfigurationResponse": "Invalid Git LFS configuration response.",
+      "invalidOversizedGitLFSConfiguration": "Invalid or oversized Git LFS configuration.",
+      "gitLFSConfigurationTooLarge": "Git LFS configuration is too large.",
+      "gitLFSCouldNotResolveRemoteEndpoint": "Git LFS could not resolve this remote endpoint."
+    },
+    "gitLineConsumer": {
+      "gitStreamLineExceeded1MBLimit": "Git stream line exceeded the 1 MB limit.",
+      "fragmentedGitLinesRequireExplicitRawOutputConsumer": "Fragmented Git lines require an explicit raw-output consumer."
+    },
+    "gitObjectBatch": {
+      "invalidGitPointerTerminator": "Invalid Git pointer terminator.",
+      "invalidGitPointerResponse": "Invalid Git pointer response.",
+      "invalidUnavailableGitObject": "Invalid or unavailable Git object.",
+      "invalidGitObjectHeader": "Invalid Git object header.",
+      "gitObjectReaderExceededResponseLimit": "Git object reader exceeded its response limit.",
+      "gitObjectReaderClosedBeforeReturningCompleteResponse": "Git object reader closed before returning a complete response.",
+      "gitObjectReaderTimedOut": "Git object reader timed out.",
+      "gitObjectReaderCouldNotStarted": "Git object reader could not be started."
+    },
+    "gitProcessExecutor": {
+      "gitExecutableNotFoundInPATHSpawnGit": "Git executable not found in PATH (spawn git ENOENT). Please install Git and restart the app."
+    },
+    "gitPullConfiguration": {
+      "invalidPullAutostashOption": "Invalid pull autostash option.",
+      "unsupportedPullStrategy": "Unsupported pull strategy."
+    },
+    "gitPushArguments": {
+      "currentBranchHasMultipleUpstreamBranchesSpecifyPush": "The current branch has multiple upstream branches. Specify a push destination.",
+      "upstreamBranchDoesNotMatchNameYourCurrent": "The upstream branch does not match the name of your current branch. Specify a push destination.",
+      "selectedPushRemoteNotUpstreamRemote": "The selected push remote is not the upstream remote.",
+      "currentBranchBranchHasNoUpstreamBranch": "The current branch {branch} has no upstream branch.",
+      "unsupportedPushDefaultConfiguration": "Unsupported push.default configuration.",
+      "youNotCurrentlyOnBranchSpecifyPushSource": "You are not currently on a branch. Specify a push source and destination.",
+      "pushHasNoExplicitRefspecAndPushDefault": "Push has no explicit refspec and push.default is nothing.",
+      "pushSourceNeedsExplicitDestinationRef": "Push source needs an explicit destination ref."
+    },
+    "gitPushDestination": {
+      "pushEndpointsResolveDifferentDestinationsSpecifyFullyQualified": "Push endpoints resolve different destinations. Specify a fully qualified destination ref.",
+      "forceLeaseNeedsFullyQualifiedPushDestination": "Force-with-lease needs a fully qualified push destination.",
+      "pushDestinationAmbiguousSpecifyFullyQualifiedDestinationRef": "The push destination is ambiguous. Specify a fully qualified destination ref.",
+      "couldNotResolvePushDestination": "Could not resolve the push destination."
+    },
+    "gitPushLease": {
+      "pushReferencesChangedAfterPreparationPrepareAndConfirm": "Push references changed after preparation. Prepare and confirm the force push again.",
+      "prepareForcePushBeforeConfirmationExplicitDestinationAnd": "Prepare the force push before confirmation. An explicit destination and expected object ID are required.",
+      "forceLeaseRequiresFullExpectedObjectID": "Force-with-lease requires a full expected object ID.",
+      "forceLeaseNeedsExplicitDestinationRef": "Force-with-lease needs an explicit destination ref.",
+      "forceLeasePushRequired": "A force-with-lease push is required.",
+      "couldNotSnapshotPushReferences": "Could not snapshot push references."
+    },
+    "gitRefspecSafety": {
+      "invalidFetchRefspec": "Invalid fetch refspec.",
+      "forceRefspecsNotAllowedGitFetch": "Force refspecs are not allowed for git fetch.",
+      "invalidPushRefspec": "Invalid push refspec.",
+      "deletionAndMatchingPushRefspecsNotAllowedThrough": "Deletion and matching push refspecs are not allowed through this command.",
+      "forceRefspecsRequireForceLease": "Force refspecs require --force-with-lease."
+    },
+    "gitRemoteTransportSafety": {
+      "unsupportedGitRemoteTransport": "Unsupported Git remote transport."
+    },
+    "gitSpawnOperations": {
+      "gitCloneAborted": "Git clone was aborted.",
+      "gitCloneProgressLineExceededValueMBLimit": "Git clone progress line exceeded the {value} MB limit.",
+      "gitStreamOutputExceededValueMBLimit": "Git stream output exceeded the {value} MB limit.",
+      "gitStreamLineExceededValueMBLimit": "Git stream line exceeded the {value} MB limit.",
+      "gitProgressDeliveryFailed": "Git progress delivery failed."
+    },
+    "gitWorkingTreePathGuard": {
+      "gitPathMustRepositoryRelative": "Git path must be repository-relative.",
+      "gitPathOutsideCurrentRepository": "Git path is outside the current repository."
+    },
+    "history": {
+      "oldestTimelineCommitHasNoValidFirstParent": "Oldest timeline commit has no valid first parent.",
+      "timelineRequiresValidCapturedCommitID": "Timeline requires a valid captured commit ID.",
+      "invalidCommitHash": "Invalid commit hash.",
+      "stagedBlameNotAvailable": "Staged blame is not available."
+    },
+    "indexFileIO": {
+      "onlyRegularGitIndexFilesCanHashed": "Only regular Git index files can be hashed."
+    },
+    "localBranchProtection": {
+      "protectedBRANCHERRORLocalPrimaryBranchNameCannot": "{PROTECTED_BRANCH_ERROR} Local primary branch \"{name}\" cannot be deleted."
+    },
+    "mergeConflict": {
+      "conflictMarkersRemainInFileResolveThemBefore": "Conflict markers remain in the file. Resolve them before marking the file as resolved."
+    },
+    "mergeIntoBranch": {
+      "mergeIntoTargetBranchDidNotFinishTargetBranch": "Merge into \"{targetBranch}\" did not finish. This target branch remains active. Review the details below; resolve any conflicts there before continuing.\n{details}",
+      "invalidBranchName": "Invalid branch name.",
+      "selectDifferentTargetBranch": "Select a different target branch.",
+      "invalidMergeRequest": "Invalid merge request.",
+      "commitStashYourOpenChangesBeforeMergingInto": "Commit or stash your open changes before merging into another branch.",
+      "anotherGitOperationInProgressFinishAbortIt": "Another Git operation is in progress. Finish or abort it before merging into another branch.",
+      "branchBranchChangedOpenMergeMenuAgain": "Branch \"{branch}\" changed. Open the merge menu again.",
+      "activeBranchChangedOpenMergeMenuAgain": "The active branch changed. Open the merge menu again."
+    },
+    "privateIndex": {
+      "gitIndexChangedOutsideLockYourDraftKept": "The Git index changed outside the lock. Your draft was kept.",
+      "gitIndexBusyCloseOtherGitOperationAnd": "The Git index is busy. Close the other Git operation and try again. {detail}"
+    },
+    "pushSecretScanScope": {
+      "remoteHistoryChangedAfterSecretScanRunSecret": "Remote history changed after the secret scan. Run the secret scan again before pushing.",
+      "missingCommitsIncludeIncompleteHistoryBoundaryShallowClone": "The missing commits include an incomplete history boundary (shallow clone).",
+      "selectedPushSourceDoesNotReferenceReadableCommit": "The selected push source does not reference a readable commit.",
+      "shallowHistoryBoundaryCouldNotVerified": "The shallow history boundary could not be verified.",
+      "completePushHistoryCouldNotDetermined": "The complete push history could not be determined.",
+      "allAdvertisedRemoteCommitsUnavailableLocallyFetchSelected": "All advertised remote commits are unavailable locally. Fetch the selected endpoint to enable an incremental scan.",
+      "leastOneRemoteHistoryObjectUnavailableLocallyFetch": "At least one remote history object is unavailable locally. Fetch the selected endpoint to enable an incremental scan.",
+      "remoteCommitObjectsCouldNotVerifiedLocally": "The remote commit objects could not be verified locally.",
+      "serverReturnedTagWithoutOriginalRef": "The server returned a tag without its original ref.",
+      "serverReturnedConflictingRefAdvertisements": "The server returned conflicting ref advertisements.",
+      "serverReturnedInvalidRefAdvertisement": "The server returned an invalid ref advertisement."
+    },
+    "rebase": {
+      "invalidBaseCommitHashInteractiveRebase": "Invalid base commit hash for interactive rebase."
+    },
+    "remotePreferencesStore": {
+      "remotePreferencesCouldNotReadExistingFilePreserved": "Remote preferences could not be read. The existing file was preserved.",
+      "unsupportedStore": "Unsupported store."
+    },
+    "remotePull": {
+      "remoteBranchesChangedReviewPullRecoveryAgain": "The remote branches changed. Review pull recovery again."
+    },
+    "remoteSyncReferences": {
+      "invalidRemoteTagReference": "Invalid remote tag reference."
+    },
+    "remoteTransfer": {
+      "transferCancelledBeforeEndpointStarted": "Transfer was cancelled before this endpoint started.",
+      "allPlannedRefsAndLFSObjectsPresentOn": "All planned refs and LFS objects are present on this endpoint.",
+      "gitURLRewritingChangedPlannedPushEndpointConfigure": "Git URL rewriting changed the planned push endpoint. Configure distinct named remotes.",
+      "destinationChangedAfterForceLeasePlanCreateNew": "The destination changed after the force-with-lease plan. Create a new plan to inspect its current state.",
+      "targetedRetryRequiresIsolatedPushURLsUseSeparate": "Targeted retry requires isolated push URLs. Use separate named remotes or create a new normal grouped push plan.",
+      "unknownRetryEndpoint": "Unknown retry endpoint.",
+      "pushPlanAlreadyRunning": "This push plan is already running.",
+      "pushResultExpiredCreateNewPushPlan": "Push result expired. Create a new push plan.",
+      "pushPlanAlreadyExecutedRunningRetryFailedEndpoints": "This push plan was already executed or is running. Retry its failed endpoints instead.",
+      "hostingAuthenticationChangedReviewPushCurrentAccountAgain": "Hosting authentication changed. Review the push with the current account again.",
+      "currentBranchChangedCreateNewPushPlan": "The current branch changed. Create a new push plan.",
+      "remoteConfigurationAccountBindingsChangedCreateNewPush": "Remote configuration or account bindings changed. Create a new push plan.",
+      "pushPlanExpiredBelongsAnotherRepositoryWindowCreate": "Push plan expired or belongs to another repository or window. Create a new push plan.",
+      "secretScanSourcesNoLongerMatchReviewedPush": "Secret-scan sources no longer match the reviewed push plan.",
+      "pushPlanExpiredCreateNewPushPlan": "Push plan expired. Create a new push plan.",
+      "invalidSecretScanPushPlan": "Invalid secret-scan push plan.",
+      "selectLocalBranchBeforeSettingUpstream": "Select a local branch before setting its upstream.",
+      "remoteConfigurationChangedWhileVerifyingConnection": "Remote configuration changed while verifying the connection.",
+      "remoteAccountBindingChangedReviewConfigurationBeforeRetrying": "Remote account binding changed. Review its configuration before retrying.",
+      "remoteEndpointChangedReviewConfigurationBeforeRetrying": "Remote endpoint changed. Review its configuration before retrying.",
+      "unknownRemote": "Unknown remote.",
+      "pushURLsCouldNotUpdated": "Push URLs could not be updated.",
+      "unsupportedRemoteMutation": "Unsupported remote mutation.",
+      "remoteURLRequired": "Remote URL is required.",
+      "invalidPushURLList": "Invalid push URL list.",
+      "pushURLsCannotAccompanyRemovalRenaming": "Push URLs cannot accompany removal or renaming.",
+      "accountBindingURLNoLongerMatchesRemote": "Account binding URL no longer matches this remote.",
+      "remotePreferencesReferenceUnknownRemote": "Remote preferences reference an unknown remote.",
+      "automaticFetchDeferredForegroundGitAction": "Automatic fetch deferred for a foreground Git action.",
+      "invalidFetchScope": "Invalid fetch scope.",
+      "invalidBackgroundFetchMode": "Invalid background fetch mode.",
+      "invalidRemoteTransferRequest": "Invalid remote transfer request."
+    },
+    "repositoryFileEncoding": {
+      "editedTextContainsCharactersThatCannotRepresentedIn": "The edited text contains characters that cannot be represented in the original Latin-1 encoding.",
+      "fileAppearsBinaryAndCannotEditedAsText": "This file appears to be binary and cannot be edited as text."
+    },
+    "repositoryFileRead": {
+      "fileTooLarge": "File is too large.",
+      "onlyRegularFilesCanRead": "Only regular files can be read."
+    },
+    "repositoryFileViewer": {
+      "preparedIndexEntryCouldNotVerified": "The prepared index entry could not be verified.",
+      "gitDidNotCreateValidFileBlob": "Git did not create a valid file blob.",
+      "fileCannotEdited": "This file cannot be edited.",
+      "editedFileExceedsTextEditorSizeLimit2": "The edited file exceeds the text editor size limit (2 MiB).",
+      "invalidTextEncoding": "Invalid text encoding.",
+      "invalidFileSaveRequest": "Invalid file save request.",
+      "commitVersionsReadOnly": "Commit versions are read-only.",
+      "selectedGitLFSObjectFailedIntegrityCheck": "The selected Git LFS object failed its integrity check.",
+      "selectedFileUnavailable": "The selected file is unavailable.",
+      "selectedFileExceedsPreviewSizeLimit": "The selected file exceeds the preview size limit.",
+      "selectedGitLFSObjectNotAvailableLocallyPull": "The selected Git LFS object is not available locally. Pull its content from the selected remote.",
+      "symbolicLinksCannotEditedInIndex": "Symbolic links cannot be edited in the index.",
+      "invalidGitBlobSize": "Invalid Git blob size.",
+      "submodulesDoNotContainEditableFileContent": "Submodules do not contain editable file content.",
+      "resolveConflictInConflictResolverBeforeEditingStaged": "Resolve this conflict in the conflict resolver before editing the staged file.",
+      "couldNotInspectSelectedGitEntry": "Could not inspect the selected Git entry.",
+      "selectedVersionHasNoFileContentDeletionRemains": "The selected version has no file content. Its deletion remains available in Diff.",
+      "symbolicLinksCannotEditedAsRegularFiles": "Symbolic links cannot be edited as regular files.",
+      "workingFileMissingChangesRemainAvailableInDiff": "The working file is missing. Its changes remain available in Diff.",
+      "pathNotRegularFile": "This path is not a regular file.",
+      "filePathCannotAccessGitMetadata": "File path cannot access Git metadata.",
+      "invalidRepositoryFileContext": "Invalid repository file context.",
+      "selectedFileRepositoryContextChangedSinceItOpened": "The selected file or repository context changed since it was opened. Your draft was kept. Reopen the file before saving.",
+      "repositoryFileRequestRequired": "A repository file request is required."
+    },
+    "repositoryFiles": {
+      "fileTooLargeMarkdownPreview": "File is too large for Markdown preview.",
+      "targetPathNotFile": "Target path is not a file.",
+      "workingTreeFilesNotAddressedByGitRevision": "Working tree files are not addressed by a Git revision spec.",
+      "onlyImageAssetsCanLoadedMarkdownPreview": "Only image assets can be loaded for Markdown preview.",
+      "targetFolderDoesNotExist": "Target folder does not exist.",
+      "fileTooLargeInlineConflictEditing2MB": "File is too large for inline conflict editing (>2MB).",
+      "selectedGitLFSAssetFailedIntegrityCheck": "The selected Git LFS asset failed its integrity check.",
+      "selectedGitLFSAssetNotAvailableLocally": "The selected Git LFS asset is not available locally.",
+      "gitLFSContentExceedsPreviewSizeLimit": "Git LFS content exceeds the preview size limit."
+    },
+    "repositoryHead": {
+      "headChangedWhileReadingGitStatus": "HEAD changed while reading Git status.",
+      "gitStatusFailed": "Git status failed.",
+      "branchReflogCouldNotChecked": "The branch reflog could not be checked."
+    },
+    "repositoryPathSafety": {
+      "labelOutsideCurrentRepository": "{label} is outside the current repository.",
+      "labelCannotAccessedThroughSymbolicLink": "{label} cannot be accessed through a symbolic link.",
+      "labelCannotAccessGitMetadata": "{label} cannot access Git metadata.",
+      "labelMustRepositoryRelative": "{label} must be repository-relative.",
+      "labelRequired": "{label} is required."
+    },
+    "repositoryScaffolding": {
+      "programDescriptionRequiredSelectedLicense": "A program description is required for the selected license.",
+      "programNameRequiredSelectedLicense": "A program name is required for the selected license.",
+      "copyrightHolderRequiredSelectedLicense": "A copyright holder is required for the selected license.",
+      "invalidLicenseTemplate": "Invalid license template.",
+      "labelInvalid": "{label} is invalid."
+    },
+    "secretScanHistoryCache": {
+      "gitAttributesScanConfigurationChangedDuringSecretScan": "Git attributes or scan configuration changed during the secret scan. Run the scan again.",
+      "secretScanCacheAttributesInvalid": "Secret scan cache attributes are invalid.",
+      "secretScanCacheMetadataInvalid": "Secret scan cache metadata is invalid.",
+      "secretScanHistoryBoundaryExceedsCacheLimit": "Secret scan history boundary exceeds its cache limit."
+    },
+    "staging": {
+      "expectedStagingCommand": "Expected a staging command."
+    },
+    "stash": {
+      "branchNameRequired": "Branch name is required.",
+      "invalidStashReference": "Invalid stash reference.",
+      "repositoryScopedStashOperationsUnavailable": "Repository-scoped stash operations are unavailable."
+    },
+    "untrackFiles": {
+      "filePreviewChanged": "The file preview changed.",
+      "selectionContainsUnavailableFile": "The selection contains an unavailable file.",
+      "invalidFileSelection": "Invalid file selection.",
+      "previewBelongsAnotherWindowRepository": "This preview belongs to another window or repository.",
+      "repositoryChangedInspectFilesAgain": "Repository changed. Inspect the files again.",
+      "tooManyMatchingFilesChooseSmallerFolderSingle": "Too many matching files. Choose a smaller folder or a single file.",
+      "scopeNotAvailableSelectedFile": "This scope is not available for the selected file.",
+      "invalidFilePath": "Invalid file path.",
+      "invalidDuplicateUntrackingOperation": "Invalid or duplicate untracking operation."
+    },
+    "branchBundles": {
+      "backupChangedReviewSelectionAgain": "The backup changed. Review the selection again.",
+      "backupFolderContainsUnfamiliarFiles": "Backup folder contains unfamiliar files.",
+      "backupBeingVerifiedRestored": "This backup is being verified or restored.",
+      "invalidManagedBackupPath": "Invalid managed backup path.",
+      "publishedBackupCouldNotRead": "The published backup could not be read.",
+      "localBranchesChangedDuringBackup": "Local branches changed during backup.",
+      "bundleBranchTipsDoNotMatchManifest": "Bundle branch tips do not match its manifest.",
+      "couldNotReadBundleBranchList": "Could not read the bundle branch list.",
+      "bundleChecksumDoesNotMatch": "Bundle checksum does not match.",
+      "invalidBackupRepository": "Invalid backup repository.",
+      "backupDirectoryMustOutsideRepository": "The backup directory must be outside the repository.",
+      "localBranchDoesNotPointCommit": "A local branch does not point to a commit.",
+      "localBranchesCouldNotRead": "Local branches could not be read.",
+      "invalidBundleBranchList": "Invalid bundle branch list."
+    },
+    "branchCleanupDeletion": {
+      "refusingLockRedirectedWorktreeRegistration": "Refusing to lock a redirected worktree registration."
+    },
+    "branchCleanupLocal": {
+      "worktreeInventoryUnavailable": "Worktree inventory is unavailable.",
+      "incompleteWorktreeInventory": "Incomplete worktree inventory.",
+      "incompleteLocalBranchInventory": "Incomplete local branch inventory."
+    },
+    "branchRecoveryRepository": {
+      "gitReflogNotRegularFile": "Git reflog is not a regular file.",
+      "packedRefsFileInvalid": "The packed-refs file is invalid.",
+      "gitRefStorageCouldNotDetermined": "Git ref storage could not be determined.",
+      "unknownGitRepositoryFormat": "Unknown Git repository format.",
+      "gitMetadataCouldNotLocated": "Git metadata could not be located.",
+      "gitMetadataDirectoryUnavailable": "Git metadata directory is unavailable."
+    },
+    "branchRepairBasis": {
+      "anotherGitOperationHoldingMetadataLock": "Another Git operation is holding a metadata lock.",
+      "activeBranchChangedInspectItAgain": "The active branch changed. Inspect it again.",
+      "gitIndexNotRegularFile": "Git index is not a regular file."
+    },
+    "branchStatusPorcelain": {
+      "invalidGitStatusRecord": "Invalid Git status record."
+    },
+    "capturePushRefs": {
+      "eachDestinationBranchMaySelectedOnlyOnce": "Each destination branch may be selected only once.",
+      "invalidSelectedTags": "Invalid selected tags.",
+      "explicitBranchMappingsRequireOne64BranchesWithout": "Explicit branch mappings require one to 64 branches without force or conflicting branch options."
+    },
+    "commitMessageEditInspection": {
+      "replaceRefsAndGraftsNotSupported": "Replace refs and grafts are not supported.",
+      "commitMessageEditingCurrentlyRequiresGitFilesRef": "Commit message editing currently requires the Git files ref backend.",
+      "nonUTF8CommitMessagesNotSupported": "Non-UTF-8 commit messages are not supported."
+    },
+    "commitMessageEditJournal": {
+      "commitEditWorktreeBelongsDifferentRepository": "Commit-edit worktree belongs to a different repository.",
+      "refusingCleanRedirectedCommitEditWorktree": "Refusing to clean a redirected commit-edit worktree.",
+      "commitEditDirectoryOwnershipDoesNotMatch": "Commit-edit directory ownership does not match.",
+      "refusingCleanRedirectedCommitEditDirectory": "Refusing to clean a redirected commit-edit directory.",
+      "existingRecoveryJournalHasUnsupportedFormatOwnership": "Existing recovery journal has unsupported format or ownership.",
+      "invalidRecoveryOwnership": "Invalid recovery ownership."
+    },
+    "commitMessageEditPublication": {
+      "repositoryStateChangedDuringPreparationNoRewrittenCommits": "Repository state changed during preparation. No rewritten commits were published."
+    },
+    "commitMessageEditRemotes": {
+      "remoteVerificationTimedOutNoCommitChanged": "Remote verification timed out. No commit was changed.",
+      "remoteBranchTagContainsCommit": "A remote branch or tag contains this commit.",
+      "remoteRefsChangedCouldNotFetchedCompletely": "Remote refs changed or could not be fetched completely.",
+      "unsupportedRemoteURLPublicationVerification": "Unsupported remote URL for publication verification."
+    },
+    "commitMessageEditRewrite": {
+      "isolatedWorktreeChangedByHookOriginalBranchNot": "The isolated worktree was changed by a hook. The original branch was not changed.",
+      "rewordVerificationFailedHookGitChangedContentAuthorship": "Reword verification failed: a hook or Git changed content, authorship, order, or an unexpected message. The original branch was not changed.",
+      "rewordVerificationFailedCommitCountChanged": "Reword verification failed: commit count changed."
+    },
+    "createPushPlan": {
+      "remoteConfigurationAccountBindingsChangedWhilePlanningReview": "Remote configuration or account bindings changed while planning. Review the push again.",
+      "invalidPushEndpointCount": "Invalid push endpoint count.",
+      "forceLeaseRequiresIsolatedPushURLsUpdateGit": "Force-with-lease requires isolated push URLs. Update Git or configure separate named remotes.",
+      "unknownPushRemote": "Unknown push remote.",
+      "invalidPushMode": "Invalid push mode.",
+      "selectLeastOnePushRemote": "Select at least one push remote.",
+      "branchRemoteAccountBindingChangedOpenSelectionAgain": "The branch, remote, or account binding changed. Open the selection again."
+    },
+    "groupedRemotePush": {
+      "allCapturedRefsWereVerifiedOnGroupedEndpoint": "All captured refs were verified on this grouped endpoint.",
+      "publicationCapturedRevisionCouldNotConfirmed": "Publication of the captured revision could not be confirmed.",
+      "capturedRevisionPresentOnEndpoint": "The captured revision is present on this endpoint.",
+      "groupedPushURLListChangedAfterReviewCreate": "The grouped push URL list changed after review. Create a new push plan.",
+      "forceLeaseRequiresIsolatedPushURLsUseSeparate": "Force-with-lease requires isolated push URLs. Use separate named remotes or update Git.",
+      "gitCannotSelectDifferentHostingAccountsWithinGrouped": "This Git cannot select different hosting accounts within a grouped remote. Use separate named remotes or update Git."
+    },
+    "publishBranchRepair": {
+      "liveRepositoryDidNotResolveRepairedCommit": "The live repository did not resolve to the repaired commit.",
+      "chosenCommitUnavailable": "The chosen commit is unavailable.",
+      "gitLockChanged": "The Git lock changed.",
+      "anotherGitOperationHoldingValue": "Another Git operation is holding {value}.",
+      "repairedCopyDoesNotResolveChosenCommit": "The repaired copy does not resolve to the chosen commit."
+    },
+    "remoteSnapshot": {
+      "selectedTagChangedCreateNewPushPlan": "A selected tag changed. Create a new push plan.",
+      "selectedSourceBranchChangedCreateNewPushPlan": "A selected source branch changed. Create a new push plan.",
+      "selectLocalBranchBeforePushing": "Select a local branch before pushing."
+    },
+    "remoteTransferValidation": {
+      "invalidGitRuntimeConfiguration": "Invalid Git runtime configuration.",
+      "targetedPushURLSelectionRequiresIsolatedPushURLs": "Targeted push URL selection requires isolated push URLs. Configure separate named remotes or update Git.",
+      "selectedPushURLDoesNotBelongRemote": "Selected push URL does not belong to this remote.",
+      "pushURLSelectionCannotEmpty": "A push URL selection cannot be empty.",
+      "pushURLSelectionReferencesUnselectedRemote": "Push URL selection references an unselected remote.",
+      "targetBranchMappingReferencesUnselectedRemote": "Target branch mapping references an unselected remote.",
+      "invalidTargetBranchMapping": "Invalid target branch mapping.",
+      "unknownActivePushProfile": "Unknown active push profile.",
+      "invalidPushProfileName": "Invalid push profile name.",
+      "invalidPushProfileIdentifier": "Invalid push profile identifier.",
+      "invalidPushProfiles": "Invalid push profiles.",
+      "invalidPullStrategy": "Invalid pull strategy.",
+      "invalidRemotePreferences": "Invalid remote preferences.",
+      "duplicateSelectedRemote": "Duplicate selected remote.",
+      "selectionBindingDoesNotMatchEndpoint": "Selection binding does not match its endpoint.",
+      "selectedRemoteNeedsURL": "A selected remote needs a URL.",
+      "invalidTransferSelectionRemote": "Invalid transfer selection remote.",
+      "sourceSelectionMustContainExactlyOneRemote": "A source selection must contain exactly one remote.",
+      "invalidTransferSelectionSnapshot": "Invalid transfer selection snapshot.",
+      "invalidTransferSelectionMode": "Invalid transfer selection mode.",
+      "invalidTransferSelectionAction": "Invalid transfer selection action.",
+      "tooManyDescription": "Too many {description}.",
+      "invalidDescription": "Invalid {description}.",
+      "endpointCanOnlyBoundOneHostingAccount": "An endpoint can only be bound to one hosting account.",
+      "invalidEndpointCredentialMode": "Invalid endpoint credential mode.",
+      "invalidEndpointBinding": "Invalid endpoint binding.",
+      "invalidEndpointBindings": "Invalid endpoint bindings.",
+      "invalidRemotePreferenceList": "Invalid remote preference list.",
+      "invalidHostedRepositoryBinding": "Invalid hosted repository binding.",
+      "tagOnlyAndCombinedFetchModesCannotUsed": "Tag-only and combined fetch modes cannot be used together.",
+      "invalidFetchMode": "Invalid fetch mode.",
+      "invalidBranchTagName": "Invalid branch or tag name.",
+      "useCredentialFreeRemoteURLAndBindHosting": "Use a credential-free remote URL and bind a hosting account instead.",
+      "invalidGitRemoteURL": "Invalid Git remote URL.",
+      "invalidRemoteName": "Invalid remote name."
+    },
+    "untrackFilesSnapshot": {
+      "fileChangedWhileBeingRead": "File changed while being read.",
+      "unsupportedWorkingTreeEntry": "Unsupported working-tree entry.",
+      "cannotDetermineCurrentBranchAndHEAD": "Cannot determine the current branch and HEAD.",
+      "incompleteGitIndexResponse": "Incomplete Git index response.",
+      "incompleteUnsupportedGitResponse": "Incomplete or unsupported Git response."
+    },
+    "gitHubAuth": {
+      "operationTimedOut": "{operation} timed out."
+    },
+    "gitHubRepository": {
+      "ownerAndRepositoryRequired": "Owner and repository are required.",
+      "invalidBranchPage": "Invalid branch page.",
+      "tooManyBranchesListCompletely": "Too many branches to list completely.",
+      "repositoryCreatedGitHubREADMEOpenGitControlTemplate": "Repository created with GitHub README. Open Git Control template could not be applied: {reason}",
+      "addOpenGitControlREADMETemplate": "Add Open Git Control README template",
+      "githubDidNotReturnInitialREADMEFile": "GitHub did not return the initial README file."
+    },
+    "gitHubWorkflow": {
+      "githubStatusResponseIncompleteSizeReportedTotal": "GitHub status response was incomplete ({size}/{reportedTotal}).",
+      "githubReturnedTooManyStatusContextsVerifyCompletely": "GitHub returned too many status contexts to verify completely.",
+      "githubCheckRunResponseIncompleteSizeReportedTotal": "GitHub check-run response was incomplete ({size}/{reportedTotal}).",
+      "githubReturnedTooManyCheckRunsVerifyCompletely": "GitHub returned too many check runs to verify completely.",
+      "refRequired": "Ref is required"
+    },
+    "releaseTargetInspection": {
+      "remoteTagTagNamePointsDifferentCommitThanRelease": "Remote tag \"{tagName}\" points to a different commit than the release target. Refresh the repository and align the tag, or use a new tag name.",
+      "localTagTagNamePointsDifferentCommitThanRelease": "Local tag \"{tagName}\" points to a different commit than the release target. Delete or move the local tag, or use a new tag name.",
+      "invalidLabel": "Invalid {label}."
+    },
+    "branchCleanupHosting": {
+      "hostingBindingNoLongerMatchesEndpoint": "The hosting binding no longer matches this endpoint."
+    },
+    "branchCleanupMetadata": {
+      "branchProtectionInventoryIncomplete": "Branch protection inventory is incomplete."
+    },
+    "branchCleanupPages": {
+      "hostingInventoryExceedsCompleteListLimit": "Hosting inventory exceeds the complete-list limit.",
+      "hostingPaginationDidNotAdvance": "Hosting pagination did not advance.",
+      "incompleteHostingInventory": "Incomplete hosting inventory.",
+      "hostingInventoryChangedWhileListing": "Hosting inventory changed while listing.",
+      "forgejoDidNotReturnCompleteBranchInventoryCount": "Forgejo did not return a complete branch inventory count.",
+      "invalidHostingPagination": "Invalid hosting pagination.",
+      "incompleteHostingPagination": "Incomplete hosting pagination."
+    },
+    "branchCleanupRequests": {
+      "openChangeRequestInventoryChangedWhileListing": "Open change-request inventory changed while listing.",
+      "openChangeRequestInventoryIncomplete": "Open change-request inventory is incomplete."
+    },
+    "hostingAuth": {
+      "signInHostingConnection": "Sign in to this hosting connection.",
+      "deviceLoginExpiredCancelled": "The device login expired or was cancelled.",
+      "deviceLoginAvailableGitHubConnections": "Device login is available for GitHub connections.",
+      "cliLoginAvailableGitHubConnections": "CLI login is available for GitHub connections.",
+      "reviewAndConfirmGitHubCLIAccountBeforeSigning": "Review and confirm the GitHub CLI account before signing in.",
+      "useGitHubBrowserDeviceLoginReviewGitHubCLI": "Use GitHub browser device login, or review the GitHub CLI account before adopting it.",
+      "validHostingTokenRequired": "A valid hosting token is required.",
+      "connectionBelongsDifferentAccountCreateSeparateConnectionNew": "This connection belongs to a different account. Create a separate connection for the new account.",
+      "migratedConnectionBelongsDifferentAccountCreateNewConnection": "This migrated connection belongs to a different account. Create a new connection for the new account.",
+      "browserCLISignedIntoDifferentAccountCreateSeparate": "The browser or CLI signed into a different account. Create a separate connection for that account.",
+      "providerCouldNotVerifyAccountIdentity": "The provider could not verify this account identity.",
+      "hostingAccountChangedLoginCancelled": "The hosting account changed or login was cancelled."
+    },
+    "hostingChromiumRequest": {
+      "hostingRequestFailed": "Hosting request failed."
+    },
+    "hostingCredentialBridge": {
+      "credentialBrokerCouldNotListen": "Credential broker could not listen.",
+      "invalidCredentialResponse": "Invalid credential response.",
+      "unboundCredentialRequest": "Unbound credential request.",
+      "lfsEndpointRequiresSystemCredentialsHostingAccountCredentials": "This LFS endpoint requires system credentials. Hosting account credentials are restricted to the selected repository.",
+      "lfsEndpointRequiresSystemCredentials": "This LFS endpoint requires system credentials.",
+      "exactHTTPSDestinationRequiredAccountAuthentication": "An exact HTTPS destination is required for account authentication.",
+      "invalidInheritedGitConfiguration": "Invalid inherited Git configuration.",
+      "accountCredentialsCanOnlySuppliedExactHTTPSGit": "Account credentials can only be supplied to an exact HTTPS Git endpoint."
+    },
+    "hostingCredentialStore": {
+      "encryptedCredentialStorageUnavailableSavedCredentialsCouldNot": "Encrypted credential storage is unavailable. Saved credentials could not be removed.",
+      "credentialStoreUnreadableAndPreservedCurrentSessionCleared": "The credential store is unreadable and was preserved. The current session was cleared.",
+      "invalidHostingCredential": "Invalid hosting credential.",
+      "unsupportedCredentialPayload": "Unsupported credential payload.",
+      "unsupportedCredentialEnvelope": "Unsupported credential envelope."
+    },
+    "hostingLocalWorkflows": {
+      "repositoryHostingAccountChangedWhileReadingWorkflows": "The repository or hosting account changed while reading workflows.",
+      "localWorkflowRepositoryChanged": "The local workflow repository changed.",
+      "workflowConfigurationMustMapping": "Workflow configuration must be a mapping.",
+      "invalidWorkflowYAML": "Invalid workflow YAML.",
+      "invalidWorkflowDocumentCount": "Invalid workflow document count.",
+      "notRegularWorkflowFile": "Not a regular workflow file."
+    },
+    "hostingNetwork": {
+      "invalidHostingURL": "Invalid hosting URL.",
+      "couldNotConnectServerCheckServerURLCertificate": "Could not connect to {server}. Check the server URL, certificate trust, network, and system proxy settings.",
+      "secureConnectionServerFailedCheckServerCertificateChain": "The secure connection to {server} failed. Check the server certificate chain and TLS configuration of the reverse proxy.",
+      "serverServerUnreachableCheckLocalNetworkVPNAnd": "The server {server} is unreachable. Check the local network, VPN, and firewall.",
+      "connectionServerTimedOutCheckServerFirewallAnd": "The connection to {server} timed out. Check the server, firewall, and VPN connection.",
+      "connectionServerRefusedCheckThatForgejoReverseProxy": "The connection to {server} was refused. Check that Forgejo or the reverse proxy is running and that the port is correct.",
+      "proxyConnectionServerFailedCheckSystemProxyAnd": "The proxy connection to {server} failed. Check the system proxy and whether local servers must bypass it.",
+      "serverNameServerCouldNotResolvedCheckServer": "The server name for {server} could not be resolved. Check the server URL, local DNS, and VPN connection.",
+      "tlsCertificateServerRevokedReplaceServerCertificate": "The TLS certificate for {server} was revoked. Replace the server certificate.",
+      "tlsCertificateDoesNotMatchServerUseHostname": "The TLS certificate does not match {server}. Use the hostname covered by the certificate or correct the reverse proxy certificate.",
+      "tlsCertificateServerHasExpiredNotYetValid": "The TLS certificate for {server} has expired or is not yet valid. Check the device clock and renew the server certificate.",
+      "tlsCertificateServerNotTrustedLocalCaddyServer": "The TLS certificate for {server} is not trusted. For a local Caddy server, install its root CA certificate in this device's trusted certificate store, restart Open-Git-Control, and try again.",
+      "hostingRequestCancelled": "Hosting request cancelled.",
+      "requestServerTimedOut": "The request to {server} timed out."
+    },
+    "hostingOAuth": {
+      "browserLoginTimedOut": "Browser login timed out.",
+      "loginBrowserCouldNotOpened": "The login browser could not be opened.",
+      "configuredOAuthCallbackPortUnavailable": "The configured OAuth callback port is unavailable.",
+      "authorizationReceivedOpenGitControlCompletingSignIn": "Authorization received. Open-Git-Control is completing sign-in. Return to the app to see the result.",
+      "authorizationCodeMissing": "Authorization code missing.",
+      "oauthAuthorizationDeclined": "OAuth authorization was declined.",
+      "loginDeclinedReturnOpenGitControl": "Login was declined. Return to Open-Git-Control.",
+      "invalidLoginState": "Invalid login state.",
+      "notFound": "Not found.",
+      "invalidCallbackURL": "Invalid callback URL.",
+      "hostingLoginCancelled": "Hosting login cancelled.",
+      "registerOAuthApplicationAndConfigureClientID": "Register an OAuth application and configure its client ID.",
+      "hostingSessionHasExpiredPleaseSignInAgain": "The hosting session has expired. Please sign in again.",
+      "oauthProviderDidNotReturnAccessToken": "The OAuth provider did not return an access token.",
+      "bitbucketCloudRequiresYourOAuthConsumerKeyAnd": "Bitbucket Cloud requires your OAuth consumer key and secret.",
+      "oauthClientIDRequired": "OAuth client ID is required.",
+      "desktopOAuthRequiresExplicitHttp12700": "Desktop OAuth requires an explicit http://127.0.0.1:<port>/<callback> redirect URI registered with the provider.",
+      "bitbucketAdministratorMustPermitRegisteredHTTPLoopbackCallback": "The Bitbucket administrator must permit the registered HTTP loopback callback before desktop OAuth can be used.",
+      "registerOAuthApplicationAndConfigureExactLocalhostCallback": "Register an OAuth application and configure its exact localhost callback URL.",
+      "githubBrowserLoginUsesGitHubCLIDeviceLogin": "GitHub browser login uses the GitHub CLI or device login."
+    },
+    "hostingOAuthErrors": {
+      "oauthSignInFailedStatusValueReason": "OAuth sign-in failed ({status}{value}). {reason}",
+      "oauthServerCurrentlyUnavailableTrySigningInAgain": "The OAuth server is currently unavailable. Try signing in again later.",
+      "serverDeniedAccessOAuthApplication": "The server denied access to this OAuth application.",
+      "authorizationCodeRejectedExpiredStartNewBrowserSign": "The authorization code was rejected or expired. Start a new browser sign-in and check the Client ID, Client Secret and callback URL.",
+      "checkCredentialsRegisteredOAuthApplication": " Check the credentials of the registered OAuth application.",
+      "confidentialForgejoApplicationRequiresClientSecretInBrowser": " A confidential Forgejo application requires its Client Secret in the browser sign-in settings. Public clients use PKCE without a secret.",
+      "serverRejectedOAuthClientIDClientSecret": "The server rejected the OAuth Client ID or Client Secret.",
+      "serverRejectedPKCEVerificationStartNewBrowserSign": "The server rejected the PKCE verification. Start a new browser sign-in and check the OAuth application configuration.",
+      "callbackURLDoesNotMatchUseExactSame": "The callback URL does not match. Use the exact same address in the registered OAuth application and Open-Git-Control.",
+      "checkOAuthApplicationRegistrationAndExactCallbackURL": "Check the OAuth application registration and its exact callback URL."
+    },
+    "hostingReleaseContext": {
+      "onlyLatestLimitCommitsIncludedInReleaseContext": "Only the latest {limit} commits are included in the release context.",
+      "releaseTargetNotAvailableLocallyOnSelectedEndpoint": "The release target is not available locally or on the selected endpoint.",
+      "releaseReferenceChangedWhileLoadingHistoryRefreshContext": "The release reference changed while loading history. Refresh the context.",
+      "hostingEndpointReturnedInvalidCommitID": "The hosting endpoint returned an invalid commit ID.",
+      "selectedRemoteHasNoEndpointHostedRepository": "The selected remote has no endpoint for this hosted repository.",
+      "tooManyTagPagesSafelyLoadReleaseContext": "Too many tag pages to safely load the release context.",
+      "hostingRepositoryIdentityChangedWhileLoadingReleaseHistory": "The hosting repository identity changed while loading release history.",
+      "repositoryHostingAccountChangedWhileLoadingReleaseHistory": "The repository or hosting account changed while loading release history.",
+      "validReleaseRevisionRequired": "A valid release revision is required."
+    },
+    "hostingReleaseEndpoint": {
+      "releaseRemoteAccountBindingChangedInspectEndpointAgain": "The release remote account binding changed. Inspect the endpoint again."
+    },
+    "hostingReleaseLocalTag": {
+      "existingLocalTagPointsDifferentCommitResolveLocal": "The existing local tag points to a different commit. Resolve the local tag conflict before retrying; the tag was not overwritten."
+    },
+    "hostingReleaseSafety": {
+      "assetMustBelongReleaseCreatedByWindowAnd": "The asset must belong to the release created by this window and account.",
+      "publishedTargetChangedBeforeReleaseCreation": "The published target changed before release creation.",
+      "existingRemoteTagPointsDifferentCommit": "The existing remote tag points to a different commit.",
+      "localReleaseTagPointsDifferentCommit": "The local release tag points to a different commit.",
+      "releaseStateChangedInspectTargetAgain": "The release state changed. Inspect the target again.",
+      "anotherRepositoryWriteOperationRunning": "Another repository write operation is running.",
+      "targetNotPublishedOnSelectedEndpoint": "The target is not published on the selected endpoint.",
+      "pushThroughTransferReviewAndInspectAgainBefore": "Push through the transfer review and inspect again before creating the release.",
+      "inspectReleaseTargetBeforePublishing": "Inspect the release target before publishing.",
+      "releaseCommitComparisonFailed": "The release commit comparison failed.",
+      "validReleaseTargetRequired": "A valid release target is required.",
+      "releaseTagRequired": "A release tag is required.",
+      "selectValidGitRemoteRelease": "Select a valid Git remote for the release.",
+      "repositoryHostingAccountChangedInspectReleaseAgain": "The repository or hosting account changed. Inspect the release again."
+    },
+    "hostingRepositoryCatalog": {
+      "hostingAccountChangedWhileLoadingRepositories": "The hosting account changed while loading repositories."
+    },
+    "hosting": {
+      "unknownHostingOperation": "Unknown hosting operation.",
+      "operationRequiresMainProcessRepositoryFileAuthorizationContext": "This operation requires a main-process repository or file authorization context.",
+      "crossProviderChangeRequestsNotSupported": "Cross-provider change requests are not supported.",
+      "hostingSessionChangedAfterTransferReviewReviewPush": "The hosting session changed after transfer review. Review the push again.",
+      "gitEndpointDoesNotBelongSelectedHostingConnection": "The Git endpoint does not belong to the selected hosting connection.",
+      "invalidHostedRepositoryReference": "Invalid hosted repository reference.",
+      "invalidOAuthApplicationConfiguration": "Invalid OAuth application configuration.",
+      "connectionNameRequiredMaximum200Characters": "A connection name is required (maximum 200 characters).",
+      "createNewConnectionUseDifferentProviderServer": "Create a new connection to use a different provider or server.",
+      "githubComAccountChangedBeforeFeedbackSubmission": "The GitHub.com account changed before feedback submission.",
+      "hostingConnectionNotFound": "Hosting connection not found.",
+      "assetExceeds512MiBUploadLimit": "This asset exceeds the 512 MiB upload limit.",
+      "selectAssetThroughFilePickerBeforeUploading": "Select the asset through the file picker before uploading.",
+      "repositoryPublicationRequiresTrustedAppWindow": "Repository publication requires the trusted app window.",
+      "repositoryChangedWhileLoadingReleaseCommits": "The repository changed while loading release commits.",
+      "validReleaseCommitReferenceRequired": "A valid release commit reference is required.",
+      "artifactExceeds512MiBDownloadLimit": "This artifact exceeds the 512 MiB download limit.",
+      "hostingAccountChangedDuringDownload": "The hosting account changed during download.",
+      "cloneOriginChangedSelectHostingAccountExplicitly": "The clone origin changed. Select its hosting account explicitly.",
+      "clonedRepositoryRootCouldNotVerified": "The cloned repository root could not be verified.",
+      "cloneResolvedOutsideSelectedParentDirectory": "The clone resolved outside the selected parent directory.",
+      "accountChangedDuringCloneBindRepositoryAccountAgain": "The account changed during clone. Bind this repository to the account again.",
+      "hostingClonesRequireHTTPSSSHTransport": "Hosting clones require HTTPS or SSH transport.",
+      "providerReturnedInvalidHTTPSCloneURL": "The provider returned an invalid HTTPS clone URL.",
+      "providerDidNotReturnCloneURLTransport": "The provider did not return a clone URL for this transport.",
+      "chooseCloneDestinationUsingFolderPicker": "Choose the clone destination using the folder picker.",
+      "localChangeRequestBranchAlreadyPointsAnotherCommit": "The local change request branch already points to another commit.",
+      "localChangesAppearedDuringFetchCommitStashThem": "Local changes appeared during fetch. Commit or stash them first.",
+      "changeRequestChangedDuringFetchRefreshItBefore": "The change request changed during fetch. Refresh it before checking out.",
+      "remoteChangeRequestBranchChangedRefreshItBefore": "The remote change request branch changed. Refresh it before checking out.",
+      "activeLocalRepositoryDoesNotBelongChangeRequest": "The active local repository does not belong to this change request.",
+      "commitStashLocalChangesBeforeCheckingOutChange": "Commit or stash local changes before checking out a change request.",
+      "verifiedSourceRepositoryHTTPSCloneEndpointChanged": "The verified source repository or its HTTPS clone endpoint changed.",
+      "changeRequestHeadTargetChangedRefreshItBefore": "The change request head or target changed. Refresh it before checking out.",
+      "repositoryAccountChangedRefreshChangeRequest": "The repository or account changed. Refresh the change request.",
+      "verifiedChangeRequestHeadSHARequired": "A verified change request head SHA is required.",
+      "changeRequestNoLongerAvailableRefreshItBefore": "The change request is no longer available. Refresh it before checking out."
+    },
+    "hostingStore": {
+      "invalidHostingConnectionStore": "Invalid hosting connection store.",
+      "hostingConnectionsCouldNotReadExistingStorePreserved": "Hosting connections could not be read. The existing store was preserved.",
+      "unsupportedHostingConnectionStore": "Unsupported hosting connection store."
+    },
+    "repositoryPublicationGit": {
+      "remoteNameAlreadyInUseExistingRemotesPreserved": "This remote name is already in use. Existing remotes are preserved.",
+      "remoteConfigurationChangedReviewPublicationAgain": "Remote configuration changed. Review the publication again.",
+      "selectedBranchTagChangedReviewPublicationBeforeContinuing": "A selected branch or tag changed. Review the publication before continuing.",
+      "currentBranchCommitChangedReviewPublicationBeforeContinuing": "The current branch or commit changed. Review the publication before continuing.",
+      "chooseLocalBranchBeforePublication": "Choose a local branch before publication.",
+      "selectMainBranchBeforePublishingTags": "Select the main branch before publishing tags.",
+      "destinationBranchMaySelectedOnlyOnce": "A destination branch may be selected only once.",
+      "selectMost64BranchesAnd64Tags": "Select at most 64 branches and 64 tags."
+    },
+    "repositoryPublication": {
+      "publishedBranchChangedEndpointBeforeTrackingSetupReview": "The published branch changed at the endpoint before tracking setup. Review the server state before continuing.",
+      "remoteSettingsChangedBeforeFinalSetupReviewPublication": "Remote settings changed before final setup. Review the publication again.",
+      "remoteSettingsChangedBeforeCompletingPublicationReviewPublication": "Remote settings changed before completing publication. Review the publication again.",
+      "uploadNotFullyConfirmedSelectedEndpointRetryMissing": "Upload is not fully confirmed at the selected endpoint. Retry missing refs before repository setup.",
+      "connectCreatedRepositoryBeforeCompletingPublication": "Connect the created repository before completing publication.",
+      "cloneURLCouldNotVerifiedAgainstCreatedRepository": "The clone URL could not be verified against the created repository.",
+      "providerReturnedInvalidSSHCloneURL": "The provider returned an invalid SSH clone URL.",
+      "selectedTransportUnavailableRepository": "The selected transport is unavailable for this repository.",
+      "providerReturnedUnexpectedRepositoryIdentityVisibility": "The provider returned an unexpected repository identity or visibility.",
+      "providerDidNotConfirmRepositoryCreation": "The provider did not confirm repository creation.",
+      "remoteConfigurationChangedBeforeRepositoryCreation": "Remote configuration changed before repository creation.",
+      "repositoryNameAlreadyExistsChooseAnotherNameIt": "A repository with this name already exists. Choose another name; it will not be adopted.",
+      "remoteConfigurationChangedReviewPublicationBeforeContinuing": "Remote configuration changed. Review the publication before continuing.",
+      "publicationRemoteAccountBindingChangedNoOtherEndpoint": "The publication remote or account binding changed. No other endpoint will be used.",
+      "publicationRemoteRemovedRestoreVerifiedURLBeforeContinuing": "The publication remote was removed. Restore its verified URL before continuing.",
+      "repositoryAccountChangedDuringPreparation": "Repository or account changed during preparation.",
+      "existingPublicationRetainsRepositoryAndRemoteStartNew": "An existing publication retains its repository and remote. Start a new publication for another target.",
+      "resumeSameHostingAccountThatCreatedRepository": "Resume with the same hosting account that created this repository.",
+      "publicationCompleteStartNewPublicationAnotherUpload": "This publication is complete. Start a new publication for another upload.",
+      "remoteNameAlreadyExistsChooseUnusedName": "This remote name already exists. Choose an unused name.",
+      "repositoryCreationNotAvailableHostingAccount": "Repository creation is not available for this hosting account.",
+      "repositoryAccountPublicationContextChangedDuringPreparationReview": "Repository, account or publication context changed during preparation. Review the selection again.",
+      "localGitRepositoryReplaced": "The local Git repository was replaced.",
+      "repositoryHostingAccountChangedReviewPublicationBeforeContinuing": "The repository or hosting account changed. Review the publication before continuing.",
+      "repositoryPublicationCancelledCompletedStepsRemainAvailableResuming": "Repository publication was cancelled. Completed steps remain available for resuming.",
+      "repositoryChangedWhileLoadingPublicationDetails": "The repository changed while loading publication details.",
+      "repositoryPublicationAlreadyRunning": "A repository publication is already running.",
+      "sshUsesYourSystemCredentials": "SSH uses your system credentials.",
+      "invalidRepositoryConnectionOptions": "Invalid repository connection options.",
+      "useRepositoryNameLettersNumbersDotsUnderscoresHyphens": "Use a repository name with letters, numbers, dots, underscores or hyphens (at most 100 characters)."
+    },
+    "repositoryPublicationStore": {
+      "publicationDoesNotBelongActiveLocalRepository": "This publication does not belong to the active local repository.",
+      "repositoryPublicationRecordsCouldNotReadExistingFile": "Repository publication records could not be read. The existing file was preserved.",
+      "invalidPublicationStore": "Invalid publication store."
+    },
+    "hostingUrls": {
+      "apiURLMustBelongHostingServer": "The API URL must belong to this hosting server.",
+      "bitbucketCloudUsesHttpsBitbucketOrgChooseData": "Bitbucket Cloud uses https://bitbucket.org. Choose Data Center for an own server.",
+      "unknownHostingProvider": "Unknown hosting provider.",
+      "hostingURLsMustUseHTTPSWithoutCredentialsQuery": "Hosting URLs must use HTTPS without credentials, query parameters or fragments."
+    },
+    "bitbucketCloudAdapter": {
+      "repositoryDownloadNameAlreadyExists": "A repository download with this name already exists.",
+      "bitbucketReleaseFlags": "Bitbucket release flags",
+      "selectPipelineStepViewLog": "Select a pipeline step to view its log.",
+      "bitbucketDidNotMergePullRequest": "Bitbucket did not merge the pull request.",
+      "selectedBitbucketCloudTargetBranchMergeMethod": "Selected Bitbucket Cloud target branch merge method",
+      "sourceCommitChangedRefreshPullRequestBeforeMerging": "The source commit changed. Refresh the pull request before merging.",
+      "checkedSourceCommitRequiredMerge": "A checked source commit is required to merge.",
+      "defaultBranchOnlyForks": "Default-branch-only forks",
+      "repositoryInitializationRedirectedUnexpectedly": "Repository initialization redirected unexpectedly.",
+      "selectBitbucketProjectExplicitly": "Select a Bitbucket project explicitly.",
+      "bitbucketWorkspaceRequired": "A Bitbucket workspace is required.",
+      "tooManyEmptyWorkspacePages": "Too many empty workspace pages.",
+      "invalidBitbucketCatalogCursor": "Invalid Bitbucket catalog cursor.",
+      "invalidCursor": "Invalid cursor",
+      "expectedWorkspaceRepository": "Expected workspace/repository.",
+      "tagsAndRepositoryDownloadsSeparateResourcesPipelineArtifacts": "Tags and repository Downloads are separate resources. Pipeline artifacts and retry are available on the Bitbucket website. Merge cannot atomically enforce the checked source commit."
+    },
+    "bitbucketDataCenterAdapter": {
+      "dataCenterReleaseFlags": "Data Center release flags",
+      "commitNotFound": "Commit was not found.",
+      "selectedDataCenterRepositoryMergeMethod": "Selected Data Center repository merge method",
+      "pullRequestChangedRefreshBeforeMerging": "The pull request changed. Refresh before merging.",
+      "initializingEmptyDataCenterRepositoryREADMEThroughREST": "Initializing an empty Data Center repository with README through REST",
+      "existingBitbucketProjectKeyRequired": "An existing Bitbucket project key is required.",
+      "bitbucketReturnedInvalidNextPagePosition": "Bitbucket returned an invalid next-page position.",
+      "invalidBitbucketPageCursor": "Invalid Bitbucket page cursor.",
+      "expectedProjectRepository": "Expected project/repository.",
+      "bitbucketDataCenterExposesBuildStatusesJobsLogs": "Bitbucket Data Center exposes build statuses. Jobs, logs, artifacts and CI actions require a connector for the linked CI system. Releases are Git tags. Merge cannot atomically enforce the checked source commit.",
+      "bitbucketDidNotReturnAuthenticatedUserIdentity": "Bitbucket did not return the authenticated user identity."
+    },
+    "gitHubAdapter": {
+      "selectReleaseListAssets": "Select a release to list its assets.",
+      "workflowAndReferenceRequired": "Workflow and reference are required.",
+      "artifactHasExpired": "Artifact has expired.",
+      "artifactDoesNotBelongSelectedRun": "Artifact does not belong to the selected run.",
+      "tooManyStatusChecksVerifyCompletely": "Too many status checks to verify completely.",
+      "featureDisabledRepository": "This feature is disabled for this repository.",
+      "accountCannotPerformOperation": "This account cannot perform the operation.",
+      "selectedMergeMethod": "Selected merge method",
+      "initializeREADME": "Initialize README",
+      "expectedOwnerRepository": "Expected owner/repository.",
+      "actionsDisabledRepository": "Actions are disabled for this repository.",
+      "forgejoDoesNotExposePublicWorkflowRetryEndpoint": "Forgejo does not expose a public workflow retry endpoint.",
+      "forgejo16AddsJobsLogsArtifactsAndCancellation": "Forgejo 16 adds jobs, logs, artifacts and cancellation. Retry requires the Forgejo website."
+    },
+    "gitLabAdapter": {
+      "gitlabDraftPrereleaseFlags": "GitLab draft/prerelease flags",
+      "selectedManualJobReferenceChanged": "The selected manual job or reference changed.",
+      "invalidManualJobIdentifier": "Invalid manual job identifier.",
+      "jobDoesNotBelongSelectedPipeline": "Job does not belong to the selected pipeline.",
+      "selectGitLabJobViewLog": "Select a GitLab job to view its log.",
+      "gitlabDidNotMergeMergeRequest": "GitLab did not merge the merge request.",
+      "selectedGitLabProjectMergeMethod": "Selected GitLab project merge method",
+      "selectedGitLabMergeMethod": "Selected GitLab merge method",
+      "gitlabNamespaceNotFound": "GitLab namespace was not found.",
+      "ciCDDisabledProject": "CI/CD is disabled for this project.",
+      "mergeFollowsProjectMergeStrategyRetryRepeatsFailed": "Merge follows the project merge strategy; retry repeats failed or cancelled jobs. GitLab has no native draft or prerelease flags."
+    },
+    "hostingHttpTransport": {
+      "hostingResponseExceedsDownloadLimit": "Hosting response exceeds the download limit.",
+      "downloadRedirectedTooManyTimes": "Download redirected too many times.",
+      "downloadRedirectedUnconfiguredStorageHostOpenArtifactOn": "Download redirected to an unconfigured storage host. Open the artifact on the hosting website.",
+      "downloadCannotDowngradeHTTPS": "Download cannot downgrade HTTPS.",
+      "downloadRedirectHasNoLocation": "Download redirect has no location.",
+      "hostingAPIReturnedInvalidJSON": "Hosting API returned invalid JSON.",
+      "hostingAPIUnexpectedlyRedirected": "Hosting API unexpectedly redirected.",
+      "hostingAPIReturnedHTTPStatus": "Hosting API returned HTTP {status}.",
+      "hostingAPIRateLimitReachedRetryAfterRetryAfter": {
+        "$plural": "retryAfter",
+        "one": "Hosting API rate limit reached. Retry after {retryAfter} second.",
+        "other": "Hosting API rate limit reached. Retry after {retryAfter} seconds."
+      },
+      "invalidHostingCredentials": "Invalid hosting credentials.",
+      "signInHostingConnectionFirst": "Sign in to this hosting connection first.",
+      "hostingAccountWaitingAPIRateLimitReset": "This hosting account is waiting for its API rate limit to reset.",
+      "invalidReleaseAssetUploadURL": "Invalid release asset upload URL.",
+      "paginationMustStayInsideConfiguredHostingAPI": "Pagination must stay inside the configured hosting API."
+    },
+    "creationTargets": {
+      "providerDidNotConfirmNewDefaultBranchRetry": "The provider did not confirm the new default branch. Retry repository setup.",
+      "namespaceNotAccessibleAccount": "The namespace is not accessible to this account.",
+      "organizationDoesNotAllowRepositoryVisibilityYourAccount": "The organization does not allow this repository visibility for your account.",
+      "organizationReturnedByServerDoesNotMatchSelected": "The organization returned by the server does not match the selected target.",
+      "authenticatedAccountChanged": "The authenticated account changed.",
+      "chooseValidRepositoryCreationTarget": "Choose a valid repository creation target."
+    },
+    "index": {
+      "unsupportedHostingProvider": "Unsupported hosting provider."
+    },
+    "providerUtils": {
+      "releaseAssets": "Release assets",
+      "releaseCreation": "Release creation",
+      "ciRetry": "CI retry",
+      "ciCancellation": "CI cancellation",
+      "manualCIStart": "Manual CI start",
+      "ciArtifactDownload": "CI artifact download",
+      "ciArtifacts": "CI artifacts",
+      "ciLogs": "CI logs",
+      "commitStatus": "Commit status",
+      "ciJobs": "CI jobs",
+      "ciRuns": "CI runs",
+      "repositoryDoesNotBelongConnection": "Repository does not belong to this connection.",
+      "unsupportedCILogCompression": "Unsupported CI log compression.",
+      "truncatedCILogArchive": "Truncated CI log archive.",
+      "invalidCILogArchiveOffset": "Invalid CI log archive offset.",
+      "invalidCILogArchiveEntry": "Invalid CI log archive entry.",
+      "invalidCILogArchive": "Invalid CI log archive.",
+      "invalidPageCursor": "Invalid page cursor.",
+      "featureNotAvailableThroughProviderSPublicAPI": "{feature} is not available through this provider's public API.",
+      "providerReturnedCloneURLContainingCredentialsUnsupportedParameters": "The provider returned a clone URL containing credentials or unsupported parameters.",
+      "providerReturnedInvalidCloneURL": "The provider returned an invalid clone URL."
+    },
+    "branchChange": {
+      "changesRestoredBackupCouldNotSafelyRemoved": "Changes restored. The backup could not be safely removed.",
+      "changesRestoredStashStackChangedSoBackupRetained": "Changes restored. The stash stack changed, so the backup was retained.",
+      "changesRestoredResultingStateCouldNotVerifiedSo": "Changes restored. The resulting state could not be verified, so the backup was retained.",
+      "savedStashMissing": "The saved stash is missing.",
+      "worktreeNotReadyRestoreSavedChanges": "The worktree is not ready to restore the saved changes.",
+      "reviewRestorationStateBeforeApplyingAgain": "Review the restoration state before applying again.",
+      "targetRevisionChangedDuringCheckoutReviewSavedChanges": "The target revision changed during checkout. Review the saved changes before restoring.",
+      "checkoutTargetChangedStashRetained": "The checkout target changed. The stash is retained.",
+      "workingStateChangedBeforeCheckoutStashRetained": "The working state changed before checkout. The stash is retained.",
+      "gitDidNotCreateExpectedStash": "Git did not create the expected stash.",
+      "invalidBranchChangeChoice": "Invalid branch-change choice.",
+      "branchChangeChoiceDoesNotMatchTaskCheckout": "The branch-change choice does not match the task checkout.",
+      "checkoutTargetChangedReviewItAgain": "The checkout target changed. Review it again.",
+      "workingStateChangedReviewBranchChangeAgain": "The working state changed. Review the branch change again.",
+      "branchChangePreviewExpiredReviewChangesAgain": "The branch-change preview expired. Review the changes again.",
+      "chooseCheckoutTargetParkedChanges": "Choose a checkout target or parked changes.",
+      "parkedChangesNoLongerAvailable": "The parked changes are no longer available.",
+      "anotherBranchChangeOperationRunning": "Another branch-change operation is running.",
+      "anotherProtectedRepositoryOperationRunning": "Another protected repository operation is running."
+    },
+    "branchChangeStore": {
+      "recoverExistingParkedChangesBeforeCreatingMoreStashes": "Recover existing parked changes before creating more stashes.",
+      "invalidBranchChangeRecoveryJournal": "Invalid branch-change recovery journal."
+    },
+    "plannerWorkCache": {
+      "plannerWorkCacheBudgetExceeded": "Planner work cache budget exceeded.",
+      "plannerWorkCacheTooLarge": "Planner work cache is too large.",
+      "unsupportedPlannerWorkCache": "Unsupported planner work cache."
+    },
+    "plannerWorkHosting": {
+      "invalidChangeRequestLink": "Invalid change-request link.",
+      "changeRequestSourceRevisionIncomplete": "Change-request source revision is incomplete.",
+      "changeRequestInventoryStale": "Change-request inventory is stale.",
+      "incompleteChangeRequestInventory": "Incomplete change-request inventory.",
+      "noAuthenticatedHostingSourceMatchesRepositoryCachedReferences": "No authenticated hosting source matches this repository. Cached references remain available.",
+      "multipleHostingSourcesMatchSelectUniqueHostingBinding": "Multiple hosting sources match. Select a unique hosting binding for this repository.",
+      "hostingSessionChangedDuringRefresh": "The hosting session changed during refresh."
+    },
+    "plannerWorkRecovery": {
+      "tooManyUnfinishedTaskCheckoutsRecoverThemFirst": "Too many unfinished task checkouts. Recover them first."
+    },
+    "plannerWorkRegistry": {
+      "branchAlreadyAssignedTaskTitle": "Branch is already assigned to task: {title}"
+    },
+    "plannerWork": {
+      "chooseExistingLocalBranch": "Choose an existing local branch.",
+      "selectedPRSourceRevisionDoesNotMatchTask": "The selected PR source revision does not match this task history.",
+      "invalidStatusAutomationChoice": "Invalid status automation choice.",
+      "taskHasNoActiveBranchInProject": "The task has no active branch in this project.",
+      "taskAccountChangedReviewItBeforeUpdatingReferences": "The task or account changed. Review it before updating references.",
+      "resolveRemainingConflictsBeforeRecoveringTaskAssignment": "Resolve the remaining conflicts before recovering the task assignment.",
+      "reviewSavedChangesAndConfirmTheirRestorationIntentional": "Review the saved changes and confirm their restoration or intentional parking before recovering the task assignment.",
+      "recoveryNoLongerMatchesTaskAndBranch": "The recovery no longer matches this task and branch.",
+      "refreshChangeRequestsAndChooseVerifiedMatchingSource": "Refresh change requests and choose a verified matching source.",
+      "noActiveWorkBranch": "No active work branch.",
+      "invalidWorkUpdateAction": "Invalid work update action.",
+      "workBranchChangedDuringRefreshRefreshItAgain": "The work branch changed during refresh. Refresh it again before completion.",
+      "localHistoryIncomplete": "The local history is incomplete.",
+      "invalidPlannerWorkCache": "Invalid planner work cache.",
+      "baseBranchContainsConflictingTaskContentReconcileIt": "The base branch contains conflicting task content. Reconcile it before starting.",
+      "baseBranchContainsDifferentPlanningProjectReconcilePlanning": "The base branch contains a different planning project. Reconcile planning data first.",
+      "targetPlanningFileTooLarge": "Target planning file is too large.",
+      "reviewedWorkingStateChangedBeforeCheckoutReviewIt": "The reviewed working state changed before checkout. Review it again.",
+      "branchCheckoutFinishedButTaskAssignmentCouldNot": "Branch checkout finished, but task assignment could not be completed: {detail}",
+      "activeBranchChangedDuringCheckout": "The active branch changed during checkout.",
+      "branchChangeDidNotFinish": "The branch change did not finish.",
+      "baseChangedBranchNameAlreadyInUseReview": "The base changed or the branch name is already in use. Review the preview again.",
+      "assignedBranchChangedMissingRestoreItArchiveAssignment": "The assigned branch changed or is missing. Restore it or archive the assignment before starting again.",
+      "branchAssignedAnotherWorktreePath": "Branch is assigned to another worktree: {path}",
+      "invalidWorkBranchName": "Invalid work branch name.",
+      "invalidWorkingTreeConfirmation": "Invalid working-tree confirmation.",
+      "confirmCarryingWorkingTreeChangesBeforeContinuing": "Confirm carrying the working-tree changes before continuing.",
+      "headWorktreesLocalChangesChangedAfterReviewReview": "HEAD, worktrees or local changes changed after review. Review them again.",
+      "taskHostingSessionChangedReviewWorkPreviewAgain": "The task or hosting session changed. Review the work preview again.",
+      "workPreviewExpiredReviewItAgain": "The work preview expired. Review it again.",
+      "createInitialCommitBeforeStartingTaskWork": "Create an initial commit before starting task work.",
+      "recoverUnfinishedTaskCheckoutOnBranchBranchBefore": "Recover the unfinished task checkout on branch {branch} before starting again.",
+      "invalidPlannerTask": "Invalid planner task."
+    },
+    "plannerWorkStore": {
+      "taskChangedDuringCheckoutReviewItBeforeCompleting": "The task changed during checkout. Review it before completing the assignment.",
+      "targetBranchContainsConflictingVersionTaskReconcileIt": "The target branch contains a conflicting version of this task. Reconcile it before assigning the branch.",
+      "targetBranchHasDifferentPlanningProjectReconcileIt": "The target branch has a different planning project. Reconcile it before assigning this task.",
+      "taskChangedReviewLatestVersionBeforeContinuing": "The task changed. Review the latest version before continuing.",
+      "plannerTaskNoLongerExistsInRepository": "Planner task no longer exists in this repository."
+    },
+    "repositoryIcon": {
+      "repositoryLogoChangedWhilePreviewBeingGenerated": "Repository logo changed while its preview was being generated.",
+      "repositoryLogoSelectionChangedReopenSelectionDialog": "Repository logo selection changed. Reopen the selection dialog.",
+      "invalidRepositoryLogoSelection": "Invalid repository logo selection.",
+      "existingLogoFormatUnsupportedDataPreserved": "The existing logo format is unsupported. Its data was preserved.",
+      "repositoryDirectoryUnavailable": "Repository directory is unavailable.",
+      "repositoryLogoSelectionCouldNotSavedBecauseStorage": "Repository logo selection could not be saved because the storage cache limit is reached.",
+      "repositoryLogoContextChanged": "Repository logo context changed.",
+      "repositoryLogosOnlyAvailableSavedRepositories": "Repository logos are only available for saved repositories.",
+      "absoluteSavedRepositoryPathRequired": "An absolute saved repository path is required.",
+      "invalidPNGPreview": "Invalid PNG preview.",
+      "invalidPNGPreviewDimensions": "Invalid PNG preview dimensions.",
+      "invalidRepositoryLogoPreview": "Invalid repository logo preview."
+    },
+    "repositoryLocation": {
+      "canonicalPathMustSameGitRepositoryRoot": "The canonical path must be the same Git repository root.",
+      "absoluteCanonicalPathRequired": "An absolute canonical path is required.",
+      "selectedRepositoryAlreadyInYourListSettingsWere": "The selected repository is already in your list. Its settings were not replaced.",
+      "originalRepositoryAvailableAgainUseRecheckReopenIt": "The original repository is available again. Use Recheck to reopen it.",
+      "chooseNewRepositoryFolder": "Choose the new repository folder.",
+      "gitRepositoryRootUnavailable": "The Git repository root is unavailable.",
+      "gitRepositoryRootCouldNotDetermined": "The Git repository root could not be determined.",
+      "selectedFolderNotGitRepository": "The selected folder is not a Git repository.",
+      "selectedLocationNotDirectory": "The selected location is not a directory.",
+      "savedRepositoryChangedReopenRecoveryDialog": "The saved repository changed. Reopen its recovery dialog.",
+      "chooseSavedRepository": "Choose a saved repository.",
+      "activeRepositoryChangedRepositoryRecoveryStopped": "The active repository changed. Repository recovery was stopped.",
+      "repositoryRecoveryRequiresTrustedAppWindow": "Repository recovery requires the trusted app window."
+    },
+    "repositoryRunApprovals": {
+      "runCancelledRepositoryCommandsWereNotApproved": "Run cancelled: the repository commands were not approved.",
+      "anotherRunApprovalAlreadyOpen": "Another run approval is already open.",
+      "unsupportedApprovals": "Unsupported approvals."
+    },
+    "repositoryRunConfig": {
+      "runConfigurationTooLarge": "Run configuration is too large.",
+      "runConfigurationCouldNotRead": "Run configuration could not be read.",
+      "actionHasDuplicateStepIDs": "{action} has duplicate step IDs.",
+      "actionHasTooManySteps": "{action} has too many steps.",
+      "actionMustContainStepsArray": "{action} must contain a steps array.",
+      "runConfigurationMustContainVersion1AndActions": "Run configuration must contain version 1 and actions.",
+      "parserNotSupportedOutputParser": "{parser} is not a supported output parser.",
+      "actionStepLabelRequired": "{action} step label is required.",
+      "actionStepIDRequired": "{action} step ID is required.",
+      "actionStepValueMustObject": "{action} step {value} must be an object.",
+      "shellNotSupportedOnPlatform": "{shell} is not supported on {platform}.",
+      "platformCommandMustObject": "{platform} command must be an object.",
+      "fieldTooLong": "{field} is too long.",
+      "fieldMustText": "{field} must be text."
+    },
+    "repositoryRun": {
+      "stepLabelNotConfiguredPlatform": "Step \"{label}\" is not configured for this platform.",
+      "actionActionNotConfiguredPlatform": "The {action} action is not configured for this platform.",
+      "runConfigurationInvalid": "Run configuration is invalid.",
+      "previousRepositoryCommandMayStillRunningWaitUntil": "The previous repository command may still be running. Wait until its process exit is confirmed before starting another command.",
+      "anotherRepositoryCommandAlreadyRunning": "Another repository command is already running.",
+      "couldNotStartCommand": "Could not start command.",
+      "unknownRunAction": "Unknown run action.",
+      "couldNotWatchRunConfiguration": "Could not watch run configuration.",
+      "couldNotSaveRunConfiguration": "Could not save run configuration.",
+      "couldNotCheckRequiredPrograms": "Could not check required programs.",
+      "couldNotLoadRunConfiguration": "Could not load run configuration.",
+      "runCommandsOnlyAvailableSavedRepositories": "Run commands are only available for saved repositories."
+    },
+    "repositorySecretScanAllowlist": {
+      "allowlistFilePathsMustRepositoryRelative": "Allowlist file paths must be repository-relative.",
+      "invalidAllowlistFilePath": "Invalid allowlist file path.",
+      "repositoryRelativeFilePathsRequired": "Repository-relative file paths are required.",
+      "secretScanAllowlistExceeds256KiB": "Secret-scan allowlist exceeds 256 KiB.",
+      "allowlistTextAndExpectedVersionRequired": "Allowlist text and expected version are required.",
+      "secretScanAllowlistMustUseUTF8Encoding": "Secret-scan allowlist must use UTF-8 encoding.",
+      "secretScanAllowlistMustRegularRepositoryFile": "Secret-scan allowlist must be a regular repository file.",
+      "couldNotWatchRepositorySecretScanAllowlist": "Could not watch repository secret-scan allowlist.",
+      "couldNotAccessRepositorySecretScanAllowlist": "Could not access repository secret-scan allowlist."
+    },
+    "secretScanAllowlistMigration": {
+      "allowlistMigrationJournalDisappeared": "Allowlist migration journal disappeared.",
+      "invalidAllowlistMigrationJournal": "Invalid allowlist migration journal."
+    },
+    "storageMaintenance": {
+      "maintenanceStateUnreadableAutomaticDeletionDisabled": "Maintenance state is unreadable; automatic deletion is disabled.",
+      "unsupportedFormat": "Unsupported format.",
+      "maintenanceStopped": "Maintenance stopped.",
+      "repositoryReturnPeriodExpired": "The repository return period expired.",
+      "repositoryNotAvailableLocateItBeforeReopening": "The repository is not available. Locate it before reopening.",
+      "maintenanceStateChangedExternallyExistingDataPreserved": "Maintenance state changed externally. Existing data was preserved.",
+      "repositoryOwnershipChanged": "Repository ownership changed.",
+      "protectedOperationRunning": "A protected operation is running.",
+      "repositoryUnavailableInUse": "Repository is unavailable or in use.",
+      "chooseRemovedRepository": "Choose a removed repository."
+    },
+    "userNotes": {
+      "userNotesCheckCancelled": "User notes check cancelled.",
+      "userNotesCheckTimedOut": "User notes check timed out.",
+      "automaticUserNotesChecksDisabled": "Automatic user notes checks are disabled.",
+      "invalidUserNotesAcknowledgements": "Invalid user notes acknowledgements.",
+      "userNoteNoLongerAvailableReopenNotesSee": "This user note is no longer available. Reopen the notes to see the latest version.",
+      "invalidUserNoteIdentity": "Invalid user note identity."
+    },
+    "workingTreeWatcher": {
+      "invalidGitDirectories": "Invalid Git directories."
+    },
+    "appendOwnedCacheFile": {
+      "cacheChangedDuringAppend": "The cache changed during its append.",
+      "cacheChangedWhilePreparingAppend": "The cache changed while preparing its append."
+    },
+    "atomicFile": {
+      "destinationChangedAfterPublishingReplacement": "The destination changed after publishing its replacement.",
+      "destinationChangedWhilePreparingReplacement": "The destination changed while preparing its replacement."
+    },
+    "boundedJsonl": {
+      "unsupportedOversizedJSONLRecord": "Unsupported oversized JSONL record."
+    },
+    "boundedTextFile": {
+      "labelTooLarge": "{label} is too large.",
+      "labelMustRegularFile": "{label} must be a regular file."
+    },
+    "branchChangeGit": {
+      "restoredNewFileChanged": "A restored new file changed.",
+      "branchChangedDuringRestoration": "The branch changed during restoration.",
+      "newFileChangedWhileStashCreatedStashRetained": "A new file changed while the stash was created. The stash is retained.",
+      "savedNewFilesDifferFromReviewedState": "The saved new files differ from the reviewed state.",
+      "savedChangesDifferFromReviewedState": "The saved changes differ from the reviewed state.",
+      "stashBaseChangedDuringCreation": "The stash base changed during creation.",
+      "checkoutTargetMissingRefreshBranchList": "The checkout target is missing. Refresh the branch list.",
+      "branchNameAlreadyInUse": "The branch name is already in use.",
+      "invalidCheckoutTarget": "Invalid checkout target."
+    },
+    "branchChangeState": {
+      "filePathChangedDuringInspection": "The file path changed during inspection.",
+      "redirectedWorkingTreePath": "Redirected working-tree path.",
+      "unsafeWorkingTreePath": "Unsafe working-tree path."
+    },
+    "cacheFileIdentity": {
+      "cachePathNotOwnedRegularFile": "Cache path is not an owned regular file."
+    },
+    "diffPreviewPolicy": {
+      "unsupportedDiffPreviewCommand": "Unsupported diff preview command.",
+      "diffArgumentsRequired": "Diff arguments are required.",
+      "diffPathMustRepositoryRelative": "Diff path must be repository-relative."
+    },
+    "externalLinks": {
+      "externalURLNotAllowed": "External URL is not allowed."
+    },
+    "feedbackReport": {
+      "affectedArea": "Affected area",
+      "whatIAlreadyTried": "What I already tried",
+      "userValue": "User value",
+      "proposedSolution": "Proposed solution",
+      "desiredWorkflow": "Desired workflow",
+      "ideaOpportunity": "Idea or opportunity",
+      "expectedBehavior": "Expected behavior",
+      "stepsReproduce": "Steps to reproduce",
+      "actualBehavior": "Actual behavior",
+      "onlyManualFeedbackReportsSupported": "Only manual feedback reports are supported.",
+      "invalidFeedbackCategory": "Invalid feedback category."
+    },
+    "feedbackReportFallback": {
+      "feedbackCouldNotFitInBrowserURL": "Feedback could not fit in a browser URL."
+    },
+    "gitCommandPolicy": {
+      "commitHashRequired": "A commit hash is required.",
+      "onlyForcedCachedRemovalSupportedGitRm": "Only forced cached removal is supported for git rm.",
+      "repositoryRelativeFilePathRequired": "A repository-relative file path is required.",
+      "gitCommandNameDoesNotAcceptArguments": "git {commandName} does not accept arguments.",
+      "unsupportedArgumentGitRevert": "Unsupported argument for git revert.",
+      "invalidRevertMainline": "Invalid revert mainline.",
+      "mergeTargetRequired": "A merge target is required.",
+      "unsupportedArgumentCombinationGitAdd": "Unsupported argument combination for git add.",
+      "unsupportedArgumentCombinationGitShow": "Unsupported argument combination for git show.",
+      "unsupportedArgumentGitShow": "Unsupported argument for git show.",
+      "unsupportedArgumentCombinationGitDiff": "Unsupported argument combination for git diff.",
+      "unsupportedArgumentGitDiff": "Unsupported argument for git diff.",
+      "unsupportedArgumentCombinationGitStash": "Unsupported argument combination for git stash.",
+      "stashMessageRequired": "Stash message is required.",
+      "unsupportedStashPathspecOperation": "Unsupported stash pathspec operation.",
+      "unsupportedArgumentCombinationGitReset": "Unsupported argument combination for git reset.",
+      "commitMessageRequired": "Commit message is required.",
+      "unsupportedArgumentGitCommit": "Unsupported argument for git commit.",
+      "unsupportedArgumentCombinationGitCheckout": "Unsupported argument combination for git checkout.",
+      "invalidForceLeaseArgument": "Invalid force-with-lease argument.",
+      "unsupportedArgumentCombinationGitPush": "Unsupported argument combination for git push.",
+      "unsupportedArgumentGitPush": "Unsupported argument for git push.",
+      "invalidRemoteTagAdoptionRequest": "Invalid remote tag adoption request.",
+      "unsupportedTagTrackingReference": "Unsupported tag tracking reference.",
+      "unsupportedArgumentCombinationGitEachRef": "Unsupported argument combination for git for-each-ref.",
+      "unsupportedArgumentCombinationGitFetch": "Unsupported argument combination for git fetch.",
+      "unsupportedArgumentCombinationGitTag": "Unsupported argument combination for git tag.",
+      "unsupportedArgumentCombinationGitRemote": "Unsupported argument combination for git remote.",
+      "invalidPullRequestUpstreamRef": "Invalid pull request upstream ref.",
+      "unsupportedGitConfigKey": "Unsupported Git config key.",
+      "unsupportedArgumentCombinationGitConfig": "Unsupported argument combination for git config.",
+      "unsupportedArgumentCombinationGitBranch": "Unsupported argument combination for git branch.",
+      "forensicSearchTermRequired": "Forensic search term is required.",
+      "invalidForensicEndLine": "Invalid forensic end line.",
+      "invalidForensicStartLine": "Invalid forensic start line.",
+      "invalidForensicLimit": "Invalid forensic limit.",
+      "invalidForensicSearchType": "Invalid forensic search type.",
+      "invalidReflogLimit": "Invalid reflog limit.",
+      "invalidLogOffset": "Invalid log offset.",
+      "invalidLogScope": "Invalid log scope.",
+      "invalidLogLimit": "Invalid log limit.",
+      "leastOneRepositoryRelativePathRequiredAfter": "At least one repository-relative path is required after --.",
+      "pathspecSeparatorNotSupportedGitCommandName": "Pathspec separator is not supported for git {commandName}.",
+      "unsupportedArgumentGitCommandName": "Unsupported argument for git {commandName}.",
+      "gitCommandNotAllowed": "Git command not allowed.",
+      "controlCharactersNotAllowedInGitArguments": "Control characters are not allowed in git arguments.",
+      "gitArgumentTooLong": "Git argument too long.",
+      "emptyGitArgumentsNotAllowed": "Empty git arguments are not allowed.",
+      "invalidGitArgumentType": "Invalid git argument type."
+    },
+    "gitMergeCommandPolicy": {
+      "fullBranchCommitIDsRequired": "Full branch commit IDs are required.",
+      "invalidTargetBranch": "Invalid target branch.",
+      "invalidSourceBranch": "Invalid source branch."
+    },
+    "githubCliAuth": {
+      "identityMissing": "Identity missing."
+    },
+    "httpCacheWorker": {
+      "invalidMaintenanceOwnership": "Invalid maintenance ownership.",
+      "invalidMaintenanceProfile": "Invalid maintenance profile."
+    },
+    "inactiveHttpCache": {
+      "httpCacheHandoffNeedsRecoveryStagedDataPreserved": "HTTP cache handoff needs recovery; staged data was preserved.",
+      "httpCacheLocationChangedDuringMaintenanceStagedData": "HTTP cache location changed during maintenance; staged data was preserved.",
+      "interruptedHTTPCacheHandoffHasTwoBackendsExisting": "Interrupted HTTP cache handoff has two backends; existing data was preserved.",
+      "unrecognizedCacheMaintenanceProfileExistingDataPreserved": "Unrecognized cache maintenance profile; existing data was preserved.",
+      "unclearCacheMaintenanceOwnership": "Unclear cache maintenance ownership."
+    },
+    "gitDiffPreviewHandler": {
+      "gitDiffPreviewFailed": "Git diff preview failed."
+    },
+    "gitFile": {
+      "patternMustSingleLine": "Pattern must be a single line",
+      "patternTooLong": "Pattern is too long",
+      "patternRequired": "Pattern is required",
+      "submodulePathNotDirectory": "Submodule path is not a directory.",
+      "submodulePathRequired": "Submodule path is required.",
+      "invalidRepositoryPathAction": "Invalid repository path action.",
+      "filePathRequired": "File path is required",
+      "unsupportedTextEncoding": "Unsupported text encoding.",
+      "targetAlreadyExists": "Target already exists.",
+      "directoryCannotPlacedInsideItself": "A directory cannot be placed inside itself.",
+      "targetPathNotDirectory": "Target path is not a directory.",
+      "ignoreFileMustUnlinkedRegularFile": "Ignore file must be an unlinked regular file.",
+      "ignoreFileMustNotHaveHardLinks": "Ignore file must not have hard links.",
+      "ignoreFileMustRegularFile": "Ignore file must be a regular file.",
+      "ignoreFileMustNotSymbolicLink": "Ignore file must not be a symbolic link.",
+      "noExistingParentDirectoryFound": "No existing parent directory was found.",
+      "invalidRepositoryFileSource": "Invalid repository file source."
+    },
+    "gitHistory": {
+      "stagedBlameCannotTargetCommit": "Staged blame cannot target a commit.",
+      "invalidBlameSource": "Invalid blame source.",
+      "invalidFileHistoryOffset": "Invalid file history offset.",
+      "invalidFileHistoryScope": "Invalid file history scope.",
+      "invalidFileHistoryOptions": "Invalid file history options.",
+      "filePathRequired": "File path is required.",
+      "snapshotIDRequired": "Snapshot ID is required."
+    },
+    "gitOperationStateHandler": {
+      "couldNotDetermineActiveGitOperation": "Could not determine the active Git operation.",
+      "gitDirectoryCouldNotResolved": "Git directory could not be resolved."
+    },
+    "repositoryActivityHandler": {
+      "repositoryStatusCheckTimedOut": "Repository status check timed out.",
+      "requestedRepositoryNotOpenRepository": "Requested repository is not an open repository."
+    },
+    "workingTreeWatch": {
+      "couldNotWatchWorkingTree": "Could not watch the working tree.",
+      "tooManyWorkingTreeSubscriptions": "Too many working tree subscriptions.",
+      "windowClosed": "Window is closed.",
+      "invalidWorkingTreeWatchRequest": "Invalid working tree watch request."
+    },
+    "secretScanCommitGuard": {
+      "potentialSecretsWereDetectedConfirmInAppDialog": "Potential secrets were detected. Confirm the in-app dialog before committing.",
+      "secretScanFinishedNoHits": "Secret scan finished with no hits.",
+      "gitLFSContentCouldNotFullyScannedResult": "Git LFS content could not be fully scanned. {result}",
+      "secretScanStarted": "Secret scan started."
+    },
+    "secretScanPushGuard": {
+      "requestedRepositoryNotActiveRepository": "Requested repository is not the active repository.",
+      "potentialSecretsWereDetectedConfirmInAppDialog": "Potential secrets were detected. Confirm the in-app dialog before pushing.",
+      "pushHistoryCouldNotFullyScannedRunSecret": "The push history could not be fully scanned. Run the secret scan again before pushing."
+    },
+    "workingDirectoryAsyncFs": {
+      "selectEitherFolderEntriesInsideItNotBoth": "Select either a folder or entries inside it, not both."
+    },
+    "workingDirectorySearch": {
+      "invalidSearchMode": "Invalid search mode.",
+      "messageRollbackFailedDetail": "{message} Rollback failed for {detail}",
+      "matchingFilesTooLargeReplaceSafelyInOne": "The matching files are too large to replace safely in one operation.",
+      "cannotReplaceInMoreThanMAXREPLACEFILES": "Cannot replace in more than {MAX_REPLACE_FILES} files at once.",
+      "leastOneResultFileRequired": "At least one result file is required.",
+      "replaceAllLimitedMAXCANDIDATEFILESRepositoryFiles": "Replace all is limited to {MAX_CANDIDATE_FILES} repository files."
+    },
+    "workingDirectoryTools": {
+      "selectEachArchiveSourceOnlyOnce": "Select each archive source only once.",
+      "archiveCannotCreatedInsideSelectedFolder": "The archive cannot be created inside a selected folder.",
+      "gitMetadataCannotArchived": "Git metadata cannot be archived.",
+      "archiveTargetFolderDoesNotExist": "Archive target folder does not exist.",
+      "archiveTargetAlreadyExists": "Archive target already exists.",
+      "leastOneArchiveSourceRequired": "At least one archive source is required.",
+      "leastOneEmptyFolderRequired": "At least one empty folder is required.",
+      "onlyFoldersCanCheckedEmptiness": "Only folders can be checked for emptiness.",
+      "folderPathsMustArray": "Folder paths must be an array.",
+      "parentPathNotFolder": "Parent path is not a folder.",
+      "selectionContainsTooManyFilesZIPArchive": "The selection contains too many files for a ZIP archive.",
+      "onlyFilesAndFoldersCanArchived": "Only files and folders can be archived.",
+      "symbolicLinksCannotAddedArchive": "Symbolic links cannot be added to an archive.",
+      "folderNoLongerEmptyValue": "Folder is no longer empty: {value}",
+      "symbolicLinksCannotDeletedAsEmptyFolders": "Symbolic links cannot be deleted as empty folders.",
+      "symbolicLinksCannotScannedAsFolders": "Symbolic links cannot be scanned as folders.",
+      "targetParentNotFolder": "A target parent is not a folder.",
+      "targetFolderCannotMovedAsPartSameOperation": "A target folder cannot be moved as part of the same operation.",
+      "targetAlreadyExistsValue": "Target already exists: {value}",
+      "folderCannotMovedInsideItself": "A folder cannot be moved inside itself.",
+      "twoEntriesWouldReceiveSameTargetPath": "Two entries would receive the same target path.",
+      "sourcePathAppearsMoreThanOnce": "A source path appears more than once.",
+      "symbolicLinksCannotMovedBatchTools": "Symbolic links cannot be moved with batch tools.",
+      "tooManyEntriesWereSelected": "Too many entries were selected.",
+      "leastOneMoveRequired": "At least one move is required."
+    },
+    "gitCommandRouter": {
+      "branchNowHasCommitRefreshStagingAndTry": "The branch now has a commit. Refresh staging and try again.",
+      "trackedRemoteTagCouldNotResolved": "Tracked remote tag could not be resolved."
+    },
+    "githubPullRequest": {
+      "pullRequestCouldNotMerged": "Pull request could not be merged.",
+      "githubDidNotMergePullRequest": "GitHub did not merge the pull request.",
+      "invalidPullRequestNumber": "Invalid pull request number.",
+      "statusChecksCouldNotLoaded": "Status checks could not be loaded.",
+      "invalidWorkflowRun": "Invalid workflow run.",
+      "workflowRunsCouldNotLoaded": "Workflow runs could not be loaded.",
+      "pullRequestCouldNotCreated": "Pull request could not be created.",
+      "pullRequestsCouldNotLoaded": "Pull requests could not be loaded."
+    },
+    "githubRepository": {
+      "forkAlreadyExistsRepository": "A fork already exists for this repository.",
+      "forkingForbiddenRepositoryMissingTokenScope": "Forking forbidden for this repository or missing token scope.",
+      "repositoryNotFoundNoPermissionForkIt": "Repository not found or no permission to fork it.",
+      "repositoryCouldNotCreated": "Repository could not be created.",
+      "repositoryNameRequireddetail9": "Repository name is required.",
+      "failedCreateRepository": "Failed to create repository",
+      "repositoryNameRequired": "Repository name is required",
+      "branchesCouldNotLoaded": "Branches could not be loaded.",
+      "repositoryCouldNotLoaded": "Repository could not be loaded.",
+      "repositoriesCouldNotLoaded": "Repositories could not be loaded.",
+      "repositorySnapshotCouldNotSaved": "Repository snapshot could not be saved.",
+      "invalidRepositoryList": "Invalid repository list."
+    },
+    "feedback": {
+      "githubIssueCouldNotCreated": "GitHub issue could not be created.",
+      "signInGitHubComConnectionBeforeSubmittingFeedback": "Sign in to a GitHub.com connection before submitting feedback.",
+      "directReportsRequireGitHubAuthentication": "Direct reports require GitHub authentication.",
+      "directReportsRequireGitHubComSession": "Direct reports require a GitHub.com session.",
+      "invalidFeedbackReport": "Invalid feedback report.",
+      "invalidFeedbackDelivery": "Invalid feedback delivery."
+    },
+    "projectPlanner": {
+      "fileFolderNameAlreadyExists": "A file or folder with this name already exists.",
+      "projectFolderMustCreatedDirectlyInsideSelectedDirectory": "Project folder must be created directly inside the selected directory.",
+      "selectedParentDirectoryNotAuthorizedPleaseChooseIt": "Selected parent directory is not authorized. Please choose it again.",
+      "selectedParentDirectoryRequired": "Selected parent directory is required.",
+      "projectAlreadyHasRepository": "Project already has a repository.",
+      "projectNotFound": "Project not found."
+    },
+    "repoSettings": {
+      "osBackedEncryptionNotAvailableOpenAIAPIKey": "OS-backed encryption is not available. The OpenAI API key was not saved.",
+      "osBackedEncryptionNotAvailableGeminiAPIKey": "OS-backed encryption is not available. The Gemini API key was not saved.",
+      "invalidConflictingKeyboardShortcuts": "Invalid or conflicting keyboard shortcuts.",
+      "repositoryRegistryChangedReloadItBeforeSaving": "Repository registry changed. Reload it before saving."
+    },
+    "ipcSecurity": {
+      "ipcRequestsMustOriginateFromTrustedApplicationWindow": "IPC requests must originate from the trusted application window."
+    },
+    "maintenanceState": {
+      "invalidMaintenanceReport": "Invalid maintenance report.",
+      "invalidMetadataOwnerObservation": "Invalid metadata owner observation.",
+      "invalidRepositoryReturnTicket": "Invalid repository return ticket.",
+      "invalidRepositoryObservation": "Invalid repository observation.",
+      "unsupportedDamagedMaintenanceState": "Unsupported or damaged maintenance state.",
+      "invalidRecoveryOwnershipMap": "Invalid recovery ownership map.",
+      "invalidTemporaryWorkspaceObservations": "Invalid temporary workspace observations."
+    },
+    "mcpServer": {
+      "methodNotFoundMethod": "Method not found: {method}",
+      "invalidParams": "Invalid params",
+      "invalidRequest": "Invalid Request",
+      "unknownToolName": "Unknown tool: {name}",
+      "itemidRequired": "itemId is required."
+    },
+    "openGitControlDirectory": {
+      "openGitControlDirectoryCannotSymbolicLink": "Open Git Control directory cannot be a symbolic link."
+    },
+    "plannerItemUpdates": {
+      "itemTitleRequired": "Item title is required.",
+      "taskChangedReconcileYourDraftBeforeSaving": "The task changed. Reconcile your draft before saving.",
+      "todoNotFound": "Todo not found."
+    },
+    "plannerReferences": {
+      "invalidChangeRequestURL": "Invalid change request URL.",
+      "unknownChangeRequestWorkflow": "Unknown change request workflow.",
+      "unknownActivePlannerWorkflow": "Unknown active planner workflow.",
+      "duplicatePlannerWorkflow": "Duplicate planner workflow.",
+      "invalidPreviousBranchNames": "Invalid previous branch names.",
+      "invalidPortableGitReference": "Invalid portable Git reference.",
+      "invalidPlannerBranchReference": "Invalid planner branch reference.",
+      "invalidPlannerReferences": "Invalid planner references.",
+      "invalidPortableRepositoryIdentity": "Invalid portable repository identity.",
+      "invalidHostingServer": "Invalid hosting server.",
+      "invalidHostingProvider": "Invalid hosting provider.",
+      "invalidPlannerReference": "Invalid planner reference."
+    },
+    "plannerWorkHistory": {
+      "invalidCommitRevision": "Invalid commit revision.",
+      "incompleteBranchHistory": "Incomplete branch history.",
+      "branchHistoryChangedAndComparisonBaseUnavailable": "The branch history changed and its comparison base is unavailable."
+    },
+    "plannerWorkInspection": {
+      "finishActiveGitOperationBeforeStartingTaskWork": "Finish the active Git operation before starting task work.",
+      "invalidGitReference": "Invalid Git reference."
+    },
+    "plannerWorkReferences": {
+      "conflictingWorkflowIdentityOnBaseBranchReconcileIt": "Conflicting workflow identity on the base branch. Reconcile it before starting.",
+      "baseBranchContainsConflictingTaskReferencesReconcileThem": "The base branch contains conflicting task references. Reconcile them before starting."
+    },
+    "planningApiAuth": {
+      "planningAPITokenCouldNotSavedSecurely": "Planning API token could not be saved securely.",
+      "osBackedEncryptionNotAvailablePlanningAPIToken": "OS-backed encryption is not available. The Planning API token was not saved.",
+      "openGITCONTROLAPITOKENSetAndOverrides": "OPEN_GIT_CONTROL_API_TOKEN is set and overrides generated Planning API tokens.",
+      "invalidPlanningAPITokenLifetime": "Invalid Planning API token lifetime."
+    },
+    "planningApiDomain": {
+      "kindMustRepositoryPlanned": "kind must be repository or planned.",
+      "provideStatusTabProjectIdRepoPathProjectName": "Provide status/tab, projectId, repoPath, or projectName.",
+      "statusMustOnePLANNERSTATUSES": "status must be one of {PLANNER_STATUSES}.",
+      "priorityMustOnePLANNERPRIORITIES": "priority must be one of {PLANNER_PRIORITIES}.",
+      "titleRequired": "title is required.",
+      "provideProjectIdRepoPathProjectName": "Provide projectId, repoPath, or projectName.",
+      "multipleProjectsUseNameUseProjectIdInstead": "Multiple projects use this name. Use projectId instead.",
+      "tagsMustArrayStringsCommaSeparatedString": "tags must be an array of strings or a comma separated string.",
+      "fieldnameMustOnePLANNERSTATUSES": "{fieldName} must be one of {PLANNER_STATUSES}.",
+      "repopathMustSavedRepositoryRootGitWorkingTree": "repoPath must be a saved repository or the root of a Git working tree.",
+      "repopathMustAbsoluteRepositoryPath": "repoPath must be an absolute repository path."
+    },
+    "planningApiServer": {
+      "routeNotFound": "Route not found."
+    },
+    "planningApiServerHost": {
+      "unableStartPlanningAPIServer": "Unable to start planning API server.",
+      "mcpEndpointExpectsHTTPPOSTJSONRPCPayloads": "MCP endpoint expects HTTP POST with JSON-RPC payloads.",
+      "methodNotAllowed": "Method not allowed.",
+      "parseError": "Parse error",
+      "requestBodyRequired": "Request body is required.",
+      "requestBodyTooLarge": "Request body is too large.",
+      "requestBodyNotValidJSON": "Request body is not valid JSON.",
+      "requestBodyMustJSONObject": "Request body must be a JSON object.",
+      "missingInvalidAPITokenProvideItAsAUTH": "Missing or invalid API token. Provide it as {AUTH_HEADER_NAME} or Authorization: Bearer <token>.",
+      "requestURLMustTargetPlanningAPIServer": "The request URL must target this Planning API server.",
+      "invalidRequestURL": "Invalid request URL.",
+      "browserRequestsMustOriginateFromPlanningAPIServer": "Browser requests must originate from this Planning API server.",
+      "hostHeaderMustIdentifyPlanningAPIServerAnd": "The Host header must identify this Planning API server and its listening port."
+    },
+    "projectPlannerStore": {
+      "projectFolderNameReservedByOperatingSystem": "Project folder name is reserved by the operating system.",
+      "projectFolderNameMustNotEndDotSpace": "Project folder name must not end with a dot or space.",
+      "projectFolderNameContainsInvalidCharacters": "Project folder name contains invalid characters.",
+      "projectFolderNameRequired": "Project folder name is required.",
+      "planningProjectAlreadyExistsRepository": "A planning project already exists for this repository.",
+      "repositoryPathNotAccessible": "Repository path is not accessible.",
+      "projectNameRequired": "Project name is required.",
+      "plannerDataCouldNotReadSafelyExistingFile": "Planner data could not be read safely; the existing file was left untouched. {message}"
+    },
+    "recoveryUpdater": {
+      "recoveryShortcutRegistrationFailed": "Recovery shortcut registration failed.",
+      "recoveryShortcutRegistrationTimedOut": "Recovery shortcut registration timed out.",
+      "recoveryHelperChangedWhileBeingCopiedRetryAfter": "The recovery helper changed while being copied. Retry after the app installation has finished.",
+      "recoveryHelperMissingDownloadStandaloneRecoveryHelperFrom": "The recovery helper is missing. Download the standalone recovery helper from the official GitHub Releases page.",
+      "independentRecoveryUpdaterIncludedInInstalledReleaseBuilds": "The independent recovery updater is included in installed release builds."
+    },
+    "repoStore": {
+      "unsupportedRepositoryOperation": "Unsupported repository operation.",
+      "repositoryAliasesMustReferSameDirectory": "Repository aliases must refer to the same directory.",
+      "repositoryNoLongerRegistered": "The repository is no longer registered.",
+      "invalidSortOrder": "Invalid sort order.",
+      "invalidRepositoryTimestamp": "Invalid repository timestamp.",
+      "invalidPinValue": "Invalid pin value.",
+      "absoluteRepositoryPathRequired": "An absolute repository path is required.",
+      "invalidRepositoryOperation": "Invalid repository operation.",
+      "repositoryRegistryCouldNotReadExistingDataPreserved": "Repository registry could not be read. Existing data was preserved.",
+      "invalidRepositoryRegistry": "Invalid repository registry."
+    },
+    "repositoryIconDiscovery": {
+      "repositoryImageChangedWhileBeingRead": "Repository image changed while being read.",
+      "repositoryImageTooLargeNotRegularFile": "Repository image is too large or not a regular file.",
+      "unsupportedRepositoryImageFormat": "Unsupported repository image format."
+    },
+    "repositoryLocationMetadata": {
+      "locationUpdateFailedCheckTheseSettingsFilesBefore": "Location update failed; check these settings files before retrying: {failures}.",
+      "fileChangedExternally": "The file was changed externally.",
+      "repositorySettingsChangedPleaseRetryLocatingRepository": "Repository settings changed. Please retry locating the repository.",
+      "newLocationAlreadyHasLogoSelection": "The new location already has a logo selection.",
+      "newLocationAlreadyHasMigrationMetadata": "The new location already has migration metadata.",
+      "allowlistMigrationJournalCouldNotRead": "Allowlist migration journal could not be read.",
+      "newLocationAlreadyHasPublicationRecordsNothingReplaced": "The new location already has publication records. Nothing was replaced.",
+      "repositoryPublicationRecordsCouldNotRead": "Repository publication records could not be read.",
+      "newLocationAlreadyHasPlanningDataNothingReplaced": "The new location already has planning data. Nothing was replaced.",
+      "newLocationAlreadyHasRemotePreferencesNothingReplaced": "The new location already has remote preferences. Nothing was replaced.",
+      "repositoryMetadataExceedsReadLimit": "Repository metadata exceeds its read limit.",
+      "newLocationAlreadyHasUIPreferences": "The new location already has UI preferences.",
+      "unsupportedUIPreferences": "Unsupported UI preferences.",
+      "uiPreferencesCouldNotRead": "UI preferences could not be read."
+    },
+    "repositoryPlanningFile": {
+      "repositoryPlanningDataTooLarge": "Repository planning data is too large.",
+      "repositoryPlanningDataCouldNotReadSafelyExisting": "Repository planning data could not be read safely; the existing file was left untouched. {message}",
+      "repositoryPlanningDataMayDescribeOnlyOneProject": "Repository planning data may describe only one project.",
+      "filelabelContainsInvalidOrphanedRecords": "{fileLabel} contains invalid or orphaned records.",
+      "filelabelHasUnsupportedIncompleteSchema": "{fileLabel} has an unsupported or incomplete schema.",
+      "filelabelNotJSONObject": "{fileLabel} is not a JSON object."
+    },
+    "repositoryUiPreferences": {
+      "invalidUIPreferencesUpdate": "Invalid UI preferences update.",
+      "unsupportedUIPreferencesVersion": "Unsupported UI preferences version.",
+      "unsupportedRepositoryUIPreferences": "Unsupported repository UI preferences."
+    },
+    "secureStore": {
+      "planningAPITokenExpiryDateInvalid": "Planning API token expiry date is invalid.",
+      "planningAPITokenCreationDateRequired": "Planning API token creation date is required.",
+      "planningAPITokenMustContainLeast16Characters": "Planning API token must contain at least 16 characters.",
+      "githubHostRequired": "GitHub host is required.",
+      "githubTokenRequired": "GitHub token is required.",
+      "secureCredentialFileStillExistsAfterDeletion": "Secure credential file still exists after deletion.",
+      "secureCredentialFileCouldNotDeletedDetail": "Secure credential file could not be deleted: {detail}"
+    },
+    "storageMaintenanceRequests": {
+      "unsupportedCleanupCategory": "Unsupported cleanup category.",
+      "invalidMaintenanceRequest": "Invalid maintenance request."
+    },
+    "storageMetadata": {
+      "unsupportedMigrationJournal": "Unsupported migration journal.",
+      "unsupportedPublicationRecords": "Unsupported publication records.",
+      "unsupportedName": "Unsupported {name}.",
+      "unclearRepositoryOwnerInName": "Unclear repository owner in {name}.",
+      "invalidMigrationRecords": "Invalid migration records.",
+      "invalidPublicationRecords": "Invalid publication records.",
+      "invalidPlanningData": "Invalid planning data.",
+      "invalidName": "Invalid {name}."
+    },
+    "storageRepositoryHealth": {
+      "invalidProbe": "Invalid probe."
+    },
+    "storageSafety": {
+      "redirectedStoragePathsProtected": "Redirected storage paths are protected.",
+      "storagePathOutsideManagedRoot": "Storage path is outside its managed root.",
+      "storageMetadataExceedsReadLimit": "Storage metadata exceeds its read limit."
+    },
+    "tutorialAuthorization": {
+      "ipcOperationNotAvailableInRenderer": "This IPC operation is not available in this renderer."
+    },
+    "tutorialHost": {
+      "invalidChapter": "Invalid chapter.",
+      "tutorialSessionNoLongerActive": "Tutorial session is no longer active.",
+      "applicationWindowUnavailable": "Application window is unavailable."
+    },
+    "tutorialProgress": {
+      "unknownTutorialChapter": "Unknown tutorial chapter."
+    },
+    "updaterSupport": {
+      "updaterStatusTimeoutWhileWaitingTargets": "Updater status timeout while waiting for: {targets}"
+    },
+    "userNotesModel": {
+      "tooManyImagesInUserNote": "Too many images in a user note."
+    },
+    "userNotesRemote": {
+      "userNotesExceedCacheBudget": "User notes exceed the cache budget.",
+      "userNotesDirectoryNotRegularGitTree": "User notes directory is not a regular Git tree.",
+      "invalidUserNotesRepository": "Invalid user notes repository.",
+      "userNoteFileFailedValidation": "User note file failed validation.",
+      "invalidUserNoteFile": "Invalid user note file.",
+      "unsupportedOversizedUserNoteFile": "Unsupported or oversized user note file.",
+      "invalidGitHubUserNotesDirectory": "Invalid GitHub user notes directory.",
+      "incompleteGitHubUserNotesDirectory": "Incomplete GitHub user notes directory.",
+      "githubUserNotesResponseTooLarge": "GitHub user notes response is too large.",
+      "githubUserNotesResponseHasNoBody": "GitHub user notes response has no body.",
+      "githubUserNotesHTTPStatus": "GitHub user notes: HTTP {status}."
+    },
+    "userNotesStore": {
+      "tooManyUserNotesAcknowledgements": "Too many user notes acknowledgements.",
+      "userNotesExceedAvailableCacheBudget": "User notes exceed the available cache budget.",
+      "invalidUserNotesSnapshot": "Invalid user notes snapshot.",
+      "savedUserNotesFormatUnsupported": "The saved user notes format is unsupported."
+    },
+    "zipArchive": {
+      "archiveEntryArchivePathExceeds4GBLimit": "Archive entry \"{archivePath}\" exceeds the 4 GB limit.",
+      "archiveFileArchivePathHasNoSourcePath": "Archive file \"{archivePath}\" has no source path.",
+      "archiveEntryArchivePathHasPathThatTooLong": "Archive entry \"{archivePath}\" has a path that is too long.",
+      "archiveEntryArchivePathAppearsMoreThanOnce": "Archive entry \"{archivePath}\" appears more than once.",
+      "zipArchiveExceeds4GBLimit": "The ZIP archive exceeds the 4 GB limit.",
+      "zipOutputStreamClosed": "The ZIP output stream was closed.",
+      "leastOneArchiveEntryRequired": "At least one archive entry is required.",
+      "archiveEntryPathInvalid": "Archive entry path is invalid."
+    },
+    "toolInstallPlans": {
+      "packageInformationUnavailable": "Package information is unavailable."
+    },
+    "systemTools": {
+      "invalidSystemToolInstallationRequest": "Invalid system tool installation request.",
+      "toolInstallationAvailableOnlyTrustedAppWindow": "Tool installation is available only to the trusted app window.",
+      "systemToolsAvailableOnlyTrustedAppWindow": "System tools are available only to the trusted app window."
+    },
+    "jsonSchemaValidation": {
+      "jsonSchemaValidationWorkerStoppedUnexpectedly": "JSON Schema validation worker stopped unexpectedly.",
+      "jsonSchemaValidationWorkerFailed": "JSON Schema validation worker failed.",
+      "jsonSchemaValidationTimedOut": "JSON Schema validation timed out.",
+      "jsonSchemaValidationCancelled": "JSON Schema validation was cancelled.",
+      "couldNotStartJSONSchemaValidation": "Could not start JSON Schema validation.",
+      "jsonSchemaValidationBusyTryAgainShortly": "JSON Schema validation is busy. Try again shortly.",
+      "jsonSchemaValidationInputTooLarge": "JSON Schema validation input is too large.",
+      "invalidJSONSchemaValidationRequest": "Invalid JSON Schema validation request."
+    }
+  },
+  "output": {
+    "git": {
+      "fileTooLargeAIContext": "File is too large for AI context.",
+      "fileTooLargeMarkdownPreview": "File is too large for Markdown preview.",
+      "commitFailed": "Commit failed."
+    },
+    "secretScan": {
+      "redactedSECRETLongLinePreviewOmitted": "[REDACTED_SECRET] (long-line preview omitted)"
+    },
+    "autoCommitObjectReader": {
+      "aiBlobBatchExceedsContextBudget": "AI blob batch exceeds its context budget.",
+      "aiBlobInventoryExceedsBudget": "AI blob inventory exceeds its budget.",
+      "aiRepositoryInventoryExceedsContextBudget": "AI repository inventory exceeds its context budget."
+    },
+    "repositoryAnalytics": {
+      "someTextFilesCouldNotFullyAttributedBlame": "Some text files could not be fully attributed. Blame coverage is shown separately."
+    },
+    "branchCleanupRemotes": {
+      "serverProtectionAndOpenChangeRequestsCouldNot": "Server protection and open change requests could not be verified.",
+      "serverDefaultBranchChangedDuringInspectionInspectAgain": "The server default branch changed during inspection. Inspect again."
+    },
+    "branchRecovery": {
+      "indexCommitTreeTooLargeExactComparison": "The index or commit tree is too large for an exact comparison."
+    },
+    "clone": {
+      "gitRemoteHelperCloneSourcesNotAllowed": "Git remote-helper clone sources are not allowed."
+    },
+    "commitEditProcess": {
+      "gitExitedCodeCode": "Git exited with code {code}."
+    },
+    "gitChunkStream": {
+      "gitValueFailedCode": "Git {value} failed ({code}).",
+      "gitReadAborted": "Git read was aborted."
+    },
+    "gitIdentity": {
+      "gitExitedCode1": "Git exited with code 1.",
+      "gitConfigurationCouldNotRead": "Git configuration could not be read."
+    },
+    "gitLfsInventory": {
+      "gitLFSObjectInventoryExceededLimit": "Git LFS object inventory exceeded its limit.",
+      "gitLFSAncestryExceedsInventoryLimit": "Git LFS ancestry exceeds its inventory limit.",
+      "tooManyGitLFSSourceRevisions": "Too many Git LFS source revisions."
+    },
+    "gitLfsObjects": {
+      "couldNotReadSelectedBlob": "Could not read the selected blob.",
+      "gitLFSConversionFailed": "Git LFS conversion failed."
+    },
+    "gitLfsPointers": {
+      "gitLFSPointerDataExceededLimit": "Git LFS pointer data exceeded its limit.",
+      "gitLFSObjectMetadataExceededLimit": "Git LFS object metadata exceeded its limit."
+    },
+    "gitLfsSecretScanner": {
+      "gitLFSScanMetadataExceedsLimit": "Git LFS scan metadata exceeds its limit."
+    },
+    "gitLfs": {
+      "gitSampleTooLarge": "Git sample is too large.",
+      "gitLFSCompletedTotalFilesPrepared": {
+        "$plural": "total",
+        "one": "Git LFS: {completed}/{total} file prepared.",
+        "other": "Git LFS: {completed}/{total} files prepared."
+      },
+      "preparingFilesGitLFS": "Preparing files for Git LFS…",
+      "addingGitLFSRule": "Adding the Git LFS rule…"
+    },
+    "gitLfsTransferProgress": {
+      "publishingGitRefsRemote": "Publishing Git refs: {remote}"
+    },
+    "gitLfsTransfers": {
+      "uploadingGitLFSObjectsRemote": "Uploading Git LFS objects: {remote}",
+      "gitLFSConfigurationTooLarge": "Git LFS configuration is too large."
+    },
+    "gitObjectBatch": {
+      "gitObjectInspectionAborted": "Git object inspection was aborted."
+    },
+    "gitPullConfiguration": {
+      "couldNotReadKey": "Could not read {key}.",
+      "couldNotReadGitPullConfiguration": "Could not read Git pull configuration."
+    },
+    "gitRemoteTransportSafety": {
+      "gitRemoteHelperURLsNotAllowed": "Git remote-helper URLs are not allowed."
+    },
+    "gitRunner": {
+      "commitDataTooLarge": "Commit data is too large."
+    },
+    "gitSpawnOperations": {
+      "gitCloneExitedCodeCodeSourceCloneUrlTarget": "Git clone exited with code {code} (source: {cloneUrl}, target: {repoPath})",
+      "gitStreamAborted": "Git stream was aborted.",
+      "gitDiffPreviewAborted": "Git diff preview was aborted.",
+      "gitCommandAborted": "Git command was aborted.",
+      "gitFileReadAborted": "Git file read was aborted."
+    },
+    "pushSecretScanScope": {
+      "noNewCommitsSelectedPushEndpointsHistoryScan": "No new commits at the selected push endpoints; the history scan was skipped.",
+      "fullHistoryUnavailableInShallowCloneFetchMissing": "The full history is unavailable in this shallow clone. Fetch the missing history before pushing.",
+      "fullHistoryScanRemoteNameValueReason": "Full history scan for {remoteName} ({value}): {reason}",
+      "currentRemoteHistoryCouldNotVerified": "The current remote history could not be verified."
+    },
+    "remotePull": {
+      "couldNotInspectLocalBranches": "Could not inspect local branches."
+    },
+    "remoteSyncReferences": {
+      "repositoryReferencesExceedRemoteSyncLimit": "Repository references exceed the remote sync limit."
+    },
+    "remoteTransfer": {
+      "pushFailed": "Push failed.",
+      "pushingRemoteNameUrl": "Pushing {remoteName}: {url}",
+      "remoteTransferFailed": "Remote transfer failed."
+    },
+    "repositoryFileViewer": {
+      "selectedFileExceedsPreviewSizeLimit": "The selected file exceeds the preview size limit."
+    },
+    "secretScanHistoryCache": {
+      "secretScanCacheMetadataExceedsLimit": "Secret scan cache metadata exceeds its limit."
+    },
+    "commitMessageEditRemotes": {
+      "unsupportedRemoteURLPublicationVerification": "Unsupported remote URL for publication verification."
+    },
+    "createPushPlan": {
+      "preparingPushVerifyingSelectedSourcesAndDestinations": "Preparing push: verifying the selected sources and destinations.",
+      "preparingPushCheckingGitLFSFiles": "Preparing push: checking Git LFS files.",
+      "preparingPushCheckingRepositorySettings": "Preparing push: checking repository settings."
+    },
+    "groupedRemotePush": {
+      "groupedEndpointPublicationUnknown": "Grouped endpoint publication is unknown.",
+      "verifyingGroupedPushRemoteNameUrl": "Verifying grouped push: {remoteName} ({url})"
+    },
+    "remotePushResults": {
+      "gitCouldNotConfirmPublication": "Git could not confirm publication.",
+      "gitCompletedWithoutRefStatusRecordsVerifyEndpoint": "Git completed without ref status records; verify this endpoint before retrying."
+    },
+    "gitHubAuth": {
+      "githubOAuthTokenExchange": "GitHub OAuth token exchange",
+      "githubDeviceFlowTokenRequest": "GitHub Device Flow token request",
+      "githubDeviceFlowRequest": "GitHub Device Flow request",
+      "githubUserLookup": "GitHub user lookup",
+      "githubTokenValidation": "GitHub token validation"
+    },
+    "gitHubPullRequest": {
+      "githubDidNotMergePullRequest": "GitHub did not merge the pull request."
+    },
+    "hostingLocalWorkflows": {
+      "defaultPipeline": "Default pipeline"
+    },
+    "hostingReleaseLocalTag": {
+      "localReleaseTagCouldNotCreated": "The local release tag could not be created."
+    },
+    "hostingReleaseSafety": {
+      "synchronizeLocalAndRemoteHistoriesBeforePushing": "Synchronize the local and remote histories before pushing.",
+      "checkOutLocalBranchBeforePublishingReleaseBranch": "Check out a local branch before publishing a release branch.",
+      "noPushEndpointMatchesHostedRepository": "No push endpoint matches this hosted repository.",
+      "onlyExistingLocalBranchCanPushedFromRelease": "Only an existing local branch can be pushed from the release creator."
+    },
+    "repositoryPublication": {
+      "repositoryCreatedAndConnectedCreateFirstCommitIn": "Repository created and connected. Create the first commit in Staging, then resume publication.",
+      "serverConfirmsNameCurrentlyAbsentYouCanExplicitly": "The server confirms this name is currently absent. You can explicitly retry creation.",
+      "serverContainsRepositoryNameConfirmCurrentIdentityExplicitly": "The server contains a repository at this name. Confirm its current identity explicitly before resuming; creation will not be repeated."
+    },
+    "hosting": {
+      "hostingRequestFailed": "Hosting request failed."
+    },
+    "branchChange": {
+      "removingRestoredBackup": "Removing the restored backup",
+      "restoringChangesAndStagedState": "Restoring changes and staged state",
+      "switchingBranch": "Switching branch",
+      "savingReviewedChanges": "Saving reviewed changes",
+      "savedStashMissing": "The saved stash is missing.",
+      "reviewPreviousRestorationBeforeApplyingTheseChangesAgain": "Review the previous restoration before applying these changes again.",
+      "commitParkCurrentChangesBeforeRestoring": "Commit or park the current changes before restoring.",
+      "restoreTheseChangesInTheirOriginalWorktree": "Restore these changes in their original worktree.",
+      "targetBranchCheckedOutInAnotherWorktree": "The target branch is checked out in another worktree.",
+      "checkingCheckoutTarget": "Checking checkout target",
+      "checkingWorktreesAndActiveGitOperations": "Checking worktrees and active Git operations"
+    },
+    "plannerWork": {
+      "creatingAndCheckingOutTaskBranch": "Creating and checking out the task branch"
+    },
+    "repositoryRun": {
+      "processTerminationCouldNotConfirmedMarkingCommandAs": "Process termination could not be confirmed; marking the command as cancelled.",
+      "commandDidNotStopInTimeForceStopping": "Command did not stop in time; force-stopping it.",
+      "couldNotSendSignalDetail": "Could not send {signal}: {detail}",
+      "taskkillExitedCodeValue": "taskkill exited with code {value}.",
+      "couldNotValueProcessTreeMessage": "Could not {value} process tree: {message}",
+      "couldNotValueProcessTreeDetail": "Could not {value} process tree: {detail}",
+      "commandCouldNotStarted": "Command could not be started.",
+      "commandCompletedSuccessfully": "Command completed successfully.",
+      "commandStoppedByUser": "Command stopped by user.",
+      "stepValueFailedExitCodeExitCode": "Step {value} failed with exit code {exitCode}.",
+      "startingStepValueCountValueValue": "Starting step {value}/{count}: {valueValue}",
+      "stoppingCommand": "Stopping command…"
+    },
+    "workingTreeWatcher": {
+      "trackedPathsExceedWatchLimit": "Tracked paths exceed the watch limit."
+    },
+    "branchChangeGit": {
+      "commitStashChangesInsideModifiedSubmodulesFirst": "Commit or stash changes inside modified submodules first.",
+      "resolveExistingConflictsFirst": "Resolve existing conflicts first.",
+      "finishActiveGitOperationFirst": "Finish the active Git operation first.",
+      "handleModifiedSubmodulesNestedRepositoriesBeforeParkingChanges": "Handle modified submodules or nested repositories before parking changes.",
+      "createInitialCommitBeforeParkingChanges": "Create the initial commit before parking changes."
+    },
+    "branchChangeState": {
+      "checkingIndexAndWorkingChanges": "Checking index and working changes",
+      "checkingChangedFileContents": "Checking changed file contents",
+      "readingRepositoryAndWorktrees": "Reading repository and worktrees"
+    },
+    "githubCliAuth": {
+      "unknownCommandError": "Unknown command error."
+    },
+    "htmlPreviewProtocol": {
+      "htmlPreviewTooLarge": "HTML preview is too large.",
+      "invalidHTMLPreviewDocument": "Invalid HTML preview document.",
+      "invalidHTMLPreviewRequest": "Invalid HTML preview request."
+    },
+    "diffLineSelectionHandler": {
+      "applyingSelectedLinesFailed": "Applying selected lines failed."
+    },
+    "secretScanCommitGuard": {
+      "secretScanFailed": "Secret scan failed.",
+      "secretScanBeforeCommitDisabled": "Secret scan before commit is disabled."
+    },
+    "secretScanPushGuard": {
+      "secretScanFailedBecauseRequiredGitReadInterrupted": "Secret scan failed because a required Git read was interrupted.",
+      "secretScanCancelled": "Secret scan cancelled."
+    },
+    "githubPullRequest": {
+      "workflowRunCouldNotCancelledCheckActionsWrite": "Workflow run could not be cancelled. Check Actions write permission.",
+      "failedJobsCouldNotRestartedCheckActionsWrite": "Failed jobs could not be restarted. Check Actions write permission.",
+      "workflowJobsCouldNotLoaded": "Workflow jobs could not be loaded.",
+      "workflowRunsCouldNotLoaded": "Workflow runs could not be loaded.",
+      "messageCheckRepositoryActionsPermissionsAndAPILimits": "{message} Check repository Actions permissions and API limits."
+    },
+    "githubRepository": {
+      "failedForkRepository": "Failed to fork repository."
+    },
+    "projectPlanner": {
+      "unknownError": "Unknown error"
+    }
+  },
+  "schema": {
+    "invalid": "Invalid JSON Schema: {detail}"
+  },
+  "allowlist": {
+    "changed": "Secret-scan allowlist changed. Reload it before saving or scanning again."
+  },
+  "protection": {
+    "busy": "A protected commit operation is running. Wait for it to finish before changing repository state."
+  },
+  "secretScan": {
+    "commitChanged": "Repository state changed after the secret scan. Run the secret scan again before committing.",
+    "commitUnverified": "Repository state could not be verified. Run the secret scan again before committing.",
+    "pushChanged": "Repository state changed after the secret scan. Run the secret scan again before pushing.",
+    "pushUnverified": "Repository state could not be verified. Run the secret scan again before pushing.",
+    "allowlistTimeout": {
+      "$plural": "timedOutAllowlistRules",
+      "one": "{timedOutAllowlistRules} allowlist regex rule took too long to evaluate and was ignored. Simplify it in the repository allowlist.",
+      "other": "{timedOutAllowlistRules} allowlist regex rules took too long to evaluate and were ignored. Simplify them in the repository allowlist."
+    },
+    "checkedTagCommits": {
+      "$plural": "count",
+      "one": "Tag scan checked {count} commit reachable from local tags but not remote refs.",
+      "other": "Tag scan checked {count} commits reachable from local tags but not remote refs."
+    },
+    "scannedAhead": {
+      "$plural": "count",
+      "one": "Scanned {count} commit ahead of {upstreamRef}.",
+      "other": "Scanned {count} commits ahead of {upstreamRef}."
+    },
+    "scannedPushSource": {
+      "$plural": "count",
+      "one": "Scanned {count} commit from requested push source {revision}.",
+      "other": "Scanned {count} commits from requested push source {revision}."
+    },
+    "checkedLines": {
+      "$plural": "checkedLines",
+      "one": "Secret scan checked {checkedLines} added line.",
+      "other": "Secret scan checked {checkedLines} added lines."
+    },
+    "reusedResults": {
+      "$plural": "count",
+      "one": "Reused verified secret-scan results for {count} commit.",
+      "other": "Reused verified secret-scan results for {count} commits."
+    },
+    "hits": {
+      "$plural": "count",
+      "one": {
+        "$plural": "fileCount",
+        "one": "Secret scan found {count} hit in {fileCount} file.",
+        "other": "Secret scan found {count} hit in {fileCount} files."
+      },
+      "other": {
+        "$plural": "fileCount",
+        "one": "Secret scan found {count} hits in {fileCount} file.",
+        "other": "Secret scan found {count} hits in {fileCount} files."
+      }
+    },
+    "checkingTargets": {
+      "$plural": "totalCommits",
+      "one": {
+        "$plural": "count",
+        "one": "Checking {totalCommits} distinct commit for {count} selected push endpoint.",
+        "other": "Checking {totalCommits} distinct commit for {count} selected push endpoints."
+      },
+      "other": {
+        "$plural": "count",
+        "one": "Checking {totalCommits} distinct commits for {count} selected push endpoint.",
+        "other": "Checking {totalCommits} distinct commits for {count} selected push endpoints."
+      }
+    }
+  },
+  "feedback": {
+    "areas": {
+      "workspace": "Repository workspace",
+      "graph": "Commit graph",
+      "staging": "Staging and commits",
+      "diff": "Diff viewer",
+      "conflict": "Conflict resolver",
+      "github": "GitHub integration",
+      "release": "Release creator",
+      "planner": "Project planning",
+      "settings": "Settings",
+      "packaging": "Packaging and auto-update",
+      "other": "Other"
+    },
+    "environmentDetails": "- Open-Git-Control: {version}\n- Platform: {platform}\n- Area: {area}\n- Source: {source}",
+    "environment": "Environment",
+    "errorToast": "Error toast",
+    "diagnostics": "Diagnostics"
+  },
+  "branchHead": {
+    "broken-ref": "Branch reference is damaged.{suffix}",
+    "missing-ref": "Branch reference is missing and a previous tip exists.{suffix}",
+    "missing-commit": "The commit referenced by HEAD is missing.{suffix}",
+    "unverifiable": "The repository HEAD could not be verified.{suffix}"
+  },
+  "authorization": {
+    "noActive": "No repository selected. Requested repository: {requested}.",
+    "noActiveForAction": "No repository selected while handling {action}. Requested repository: {requested}.",
+    "noPaths": "No repository selected. Requested repository: \"(not provided)\".",
+    "noPathsForAction": "No repository selected while handling {action}. Requested repository: \"(not provided)\".",
+    "different": "Requested repository is not the active repository. Requested repository: {requested}. Active repository: {active}.",
+    "differentForAction": "Requested repository is not the active repository while handling {action}. Requested repository: {requested}. Active repository: {active}."
+  },
+  "gitError": {
+    "unknown": "Unknown git error"
   }
 }

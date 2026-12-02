@@ -1,4 +1,5 @@
-import { ipcMain } from 'electron';
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeErrorMessage, nativeMessage } from '../../nativeMessage';
 import { randomUUID } from 'node:crypto';
 import type { GitService } from '../../../GitService';
 import { GitLfsService } from '../../../git/GitLfsService';
@@ -13,18 +14,18 @@ import type { ReadRequest } from '../../../../src/shared/cache/resource';
 
 export function registerGitLfsHandlers(gitService: GitService, ensureWriteAllowed: (repoPath: string) => void): void {
   const service = new GitLfsService(gitService.runner);
-  ipcMain.handle(IpcChannel.GitGetLfsStatus, async (event, input: GitLfsStatusRequest, readRequest?: ReadRequest) => {
+  handleNativeRequest(IpcChannel.GitGetLfsStatus, async (event, input: GitLfsStatusRequest, readRequest?: ReadRequest) => {
     const request = beginReadRequest(event, readRequest);
     try {
       const repoPath = requireActiveRepositoryPath(input?.repoPath, gitService.getRepoPath(), IpcChannel.GitGetLfsStatus);
       return { success: true, data: await service.getStatus({ ...input, repoPath }, request.signal) };
     } catch (error) {
-      return { success: false, error: redactGitSensitiveText(String(error instanceof Error ? error.message : error)) };
+      return { success: false, error: redactGitSensitiveText(String(error instanceof Error ? nativeErrorMessage(error) : error)) };
     } finally {
       request.finish();
     }
   });
-  ipcMain.handle(IpcChannel.GitTrackWithLfs, async (event, input: TrackWithGitLfsRequest) => {
+  handleNativeRequest(IpcChannel.GitTrackWithLfs, async (event, input: TrackWithGitLfsRequest) => {
     const id = randomUUID();
     let job: ReturnType<typeof repoJobRegistry.begin> | undefined;
     let repoPath = '';
@@ -34,7 +35,7 @@ export function registerGitLfsHandlers(gitService: GitService, ensureWriteAllowe
       repoPath = requireActiveRepositoryPath(input?.repoPath, gitService.getRepoPath(), IpcChannel.GitTrackWithLfs);
       ensureWriteAllowed(repoPath);
       job = repoJobRegistry.begin(repoPath);
-      report('start', input.staging === 'none' ? 'Adding the Git LFS rule…' : 'Preparing files for Git LFS…');
+      report('start', input.staging === 'none' ? nativeMessage('output.gitLfs.addingGitLFSRule') : nativeMessage('output.gitLfs.preparingFilesGitLFS'));
       const data = await service.track(
         { ...input, repoPath },
         () => {
@@ -43,12 +44,12 @@ export function registerGitLfsHandlers(gitService: GitService, ensureWriteAllowe
           ensureWriteAllowed(repoPath);
         },
         job.signal,
-        (completed, total) => report('progress', `Git LFS: ${completed}/${total} files prepared.`),
+        (completed, total) => report('progress', nativeMessage('output.gitLfs.gitLFSCompletedTotalFilesPrepared', { completed, total })),
       );
       report('done');
       return { success: true, data };
     } catch (error) {
-      const message = redactGitSensitiveText(error instanceof Error ? error.message : String(error));
+      const message = redactGitSensitiveText(nativeErrorMessage(error));
       report(job?.signal.aborted ? 'cancelled' : 'failed', message);
       return { success: false, error: message };
     } finally {

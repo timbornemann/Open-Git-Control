@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'node:crypto';
 import type { GitRunner } from '../git/GitRunner';
 import { physicalPathKey } from '../git/RepositoryCommonDirectory';
@@ -83,7 +85,7 @@ export class PlannerWorkService {
     if (pending) {
       const recovery = pending.value;
       if ((await this.reader(context).run(request.repoPath, ['symbolic-ref', '--short', 'HEAD'])).trim() !== recovery.branch)
-        throw new Error(`Recover the unfinished task checkout on branch ${recovery.branch} before starting again.`);
+        throw new NativeMessageError('backend.plannerWork.recoverUnfinishedTaskCheckoutOnBranchBranchBefore', { branch: recovery.branch });
       return {
         planId: '',
         item: recovery.item,
@@ -102,7 +104,7 @@ export class PlannerWorkService {
     const git = this.reader(context);
     await assertWorkIdle(git, request.repoPath);
     const [state, bases] = await Promise.all([workState(git, request.repoPath), workBases(git, request.repoPath)]);
-    if (!state.head) throw new Error('Create an initial commit before starting task work.');
+    if (!state.head) throw new NativeMessageError('backend.plannerWork.createInitialCommitBeforeStartingTaskWork');
     const current = activePlannerBranch(source.item);
     const existing = current?.completedBy ? undefined : current;
     const branchSha = existing ? await workSha(git, request.repoPath, `refs/heads/${existing.name}`) : '';
@@ -148,7 +150,7 @@ export class PlannerWorkService {
       plan.source.item.id !== request.itemId ||
       plan.expires < Date.now()
     )
-      throw new Error('The work preview expired. Review it again.');
+      throw new NativeMessageError('backend.plannerWork.workPreviewExpiredReviewItAgain');
     this.plans.delete(request.planId);
     return this.git.withExclusiveWrite(
       request.repoPath,
@@ -162,28 +164,29 @@ export class PlannerWorkService {
         };
         context.ensureActive();
         if (this.hosting.version() !== plan.account || loadWorkItem(request.repoPath, request.itemId).revision !== plan.source.revision)
-          throw new Error('The task or hosting session changed. Review the work preview again.');
+          throw new NativeMessageError('backend.plannerWork.taskHostingSessionChangedReviewWorkPreviewAgain');
         await assertWorkIdle(git, request.repoPath);
         const state = await workState(git, request.repoPath);
-        if (state.digest !== plan.snapshot) throw new Error('HEAD, worktrees or local changes changed after review. Review them again.');
-        if (state.changes.length && !request.acceptChanges) throw new Error('Confirm carrying the working-tree changes before continuing.');
-        if (typeof request.acceptChanges !== 'boolean') throw new Error('Invalid working-tree confirmation.');
+        if (state.digest !== plan.snapshot) throw new NativeMessageError('backend.plannerWork.headWorktreesLocalChangesChangedAfterReviewReview');
+        if (state.changes.length && !request.acceptChanges)
+          throw new NativeMessageError('backend.plannerWork.confirmCarryingWorkingTreeChangesBeforeContinuing');
+        if (typeof request.acceptChanges !== 'boolean') throw new NativeMessageError('backend.plannerWork.invalidWorkingTreeConfirmation');
         const name = String(request.branchName || '').trim();
-        if (!name || name.length > 1024 || name.startsWith('-')) throw new Error('Invalid work branch name.');
+        if (!name || name.length > 1024 || name.startsWith('-')) throw new NativeMessageError('backend.plannerWork.invalidWorkBranchName');
         await git.run(request.repoPath, ['check-ref-format', '--branch', name]);
         const duplicate = plan.source.data.items.find((item) => item.id !== request.itemId && activePlannerBranch(item)?.name === name);
-        if (duplicate) throw new Error(`Branch is already assigned to task: ${duplicate.title}`);
+        if (duplicate) throw new NativeMessageError('backend.plannerWorkRegistry.branchAlreadyAssignedTaskTitle', { title: duplicate.title });
         await this.registry.assertAvailable(request.repoPath, request.itemId, name);
         const occupied = state.worktrees.find((entry) => entry.branch === name && physicalPathKey(entry.path) !== physicalPathKey(request.repoPath));
-        if (occupied) throw new Error(`Branch is assigned to another worktree: ${occupied.path}`);
+        if (occupied) throw new NativeMessageError('backend.plannerWork.branchAssignedAnotherWorktreePath', { path: occupied.path });
         const existing = plan.inspection.existing;
         const base = plan.inspection.bases.find((entry) => entry.ref === request.baseRef);
         const branchSha = await workSha(git, request.repoPath, `refs/heads/${name}`);
         if (existing) {
           if (name !== existing.name || !branchSha || branchSha !== plan.branchSha)
-            throw new Error('The assigned branch changed or is missing. Restore it or archive the assignment before starting again.');
+            throw new NativeMessageError('backend.plannerWork.assignedBranchChangedMissingRestoreItArchiveAssignment');
         } else if (!base || (await workSha(git, request.repoPath, base.ref)) !== base.sha || branchSha)
-          throw new Error('The base changed or the branch name is already in use. Review the preview again.');
+          throw new NativeMessageError('backend.plannerWork.baseChangedBranchNameAlreadyInUseReview');
         const baseItem = existing ? undefined : await this.targetTask(git, request.repoPath, base!.sha, plan.source.item, plan.source.project);
         const references = mergeWorkReferences(plan.source.item.references, baseItem?.references);
         const branch: PlannerBranchReference = existing
@@ -209,18 +212,18 @@ export class PlannerWorkService {
         let changedBranch = false;
         let branchChange: BranchChangeResult | undefined;
         try {
-          context.progress?.('Creating and checking out the task branch');
+          context.progress?.(nativeMessage('output.plannerWork.creatingAndCheckingOutTaskBranch'));
           context.ensureActive();
           await this.revalidateStart(request, plan, git);
           branchChange = await checkoutPlannerWork(this.branchChanges, request, plan.inspection, plan.branchSha, exclusive, context);
           if (branchChangeNeedsReview(branchChange)) {
             changedBranch = branchChange!.switched;
-            throw new Error(branchChange!.error || 'The branch change did not finish.');
+            throw new Error(branchChange!.error || nativeMessage('backend.plannerWork.branchChangeDidNotFinish'));
           }
           changedBranch = true;
           context.ensureActive();
           if ((await git.run(request.repoPath, ['symbolic-ref', '--short', 'HEAD'])).trim() !== name)
-            throw new Error('The active branch changed during checkout.');
+            throw new NativeMessageError('backend.plannerWork.activeBranchChangedDuringCheckout');
           const saved = carryWorkItem(request.repoPath, item, plan.source.project, [plan.source.revision, ...(baseItem ? [workDigest(baseItem)] : [])]);
           await this.registry.record(request.repoPath, [saved]);
           await this.recovery.complete(request.repoPath, request.itemId, recoveryId);
@@ -239,7 +242,7 @@ export class PlannerWorkService {
             recoveryId,
             requiresChangesReview,
             branchChange,
-            error: `Branch checkout finished, but task assignment could not be completed: ${error instanceof Error ? error.message : String(error)}`,
+            error: nativeMessage('backend.plannerWork.branchCheckoutFinishedButTaskAssignmentCouldNot', { detail: nativeErrorMessage(error) }),
           };
         }
       },
@@ -254,18 +257,18 @@ export class PlannerWorkService {
       (!plan.inspection.existing &&
         (await workSha(git, request.repoPath, request.baseRef)) !== plan.inspection.bases.find((entry) => entry.ref === request.baseRef)?.sha)
     )
-      throw new Error('The reviewed working state changed before checkout. Review it again.');
+      throw new NativeMessageError('backend.plannerWork.reviewedWorkingStateChangedBeforeCheckoutReviewIt');
   }
   private async targetTask(git: WorkGit, repo: string, sha: string, item: PlannerItem, project: PlannerProject): Promise<PlannerItem | undefined> {
     const text = await git.run(repo, ['show', `${sha}:.Open-Git-Control/planning.json`]).catch(() => '');
     if (!text) return;
-    if (Buffer.byteLength(text) > 8 * 1024 ** 2) throw new Error('Target planning file is too large.');
+    if (Buffer.byteLength(text) > 8 * 1024 ** 2) throw new NativeMessageError('backend.plannerWork.targetPlanningFileTooLarge');
     const document = JSON.parse(text) as { projects?: PlannerProject[]; items?: PlannerItem[] };
     if (!Array.isArray(document.projects) || !Array.isArray(document.items) || document.projects.length !== 1 || document.projects[0].id !== project.id)
-      throw new Error('The base branch contains a different planning project. Reconcile planning data first.');
+      throw new NativeMessageError('backend.plannerWork.baseBranchContainsDifferentPlanningProjectReconcilePlanning');
     const target = document.items.find((entry) => entry.id === item.id);
     if (target && workDigest(workContent(target)) !== workDigest(workContent(item)))
-      throw new Error('The base branch contains conflicting task content. Reconcile it before starting.');
+      throw new NativeMessageError('backend.plannerWork.baseBranchContainsConflictingTaskContentReconcileIt');
     mergeWorkReferences(item.references, target?.references);
     return target;
   }
@@ -276,7 +279,7 @@ export class PlannerWorkService {
     if (!branch) return { ...emptyDetails(item.id), revision: workDigest(item) };
     const result = await this.cache.read<PlannerWorkDetails & { hostingVersion?: string }>(request.repoPath, `${item.id}:${branch.id}`);
     if (result && (result.itemId !== item.id || result.workflowId !== branch.id || !Array.isArray(result.commits) || !Array.isArray(result.requests)))
-      throw new Error('Invalid planner work cache.');
+      throw new NativeMessageError('backend.plannerWork.invalidPlannerWorkCache');
     const { hostingVersion, ...details } = result || { ...emptyDetails(item.id, branch.id), hostingVersion: undefined };
     if (hostingVersion !== this.hosting.version()) delete details.hostingRepository;
     return { ...details, revision: workDigest(item) };
@@ -311,13 +314,13 @@ export class PlannerWorkService {
     try {
       const remote = await this.hosting.read(request.repoPath, branch, context.signal);
       context.ensureActive();
-      if (version !== this.hosting.version()) throw new Error('The hosting session changed during refresh.');
+      if (version !== this.hosting.version()) throw new NativeMessageError('backend.plannerWorkHosting.hostingSessionChangedDuringRefresh');
       details = {
         ...details,
         requests: remote.requests,
         hostingRepository: remote.repository,
         remoteCheckedAt: remote.checkedAt,
-        error: details.historyIncomplete ? 'The local history is incomplete.' : undefined,
+        error: details.historyIncomplete ? nativeMessage('backend.plannerWork.localHistoryIncomplete') : undefined,
       };
       const references = structuredClone(source.item.references!);
       const currentBranch = references.branches.find((entry) => entry.id === branch.id)!;
@@ -346,10 +349,10 @@ export class PlannerWorkService {
           'planner:recordWork',
           async (git) => {
             context.ensureActive();
-            if (version !== this.hosting.version()) throw new Error('The hosting session changed during refresh.');
+            if (version !== this.hosting.version()) throw new NativeMessageError('backend.plannerWorkHosting.hostingSessionChangedDuringRefresh');
             const reader: WorkGit = { run: (repo, args) => git.run(repo, args, { envOverrides: { GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1' } }) };
             if (complete && (await workSha(reader, request.repoPath, `refs/heads/${branch.name}`)) !== (details.branchMissing ? '' : details.headSha))
-              throw new Error('The work branch changed during refresh. Refresh it again before completion.');
+              throw new NativeMessageError('backend.plannerWork.workBranchChangedDuringRefreshRefreshItAgain');
             saveWorkItem(request.repoPath, { ...source.item, references, ...(complete ? { status: 'done' as const } : {}) }, source.revision);
           },
           context.signal,
@@ -357,7 +360,7 @@ export class PlannerWorkService {
       }
     } catch (error) {
       context.ensureActive();
-      details = { ...details, hostingRepository: undefined, completion: undefined, error: error instanceof Error ? error.message : String(error) };
+      details = { ...details, hostingRepository: undefined, completion: undefined, error: nativeErrorMessage(error) };
     }
     context.ensureActive();
     await this.cache.write(request.repoPath, `${source.item.id}:${branch.id}`, { ...details, hostingVersion: version }, () => !context.signal.aborted);
@@ -388,15 +391,15 @@ export class PlannerWorkService {
   }
   async update(request: PlannerUpdateWorkRequest, context: PlannerWorkContext) {
     if (!['automation', 'attach-pr', 'detach-pr', 'archive', 'recover', 'assign-branch'].includes(request.action))
-      throw new Error('Invalid work update action.');
+      throw new NativeMessageError('backend.plannerWork.invalidWorkUpdateAction');
     let chosen: PlannerWorkChangeRequest | undefined;
     const version = this.hosting.version();
     if (request.action === 'attach-pr') {
       const branch = activePlannerBranch(loadWorkItem(request.repoPath, request.itemId).item);
-      if (!branch) throw new Error('No active work branch.');
+      if (!branch) throw new NativeMessageError('backend.plannerWork.noActiveWorkBranch');
       const remote = await this.hosting.read(request.repoPath, branch, context.signal);
       chosen = remote.requests.find((entry) => plannerWorkReferenceKey(entry) === plannerWorkReferenceKey(request.reference));
-      if (!chosen || chosen.workflowId !== branch.id) throw new Error('Refresh change requests and choose a verified matching source.');
+      if (!chosen || chosen.workflowId !== branch.id) throw new NativeMessageError('backend.plannerWork.refreshChangeRequestsAndChooseVerifiedMatchingSource');
     }
     const saved = await this.git.withExclusiveWrite(
       request.repoPath,
@@ -417,11 +420,11 @@ export class PlannerWorkService {
             recovery.item.id !== request.itemId ||
             (await exclusive.run(request.repoPath, ['symbolic-ref', '--short', 'HEAD'])).trim() !== recovery.branch
           )
-            throw new Error('The recovery no longer matches this task and branch.');
+            throw new NativeMessageError('backend.plannerWork.recoveryNoLongerMatchesTaskAndBranch');
           if (recovery.requiresChangesReview && request.acceptRecoveredChanges !== true)
-            throw new Error('Review the saved changes and confirm their restoration or intentional parking before recovering the task assignment.');
+            throw new NativeMessageError('backend.plannerWork.reviewSavedChangesAndConfirmTheirRestorationIntentional');
           if ((await exclusive.run(request.repoPath, ['diff', '--name-only', '--diff-filter=U', '-z'])).length)
-            throw new Error('Resolve the remaining conflicts before recovering the task assignment.');
+            throw new NativeMessageError('backend.plannerWork.resolveRemainingConflictsBeforeRecoveringTaskAssignment');
           const saved = carryWorkItem(request.repoPath, recovery.item, recovery.project, [request.expectedRevision]);
           await this.registry.record(request.repoPath, [saved]);
           await this.recovery.complete(request.repoPath, request.itemId, request.recoveryId);
@@ -429,23 +432,25 @@ export class PlannerWorkService {
         }
         const source = loadWorkItem(request.repoPath, request.itemId);
         if (source.revision !== request.expectedRevision || version !== this.hosting.version())
-          throw new Error('The task or account changed. Review it before updating references.');
+          throw new NativeMessageError('backend.plannerWork.taskAccountChangedReviewItBeforeUpdatingReferences');
         const branch = activePlannerBranch(source.item);
-        if (!branch) throw new Error('The task has no active branch in this project.');
-        if (request.action === 'automation' && typeof request.paused !== 'boolean') throw new Error('Invalid status automation choice.');
+        if (!branch) throw new NativeMessageError('backend.plannerWork.taskHasNoActiveBranchInProject');
+        if (request.action === 'automation' && typeof request.paused !== 'boolean')
+          throw new NativeMessageError('backend.plannerWork.invalidStatusAutomationChoice');
         if (request.action === 'attach-pr') {
           const history = await readWorkHistory(git, request.repoPath, branch, await this.get({ repoPath: request.repoPath, itemId: request.itemId }));
           if (
             !history.headSha ||
             (!history.commits.some((entry) => entry.state === 'current' && entry.sha === chosen!.headSha) && history.headSha !== chosen!.headSha)
           )
-            throw new Error('The selected PR source revision does not match this task history.');
+            throw new NativeMessageError('backend.plannerWork.selectedPRSourceRevisionDoesNotMatchTask');
         }
         const references = structuredClone(source.item.references!);
         if (request.action === 'assign-branch') {
           await assertWorkIdle(git, request.repoPath);
           await git.run(request.repoPath, ['check-ref-format', '--branch', request.branchName]);
-          if (!(await workSha(git, request.repoPath, `refs/heads/${request.branchName}`))) throw new Error('Choose an existing local branch.');
+          if (!(await workSha(git, request.repoPath, `refs/heads/${request.branchName}`)))
+            throw new NativeMessageError('backend.plannerWork.chooseExistingLocalBranch');
           await this.registry.assertAvailable(request.repoPath, request.itemId, request.branchName);
           references.branches = references.branches.map((entry) =>
             entry.id === branch.id ? { ...entry, name: request.branchName, automationPaused: true } : entry,

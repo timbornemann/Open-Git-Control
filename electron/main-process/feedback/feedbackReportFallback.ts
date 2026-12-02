@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
 import { FEEDBACK_REPOSITORY_NAME, FEEDBACK_REPOSITORY_OWNER } from '../../github/GitHubIssueService';
 
 export const feedbackRepositoryUrl = `https://github.com/${FEEDBACK_REPOSITORY_OWNER}/${FEEDBACK_REPOSITORY_NAME}`;
@@ -13,7 +14,7 @@ export function buildFeedbackFallback(template: string, title: string, fields: F
     const candidate = [...params.entries()]
       .filter(([key, value]) => !['template', 'area', 'affected-area'].includes(key) && Array.from(value).length > (key === 'title' ? 80 : 16))
       .sort((left, right) => right[1].length - left[1].length)[0];
-    if (!candidate) throw new Error('Feedback could not fit in a browser URL.');
+    if (!candidate) throw new NativeMessageError('backend.feedbackReportFallback.feedbackCouldNotFitInBrowserURL');
     const [key, value] = candidate;
     const length = Math.max(key === 'title' ? 80 : 16, Math.floor(Array.from(value).length * 0.7));
     params.set(

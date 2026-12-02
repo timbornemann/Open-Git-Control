@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { CommitMessageEditBlock } from '../../src/shared/ipc/commitMessageEdit';
@@ -36,10 +38,11 @@ export const samePath = (a: string, b: string) => {
 };
 
 export async function readCommit(git: CommitEditGit, repo: string, hash: string): Promise<CommitRecord> {
-  if (!OBJECT_ID.test(hash)) throw new Error('Invalid full commit hash.');
+  if (!OBJECT_ID.test(hash)) throw new NativeMessageError('backend.commitMessageEdit.invalidFullCommitHash');
   const bytes = await git.buffer(repo, ['cat-file', 'commit', hash]);
   const raw = bytes.toString('utf8');
-  if (!Buffer.from(raw, 'utf8').equals(bytes)) throw new CommitEditBlockedError('incomplete', 'Non-UTF-8 commit messages are not supported.');
+  if (!Buffer.from(raw, 'utf8').equals(bytes))
+    throw new CommitEditBlockedError('incomplete', nativeMessage('backend.commitMessageEditInspection.nonUTF8CommitMessagesNotSupported'));
   const separator = raw.indexOf('\n\n');
   if (separator < 0) throw new CommitEditBlockedError('incomplete');
   const headers = raw.slice(0, separator).split('\n');
@@ -104,7 +107,7 @@ export async function inspectSnapshot(git: CommitEditGit, repo: string, hash: st
   if ((await git.run(repo, ['rev-parse', '--is-bare-repository'])) === 'true') throw new CommitEditBlockedError('bare');
   if ((await git.run(repo, ['rev-parse', '--is-shallow-repository'])) === 'true') throw new CommitEditBlockedError('shallow');
   if ((await git.run(repo, ['rev-parse', '--show-ref-format'])) !== 'files')
-    throw new CommitEditBlockedError('incomplete', 'Commit message editing currently requires the Git files ref backend.');
+    throw new CommitEditBlockedError('incomplete', nativeMessage('backend.commitMessageEditInspection.commitMessageEditingCurrentlyRequiresGitFilesRef'));
   const gitDir = path.resolve(repo, await git.run(repo, ['rev-parse', '--git-dir']));
   const commonDir = path.resolve(repo, await git.run(repo, ['rev-parse', '--git-common-dir']));
   if (
@@ -115,7 +118,7 @@ export async function inspectSnapshot(git: CommitEditGit, repo: string, hash: st
     throw new CommitEditBlockedError('operation');
   }
   if (fs.existsSync(path.join(commonDir, 'info', 'grafts')) || (await git.run(repo, ['for-each-ref', 'refs/replace', '--format=%(refname)']))) {
-    throw new CommitEditBlockedError('incomplete', 'Replace refs and grafts are not supported.');
+    throw new CommitEditBlockedError('incomplete', nativeMessage('backend.commitMessageEditInspection.replaceRefsAndGraftsNotSupported'));
   }
   const branch = await git.run(repo, ['symbolic-ref', '--quiet', 'HEAD']).catch(() => '');
   if (!branch.startsWith('refs/heads/')) throw new CommitEditBlockedError('detached');

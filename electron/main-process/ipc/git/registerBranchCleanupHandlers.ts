@@ -1,4 +1,7 @@
-import { app, ipcMain } from 'electron';
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeErrorMessage } from '../../nativeMessage';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
+import { app } from 'electron';
 import * as path from 'node:path';
 import type { GitService } from '../../../GitService';
 import type { RemoteTransferService } from '../../../git/RemoteTransferService';
@@ -42,19 +45,19 @@ export function registerBranchCleanupHandlers(deps: Dependencies) {
   const service = deps.service ?? new BranchCleanupService({ git: deps.gitService.runner, remotes, preferences, taskBranches: deps.taskBranches });
   const active = new Map<string, { ownerId: number; controller: AbortController }>();
   const authorize = (repo: unknown) => requireActiveRepositoryPath(repo, deps.gitService.getRepoPath(), 'git:branchCleanup');
-  const failure = (error: unknown) => ({ success: false as const, error: redactGitSensitiveText(error instanceof Error ? error.message : String(error)) });
+  const failure = (error: unknown) => ({ success: false as const, error: redactGitSensitiveText(nativeErrorMessage(error)) });
   const register = (channel: IpcChannel.GitInspectBranchCleanup | IpcChannel.GitExecuteBranchCleanup) => {
-    ipcMain.handle(channel, async (event, request: InspectBranchCleanupRequest | ExecuteBranchCleanupRequest) => {
+    handleNativeRequest(channel, async (event, request: InspectBranchCleanupRequest | ExecuteBranchCleanupRequest) => {
       let release: (() => void) | null | undefined;
       let finish: (() => void) | undefined;
       try {
         if (!request || typeof request.operationId !== 'string' || !CLEANUP_ID.test(request.operationId) || active.has(request.operationId))
-          throw new Error('Invalid or duplicate cleanup operation.');
+          throw new NativeMessageError('backend.branchCleanup.invalidDuplicateCleanupOperation');
         const repoPath = authorize(request.repoPath);
         ensureCommitProtectionIsIdle(repoPath);
         if (channel === IpcChannel.GitExecuteBranchCleanup) {
           release = beginCommitProtection(repoPath);
-          if (!release) throw new Error('Another protected repository operation is running.');
+          if (!release) throw new NativeMessageError('backend.branchChange.anotherProtectedRepositoryOperationRunning');
         }
         const job = registry.begin(repoPath);
         const controller = new AbortController();
@@ -110,19 +113,19 @@ export function registerBranchCleanupHandlers(deps: Dependencies) {
   };
   register(IpcChannel.GitInspectBranchCleanup);
   register(IpcChannel.GitExecuteBranchCleanup);
-  ipcMain.handle(IpcChannel.GitCancelBranchCleanup, (event, id: unknown) => {
+  handleNativeRequest(IpcChannel.GitCancelBranchCleanup, (event, id: unknown) => {
     if (typeof id !== 'string' || active.get(id)?.ownerId !== event.sender.id) return false;
     active.get(id)!.controller.abort();
     return true;
   });
-  ipcMain.handle(IpcChannel.GitBranchCleanupPreferencesGet, (_event, requestedRepo: unknown) => {
+  handleNativeRequest(IpcChannel.GitBranchCleanupPreferencesGet, (_event, requestedRepo: unknown) => {
     try {
       return { success: true, data: preferences.read(authorize(requestedRepo)) };
     } catch (error) {
       return failure(error);
     }
   });
-  ipcMain.handle(IpcChannel.GitBranchCleanupPreferencesSave, (_event, requestedRepo: unknown, value: BranchCleanupPreferences) => {
+  handleNativeRequest(IpcChannel.GitBranchCleanupPreferencesSave, (_event, requestedRepo: unknown, value: BranchCleanupPreferences) => {
     try {
       const repo = authorize(requestedRepo);
       ensureCommitProtectionIsIdle(repo);

@@ -1,3 +1,4 @@
+import { nativeMessage } from '../../main-process/nativeMessage';
 import { hostingFetch } from '../HostingNetwork';
 
 export type HostingTokenGetter = () => string | Promise<string>;
@@ -48,7 +49,7 @@ export class HostingHttpTransport {
   private validateUrl(value: string): URL {
     const url = new URL(value);
     if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.hash) {
-      throw new HostingHttpError(0, 'invalid_url', 'Invalid hosting URL.');
+      throw new HostingHttpError(0, 'invalid_url', nativeMessage('backend.hostingNetwork.invalidHostingURL'));
     }
     return url;
   }
@@ -59,7 +60,8 @@ export class HostingHttpTransport {
 
   url(path: string, query?: HostingHttpRequest['query']): URL {
     const url = this.validateUrl(new URL(path.replace(/^\//, ''), this.baseUrl).href);
-    if (!this.isApiUrl(url)) throw new HostingHttpError(0, 'invalid_cursor', 'Pagination must stay inside the configured hosting API.');
+    if (!this.isApiUrl(url))
+      throw new HostingHttpError(0, 'invalid_cursor', nativeMessage('backend.hostingHttpTransport.paginationMustStayInsideConfiguredHostingAPI'));
     for (const [key, value] of Object.entries(query ?? {})) {
       if (value !== undefined) url.searchParams.set(key, String(value));
     }
@@ -76,7 +78,7 @@ export class HostingHttpTransport {
     const base = this.validateUrl(this.options.trustedUploadBaseUrl.replace(/\/$/, '') + '/');
     const url = this.validateUrl(new URL(path.replace(/^\//, ''), base).href);
     if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) {
-      throw new HostingHttpError(0, 'invalid_upload_url', 'Invalid release asset upload URL.');
+      throw new HostingHttpError(0, 'invalid_upload_url', nativeMessage('backend.hostingHttpTransport.invalidReleaseAssetUploadURL'));
     }
     for (const [key, value] of Object.entries(params.query ?? {})) {
       if (value !== undefined) url.searchParams.set(key, String(value));
@@ -89,12 +91,13 @@ export class HostingHttpTransport {
       throw new HostingHttpError(
         429,
         'rate_limited',
-        'This hosting account is waiting for its API rate limit to reset.',
+        nativeMessage('backend.hostingHttpTransport.hostingAccountWaitingAPIRateLimitReset'),
         Math.ceil((this.blockedUntil - Date.now()) / 1000),
       );
     const token = authenticated ? await this.options.getToken() : '';
-    if (authenticated && !token) throw new HostingHttpError(401, 'authentication_required', 'Sign in to this hosting connection first.');
-    if (/[\r\n]/.test(token)) throw new HostingHttpError(401, 'invalid_credentials', 'Invalid hosting credentials.');
+    if (authenticated && !token)
+      throw new HostingHttpError(401, 'authentication_required', nativeMessage('backend.hostingHttpTransport.signInHostingConnectionFirst'));
+    if (/[\r\n]/.test(token)) throw new HostingHttpError(401, 'invalid_credentials', nativeMessage('backend.hostingHttpTransport.invalidHostingCredentials'));
     const headers = new Headers(params.headers);
     if (!authenticated) {
       headers.delete('Authorization');
@@ -127,7 +130,9 @@ export class HostingHttpTransport {
       throw new HostingHttpError(
         rateLimited ? 429 : response.status,
         code,
-        rateLimited ? `Hosting API rate limit reached. Retry after ${retryAfter} seconds.` : `Hosting API returned HTTP ${response.status}.`,
+        rateLimited
+          ? nativeMessage('backend.hostingHttpTransport.hostingAPIRateLimitReachedRetryAfterRetryAfter', { retryAfter })
+          : nativeMessage('backend.hostingHttpTransport.hostingAPIReturnedHTTPStatus', { status: response.status }),
         retryAfter,
       );
     }
@@ -148,13 +153,13 @@ export class HostingHttpTransport {
   async json<T = unknown>(path: string, params: HostingHttpRequest = {}): Promise<{ data: T; headers: Headers }> {
     const response = await this.request(path, params);
     if (response.status >= 300 && response.status < 400)
-      throw new HostingHttpError(response.status, 'unexpected_redirect', 'Hosting API unexpectedly redirected.');
+      throw new HostingHttpError(response.status, 'unexpected_redirect', nativeMessage('backend.hostingHttpTransport.hostingAPIUnexpectedlyRedirected'));
     if (response.status === 204 || response.headers.get('content-length') === '0') return { data: undefined as T, headers: response.headers };
     const bytes = await this.readBounded(response, 16 * 1024 * 1024);
     try {
       return { data: JSON.parse(new TextDecoder().decode(bytes)) as T, headers: response.headers };
     } catch {
-      throw new HostingHttpError(response.status, 'invalid_response', 'Hosting API returned invalid JSON.');
+      throw new HostingHttpError(response.status, 'invalid_response', nativeMessage('backend.hostingHttpTransport.hostingAPIReturnedInvalidJSON'));
     }
   }
 
@@ -208,9 +213,11 @@ export class HostingHttpTransport {
       if (response.status < 300 || response.status >= 400) return response;
       const location = response.headers.get('location');
       await response.body?.cancel();
-      if (!location) throw new HostingHttpError(response.status, 'invalid_redirect', 'Download redirect has no location.');
+      if (!location)
+        throw new HostingHttpError(response.status, 'invalid_redirect', nativeMessage('backend.hostingHttpTransport.downloadRedirectHasNoLocation'));
       const next = this.validateUrl(new URL(location, url).href);
-      if (url.protocol === 'https:' && next.protocol !== 'https:') throw new HostingHttpError(0, 'invalid_redirect', 'Download cannot downgrade HTTPS.');
+      if (url.protocol === 'https:' && next.protocol !== 'https:')
+        throw new HostingHttpError(0, 'invalid_redirect', nativeMessage('backend.hostingHttpTransport.downloadCannotDowngradeHTTPS'));
       const storageHosts = ['amazonaws.com', 'storage.googleapis.com', 'blob.core.windows.net', 'githubusercontent.com', 'atlassian.net'];
       if (
         next.origin !== this.baseUrl.origin &&
@@ -219,19 +226,19 @@ export class HostingHttpTransport {
         throw new HostingHttpError(
           0,
           'untrusted_download_host',
-          'Download redirected to an unconfigured storage host. Open the artifact on the hosting website.',
+          nativeMessage('backend.hostingHttpTransport.downloadRedirectedUnconfiguredStorageHostOpenArtifactOn'),
         );
       }
       url = next;
     }
-    throw new HostingHttpError(0, 'redirect_limit', 'Download redirected too many times.');
+    throw new HostingHttpError(0, 'redirect_limit', nativeMessage('backend.hostingHttpTransport.downloadRedirectedTooManyTimes'));
   }
 
   private async readBounded(response: Response, limit: number): Promise<Uint8Array> {
     const announced = Number(response.headers.get('content-length'));
     if (Number.isFinite(announced) && announced > limit) {
       await response.body?.cancel();
-      throw new HostingHttpError(0, 'response_too_large', 'Hosting response exceeds the download limit.');
+      throw new HostingHttpError(0, 'response_too_large', nativeMessage('backend.hostingHttpTransport.hostingResponseExceedsDownloadLimit'));
     }
     const reader = response.body?.getReader();
     if (!reader) return new Uint8Array();
@@ -244,7 +251,7 @@ export class HostingHttpTransport {
         length += value.byteLength;
         if (length > limit) {
           await reader.cancel();
-          throw new HostingHttpError(0, 'response_too_large', 'Hosting response exceeds the download limit.');
+          throw new HostingHttpError(0, 'response_too_large', nativeMessage('backend.hostingHttpTransport.hostingResponseExceedsDownloadLimit'));
         }
         chunks.push(value);
       }

@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitService } from '../GitService';
 import type { HostingConnection } from '../../src/types/hostingDtos';
 import type { PublicationSelection, PublicationBranch, PublicationTag } from '../../src/types/repositoryPublication';
@@ -51,14 +52,15 @@ export async function countPublicationCommits(repoPath: string, refs: { branches
 }
 export async function capturePublicationRefs(selection: PublicationSelection, git: PublicationGit) {
   if (!Array.isArray(selection.branches) || selection.branches.length > 64 || !Array.isArray(selection.tagNames) || selection.tagNames.length > 64)
-    throw new Error('Select at most 64 branches and 64 tags.');
+    throw new NativeMessageError('backend.repositoryPublicationGit.selectMost64BranchesAnd64Tags');
   const branches: PublicationBranch[] = [];
   for (const entry of selection.branches) {
     const sourceBranch = refName(entry.sourceBranch),
       destinationBranch = refName(entry.destinationBranch);
     await git.run(selection.repoPath, ['check-ref-format', `refs/heads/${sourceBranch}`]);
     await git.run(selection.repoPath, ['check-ref-format', `refs/heads/${destinationBranch}`]);
-    if (branches.some((b) => b.destinationBranch === destinationBranch)) throw new Error('A destination branch may be selected only once.');
+    if (branches.some((b) => b.destinationBranch === destinationBranch))
+      throw new NativeMessageError('backend.repositoryPublicationGit.destinationBranchMaySelectedOnlyOnce');
     const sourceOid = (await git.run(selection.repoPath, ['rev-parse', '--verify', `refs/heads/${sourceBranch}^{commit}`])).trim();
     branches.push({ sourceBranch, destinationBranch, sourceOid });
   }
@@ -69,9 +71,9 @@ export async function capturePublicationRefs(selection: PublicationSelection, gi
     const oid = (await git.run(selection.repoPath, ['rev-parse', '--verify', `refs/tags/${safe}`])).trim();
     tags.push({ name: safe, oid });
   }
-  if (!branches.length && tags.length) throw new Error('Select the main branch before publishing tags.');
+  if (!branches.length && tags.length) throw new NativeMessageError('backend.repositoryPublicationGit.selectMainBranchBeforePublishingTags');
   const head = await publicationReader(git).runResult(selection.repoPath, ['rev-parse', '--verify', 'HEAD']);
-  if (head.exitCode === 0 && !branches.length) throw new Error('Choose a local branch before publication.');
+  if (head.exitCode === 0 && !branches.length) throw new NativeMessageError('backend.repositoryPublicationGit.chooseLocalBranchBeforePublication');
   return { branches, tags };
 }
 export async function assertPublicationRefs(record: StoredPublication, git: PublicationGit) {
@@ -79,10 +81,10 @@ export async function assertPublicationRefs(record: StoredPublication, git: Publ
   const branch = await reader.runResult(record.selection.repoPath, ['symbolic-ref', '--quiet', '--short', 'HEAD']);
   const head = await reader.runResult(record.selection.repoPath, ['rev-parse', '--verify', 'HEAD']);
   if ((branch.exitCode === 0 ? branch.stdout.trim() : '') !== record.preparedBranch || (head.exitCode === 0 ? head.stdout.trim() : '') !== record.preparedHead)
-    throw new Error('The current branch or commit changed. Review the publication before continuing.');
+    throw new NativeMessageError('backend.repositoryPublicationGit.currentBranchCommitChangedReviewPublicationBeforeContinuing');
   const current = await capturePublicationRefs(record.selection, git);
   if (JSON.stringify(current) !== JSON.stringify({ branches: record.branches, tags: record.tags }))
-    throw new Error('A selected branch or tag changed. Review the publication before continuing.');
+    throw new NativeMessageError('backend.repositoryPublicationGit.selectedBranchTagChangedReviewPublicationBeforeContinuing');
 }
 export const publicationFingerprint = (repoPath: string, git: PublicationGit, prefs: RemotePreferencesStore) =>
   remoteConfigurationFingerprint(repoPath, publicationReader(git), prefs.read(repoPath));
@@ -141,9 +143,10 @@ export async function connectPublicationGit(
         name = remoteName(record.selection.remoteName);
       await assertPublicationRefs(record, git);
       if ((await publicationFingerprint(repoPath, git, preferences)) !== record.fingerprint)
-        throw new Error('Remote configuration changed. Review the publication again.');
+        throw new NativeMessageError('backend.repositoryPublicationGit.remoteConfigurationChangedReviewPublicationAgain');
       const snapshot = await readRemoteSnapshot(repoPath, publicationReader(git), false);
-      if (snapshot.remotes.some((r) => r.name === name)) throw new Error('This remote name is already in use. Existing remotes are preserved.');
+      if (snapshot.remotes.some((r) => r.name === name))
+        throw new NativeMessageError('backend.repositoryPublicationGit.remoteNameAlreadyInUseExistingRemotesPreserved');
       await git.run(repoPath, ['remote', 'add', '--', name, record.remoteUrl!], { signal });
       try {
         current();

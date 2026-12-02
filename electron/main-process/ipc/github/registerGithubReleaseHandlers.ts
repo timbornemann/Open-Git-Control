@@ -1,10 +1,11 @@
-import { nativeMessage } from '../../nativeMessage';
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
 import { parseGithubRemoteTarget } from '../../../github/releaseTargetIdentity';
 import { normalizeReleaseRevision } from '../../../github/releaseTargetInspection';
 import { ReleaseTargetWorkflow } from '../../../github/ReleaseTargetWorkflow';
 import type { GitHubCreateReleaseParamsDto, GitHubInspectReleaseTargetParamsDto } from '../../../../src/types/githubDtos';
 import type { SecretScanPushGuard } from '../git/secretScanPushGuard';
-import { ipcMain, type IpcMainInvokeEvent } from 'electron';
+import { type IpcMainInvokeEvent } from 'electron';
 import type { GitService } from '../../../GitService';
 import type { GitHubService } from '../../../GitHubService';
 import type { AppSettings } from '../../../settings';
@@ -74,7 +75,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
     getHost: () => readSettingsWithMigration().githubHost,
     pushGuard,
   });
-  ipcMain.handle(IpcChannel.GithubInspectReleaseTarget, async (event: IpcMainInvokeEvent, params: GitHubInspectReleaseTargetParamsDto) => {
+  handleNativeRequest(IpcChannel.GithubInspectReleaseTarget, async (event: IpcMainInvokeEvent, params: GitHubInspectReleaseTargetParamsDto) => {
     const authError = assertGithubAuthenticated(githubService);
     if (authError) return authError;
     try {
@@ -128,7 +129,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
     return authorization;
   };
 
-  ipcMain.handle(IpcChannel.GithubCreateRelease, async (event: IpcMainInvokeEvent, params: GitHubCreateReleaseParamsDto) => {
+  handleNativeRequest(IpcChannel.GithubCreateRelease, async (event: IpcMainInvokeEvent, params: GitHubCreateReleaseParamsDto) => {
     const authError = assertGithubAuthenticated(githubService);
     if (authError) return authError;
 
@@ -155,7 +156,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
     try {
       authorizedRepoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GithubCreateRelease);
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : nativeMessage('github.release.repoPathRequired') };
+      return { success: false, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('github.release.repoPathRequired') };
     }
 
     try {
@@ -203,7 +204,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
     }
   });
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GithubUploadReleaseAsset,
     async (
       event: IpcMainInvokeEvent,
@@ -271,7 +272,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
     },
   );
 
-  ipcMain.handle(
+  handleNativeRequest(
     IpcChannel.GithubGetReleaseContext,
     async (
       _event: IpcMainInvokeEvent,
@@ -291,7 +292,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
       try {
         targetCommitish = normalizeReleaseRevision(params?.targetCommitish || 'HEAD', 'release target');
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : nativeMessage('github.release.invalidTarget') };
+        return { success: false, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('github.release.invalidTarget') };
       }
 
       if (!owner || !repo) {
@@ -302,7 +303,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
       try {
         repoPath = requireActiveRepositoryPath(params?.repoPath, gitService.getRepoPath(), IpcChannel.GithubGetReleaseContext);
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : nativeMessage('github.release.repoPathRequired') };
+        return { success: false, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('github.release.repoPathRequired') };
       }
 
       try {

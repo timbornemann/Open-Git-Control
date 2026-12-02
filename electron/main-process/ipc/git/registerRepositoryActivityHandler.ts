@@ -1,4 +1,7 @@
-import { ipcMain, type IpcMainInvokeEvent } from 'electron';
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeMessage } from '../../nativeMessage';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
+import { type IpcMainInvokeEvent } from 'electron';
 import { createHash } from 'node:crypto';
 import type { GitService } from '../../../GitService';
 import { IpcChannel } from '../../../../src/types/ipcContract';
@@ -11,17 +14,17 @@ import { branchGitFailure, type RepositoryHeadService } from '../../../git/Repos
 type Dependencies = { gitService: Pick<GitService, 'getRepoPath' | 'runner'>; readStoredRepoPaths: () => string[]; heads?: RepositoryHeadService };
 
 export function registerRepositoryActivityHandler({ gitService, readStoredRepoPaths, heads }: Dependencies) {
-  ipcMain.handle(IpcChannel.GitRepositoryChangeSummary, async (event: IpcMainInvokeEvent, requestedPath: unknown, readRequest?: ReadRequest) => {
+  handleNativeRequest(IpcChannel.GitRepositoryChangeSummary, async (event: IpcMainInvokeEvent, requestedPath: unknown, readRequest?: ReadRequest) => {
     const request = beginReadRequest(event, readRequest);
     const deadline = new AbortController();
     const timeout = setTimeout(() => deadline.abort(), 10_000);
     const signal = AbortSignal.any([request.signal, deadline.signal]);
     try {
-      if (typeof requestedPath !== 'string' || !requestedPath.trim()) throw new Error('Repository path is required.');
+      if (typeof requestedPath !== 'string' || !requestedPath.trim()) throw new NativeMessageError('backend.git.repositoryPathRequired');
       const requestedKey = repositoryPathKey(requestedPath);
       const activePath = gitService.getRepoPath();
       const repoPath = [activePath, ...readStoredRepoPaths()].find((candidate) => candidate && repositoryPathKey(candidate) === requestedKey);
-      if (!repoPath) throw new Error('Requested repository is not an open repository.');
+      if (!repoPath) throw new NativeMessageError('backend.repositoryActivityHandler.requestedRepositoryNotOpenRepository');
       const run = (args: string[]) => gitService.runner.run(repoPath, ['--no-optional-locks', ...args], { signal, requestedKind: 'background' });
       // Async even on a cold repository; never select it or run full snapshot/stat work.
       const bare = (await run(['rev-parse', '--is-bare-repository'])).trim() === 'true';
@@ -38,7 +41,9 @@ export function registerRepositoryActivityHandler({ gitService, readStoredRepoPa
         data: { repoPath, changeCount: countPorcelainChanges(raw), checkedAt: Date.now(), statusFingerprint: createHash('sha256').update(raw).digest('hex') },
       };
     } catch (error) {
-      return deadline.signal.aborted ? { success: false, error: 'Repository status check timed out.' } : branchGitFailure(error);
+      return deadline.signal.aborted
+        ? { success: false, error: nativeMessage('backend.repositoryActivityHandler.repositoryStatusCheckTimedOut') }
+        : branchGitFailure(error);
     } finally {
       clearTimeout(timeout);
       request.finish();

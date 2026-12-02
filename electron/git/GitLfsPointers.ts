@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitRunner } from './GitRunner';
 import type { GitRunOptions } from './GitProcessTypes';
 import { parseGitLfsPointer, type GitLfsPointer } from '../../src/shared/ipc/gitLfs';
@@ -17,7 +19,8 @@ export async function readLfsObjectInfo(
   options: GitRunOptions = {},
   allowMissing = false,
 ): Promise<Array<ObjectInfo | null>> {
-  if (expressions.some((value) => !/^(?:[a-f0-9]{40}|[a-f0-9]{64})(?:\^\{\})?$/.test(value))) throw new Error('Invalid Git blob identity.');
+  if (expressions.some((value) => !/^(?:[a-f0-9]{40}|[a-f0-9]{64})(?:\^\{\})?$/.test(value)))
+    throw new NativeMessageError('backend.gitLfsPointers.invalidGitBlobIdentity');
   const result: Array<ObjectInfo | null> = [];
   for (let offset = 0; offset < expressions.length; offset += LFS_OBJECT_BATCH_SIZE) {
     options.signal?.throwIfAborted();
@@ -26,19 +29,19 @@ export async function readLfsObjectInfo(
       ...options,
       input: `${group.join('\n')}\n`,
       maxBytes: 65536,
-      tooLargeMessage: 'Git LFS object metadata exceeded its limit.',
+      tooLargeMessage: nativeMessage('output.gitLfsPointers.gitLFSObjectMetadataExceededLimit'),
     });
     const lines = metadata.toString().trimEnd().split('\n');
-    if (lines.length !== group.length) throw new Error('Invalid Git LFS metadata response.');
+    if (lines.length !== group.length) throw new NativeMessageError('backend.gitLfsPointers.invalidGitLFSMetadataResponse');
     lines.forEach((line, index) => {
       if (line === `${group[index]} missing`) {
-        if (!allowMissing) throw new Error('A Git LFS source object is not available locally.');
+        if (!allowMissing) throw new NativeMessageError('backend.gitLfsPointers.gitLFSSourceObjectNotAvailableLocally');
         result.push(null);
         return;
       }
       const match = /^((?:[a-f0-9]{40}|[a-f0-9]{64})) (blob|tree|commit|tag) (\d+)$/.exec(line);
       if (!match || !Number.isSafeInteger(Number(match[3])) || (!group[index].endsWith('^{}') && match[1] !== group[index]))
-        throw new Error('Invalid Git LFS metadata response.');
+        throw new NativeMessageError('backend.gitLfsPointers.invalidGitLFSMetadataResponse');
       result.push({ oid: match[1], type: match[2] as ObjectInfo['type'], size: Number(match[3]) });
     });
   }
@@ -62,22 +65,23 @@ export async function classifyLfsObjects(repoPath: string, objects: string[], gi
       ...options,
       input: `${candidates.map((info) => info.oid).join('\n')}\n`,
       maxBytes: candidates.length * 1200,
-      tooLargeMessage: 'Git LFS pointer data exceeded its limit.',
+      tooLargeMessage: nativeMessage('output.gitLfsPointers.gitLFSPointerDataExceededLimit'),
     });
     let position = 0;
     for (const candidate of candidates) {
       options.signal?.throwIfAborted();
       const end = data.indexOf(10, position);
-      if (end < 0) throw new Error('Invalid Git LFS batch response.');
+      if (end < 0) throw new NativeMessageError('backend.gitLfsBlobSamples.invalidGitLFSBatchResponse');
       const header = /^([a-f0-9]{40,64}) blob (\d+)$/.exec(data.subarray(position, end).toString());
-      if (!header || header[1] !== candidate.oid) throw new Error('Invalid Git LFS blob response.');
+      if (!header || header[1] !== candidate.oid) throw new NativeMessageError('backend.gitLfsBlobSamples.invalidGitLFSBlobResponse');
       const size = Number(header[2]);
-      if (size !== candidate.size || end + 1 + size >= data.length || data[end + 1 + size] !== 10) throw new Error('Invalid Git LFS pointer size.');
+      if (size !== candidate.size || end + 1 + size >= data.length || data[end + 1 + size] !== 10)
+        throw new NativeMessageError('backend.gitLfsPointers.invalidGitLFSPointerSize');
       const pointer = parseGitLfsPointer(data.subarray(end + 1, end + 1 + size).toString());
       result.set(candidate.oid, pointer);
       position = end + 1 + size + 1;
     }
-    if (position !== data.length) throw new Error('Invalid Git LFS batch response.');
+    if (position !== data.length) throw new NativeMessageError('backend.gitLfsBlobSamples.invalidGitLFSBatchResponse');
   }
   return result;
 }

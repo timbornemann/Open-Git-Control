@@ -351,7 +351,7 @@ describe('registerGithubHandlers fork flow', () => {
     expect(handler).toBeTruthy();
 
     const invalidResult = await handler!({}, { owner: 'acme', repo: 'project', tagName: '   ', releaseName: 'Release 1.3.0' });
-    expect(invalidResult).toEqual({ success: false, error: 'Tag-Name ist erforderlich.' });
+    expect(invalidResult).toEqual({ success: false, error: 'A tag name is required.' });
     expect(createRelease).not.toHaveBeenCalled();
 
     const result = await handler!(
@@ -648,7 +648,7 @@ describe('registerGithubHandlers fork flow', () => {
     await handlers.get('github:logout')!({});
     resolveAuthentication?.(true);
 
-    await expect(pollPromise).resolves.toEqual({ success: false, error: 'GitHub-Anmeldung wurde abgebrochen.' });
+    await expect(pollPromise).resolves.toEqual({ success: false, error: 'GitHub sign-in was cancelled.' });
     expect(saveGithubTokenSecurelyMock).not.toHaveBeenCalled();
     expect(githubService.logout).toHaveBeenCalledTimes(1);
   });
@@ -711,7 +711,7 @@ describe('registerGithubHandlers fork flow', () => {
     await handlers.get('github:cancelAuth')!({});
     resolvePoll?.({ status: 'success', accessToken: 'stale-token' });
 
-    await expect(pollPromise).resolves.toEqual({ success: false, error: 'GitHub-Anmeldung wurde abgebrochen.' });
+    await expect(pollPromise).resolves.toEqual({ success: false, error: 'GitHub sign-in was cancelled.' });
     expect(githubService.cancelPendingAuthentication).toHaveBeenCalledTimes(1);
     expect(githubService.authenticate).not.toHaveBeenCalled();
     expect(saveGithubTokenSecurelyMock).not.toHaveBeenCalled();
@@ -748,7 +748,7 @@ describe('registerGithubHandlers fork flow', () => {
     await handlers.get('github:cancelAuth')!({});
 
     expect(receivedSignal?.aborted).toBe(true);
-    await expect(loginPromise).resolves.toEqual({ success: false, error: 'GitHub-Anmeldung wurde abgebrochen.' });
+    await expect(loginPromise).resolves.toEqual({ success: false, error: 'GitHub sign-in was cancelled.' });
     expect(githubService.cancelPendingAuthentication).toHaveBeenCalledTimes(1);
   });
 
@@ -784,7 +784,7 @@ describe('registerGithubHandlers fork flow', () => {
     githubService.logout();
     resolvePoll?.({ status: 'success', accessToken: 'stale-token' });
 
-    await expect(pollPromise).resolves.toEqual({ success: false, error: 'GitHub-Anmeldung wurde abgebrochen.' });
+    await expect(pollPromise).resolves.toEqual({ success: false, error: 'GitHub sign-in was cancelled.' });
     expect(authenticate).not.toHaveBeenCalled();
     expect(saveGithubTokenSecurelyMock).not.toHaveBeenCalled();
   });

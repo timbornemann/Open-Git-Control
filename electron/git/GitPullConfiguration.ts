@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitPullConfigurationDto, PullMode } from '../../src/types/remoteTransfers';
 import type { Runner } from './remoteTransferModels';
 import { redactGitSensitiveText } from './GitErrorFormatter';
@@ -10,8 +12,8 @@ export function pullStrategyArguments(mode: PullMode, autostash?: boolean): stri
     'no-ff': ['--no-rebase', '--no-ff'],
     'ff-only': ['--ff-only'],
   };
-  if (!Object.hasOwn(flags, mode)) throw new Error('Unsupported pull strategy.');
-  if (autostash !== undefined && typeof autostash !== 'boolean') throw new Error('Invalid pull autostash option.');
+  if (!Object.hasOwn(flags, mode)) throw new NativeMessageError('backend.gitPullConfiguration.unsupportedPullStrategy');
+  if (autostash !== undefined && typeof autostash !== 'boolean') throw new NativeMessageError('backend.gitPullConfiguration.invalidPullAutostashOption');
   return [...flags[mode], ...(autostash ? ['--autostash'] : [])];
 }
 
@@ -22,7 +24,8 @@ export async function readGitPullConfiguration(repoPath: string, git: Pick<Runne
     git.runResult(repoPath, ['config', '--null', '--get-regexp', '^(pull\\.(rebase|ff)|merge\\.ff|branch\\..*\\.(rebase|mergeoptions))$'], { signal }),
   ]);
   for (const result of [head, config]) {
-    if (result.exitCode !== 0 && result.exitCode !== 1) throw new Error(redactGitSensitiveText(result.stderr || 'Could not read Git pull configuration.'));
+    if (result.exitCode !== 0 && result.exitCode !== 1)
+      throw new Error(redactGitSensitiveText(result.stderr || nativeMessage('output.gitPullConfiguration.couldNotReadGitPullConfiguration')));
   }
   const branch = head.exitCode === 0 ? head.stdout.trim() : '';
   const values = new Map<string, string | null>();
@@ -32,7 +35,7 @@ export async function readGitPullConfiguration(repoPath: string, git: Pick<Runne
   }
   const boolean = async (key: string): Promise<'true' | 'false'> => {
     const result = await git.runResult(repoPath, ['config', '--type=bool', '--get', key], { signal });
-    if (result.exitCode !== 0) throw new Error(redactGitSensitiveText(result.stderr || `Could not read ${key}.`));
+    if (result.exitCode !== 0) throw new Error(redactGitSensitiveText(result.stderr || nativeMessage('output.gitPullConfiguration.couldNotReadKey', { key })));
     return result.stdout.trim() === 'true' ? 'true' : 'false';
   };
   const branchKey = `branch.${branch}.rebase`;

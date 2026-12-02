@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'node:crypto';
 import type { GitRunner } from '../git/GitRunner';
 import type { CommitEditGit } from '../git/CommitEditGit';
@@ -27,7 +29,7 @@ import { workSha, type WorkGit } from './plannerWorkInspection';
 
 export type BranchChangeContext = { ownerId: number; signal: AbortSignal; ensureActive(): void; progress?: BranchChangeReporter };
 type ChangePlan = { inspection: BranchChangeInspection; state: BranchChangeState; owner: number; expires: number };
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const message = (error: unknown) => nativeErrorMessage(error);
 export class BranchChangeService {
   private readonly plans = new Map<string, ChangePlan>();
   private readonly cancellations = new Map<string, AbortController>();
@@ -53,7 +55,7 @@ export class BranchChangeService {
   }
   private async cancellable<T>(repo: string, context: BranchChangeContext, run: (scoped: BranchChangeContext) => Promise<T>) {
     const key = `${context.ownerId}:${physicalPathKey(repo)}`;
-    if (this.cancellations.has(key)) throw new Error('Another branch-change operation is running.');
+    if (this.cancellations.has(key)) throw new NativeMessageError('backend.branchChange.anotherBranchChangeOperationRunning');
     const controller = new AbortController();
     this.cancellations.set(key, controller);
     const signal = AbortSignal.any([controller.signal, context.signal]);
@@ -76,11 +78,11 @@ export class BranchChangeService {
       context.ensureActive();
       context.progress?.(message, progress);
     });
-    context.progress?.('Checking worktrees and active Git operations', { phase: 'safety' });
+    context.progress?.(nativeMessage('output.branchChange.checkingWorktreesAndActiveGitOperations'), { phase: 'safety' });
     const blocks = await branchChangeBlocks(git, request.repoPath, state);
     const session = request.sessionId ? (await this.list(request.repoPath, scopedGit)).find((entry) => entry.id === request.sessionId) : undefined;
-    if (request.sessionId && !session) throw new Error('The parked changes are no longer available.');
-    context.progress?.('Checking checkout target', { phase: 'target' });
+    if (request.sessionId && !session) throw new NativeMessageError('backend.branchChange.parkedChangesNoLongerAvailable');
+    context.progress?.(nativeMessage('output.branchChange.checkingCheckoutTarget'), { phase: 'target' });
     let targetSha = state.head;
     let occupiedWorktree: string | undefined;
     if (request.target) {
@@ -93,14 +95,15 @@ export class BranchChangeService {
       const target = await inspectChangeTarget(git, request.repoPath, request.target!, state);
       targetSha = target.sha;
       occupiedWorktree = target.occupied;
-      if (occupiedWorktree) blocks.push('The target branch is checked out in another worktree.');
-    } else if (!session) throw new Error('Choose a checkout target or parked changes.');
+      if (occupiedWorktree) blocks.push(nativeMessage('output.branchChange.targetBranchCheckedOutInAnotherWorktree'));
+    } else if (!session) throw new NativeMessageError('backend.branchChange.chooseCheckoutTargetParkedChanges');
     if (session) {
-      if (physicalPathKey(session.worktree) !== physicalPathKey(state.gitDir)) blocks.push('Restore these changes in their original worktree.');
-      if (state.files.length) blocks.push('Commit or park the current changes before restoring.');
-      if (!session.stashOid || !(await workSha(git, request.repoPath, session.stashOid))) blocks.push('The saved stash is missing.');
+      if (physicalPathKey(session.worktree) !== physicalPathKey(state.gitDir))
+        blocks.push(nativeMessage('output.branchChange.restoreTheseChangesInTheirOriginalWorktree'));
+      if (state.files.length) blocks.push(nativeMessage('output.branchChange.commitParkCurrentChangesBeforeRestoring'));
+      if (!session.stashOid || !(await workSha(git, request.repoPath, session.stashOid))) blocks.push(nativeMessage('output.branchChange.savedStashMissing'));
       if (['applied', 'applying', 'conflict'].includes(session.phase) && request.reviewedRecovery !== true)
-        blocks.push('Review the previous restoration before applying these changes again.');
+        blocks.push(nativeMessage('output.branchChange.reviewPreviousRestorationBeforeApplyingTheseChangesAgain'));
     }
     const targetLabel = request.target?.kind === 'detached' ? request.target.ref : request.target?.branch || state.branch;
     const inspection: BranchChangeInspection = {
@@ -120,7 +123,7 @@ export class BranchChangeService {
       recoveryReviewed: request.reviewedRecovery === true,
       suggestedName: `Branch switch: ${state.branch || state.head.slice(0, 10)} → ${targetLabel} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`,
     };
-    if (session?.stashOid && !blocks.includes('The saved stash is missing.')) {
+    if (session?.stashOid && !blocks.includes(nativeMessage('output.branchChange.savedStashMissing'))) {
       const saved = await savedChangeFiles(git, request.repoPath, session.stashOid);
       inspection.files = saved.files;
       inspection.stashParents = saved.parents;
@@ -134,13 +137,13 @@ export class BranchChangeService {
     context.ensureActive();
     const plan = this.plans.get(id);
     if (!plan || plan.owner !== context.ownerId || plan.expires < Date.now() || physicalPathKey(repo) !== physicalPathKey(plan.inspection.repoPath))
-      throw new Error('The branch-change preview expired. Review the changes again.');
+      throw new NativeMessageError('backend.branchChange.branchChangePreviewExpiredReviewChangesAgain');
     if (plan.inspection.blocks.length) throw new Error(plan.inspection.blocks.join('\n'));
     const state = await readBranchChangeState(git, repo, context.progress);
     if (state.digest !== plan.state.digest || (await branchChangeBlocks(git, repo, state)).length)
-      throw new Error('The working state changed. Review the branch change again.');
+      throw new NativeMessageError('backend.branchChange.workingStateChangedReviewBranchChangeAgain');
     if (plan.inspection.target && (await inspectChangeTarget(git, repo, plan.inspection.target, state)).sha !== plan.inspection.targetSha)
-      throw new Error('The checkout target changed. Review it again.');
+      throw new NativeMessageError('backend.branchChange.checkoutTargetChangedReviewItAgain');
     this.plans.delete(id);
     return plan;
   }
@@ -169,7 +172,7 @@ export class BranchChangeService {
         plan.inspection.target.branch !== expected.branch ||
         plan.inspection.targetSha !== expected.sha)
     )
-      throw new Error('The branch-change choice does not match the task checkout.');
+      throw new NativeMessageError('backend.branchChange.branchChangeChoiceDoesNotMatchTaskCheckout');
     if (
       !plan.inspection.target ||
       !['carry', 'park'].includes(request.mode) ||
@@ -178,7 +181,7 @@ export class BranchChangeService {
       /[\0\r\n]/.test(request.name) ||
       request.name.length > 500
     )
-      throw new Error('Invalid branch-change choice.');
+      throw new NativeMessageError('backend.branchChange.invalidBranchChangeChoice');
     const repo = request.repoPath;
     let session: ParkedBranchChange | undefined;
     let switched = false;
@@ -196,10 +199,10 @@ export class BranchChangeService {
         };
         await this.store.save(repo, session);
         context.ensureActive();
-        context.progress?.('Saving reviewed changes', { phase: 'stash' });
+        context.progress?.(nativeMessage('output.branchChange.savingReviewedChanges'), { phase: 'stash' });
         await git.run(repo, ['stash', 'push', '--include-untracked', '-m', `[OGC:${session.id}] ${session.name}`], { ignoreAbort: true });
         const entry = (await changeStashes(git, repo)).find((entry) => entry.subject.includes(`[OGC:${session!.id}]`));
-        if (!entry) throw new Error('Git did not create the expected stash.');
+        if (!entry) throw new NativeMessageError('backend.branchChange.gitDidNotCreateExpectedStash');
         session.stashOid = entry.oid;
         session.phase = 'stashed';
         await this.store.save(repo, session);
@@ -208,10 +211,10 @@ export class BranchChangeService {
       context.ensureActive();
       const clean = await readBranchChangeState(git, repo);
       if (clean.files.length || clean.head !== plan.state.head || clean.branch !== plan.state.branch || (await branchChangeBlocks(git, repo, clean)).length)
-        throw new Error('The working state changed before checkout. The stash is retained.');
+        throw new NativeMessageError('backend.branchChange.workingStateChangedBeforeCheckoutStashRetained');
       if ((await inspectChangeTarget(git, repo, plan.inspection.target, clean)).sha !== plan.inspection.targetSha)
-        throw new Error('The checkout target changed. The stash is retained.');
-      context.progress?.('Switching branch', { phase: 'checkout' });
+        throw new NativeMessageError('backend.branchChange.checkoutTargetChangedStashRetained');
+      context.progress?.(nativeMessage('output.branchChange.switchingBranch'), { phase: 'checkout' });
       await git.run(repo, changeCheckoutArgs(plan.inspection.target), { ignoreAbort: true });
       switched = true;
       if (session) {
@@ -220,7 +223,7 @@ export class BranchChangeService {
       }
       context.ensureActive();
       if ((await workSha(git, repo, 'HEAD')) !== plan.inspection.targetSha)
-        throw new Error('The target revision changed during checkout. Review the saved changes before restoring.');
+        throw new NativeMessageError('backend.branchChange.targetRevisionChangedDuringCheckoutReviewSavedChanges');
       if (session && request.mode === 'carry') return this.applyLocked(repo, session, git, context, true);
       return { switched: true, restored: !session, session, conflicts: [] };
     } catch (error) {
@@ -253,7 +256,7 @@ export class BranchChangeService {
           currentWorktree: physicalPathKey(entry.worktree) === physicalPathKey(gitDir),
           ...(found
             ? { stashOid: found.oid, phase: entry.phase === 'preparing' ? ('stashed' as const) : entry.phase }
-            : { error: 'The saved stash is missing.' }),
+            : { error: nativeMessage('backend.branchChange.savedStashMissing') }),
         };
       })
       .sort((a, b) => b.createdAt - a.createdAt);
@@ -272,7 +275,7 @@ export class BranchChangeService {
             session.phase !== plan.inspection.session?.phase ||
             (['applied', 'applying', 'conflict'].includes(session.phase) && !plan.inspection.recoveryReviewed)
           )
-            throw new Error('Review the restoration state before applying again.');
+            throw new NativeMessageError('backend.branchChange.reviewRestorationStateBeforeApplyingAgain');
           return this.applyLocked(repo, session, safeBranchChangeGit(git), scoped, false);
         },
         context.signal,
@@ -289,16 +292,16 @@ export class BranchChangeService {
     context.ensureActive();
     const current = await readBranchChangeState(git, repo);
     if (current.files.length || physicalPathKey(current.gitDir) !== physicalPathKey(session.worktree) || (await branchChangeBlocks(git, repo, current)).length)
-      throw new Error('The worktree is not ready to restore the saved changes.');
+      throw new NativeMessageError('backend.branchChange.worktreeNotReadyRestoreSavedChanges');
     const stack = await changeStashes(git, repo);
     if (!session.stashOid || !stack.some((entry) => entry.oid === session.stashOid && entry.subject.includes(`[OGC:${session.id}]`)))
-      throw new Error('The saved stash is missing.');
+      throw new NativeMessageError('backend.branchChange.savedStashMissing');
     session.phase = 'applying';
     session.currentBranch = current.branch;
     session.currentHead = current.head;
     delete session.error;
     await this.store.save(repo, session);
-    context.progress?.('Restoring changes and staged state', { phase: 'restore' });
+    context.progress?.(nativeMessage('output.branchChange.restoringChangesAndStagedState'), { phase: 'restore' });
     try {
       await git.run(repo, ['stash', 'apply', '--index', session.stashOid], { ignoreAbort: true });
     } catch (error) {
@@ -315,14 +318,15 @@ export class BranchChangeService {
       try {
         await verifyRestoredChange(git, repo, session.stashOid, current.head);
       } catch {
-        throw new Error('Changes restored. The resulting state could not be verified, so the backup was retained.');
+        throw new NativeMessageError('backend.branchChange.changesRestoredResultingStateCouldNotVerifiedSo');
       }
-      context.progress?.('Removing the restored backup', { phase: 'cleanup' });
+      context.progress?.(nativeMessage('output.branchChange.removingRestoredBackup'), { phase: 'cleanup' });
       const latest = await changeStashes(git, repo);
       const own = latest.filter((entry) => entry.oid === session.stashOid && entry.subject.includes(`[OGC:${session.id}]`));
       if (workDigest(stack) !== workDigest(latest) || own.length !== 1)
-        throw new Error('Changes restored. The stash stack changed, so the backup was retained.');
-      if ((await workSha(git, repo, own[0].ref)) !== session.stashOid) throw new Error('Changes restored. The backup could not be safely removed.');
+        throw new NativeMessageError('backend.branchChange.changesRestoredStashStackChangedSoBackupRetained');
+      if ((await workSha(git, repo, own[0].ref)) !== session.stashOid)
+        throw new NativeMessageError('backend.branchChange.changesRestoredBackupCouldNotSafelyRemoved');
       await git.run(repo, ['stash', 'drop', own[0].ref], { ignoreAbort: true });
       await this.store.remove(repo, session.id);
       return { switched, restored: true, conflicts: [] };

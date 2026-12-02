@@ -1,3 +1,5 @@
+import { nativeMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { app } from 'electron';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -25,16 +27,16 @@ export async function clearInactiveHttpCache(): Promise<void> {
   if (fs.existsSync(marker)) {
     const owner = readStorageJson(root, marker) as { version: number; application: string; purpose: string };
     if (owner.version !== 1 || owner.application !== 'Open-Git-Control' || owner.purpose !== 'http-cache-maintenance')
-      throw new Error('Unclear cache maintenance ownership.');
+      throw new NativeMessageError('backend.inactiveHttpCache.unclearCacheMaintenanceOwnership');
   } else {
-    if (fs.readdirSync(profile).length) throw new Error('Unrecognized cache maintenance profile; existing data was preserved.');
+    if (fs.readdirSync(profile).length) throw new NativeMessageError('backend.inactiveHttpCache.unrecognizedCacheMaintenanceProfileExistingDataPreserved');
     writeTextFileAtomically(marker, JSON.stringify({ version: 1, application: 'Open-Git-Control', purpose: 'http-cache-maintenance' }), root);
   }
   const release = leaseStorage(source);
   try {
     // Recover an interrupted directory handoff before accepting a new one.
     if (fs.existsSync(staged)) {
-      if (fs.existsSync(source)) throw new Error('Interrupted HTTP cache handoff has two backends; existing data was preserved.');
+      if (fs.existsSync(source)) throw new NativeMessageError('backend.inactiveHttpCache.interruptedHTTPCacheHandoffHasTwoBackendsExisting');
       fs.renameSync(staged, source);
     }
     if (!fs.existsSync(source)) return;
@@ -63,10 +65,10 @@ export async function clearInactiveHttpCache(): Promise<void> {
     try {
       assertManagedPath(root, staged);
       assertManagedPath(root, source);
-      if (fs.existsSync(source)) throw new Error('HTTP cache location changed during maintenance; staged data was preserved.');
+      if (fs.existsSync(source)) throw new NativeMessageError('backend.inactiveHttpCache.httpCacheLocationChangedDuringMaintenanceStagedData');
       fs.renameSync(staged, source);
     } catch (error) {
-      failure = new Error('HTTP cache handoff needs recovery; staged data was preserved.', { cause: error });
+      failure = new Error(nativeMessage('backend.inactiveHttpCache.httpCacheHandoffNeedsRecoveryStagedDataPreserved'), { cause: error });
     }
     if (failure) throw failure;
   } finally {

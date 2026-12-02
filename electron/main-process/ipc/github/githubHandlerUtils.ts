@@ -1,3 +1,4 @@
+import { nativeMessage } from '../../nativeMessage';
 import type { GitHubService } from '../../../GitHubService';
 import { getGithubErrorStatus, getGithubRawErrorMessage, getGithubUserFacingErrorMessage } from '../../../github/githubErrorUtils';
 
@@ -52,5 +53,5 @@ export function normalizePrState(state: string): GithubPrState {
 }
 
 export function assertGithubAuthenticated(githubService: GitHubService): { success: false; error: string } | null {
-  return githubService.isAuthenticated() ? null : { success: false, error: 'Not authenticated' };
+  return githubService.isAuthenticated() ? null : { success: false, error: nativeMessage('backend.gitHub.notAuthenticated') };
 }

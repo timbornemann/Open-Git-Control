@@ -84,7 +84,7 @@ describe('release target publication with real Git', { timeout: 30_000 }, () => 
     expect(state).toMatchObject({ ahead: 1, behind: 1, remoteSha: remoteCommit, canPush: false, canReleaseRemote: true });
     expect(fs.existsSync(path.join(r.repo, '.git', 'FETCH_HEAD'))).toBe(false);
     await expect(r.workflow.create(r.event, { ...r.params, targetInspection: { id: state.inspectionId, mode: 'push-local' } })).rejects.toThrow(
-      'synchronisieren',
+      'Synchronize them manually',
     );
     expect(r.createRelease).not.toHaveBeenCalled();
   });
@@ -107,7 +107,7 @@ describe('release target publication with real Git', { timeout: 30_000 }, () => 
     await r.commit('unpublished');
     await r.run(['remote', 'set-url', '--add', '--push', 'origin', 'https://github.com/other/project.git']);
     const state = await r.workflow.inspect(r.event, r.params);
-    expect(state).toMatchObject({ canPush: false, canReleaseRemote: true, pushBlockedReason: expect.stringContaining('Push-URLs') });
+    expect(state).toMatchObject({ canPush: false, canReleaseRemote: true, pushBlockedReason: expect.stringContaining('push URLs') });
     await r.workflow.create(r.event, { ...r.params, targetInspection: { id: state.inspectionId, mode: 'remote' } });
     expect(r.createRelease).toHaveBeenCalledOnce();
   });
@@ -122,7 +122,7 @@ describe('release target publication with real Git', { timeout: 30_000 }, () => 
       fs.chmodSync(hook, 0o755);
     }
     const release = failure === 'busy' ? beginCommitProtection(r.repo) : null;
-    const reason = { secret: 'Secret detected', hook: 'release-test-hook-rejected', busy: 'Schreiboperation' }[failure];
+    const reason = { secret: 'Secret detected', hook: 'release-test-hook-rejected', busy: 'A write operation' }[failure];
     try {
       await expect(r.create('push-local')).rejects.toThrow(reason);
     } finally {
@@ -136,7 +136,7 @@ describe('release target publication with real Git', { timeout: 30_000 }, () => 
     const r = await releaseRepository();
     const sha = await r.commit('unpublished');
     r.createRelease.mockRejectedValue(new Error('GitHub unavailable'));
-    await expect(r.create('push-local')).rejects.toThrow('Commits wurden gepusht');
+    await expect(r.create('push-local')).rejects.toThrow('The commits were pushed');
     expect(await r.run(['rev-parse', 'main'], r.remote)).toBe(sha);
   });
 
@@ -157,7 +157,7 @@ describe('release target publication with real Git', { timeout: 30_000 }, () => 
     const r = await releaseRepository();
     await r.create('remote', { ...r.params, targetCommitish: r.initial });
     const local = await r.commit('unpublished');
-    await expect(r.workflow.inspect(r.event, { ...r.params, targetCommitish: local })).rejects.toThrow('nicht verfügbar');
+    await expect(r.workflow.inspect(r.event, { ...r.params, targetCommitish: local })).rejects.toThrow('unavailable on GitHub');
     expect(r.createRelease).toHaveBeenCalledOnce();
   });
 
@@ -178,26 +178,26 @@ describe('release target publication with real Git', { timeout: 30_000 }, () => 
     await r.create('remote', { ...r.params, targetCommitish: 'refs/tags/published' });
     expect(r.createRelease).toHaveBeenCalledWith(expect.objectContaining({ targetCommitish: r.initial }));
     await r.run(['tag', 'local-only']);
-    await expect(r.workflow.inspect(r.event, { ...r.params, targetCommitish: 'local-only' })).rejects.toThrow('nicht verfügbar');
+    await expect(r.workflow.inspect(r.event, { ...r.params, targetCommitish: 'local-only' })).rejects.toThrow('unavailable on GitHub');
   });
 
   it('does not resolve an unpublished detached HEAD through the remote default branch', async () => {
     const r = await releaseRepository();
     const sha = await r.commit('unpublished');
     await r.run(['checkout', '--detach', sha]);
-    await expect(r.workflow.inspect(r.event, { ...r.params, targetCommitish: 'HEAD' })).rejects.toThrow('nicht verfügbar');
+    await expect(r.workflow.inspect(r.event, { ...r.params, targetCommitish: 'HEAD' })).rejects.toThrow('unavailable on GitHub');
   });
 
   it('resolves relative commits locally and does not confuse explicit branch and tag names', async () => {
     const r = await releaseRepository();
     await r.commit('unpublished first');
     await r.commit('unpublished second');
-    await expect(r.workflow.inspect(r.event, { ...r.params, targetCommitish: 'HEAD~1' })).rejects.toThrow('nicht verfügbar');
+    await expect(r.workflow.inspect(r.event, { ...r.params, targetCommitish: 'HEAD~1' })).rejects.toThrow('unavailable on GitHub');
     await r.create('remote', { ...r.params, targetCommitish: 'HEAD~2' });
     expect(r.createRelease).toHaveBeenCalledWith(expect.objectContaining({ targetCommitish: r.initial }));
     await r.run(['tag', 'tag-only', r.initial]);
     await r.run(['push', r.remote, 'refs/tags/tag-only']);
-    await expect(r.workflow.inspect(r.event, { ...r.params, targetCommitish: 'refs/heads/tag-only' })).rejects.toThrow('Ziel-Branch');
+    await expect(r.workflow.inspect(r.event, { ...r.params, targetCommitish: 'refs/heads/tag-only' })).rejects.toThrow('The target branch does not exist');
   });
 
   it('does not include other tags even when followTags is configured', async () => {
@@ -216,7 +216,7 @@ describe('release target publication with real Git', { timeout: 30_000 }, () => 
       r.githubService.getAuthenticationGeneration.mockReturnValue(2);
       return null;
     });
-    await expect(r.create('push-local')).rejects.toThrow('Release-Zustand');
+    await expect(r.create('push-local')).rejects.toThrow('The release state changed');
     expect(r.pushGuard.requirePushSecretScanApproval).toHaveBeenCalledOnce();
     expect(r.createRelease).not.toHaveBeenCalled();
     expect(await r.run(['rev-parse', 'main'], r.remote)).toBe(r.initial);
@@ -253,7 +253,7 @@ describe('release target publication with real Git', { timeout: 30_000 }, () => 
     );
     vi.useFakeTimers();
     try {
-      const result = expect(r.workflow.inspect(r.event, r.params)).rejects.toThrow('60 Sekunden');
+      const result = expect(r.workflow.inspect(r.event, r.params)).rejects.toThrow('60 seconds');
       await vi.waitFor(() => expect(networkSignal).toBeDefined());
       await vi.advanceTimersByTimeAsync(60_001);
       await result;

@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import * as path from 'path';
 import { parseAllDocuments } from 'yaml';
@@ -40,7 +42,7 @@ export async function discoverLocalHostingWorkflows(repoPath: string, provider: 
       const handle = await fs.promises.open(target, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
       try {
         const stat = await handle.stat();
-        if (!stat.isFile()) throw new Error('Not a regular workflow file.');
+        if (!stat.isFile()) throw new NativeMessageError('backend.hostingLocalWorkflows.notRegularWorkflowFile');
         if (stat.size > MAX_FILE_BYTES || totalBytes + stat.size > MAX_TOTAL_BYTES) {
           issue(filePath, 'too-large');
           return null;
@@ -74,12 +76,13 @@ export async function discoverLocalHostingWorkflows(repoPath: string, provider: 
         // Preserve GitLab references as data; do not resolve their targets.
         customTags: provider === 'gitlab' ? [{ tag: '!reference', collection: 'seq', resolve: (value) => value }] : [],
       });
-      if (!documents.length || documents.length > (provider === 'gitlab' ? 2 : 1)) throw new Error('Invalid workflow document count.');
+      if (!documents.length || documents.length > (provider === 'gitlab' ? 2 : 1))
+        throw new NativeMessageError('backend.hostingLocalWorkflows.invalidWorkflowDocumentCount');
       let config: Map<unknown, unknown> | null = null;
       for (const document of documents) {
-        if (document.errors.length || document.warnings.length) throw new Error('Invalid workflow YAML.');
+        if (document.errors.length || document.warnings.length) throw new NativeMessageError('backend.hostingLocalWorkflows.invalidWorkflowYAML');
         const value: unknown = document.toJS({ mapAsMap: true, maxAliasCount: 20 });
-        if (!(value instanceof Map)) throw new Error('Workflow configuration must be a mapping.');
+        if (!(value instanceof Map)) throw new NativeMessageError('backend.hostingLocalWorkflows.workflowConfigurationMustMapping');
         config = value;
       }
       return config;
@@ -118,7 +121,8 @@ export async function discoverLocalHostingWorkflows(repoPath: string, provider: 
   } else if (provider === 'bitbucket-cloud' && (await exists('bitbucket-pipelines.yml'))) {
     const config = await read('bitbucket-pipelines.yml');
     const pipelines = map(config?.get('pipelines'));
-    if (pipelines.has('default')) add({ id: 'default', name: 'Default pipeline', filePath: 'bitbucket-pipelines.yml' });
+    if (pipelines.has('default'))
+      add({ id: 'default', name: nativeMessage('output.hostingLocalWorkflows.defaultPipeline'), filePath: 'bitbucket-pipelines.yml' });
     for (const [id, value] of map(pipelines.get('custom'))) {
       if (typeof id === 'string' && id.trim() && id !== 'default' && (Array.isArray(value) || value instanceof Map))
         add({ id, name: id, filePath: 'bitbucket-pipelines.yml' });
@@ -153,8 +157,9 @@ export async function getLocalHostingWorkflows(
   const generation = hostingService.generation(input.repository.connectionId);
   const repoGeneration = repoJobRegistry.getGeneration();
   return discoverLocalHostingWorkflows(repoPath, hostingService.connection(input.repository.connectionId).provider, () => {
-    if (repositoryPathKey(authorize()) !== repositoryPathKey(repoPath)) throw new Error('The local workflow repository changed.');
+    if (repositoryPathKey(authorize()) !== repositoryPathKey(repoPath))
+      throw new NativeMessageError('backend.hostingLocalWorkflows.localWorkflowRepositoryChanged');
     if (generation !== hostingService.generation(input.repository.connectionId) || repoGeneration !== repoJobRegistry.getGeneration())
-      throw new Error('The repository or hosting account changed while reading workflows.');
+      throw new NativeMessageError('backend.hostingLocalWorkflows.repositoryHostingAccountChangedWhileReadingWorkflows');
   });
 }

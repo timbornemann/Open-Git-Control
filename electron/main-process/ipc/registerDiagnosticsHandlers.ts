@@ -1,5 +1,6 @@
-import { nativeMessage } from '../nativeMessage';
-import { clipboard, ipcMain } from 'electron';
+import { handleNativeRequest } from '../handleNativeRequest';
+import { nativeMessage, nativeErrorMessage } from '../nativeMessage';
+import { clipboard } from 'electron';
 import { IpcChannel } from '../../../src/types/ipcContract';
 
 type RegisterDiagnosticsHandlersDeps = {
@@ -14,7 +15,7 @@ type RegisterDiagnosticsHandlersDeps = {
 
 export function registerDiagnosticsHandlers({ buildDiagnosticsReport }: RegisterDiagnosticsHandlersDeps): void {
   // Sender validation restricts this native operation to the trusted app window.
-  ipcMain.handle(IpcChannel.ClipboardWriteText, async (_event, text: unknown) => {
+  handleNativeRequest(IpcChannel.ClipboardWriteText, async (_event, text: unknown) => {
     if (typeof text !== 'string' || !text || Buffer.byteLength(text, 'utf8') > 8 * 1024 ** 2) {
       return { success: false, error: nativeMessage('diagnostics.clipboardSize') };
     }
@@ -25,12 +26,12 @@ export function registerDiagnosticsHandlers({ buildDiagnosticsReport }: Register
       return { success: false, error: nativeMessage('diagnostics.clipboardFailed') };
     }
   });
-  ipcMain.handle(IpcChannel.DiagnosticsReport, async () => {
+  handleNativeRequest(IpcChannel.DiagnosticsReport, async () => {
     try {
       const data = await buildDiagnosticsReport();
       return { success: true, data };
     } catch (error: any) {
-      return { success: false, error: error?.message || nativeMessage('diagnostics.createFailed') };
+      return { success: false, error: (error instanceof Error ? nativeErrorMessage(error) : error?.message) || nativeMessage('diagnostics.createFailed') };
     }
   });
 }

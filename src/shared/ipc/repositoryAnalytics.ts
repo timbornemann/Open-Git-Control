@@ -111,6 +111,7 @@ export type RepositoryAnalyticsSnapshot = {
   project: AnalyticsProject;
   comparison: AnalyticsComparison | null;
   warnings: string[];
+  warningKeys?: string[];
 };
 export type AnalyticsRequest = { repoPath: string; filters: AnalyticsFilters; readRequest?: ReadRequest };
 export type AnalyticsProgress = {

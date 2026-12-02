@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { CommitEditGit } from './CommitEditGit';
 import { CHECK_PREFIX, CommitEditBlockedError } from './commitMessageEditInspection';
 import { assertSafeGitRemoteTransport } from './GitRemoteTransportSafety';
@@ -16,8 +18,9 @@ export async function verifyUnpublished(
     for (const flags of [[], ['--push']]) {
       const urls = await git.run(repo, ['remote', 'get-url', ...flags, '--all', name]);
       for (const url of urls.split('\n').filter(Boolean)) {
-        if (url.startsWith('-') || /[\0\r\n]/.test(url)) throw new Error('Unsupported remote URL for publication verification.');
-        assertSafeGitRemoteTransport(url, 'Unsupported remote URL for publication verification.');
+        if (url.startsWith('-') || /[\0\r\n]/.test(url))
+          throw new NativeMessageError('backend.commitMessageEditRemotes.unsupportedRemoteURLPublicationVerification');
+        assertSafeGitRemoteTransport(url, nativeMessage('output.commitMessageEditRemotes.unsupportedRemoteURLPublicationVerification'));
         targets.add(url);
       }
     }
@@ -65,11 +68,13 @@ export async function verifyUnpublished(
         .map((line) => line.replace(prefix, ''))
         .sort()
         .join('\n');
-      if (fetched !== expected) throw new CommitEditBlockedError('incomplete', 'Remote refs changed or could not be fetched completely.');
+      if (fetched !== expected)
+        throw new CommitEditBlockedError('incomplete', nativeMessage('backend.commitMessageEditRemotes.remoteRefsChangedCouldNotFetchedCompletely'));
       const containing = await git.run(repo, ['for-each-ref', `--contains=${hash}`, '--format=%(refname)', prefix], options);
-      if (containing) throw new CommitEditBlockedError('published', 'A remote branch or tag contains this commit.');
+      if (containing) throw new CommitEditBlockedError('published', nativeMessage('backend.commitMessageEditRemotes.remoteBranchTagContainsCommit'));
     } catch (error) {
-      if (!signal.aborted && controller.signal.aborted) throw new Error('Remote verification timed out. No commit was changed.');
+      if (!signal.aborted && controller.signal.aborted)
+        throw new NativeMessageError('backend.commitMessageEditRemotes.remoteVerificationTimedOutNoCommitChanged');
       throw error;
     } finally {
       clearTimeout(timer);

@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as os from 'node:os';
@@ -13,7 +14,8 @@ import { physicalPathKey } from './RepositoryCommonDirectory';
 function lockCleanupHeads(commonDir: string, gitDir: string) {
   const worktreesDir = path.join(commonDir, 'worktrees');
   const registered = fs.existsSync(worktreesDir) ? fs.readdirSync(worktreesDir).map((name) => path.join(worktreesDir, name)) : [];
-  if (registered.some((directory) => fs.lstatSync(directory).isSymbolicLink())) throw new Error('Refusing to lock a redirected worktree registration.');
+  if (registered.some((directory) => fs.lstatSync(directory).isSymbolicLink()))
+    throw new NativeMessageError('backend.branchCleanupDeletion.refusingLockRedirectedWorktreeRegistration');
   // Git may report the same directory through OS aliases (8.3 paths, /var, junctions).
   const directories = [...new Map([commonDir, gitDir, ...registered].map((directory) => [physicalPathKey(directory), directory])).values()];
   const owned: string[] = [];

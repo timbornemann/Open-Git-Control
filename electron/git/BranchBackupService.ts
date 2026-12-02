@@ -1,3 +1,5 @@
+import { nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import type {
@@ -198,13 +200,13 @@ export class BranchBackupService {
 
   async chooseDirectory(directory: string): Promise<BranchBackupOverview> {
     const canonical = await fs.realpath(directory);
-    if (!(await fs.stat(canonical)).isDirectory()) throw new Error('Choose a backup directory.');
+    if (!(await fs.stat(canonical)).isDirectory()) throw new NativeMessageError('backend.branchBackup.chooseBackupDirectory');
     for (const repo of this.localRepositories()) {
       const real = await fs.realpath(repo).catch(() => path.resolve(repo));
-      if (withinDirectory(real, canonical)) throw new Error('The backup directory must be outside the local repositories.');
+      if (withinDirectory(real, canonical)) throw new NativeMessageError('backend.branchBackup.backupDirectoryMustOutsideLocalRepositories');
     }
     const insideGit = await this.git.runResult(canonical, ['rev-parse', '--git-dir'], branchReadOptions()).catch(() => null);
-    if (insideGit?.exitCode === 0) throw new Error('Choose a directory outside Git repositories.');
+    if (insideGit?.exitCode === 0) throw new NativeMessageError('backend.branchBackup.chooseDirectoryOutsideGitRepositories');
     const defaultLocation = await fs.realpath(this.defaultDirectory).catch(() => this.defaultDirectory);
     return this.change((current) => ({ ...current, directory: path.relative(defaultLocation, canonical) ? canonical : null }));
   }
@@ -260,7 +262,7 @@ export class BranchBackupService {
 
   private requireRepository(requested: string) {
     const repo = this.localRepositories().find((entry) => repositoryPathKey(entry) === repositoryPathKey(requested));
-    if (!repo) throw new Error('Choose a registered local repository.');
+    if (!repo) throw new NativeMessageError('backend.branchBackup.chooseRegisteredLocalRepository');
     return repo;
   }
 
@@ -354,7 +356,7 @@ export class BranchBackupService {
     const directory = preferences.directory ?? this.defaultDirectory;
     status.verifiedAt = this.verifiedTimes.get(repo.key) ?? null;
     if (!preferences.directory && [await fs.realpath(repoPath), repo.gitDir, repo.commonDir].some((base) => withinDirectory(base, this.defaultDirectory))) {
-      throw new Error('The default backup directory is inside this repository. Choose another destination.');
+      throw new NativeMessageError('backend.branchBackup.defaultBackupDirectoryInsideRepositoryChooseAnotherDestination');
     }
     const root = await this.target(preferences, true);
     const versions = await this.bundles.versions(root, repo);
@@ -379,14 +381,14 @@ export class BranchBackupService {
   async previewRemoval(selection: BranchBackupRemoval): Promise<RemovalPreview> {
     await this.ready;
     if (!branchBundleRepositoryKey.test(selection.repositoryKey) || (selection.versionId !== undefined && !branchBundleId.test(selection.versionId))) {
-      throw new Error('Choose a managed backup version.');
+      throw new NativeMessageError('backend.branchBackup.chooseManagedBackupVersion');
     }
     const root = await this.target(this.preferences);
     const rootKey = await recoveryDirectoryKey(root);
     const versions = await this.bundles.versionsByKey(root, selection.repositoryKey);
     const keep = selection.versionId === undefined ? versions[0] : undefined;
     const remove = selection.versionId === undefined ? versions.slice(1) : versions.filter((version) => version.id === selection.versionId);
-    if (!remove.length) throw new Error('The selected backup versions are no longer available.');
+    if (!remove.length) throw new NativeMessageError('backend.branchBackup.selectedBackupVersionsNoLongerAvailable');
     let owner = versions.find((version) => version.repoPath)?.repoPath ?? null;
     if (!owner) {
       for (const repo of this.localRepositories()) {
@@ -419,15 +421,15 @@ export class BranchBackupService {
         current.keep?.identity !== approved.keep?.identity ||
         signature(current.remove) !== signature(approved.remove)
       )
-        throw new Error('The backup selection changed. Review it again.');
+        throw new NativeMessageError('backend.branchBackup.backupSelectionChangedReviewItAgain');
       if (current.keep) {
         if (!(await this.bundles.isIntact(current.keep, this.controller.signal))) {
-          throw new Error('The newest backup failed its integrity check. Create a new verified backup before cleaning up earlier versions.');
+          throw new NativeMessageError('backend.branchBackup.newestBackupFailedIntegrityCheckCreateNewVerified');
         }
         const newest = (await this.bundles.versionsByKey(current.root, current.selection.repositoryKey))[0];
-        if (newest?.identity !== current.keep.identity) throw new Error('The backup selection changed. Review it again.');
+        if (newest?.identity !== current.keep.identity) throw new NativeMessageError('backend.branchBackup.backupSelectionChangedReviewItAgain');
       }
-      if ((await recoveryDirectoryKey(current.root)) !== current.rootKey) throw new Error('The backup directory changed.');
+      if ((await recoveryDirectoryKey(current.root)) !== current.rootKey) throw new NativeMessageError('backend.branchBackup.backupDirectoryChanged');
       await this.bundles.removeVersions(current.root, current.remove);
       const latest = (await this.bundles.versionsByKey(current.root, current.selection.repositoryKey))[0];
       await this.rememberVerification(this.preferences.directory ?? this.defaultDirectory, current.selection.repositoryKey, latest?.verifiedAt ?? null);
@@ -445,7 +447,7 @@ export class BranchBackupService {
   }
 }
 
-const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorMessage = (error: unknown) => nativeErrorMessage(error);
 const versionSummaries = (versions: BranchBundle[]) => versions.map(({ id, verifiedAt, bytes }) => ({ id, verifiedAt, bytes }));
 
 /** Read the Git directories without launching Git for every settings refresh. */
@@ -458,11 +460,11 @@ async function localBackupKey(repoPath: string): Promise<string> {
   let gitDir = dotGit;
   if (dotGitStat?.isFile()) {
     const pointer = (await readRepositoryFileBytes(dotGit, 4096)).data.toString('utf8').replace(/\r?\n$/, '');
-    if (!pointer.startsWith('gitdir: ')) throw new Error('Invalid Git directory pointer.');
+    if (!pointer.startsWith('gitdir: ')) throw new NativeMessageError('backend.branchBackup.invalidGitDirectoryPointer');
     gitDir = path.resolve(repoPath, pointer.slice(8));
   } else if (!dotGitStat) {
     await fs.stat(path.join(repoPath, 'HEAD'));
-    if (!(await fs.stat(path.join(repoPath, 'objects'))).isDirectory()) throw new Error('Invalid Git object directory.');
+    if (!(await fs.stat(path.join(repoPath, 'objects'))).isDirectory()) throw new NativeMessageError('backend.branchBackup.invalidGitObjectDirectory');
     gitDir = repoPath;
   }
   const common = await readRepositoryFileBytes(path.join(gitDir, 'commondir'), 4096).catch((error: unknown) => {

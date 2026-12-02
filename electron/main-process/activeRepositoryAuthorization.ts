@@ -1,15 +1,9 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'path';
 
 export const repositoryPathKey = (value: string): string => {
   const resolved = path.resolve(value);
   return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
-};
-
-const formatDiagnosticValue = (value: string): string => JSON.stringify(value || '(not provided)');
-
-const formatAuthorizationError = (requestedPath: string, activePath: string, action?: string): string => {
-  const actionContext = action ? ` while handling ${formatDiagnosticValue(action)}` : '';
-  return `Requested repository is not the active repository${actionContext}. Requested repository: ${formatDiagnosticValue(requestedPath)}. Active repository: ${formatDiagnosticValue(activePath)}.`;
 };
 
 /**
@@ -20,8 +14,13 @@ const formatAuthorizationError = (requestedPath: string, activePath: string, act
 export function requireActiveRepositoryPath(requestedRepoPath: unknown, activeRepoPath: string | null | undefined, action?: string): string {
   const activePath = String(activeRepoPath || '').trim();
   if (!activePath) {
-    const actionContext = action ? ` while handling ${formatDiagnosticValue(action)}` : '';
-    throw new Error(`No repository selected${actionContext}. Requested repository: ${formatDiagnosticValue(String(requestedRepoPath || '').trim())}.`);
+    const requested = String(requestedRepoPath || '').trim();
+    if (requested) {
+      const key = action ? 'authorization.noActiveForAction' : 'authorization.noActive';
+      throw new NativeMessageError(key, { requested: JSON.stringify(requested), action: JSON.stringify(action || '') });
+    }
+    const key = action ? 'authorization.noPathsForAction' : 'authorization.noPaths';
+    throw new NativeMessageError(key, { action: JSON.stringify(action || '') });
   }
 
   const requestedPath = String(requestedRepoPath || activePath).trim();
@@ -35,7 +34,8 @@ export function requireActiveRepositoryPath(requestedRepoPath: unknown, activeRe
   const escapesActiveRepository = relativeToActive === '..' || relativeToActive.startsWith(`..${path.sep}`) || path.isAbsolute(relativeToActive);
   const identifiesActiveRepository = requestedKey === activeKey || (relativeToActive.length > 0 && !escapesActiveRepository);
   if (!requestedPath || !identifiesActiveRepository) {
-    throw new Error(formatAuthorizationError(requestedPath, activePath, action));
+    const key = action ? 'authorization.differentForAction' : 'authorization.different';
+    throw new NativeMessageError(key, { requested: JSON.stringify(requestedPath), active: JSON.stringify(activePath), action: JSON.stringify(action || '') });
   }
 
   return activePath;

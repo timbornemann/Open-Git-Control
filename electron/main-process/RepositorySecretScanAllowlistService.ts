@@ -1,3 +1,5 @@
+import { nativeErrorMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash, randomUUID } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -10,8 +12,6 @@ import {
   SECRET_SCAN_ALLOWLIST_PATH,
   type RepositorySecretScanAllowlistDto,
 } from '../../src/types/repositorySecretScanAllowlist';
-
-const VERSION_CHANGED = 'Secret-scan allowlist changed. Reload it before saving or scanning again.';
 
 /** Working-tree policy, deliberately independent of the real or a private Git index. */
 export class RepositorySecretScanAllowlistService {
@@ -27,8 +27,9 @@ export class RepositorySecretScanAllowlistService {
     let bytes: Buffer;
     try {
       const stats = fs.lstatSync(filePath);
-      if (!stats.isFile() || stats.isSymbolicLink()) throw new Error('Secret-scan allowlist must be a regular repository file.');
-      if (stats.size > MAX_SECRET_SCAN_ALLOWLIST_BYTES) throw new Error('Secret-scan allowlist exceeds 256 KiB.');
+      if (!stats.isFile() || stats.isSymbolicLink())
+        throw new NativeMessageError('backend.repositorySecretScanAllowlist.secretScanAllowlistMustRegularRepositoryFile');
+      if (stats.size > MAX_SECRET_SCAN_ALLOWLIST_BYTES) throw new NativeMessageError('backend.repositorySecretScanAllowlist.secretScanAllowlistExceeds256KiB');
       const descriptor = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
       try {
         // A bounded read also covers a file growing after stat.
@@ -39,7 +40,7 @@ export class RepositorySecretScanAllowlistService {
           if (!count) break;
           length += count;
         }
-        if (length > MAX_SECRET_SCAN_ALLOWLIST_BYTES) throw new Error('Secret-scan allowlist exceeds 256 KiB.');
+        if (length > MAX_SECRET_SCAN_ALLOWLIST_BYTES) throw new NativeMessageError('backend.repositorySecretScanAllowlist.secretScanAllowlistExceeds256KiB');
         bytes = bytes.subarray(0, length);
       } finally {
         fs.closeSync(descriptor);
@@ -52,13 +53,13 @@ export class RepositorySecretScanAllowlistService {
     try {
       text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     } catch {
-      throw new Error('Secret-scan allowlist must use UTF-8 encoding.');
+      throw new NativeMessageError('backend.repositorySecretScanAllowlist.secretScanAllowlistMustUseUTF8Encoding');
     }
     let validationError: string | undefined;
     try {
       validateSecretScanAllowlist(text);
     } catch (error) {
-      validationError = (error as Error).message;
+      validationError = nativeErrorMessage(error);
     }
     return {
       repoPath: canonicalRepo,
@@ -71,13 +72,15 @@ export class RepositorySecretScanAllowlistService {
   }
 
   assertVersion(repoPath: string, expectedVersion: string): void {
-    if (this.read(repoPath).version !== expectedVersion) throw new Error(VERSION_CHANGED);
+    if (this.read(repoPath).version !== expectedVersion) throw new NativeMessageError('allowlist.changed');
   }
 
   save(repoPath: string, value: unknown, expectedVersion: unknown): RepositorySecretScanAllowlistDto {
-    if (typeof value !== 'string' || typeof expectedVersion !== 'string') throw new Error('Allowlist text and expected version are required.');
+    if (typeof value !== 'string' || typeof expectedVersion !== 'string')
+      throw new NativeMessageError('backend.repositorySecretScanAllowlist.allowlistTextAndExpectedVersionRequired');
     const text = value.replace(/\r\n?/g, '\n');
-    if (Buffer.byteLength(text, 'utf8') > MAX_SECRET_SCAN_ALLOWLIST_BYTES) throw new Error('Secret-scan allowlist exceeds 256 KiB.');
+    if (Buffer.byteLength(text, 'utf8') > MAX_SECRET_SCAN_ALLOWLIST_BYTES)
+      throw new NativeMessageError('backend.repositorySecretScanAllowlist.secretScanAllowlistExceeds256KiB');
     validateSecretScanAllowlist(text);
     this.assertSaveVersion(repoPath, expectedVersion);
     const filePath = getOpenGitControlAssetPath(repoPath, SECRET_SCAN_ALLOWLIST_FILE, 'Secret-scan allowlist');
@@ -94,7 +97,8 @@ export class RepositorySecretScanAllowlistService {
       // Synchronous compare/publication serializes app writes; no await can
       // permit another app request to replace a newly edited policy here.
       this.assertSaveVersion(repoPath, expectedVersion);
-      if (getOpenGitControlAssetPath(repoPath, SECRET_SCAN_ALLOWLIST_FILE, 'Secret-scan allowlist') !== filePath) throw new Error(VERSION_CHANGED);
+      if (getOpenGitControlAssetPath(repoPath, SECRET_SCAN_ALLOWLIST_FILE, 'Secret-scan allowlist') !== filePath)
+        throw new NativeMessageError('allowlist.changed');
       fs.renameSync(temporaryPath, filePath);
     } finally {
       fs.rmSync(temporaryPath, { force: true });
@@ -109,15 +113,15 @@ export class RepositorySecretScanAllowlistService {
   }
 
   private assertSaveVersion(repoPath: string, expectedVersion: string): void {
-    if (this.readForEditing(repoPath).version !== expectedVersion) throw new Error(VERSION_CHANGED);
+    if (this.readForEditing(repoPath).version !== expectedVersion) throw new NativeMessageError('allowlist.changed');
   }
 
   addPaths(repoPath: string, paths: unknown, expectedVersion: unknown): RepositorySecretScanAllowlistDto {
-    if (!Array.isArray(paths) || paths.length > 2000) throw new Error('Repository-relative file paths are required.');
+    if (!Array.isArray(paths) || paths.length > 2000) throw new NativeMessageError('backend.repositorySecretScanAllowlist.repositoryRelativeFilePathsRequired');
     const current = this.read(repoPath);
-    if (current.version !== expectedVersion) throw new Error(VERSION_CHANGED);
+    if (current.version !== expectedVersion) throw new NativeMessageError('allowlist.changed');
     const relativePaths = paths.map((value) => {
-      if (typeof value !== 'string' || /[\r\n\0]/.test(value)) throw new Error('Invalid allowlist file path.');
+      if (typeof value !== 'string' || /[\r\n\0]/.test(value)) throw new NativeMessageError('backend.repositorySecretScanAllowlist.invalidAllowlistFilePath');
       const relativePath = value.replace(/\\/g, '/');
       if (
         !relativePath ||
@@ -125,7 +129,7 @@ export class RepositorySecretScanAllowlistService {
         /^[a-z]:/i.test(relativePath) ||
         relativePath.split('/').some((part) => part === '..' || part === '.')
       ) {
-        throw new Error('Allowlist file paths must be repository-relative.');
+        throw new NativeMessageError('backend.repositorySecretScanAllowlist.allowlistFilePathsMustRepositoryRelative');
       }
       return { filePath: relativePath };
     });

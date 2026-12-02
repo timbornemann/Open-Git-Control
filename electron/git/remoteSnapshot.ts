@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitRemoteSnapshotDto, GitPushPlanDto, RemotePreferences, RemoteTransferOperations } from '../../src/types/remoteTransfers';
 import { displayUrl, lines, digest, type Runner } from './remoteTransferModels';
 import { gitConfigurationEnvironment, refName } from './remoteTransferValidation';
@@ -6,7 +7,7 @@ import { gitConfigurationEntries } from './GitConfigurationEntries';
 
 export async function readPushSource(repoPath: string, git: Runner, currentBranch: string, input: RemoteTransferOperations['planPush']['input']) {
   const sourceBranch = input.sourceBranch === undefined ? currentBranch : refName(input.sourceBranch);
-  if (!sourceBranch) throw new Error('Select a local branch before pushing.');
+  if (!sourceBranch) throw new NativeMessageError('backend.remoteSnapshot.selectLocalBranchBeforePushing');
   await git.run(repoPath, ['check-ref-format', `refs/heads/${sourceBranch}`]);
   const destinationRef = `refs/heads/${refName(input.destinationBranch ?? sourceBranch)}`;
   await git.run(repoPath, ['check-ref-format', destinationRef]);
@@ -18,12 +19,12 @@ export async function assertPushSourceUnchanged(repoPath: string, git: Runner, p
   const branches = plan.branchRefs ?? (plan.sourceBranch ? [{ sourceBranch: plan.sourceBranch, sourceOid: plan.sourceOid }] : []);
   for (const branch of branches)
     if ((await git.run(repoPath, ['rev-parse', '--verify', `refs/heads/${branch.sourceBranch}^{commit}`])).trim() !== branch.sourceOid)
-      throw new Error('A selected source branch changed. Create a new push plan.');
+      throw new NativeMessageError('backend.remoteSnapshot.selectedSourceBranchChangedCreateNewPushPlan');
   // Explicit publication mappings stop on local ref changes. Ordinary pushes
   // retain their existing behavior of publishing the captured immutable tag OID.
   for (const tag of plan.branchRefs ? (plan.tagRefs ?? []) : [])
     if ((await git.run(repoPath, ['rev-parse', '--verify', `refs/tags/${tag.name}`])).trim() !== tag.oid)
-      throw new Error('A selected tag changed. Create a new push plan.');
+      throw new NativeMessageError('backend.remoteSnapshot.selectedTagChangedCreateNewPushPlan');
 }
 
 export async function probePushUrlIsolation(repoPath: string, git: Runner): Promise<boolean | undefined> {

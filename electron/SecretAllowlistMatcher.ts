@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../src/shared/nativeTranslation';
 import { Worker } from 'node:worker_threads';
 
 export type SecretAllowlistRule = { kind: 'path' | 'text'; value: string } | { kind: 'regex'; pattern: RegExp; timedOut: boolean };
@@ -59,11 +60,11 @@ export class SecretAllowlistMatcher {
     });
     const fail = (error: Error) => {
       if (this.closed) return;
-      this.failure = new Error(`Secret allowlist matcher failed: ${error.message}`);
+      this.failure = new NativeMessageError('backend.secretAllowlistMatcher.secretAllowlistMatcherFailedMessage', { message: error });
       void this.dispose(this.failure).catch(() => undefined);
     };
     task.once('error', fail);
-    task.once('exit', () => fail(new Error('The worker stopped before matching completed.')));
+    task.once('exit', () => fail(new NativeMessageError('backend.secretAllowlistMatcher.workerStoppedBeforeMatchingCompleted')));
     return task;
   }
   async test(candidate: Candidate): Promise<boolean> {

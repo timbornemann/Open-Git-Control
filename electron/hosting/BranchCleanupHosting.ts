@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { HostingService } from './HostingService';
 import type { CleanupEndpoint } from '../git/branchCleanupModel';
 
@@ -27,7 +28,7 @@ export async function cleanupHostingMetadata(service: HostingService, endpoint: 
       (repository.ref.fullPath.toLowerCase() !== endpoint.repository.fullPath.toLowerCase() ||
         (endpoint.repository.repositoryId && repository.ref.repositoryId !== endpoint.repository.repositoryId))
     )
-      throw new Error('The hosting binding no longer matches this endpoint.');
+      throw new NativeMessageError('backend.branchCleanupHosting.hostingBindingNoLongerMatchesEndpoint');
     return service.branchCleanupMetadata(repository.ref, signal);
   }
   return null;

@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { ParkedBranchChange } from '../../src/shared/ipc/branchChange';
 import type { PlannerWorkCache } from './PlannerWorkCache';
 
@@ -7,13 +8,13 @@ export class BranchChangeStore {
   async list(repo: string) {
     const value = await this.cache.read<{ sessions: ParkedBranchChange[] }>(repo, 'branch-change-sessions', true);
     if (value && (!Array.isArray(value.sessions) || value.sessions.some((entry) => !entry.id || !entry.sourceHead || !entry.worktree)))
-      throw new Error('Invalid branch-change recovery journal.');
+      throw new NativeMessageError('backend.branchChangeStore.invalidBranchChangeRecoveryJournal');
     return value?.sessions || [];
   }
   async save(repo: string, session: ParkedBranchChange) {
     const sessions = await this.list(repo);
     const next = [...sessions.filter((entry) => entry.id !== session.id), session];
-    if (next.length > 500) throw new Error('Recover existing parked changes before creating more stashes.');
+    if (next.length > 500) throw new NativeMessageError('backend.branchChangeStore.recoverExistingParkedChangesBeforeCreatingMoreStashes');
     await this.cache.write(repo, 'branch-change-sessions', { sessions: next }, () => true, true);
   }
   async remove(repo: string, id: string) {

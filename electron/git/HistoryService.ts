@@ -1,3 +1,5 @@
+import { nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { normalizeRepositoryRelativePath, toLiteralPathspec } from './RepositoryPathSafety';
 import { readGraphRefs } from './GraphRefSnapshot';
 import type { FileHistoryOptionsDto } from '../../src/shared/ipc/fileHistory';
@@ -9,7 +11,7 @@ const normalizeOptionalCommitHash = (value: string | undefined): string | undefi
   const normalized = String(value || '').trim();
   if (!normalized) return undefined;
   if (!COMMIT_HASH_RE.test(normalized)) {
-    throw new Error('Invalid commit hash.');
+    throw new NativeMessageError('backend.history.invalidCommitHash');
   }
   return normalized;
 };
@@ -41,7 +43,7 @@ export type ReadGitFileBufferAtPath = (repoPath: string, revisionSpec: string, m
 const STAGED_BLAME_MAX_BYTES = 8 * 1024 * 1024;
 
 const blameAvailableLineCount = (error: unknown): number | null => {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = nativeErrorMessage(error);
   const match = message.match(/file has only (\d+) lines?/i);
   return match ? Number(match[1]) : null;
 };
@@ -169,7 +171,7 @@ export class HistoryService {
 
   async getCommitDetails(hash: string): Promise<string> {
     const normalizedHash = normalizeOptionalCommitHash(hash);
-    if (!normalizedHash) throw new Error('Invalid commit hash.');
+    if (!normalizedHash) throw new NativeMessageError('backend.history.invalidCommitHash');
     const parentsRaw = await this.runCommand(['show', '-s', '--format=%P', normalizedHash]);
     const firstParent = parentsRaw.trim().split(/\s+/).filter(Boolean)[0];
     // A merge must be compared as two explicit trees. `diff-tree
@@ -251,7 +253,7 @@ export class HistoryService {
 
   private async getStagedFileBlameInternal(filePath: string, repoPath: string, startLine?: number, lineCount?: number): Promise<string> {
     if (!this.runCommandAtPathWithInput || !this.readGitFileBufferAtPath) {
-      throw new Error('Staged blame is not available.');
+      throw new NativeMessageError('backend.history.stagedBlameNotAvailable');
     }
     const runCommandAtPathWithInput = this.runCommandAtPathWithInput;
 
@@ -265,7 +267,7 @@ export class HistoryService {
     try {
       existsInHead = await this.existsAtRevision(basePath, 'HEAD', repoPath);
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = nativeErrorMessage(error);
       if (!/needed a single revision|does not have any commits yet|unknown revision|ambiguous argument ['"]?HEAD/i.test(message)) throw error;
     }
 
@@ -319,7 +321,7 @@ export class HistoryService {
   async getCommitStatsAtPath(repoPath: string, hash: string, signal: AbortSignal): Promise<CommitStats> {
     const normalizedHash = String(hash || '').trim();
     if (!/^[0-9a-f]{7,64}$/i.test(normalizedHash)) {
-      throw new Error('Invalid commit hash.');
+      throw new NativeMessageError('backend.history.invalidCommitHash');
     }
 
     // `-m` forces a per-parent diff and `--first-parent` restricts it to the
@@ -345,7 +347,7 @@ export class HistoryService {
   }
 
   async getFileTimelineData(limit: number = 2000, repoPath?: string, commitHash?: string): Promise<FileTimelineCommit[]> {
-    if (commitHash !== undefined && !COMMIT_HASH_RE.test(commitHash)) throw new Error('Timeline requires a valid captured commit ID.');
+    if (commitHash !== undefined && !COMMIT_HASH_RE.test(commitHash)) throw new NativeMessageError('backend.history.timelineRequiresValidCapturedCommitID');
     const safeLimit = Number.isFinite(limit) ? Math.max(1, Math.min(Math.floor(limit), 5000)) : 2000;
     const recordSeparator = '\x1e';
     const fieldSeparator = '\x1f';
@@ -422,7 +424,7 @@ export class HistoryService {
       if (parentsOutput) {
         const parentHash = parentsOutput.split(/\s+/)[0];
         if (!COMMIT_HASH_RE.test(parentHash)) {
-          throw new Error('Oldest timeline commit has no valid first parent.');
+          throw new NativeMessageError('backend.history.oldestTimelineCommitHasNoValidFirstParent');
         }
         const baseline = await this.execute(['ls-tree', '-r', '--name-only', '-z', parentHash], repoPath);
         oldestCommit.baselineFiles = baseline.split('\x00').filter((filePath) => filePath.length > 0);

@@ -1,3 +1,5 @@
+import { nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
 import { toLiteralPathspec } from '../git/RepositoryPathSafety';
@@ -18,7 +20,7 @@ export async function acquireRealIndexLock(indexLockPath: string): Promise<void>
   try {
     await acquireIndexLock(indexLockPath);
   } catch (error) {
-    throw new Error(`Git index is busy. AI Auto-Commit did not modify it: ${error instanceof Error ? error.message : String(error)}`);
+    throw new NativeMessageError('backend.autoCommitPrivateIndex.gitIndexBusyAIAutoCommitDidNot', { detail: nativeErrorMessage(error) });
   }
 }
 

@@ -1,3 +1,5 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { app } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -30,11 +32,11 @@ export class RepositoryPublicationStore {
         !Array.isArray(value.publications) ||
         value.publications.some((p) => !p.id || !p.selection?.repoPath || !p.accountKey || !Array.isArray(p.branches))
       )
-        throw new Error('Invalid publication store.');
+        throw new NativeMessageError('backend.repositoryPublicationStore.invalidPublicationStore');
       return value.publications;
     } catch (error) {
       if (fs.existsSync(this.filePath()))
-        throw new Error('Repository publication records could not be read. The existing file was preserved.', { cause: error });
+        throw new Error(nativeMessage('backend.repositoryPublicationStore.repositoryPublicationRecordsCouldNotReadExistingFile'), { cause: error });
       return [];
     }
   }
@@ -43,7 +45,7 @@ export class RepositoryPublicationStore {
   }
   get(repoPath: string, id: string): StoredPublication {
     const record = this.list(repoPath).find((p) => p.id === id);
-    if (!record) throw new Error('This publication does not belong to the active local repository.');
+    if (!record) throw new NativeMessageError('backend.repositoryPublicationStore.publicationDoesNotBelongActiveLocalRepository');
     return record;
   }
   save(record: StoredPublication): void {

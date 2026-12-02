@@ -1,4 +1,4 @@
-import { nativeText } from '../../src/shared/nativeTranslation';
+import { nativeText, NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -98,7 +98,8 @@ export class RepositoryRunApprovals {
   private read(): ApprovalFile {
     try {
       const parsed = JSON.parse(fs.readFileSync(this.filePath(), 'utf8')) as ApprovalFile;
-      if (parsed?.version !== 1 || !parsed.repositories || typeof parsed.repositories !== 'object') throw new Error('Unsupported approvals.');
+      if (parsed?.version !== 1 || !parsed.repositories || typeof parsed.repositories !== 'object')
+        throw new NativeMessageError('backend.repositoryRunApprovals.unsupportedApprovals');
       const repositories: Record<string, string[]> = {};
       for (const [key, fingerprints] of Object.entries(parsed.repositories)) {
         if (Array.isArray(fingerprints)) repositories[key] = fingerprints.filter((value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value));
@@ -128,11 +129,11 @@ export class RepositoryRunApprovals {
   async authorize(sender: WebContents | null, repoPath: string, config: RepositoryRunConfigDto, action: RepositoryRunActionId): Promise<void> {
     const description = describeRepositoryRunAction(config, action);
     if (this.isApproved(repoPath, description.fingerprint)) return;
-    if (this.pending) throw new Error('Another run approval is already open.');
+    if (this.pending) throw new NativeMessageError('backend.repositoryRunApprovals.anotherRunApprovalAlreadyOpen');
     this.pending = true;
     try {
       if (!(await this.confirm({ sender, repoPath, description }))) {
-        throw new Error('Run cancelled: the repository commands were not approved.');
+        throw new NativeMessageError('backend.repositoryRunApprovals.runCancelledRepositoryCommandsWereNotApproved');
       }
       this.approve(repoPath, description.fingerprint);
     } finally {

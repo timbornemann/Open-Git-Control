@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { BranchCleanupHostingMetadata } from '../../src/shared/ipc/branchCleanup';
 import type { HostingProvider } from '../../src/types/hostingDtos';
 import type { HostingHttpTransport } from './providers/HostingHttpTransport';
@@ -109,8 +110,8 @@ export async function readCleanupRequests(
     for (const row of rows) {
       const request = normalize(row);
       if (!request.number || !request.sourceBranch || !request.targetBranch || !request.sourceRepository || !request.targetRepository)
-        throw new Error('Open change-request inventory is incomplete.');
-      if (seenRequests.has(request.number)) throw new Error('Open change-request inventory changed while listing.');
+        throw new NativeMessageError('backend.branchCleanupRequests.openChangeRequestInventoryIncomplete');
+      if (seenRequests.has(request.number)) throw new NativeMessageError('backend.branchCleanupRequests.openChangeRequestInventoryChangedWhileListing');
       seenRequests.add(request.number);
       result.openRequests.push(request);
     }

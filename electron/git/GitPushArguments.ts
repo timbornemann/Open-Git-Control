@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { gitConfigurationEntries } from './GitConfigurationEntries';
 import { safePushRefspec } from './GitRefspecSafety';
 import { assertSafeRemoteUrl } from '../main-process/gitCommandArguments';
@@ -30,7 +31,7 @@ async function resolvePushArguments(args: string[], read: ReadGit): Promise<stri
 
   const symbolicSource = async (source: string) => {
     const full = await optional(['rev-parse', '--verify', '--symbolic-full-name', source]);
-    if (!full.startsWith('refs/') || /[\s:]/.test(full)) throw new Error('Push source needs an explicit destination ref.');
+    if (!full.startsWith('refs/') || /[\s:]/.test(full)) throw new NativeMessageError('backend.gitPushArguments.pushSourceNeedsExplicitDestinationRef');
     return full;
   };
   const mapSource = async (source: string): Promise<string> => {
@@ -63,10 +64,11 @@ async function resolvePushArguments(args: string[], read: ReadGit): Promise<stri
   };
   const defaultRefs = async (): Promise<string[]> => {
     const mode = get('push.default') || 'simple';
-    if (mode === 'nothing') throw new Error('Push has no explicit refspec and push.default is nothing.');
+    if (mode === 'nothing') throw new NativeMessageError('backend.gitPushArguments.pushHasNoExplicitRefspecAndPushDefault');
     if (mode === 'matching') return [':'];
-    if (!branch) throw new Error('You are not currently on a branch. Specify a push source and destination.');
-    if (!['simple', 'current', 'upstream', 'tracking'].includes(mode)) throw new Error('Unsupported push.default configuration.');
+    if (!branch) throw new NativeMessageError('backend.gitPushArguments.youNotCurrentlyOnBranchSpecifyPushSource');
+    if (!['simple', 'current', 'upstream', 'tracking'].includes(mode))
+      throw new NativeMessageError('backend.gitPushArguments.unsupportedPushDefaultConfiguration');
     const merges = all(`branch.${branch}.merge`);
     const upstream = merges.length === 1 ? merges[0] : '';
     const autoSetupRemote =
@@ -75,11 +77,12 @@ async function resolvePushArguments(args: string[], read: ReadGit): Promise<stri
       (await read(['config', '--type=bool', '--get', 'push.autoSetupRemote'])).trim() === 'true';
     const upstreamMode = mode === 'upstream' || mode === 'tracking';
     const needsUpstream = upstreamMode || (mode === 'simple' && remote === fetchRemote);
-    if (needsUpstream && (!upstream || !branchRemote) && !autoSetupRemote) throw new Error(`The current branch ${branch} has no upstream branch.`);
-    if (upstreamMode && remote !== fetchRemote) throw new Error('The selected push remote is not the upstream remote.');
+    if (needsUpstream && (!upstream || !branchRemote) && !autoSetupRemote)
+      throw new NativeMessageError('backend.gitPushArguments.currentBranchBranchHasNoUpstreamBranch', { branch });
+    if (upstreamMode && remote !== fetchRemote) throw new NativeMessageError('backend.gitPushArguments.selectedPushRemoteNotUpstreamRemote');
     if (mode === 'simple' && needsUpstream && upstream && upstream !== branchRef)
-      throw new Error('The upstream branch does not match the name of your current branch. Specify a push destination.');
-    if (merges.length > 1 && needsUpstream) throw new Error('The current branch has multiple upstream branches. Specify a push destination.');
+      throw new NativeMessageError('backend.gitPushArguments.upstreamBranchDoesNotMatchNameYourCurrent');
+    if (merges.length > 1 && needsUpstream) throw new NativeMessageError('backend.gitPushArguments.currentBranchHasMultipleUpstreamBranchesSpecifyPush');
     if (autoSetupRemote) options.push('--set-upstream');
     return [safePushRefspec(`${branchRef}:${upstreamMode && upstream ? upstream : branchRef}`)];
   };

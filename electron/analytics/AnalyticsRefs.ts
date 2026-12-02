@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { AnalyticsFilters, AnalyticsTag } from '../../src/shared/ipc/repositoryAnalytics';
 import type { AnalyticsGit } from './AnalyticsGit';
 
@@ -39,19 +40,21 @@ export function resolveAnalyticsRevision(value: string, captured: Awaited<Return
     captured.tags.find((tag) => tag.name === value || `refs/tags/${tag.name}` === value)?.oid;
   if (found) return found;
   if (/^[a-f0-9]{40,64}$/.test(value)) return value;
-  throw new Error('The selected analytics revision is no longer available.');
+  throw new NativeMessageError('backend.analyticsRefs.selectedAnalyticsRevisionNoLongerAvailable');
 }
 export function resolveAnalyticsComparisonBase(value: string, captured: Awaited<ReturnType<typeof captureAnalyticsRefs>>, automatic?: AnalyticsTag): string {
   return value ? resolveAnalyticsRevision(value, captured) : automatic?.oid || '';
 }
 export function validateAnalyticsFilters(value: AnalyticsFilters): AnalyticsFilters {
-  if (!value || typeof value !== 'object') throw new Error('Analytics filters are required.');
+  if (!value || typeof value !== 'object') throw new NativeMessageError('backend.analyticsRefs.analyticsFiltersRequired');
   for (const key of ['scope', 'revision', 'since', 'until', 'author', 'path', 'compareFrom', 'compareTo'] as const) {
-    if (typeof value[key] !== 'string' || value[key].length > 4096 || value[key].includes('\0')) throw new Error('Invalid analytics filter.');
+    if (typeof value[key] !== 'string' || value[key].length > 4096 || value[key].includes('\0'))
+      throw new NativeMessageError('backend.analyticsRefs.invalidAnalyticsFilter');
   }
   for (const date of [value.since, value.until])
-    if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(new Date(date).getTime()))) throw new Error('Invalid analytics date.');
-  if (value.since && value.until && value.since > value.until) throw new Error('The start date must precede the end date.');
-  if (!['auto', 'day', 'week', 'month'].includes(value.aggregation)) throw new Error('Invalid analytics aggregation.');
+    if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(new Date(date).getTime())))
+      throw new NativeMessageError('backend.analyticsRefs.invalidAnalyticsDate');
+  if (value.since && value.until && value.since > value.until) throw new NativeMessageError('backend.analyticsRefs.startDateMustPrecedeEndDate');
+  if (!['auto', 'day', 'week', 'month'].includes(value.aggregation)) throw new NativeMessageError('backend.analyticsRefs.invalidAnalyticsAggregation');
   return { ...value };
 }

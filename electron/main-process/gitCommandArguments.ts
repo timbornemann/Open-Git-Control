@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitCommandName } from '../../src/shared/ipc/gitCommands';
 import { normalizeRepositoryRelativePath, toLiteralPathspec } from '../git/RepositoryPathSafety';
 import { assertSafeGitRemoteTransport } from '../git/GitRemoteTransportSafety';
@@ -7,7 +8,7 @@ const REVISION_COMMANDS = new Set<GitCommandName>(['checkout', 'diff', 'show']);
 const SHOW_FORMATS = new Set(['', 'oneline', 'short', 'medium', 'full', 'fuller', 'reference', 'email', 'mboxrd', 'raw']);
 
 export function assertSafeValue(value: string, label: string): void {
-  if (!value || value.startsWith('-')) throw new Error(`Invalid ${label}.`);
+  if (!value || value.startsWith('-')) throw new NativeMessageError('backend.releaseTargetInspection.invalidLabel', { label });
 }
 
 export function assertSafeRevision(value: string, label: string): void {

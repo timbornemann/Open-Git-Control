@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import * as path from 'path';
 import { writeTextFileAtomically } from './atomicFile';
@@ -34,28 +36,28 @@ const SHELLS_BY_PLATFORM: Record<RepositoryRunPlatform, ReadonlySet<RepositoryRu
 const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 const asText = (value: unknown, field: string, maximum: number): string => {
-  if (typeof value !== 'string') throw new Error(`${field} must be text.`);
-  if (value.length > maximum) throw new Error(`${field} is too long.`);
+  if (typeof value !== 'string') throw new NativeMessageError('backend.repositoryRunConfig.fieldMustText', { field });
+  if (value.length > maximum) throw new NativeMessageError('backend.repositoryRunConfig.fieldTooLong', { field });
   return value;
 };
 
 const parsePlatformCommand = (value: unknown, platform: RepositoryRunPlatform): RepositoryRunPlatformCommandDto | undefined => {
   if (value === undefined) return undefined;
-  if (!isRecord(value)) throw new Error(`${platform} command must be an object.`);
+  if (!isRecord(value)) throw new NativeMessageError('backend.repositoryRunConfig.platformCommandMustObject', { platform });
   const shell = asText(value.shell, `${platform} shell`, 30) as RepositoryRunShell;
-  if (!SHELLS_BY_PLATFORM[platform].has(shell)) throw new Error(`${shell} is not supported on ${platform}.`);
+  if (!SHELLS_BY_PLATFORM[platform].has(shell)) throw new NativeMessageError('backend.repositoryRunConfig.shellNotSupportedOnPlatform', { shell, platform });
   const command = asText(value.command, `${platform} command`, MAX_COMMAND_LENGTH);
   return { shell, command };
 };
 
 const parseStep = (value: unknown, action: RepositoryRunActionId, index: number): RepositoryRunStepDto => {
-  if (!isRecord(value)) throw new Error(`${action} step ${index + 1} must be an object.`);
+  if (!isRecord(value)) throw new NativeMessageError('backend.repositoryRunConfig.actionStepValueMustObject', { action, value: index + 1 });
   const id = asText(value.id, `${action} step ID`, 120).trim();
-  if (!id) throw new Error(`${action} step ID is required.`);
+  if (!id) throw new NativeMessageError('backend.repositoryRunConfig.actionStepIDRequired', { action });
   const label = asText(value.label, `${action} step label`, 160).trim();
-  if (!label) throw new Error(`${action} step label is required.`);
+  if (!label) throw new NativeMessageError('backend.repositoryRunConfig.actionStepLabelRequired', { action });
   const parser = asText(value.parser, `${action} step parser`, 50) as RepositoryRunParser;
-  if (!PARSERS.has(parser)) throw new Error(`${parser} is not a supported output parser.`);
+  if (!PARSERS.has(parser)) throw new NativeMessageError('backend.repositoryRunConfig.parserNotSupportedOutputParser', { parser });
   return {
     id,
     label,
@@ -67,16 +69,18 @@ const parseStep = (value: unknown, action: RepositoryRunActionId, index: number)
 };
 
 export const normalizeRepositoryRunConfig = (value: unknown): RepositoryRunConfigDto => {
-  if (!isRecord(value) || value.version !== 1 || !isRecord(value.actions)) throw new Error('Run configuration must contain version 1 and actions.');
+  if (!isRecord(value) || value.version !== 1 || !isRecord(value.actions))
+    throw new NativeMessageError('backend.repositoryRunConfig.runConfigurationMustContainVersion1AndActions');
   const config = createEmptyRepositoryRunConfig();
   for (const action of REPOSITORY_RUN_ACTION_IDS) {
     const rawAction = value.actions[action];
     if (rawAction === undefined) continue;
-    if (!isRecord(rawAction) || !Array.isArray(rawAction.steps)) throw new Error(`${action} must contain a steps array.`);
-    if (rawAction.steps.length > MAX_STEPS_PER_ACTION) throw new Error(`${action} has too many steps.`);
+    if (!isRecord(rawAction) || !Array.isArray(rawAction.steps))
+      throw new NativeMessageError('backend.repositoryRunConfig.actionMustContainStepsArray', { action });
+    if (rawAction.steps.length > MAX_STEPS_PER_ACTION) throw new NativeMessageError('backend.repositoryRunConfig.actionHasTooManySteps', { action });
     const steps = rawAction.steps.map((step, index) => parseStep(step, action, index));
     const ids = new Set(steps.map((step) => step.id));
-    if (ids.size !== steps.length) throw new Error(`${action} has duplicate step IDs.`);
+    if (ids.size !== steps.length) throw new NativeMessageError('backend.repositoryRunConfig.actionHasDuplicateStepIDs', { action });
     config.actions[action] = { steps };
   }
   return config;
@@ -167,7 +171,7 @@ export class RepositoryRunConfigService {
         config: null,
         configPath,
         availableActions: withAvailability(null),
-        error: error instanceof Error ? error.message : 'Run configuration could not be read.',
+        error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.repositoryRunConfig.runConfigurationCouldNotRead'),
         templates: detectRepositoryRunTemplates(repoPath),
       };
     }
@@ -176,7 +180,7 @@ export class RepositoryRunConfigService {
   write(repoPath: string, rawConfig: unknown): RepositoryRunConfigDto {
     const config = normalizeRepositoryRunConfig(rawConfig);
     const text = `${JSON.stringify(config, null, 2)}\n`;
-    if (Buffer.byteLength(text, 'utf8') > MAX_CONFIG_BYTES) throw new Error('Run configuration is too large.');
+    if (Buffer.byteLength(text, 'utf8') > MAX_CONFIG_BYTES) throw new NativeMessageError('backend.repositoryRunConfig.runConfigurationTooLarge');
     writeTextFileAtomically(this.getConfigPath(repoPath), text);
     ensureOpenGitControlReadme(repoPath);
     return config;

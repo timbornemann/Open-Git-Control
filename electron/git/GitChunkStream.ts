@@ -1,3 +1,4 @@
+import { nativeMessage } from '../main-process/nativeMessage';
 import { spawn } from 'node:child_process';
 import { toolExecutable, toolEnvironment } from '../system-tools/toolRuntime';
 import { gitProcessTree } from './GitProcessTree';
@@ -57,8 +58,9 @@ export function runGitChunkStream(
       await pending;
       await tree.waitForStop();
       if (failure) reject(failure);
-      else if (signal.aborted) reject(createAbortError('Git read was aborted.'));
-      else if (code !== 0) reject(new Error(redactGitSensitiveText(stderr.trim() || `Git ${args[0]} failed (${code}).`)));
+      else if (signal.aborted) reject(createAbortError(nativeMessage('output.gitChunkStream.gitReadAborted')));
+      else if (code !== 0)
+        reject(new Error(redactGitSensitiveText(stderr.trim() || nativeMessage('output.gitChunkStream.gitValueFailedCode', { value: args[0], code }))));
       else resolve();
     });
     if (input !== undefined) {

@@ -1,5 +1,7 @@
-import { nativeMessage } from '../nativeMessage';
-import { app, dialog, ipcMain, nativeImage, type WebContents } from 'electron';
+import { handleNativeRequest } from '../handleNativeRequest';
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
+import { nativeMessage, nativeErrorMessage } from '../nativeMessage';
+import { app, dialog, nativeImage, type WebContents } from 'electron';
 import * as path from 'node:path';
 import { RepositoryIconService } from '../RepositoryIconService';
 import { onRepoStoreChanged, readStoreData } from '../repoStore';
@@ -11,14 +13,14 @@ import type { IpcResult } from '../../../src/types/ipc';
 
 export function validateRepositoryIconPng(dataUrl: string): string {
   if (typeof dataUrl !== 'string' || !/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(dataUrl) || dataUrl.length > REPOSITORY_ICON_MAX_PNG_BYTES * 1.4)
-    throw new Error('Invalid repository logo preview.');
+    throw new NativeMessageError('backend.repositoryIcon.invalidRepositoryLogoPreview');
   const buffer = Buffer.from(dataUrl.slice('data:image/png;base64,'.length), 'base64');
   if (buffer.length > REPOSITORY_ICON_MAX_PNG_BYTES || !buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])))
-    throw new Error('Invalid PNG preview.');
+    throw new NativeMessageError('backend.repositoryIcon.invalidPNGPreview');
   if (buffer.length < 24 || buffer.readUInt32BE(16) !== REPOSITORY_ICON_SIZE || buffer.readUInt32BE(20) !== REPOSITORY_ICON_SIZE)
-    throw new Error('Invalid PNG preview dimensions.');
+    throw new NativeMessageError('backend.repositoryIcon.invalidPNGPreviewDimensions');
   const image = nativeImage.createFromBuffer(buffer);
-  if (image.isEmpty()) throw new Error('Invalid PNG preview.');
+  if (image.isEmpty()) throw new NativeMessageError('backend.repositoryIcon.invalidPNGPreview');
   return `data:image/png;base64,${image.toPNG().toString('base64')}`;
 }
 export function registerRepositoryIconHandlers(
@@ -33,13 +35,14 @@ export function registerRepositoryIconHandlers(
     for (const sender of senders.values()) if (!sender.isDestroyed()) sender.send(IpcChannel.RepositoryIconChanged, state);
   });
   const saved = (repo: string) => {
-    if (typeof repo !== 'string' || !repo.trim() || !path.isAbsolute(repo)) throw new Error('An absolute saved repository path is required.');
+    if (typeof repo !== 'string' || !repo.trim() || !path.isAbsolute(repo))
+      throw new NativeMessageError('backend.repositoryIcon.absoluteSavedRepositoryPathRequired');
     const registered = readStoreData().repos.find((entry) => repositoryPathKey(entry.path) === repositoryPathKey(String(repo || '')));
-    if (!registered) throw new Error('Repository logos are only available for saved repositories.');
+    if (!registered) throw new NativeMessageError('backend.repositoryIcon.repositoryLogosOnlyAvailableSavedRepositories');
     return registered.path;
   };
   const handle = (channel: IpcChannel, operation: (repo: string, input: any) => Promise<unknown>) => {
-    ipcMain.handle(channel, async (event, repo: string, input: unknown): Promise<IpcResult<unknown>> => {
+    handleNativeRequest(channel, async (event, repo: string, input: unknown): Promise<IpcResult<unknown>> => {
       try {
         const registered = saved(repo);
         if (!senders.has(event.sender.id)) {
@@ -48,7 +51,7 @@ export function registerRepositoryIconHandlers(
         }
         return { success: true, data: await operation(registered, input) };
       } catch (error) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) };
+        return { success: false, error: nativeErrorMessage(error) };
       }
     });
   };

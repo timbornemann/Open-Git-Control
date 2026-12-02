@@ -1,3 +1,5 @@
+import { nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'path';
 import { cleanupPrivateTempDir, createPrivateTempDir, writePrivateTempFile } from './PrivateTempFiles';
 import { toLiteralPathspec } from './RepositoryPathSafety';
@@ -33,7 +35,7 @@ export class CommitService {
 
   private createPathspecFile(tempPrefix: string, entries: string[]): { tempDir: string; pathspecFile: string } {
     if (entries.length === 0) {
-      throw new Error('At least one path is required.');
+      throw new NativeMessageError('backend.commit.leastOnePathRequired');
     }
 
     const tempDir = createPrivateTempDir(tempPrefix);
@@ -45,23 +47,23 @@ export class CommitService {
   async commitWithMessageAtPath(repoPath: string, input: CommitMessageInput, paths?: string[]): Promise<string> {
     const normalizedPath = (repoPath || '').trim();
     if (!normalizedPath) {
-      throw new Error('Repository path is required.');
+      throw new NativeMessageError('backend.git.repositoryPathRequired');
     }
 
     const title = String(input.title || '').trim();
     const description = String(input.description || '').trim();
     if (!title) {
-      throw new Error('Commit title is required.');
+      throw new NativeMessageError('backend.commit.commitTitleRequired');
     }
 
     const message = description ? `${title}\n\n${description}` : title;
     if (message.length > MAX_COMMIT_MESSAGE_FILE_LENGTH) {
-      throw new Error('Commit message is too long.');
+      throw new NativeMessageError('backend.commitMessageEdit.commitMessageTooLong');
     }
 
     const entries = paths ? this.normalizePathspecEntries(paths) : undefined;
     if (entries) {
-      if (!entries.length) throw new Error('At least one path is required.');
+      if (!entries.length) throw new NativeMessageError('backend.commit.leastOnePathRequired');
       await assertGitWorkingTreePaths(normalizedPath, ['add', '--', ...entries], (query) => this.executeGit(normalizedPath, query));
     }
     const tempDir = createPrivateTempDir('ogc-commit-message-');
@@ -99,7 +101,7 @@ export class CommitService {
   private async runPathspecCommand(repoPath: string, tempPrefix: string, commandName: 'add' | 'reset', paths: string[]): Promise<string> {
     const normalizedPath = (repoPath || '').trim();
     if (!normalizedPath) {
-      throw new Error('Repository path is required.');
+      throw new NativeMessageError('backend.git.repositoryPathRequired');
     }
 
     // The status snapshot the caller staged this batch from can go stale by
@@ -135,7 +137,7 @@ export class CommitService {
    * quote character.
    */
   private findVanishedPathspecEntry(error: unknown, candidates: string[]): string | null {
-    const message = error instanceof Error ? error.message : String(error ?? '');
+    const message = error instanceof Error ? nativeErrorMessage(error) : String(error ?? '');
     if (!/did not match any files/i.test(message)) return null;
     return candidates.find((entry) => message.includes(`pathspec '${entry}' did not match any files`)) ?? null;
   }

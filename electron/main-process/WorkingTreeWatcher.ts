@@ -1,3 +1,5 @@
+import { nativeMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { GitRunner } from '../git/GitRunner';
@@ -43,7 +45,8 @@ export class WorkingTreeWatcher {
       )
         .trim()
         .split(/\r?\n/);
-      if (directories.length !== 2 || directories.some((directory) => !path.isAbsolute(directory))) throw new Error('Invalid Git directories.');
+      if (directories.length !== 2 || directories.some((directory) => !path.isAbsolute(directory)))
+        throw new NativeMessageError('backend.workingTreeWatcher.invalidGitDirectories');
       [this.root, this.gitDir, this.commonDir] = await Promise.all([this.repoPath, ...directories].map((directory) => fs.promises.realpath(directory)));
       if (this.stopped) return;
       const bare = this.root === this.gitDir;
@@ -158,7 +161,7 @@ export class WorkingTreeWatcher {
         signal: this.controller.signal,
         requestedKind: 'background',
         maxBytes: 16 * 1024 * 1024,
-        tooLargeMessage: 'Tracked paths exceed the watch limit.',
+        tooLargeMessage: nativeMessage('output.workingTreeWatcher.trackedPathsExceedWatchLimit'),
       });
       const parents = new Set(
         raw

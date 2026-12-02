@@ -1,4 +1,6 @@
-import { ipcMain } from 'electron';
+import { handleNativeRequest } from '../../handleNativeRequest';
+import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
+import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import type { GitService } from '../../../GitService';
 import { requireActiveRepositoryPath } from '../../activeRepositoryAuthorization';
 import type {
@@ -80,12 +82,13 @@ const replaceMatches = async (
   const replacement = asReplacement(request.replacement);
   const caseSensitive = request.caseSensitive === true;
   const allCandidates = request.all === true ? await listCandidateFiles(gitService, repoPath) : null;
-  if (allCandidates?.truncated) throw new Error(`Replace all is limited to ${MAX_CANDIDATE_FILES} repository files.`);
+  if (allCandidates?.truncated)
+    throw new NativeMessageError('backend.workingDirectorySearch.replaceAllLimitedMAXCANDIDATEFILESRepositoryFiles', { MAX_CANDIDATE_FILES });
   const targets = request.target ? [request.target.path] : allCandidates?.paths || request.paths;
-  if (!Array.isArray(targets) || targets.length === 0) throw new Error('At least one result file is required.');
+  if (!Array.isArray(targets) || targets.length === 0) throw new NativeMessageError('backend.workingDirectorySearch.leastOneResultFileRequired');
   const uniquePaths = [...new Map(targets.map((filePath) => [pathKey(String(filePath)), String(filePath)])).values()];
   if (!allCandidates && uniquePaths.length > MAX_REPLACE_FILES) {
-    throw new Error(`Cannot replace in more than ${MAX_REPLACE_FILES} files at once.`);
+    throw new NativeMessageError('backend.workingDirectorySearch.cannotReplaceInMoreThanMAXREPLACEFILES', { MAX_REPLACE_FILES });
   }
   const prepared: Array<{ filePath: string; original: string; replacement: string; count: number }> = [];
   let sourceCharacters = 0;
@@ -101,10 +104,11 @@ const replaceMatches = async (
       ? replaceTarget(original, query, replacement, caseSensitive, request.target.line, request.target.column)
       : replaceAllLiteral(original, query, replacement, caseSensitive);
     if (result.count > 0) {
-      if (prepared.length >= MAX_REPLACE_FILES) throw new Error(`Cannot replace in more than ${MAX_REPLACE_FILES} files at once.`);
+      if (prepared.length >= MAX_REPLACE_FILES)
+        throw new NativeMessageError('backend.workingDirectorySearch.cannotReplaceInMoreThanMAXREPLACEFILES', { MAX_REPLACE_FILES });
       sourceCharacters += original.length;
       if (sourceCharacters > MAX_REPLACE_SOURCE_CHARACTERS) {
-        throw new Error('The matching files are too large to replace safely in one operation.');
+        throw new NativeMessageError('backend.workingDirectorySearch.matchingFilesTooLargeReplaceSafelyInOne');
       }
       prepared.push({ filePath, original, replacement: result.text, count: result.count });
     }
@@ -122,11 +126,15 @@ const replaceMatches = async (
       try {
         await gitService.writeRepoFileAtPath(repoPath, item.filePath, item.original);
       } catch (rollbackError: unknown) {
-        rollbackErrors.push(`${item.filePath}: ${rollbackError instanceof Error ? rollbackError.message : String(rollbackError)}`);
+        rollbackErrors.push(`${item.filePath}: ${nativeErrorMessage(rollbackError)}`);
       }
     }
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(rollbackErrors.length > 0 ? `${message} Rollback failed for ${rollbackErrors.join(', ')}` : message);
+    const message = nativeErrorMessage(error);
+    throw new Error(
+      rollbackErrors.length > 0
+        ? nativeMessage('backend.workingDirectorySearch.messageRollbackFailedDetail', { message, detail: rollbackErrors.join(', ') })
+        : message,
+    );
   }
   return {
     replacements: prepared.reduce((sum, item) => sum + item.count, 0),
@@ -135,30 +143,36 @@ const replaceMatches = async (
 };
 
 export function registerWorkingDirectorySearchHandlers({ gitService }: RegisterWorkingDirectorySearchHandlersDeps): void {
-  ipcMain.handle(IpcChannel.GitSearchWorkingDirectory, async (_event: unknown, rawRequest: WorkingDirectorySearchRequestDto, requestedRepoPath?: unknown) => {
-    try {
-      const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitSearchWorkingDirectory);
-      const query = asSearchQuery(rawRequest?.query);
-      const mode = rawRequest?.mode;
-      if (mode !== 'filename' && mode !== 'content') throw new Error('Invalid search mode.');
-      const caseSensitive = rawRequest.caseSensitive === true;
-      const candidates = await listCandidateFiles(gitService, repoPath);
-      const data =
-        mode === 'filename'
-          ? searchFileNames(candidates.paths, query, caseSensitive, candidates.truncated)
-          : await searchContents(gitService, repoPath, candidates.paths, query, caseSensitive, candidates.truncated);
-      return { success: true, data };
-    } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
-    }
-  });
+  handleNativeRequest(
+    IpcChannel.GitSearchWorkingDirectory,
+    async (_event: unknown, rawRequest: WorkingDirectorySearchRequestDto, requestedRepoPath?: unknown) => {
+      try {
+        const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitSearchWorkingDirectory);
+        const query = asSearchQuery(rawRequest?.query);
+        const mode = rawRequest?.mode;
+        if (mode !== 'filename' && mode !== 'content') throw new NativeMessageError('backend.workingDirectorySearch.invalidSearchMode');
+        const caseSensitive = rawRequest.caseSensitive === true;
+        const candidates = await listCandidateFiles(gitService, repoPath);
+        const data =
+          mode === 'filename'
+            ? searchFileNames(candidates.paths, query, caseSensitive, candidates.truncated)
+            : await searchContents(gitService, repoPath, candidates.paths, query, caseSensitive, candidates.truncated);
+        return { success: true, data };
+      } catch (error: unknown) {
+        return { success: false, error: nativeErrorMessage(error) };
+      }
+    },
+  );
 
-  ipcMain.handle(IpcChannel.GitReplaceWorkingDirectory, async (_event: unknown, request: WorkingDirectoryReplaceRequestDto, requestedRepoPath?: unknown) => {
-    try {
-      const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitReplaceWorkingDirectory);
-      return { success: true, data: await replaceMatches(gitService, repoPath, request || ({} as WorkingDirectoryReplaceRequestDto)) };
-    } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : String(error) };
-    }
-  });
+  handleNativeRequest(
+    IpcChannel.GitReplaceWorkingDirectory,
+    async (_event: unknown, request: WorkingDirectoryReplaceRequestDto, requestedRepoPath?: unknown) => {
+      try {
+        const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitReplaceWorkingDirectory);
+        return { success: true, data: await replaceMatches(gitService, repoPath, request || ({} as WorkingDirectoryReplaceRequestDto)) };
+      } catch (error: unknown) {
+        return { success: false, error: nativeErrorMessage(error) };
+      }
+    },
+  );
 }

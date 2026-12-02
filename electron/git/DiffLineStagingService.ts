@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'node:path';
 import type { GitRunner } from './GitRunner';
 import { normalizeRepositoryRelativePath, resolveRepositoryPathForCreateWithoutSymlinks, toLiteralPathspec } from './RepositoryPathSafety';
@@ -27,7 +28,7 @@ export class DiffLineStagingService {
       request.selectedUnitIds.length > DIFF_SELECTION_MAX_LINES ||
       request.selectedUnitIds.some((id) => typeof id !== 'string' || id.length > 48 || !/^hunk-\d+:\d+$/.test(id))
     )
-      throw new Error('Invalid diff line selection request.');
+      throw new NativeMessageError('backend.diffLineStaging.invalidDiffLineSelectionRequest');
     const filePath = path.posix.normalize(normalizeRepositoryRelativePath(request.path, 'Diff path'));
     return this.runner.withExclusiveWrite(request.repoPath, 'apply-diff-line-selection', async (git) => {
       ensureActive();

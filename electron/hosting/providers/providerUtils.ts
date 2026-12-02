@@ -1,3 +1,4 @@
+import { nativeMessage } from '../../main-process/nativeMessage';
 import { inflateRawSync } from 'node:zlib';
 import type { HostingOperations } from '../../../src/shared/ipc/contracts/hosting';
 import type {
@@ -30,16 +31,20 @@ export function safeCloneUrl(value: unknown, ssh = false): string {
   try {
     url = new URL(source);
   } catch {
-    throw new HostingHttpError(0, 'invalid_clone_url', 'The provider returned an invalid clone URL.');
+    throw new HostingHttpError(0, 'invalid_clone_url', nativeMessage('backend.providerUtils.providerReturnedInvalidCloneURL'));
   }
   const protocols = ssh ? ['ssh:'] : ['http:', 'https:'];
   if (!protocols.includes(url.protocol) || url.password || url.search || url.hash)
-    throw new HostingHttpError(0, 'invalid_clone_url', 'The provider returned a clone URL containing credentials or unsupported parameters.');
+    throw new HostingHttpError(
+      0,
+      'invalid_clone_url',
+      nativeMessage('backend.providerUtils.providerReturnedCloneURLContainingCredentialsUnsupportedParameters'),
+    );
   if (!ssh) url.username = '';
   return url.href;
 }
 export const unsupported = (feature: string): never => {
-  throw new HostingHttpError(501, 'unsupported', `${feature} is not available through this provider's public API.`);
+  throw new HostingHttpError(501, 'unsupported', nativeMessage('backend.providerUtils.featureNotAvailableThroughProviderSPublicAPI', { feature }));
 };
 export const caps = (overrides: Partial<HostingCapabilities> = {}): HostingCapabilities => {
   const result: HostingCapabilities = {
@@ -78,7 +83,7 @@ export function linkCursor(headers: Headers): string | null {
 
 export function pageNumber(cursor?: string): number {
   if (!cursor) return 1;
-  if (!/^\d+$/.test(cursor) || Number(cursor) < 1) throw new HostingHttpError(0, 'invalid_cursor', 'Invalid page cursor.');
+  if (!/^\d+$/.test(cursor) || Number(cursor) < 1) throw new HostingHttpError(0, 'invalid_cursor', nativeMessage('backend.providerUtils.invalidPageCursor'));
   return Number(cursor);
 }
 
@@ -102,7 +107,7 @@ export function zipLogs(data: Uint8Array): HostingLog {
   const bytes = Buffer.from(data);
   let end = bytes.length - 22;
   while (end >= Math.max(0, bytes.length - 65557) && bytes.readUInt32LE(end) !== 0x06054b50) end -= 1;
-  if (end < Math.max(0, bytes.length - 65557)) throw new HostingHttpError(0, 'invalid_archive', 'Invalid CI log archive.');
+  if (end < Math.max(0, bytes.length - 65557)) throw new HostingHttpError(0, 'invalid_archive', nativeMessage('backend.providerUtils.invalidCILogArchive'));
   let position = bytes.readUInt32LE(end + 16);
   const count = bytes.readUInt16LE(end + 10);
   const output: string[] = [];
@@ -110,7 +115,7 @@ export function zipLogs(data: Uint8Array): HostingLog {
   let truncated = false;
   for (let index = 0; index < count && budget > 0; index += 1) {
     if (position + 46 > bytes.length || bytes.readUInt32LE(position) !== 0x02014b50)
-      throw new HostingHttpError(0, 'invalid_archive', 'Invalid CI log archive entry.');
+      throw new HostingHttpError(0, 'invalid_archive', nativeMessage('backend.providerUtils.invalidCILogArchiveEntry'));
     const method = bytes.readUInt16LE(position + 10);
     const compressedSize = bytes.readUInt32LE(position + 20);
     const size = bytes.readUInt32LE(position + 24);
@@ -124,12 +129,12 @@ export function zipLogs(data: Uint8Array): HostingLog {
       break;
     }
     if (local + 30 > bytes.length || bytes.readUInt32LE(local) !== 0x04034b50)
-      throw new HostingHttpError(0, 'invalid_archive', 'Invalid CI log archive offset.');
+      throw new HostingHttpError(0, 'invalid_archive', nativeMessage('backend.providerUtils.invalidCILogArchiveOffset'));
     const start = local + 30 + bytes.readUInt16LE(local + 26) + bytes.readUInt16LE(local + 28);
-    if (start + compressedSize > bytes.length) throw new HostingHttpError(0, 'invalid_archive', 'Truncated CI log archive.');
+    if (start + compressedSize > bytes.length) throw new HostingHttpError(0, 'invalid_archive', nativeMessage('backend.providerUtils.truncatedCILogArchive'));
     const compressed = bytes.subarray(start, start + compressedSize);
     const content = method === 0 ? compressed : method === 8 ? inflateRawSync(compressed, { maxOutputLength: 16 * 1024 * 1024 }) : null;
-    if (!content) throw new HostingHttpError(0, 'unsupported_archive', 'Unsupported CI log compression.');
+    if (!content) throw new HostingHttpError(0, 'unsupported_archive', nativeMessage('backend.providerUtils.unsupportedCILogCompression'));
     const part = content.subarray(0, budget);
     budget -= part.length;
     truncated ||= part.length < content.length;
@@ -174,7 +179,7 @@ export abstract class BaseHostingAdapter implements HostingAdapter {
       !repository.fullPath ||
       repository.fullPath.split('/').some((part) => !part || part === '.' || part === '..')
     )
-      throw new HostingHttpError(0, 'invalid_repository', 'Repository does not belong to this connection.');
+      throw new HostingHttpError(0, 'invalid_repository', nativeMessage('backend.providerUtils.repositoryDoesNotBelongConnection'));
   }
   protected remotePath(value: string): string | null {
     let remote: URL;
@@ -246,42 +251,42 @@ export abstract class BaseHostingAdapter implements HostingAdapter {
   abstract createChangeRequest(input: Input<'createChangeRequest'>): ReturnType<HostingAdapter['createChangeRequest']>;
   abstract merge(input: Input<'merge'>): ReturnType<HostingAdapter['merge']>;
   async runs(_input: Input<'runs'>): Promise<Output<'runs'>> {
-    return unsupported('CI runs');
+    return unsupported(nativeMessage('backend.providerUtils.ciRuns'));
   }
   async jobs(_input: Input<'jobs'>): Promise<Output<'jobs'>> {
-    return unsupported('CI jobs');
+    return unsupported(nativeMessage('backend.providerUtils.ciJobs'));
   }
   async status(_input: Input<'status'>): Promise<Output<'status'>> {
-    return unsupported('Commit status');
+    return unsupported(nativeMessage('backend.providerUtils.commitStatus'));
   }
   async logs(_input: Input<'logs'>): Promise<Output<'logs'>> {
-    return unsupported('CI logs');
+    return unsupported(nativeMessage('backend.providerUtils.ciLogs'));
   }
   async artifacts(_input: Input<'artifacts'>): Promise<Output<'artifacts'>> {
-    return unsupported('CI artifacts');
+    return unsupported(nativeMessage('backend.providerUtils.ciArtifacts'));
   }
   async downloadArtifact(_input: Input<'downloadArtifact'>): Promise<Uint8Array> {
-    return unsupported('CI artifact download');
+    return unsupported(nativeMessage('backend.providerUtils.ciArtifactDownload'));
   }
   async dispatch(_input: Input<'dispatch'>): Promise<true> {
-    return unsupported('Manual CI start');
+    return unsupported(nativeMessage('backend.providerUtils.manualCIStart'));
   }
   async cancelRun(_input: Input<'cancelRun'>): Promise<true> {
-    return unsupported('CI cancellation');
+    return unsupported(nativeMessage('backend.providerUtils.ciCancellation'));
   }
   async retryRun(_input: Input<'retryRun'>): Promise<true> {
-    return unsupported('CI retry');
+    return unsupported(nativeMessage('backend.providerUtils.ciRetry'));
   }
   async releases(_input: Input<'releases'>): Promise<Output<'releases'>> {
     return unsupported('Releases');
   }
   async releaseAssets(_input: Input<'releaseAssets'>): Promise<Output<'releaseAssets'>> {
-    return unsupported('Release assets');
+    return unsupported(nativeMessage('backend.providerUtils.releaseAssets'));
   }
   async createRelease(_input: Input<'createRelease'>): Promise<Output<'createRelease'>> {
-    return unsupported('Release creation');
+    return unsupported(nativeMessage('backend.providerUtils.releaseCreation'));
   }
   async uploadAsset(_input: Input<'uploadAsset'>, _data: Uint8Array): Promise<Output<'uploadAsset'>> {
-    return unsupported('Release assets');
+    return unsupported(nativeMessage('backend.providerUtils.releaseAssets'));
   }
 }

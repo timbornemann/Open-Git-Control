@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'path';
 
 export class RepoJobCancelledError extends Error {
@@ -43,7 +44,7 @@ export class RepoJobRegistry {
   begin(repoPath: string): RepoJobContext {
     const normalizedPath = String(repoPath || '').trim();
     if (!normalizedPath) {
-      throw new Error('Repository path is required.');
+      throw new NativeMessageError('backend.git.repositoryPathRequired');
     }
 
     const jobGeneration = this.generation;

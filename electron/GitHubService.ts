@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../src/shared/nativeTranslation';
 import { GitHubAuthService, type GitHubAuthenticationFailure } from './github/GitHubAuthService';
 import { GitHubPullRequestService } from './github/GitHubPullRequestService';
 import { GitHubReleaseService } from './github/GitHubReleaseService';
@@ -39,7 +40,7 @@ export class GitHubService {
 
   private requireOctokit(): GitHubOctokit {
     if (!this.octokit) {
-      throw new Error('Not authenticated');
+      throw new NativeMessageError('backend.gitHub.notAuthenticated');
     }
     return this.octokit;
   }

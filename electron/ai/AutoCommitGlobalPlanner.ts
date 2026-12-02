@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { AppSettings } from '../settings';
 import type { AiProviderClient } from './AiProviderClient';
 import type { AutoCommitContext, AutoCommitGroup, ChangeContext } from './AutoCommitPlanTypes';
@@ -54,7 +55,7 @@ export class AutoCommitGlobalPlanner {
           correction = `\nThe previous response was rejected: ${error instanceof Error ? error.message.slice(0, 1500) : 'invalid response'}. Return a corrected COMPLETE plan.`;
         }
       }
-      throw new Error('AI plan missing.');
+      throw new NativeMessageError('backend.autoCommitGlobalPlanner.aiPlanMissing');
     } catch (error) {
       this.ensureActive();
       throw new AiPlanningUnavailable(error instanceof Error ? error.message : 'AI planning failed.');
@@ -158,7 +159,7 @@ export class AutoCommitGlobalPlanner {
           JSON.stringify(chunk.map((change) => this.serializeChange(change))) + correction,
         );
         const parsed = parseJsonFromText(raw);
-        if (!Array.isArray(parsed?.summaries)) throw new Error('Invalid context summary.');
+        if (!Array.isArray(parsed?.summaries)) throw new NativeMessageError('backend.autoCommitGlobalPlanner.invalidContextSummary');
         const expected = new Set(chunk.map((change) => change.id));
         const summaries = new Map<string, string>();
         for (const item of parsed.summaries as Array<{ id?: unknown; summary?: unknown }>) {
@@ -170,10 +171,10 @@ export class AutoCommitGlobalPlanner {
             !item.summary.trim() ||
             item.summary.length > 800
           )
-            throw new Error('Incomplete or duplicate context summary.');
+            throw new NativeMessageError('backend.autoCommitGlobalPlanner.incompleteDuplicateContextSummary');
           summaries.set(item.id, redactAiContext(item.summary));
         }
-        if (expected.size) throw new Error('Context summary omitted changes.');
+        if (expected.size) throw new NativeMessageError('backend.autoCommitGlobalPlanner.contextSummaryOmittedChanges');
         return summaries;
       } catch (error) {
         this.ensureActive();
@@ -182,6 +183,6 @@ export class AutoCommitGlobalPlanner {
         correction = '\nThe previous summary was invalid or unavailable. Return the complete JSON for every supplied ID.';
       }
     }
-    throw new Error('Context summary missing.');
+    throw new NativeMessageError('backend.autoCommitGlobalPlanner.contextSummaryMissing');
   }
 }

@@ -1,3 +1,5 @@
+import { nativeMessage, nativeErrorMessage } from '../main-process/nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createPushPlan } from './createPushPlan';
 import { randomUUID } from 'crypto';
 import { readPushSecretScanScope, type PushSecretScanScope } from './PushSecretScanScope';
@@ -87,10 +89,11 @@ export class RemoteTransferService {
     const snapshot = await this.getRemotes(repoPath);
     const names = new Set(snapshot.remotes.map((remote) => remote.name));
     const selected = referencedRemotePreferenceNames(preferences);
-    if (selected.some((name) => !names.has(name!))) throw new Error('Remote preferences reference an unknown remote.');
+    if (selected.some((name) => !names.has(name!))) throw new NativeMessageError('backend.remoteTransfer.remotePreferencesReferenceUnknownRemote');
     for (const binding of preferences.bindings ?? []) {
       const remote = snapshot.remotes.find((candidate) => candidate.name === binding.remoteName)!;
-      if (![...remote.fetchUrls, ...remote.pushUrls].includes(binding.url)) throw new Error('Account binding URL no longer matches this remote.');
+      if (![...remote.fetchUrls, ...remote.pushUrls].includes(binding.url))
+        throw new NativeMessageError('backend.remoteTransfer.accountBindingURLNoLongerMatchesRemote');
     }
     context?.ensureActive();
     return this.preferences.write(repoPath, preferences);
@@ -101,20 +104,22 @@ export class RemoteTransferService {
     const name = remoteName(mutation.name);
     const snapshot = await this.getRemotes(repoPath);
     this.getPreferences(repoPath);
-    if (mutation.action !== 'add' && !snapshot.remotes.some((remote) => remote.name === name)) throw new Error('Unknown remote.');
+    if (mutation.action !== 'add' && !snapshot.remotes.some((remote) => remote.name === name))
+      throw new NativeMessageError('backend.remoteTransfer.unknownRemote');
     const urls = mutation.pushUrls === undefined ? undefined : mutation.pushUrls.map(remoteUrl);
-    if ((mutation.action === 'remove' || mutation.action === 'rename') && urls) throw new Error('Push URLs cannot accompany removal or renaming.');
-    if (urls && (urls.length > 16 || new Set(urls).size !== urls.length)) throw new Error('Invalid push URL list.');
+    if ((mutation.action === 'remove' || mutation.action === 'rename') && urls)
+      throw new NativeMessageError('backend.remoteTransfer.pushURLsCannotAccompanyRemovalRenaming');
+    if (urls && (urls.length > 16 || new Set(urls).size !== urls.length)) throw new NativeMessageError('backend.remoteTransfer.invalidPushURLList');
     if (mutation.action === 'add') await this.git.run(repoPath, ['remote', 'add', name, remoteUrl(mutation.url)], { signal: context.signal });
     else if (mutation.action === 'remove') await this.git.run(repoPath, ['remote', 'remove', name], { signal: context.signal });
     else if (mutation.action === 'rename') await this.git.run(repoPath, ['remote', 'rename', name, remoteName(mutation.newName)], { signal: context.signal });
     else if (mutation.action === 'set-url') {
       if (mutation.url !== undefined) await this.git.run(repoPath, ['remote', 'set-url', name, remoteUrl(mutation.url)], { signal: context.signal });
-      else if (!urls) throw new Error('Remote URL is required.');
-    } else throw new Error('Unsupported remote mutation.');
+      else if (!urls) throw new NativeMessageError('backend.remoteTransfer.remoteURLRequired');
+    } else throw new NativeMessageError('backend.remoteTransfer.unsupportedRemoteMutation');
     if (urls && ['add', 'set-url'].includes(mutation.action)) {
       const cleared = await this.git.runResult(repoPath, ['config', '--local', '--unset-all', `remote.${name}.pushurl`], { signal: context.signal });
-      if (![0, 5].includes(cleared.exitCode)) throw new Error('Push URLs could not be updated.');
+      if (![0, 5].includes(cleared.exitCode)) throw new NativeMessageError('backend.remoteTransfer.pushURLsCouldNotUpdated');
       for (const url of urls) await this.git.run(repoPath, ['config', '--local', '--add', `remote.${name}.pushurl`, url], { signal: context.signal });
     }
     const updated = await this.getRemotes(repoPath);
@@ -128,7 +133,7 @@ export class RemoteTransferService {
   private async selectedRemote(repoPath: string, name: string) {
     const snapshot = await this.getRemotes(repoPath);
     const remote = snapshot.remotes.find((candidate) => candidate.name === remoteName(name));
-    if (!remote) throw new Error('Unknown remote.');
+    if (!remote) throw new NativeMessageError('backend.remoteTransfer.unknownRemote');
     return remote;
   }
 
@@ -178,10 +183,11 @@ export class RemoteTransferService {
   async checkConnection(repoPath: string, input: RemoteTransferOperations['checkConnection']['input'], context: RemoteTransferContext): Promise<true> {
     const remote = await this.selectedRemote(repoPath, input.remote);
     const url = remoteUrl(input.url);
-    if (![...remote.fetchUrls, ...remote.pushUrls].includes(url)) throw new Error('Remote endpoint changed. Review its configuration before retrying.');
+    if (![...remote.fetchUrls, ...remote.pushUrls].includes(url))
+      throw new NativeMessageError('backend.remoteTransfer.remoteEndpointChangedReviewConfigurationBeforeRetrying');
     const connectionId = this.connectionId(repoPath, input.remote, url);
     if (input.connectionId !== undefined && input.connectionId !== connectionId)
-      throw new Error('Remote account binding changed. Review its configuration before retrying.');
+      throw new NativeMessageError('backend.remoteTransfer.remoteAccountBindingChangedReviewConfigurationBeforeRetrying');
     const fingerprint = await this.fingerprint(repoPath);
     const signal = AbortSignal.any([AbortSignal.timeout(20_000), ...(context.signal ? [context.signal] : [])]);
     await this.withCredentials(
@@ -195,7 +201,8 @@ export class RemoteTransferService {
       connectionId ? this.getCredentialGeneration?.(connectionId) : undefined,
     );
     context.ensureActive();
-    if (fingerprint !== (await this.fingerprint(repoPath))) throw new Error('Remote configuration changed while verifying the connection.');
+    if (fingerprint !== (await this.fingerprint(repoPath)))
+      throw new NativeMessageError('backend.remoteTransfer.remoteConfigurationChangedWhileVerifyingConnection');
     return true;
   }
 
@@ -224,7 +231,7 @@ export class RemoteTransferService {
     await this.selectedRemote(repoPath, name);
     await this.git.run(repoPath, ['check-ref-format', `refs/heads/${refName(branch)}`]);
     const localBranch = await this.optional(repoPath, ['symbolic-ref', '--quiet', '--short', 'HEAD']);
-    if (!localBranch) throw new Error('Select a local branch before setting its upstream.');
+    if (!localBranch) throw new NativeMessageError('backend.remoteTransfer.selectLocalBranchBeforeSettingUpstream');
     await this.git.run(repoPath, ['branch', `--set-upstream-to=${name}/${branch}`, '--', localBranch], { signal: context.signal });
     context.ensureActive();
     return true;
@@ -261,10 +268,10 @@ export class RemoteTransferService {
   async getPushScanScope(repoPath: string, args: string[], context: RemoteTransferContext): Promise<PushSecretScanScope | null> {
     if (!args[0]?.startsWith('__ogc_transfer_scan_')) return null;
     const id = /^__ogc_transfer_scan_([a-f0-9-]{36})__$/.exec(args[0])?.[1];
-    if (!id) throw new Error('Invalid secret-scan push plan.');
+    if (!id) throw new NativeMessageError('backend.remoteTransfer.invalidSecretScanPushPlan');
     const plan = this.plans.get(id);
-    if (!plan) throw new Error('Push plan expired. Create a new push plan.');
-    if (digest(args) !== digest(plan.dto.secretScanArgs)) throw new Error('Secret-scan sources no longer match the reviewed push plan.');
+    if (!plan) throw new NativeMessageError('backend.remoteTransfer.pushPlanExpiredCreateNewPushPlan');
+    if (digest(args) !== digest(plan.dto.secretScanArgs)) throw new NativeMessageError('backend.remoteTransfer.secretScanSourcesNoLongerMatchReviewedPush');
     return readPushSecretScanScope({
       repoPath,
       refs: plan.refs,
@@ -301,13 +308,14 @@ export class RemoteTransferService {
       plan.ownerId !== context.ownerId ||
       plan.generation !== context.generation
     )
-      throw new Error('Push plan expired or belongs to another repository or window. Create a new push plan.');
-    if (plan.fingerprint !== (await this.fingerprint(repoPath))) throw new Error('Remote configuration or account bindings changed. Create a new push plan.');
+      throw new NativeMessageError('backend.remoteTransfer.pushPlanExpiredBelongsAnotherRepositoryWindowCreate');
+    if (plan.fingerprint !== (await this.fingerprint(repoPath)))
+      throw new NativeMessageError('backend.remoteTransfer.remoteConfigurationAccountBindingsChangedCreateNewPush');
     if ((await this.optional(repoPath, ['symbolic-ref', '--quiet', '--short', 'HEAD'])) !== plan.dto.branch)
-      throw new Error('The current branch changed. Create a new push plan.');
+      throw new NativeMessageError('backend.remoteTransfer.currentBranchChangedCreateNewPushPlan');
     await remoteSnapshot.assertPushSourceUnchanged(repoPath, this.git, plan.dto);
     if (this.getCredentialGeneration && Object.entries(plan.credentialGenerations).some(([id, generation]) => this.getCredentialGeneration!(id) !== generation))
-      throw new Error('Hosting authentication changed. Review the push with the current account again.');
+      throw new NativeMessageError('backend.remoteTransfer.hostingAuthenticationChangedReviewPushCurrentAccountAgain');
     for (const ref of plan.refs) await this.git.run(repoPath, ['cat-file', '-e', ref.sourceOid]);
     context.ensureActive();
     return plan;
@@ -316,7 +324,7 @@ export class RemoteTransferService {
   async executePush(repoPath: string, planId: string, context: RemoteTransferContext): Promise<GitPushBatchDto> {
     const plan = await this.validatePlan(repoPath, planId, context);
     if (plan.executed || this.activePlans.has(planId))
-      throw new Error('This push plan was already executed or is running. Retry its failed endpoints instead.');
+      throw new NativeMessageError('backend.remoteTransfer.pushPlanAlreadyExecutedRunningRetryFailedEndpoints');
     this.activePlans.add(planId);
     try {
       await context.authorizePush?.(plan.dto.secretScanArgs);
@@ -330,14 +338,13 @@ export class RemoteTransferService {
 
   async retryPush(repoPath: string, batchId: string, targetIds: string[] | undefined, context: RemoteTransferContext): Promise<GitPushBatchDto> {
     const batch = this.batches.get(batchId);
-    if (!batch) throw new Error('Push result expired. Create a new push plan.');
+    if (!batch) throw new NativeMessageError('backend.remoteTransfer.pushResultExpiredCreateNewPushPlan');
     const plan = await this.validatePlan(repoPath, batch.plan.dto.id, context);
-    if (this.activePlans.has(plan.dto.id)) throw new Error('This push plan is already running.');
+    if (this.activePlans.has(plan.dto.id)) throw new NativeMessageError('backend.remoteTransfer.pushPlanAlreadyRunning');
     if (targetIds && (!Array.isArray(targetIds) || targetIds.some((id) => !batch.dto.targets.some((target) => target.id === id))))
-      throw new Error('Unknown retry endpoint.');
+      throw new NativeMessageError('backend.remoteTransfer.unknownRetryEndpoint');
     const retry = batch.dto.targets.filter((target) => !['success', 'up-to-date'].includes(target.status) && (!targetIds || targetIds.includes(target.id)));
-    if (retry.some((target) => target.grouped))
-      throw new Error('Targeted retry requires isolated push URLs. Use separate named remotes or create a new normal grouped push plan.');
+    if (retry.some((target) => target.grouped)) throw new NativeMessageError('backend.remoteTransfer.targetedRetryRequiresIsolatedPushURLsUseSeparate');
     if (!retry.length) return structuredClone(batch.dto);
     this.activePlans.add(plan.dto.id);
     try {
@@ -378,7 +385,7 @@ export class RemoteTransferService {
         return {
           ...target,
           status: 'rejected',
-          message: 'The destination changed after the force-with-lease plan. Create a new plan to inspect its current state.',
+          message: nativeMessage('backend.remoteTransfer.destinationChangedAfterForceLeasePlanCreateNew'),
         };
     }
     return this.withCredentials(
@@ -390,7 +397,7 @@ export class RemoteTransferService {
       async (envOverrides, signal) => {
         const effective = await this.git.run(repoPath, ['remote', 'get-url', '--push', '--all', target.remoteName], { envOverrides, signal });
         if (lines(effective).length !== 1 || effective.trim() !== target.url)
-          throw new Error('Git URL rewriting changed the planned push endpoint. Configure distinct named remotes.');
+          throw new NativeMessageError('backend.remoteTransfer.gitURLRewritingChangedPlannedPushEndpointConfigure');
         if (target.lfsEndpoint)
           await uploadLfsObjects(
             repoPath,
@@ -404,7 +411,7 @@ export class RemoteTransferService {
             target.url,
           );
         context.ensureActive();
-        if (!refs.length) return { ...target, status: 'up-to-date', message: 'All planned refs and LFS objects are present on this endpoint.' };
+        if (!refs.length) return { ...target, status: 'up-to-date', message: nativeMessage('backend.remoteTransfer.allPlannedRefsAndLFSObjectsPresentOn') };
         const args = ['push', '--porcelain', '--progress', '--no-follow-tags', '--recurse-submodules=no'];
         if (plan.dto.force) args.push(`--force-with-lease=${target.destinationRef}:${target.leaseOid ?? ''}`);
         args.push('--', target.remoteName, ...refs.map((ref) => `${ref.sourceOid}:${ref.destinationRef}`));
@@ -440,10 +447,10 @@ export class RemoteTransferService {
       }
       if (cancelled || context.signal?.aborted) {
         cancelled = true;
-        targets.push({ ...target, status: 'skipped', message: 'Transfer was cancelled before this endpoint started.' });
+        targets.push({ ...target, status: 'skipped', message: nativeMessage('backend.remoteTransfer.transferCancelledBeforeEndpointStarted') });
         continue;
       }
-      context.onProgress?.(`Pushing ${target.remoteName}: ${target.url}`);
+      context.onProgress?.(nativeMessage('output.remoteTransfer.pushingRemoteNameUrl', { remoteName: target.remoteName, url: target.url }));
       let contextValidated = false;
       try {
         context.ensureActive();
@@ -466,7 +473,7 @@ export class RemoteTransferService {
             : cancelled || (error instanceof Error && error.name === 'AbortError')
               ? ('unknown' as const)
               : ('failed' as const),
-          message: redactGitSensitiveText(error instanceof Error ? error.message : 'Push failed.'),
+          message: redactGitSensitiveText(error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.remoteTransfer.pushFailed')),
         };
         if (target.grouped)
           targets.push(...plan.dto.targets.filter((candidate) => candidate.remoteName === target.remoteName).map((candidate) => ({ ...failed, ...candidate })));

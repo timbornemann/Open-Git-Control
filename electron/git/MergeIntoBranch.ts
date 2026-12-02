@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { GitRunner } from './GitRunner';
@@ -9,13 +10,13 @@ const oidPattern = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
 
 async function assertBranchState(git: CommitEditGit, repoPath: string, request: MergeIntoBranchRequest, activeBranch: string) {
   const current = (await git.run(repoPath, ['symbolic-ref', '--quiet', '--short', 'HEAD'])).trim();
-  if (current !== activeBranch) throw new Error('The active branch changed. Open the merge menu again.');
+  if (current !== activeBranch) throw new NativeMessageError('backend.mergeIntoBranch.activeBranchChangedOpenMergeMenuAgain');
   for (const [branch, oid] of [
     [request.sourceBranch, request.sourceOid],
     [request.targetBranch, request.targetOid],
   ]) {
     const actual = (await git.run(repoPath, ['rev-parse', '--verify', `refs/heads/${branch}^{commit}`])).trim();
-    if (actual !== oid) throw new Error(`Branch "${branch}" changed. Open the merge menu again.`);
+    if (actual !== oid) throw new NativeMessageError('backend.mergeIntoBranch.branchBranchChangedOpenMergeMenuAgain', { branch });
   }
 }
 
@@ -23,10 +24,10 @@ async function assertCleanState(git: CommitEditGit, repoPath: string) {
   const gitDir = (await git.run(repoPath, ['rev-parse', '--absolute-git-dir'])).trim();
   const markers = ['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply', 'sequencer', 'BISECT_START'];
   if (markers.some((marker) => fs.existsSync(path.join(gitDir, marker)))) {
-    throw new Error('Another Git operation is in progress. Finish or abort it before merging into another branch.');
+    throw new NativeMessageError('backend.mergeIntoBranch.anotherGitOperationInProgressFinishAbortIt');
   }
   if ((await git.run(repoPath, ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignore-submodules=none'])).length) {
-    throw new Error('Commit or stash your open changes before merging into another branch.');
+    throw new NativeMessageError('backend.mergeIntoBranch.commitStashYourOpenChangesBeforeMergingInto');
   }
 }
 
@@ -38,13 +39,13 @@ export function mergeIntoBranch(
   assertRepositoryCurrent: () => void = () => {},
 ): Promise<string> {
   if (!MERGE_MODES.includes(request.mode) || !oidPattern.test(request.sourceOid) || !oidPattern.test(request.targetOid)) {
-    throw new Error('Invalid merge request.');
+    throw new NativeMessageError('backend.mergeIntoBranch.invalidMergeRequest');
   }
-  if (request.sourceBranch === request.targetBranch) throw new Error('Select a different target branch.');
+  if (request.sourceBranch === request.targetBranch) throw new NativeMessageError('backend.mergeIntoBranch.selectDifferentTargetBranch');
   return runner.withExclusiveWrite(repoPath, 'merge-into-branch', async (git) => {
     assertRepositoryCurrent();
     for (const branch of [request.sourceBranch, request.targetBranch]) {
-      if (!branch || branch.startsWith('-')) throw new Error('Invalid branch name.');
+      if (!branch || branch.startsWith('-')) throw new NativeMessageError('backend.mergeIntoBranch.invalidBranchName');
       await git.run(repoPath, ['check-ref-format', `refs/heads/${branch}`]);
     }
     await assertBranchState(git, repoPath, request, request.sourceBranch);
@@ -62,10 +63,8 @@ export function mergeIntoBranch(
       args.push(request.sourceOid);
       return await git.run(repoPath, args, { envOverrides: { GIT_EDITOR: 'true', GIT_MERGE_AUTOEDIT: 'no' } });
     } catch (error) {
-      const details = error instanceof Error ? error.message : String(error);
-      throw new Error(
-        `Merge into "${request.targetBranch}" did not finish. This target branch remains active. Review the details below; resolve any conflicts there before continuing.\n${details}`,
-      );
+      const details = error instanceof Error ? error : String(error);
+      throw new NativeMessageError('backend.mergeIntoBranch.mergeIntoTargetBranchDidNotFinishTargetBranch', { targetBranch: request.targetBranch, details });
     }
   });
 }

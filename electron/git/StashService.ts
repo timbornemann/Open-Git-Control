@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { ActiveRepoCommand } from './MergeConflictService';
 
 const STASH_REF_RE = /^stash@\{\d+\}$/;
@@ -20,7 +21,7 @@ export class StashService {
   }
 
   async createBranchFromStashAtPath(repoPath: string, stashName: string, branchName: string): Promise<string> {
-    if (!this.runCommandAtPath) throw new Error('Repository-scoped stash operations are unavailable.');
+    if (!this.runCommandAtPath) throw new NativeMessageError('backend.stash.repositoryScopedStashOperationsUnavailable');
     return this.createBranchFromStashWithRunner(stashName, branchName, (args) => this.runCommandAtPath!(repoPath, args));
   }
 
@@ -28,10 +29,10 @@ export class StashService {
     const normalizedStashName = String(stashName || '').trim();
     const normalizedBranchName = String(branchName || '').trim();
     if (!STASH_REF_RE.test(normalizedStashName)) {
-      throw new Error('Invalid stash reference.');
+      throw new NativeMessageError('backend.stash.invalidStashReference');
     }
     if (!normalizedBranchName) {
-      throw new Error('Branch name is required.');
+      throw new NativeMessageError('backend.stash.branchNameRequired');
     }
 
     await runCommand(['check-ref-format', '--branch', normalizedBranchName]);

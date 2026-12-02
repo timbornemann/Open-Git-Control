@@ -1,3 +1,5 @@
+import { nativeErrorMessage } from './nativeMessage';
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { app, safeStorage } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -53,11 +55,11 @@ function overwriteAndDeleteFile(filePath: string): boolean {
   try {
     fs.rmSync(filePath, { force: true });
   } catch (error) {
-    throw new Error(`Secure credential file could not be deleted: ${error instanceof Error ? error.message : String(error)}`);
+    throw new NativeMessageError('backend.secureStore.secureCredentialFileCouldNotDeletedDetail', { detail: nativeErrorMessage(error) });
   }
 
   if (fs.existsSync(filePath)) {
-    throw new Error('Secure credential file still exists after deletion.');
+    throw new NativeMessageError('backend.secureStore.secureCredentialFileStillExistsAfterDeletion');
   }
   return true;
 }
@@ -124,10 +126,10 @@ export function serializeGithubTokenPayload(token: string, host: string): string
     .trim()
     .toLowerCase();
   if (!normalizedToken) {
-    throw new Error('GitHub token is required.');
+    throw new NativeMessageError('backend.secureStore.githubTokenRequired');
   }
   if (!normalizedHost) {
-    throw new Error('GitHub host is required.');
+    throw new NativeMessageError('backend.secureStore.githubHostRequired');
   }
 
   return JSON.stringify({
@@ -280,13 +282,13 @@ export function serializePlanningApiTokenPayload(token: SavedPlanningApiToken): 
   const createdAt = normalizeEpochMillis(token.createdAt);
   const expiresAt = token.expiresAt === null ? null : normalizeEpochMillis(token.expiresAt);
   if (normalizedToken.length < 16) {
-    throw new Error('Planning API token must contain at least 16 characters.');
+    throw new NativeMessageError('backend.secureStore.planningAPITokenMustContainLeast16Characters');
   }
   if (!createdAt) {
-    throw new Error('Planning API token creation date is required.');
+    throw new NativeMessageError('backend.secureStore.planningAPITokenCreationDateRequired');
   }
   if (token.expiresAt !== null && !expiresAt) {
-    throw new Error('Planning API token expiry date is invalid.');
+    throw new NativeMessageError('backend.secureStore.planningAPITokenExpiryDateInvalid');
   }
 
   return JSON.stringify({

@@ -12,7 +12,7 @@ describe('AiService gemini secret access', () => {
 
   it('fails when no gemini api key is available', async () => {
     const service = new AiService(fakeGitService);
-    await expect(service.testConnection(baseSettings, () => '')).rejects.toThrow('Gemini API key fehlt.');
+    await expect(service.testConnection(baseSettings, () => '')).rejects.toThrow('Der API-Schlüssel für Gemini fehlt.');
   });
 
   it('fails when secure key access throws', async () => {
@@ -159,7 +159,7 @@ describe('AiService release notes', () => {
       versionBump: 'minor',
     });
 
-    expect(generated.markdown).toContain('Dieses Minor Release');
+    expect(generated.markdown).toContain('Dieses Minor-Release');
     expect(generated.source).toBe('fallback');
     expect(generated.warning).toContain('keine Commits');
   });
