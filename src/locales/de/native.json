@@ -161,6 +161,9 @@
       "fixed": "Behoben",
       "maintenance": "Wartung"
     },
+    "breakingHeadings": "Inkompatible Änderungen|Inkompatible Aenderungen",
+    "noBreakingChangePhrases": "Keine|Keine Breaking Changes|Keine inkompatiblen Änderungen|Keine inkompatiblen Aenderungen",
+    "tagLine": "Tag: `{tag}`",
     "commitList": "## Commit-Liste (automatisch)",
     "intro": {
       "patch": "Dieses Patch-Release bündelt Korrekturen und kleinere Verbesserungen. Die Commit-Liste dokumentiert die konkreten Änderungen.",
@@ -198,7 +201,36 @@
     },
     "files": "Erfasste Dateien: {count} ({stats}).",
     "stat": "{count} {status}",
-    "combinedFallback": "Gemeinsamer Ersatz-Commit nach fehlgeschlagener KI-Planung."
+    "combinedFallback": "Gemeinsamer Ersatz-Commit nach fehlgeschlagener KI-Planung.",
+    "fallback": {
+      "empty": "chore: Dateien aktualisieren",
+      "notes": "Änderungen aktualisieren",
+      "covers": "Betrifft {scopes}.",
+      "files": {
+        "remove": {
+          "$plural": "count",
+          "one": "{count} Datei entfernen",
+          "other": "{count} Dateien entfernen"
+        },
+        "rename": {
+          "$plural": "count",
+          "one": "{count} Datei umbenennen",
+          "other": "{count} Dateien umbenennen"
+        },
+        "add": {
+          "$plural": "count",
+          "one": "{count} Datei hinzufügen",
+          "other": "{count} Dateien hinzufügen"
+        },
+        "update": {
+          "$plural": "count",
+          "one": "{count} Datei aktualisieren",
+          "other": "{count} Dateien aktualisieren"
+        }
+      }
+    },
+    "initializeReadme": "README anlegen",
+    "imperativeVerbs": "füge|fuege|behebe|aktualisiere|entferne|verbessere|implementiere|benenne|dokumentiere|erhalte"
   },
   "updater": {
     "installedOnly": "Automatische Updates sind nur in der installierten App verfügbar.",

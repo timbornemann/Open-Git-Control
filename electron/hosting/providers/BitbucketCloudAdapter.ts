@@ -166,7 +166,7 @@ export class BitbucketCloudAdapter extends BaseHostingAdapter {
     if (input.initializeReadme || input.readmeContent !== undefined) {
       const body = new FormData();
       body.append('/README.md', new Blob([input.readmeContent ?? `# ${input.name}\n`]), 'README.md');
-      body.append('message', 'Initialize README');
+      body.append('message', nativeMessage('commit.initializeReadme'));
       body.append('branch', repository.defaultBranch);
       const response = await this.http.request(`${this.path(repository.ref)}/src`, { method: 'POST', rawBody: body });
       if (response.status >= 300 && response.status < 400)

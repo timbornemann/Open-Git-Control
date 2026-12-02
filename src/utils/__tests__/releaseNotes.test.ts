@@ -201,6 +201,13 @@ describe('releaseNotes utilities', () => {
   });
 
   describe('empty breaking sections', () => {
+    it('recognizes localized headings and exact placeholders while preserving real migration guidance', () => {
+      const markdown = '# Release\n\n## Inkompatible Änderungen\n- Keine inkompatiblen Änderungen.\n\n## Neu\n- X';
+      expect(stripEmptyBreakingChangesSections(markdown)).toBe('# Release\n\n## Neu\n- X');
+      const migration = markdown.replace('Keine inkompatiblen Änderungen.', 'Keine alten Schlüssel mehr verwenden.');
+      expect(stripEmptyBreakingChangesSections(migration)).toBe(migration);
+    });
+
     it.each(['None', '- **None.**', 'Keine', 'No breaking changes detected.', 'N/A', ''])('omits the placeholder %j and its heading', (placeholder) => {
       expect(stripEmptyBreakingChangesSections(`# Release\n\n## Breaking Changes\n${placeholder}\n\n## Fixed\n- Preserve content.`)).toBe(
         '# Release\n\n## Fixed\n- Preserve content.',

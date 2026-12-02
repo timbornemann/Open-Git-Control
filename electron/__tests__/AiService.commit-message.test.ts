@@ -1,4 +1,5 @@
-﻿import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildFallbackCommitMessage, buildFallbackCommitMessageFromNotes } from '../ai/commitMessageGenerator';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AiService } from '../AiService';
 import { baseSettings, createFakeGitService, okJsonResponse } from './helpers/aiServiceTestUtils';
 
@@ -84,4 +85,16 @@ describe('AiService commit message from user notes', () => {
     const requestBody = JSON.parse(String(fetchMock.mock.calls[0][1].body));
     expect(String(requestBody.messages[0].content)).toContain('Language: English');
   });
+});
+
+it('uses the commit language for fallback summaries, plural forms and descriptions', () => {
+  const change = { path: 'src/one.ts', changeType: 'added' as const, additions: 2, deletions: 0 };
+  expect(buildFallbackCommitMessage([], 'de').title).toBe('chore: Dateien aktualisieren');
+  expect(buildFallbackCommitMessage([change], 'de').title).toBe('chore(src): 1 Datei hinzufügen');
+  expect(buildFallbackCommitMessage([change, { ...change, path: 'docs/info.md' }], 'de')).toEqual({
+    title: 'chore(docs): 2 Dateien hinzufügen',
+    description: 'Betrifft docs, src.',
+  });
+  expect(buildFallbackCommitMessage([change]).title).toBe('chore(src): add 1 file');
+  expect(buildFallbackCommitMessageFromNotes('...', 'plain', 'de').title).toBe('Änderungen aktualisieren');
 });

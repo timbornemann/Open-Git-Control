@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE, normalizeAppLanguage, type AppLanguage } from '../../src/shared/languages';
 import { nativeText } from '../../src/shared/nativeTranslation';
 import type { AiCommitMessageLanguage, AiCommitMessageStyle, AppSettings } from '../settings';
 import { getTopDirectory, type FileChangeType } from './gitStatusSnapshot';
@@ -9,9 +10,9 @@ import { CHAT_TIMEOUT_MS, runProviderText } from './providerText';
 const MAX_USER_COMMIT_NOTES_CHARS = 8_000;
 const MAX_COMMIT_DESCRIPTION_CHARS = 2_000;
 
-export function clipCommitTitle(title: string): string {
+export function clipCommitTitle(title: string, language: AppLanguage = DEFAULT_LANGUAGE): string {
   const normalized = title.replace(/\s+/g, ' ').trim();
-  if (!normalized) return 'chore: update files';
+  if (!normalized) return nativeText(language, 'commit.fallback.empty');
   if (normalized.length <= 72) return normalized;
   return normalized.slice(0, 72).trimEnd();
 }
@@ -65,9 +66,12 @@ export function buildCommitMessageLanguageInstruction(language: AiCommitMessageL
   return 'Language: auto. Preserve the language of the user notes unless the notes are mixed; then prefer English.';
 }
 
-export function buildFallbackCommitMessage(batch: Array<{ path: string; changeType: FileChangeType; additions: number; deletions: number }>): CommitMessage {
+export function buildFallbackCommitMessage(
+  batch: Array<{ path: string; changeType: FileChangeType; additions: number; deletions: number }>,
+  language: AppLanguage = DEFAULT_LANGUAGE,
+): CommitMessage {
   if (!Array.isArray(batch) || batch.length === 0) {
-    return { title: 'chore: update files', description: '' };
+    return { title: nativeText(language, 'commit.fallback.empty'), description: '' };
   }
 
   const weightedScopeCounts = new Map<string, number>();
@@ -95,26 +99,27 @@ export function buildFallbackCommitMessage(batch: Array<{ path: string; changeTy
           ? 'add'
           : 'update';
 
-  const title = clipCommitTitle(`chore(${primaryScope}): ${action} ${batch.length} file${batch.length === 1 ? '' : 's'}`);
+  const summary = nativeText(language, 'commit.fallback.files.' + action, { count: batch.length });
+  const title = clipCommitTitle(`chore(${primaryScope}): ${summary}`, language);
 
   const needsDescription = hasMixedTypes || sortedScopes.length > 1;
-  const description = needsDescription ? `Covers ${sortedScopes.slice(0, 3).join(', ')}.` : '';
+  const description = needsDescription ? nativeText(language, 'commit.fallback.covers', { scopes: sortedScopes.slice(0, 3).join(', ') }) : '';
 
   return { title, description };
 }
 
-export function buildFallbackCommitMessageFromNotes(notes: string, style: AiCommitMessageStyle): CommitMessage {
+export function buildFallbackCommitMessageFromNotes(notes: string, style: AiCommitMessageStyle, language: AppLanguage = DEFAULT_LANGUAGE): CommitMessage {
   const firstUsefulLine = notes
     .split(/\r?\n/)
     .map((line) => line.replace(/^[-*]\s+/, '').trim())
     .find(Boolean);
 
-  const summary = (firstUsefulLine || 'update changes')
+  const summary = (firstUsefulLine || '')
     .replace(/[.!?]+$/, '')
     .replace(/\s+/g, ' ')
     .trim();
-  const lowerSummary = summary ? summary.charAt(0).toLowerCase() + summary.slice(1) : 'update changes';
-  const title = style === 'conventional' ? clipCommitTitle(`chore: ${lowerSummary}`) : clipCommitTitle(lowerSummary);
+  const lowerSummary = summary ? summary.charAt(0).toLowerCase() + summary.slice(1) : nativeText(language, 'commit.fallback.notes');
+  const title = style === 'conventional' ? clipCommitTitle(`chore: ${lowerSummary}`, language) : clipCommitTitle(lowerSummary, language);
 
   const description = normalizeCommitDescription(notes);
   return {
@@ -161,14 +166,13 @@ export async function generateCommitMessageWithAi(
     const raw = await runProviderText(providerClient, settings, systemPrompt, userPrompt, getGeminiApiKey, shouldCancel, timeoutMs, getOpenAiApiKey);
     const parsed = parseJsonFromText(raw) || {};
     const titleRaw = safeString(parsed.title, '').trim();
-    const title = clipCommitTitle(titleRaw);
     if (!titleRaw) {
-      return buildFallbackCommitMessage(batch);
+      return buildFallbackCommitMessage(batch, normalizeAppLanguage(settings.aiCommitMessageLanguage));
     }
     const description = safeString(parsed.description, '').trim();
-    return { title, description };
+    return { title: clipCommitTitle(titleRaw), description };
   } catch {
-    return buildFallbackCommitMessage(batch);
+    return buildFallbackCommitMessage(batch, normalizeAppLanguage(settings.aiCommitMessageLanguage));
   }
 }
 
@@ -202,7 +206,7 @@ export async function generateCommitMessageFromUserNotes(
   const parsed = parseJsonFromText(raw) || {};
   const titleRaw = safeString(parsed.title, '').trim();
   if (!titleRaw) {
-    return buildFallbackCommitMessageFromNotes(notes, settings.aiCommitMessageStyle);
+    return buildFallbackCommitMessageFromNotes(notes, settings.aiCommitMessageStyle, normalizeAppLanguage(commitLanguage));
   }
 
   return {

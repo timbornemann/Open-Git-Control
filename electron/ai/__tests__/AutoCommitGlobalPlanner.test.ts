@@ -141,3 +141,16 @@ describe('global AI commit planning', () => {
     expect(planner.retries).toBe(1);
   });
 });
+
+it.each([
+  ['auto', 'fix(core): Update cache', true],
+  ['en', 'fix(core): Füge Cache hinzu', false],
+  ['de', 'fix(core): Füge Cache hinzu', true],
+  ['de', 'fix(core): update cache', false],
+  ['de', 'fix(core): SQLite-WAL', true],
+] as const)('checks a conventional title using the registered verb lists (%s, %s)', (language, title, allowed) => {
+  const validate = () =>
+    validatePlannedMessage({ title, description: '' }, { ...policy, aiCommitMessageLanguage: language, aiCommitMessageStyle: 'conventional' });
+  if (allowed) expect(validate).not.toThrow();
+  else expect(validate).toThrow();
+});

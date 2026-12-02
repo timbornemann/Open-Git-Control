@@ -1,4 +1,4 @@
-import type { AppLanguage } from './languages';
+import { APP_LANGUAGES, type AppLanguage } from './languages';
 import { nativeText } from './nativeTranslation';
 import type { ReleaseCommitDto, ReleaseNotesGenerationParamsDto } from '../types/releaseNotes';
 
@@ -47,10 +47,29 @@ export function buildOfflineReleaseNotesMarkdown(params: ReleaseNotesGenerationP
   const introduction = commits.length
     ? nativeText(params.language, 'release.intro.' + params.versionBump)
     : nativeText(params.language, 'release.empty', { type: nativeText(params.language, 'release.type.' + params.versionBump) });
-  return [`# ${params.releaseName}`, introduction, `Tag: \`${params.tagName}\``, buildAlgorithmicChangeListMarkdown(commits, params.language, includeHashes)]
+  return [
+    `# ${params.releaseName}`,
+    introduction,
+    nativeText(params.language, 'release.tagLine', { tag: params.tagName }),
+    buildAlgorithmicChangeListMarkdown(commits, params.language, includeHashes),
+  ]
     .filter(Boolean)
     .join('\n\n');
 }
+
+const normalizePhrase = (phrase: string) =>
+  phrase
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s-]+/g, ' ')
+    .trim();
+
+function releasePhrases(key: 'release.breakingHeadings' | 'release.noBreakingChangePhrases') {
+  return new Set(APP_LANGUAGES.flatMap((language) => nativeText(language, key).split('|').map(normalizePhrase)));
+}
+
+const breakingHeadings = releasePhrases('release.breakingHeadings');
+const emptyBreakingChanges = releasePhrases('release.noBreakingChangePhrases');
 
 /** Omit empty/placeholder Breaking sections without touching real migration notes or code. */
 export function stripEmptyBreakingChangesSections(markdown: string): string {
@@ -71,7 +90,7 @@ export function stripEmptyBreakingChangesSections(markdown: string): string {
       .replace(/^\s*#{1,6}\s+/, '')
       .replace(/[*_#:]|\s+$/g, '')
       .trim();
-    if (!/^(?:breaking(?:[ -]+changes)?|inkompatible (?:Änderungen|Aenderungen))$/i.test(title)) continue;
+    if (!breakingHeadings.has(normalizePhrase(title))) continue;
     const end = headings[h + 1] ?? lines.length;
     const empty = lines.slice(start + 1, end).every((line) => {
       const text = line
@@ -80,12 +99,7 @@ export function stripEmptyBreakingChangesSections(markdown: string): string {
         .replace(/[*_`]/g, '')
         .replace(/[.!]$/, '')
         .trim();
-      return (
-        !text ||
-        /^(?:none(?: (?:identified|detected))?|keine|n\/?a|not applicable|no breaking changes(?: (?:identified|detected|in this release))?|keine (?:breaking changes|inkompatiblen (?:Änderungen|Aenderungen)))$/i.test(
-          text,
-        )
-      );
+      return !text || emptyBreakingChanges.has(normalizePhrase(text));
     });
     if (empty) for (let i = start; i < end; i++) removed.add(i);
   }

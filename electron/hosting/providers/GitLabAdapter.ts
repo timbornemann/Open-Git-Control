@@ -130,7 +130,7 @@ export class GitLabAdapter extends BaseHostingAdapter {
       await this.json(`${this.path(result.ref)}/repository/files/README.md`, 'PUT', {
         branch: result.defaultBranch,
         content: input.readmeContent,
-        commit_message: 'Initialize README',
+        commit_message: nativeMessage('commit.initializeReadme'),
       });
     return result;
   }

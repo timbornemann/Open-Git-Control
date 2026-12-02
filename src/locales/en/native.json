@@ -161,6 +161,9 @@
       "fixed": "Fixed",
       "maintenance": "Maintenance"
     },
+    "breakingHeadings": "Breaking Changes|Breaking",
+    "noBreakingChangePhrases": "None|None identified|None detected|N/A|NA|Not applicable|No breaking changes|No breaking changes identified|No breaking changes detected|No breaking changes in this release",
+    "tagLine": "Tag: `{tag}`",
     "commitList": "## Commit List (Automatic)",
     "intro": {
       "patch": "This patch release brings together fixes and smaller improvements. The commit list documents the specific changes.",
@@ -198,7 +201,36 @@
     },
     "files": "Captured files: {count} ({stats}).",
     "stat": "{count} {status}",
-    "combinedFallback": "Combined fallback commit after AI planning failed."
+    "combinedFallback": "Combined fallback commit after AI planning failed.",
+    "fallback": {
+      "empty": "chore: update files",
+      "notes": "update changes",
+      "covers": "Covers {scopes}.",
+      "files": {
+        "remove": {
+          "$plural": "count",
+          "one": "remove {count} file",
+          "other": "remove {count} files"
+        },
+        "rename": {
+          "$plural": "count",
+          "one": "rename {count} file",
+          "other": "rename {count} files"
+        },
+        "add": {
+          "$plural": "count",
+          "one": "add {count} file",
+          "other": "add {count} files"
+        },
+        "update": {
+          "$plural": "count",
+          "one": "update {count} file",
+          "other": "update {count} files"
+        }
+      }
+    },
+    "initializeReadme": "Initialize README",
+    "imperativeVerbs": "add|fix|update|remove|improve|implement|refactor|rename|document|preserve"
   },
   "updater": {
     "installedOnly": "Automatic updates are only available in the installed app.",

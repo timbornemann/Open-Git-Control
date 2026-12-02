@@ -1,3 +1,4 @@
+import { APP_LANGUAGES, mapLanguages, normalizeAppLanguage } from '../../src/shared/languages';
 import { nativeText, NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { AppSettings } from '../settings';
 import type { AutoCommitChange } from './AutoCommitPlanTypes';
@@ -5,12 +6,21 @@ import type { CommitMessage } from './aiServiceTypes';
 import { buildCommitMessageLanguageInstruction, buildCommitMessageStyleInstruction } from './commitMessageGenerator';
 
 export type CommitPolicy = Pick<AppSettings, 'aiCommitMessageStyle' | 'aiCommitMessageLanguage' | 'commitSignoffByDefault'>;
+const imperativeVerbs = mapLanguages(
+  (language) =>
+    new Set(
+      nativeText(language, 'commit.imperativeVerbs')
+        .split('|')
+        .map((word) => word.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+);
 const CONVENTIONAL = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore)(\([^\r\n():]+\))?!?: \S.+$/;
 const containsControl = (text: string, multiline = false) => [...text].some((char) => char.charCodeAt(0) < 32 && !(multiline && /[\t\r\n]/.test(char)));
 
 export const commitPolicyPrompt = (settings: CommitPolicy): string =>
   [
-    buildCommitMessageLanguageInstruction(settings.aiCommitMessageLanguage === 'auto' ? 'en' : settings.aiCommitMessageLanguage),
+    buildCommitMessageLanguageInstruction(normalizeAppLanguage(settings.aiCommitMessageLanguage)),
     buildCommitMessageStyleInstruction(settings.aiCommitMessageStyle, settings.aiCommitMessageLanguage),
     'Title: nonempty, imperative, at most 72 Unicode characters, no newline or trailing period.',
     'Description: factual, at most 2000 characters. Do not invent intent or claim tests passed.',
@@ -37,16 +47,14 @@ export function validatePlannedMessage(value: unknown, settings: CommitPolicy): 
     .trim()
     .split(/\s+/)[0]
     .toLowerCase();
-  const english = new Set(['add', 'fix', 'update', 'remove', 'improve', 'implement', 'refactor', 'rename', 'document', 'preserve']);
-  const german = new Set(['füge', 'fuege', 'behebe', 'aktualisiere', 'entferne', 'verbessere', 'implementiere', 'benenne', 'dokumentiere', 'erhalte']);
-  const language = settings.aiCommitMessageLanguage === 'auto' ? 'en' : settings.aiCommitMessageLanguage;
-  if ((language === 'de' && english.has(firstWord)) || (language === 'en' && german.has(firstWord)))
+  const language = normalizeAppLanguage(settings.aiCommitMessageLanguage);
+  if (!imperativeVerbs[language].has(firstWord) && APP_LANGUAGES.some((candidate) => imperativeVerbs[candidate].has(firstWord)))
     throw new NativeMessageError('backend.autoCommitMessagePolicy.useConfiguredCommitLanguage');
   return { title: title.trim(), description: description.replace(/\r\n/g, '\n').trim() };
 }
 
 export function fallbackPlannedMessage(changes: AutoCommitChange[], settings: CommitPolicy): CommitMessage {
-  const language = settings.aiCommitMessageLanguage === 'auto' ? 'en' : settings.aiCommitMessageLanguage;
+  const language = normalizeAppLanguage(settings.aiCommitMessageLanguage);
   const title = nativeText(language, 'commit.title');
   const counts = new Map<string, number>();
   for (const change of changes) counts.set(change.status[0], (counts.get(change.status[0]) || 0) + 1);
