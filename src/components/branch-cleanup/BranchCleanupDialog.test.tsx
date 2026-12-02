@@ -57,7 +57,22 @@ describe('branch cleanup review dialog', () => {
     expect(check('orphaned').checked).toBe(false);
     expect(check('main').disabled).toBe(true);
     expect(host.textContent).toContain('Currently checked-out branch');
-    expect(confirm().textContent).toBe('Delete 1 local and 0 server branches');
+    expect(confirm().textContent).toBe('Delete 1 local branch and 0 server branches');
+  });
+
+  it.each([
+    ['de', 1, 2, '1 lokaler Branch und 2 Server-Branches'],
+    ['de', 2, 1, '2 lokale Branches und 1 Server-Branch'],
+    ['en', 1, 2, '1 local branch and 2 server branches'],
+    ['en', 2, 1, '2 local branches and 1 server branch'],
+  ] as const)('inflects %s selections for %i local and %i server branches independently', async (language, locals, servers, selection) => {
+    plan.candidates = [
+      ...Array.from({ length: locals }, (_, index) => cleanupCandidate('local-' + index)),
+      ...Array.from({ length: servers }, (_, index) => cleanupCandidate('server-' + index, { kind: 'server', selectedByDefault: true })),
+    ];
+    await render('C:/repo', language);
+    expect(host.querySelector('.branch-cleanup-summary')?.textContent).toBe(selection + (language === 'de' ? ' ausgewählt.' : ' selected.'));
+    expect(confirm().textContent).toBe((language === 'de' ? 'Löschen: ' : 'Delete ') + selection);
   });
 
   it('confirms the exact local/server selection and presents partial results', async () => {
@@ -73,7 +88,7 @@ describe('branch cleanup review dialog', () => {
     });
     await render();
     act(() => check('server-done').click());
-    expect(confirm().textContent).toBe('Delete 1 local and 1 server branches');
+    expect(confirm().textContent).toBe('Delete 1 local branch and 1 server branch');
     await act(async () => confirm().click());
     expect(execute.mock.calls[0][0]).toMatchObject({
       repoPath: 'C:/repo',

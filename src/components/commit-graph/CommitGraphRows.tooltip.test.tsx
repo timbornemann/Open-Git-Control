@@ -33,6 +33,7 @@ const onSelectCommit = vi.fn(),
 const render = (nodes = [node()], repoPath = '/first') =>
   act(() => {
     const props: ComponentProps<typeof CommitGraphRows> = {
+      locale: 'en-US',
       graphWidth: 60,
       workingTreeStatus: null,
       hasWorkingTreeChanges: false,

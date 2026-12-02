@@ -122,6 +122,7 @@ export function AnalyticsCoupling({ rows, maxCommits, loading = false, onPath, s
                       aria-label={t('ui.analyticsCoupling.firstSecondCommitsSharedCommitsShare', {
                         first: pair.first,
                         second: pair.second,
+                        count: pair.commits,
                         commits: count(pair.commits, locale),
                         share: percent(pair.share, locale),
                       })}

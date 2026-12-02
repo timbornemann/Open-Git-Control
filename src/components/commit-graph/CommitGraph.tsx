@@ -360,6 +360,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
     <>
       {loadError && <CommitGraphLoadError error={loadError} hasLayout onRetry={() => void refreshCommits('sync')} />}
       <CommitSearchToolbar
+        locale={locale}
         activeSearchPanel={activeSearchPanel}
         onActiveSearchPanelChange={(mode) => {
           setActiveSearchPanel(mode);
@@ -434,6 +435,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
         />
 
         <CommitGraphRows
+          locale={locale}
           key={repoPath}
           graphWidth={graphWidth}
           workingTreeStatus={workingTreeStatus}

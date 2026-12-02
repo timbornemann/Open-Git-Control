@@ -285,7 +285,17 @@
     "cleanUpBranches": "Branches aufräumen",
     "done": "Fertig",
     "reviewSelection": "Auswahl prüfen …",
-    "deleteLocalCountLocalAndServerCountServerBranches": "{localCount} lokal und {serverCount} auf Servern löschen",
+    "localBranches": {
+      "$plural": "count",
+      "one": "{value} lokaler Branch",
+      "other": "{value} lokale Branches"
+    },
+    "serverBranches": {
+      "$plural": "count",
+      "one": "{value} Server-Branch",
+      "other": "{value} Server-Branches"
+    },
+    "deleteSelection": "Löschen: {local} und {server}",
     "cancelling": "Wird abgebrochen …",
     "stopFurtherDeletions": "Weitere Löschungen stoppen",
     "backToSelection": "Zur Auswahl",
@@ -312,7 +322,7 @@
     "chooseComparisonTarget": "Vergleichsziel wählen …",
     "inspectionPartiallyLimited": "Prüfung teilweise eingeschränkt",
     "localResultsMayUseAnOlderState": "Lokale Ergebnisse können auf einem älteren Stand beruhen. Nicht verifizierte Server-Branches bleiben gesperrt.",
-    "localCountLocalAndServerCountServerBranchesSelected": "{localCount} lokale und {serverCount} Server-Branches ausgewählt.",
+    "selectionSummary": "{local} und {server} ausgewählt.",
     "additionalBranchProtection": "Zusätzlicher Branch-Schutz",
     "protectedNamesAndPatternsOneEntryPer": "Geschützte Namen und Muster, ein Eintrag pro Zeile",
     "matchesAnyCharactersMainMasterDevelopAnd": "„*“ steht für beliebige Zeichen. main, master, develop und development bleiben immer geschützt. Die Muster gelten für alle Worktrees dieses Repositorys.",
@@ -1697,7 +1707,11 @@
     "gitPushRemote": "Git-Push · {remote}",
     "publishingCommitsAndBranchesWaitingForThe": "Commits und Branches werden veröffentlicht. Warte auf die Bestätigung des Servers …",
     "gitPushInProgress": "Git-Push läuft",
-    "processedObjectsTotalObjectsLfsObjectsProcessed": "{processedObjects} / {totalObjects} LFS-Objekte verarbeitet",
+    "processedObjectsTotalObjectsLfsObjectsProcessed": {
+      "$plural": "count",
+      "one": "{processedObjects} / {totalObjects} LFS-Objekt verarbeitet",
+      "other": "{processedObjects} / {totalObjects} LFS-Objekte verarbeitet"
+    },
     "finalizingLfsRemote": "LFS wird abgeschlossen · {remote}",
     "lfsUploadRemote": "LFS-Upload · {remote}",
     "objectsAlreadyOnTheServerAreIncluded": "Bereits auf dem Server vorhandene Objekte zählen mit. Der Git-Push folgt danach.",
@@ -2726,7 +2740,11 @@
     "branchReferenceRestored": "Branch-Verweis wiederhergestellt",
     "checkingRecoveryCandidates": "Wiederherstellungskandidaten werden geprüft …",
     "chooseACommitToRestore": "Commit für die Wiederherstellung auswählen",
-    "entriesIndexEntriesMatchThisCommit": "{entries} Indexeinträge stimmen mit diesem Commit überein.",
+    "entriesIndexEntriesMatchThisCommit": {
+      "$plural": "entries",
+      "one": "{entries} Indexeintrag stimmt mit diesem Commit überein.",
+      "other": "{entries} Indexeinträge stimmen mit diesem Commit überein."
+    },
     "theIndexDiffersFromThisCommit": "Der Index enthält Änderungen gegenüber diesem Commit.",
     "noVerifiedRecoveryCandidateIsAvailableFor": "Für diesen Branch ist kein geprüfter Wiederherstellungskandidat verfügbar.",
     "validatingRecovery": "Wiederherstellung wird geprüft …",
@@ -2951,7 +2969,11 @@
     "thisReleaseHasNoDescription": "Dieser Release enthält keine Beschreibung.",
     "createWithoutNotes": "Ohne Notes erstellen",
     "unpushedCommitsBeforeRelease": "Ungepushte Commits vor dem Release",
-    "aheadLocalCommitsAreMissingFromThe": "{ahead} lokale Commits fehlen am ausgewählten Hosting-Ziel.",
+    "aheadLocalCommitsAreMissingFromThe": {
+      "$plural": "ahead",
+      "one": "{ahead} lokaler Commit fehlt am ausgewählten Hosting-Ziel.",
+      "other": "{ahead} lokale Commits fehlen am ausgewählten Hosting-Ziel."
+    },
     "targetBranch": "Zielbranch",
     "local": "Lokal",
     "pushUnavailable": "Push nicht möglich",
@@ -3038,7 +3060,7 @@
     "projectRoot": "Projektwurzel",
     "otherAreas": "Weitere Bereiche",
     "files": "Dateien",
-    "additionsAddedDeletionsDeletedLines": "{additions} hinzugefügte, {deletions} gelöschte Zeilen",
+    "additionsAddedDeletionsDeletedLines": "Hinzugefügte Zeilen: {additions}, gelöschte Zeilen: {deletions}",
     "fileShare": "{files} · {percent}"
   },
   "analyticsContributors": {
@@ -3077,7 +3099,11 @@
     "commits": "Commits",
     "selectAConnectionForDetails": "Wähle eine Verbindung für Details.",
     "analyzeFilePath": "Datei analysieren: {path}",
-    "firstSecondCommitsSharedCommitsShare": "{first} ↔ {second} · {commits} gemeinsame Commits · {share}"
+    "firstSecondCommitsSharedCommitsShare": {
+      "$plural": "count",
+      "one": "{first} ↔ {second} · {commits} gemeinsamer Commit · {share}",
+      "other": "{first} ↔ {second} · {commits} gemeinsame Commits · {share}"
+    }
   },
   "analyticsCouplingNetwork": {
     "networkOfFilesChangedTogether": "Netz gemeinsam geänderter Dateien",
@@ -3090,13 +3116,12 @@
     "showEntireNetwork": "Gesamtes Netz anzeigen",
     "thickerLinesMoreSharedCommits": "Dickere Linien = mehr gemeinsame Commits",
     "mouseWheelZoomDragPanKeyboardArrow": "Mausrad: Zoom · Ziehen: Verschieben · Tastatur: + / −, Pfeiltasten und Pos1",
-    "connectionCount": {
+    "firstSecondCommitsSharedCommitsShare": {
       "$plural": "count",
-      "one": "Verbindung",
-      "other": "Verbindungen"
+      "one": "{first} ↔ {second}\n{commits} gemeinsamer Commit · {share}",
+      "other": "{first} ↔ {second}\n{commits} gemeinsame Commits · {share}"
     },
-    "firstSecondCommitsSharedCommitsShare": "{first} ↔ {second}\n{commits} gemeinsame Commits · {share}",
-    "pathConnectionsConnections2": "{path} · {connections} {connections2}"
+    "pathConnectionsConnections2": "{path} · {connections}"
   },
   "analyticsCouplingView": {
     "notAllConnectionsCouldBeLoaded": "Nicht alle Verbindungen konnten geladen werden.",
@@ -3152,15 +3177,9 @@
     "changeHotspotsTreemap": "Baumkarte der Änderungsschwerpunkte",
     "changeCount": {
       "$plural": "count",
-      "one": "Änderung",
-      "other": "Änderungen"
+      "one": "{value} Änderung",
+      "other": "{value} Änderungen"
     },
-    "fileCount": {
-      "$plural": "count",
-      "one": "Datei",
-      "other": "Dateien"
-    },
-    "rowsCountRowsCount2": "{rowsCount} {rowsCount2}",
     "colorScaleChangeFrequencyUpToCount": "Farbskala: Änderungshäufigkeit bis {count}"
   },
   "analyticsHotspotTooltip": {
@@ -3949,7 +3968,11 @@
     "thePathCouldNotBeOpenedIn": "Der Pfad konnte nicht im Dateisystem geöffnet werden.",
     "gitLfsConversionFailed": "Git-LFS-Umstellung fehlgeschlagen.",
     "lfsRuleAddedStagingUnchanged": "LFS-Regel hinzugefügt; Staging unverändert",
-    "stagedStagedFilesMatchingFilesWithGitLfs": "{stagedFiles} passende Dateien mit Git LFS gestagt",
+    "stagedStagedFilesMatchingFilesWithGitLfs": {
+      "$plural": "stagedFiles",
+      "one": "{stagedFiles} passende Datei mit Git LFS gestagt",
+      "other": "{stagedFiles} passende Dateien mit Git LFS gestagt"
+    },
     "stagedPathWithGitLfs": "{path} mit Git LFS gestagt",
     "discardedBasename": "{basename} verworfen",
     "discardDisplayedChanges": "Angezeigte Änderungen verwerfen",
@@ -5088,6 +5111,11 @@
       "$plural": "count",
       "one": "{value} Byte",
       "other": "{value} Byte"
+    },
+    "matches": {
+      "$plural": "count",
+      "one": "{value} Treffer",
+      "other": "{value} Treffer"
     }
   },
   "diagnosticsReport": {

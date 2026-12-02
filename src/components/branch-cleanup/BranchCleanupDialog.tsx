@@ -24,6 +24,10 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
   const deletedCount = result?.outcomes.filter((outcome) => outcome.status === 'deleted').length ?? 0;
   const localCount = chosen.filter((candidate) => candidate.kind === 'local').length;
   const serverCount = chosen.length - localCount;
+  const selectionLabels = {
+    local: t('ui.branchCleanupDialog.localBranches', { count: localCount, value: localCount.toLocaleString(locale) }),
+    server: t('ui.branchCleanupDialog.serverBranches', { count: serverCount, value: serverCount.toLocaleString(locale) }),
+  };
   const protectionDirty = Boolean(inspection && model.patterns !== inspection.protectedPatterns.join('\n'));
   const close = () => {
     if (busy === 'execute') model.cancel();
@@ -61,7 +65,7 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
           ? t('ui.branchCleanupDialog.done')
           : forced.length && !forceReview
             ? t('ui.branchCleanupDialog.reviewSelection')
-            : t('ui.branchCleanupDialog.deleteLocalCountLocalAndServerCountServerBranches', { localCount, serverCount })
+            : t('ui.branchCleanupDialog.deleteSelection', selectionLabels)
       }
       cancelLabel={
         model.cancelling ? t('ui.branchCleanupDialog.cancelling') : busy === 'execute' ? t('ui.branchCleanupDialog.stopFurtherDeletions') : undefined
@@ -185,9 +189,7 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
                   </ul>
                 </details>
               )}
-              <p className="branch-cleanup-summary">
-                {t('ui.branchCleanupDialog.localCountLocalAndServerCountServerBranchesSelected', { localCount, serverCount })}
-              </p>
+              <p className="branch-cleanup-summary">{t('ui.branchCleanupDialog.selectionSummary', selectionLabels)}</p>
               <BranchCleanupGroups
                 inspection={inspection}
                 selected={selected}

@@ -22,6 +22,7 @@ type CommitSearchToolbarProps = {
   onJumpToPreviousMatch: () => void;
   onJumpToNextMatch: () => void;
   t: CatalogTranslateFn;
+  locale: string;
 };
 
 export const CommitSearchToolbar: React.FC<CommitSearchToolbarProps> = ({
@@ -39,6 +40,7 @@ export const CommitSearchToolbar: React.FC<CommitSearchToolbarProps> = ({
   onJumpToPreviousMatch,
   onJumpToNextMatch,
   t,
+  locale,
 }) => {
   const [isCompactMenuOpen, setIsCompactMenuOpen] = useState(false);
   const searchModeLabel = t('generated.components.commit_graph.commitsearchtoolbar.search_mode_c1fd11c1');
@@ -51,7 +53,7 @@ export const CommitSearchToolbar: React.FC<CommitSearchToolbarProps> = ({
   const moreActionsLabel = t('generated.components.topbar.topbaractions.more_actions_a53b5e21');
   const previousLabel = t('generated.components.commit_graph.commitsearchtoolbar.prev_fa5decb3');
   const nextLabel = t('generated.components.staging_area.conflictresolverpanel.next_b53e1a35');
-  const matchesLabel = t('generated.components.commit_graph.commitsearchtoolbar.matches_7020567c');
+  const matchesLabel = t('ui.counts.matches', { count: matchCount, value: matchCount.toLocaleString(locale) });
 
   const selectSearchPanel = (value: SearchPanel) => {
     onActiveSearchPanelChange(value);
@@ -137,10 +139,8 @@ export const CommitSearchToolbar: React.FC<CommitSearchToolbarProps> = ({
           )}
 
           {normalizedSearch && (
-            <div className="commit-search-meta" data-tutorial="commit-search-results" aria-label={`${matchCount} ${matchesLabel}`}>
-              <span className="commit-search-meta__count">
-                {matchCount} {matchesLabel}
-              </span>
+            <div className="commit-search-meta" data-tutorial="commit-search-results" aria-label={matchesLabel}>
+              <span className="commit-search-meta__count">{matchesLabel}</span>
               <button
                 type="button"
                 className="commit-search-nav"

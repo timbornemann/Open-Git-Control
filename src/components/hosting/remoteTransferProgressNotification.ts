@@ -25,6 +25,7 @@ export function remoteTransferProgressNotification(
   const objects =
     transfer.totalObjects !== undefined && transfer.processedObjects !== undefined
       ? t('ui.remoteTransferProgressNotification.processedObjectsTotalObjectsLfsObjectsProcessed', {
+          count: transfer.totalObjects,
           processedObjects: count(transfer.processedObjects),
           totalObjects: count(transfer.totalObjects),
         })

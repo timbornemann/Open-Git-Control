@@ -65,7 +65,7 @@ export function AnalyticsHotspotHeatmap({ rows, maxChanges = 0, directory = fals
   }, [tooltipVisible]);
   if (!rows.length) return null;
   const pathLabel = (row: AnalyticsChanges) => (directory && row.path === '.' ? t('ui.analyticsHotspotHeatmap.repositoryRoot') : row.path);
-  const changeLabel = (row: AnalyticsChanges) => `${count(row.changes, locale)} ${t('ui.analyticsHotspotHeatmap.changeCount', { count: row.changes })}`;
+  const changeLabel = (row: AnalyticsChanges) => t('ui.analyticsHotspotHeatmap.changeCount', { count: row.changes, value: count(row.changes, locale) });
   const open = (row: AnalyticsChanges) => {
     setDismissed(true);
     if (directory) onPath(row.path === '.' ? '' : row.path);
@@ -75,12 +75,7 @@ export function AnalyticsHotspotHeatmap({ rows, maxChanges = 0, directory = fals
     <div className={`analytics-heatmap${preview ? ' analytics-heatmap--preview' : ''}`}>
       <div className="analytics-heatmap-caption">
         <span title={t('ui.analyticsHotspotHeatmap.groupedByDirectoryAreaAndColorShow')}>
-          {preview
-            ? t('ui.analyticsHotspotHeatmap.rowsCountRowsCount2', {
-                rowsCount: count(rows.length, locale),
-                rowsCount2: t('ui.analyticsHotspotHeatmap.fileCount', { count: rows.length }),
-              })
-            : t('ui.analyticsHotspotHeatmap.groupedByDirectory')}
+          {preview ? t('ui.counts.files', { count: rows.length, value: count(rows.length, locale) }) : t('ui.analyticsHotspotHeatmap.groupedByDirectory')}
           {' · '}
           {preview ? t('ui.analyticsHotspotHeatmap.changes2') : t('ui.analyticsHotspotHeatmap.areaColorChanges')}
         </span>

@@ -3,6 +3,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createLanguageTranslations } from '@/i18nCore';
 import { CommitSearchToolbar } from './CommitSearchToolbar';
 
 describe('CommitSearchToolbar', () => {
@@ -36,14 +37,17 @@ describe('CommitSearchToolbar', () => {
           showRecoveryCenter: false,
           onToggleRecoveryCenter,
           normalizedSearch: 'fix',
-          matchCount: 2,
+          matchCount: 1,
           onJumpToPreviousMatch: vi.fn(),
           onJumpToNextMatch: vi.fn(),
-          t: (key) => key,
+          locale: 'en-US',
+          t: createLanguageTranslations('en').t,
         }),
       );
     });
 
+    expect(document.querySelector('[data-tutorial="commit-search-results"]')?.getAttribute('aria-label')).toBe('1 match');
+    expect(document.querySelector('.commit-search-meta__count')?.textContent).toBe('1 match');
     const moreToggle = document.querySelector<HTMLButtonElement>('.commit-search-toolbar__more-toggle');
     expect(moreToggle).not.toBeNull();
     act(() => moreToggle?.click());

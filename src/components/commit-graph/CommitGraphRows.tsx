@@ -58,6 +58,7 @@ type CommitGraphRowsProps = {
   onClearBranchHighlight: () => void;
   formatCommitDate: (dateStr: string) => string;
   t: CatalogTranslateFn;
+  locale: string;
 };
 
 const getCommitRowClassName = (params: {
@@ -121,6 +122,7 @@ export const CommitGraphRows = ({
   onClearBranchHighlight,
   formatCommitDate,
   t,
+  locale,
 }: CommitGraphRowsProps) => {
   const intent = usePreloadIntent();
   const tooltip = useCommitRowTooltip(visibleNodes);
@@ -142,20 +144,22 @@ export const CommitGraphRows = ({
               <div className="commit-refs">
                 {workingTreeSummary.conflicts > 0 && (
                   <span className="branch-label working-tree">
-                    {t('ui.counts.conflicts', { count: workingTreeSummary.conflicts, value: workingTreeSummary.conflicts })}
+                    {t('ui.counts.conflicts', { count: workingTreeSummary.conflicts, value: workingTreeSummary.conflicts.toLocaleString(locale) })}
                   </span>
                 )}
                 {workingTreeSummary.staged > 0 && (
-                  <span className="branch-label tag">{t('ui.counts.staged', { count: workingTreeSummary.staged, value: workingTreeSummary.staged })}</span>
+                  <span className="branch-label tag">
+                    {t('ui.counts.staged', { count: workingTreeSummary.staged, value: workingTreeSummary.staged.toLocaleString(locale) })}
+                  </span>
                 )}
                 {workingTreeSummary.unstaged > 0 && (
                   <span className="branch-label working-tree">
-                    {t('ui.counts.unstaged', { count: workingTreeSummary.unstaged, value: workingTreeSummary.unstaged })}
+                    {t('ui.counts.unstaged', { count: workingTreeSummary.unstaged, value: workingTreeSummary.unstaged.toLocaleString(locale) })}
                   </span>
                 )}
                 {workingTreeSummary.untracked > 0 && (
                   <span className="branch-label remote">
-                    {t('ui.counts.untracked', { count: workingTreeSummary.untracked, value: workingTreeSummary.untracked })}
+                    {t('ui.counts.untracked', { count: workingTreeSummary.untracked, value: workingTreeSummary.untracked.toLocaleString(locale) })}
                   </span>
                 )}
               </div>
@@ -184,7 +188,11 @@ export const CommitGraphRows = ({
         const isMutedByPathFocus = hasAnyPathHighlight && !isOnCurrentPath && !isOnSelectedPath && !isSelected;
         const stats = node.commit.stats;
         const statsLabel = stats
-          ? t('generated.components.commit_graph.commitgraph.change_summary', stats)
+          ? t('generated.components.commit_graph.commitgraph.change_summary', {
+              files: stats.files.toLocaleString(locale),
+              additions: stats.additions.toLocaleString(locale),
+              deletions: stats.deletions.toLocaleString(locale),
+            })
           : t('generated.components.commit_graph.commitgraph.commit_statistics_are_loading_in_the_background_e5b6b683');
         const sortedRefs = sortRefs(node.commit.refs, localBranchNames);
         const rowStyle: CommitGraphRowStyle = {
@@ -326,13 +334,13 @@ export const CommitGraphRows = ({
                         <>
                           <span className="commit-stats-files" aria-hidden="true">
                             <Files size={12} />
-                            <span className="commit-stats-value">{stats.files}</span>
+                            <span className="commit-stats-value">{stats.files.toLocaleString(locale)}</span>
                           </span>
                           <span className="commit-stats-value commit-stats-additions" data-empty={stats.additions === 0} aria-hidden="true">
-                            +{stats.additions}
+                            +{stats.additions.toLocaleString(locale)}
                           </span>
                           <span className="commit-stats-value commit-stats-deletions" data-empty={stats.deletions === 0} aria-hidden="true">
-                            −{stats.deletions}
+                            −{stats.deletions.toLocaleString(locale)}
                           </span>
                         </>
                       ) : (

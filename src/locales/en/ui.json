@@ -285,7 +285,17 @@
     "cleanUpBranches": "Clean up branches",
     "done": "Done",
     "reviewSelection": "Review selection …",
-    "deleteLocalCountLocalAndServerCountServerBranches": "Delete {localCount} local and {serverCount} server branches",
+    "localBranches": {
+      "$plural": "count",
+      "one": "{value} local branch",
+      "other": "{value} local branches"
+    },
+    "serverBranches": {
+      "$plural": "count",
+      "one": "{value} server branch",
+      "other": "{value} server branches"
+    },
+    "deleteSelection": "Delete {local} and {server}",
     "cancelling": "Cancelling …",
     "stopFurtherDeletions": "Stop further deletions",
     "backToSelection": "Back to selection",
@@ -312,7 +322,7 @@
     "chooseComparisonTarget": "Choose comparison target …",
     "inspectionPartiallyLimited": "Inspection partially limited",
     "localResultsMayUseAnOlderState": "Local results may use an older state. Unverified server branches remain blocked.",
-    "localCountLocalAndServerCountServerBranchesSelected": "{localCount} local and {serverCount} server branches selected.",
+    "selectionSummary": "{local} and {server} selected.",
     "additionalBranchProtection": "Additional branch protection",
     "protectedNamesAndPatternsOneEntryPer": "Protected names and patterns, one entry per line",
     "matchesAnyCharactersMainMasterDevelopAnd": "“*” matches any characters. main, master, develop and development always remain protected. Patterns apply to every worktree of this repository.",
@@ -1697,7 +1707,11 @@
     "gitPushRemote": "Git push · {remote}",
     "publishingCommitsAndBranchesWaitingForThe": "Publishing commits and branches. Waiting for the server to confirm …",
     "gitPushInProgress": "Git push in progress",
-    "processedObjectsTotalObjectsLfsObjectsProcessed": "{processedObjects} / {totalObjects} LFS objects processed",
+    "processedObjectsTotalObjectsLfsObjectsProcessed": {
+      "$plural": "count",
+      "one": "{processedObjects} / {totalObjects} LFS object processed",
+      "other": "{processedObjects} / {totalObjects} LFS objects processed"
+    },
     "finalizingLfsRemote": "Finalizing LFS · {remote}",
     "lfsUploadRemote": "LFS upload · {remote}",
     "objectsAlreadyOnTheServerAreIncluded": "Objects already on the server are included. The Git push follows afterwards.",
@@ -2726,7 +2740,11 @@
     "branchReferenceRestored": "Branch reference restored",
     "checkingRecoveryCandidates": "Checking recovery candidates …",
     "chooseACommitToRestore": "Choose a commit to restore",
-    "entriesIndexEntriesMatchThisCommit": "{entries} index entries match this commit.",
+    "entriesIndexEntriesMatchThisCommit": {
+      "$plural": "entries",
+      "one": "{entries} index entry matches this commit.",
+      "other": "{entries} index entries match this commit."
+    },
     "theIndexDiffersFromThisCommit": "The index differs from this commit.",
     "noVerifiedRecoveryCandidateIsAvailableFor": "No verified recovery candidate is available for this branch.",
     "validatingRecovery": "Validating recovery …",
@@ -2951,7 +2969,11 @@
     "thisReleaseHasNoDescription": "This release has no description.",
     "createWithoutNotes": "Create without notes",
     "unpushedCommitsBeforeRelease": "Unpushed commits before release",
-    "aheadLocalCommitsAreMissingFromThe": "{ahead} local commits are missing from the selected hosting target.",
+    "aheadLocalCommitsAreMissingFromThe": {
+      "$plural": "ahead",
+      "one": "{ahead} local commit is missing from the selected hosting target.",
+      "other": "{ahead} local commits are missing from the selected hosting target."
+    },
     "targetBranch": "Target branch",
     "local": "Local",
     "pushUnavailable": "Push unavailable",
@@ -3038,7 +3060,7 @@
     "projectRoot": "Project root",
     "otherAreas": "Other areas",
     "files": "files",
-    "additionsAddedDeletionsDeletedLines": "{additions} added, {deletions} deleted lines",
+    "additionsAddedDeletionsDeletedLines": "Lines added: {additions}, lines deleted: {deletions}",
     "fileShare": "{files} · {percent}"
   },
   "analyticsContributors": {
@@ -3077,7 +3099,11 @@
     "commits": "commits",
     "selectAConnectionForDetails": "Select a connection for details.",
     "analyzeFilePath": "Analyze file: {path}",
-    "firstSecondCommitsSharedCommitsShare": "{first} ↔ {second} · {commits} shared commits · {share}"
+    "firstSecondCommitsSharedCommitsShare": {
+      "$plural": "count",
+      "one": "{first} ↔ {second} · {commits} shared commit · {share}",
+      "other": "{first} ↔ {second} · {commits} shared commits · {share}"
+    }
   },
   "analyticsCouplingNetwork": {
     "networkOfFilesChangedTogether": "Network of files changed together",
@@ -3090,13 +3116,12 @@
     "showEntireNetwork": "Show entire network",
     "thickerLinesMoreSharedCommits": "Thicker lines = more shared commits",
     "mouseWheelZoomDragPanKeyboardArrow": "Mouse wheel: zoom · Drag: pan · Keyboard: + / −, arrow keys and Home",
-    "connectionCount": {
+    "firstSecondCommitsSharedCommitsShare": {
       "$plural": "count",
-      "one": "connection",
-      "other": "connections"
+      "one": "{first} ↔ {second}\n{commits} shared commit · {share}",
+      "other": "{first} ↔ {second}\n{commits} shared commits · {share}"
     },
-    "firstSecondCommitsSharedCommitsShare": "{first} ↔ {second}\n{commits} shared commits · {share}",
-    "pathConnectionsConnections2": "{path} · {connections} {connections2}"
+    "pathConnectionsConnections2": "{path} · {connections}"
   },
   "analyticsCouplingView": {
     "notAllConnectionsCouldBeLoaded": "Not all connections could be loaded.",
@@ -3152,15 +3177,9 @@
     "changeHotspotsTreemap": "Change hotspots treemap",
     "changeCount": {
       "$plural": "count",
-      "one": "change",
-      "other": "changes"
+      "one": "{value} change",
+      "other": "{value} changes"
     },
-    "fileCount": {
-      "$plural": "count",
-      "one": "file",
-      "other": "files"
-    },
-    "rowsCountRowsCount2": "{rowsCount} {rowsCount2}",
     "colorScaleChangeFrequencyUpToCount": "Color scale: change frequency up to {count}"
   },
   "analyticsHotspotTooltip": {
@@ -3949,7 +3968,11 @@
     "thePathCouldNotBeOpenedIn": "The path could not be opened in the file system.",
     "gitLfsConversionFailed": "Git LFS conversion failed.",
     "lfsRuleAddedStagingUnchanged": "LFS rule added; staging unchanged",
-    "stagedStagedFilesMatchingFilesWithGitLfs": "Staged {stagedFiles} matching files with Git LFS",
+    "stagedStagedFilesMatchingFilesWithGitLfs": {
+      "$plural": "stagedFiles",
+      "one": "Staged {stagedFiles} matching file with Git LFS",
+      "other": "Staged {stagedFiles} matching files with Git LFS"
+    },
     "stagedPathWithGitLfs": "Staged {path} with Git LFS",
     "discardedBasename": "Discarded {basename}",
     "discardDisplayedChanges": "Discard displayed changes",
@@ -5088,6 +5111,11 @@
       "$plural": "count",
       "one": "{value} byte",
       "other": "{value} bytes"
+    },
+    "matches": {
+      "$plural": "count",
+      "one": "{value} match",
+      "other": "{value} matches"
     }
   },
   "diagnosticsReport": {
