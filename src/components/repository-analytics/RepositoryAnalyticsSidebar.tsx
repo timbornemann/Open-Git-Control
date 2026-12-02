@@ -10,7 +10,7 @@ import { RepositoryAnalyticsFilters } from './AnalyticsFilters';
 export function RepositoryAnalyticsSidebar() {
   const activeRepo = useGitStore((state) => state.activeRepo);
   const setActiveTab = useUIStore((state) => state.setActiveTab);
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const repoName = activeRepo?.split(/[\\/]/).pop() ?? '';
   return (
     <div className="analytics-sidebar">
@@ -27,9 +27,9 @@ export function RepositoryAnalyticsSidebar() {
           </>
         ) : (
           <>
-            <p>{tr('Wähle ein lokales Repository für die Auswertung.', 'Choose a local repository to analyze.')}</p>
+            <p>{t('ui.repositoryAnalyticsSidebar.chooseALocalRepositoryToAnalyze')}</p>
             <Button size="sm" variant="secondary" icon={<FolderOpen size={14} />} onClick={() => setActiveTab('localRepos')}>
-              {tr('Repository auswählen', 'Choose repository')}
+              {t('ui.repositoryAnalyticsSidebar.chooseRepository')}
             </Button>
           </>
         )}

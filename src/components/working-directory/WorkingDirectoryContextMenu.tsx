@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { ClipboardPaste, Copy, ExternalLink, File, FilePlus, FolderOpen, FolderPlus, Info, Pencil, Scissors, Trash2, type LucideIcon } from 'lucide-react';
 import type { WorkingDirectoryEntryDto } from '@/shared/ipc/contracts/git';
@@ -53,6 +54,7 @@ export function WorkingDirectoryContextMenu({
   onDelete,
   onExternal,
 }: Props) {
+  const { t } = useI18n();
   const previousFocus = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
     previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -89,51 +91,84 @@ export function WorkingDirectoryContextMenu({
         items[index]?.focus();
       }}
       role="menu"
-      aria-label="File actions"
+      aria-label={t('ui.workingDirectoryContextMenu.fileActions')}
     >
-      <div className="working-tree-context-menu__header">{entries.length > 1 ? `${entries.length} items selected` : entry.path || rootLabel}</div>
+      <div className="working-tree-context-menu__header">
+        {entries.length > 1 ? t('ui.workingDirectoryContextMenu.entriesCountItemsSelected', { entriesCount: entries.length }) : entry.path || rootLabel}
+      </div>
       {entries.length > 1 ? (
         <>
           {tools}
           {separator}
-          <Item id="delete-selected" label="Delete selected" icon={Trash2} danger onClick={() => run(() => onDelete(entries))} />
+          <Item
+            id="delete-selected"
+            label={t('ui.workingDirectoryContextMenu.deleteSelected')}
+            icon={Trash2}
+            danger
+            onClick={() => run(() => onDelete(entries))}
+          />
         </>
       ) : (
         <>
           {entry.kind === 'directory' && (
             <>
-              <Item id="create-file" label="Add file" icon={FilePlus} onClick={() => run(() => onCreate(entry.path, 'file'))} />
-              <Item id="create-folder" label="Add folder" icon={FolderPlus} onClick={() => run(() => onCreate(entry.path, 'folder'))} />
+              <Item
+                id="create-file"
+                label={t('ui.workingDirectoryContextMenu.addFile')}
+                icon={FilePlus}
+                onClick={() => run(() => onCreate(entry.path, 'file'))}
+              />
+              <Item
+                id="create-folder"
+                label={t('ui.workingDirectoryContextMenu.addFolder')}
+                icon={FolderPlus}
+                onClick={() => run(() => onCreate(entry.path, 'folder'))}
+              />
             </>
           )}
           {entry.path && entry.kind === 'file' && (
             <>
-              <Item id="open" label="Open" icon={File} onClick={() => run(() => onOpen(entry.path))} />
-              <Item id="info" label="File information" icon={Info} onClick={() => run(() => onInfo(entry.path))} />
+              <Item id="open" label={t('ui.workingDirectoryContextMenu.open')} icon={File} onClick={() => run(() => onOpen(entry.path))} />
+              <Item id="info" label={t('ui.workingDirectoryContextMenu.fileInformation')} icon={Info} onClick={() => run(() => onInfo(entry.path))} />
             </>
           )}
           {entry.path && (
             <>
-              <Item id="rename" label="Rename" icon={Pencil} onClick={() => run(() => onRename(entry))} />
-              <Item id="copy" label="Copy" icon={Copy} onClick={() => run(() => onCopy(entry, false))} />
-              <Item id="cut" label="Cut" icon={Scissors} onClick={() => run(() => onCopy(entry, true))} />
+              <Item id="rename" label={t('ui.workingDirectoryContextMenu.rename')} icon={Pencil} onClick={() => run(() => onRename(entry))} />
+              <Item id="copy" label={t('ui.workingDirectoryContextMenu.copy')} icon={Copy} onClick={() => run(() => onCopy(entry, false))} />
+              <Item id="cut" label={t('ui.workingDirectoryContextMenu.cut')} icon={Scissors} onClick={() => run(() => onCopy(entry, true))} />
             </>
           )}
           {canPaste && (
             <>
               {separator}
-              <Item id="paste" label="Paste" icon={ClipboardPaste} onClick={() => run(onPaste)} />
+              <Item id="paste" label={t('ui.workingDirectoryContextMenu.paste')} icon={ClipboardPaste} onClick={() => run(onPaste)} />
             </>
           )}
           {tools}
           {entry.path && (
             <>
               {separator}
-              <Item id="reveal" label="Show in file system" icon={FolderOpen} onClick={() => run(() => onExternal(entry.path, 'reveal'))} />
-              <Item id="open-external" label="Open externally" icon={ExternalLink} onClick={() => run(() => onExternal(entry.path, 'open'))} />
-              <Item id="open-with" label="Open with" icon={ExternalLink} onClick={() => run(() => onExternal(entry.path, 'openWith'))} />
+              <Item
+                id="reveal"
+                label={t('ui.workingDirectoryContextMenu.showInFileSystem')}
+                icon={FolderOpen}
+                onClick={() => run(() => onExternal(entry.path, 'reveal'))}
+              />
+              <Item
+                id="open-external"
+                label={t('ui.workingDirectoryContextMenu.openExternally')}
+                icon={ExternalLink}
+                onClick={() => run(() => onExternal(entry.path, 'open'))}
+              />
+              <Item
+                id="open-with"
+                label={t('ui.workingDirectoryContextMenu.openWith')}
+                icon={ExternalLink}
+                onClick={() => run(() => onExternal(entry.path, 'openWith'))}
+              />
               {separator}
-              <Item id="delete" label="Delete" icon={Trash2} danger onClick={() => run(() => onDelete([entry]))} />
+              <Item id="delete" label={t('ui.workingDirectoryContextMenu.delete')} icon={Trash2} danger onClick={() => run(() => onDelete([entry]))} />
             </>
           )}
         </>

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { createLanguageTranslations } from '@/i18nCore';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,7 +23,7 @@ const params = () => ({
   activeRepo: '/repo/demo' as string | null,
   currentBranch: 'feature',
   branches,
-  tr: (_de: string, en: string) => en,
+  t: createLanguageTranslations('en').t,
   runGitCommand: vi.fn().mockResolvedValue(true),
   setConfirmDialog: vi.fn(),
   setGitActionToast: vi.fn(),

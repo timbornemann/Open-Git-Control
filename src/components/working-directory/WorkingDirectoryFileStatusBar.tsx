@@ -1,3 +1,4 @@
+import type { CatalogTranslateFn } from '@/i18n';
 import React from 'react';
 import type { TextFileEncodingDto } from '@/shared/ipc/contracts/git';
 import { applyLineEnding, type LineEnding } from '@/utils/lineEndings';
@@ -8,7 +9,7 @@ type Props = {
   encoding: TextFileEncodingDto;
   lineEnding: LineEnding;
   modifiedAt?: string;
-  tr: (german: string, english: string) => string;
+  t: CatalogTranslateFn;
 };
 
 const ENCODING_LABELS: Record<TextFileEncodingDto, string> = {
@@ -44,28 +45,28 @@ export const getEncodedTextByteLength = (text: string, encoding: TextFileEncodin
   return new TextEncoder().encode(encodedText).length + (encoding === 'utf8-bom' ? 3 : 0);
 };
 
-export const WorkingDirectoryFileStatusBar: React.FC<Props> = ({ text, encoding, lineEnding, modifiedAt, tr }) => {
+export const WorkingDirectoryFileStatusBar: React.FC<Props> = ({ text, encoding, lineEnding, modifiedAt, t }) => {
   const metrics = getTextMetrics(text);
   const bytes = getEncodedTextByteLength(text, encoding, lineEnding);
   return (
-    <div className="working-file-viewer__status" aria-label={tr('Dateiinformationen', 'File information')}>
-      <span data-file-metric="bytes" title={tr('Größe des aktuellen Editorinhalts', 'Size of the current editor content')}>
+    <div className="working-file-viewer__status" aria-label={t('ui.workingDirectoryFileStatusBar.fileInformation')}>
+      <span data-file-metric="bytes" title={t('ui.workingDirectoryFileStatusBar.sizeOfTheCurrentEditorContent')}>
         {formatBytes(bytes)}
       </span>
       <span data-file-metric="characters">
-        {metrics.characters.toLocaleString()} {tr('Zeichen', 'characters')}
+        {metrics.characters.toLocaleString()} {t('ui.workingDirectoryFileStatusBar.characters')}
       </span>
       <span data-file-metric="words">
-        {metrics.words.toLocaleString()} {tr('Wörter', 'words')}
+        {metrics.words.toLocaleString()} {t('ui.workingDirectoryFileStatusBar.words')}
       </span>
       <span data-file-metric="lines">
-        {metrics.lines.toLocaleString()} {tr('Zeilen', 'lines')}
+        {metrics.lines.toLocaleString()} {t('ui.workingDirectoryFileStatusBar.lines')}
       </span>
       <span data-file-metric="encoding">{ENCODING_LABELS[encoding]}</span>
       <span data-file-metric="line-ending">{lineEnding === '\r\n' ? 'CRLF' : 'LF'}</span>
       {modifiedAt && (
-        <span data-file-metric="modified" title={tr('Letzte Änderung auf dem Datenträger', 'Last modification on disk')}>
-          {tr('Geändert', 'Modified')}: {formatDate(modifiedAt)}
+        <span data-file-metric="modified" title={t('ui.workingDirectoryFileStatusBar.lastModificationOnDisk')}>
+          {t('ui.workingDirectoryFileStatusBar.modified')}: {formatDate(modifiedAt)}
         </span>
       )}
     </div>

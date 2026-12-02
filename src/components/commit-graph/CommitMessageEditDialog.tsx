@@ -8,7 +8,7 @@ import { commitEditBlockText, commitEditErrorText, commitEditPhaseText } from '.
 type Props = { repoPath: string; commitHash: string; onClose: () => void; onSaved: (result: CommitMessageEditResult) => void };
 
 export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [inspection, setInspection] = useState<CommitMessageEditInspection | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -87,12 +87,12 @@ export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved
       });
       if (generation.current !== current) return;
       if (!result.success) {
-        setError(commitEditErrorText(result.error, tr, result.cancelled === true));
+        setError(commitEditErrorText(result.error, t, result.cancelled === true));
         return;
       }
       onSaved(result.data);
     } catch (failure) {
-      if (generation.current === current) setError(commitEditErrorText(failure instanceof Error ? failure.message : String(failure), tr));
+      if (generation.current === current) setError(commitEditErrorText(failure instanceof Error ? failure.message : String(failure), t));
     } finally {
       operation.current = null;
       if (generation.current === current) {
@@ -117,34 +117,34 @@ export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved
   return (
     <DialogFrame
       open
-      title={tr('Commit-Nachricht bearbeiten', 'Edit commit message')}
+      title={t('ui.commitMessageEditDialog.editCommitMessage')}
       onClose={cancel}
       onConfirm={() => void submit()}
       onEnter={() => void submit()}
       confirmDisabled={disabled}
       closeOnBackdrop={!busy}
-      confirmLabel={tr('Änderung übernehmen', 'Apply change')}
-      cancelLabel={cancelling ? tr('Wird abgebrochen …', 'Cancelling …') : undefined}
+      confirmLabel={t('ui.commitMessageEditDialog.applyChange')}
+      cancelLabel={cancelling ? t('ui.commitMessageEditDialog.cancelling') : undefined}
       initialFocusRef={titleRef}
     >
       {loading && (
         <p role="status" className="dialog-message">
-          {tr('Commit und Repository prüfen …', 'Checking commit and repository …')}
+          {t('ui.commitMessageEditDialog.checkingCommitAndRepository')}
         </p>
       )}
       {inspection && (
         <>
           <dl className="dialog-context-list" data-tutorial="reword-context">
-            <dt>{tr('Branch', 'Branch')}</dt>
+            <dt>{t('ui.commitMessageEditDialog.branch')}</dt>
             <dd data-tutorial="reword-branch">{inspection.expectedBranch.replace(/^refs\/heads\//, '') || '—'}</dd>
-            <dt>Commit</dt>
+            <dt>{t('ui.commitMessageEditDialog.commit')}</dt>
             <dd data-tutorial="reword-commit">{commitHash.slice(0, 12)}</dd>
-            <dt>{tr('Folgecommits', 'Following commits')}</dt>
+            <dt>{t('ui.commitMessageEditDialog.followingCommits')}</dt>
             <dd data-tutorial="reword-following">{inspection.commitCount ? inspection.commitCount - 1 : '—'}</dd>
           </dl>
           <div className="dialog-inputs">
             <label className="dialog-field">
-              <span>{tr('Titel', 'Title')}</span>
+              <span>{t('ui.commitMessageEditDialog.title')}</span>
               <input
                 ref={titleRef}
                 data-tutorial="reword-title"
@@ -155,7 +155,7 @@ export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved
               />
             </label>
             <label className="dialog-field">
-              <span>{tr('Beschreibung', 'Description')}</span>
+              <span>{t('ui.common.description')}</span>
               <textarea
                 rows={6}
                 data-tutorial="reword-description"
@@ -167,22 +167,16 @@ export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved
             </label>
           </div>
           <p className="dialog-message" data-tutorial="reword-impact">
-            {tr(
-              'Dieser Commit und seine Folgecommits erhalten neue Hashes. Nur ungepushte Historie wird geändert. Eine Sicherung bleibt im Recovery Center erhalten.',
-              'This commit and its descendants receive new hashes. Only unpublished history is changed. A backup remains available in the Recovery Center.',
-            )}
+            {t('ui.commitMessageEditDialog.thisCommitAndItsDescendantsReceiveNew')}
           </p>
           {inspection.signedCommitCount > 0 && (
             <p className="dialog-impact" style={{ color: 'var(--status-warning)' }}>
-              {tr(
-                `${inspection.signedCommitCount} ${inspection.signedCommitCount === 1 ? 'Signatur kann' : 'Signaturen können'} nicht übernommen werden. Neue Commits werden entsprechend deiner Git-Signierkonfiguration signiert.`,
-                `${inspection.signedCommitCount} ${inspection.signedCommitCount === 1 ? 'signature' : 'signatures'} cannot be preserved. New commits follow your Git signing configuration.`,
-              )}
+              {t('ui.commitMessageEditDialog.signedCommitsWarning', { count: inspection.signedCommitCount })}
             </p>
           )}
           {inspection.blockReason && (
             <div role="alert" className="dialog-validation" data-tutorial="reword-block" data-block-reason={inspection.blockReason}>
-              {commitEditBlockText(inspection.blockReason, tr)}
+              {commitEditBlockText(inspection.blockReason, t)}
               {inspection.blockDetail.includes(': ') && <p>{inspection.blockDetail.split(': ').slice(1).join(': ')}</p>}
             </div>
           )}
@@ -190,7 +184,7 @@ export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved
       )}
       {busy && (
         <p role="status" className="dialog-message">
-          {commitEditPhaseText(phase, tr)}
+          {commitEditPhaseText(phase, t)}
         </p>
       )}
       {error && (

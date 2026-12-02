@@ -10,7 +10,7 @@ import { allowlistDrafts as drafts, type AllowlistDraft as Draft } from './allow
 
 export function RepositorySecretScanAllowlistView() {
   const { activeRepo, triggerRefresh, onToast } = useRepositoryContext();
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [draft, setDraft] = useState<Draft | null>(() => (activeRepo ? (drafts.get(activeRepo) ?? null) : null));
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -18,8 +18,7 @@ export function RepositorySecretScanAllowlistView() {
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const dirty = Boolean(draft && draft.text !== draft.savedText);
-  const showError = (error: unknown) =>
-    onToast(error instanceof Error ? error.message : tr('Allowlist konnte nicht geladen werden.', 'Could not load allowlist.'), true);
+  const showError = (error: unknown) => onToast(error instanceof Error ? error.message : t('ui.repositorySecretScanAllowlistView.couldNotLoadAllowlist'), true);
 
   useEffect(() => {
     const currentGeneration = ++generation.current;
@@ -75,7 +74,7 @@ export function RepositorySecretScanAllowlistView() {
       const next = { text: draftRef.current?.text ?? text, savedText: result.data.text, version: result.data.version };
       drafts.set(repoPath, next);
       setDraft(next);
-      onToast(tr('Repository-Allowlist gespeichert.', 'Repository allowlist saved.'), false);
+      onToast(t('ui.repositorySecretScanAllowlistView.repositoryAllowlistSaved'), false);
       triggerRefresh();
     } catch (error) {
       if (generation.current === currentGeneration) showError(error);
@@ -106,9 +105,9 @@ export function RepositorySecretScanAllowlistView() {
     }
   };
 
-  if (!activeRepo) return <div className="repository-security-empty">{tr('Öffne zuerst ein lokales Repository.', 'Open a local repository first.')}</div>;
+  if (!activeRepo) return <div className="repository-security-empty">{t('ui.repositorySecretScanAllowlistView.openALocalRepositoryFirst')}</div>;
   return (
-    <section className="repository-security" aria-label={tr('Secret-Scan-Allowlist', 'Secret-scan allowlist')}>
+    <section className="repository-security" aria-label={t('ui.repositorySecretScanAllowlistView.secretScanAllowlist')}>
       <div className="repository-security-toolbar">
         <ShieldCheck size={16} aria-hidden="true" />
         <div className="repository-security-location">
@@ -117,22 +116,17 @@ export function RepositorySecretScanAllowlistView() {
         </div>
         <button className="staging-tool-btn repository-security-action" onClick={() => void reload()} disabled={busy}>
           <RefreshCw size={14} />
-          {tr('Neu laden', 'Reload')}
+          {t('ui.repositorySecretScanAllowlistView.reload')}
         </button>
         <button className="staging-commit-btn repository-security-action" onClick={() => void save()} disabled={busy || !draft}>
           <Save size={14} />
-          {tr('Speichern', 'Save')}
+          {t('ui.common.save')}
         </button>
       </div>
-      <p className="repository-security-description">
-        {tr(
-          'Gespeicherte Ausnahmen gelten sofort für dieses Repository. Committe die Datei, um sie mit deinem Team zu teilen.',
-          'Saved exceptions apply immediately to this repository. Commit the file to share them with your team.',
-        )}
-      </p>
+      <p className="repository-security-description">{t('ui.repositorySecretScanAllowlistView.savedExceptionsApplyImmediatelyToThisRepository')}</p>
       <label className="repository-security-editor-label" htmlFor="repository-secret-scan-allowlist">
-        {tr('Regeln', 'Rules')}
-        {dirty && <span>{tr('Ungespeicherter Entwurf', 'Unsaved draft')}</span>}
+        {t('ui.repositorySecretScanAllowlistView.rules')}
+        {dirty && <span>{t('ui.repositorySecretScanAllowlistView.unsavedDraft')}</span>}
       </label>
       <textarea
         id="repository-secret-scan-allowlist"
@@ -149,14 +143,14 @@ export function RepositorySecretScanAllowlistView() {
         }}
       />
       <div className="repository-security-help">
-        <span>{tr('Eine Regel pro Zeile; leere Zeilen und # Kommentare werden ignoriert.', 'One rule per line; empty lines and # comments are ignored.')}</span>
+        <span>{t('ui.repositorySecretScanAllowlistView.oneRulePerLineEmptyLinesAnd')}</span>
         <dl>
           <dt>path:docs/example.env</dt>
-          <dd>{tr('Pfad enthält diesen Text.', 'Path contains this text.')}</dd>
-          <dt>regex:DUMMY_[A-Z]+</dt>
-          <dd>{tr('Regulärer Ausdruck für Pfad oder Inhalt.', 'Regular expression for path or content.')}</dd>
+          <dd>{t('ui.repositorySecretScanAllowlistView.pathContainsThisText')}</dd>
+          <dt>{t('ui.repositorySecretScanAllowlistView.regexDummyAZ')}</dt>
+          <dd>{t('ui.repositorySecretScanAllowlistView.regularExpressionForPathOrContent')}</dd>
           <dt>dummy-example</dt>
-          <dd>{tr('Text in Pfad, Inhalt oder Regel-ID.', 'Text in path, content or rule ID.')}</dd>
+          <dd>{t('ui.repositorySecretScanAllowlistView.textInPathContentOrRuleId')}</dd>
         </dl>
       </div>
     </section>

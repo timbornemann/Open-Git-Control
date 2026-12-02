@@ -1,3 +1,4 @@
+import type { CatalogTranslateFn } from './catalogTranslation';
 import { getRunPlatformCommand, type RepositoryRunPlatform, type RepositoryRunShell, type RepositoryRunStepDto } from '../types/repositoryRun';
 
 export const RUN_PROGRAM_LABELS = {
@@ -67,7 +68,7 @@ export function getRepositoryRunPrerequisiteIssues(steps: Array<Omit<RepositoryR
 }
 
 export const RUN_PREREQUISITE_ERROR_PREFIX = 'RUN_PREREQUISITES:';
-export function describeRunPrerequisiteError(error: string, tr: (de: string, en: string) => string): string | null {
+export function describeRunPrerequisiteError(error: string, t: CatalogTranslateFn): string | null {
   if (!error.startsWith(RUN_PREREQUISITE_ERROR_PREFIX)) return null;
   try {
     const { missing, unknown } = JSON.parse(error.slice(RUN_PREREQUISITE_ERROR_PREFIX.length)) as {
@@ -76,14 +77,8 @@ export function describeRunPrerequisiteError(error: string, tr: (de: string, en:
     };
     const labels = (programs: RepositoryRunProgram[]) => programs.map((program) => RUN_PROGRAM_LABELS[program]).join(', ');
     return missing.length
-      ? tr(
-          `Benötigte Programme fehlen: ${labels(missing)}. Installiere sie oder passe den Befehl an und prüfe erneut. Es wurde kein Schritt gestartet.`,
-          `Required programs are missing: ${labels(missing)}. Install them or adjust the command and check again. No steps were started.`,
-        )
-      : tr(
-          `Die Verfügbarkeit von ${labels(unknown)} konnte nicht geprüft werden. Prüfe erneut, bevor du startest. Es wurde kein Schritt gestartet.`,
-          `Availability of ${labels(unknown)} could not be checked. Check again before starting. No steps were started.`,
-        );
+      ? t('native.runPrerequisites.missing', { programs: labels(missing) })
+      : t('native.runPrerequisites.unknown', { programs: labels(unknown) });
   } catch {
     return null;
   }

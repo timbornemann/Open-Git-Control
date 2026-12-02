@@ -30,7 +30,7 @@ export const useRepoUnavailableWorkflow = ({
   const pendingRef = useRef(false);
   const activeRef = useRef(activeRepo);
   const mountedRef = useRef(true);
-  const { t, tr } = useLanguageTranslations(language);
+  const { t } = useLanguageTranslations(language);
   useLayoutEffect(() => {
     activeRef.current = activeRepo;
     if (handlingRef.current && normalizeRepoPathKey(handlingRef.current) !== normalizeRepoPathKey(activeRepo || '')) handlingRef.current = null;
@@ -85,16 +85,10 @@ export const useRepoUnavailableWorkflow = ({
             await handleCloseRepo(repoPath);
             setGitActionToast({
               msg: plannerCleanupError
-                ? tr(
-                    `Repository entfernt, aber Planungsdaten konnten nicht geloescht werden: ${plannerCleanupError}`,
-                    `Repository was removed, but planning data could not be deleted: ${plannerCleanupError}`,
-                  )
+                ? t('ui.useRepoUnavailableWorkflow.repositoryWasRemovedButPlanningDataCould', { plannerCleanupError })
                 : deletedPlanningItems > 0
-                  ? tr(
-                      `Repository und ${deletedPlanningItems} Planungseintrag${deletedPlanningItems === 1 ? '' : 'e'} entfernt: ${repoName}`,
-                      `Repository and ${deletedPlanningItems} planning item${deletedPlanningItems === 1 ? '' : 's'} removed: ${repoName}`,
-                    )
-                  : tr(`Repository nicht mehr verfuegbar und entfernt: ${repoName}`, `Repository is no longer available and was removed: ${repoName}`),
+                  ? t('ui.useRepoUnavailableWorkflow.repositoryAndItemsRemoved', { count: deletedPlanningItems, repoName })
+                  : t('ui.useRepoUnavailableWorkflow.repositoryIsNoLongerAvailableAndWas', { repoName }),
               isError: Boolean(plannerCleanupError),
             });
           } finally {
@@ -120,15 +114,12 @@ export const useRepoUnavailableWorkflow = ({
           if (restored) {
             if (handlingRef.current === repoPath) handlingRef.current = null;
             setPlannerRefreshSignal((value) => value + 1);
-            setGitActionToast({ msg: tr(`Repository wieder verfügbar: ${repoName}`, `Repository is available again: ${repoName}`), isError: false });
+            setGitActionToast({ msg: t('ui.useRepoUnavailableWorkflow.repositoryIsAvailableAgainRepoName', { repoName }), isError: false });
           } else if (isCurrent()) showRecovery();
         } catch (error) {
           if (!isCurrent()) return;
           setGitActionToast({
-            msg: tr(
-              `Repository konnte nicht geöffnet werden: ${String(error instanceof Error ? error.message : error)}`,
-              `Could not reopen repository: ${String(error instanceof Error ? error.message : error)}`,
-            ),
+            msg: t('ui.useRepoUnavailableWorkflow.couldNotReopenRepositoryMessage', { message: String(error instanceof Error ? error.message : error) }),
             isError: true,
           });
           showRecovery();
@@ -142,22 +133,16 @@ export const useRepoUnavailableWorkflow = ({
         handlingRef.current = repoPath;
         setConfirmDialog({
           ...removeDialog,
-          title: tr('Repository nicht verfügbar', 'Repository unavailable'),
-          message: tr(
-            'Das Repository ist am gespeicherten Pfad nicht erreichbar. Wähle den neuen Speicherort oder prüfe den bisherigen Pfad erneut.',
-            'The repository cannot be reached at its saved path. Choose its new location or recheck the previous path.',
-          ),
-          consequences: tr(
-            'Beim Wiederfinden bleiben der gespeicherte Eintrag, Einstellungen und Planungsdaten erhalten.',
-            'Locating the repository again preserves its saved entry, settings and planning data.',
-          ),
-          confirmLabel: tr('Neuen Speicherort auswählen', 'Choose new location'),
+          title: t('ui.useRepoUnavailableWorkflow.repositoryUnavailable'),
+          message: t('ui.useRepoUnavailableWorkflow.theRepositoryCannotBeReachedAtIts'),
+          consequences: t('ui.useRepoUnavailableWorkflow.locatingTheRepositoryAgainPreservesItsSaved'),
+          confirmLabel: t('ui.useRepoUnavailableWorkflow.chooseNewLocation'),
           focusConfirm: true,
           onConfirm: () => recover(true),
-          secondaryActionLabel: tr('Erneut prüfen', 'Recheck'),
+          secondaryActionLabel: t('ui.useRepoUnavailableWorkflow.recheck'),
           onSecondaryAction: () => recover(false),
           contextAction: {
-            label: tr('Repository entfernen…', 'Remove repository…'),
+            label: t('ui.useRepoUnavailableWorkflow.removeRepository'),
             onClick: () => {
               if (!isCurrent()) return;
               handlingRef.current = repoPath;
@@ -170,5 +155,5 @@ export const useRepoUnavailableWorkflow = ({
     });
 
     return unsubscribe;
-  }, [activeRepo, handleCloseRepo, handleRecoverRepo, language, setConfirmDialog, setGitActionToast, setPlannerRefreshSignal, t, tr]);
+  }, [activeRepo, handleCloseRepo, handleRecoverRepo, language, setConfirmDialog, setGitActionToast, setPlannerRefreshSignal, t]);
 };

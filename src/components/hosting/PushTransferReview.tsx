@@ -26,16 +26,16 @@ export function PushTransferReview({
   allowlistAndRescan?: () => void;
   openAllowlist?: () => void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const reviewedTargets = plan.targets.filter(
     (target) =>
       !reviewingRetry || (!target.grouped && batch?.targets.some((result) => result.id === target.id && !['success', 'up-to-date'].includes(result.status))),
   );
   const planDetails = (
     <>
-      <strong>{reviewingRetry ? tr('Geprüfte Wiederholung', 'Reviewed retry') : tr('Geprüfter Push-Plan', 'Reviewed push plan')}</strong>
+      <strong>{reviewingRetry ? t('ui.pushTransferReview.reviewedRetry') : t('ui.pushTransferReview.reviewedPushPlan')}</strong>
       <p>
-        {tr('Quellbranch', 'Source branch')}: <strong>{plan.branch}</strong> · <code title={plan.sourceOid}>{plan.sourceOid.slice(0, 12)}</code>
+        {t('ui.pushTransferReview.sourceBranch')}: <strong>{plan.branch}</strong> · <code title={plan.sourceOid}>{plan.sourceOid.slice(0, 12)}</code>
       </p>
       {reviewedTargets.map((target) => (
         <p key={target.id}>
@@ -43,14 +43,7 @@ export function PushTransferReview({
           <small>{target.url}</small>
         </p>
       ))}
-      {plan.targets.some((target) => target.grouped) && (
-        <p>
-          {tr(
-            'Dieses Git unterstützt keine einzelnen Push-URLs: alle Endpunkte desselben Remote werden als Gruppe gepusht. Force und gezielte Wiederholung erfordern getrennte Remotes oder ein Git-Update.',
-            'This Git cannot address individual push URLs: all endpoints of the same remote are pushed as a group. Force and targeted retry require separate remotes or a Git update.',
-          )}
-        </p>
-      )}
+      {plan.targets.some((target) => target.grouped) && <p>{t('ui.pushTransferReview.thisGitCannotAddressIndividualPushUrls')}</p>}
     </>
   );
   if (scan?.findings.length) {
@@ -67,7 +60,7 @@ export function PushTransferReview({
       >
         <details className="push-secret-review__plan">
           <summary tabIndex={0}>
-            {tr('Push-Ziele', 'Push targets')} · {plan.branch} → {[...new Set(reviewedTargets.map((target) => target.remoteName))].join(', ')}
+            {t('ui.pushTransferReview.pushTargets')} · {plan.branch} → {[...new Set(reviewedTargets.map((target) => target.remoteName))].join(', ')}
           </summary>
           <div className="hosting-card">{planDetails}</div>
         </details>
@@ -79,20 +72,17 @@ export function PushTransferReview({
       {planDetails}
       {openAllowlist && (
         <button disabled={busy} onClick={openAllowlist}>
-          {tr('Allowlist bearbeiten', 'Edit allowlist')}
+          {t('ui.pushTransferReview.editAllowlist')}
         </button>
       )}
       {scan?.historyScanIncomplete && (
         <p className="hosting-error" role="alert">
-          {tr(
-            'Die Push-Historie konnte nicht vollständig auf Secrets geprüft werden. Der Push wurde noch nicht ausgeführt. Starte die Prüfung erneut; bei einem weiteren Fehler stehen die Einzelheiten unter „Prüfdetails“.',
-            'The push history could not be fully checked for secrets. Nothing has been pushed yet. Retry the check; if it fails again, see Check details.',
-          )}
+          {t('ui.pushTransferReview.thePushHistoryCouldNotBeFully')}
         </p>
       )}
       {scan?.notes.length ? (
         <details>
-          <summary>{tr('Prüfdetails', 'Check details')}</summary>
+          <summary>{t('ui.pushTransferReview.checkDetails')}</summary>
           {scan.notes.map((note) => (
             <p key={note}>{note}</p>
           ))}
@@ -100,11 +90,11 @@ export function PushTransferReview({
       ) : null}
       {scan?.historyScanIncomplete && (
         <button disabled={busy} onClick={retryScan}>
-          {tr('Erneut prüfen', 'Retry check')}
+          {t('ui.pushTransferReview.retryCheck')}
         </button>
       )}
       <button disabled={busy || scan?.historyScanIncomplete === true} onClick={() => executePush(Boolean(scan?.findings.length))}>
-        {force ? tr('Force-with-lease bestätigen', 'Confirm force with lease') : tr('Auf diese Ziele pushen', 'Push to these targets')}
+        {force ? t('ui.pushTransferReview.confirmForceWithLease') : t('ui.pushTransferReview.pushToTheseTargets')}
       </button>
     </div>
   );

@@ -3,11 +3,11 @@ import { redactGitCredentials } from '@/shared/git/redaction';
 import './technical-details.css';
 
 export function TechnicalDetails({ children }: { children?: string }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   if (!children) return null;
   return (
     <details className="technical-details">
-      <summary>{tr('Technische Details', 'Technical details')}</summary>
+      <summary>{t('ui.technicalDetails.technicalDetails')}</summary>
       <pre>{redactGitCredentials(children)}</pre>
     </details>
   );

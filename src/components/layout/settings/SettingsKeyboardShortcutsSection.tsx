@@ -20,7 +20,7 @@ import { SettingsSection, type SettingsSectionProps } from './SettingsSectionPri
 import './settingsKeyboardShortcuts.css';
 
 export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, variant, visible = true }: SettingsSectionProps & { visible?: boolean }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const language = settings.language;
   const mac = /Mac/i.test(navigator.platform);
   const overrides = settings.keyboardShortcuts ?? EMPTY_SHORTCUT_OVERRIDES;
@@ -31,7 +31,7 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
   const recorderRef = useRef<HTMLInputElement>(null);
   const changeButtons = useRef<Partial<Record<ShortcutActionId, HTMLButtonElement | null>>>({});
   const restoreFocus = useRef<ShortcutActionId | null>(null);
-  const label = (id: ShortcutActionId) => SHORTCUT_ACTIONS.find((entry) => entry.id === id)!.label[language === 'de' ? 0 : 1];
+  const label = (id: ShortcutActionId) => t(SHORTCUT_ACTIONS.find((entry) => entry.id === id)!.label);
 
   useEffect(() => {
     if (recording || saving || !restoreFocus.current || !visible) return;
@@ -50,39 +50,30 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
         if (result && !result.success) throw new Error(result.error);
       } catch (failure) {
         setErrors({
-          [id]: `${tr('Tastenkürzel konnte nicht gespeichert werden.', 'Could not save shortcut.')} ${failure instanceof Error ? failure.message : String(failure)}`,
+          [id]: `${t('ui.settingsKeyboardShortcutsSection.couldNotSaveShortcut')} ${failure instanceof Error ? failure.message : String(failure)}`,
         });
       } finally {
         savingRef.current = false;
         setSaving(null);
       }
     },
-    [onUpdateSettings, tr],
+    [onUpdateSettings, t],
   );
 
   const check = useCallback(
     (id: ShortcutActionId, b: ShortcutBinding | null): string | null => {
       const issue = validateShortcutBinding(id, b);
-      if (issue?.reason === 'reserved')
-        return tr(
-          'Diese Kombination ist für die Standardbedienung oder das System reserviert.',
-          'This combination is reserved for standard controls or the system.',
-        );
-      if (issue?.reason === 'repositoryModifier')
-        return tr('Für den Repository-Wechsel Strg/Cmd oder Alt verwenden.', 'Use Ctrl/Cmd or Alt for repository switching.');
-      if (issue)
-        return tr('Strg/Cmd oder Alt mit einer Taste verwenden, alternativ eine Funktionstaste.', 'Use Ctrl/Cmd or Alt with a key, or a function key.');
+      if (issue?.reason === 'reserved') return t('ui.settingsKeyboardShortcutsSection.thisCombinationIsReservedForStandardControls');
+      if (issue?.reason === 'repositoryModifier') return t('ui.settingsKeyboardShortcutsSection.useCtrlCmdOrAltForRepository');
+      if (issue) return t('ui.settingsKeyboardShortcutsSection.useCtrlCmdOrAltWithA');
       const conflict = findShortcutConflict(id, b, overrides);
       if (conflict) {
         const entry = SHORTCUT_ACTIONS.find((item) => item.id === conflict)!;
-        return tr(
-          `Bereits belegt durch „${entry.label[0]}“. Entferne zuerst diese Belegung.`,
-          `Already assigned to “${entry.label[1]}”. Remove that binding first.`,
-        );
+        return t('ui.settingsKeyboardShortcutsSection.alreadyAssignedToLabelRemoveThatBinding', { label: t(entry.label) });
       }
       return null;
     },
-    [overrides, tr],
+    [overrides, t],
   );
 
   useEffect(() => {
@@ -106,7 +97,7 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
       }
       if (event.repeat || ['Control', 'Meta', 'Alt', 'Shift'].includes(event.key)) return;
       const b = shortcutFromEvent(event);
-      const error = b ? check(recording, b) : tr('Diese Eingabe kann nicht als Tastenkürzel verwendet werden.', 'This input cannot be used as a shortcut.');
+      const error = b ? check(recording, b) : t('ui.settingsKeyboardShortcutsSection.thisInputCannotBeUsedAsA');
       pending = error ? null : b;
       setErrors(error ? { [recording]: error } : {});
     };
@@ -128,7 +119,7 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
       window.removeEventListener('keyup', up, true);
       window.removeEventListener('blur', cancel);
     };
-  }, [recording, visible, overrides, check, persist, tr]);
+  }, [recording, visible, overrides, check, persist, t]);
 
   const reset = (id: ShortcutActionId) => {
     const error = check(id, getShortcutBinding(id));
@@ -143,21 +134,15 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
   const groups = [
     {
       id: 'navigation',
-      title: tr('Navigation', 'Navigation'),
-      scope: tr(
-        'Ansichtswechsel außerhalb von Eingabefeldern; Befehlspalette appweit',
-        'View switching outside input fields; command palette throughout the app',
-      ),
+      title: t('ui.settingsKeyboardShortcutsSection.navigation'),
+      scope: t('ui.settingsKeyboardShortcutsSection.viewSwitchingOutsideInputFieldsCommandPalette'),
     },
     {
       id: 'repository',
-      title: tr('Repository-Aktionen', 'Repository actions'),
-      scope: tr(
-        'Appweit: Öffnen und Klonen ohne aktives Repository, übrige Aktionen für das aktive Repository; Todos auch im ausgewählten Planner-Projekt',
-        'Throughout the app: open and clone without an active repository, other actions for the active repository; todos also in the selected planner project',
-      ),
+      title: t('ui.settingsKeyboardShortcutsSection.repositoryActions'),
+      scope: t('ui.settingsKeyboardShortcutsSection.throughoutTheAppOpenAndCloneWithout'),
     },
-    { id: 'files', title: tr('Dateibearbeitung', 'File editing'), scope: tr('Im Dateibetrachter und Codeeditor', 'In the file viewer and code editor') },
+    { id: 'files', title: t('ui.settingsKeyboardShortcutsSection.fileEditing'), scope: t('ui.settingsKeyboardShortcutsSection.inTheFileViewerAndCodeEditor') },
   ];
 
   return (
@@ -171,16 +156,13 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
           disabled={saving !== null || recording !== null || !Object.keys(overrides).length}
           onClick={() => void persist('all', {})}
         >
-          {tr('Alle zurücksetzen', 'Reset all')}
+          {t('ui.settingsKeyboardShortcutsSection.resetAll')}
         </Button>
       }
     >
       <p className="shortcuts-intro">
         <Keyboard size={15} aria-hidden="true" />
-        {tr(
-          'Ändern anklicken und die gewünschte Kombination drücken. Änderungen werden sofort gespeichert.',
-          'Click Change and press the desired combination. Changes are saved immediately.',
-        )}
+        {t('ui.settingsKeyboardShortcutsSection.clickChangeAndPressTheDesiredCombination')}
       </p>
       {errors.all && (
         <p className="shortcuts-error" role="alert">
@@ -202,7 +184,7 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
               <div className={`shortcut-row${editing ? ' shortcut-row--recording' : ''}`} key={entry.id} data-shortcut={entry.id}>
                 <div className="shortcut-description">
                   <strong>{name}</strong>
-                  <small>{entry.description[language === 'de' ? 0 : 1]}</small>
+                  <small>{t(entry.description)}</small>
                 </div>
                 <div className="shortcut-controls">
                   {editing ? (
@@ -210,18 +192,21 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
                       ref={recorderRef}
                       className="ui-field ui-field--sm shortcut-recorder"
                       readOnly
-                      aria-label={tr(`Tastenkürzel für ${name} aufnehmen`, `Record shortcut for ${name}`)}
+                      aria-label={t('ui.settingsKeyboardShortcutsSection.recordShortcutForName', { name })}
                       aria-describedby={errors[entry.id] ? errorId : undefined}
                       aria-invalid={Boolean(errors[entry.id])}
-                      value={tr('Tastenkombination drücken …', 'Press a key combination …')}
+                      value={t('ui.settingsKeyboardShortcutsSection.pressAKeyCombination')}
                       onBlur={() => setRecording(null)}
                     />
                   ) : (
-                    <span className="shortcut-binding" aria-label={b ? formatShortcut(b, language, mac).join('+') : tr('Nicht belegt', 'Unassigned')}>
+                    <span
+                      className="shortcut-binding"
+                      aria-label={b ? formatShortcut(b, language, mac).join('+') : t('ui.settingsKeyboardShortcutsSection.unassigned')}
+                    >
                       {b ? (
                         formatShortcut(b, language, mac).map((key, index) => <kbd key={`${index}-${key}`}>{key}</kbd>)
                       ) : (
-                        <span className="shortcut-unassigned">{tr('Nicht belegt', 'Unassigned')}</span>
+                        <span className="shortcut-unassigned">{t('ui.settingsKeyboardShortcutsSection.unassigned')}</span>
                       )}
                     </span>
                   )}
@@ -234,33 +219,33 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
                       disabled={saving !== null}
                       aria-label={
                         editing
-                          ? tr(`Aufnahme für ${name} abbrechen`, `Cancel recording for ${name}`)
-                          : tr(`Tastenkürzel für ${name} ändern`, `Change shortcut for ${name}`)
+                          ? t('ui.settingsKeyboardShortcutsSection.cancelRecordingForName', { name })
+                          : t('ui.settingsKeyboardShortcutsSection.changeShortcutForName', { name })
                       }
                       onClick={() => {
                         setErrors({});
                         setRecording(editing ? null : entry.id);
                       }}
                     >
-                      {editing ? tr('Abbrechen', 'Cancel') : tr('Ändern', 'Change')}
+                      {editing ? t('ui.common.cancel') : t('ui.settingsKeyboardShortcutsSection.change')}
                     </Button>
                     <Button
                       size="xs"
                       variant="ghost"
                       disabled={saving !== null || recording !== null || b === null}
-                      aria-label={tr(`Tastenkürzel für ${name} entfernen`, `Remove shortcut for ${name}`)}
+                      aria-label={t('ui.settingsKeyboardShortcutsSection.removeShortcutForName', { name })}
                       onClick={() => void persist(entry.id, { ...overrides, [entry.id]: null })}
                     >
-                      {tr('Entfernen', 'Remove')}
+                      {t('ui.settingsKeyboardShortcutsSection.remove')}
                     </Button>
                     <Button
                       size="xs"
                       variant="ghost"
                       disabled={saving !== null || recording !== null || overrides[entry.id] === undefined}
-                      aria-label={tr(`Tastenkürzel für ${name} zurücksetzen`, `Reset shortcut for ${name}`)}
+                      aria-label={t('ui.settingsKeyboardShortcutsSection.resetShortcutForName', { name })}
                       onClick={() => reset(entry.id)}
                     >
-                      {tr('Zurücksetzen', 'Reset')}
+                      {t('ui.settingsKeyboardShortcutsSection.reset')}
                     </Button>
                   </div>
                 </div>
@@ -271,7 +256,7 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
                 )}
                 {saving === entry.id && (
                   <p className="shortcut-status" role="status">
-                    {tr('Wird gespeichert …', 'Saving …')}
+                    {t('ui.settingsKeyboardShortcutsSection.saving')}
                   </p>
                 )}
               </div>
@@ -279,18 +264,8 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
           })}
         </div>
       ))}
-      <p>
-        {tr(
-          'Repository-Wechsel: Modifikator gedrückt halten, durch die Auswahl wechseln und zum Bestätigen loslassen. Escape bricht ab.',
-          'Repository switching: hold the modifier, cycle through the selection and release to confirm. Escape cancels.',
-        )}
-      </p>
-      <p>
-        {tr(
-          'Tab, Enter, Escape sowie Zwischenablage und normale Editor-Bedienung behalten ihre Standardfunktion.',
-          'Tab, Enter, Escape, clipboard and normal editor controls keep their standard behavior.',
-        )}
-      </p>
+      <p>{t('ui.settingsKeyboardShortcutsSection.repositorySwitchingHoldTheModifierCycleThrough')}</p>
+      <p>{t('ui.settingsKeyboardShortcutsSection.tabEnterEscapeClipboardAndNormalEditor')}</p>
     </SettingsSection>
   );
 }

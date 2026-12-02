@@ -14,7 +14,7 @@ type Props = {
 };
 
 export function HostingSidebarTarget({ repository, remoteName, endpoints, connections, loading, error, choose }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const connection = connections.find((candidate) => candidate.id === repository?.ref.connectionId);
   const selected = endpoints.findIndex(
     (endpoint) =>
@@ -29,7 +29,7 @@ export function HostingSidebarTarget({ repository, remoteName, endpoints, connec
         <>
           <div className="hosting-sidebar__provider">
             <Globe size={13} aria-hidden="true" />
-            <span>{connection ? providerLabels[connection.provider] : 'Hosting'}</span>
+            <span>{connection ? providerLabels[connection.provider] : t('ui.hostingSidebarTarget.hosting')}</span>
             <span className="hosting-sidebar__remote" title={remoteName}>
               {remoteName}
             </span>
@@ -51,20 +51,15 @@ export function HostingSidebarTarget({ repository, remoteName, endpoints, connec
         </>
       ) : (
         <p className="hosting-sidebar__hint" role="status">
-          {loading
-            ? tr('Hosting-Ziel laden …', 'Loading hosting target …')
-            : tr(
-                'Wähle ein Hosting-Ziel für PRs, CI und Releases. Lokale Git-Funktionen bleiben verfügbar.',
-                'Choose a hosting target for PRs, CI and releases. Local Git features remain available.',
-              )}
+          {loading ? t('ui.hostingSidebarTarget.loadingHostingTarget') : t('ui.hostingSidebarTarget.chooseAHostingTargetForPrsCi')}
         </p>
       )}
       {(endpoints.length > 1 || (!repository && endpoints.length > 0)) && (
         <label className="hosting-sidebar__target-picker">
-          <span>{tr('Hosting-Ziel wechseln', 'Switch hosting target')}</span>
+          <span>{t('ui.hostingSidebarTarget.switchHostingTarget')}</span>
           <div className="hosting-sidebar__select">
             <select
-              aria-label={tr('Hosting-Ziel', 'Hosting target')}
+              aria-label={t('ui.hostingSidebarTarget.hostingTarget')}
               disabled={loading}
               value={selected}
               onChange={(event) => {
@@ -72,7 +67,7 @@ export function HostingSidebarTarget({ repository, remoteName, endpoints, connec
                 if (endpoint) choose(endpoint);
               }}
             >
-              {selected < 0 && <option value={-1}>{tr('Ziel auswählen', 'Select target')}</option>}
+              {selected < 0 && <option value={-1}>{t('ui.hostingSidebarTarget.selectTarget')}</option>}
               {endpoints.map((endpoint, index) => (
                 <option
                   key={`${endpoint.remoteName}-${endpoint.repository?.connectionId}-${endpoint.repository?.repositoryId}-${endpoint.repository?.fullPath}`}

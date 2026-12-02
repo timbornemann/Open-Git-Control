@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { I18nProvider } from '@/i18n';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -32,7 +33,7 @@ describe('LocalRepositoriesView', () => {
   let toast: ReturnType<typeof vi.fn<(message: string, isError: boolean) => void>>;
 
   const render = async () => {
-    await act(async () => root.render(createElement(LocalRepositoriesView)));
+    await act(async () => root.render(createElement(I18nProvider, { language: 'de', children: createElement(LocalRepositoriesView) })));
   };
 
   const click = async (element: Element | null) => {

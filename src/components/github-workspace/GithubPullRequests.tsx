@@ -24,7 +24,7 @@ type Props = {
 const PAGE_SIZE = 10;
 
 export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, sourceRepo, defaultBranch, activeLocalPath, repositoryUrl }) => {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const ui = useUIContext();
   const workflow = useWorkflowContext();
@@ -104,19 +104,19 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
         .filter((pr) => pr.headSha)
         .map(async (pr) => {
           const checks = await githubClient.getStatusChecks({ owner, repo, ref: pr.headSha });
-          if (!checks.success) return [pr.number, tr('CI nicht verfügbar', 'CI unavailable')] as const;
+          if (!checks.success) return [pr.number, t('ui.githubPullRequests.ciUnavailable')] as const;
           const states = [
             ...checks.data.checkRuns.map((check) => check.conclusion || check.status),
             ...checks.data.statusContexts.map((status) => status.state),
           ];
           const summary =
             states.length === 0
-              ? tr('Keine Checks', 'No checks')
+              ? t('ui.githubPullRequests.noChecks')
               : states.some((state) => ['failure', 'error', 'timed_out', 'action_required'].includes(state))
-                ? tr('CI fehlgeschlagen', 'CI failed')
+                ? t('ui.githubPullRequests.ciFailed')
                 : states.some((state) => ['pending', 'queued', 'in_progress', 'waiting', 'requested'].includes(state))
-                  ? tr('CI läuft', 'CI running')
-                  : tr('CI erfolgreich', 'CI passed');
+                  ? t('ui.githubPullRequests.ciRunning')
+                  : t('ui.githubPullRequests.ciPassed');
           return [pr.number, summary] as const;
         }),
     )
@@ -129,7 +129,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
     return () => {
       active = false;
     };
-  }, [owner, repo, visible, tr]);
+  }, [owner, repo, visible, t]);
 
   const create = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -161,14 +161,14 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
 
   const merge = (pr: PullRequestDto) => {
     if (!pr.headSha) {
-      setError(tr('Der PR-Head konnte nicht geprüft werden. Bitte die Liste aktualisieren.', 'The PR head could not be verified. Refresh the list.'));
+      setError(t('ui.githubPullRequests.thePrHeadCouldNotBeVerified'));
       return;
     }
     const execute = async () => {
       setError(null);
       const result = await githubClient.mergePullRequest({ owner, repo, pullNumber: pr.number, mergeMethod: 'merge', expectedHeadSha: pr.headSha });
       if (!result.success) {
-        setError(result.error || tr('Merge fehlgeschlagen. Der PR-Head hat sich möglicherweise geändert.', 'Merge failed. The PR head may have changed.'));
+        setError(result.error || t('ui.githubPullRequests.mergeFailedThePrHeadMayHave'));
         return;
       }
       setRefreshKey((value) => value + 1);
@@ -179,18 +179,15 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
     }
     ui.setConfirmDialog({
       variant: 'danger',
-      title: tr(`Pull Request #${pr.number} mergen?`, `Merge pull request #${pr.number}?`),
-      message: tr(
-        `PR #${pr.number} wird in ${owner}/${repo} gemergt. GitHub prüft dabei den erwarteten Head-Commit.`,
-        `PR #${pr.number} will be merged into ${owner}/${repo}. GitHub will verify the expected head commit.`,
-      ),
+      title: t('ui.githubPullRequests.mergePullRequestNumber', { number: pr.number }),
+      message: t('ui.githubPullRequests.prNumberWillBeMergedIntoOwner', { number: pr.number, owner, repo }),
       contextItems: [
-        { label: 'Repository', value: `${owner}/${repo}` },
-        { label: 'Head', value: pr.headSha.slice(0, 12) },
+        { label: t('ui.githubPullRequests.repository'), value: `${owner}/${repo}` },
+        { label: t('ui.githubPullRequests.head'), value: pr.headSha.slice(0, 12) },
       ],
       irreversible: true,
-      consequences: tr('Der Remote-Branch wird auf GitHub zusammengeführt.', 'The remote branch will be merged on GitHub.'),
-      confirmLabel: tr('PR mergen', 'Merge PR'),
+      consequences: t('ui.githubPullRequests.theRemoteBranchWillBeMergedOn'),
+      confirmLabel: t('ui.githubPullRequests.mergePr'),
       onConfirm: execute,
     });
   };
@@ -201,7 +198,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
     const remote = `${repositoryUrl.replace(/\/$/, '')}.git`;
     const fetched = await workflow.runGitCommand(
       gitClient.buildFetchPullRequestBranchArgs(pr.number, remote),
-      tr('PR-Branch geladen.', 'PR branch fetched.'),
+      t('ui.githubPullRequests.prBranchFetched'),
       undefined,
       { expectedRepoPath: activeLocalPath, skipDirtyGuard: true },
     );
@@ -215,7 +212,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
       .split(/\r?\n/)
       .some((line) => line.trim().replace(/^\*\s+/, '') === branch);
     const args = exists ? gitClient.buildCheckoutExistingPullRequestBranchArgs(branch) : gitClient.buildCheckoutPullRequestBranchArgs(branch);
-    const checkedOut = await workflow.runGitCommand(args, tr(`PR-Branch ${branch} ausgecheckt.`, `Checked out PR branch ${branch}.`), undefined, {
+    const checkedOut = await workflow.runGitCommand(args, t('ui.githubPullRequests.checkedOutPrBranchBranch', { branch }), undefined, {
       expectedRepoPath: activeLocalPath,
     });
     if (!checkedOut) return;
@@ -228,7 +225,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
     <section className="github-detail-panel">
       <div className="github-detail-panel__toolbar">
         <div>
-          <h2>{tr('Pull Requests', 'Pull requests')}</h2>
+          <h2>{t('ui.githubPullRequests.pullRequests')}</h2>
           <p>
             {owner}/{repo}
           </p>
@@ -239,23 +236,23 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
             void queryClient.invalidateQueries({ queryKey: resourceKey('github', 'getPullRequests', [owner, repo, filter]), exact: true, refetchType: 'none' });
             setRefreshKey((value) => value + 1);
           }}
-          aria-label={tr('Pull Requests aktualisieren', 'Refresh pull requests')}
+          aria-label={t('ui.githubPullRequests.refreshPullRequests')}
         >
           <RefreshCw size={15} />
         </button>
         <button className="github-workspace__primary" onClick={() => setShowCreate((value) => !value)}>
-          {showCreate ? tr('Schließen', 'Close') : tr('PR erstellen', 'Create PR')}
+          {showCreate ? t('ui.common.close') : t('ui.githubPullRequests.createPr')}
         </button>
       </div>
       {showCreate && (
         <form className="github-detail-panel__form" onSubmit={(event) => void create(event)}>
           <label>
-            {tr('Titel', 'Title')}
+            {t('ui.githubPullRequests.title')}
             <input required value={title} onChange={(event) => setTitle(event.target.value)} />
           </label>
           <div className="github-detail-panel__form-grid">
             <label>
-              {tr('Head-Branch', 'Head branch')}
+              {t('ui.githubPullRequests.headBranch')}
               <select value={head} onChange={(event) => setHead(event.target.value)}>
                 {sourceBranches.map((branch) => (
                   <option key={branch}>{branch}</option>
@@ -263,7 +260,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
               </select>
             </label>
             <label>
-              {tr('Base-Branch', 'Base branch')}
+              {t('ui.githubPullRequests.baseBranch')}
               <select value={base} onChange={(event) => setBase(event.target.value)}>
                 {baseBranches.map((branch) => (
                   <option key={branch}>{branch}</option>
@@ -272,30 +269,30 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
             </label>
           </div>
           <label>
-            {tr('Beschreibung', 'Description')}
+            {t('ui.common.description')}
             <textarea rows={4} value={body} onChange={(event) => setBody(event.target.value)} />
           </label>
           <button className="github-workspace__primary" disabled={submitting || !sourceBranches.length || !baseBranches.length}>
-            {submitting ? tr('Erstelle …', 'Creating …') : tr('Pull Request erstellen', 'Create pull request')}
+            {submitting ? t('ui.githubPullRequests.creating') : t('ui.githubPullRequests.createPullRequest')}
           </button>
         </form>
       )}
       <div className="github-detail-panel__filters">
         <select
-          aria-label={tr('PR-Status', 'PR status')}
+          aria-label={t('ui.githubPullRequests.prStatus')}
           value={filter}
           onChange={(event) => {
             setFilter(event.target.value as typeof filter);
             setPage(1);
           }}
         >
-          <option value="open">{tr('Offen', 'Open')}</option>
-          <option value="closed">{tr('Geschlossen', 'Closed')}</option>
-          <option value="all">{tr('Alle', 'All')}</option>
+          <option value="open">{t('ui.githubPullRequests.open')}</option>
+          <option value="closed">{t('ui.githubPullRequests.closed')}</option>
+          <option value="all">{t('ui.githubPullRequests.all')}</option>
         </select>
         <input
-          aria-label={tr('Pull Requests durchsuchen', 'Search pull requests')}
-          placeholder={tr('Titel, Nummer, Branch …', 'Title, number, branch …')}
+          aria-label={t('ui.githubPullRequests.searchPullRequests')}
+          placeholder={t('ui.githubPullRequests.titleNumberBranch')}
           value={search}
           onChange={(event) => {
             setSearch(event.target.value);
@@ -311,7 +308,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
       {!hasPrs && !error ? (
         <DataPlaceholder />
       ) : visible.length === 0 ? (
-        <div className="github-workspace__empty">{tr('Keine passenden Pull Requests.', 'No matching pull requests.')}</div>
+        <div className="github-workspace__empty">{t('ui.githubPullRequests.noMatchingPullRequests')}</div>
       ) : (
         <div className="github-detail-panel__list">
           {visible.map((pr) => (
@@ -321,14 +318,14 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
                 <strong>{pr.title}</strong>
                 <span>
                   #{pr.number} · {pr.user} · {pr.head} → {pr.base}
-                  {pr.draft ? ` · ${tr('Entwurf', 'Draft')}` : ''}
+                  {pr.draft ? t('ui.githubPullRequests.draft2') : ''}
                 </span>
-                <span className="github-pr-row__ci">{ci[pr.number] || tr('CI wird geladen …', 'Loading CI …')}</span>
+                <span className="github-pr-row__ci">{ci[pr.number] || t('ui.githubPullRequests.loadingCi')}</span>
               </div>
               <div className="github-pr-row__actions">
                 <button
-                  title={tr('Auf GitHub öffnen', 'Open on GitHub')}
-                  aria-label={tr(`PR #${pr.number} öffnen`, `Open PR #${pr.number}`)}
+                  title={t('ui.githubPullRequests.openOnGitHub')}
+                  aria-label={t('ui.githubPullRequests.openPrNumber', { number: pr.number })}
                   onClick={() => void openExternalUrl(pr.htmlUrl)}
                 >
                   <ArrowUpRight size={15} />
@@ -337,15 +334,13 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
                   <>
                     <button
                       disabled={!activeLocalPath}
-                      title={
-                        activeLocalPath ? tr('Lokal auschecken', 'Check out locally') : tr('Passenden lokalen Klon aktivieren', 'Activate matching local clone')
-                      }
+                      title={activeLocalPath ? t('ui.githubPullRequests.checkOutLocally') : t('ui.githubPullRequests.activateMatchingLocalClone')}
                       onClick={() => void checkout(pr)}
                     >
-                      {tr('Checkout', 'Checkout')}
+                      {t('ui.githubPullRequests.checkout')}
                     </button>
                     <button onClick={() => merge(pr)}>
-                      <GitMerge size={14} /> {tr('Mergen', 'Merge')}
+                      <GitMerge size={14} /> {t('ui.githubPullRequests.merge')}
                     </button>
                   </>
                 )}
@@ -356,7 +351,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
       )}
       <div className="github-detail-panel__pagination">
         <span>
-          {filtered.length} {tr('Pull Requests', 'pull requests')}
+          {filtered.length} {t('ui.githubPullRequests.pullRequests2')}
         </span>
         <div>
           <button disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>

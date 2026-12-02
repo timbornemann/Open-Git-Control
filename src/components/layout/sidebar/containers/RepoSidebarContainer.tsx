@@ -15,15 +15,15 @@ import { BranchCleanupDialog } from '@/components/branch-cleanup/BranchCleanupDi
 export const RepoSidebarContainer: React.FC = React.memo(() => {
   const ui = useUIContext();
   const repository = useRepositoryContext();
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openRepositoryPath = useOpenRepositoryPath();
   const [cleanupRepo, setCleanupRepo] = useState<string | null>(null);
   useEffect(() => setCleanupRepo(null), [repository.activeRepo]);
-  if (!repository.activeRepo) return <button onClick={() => ui.setActiveTab('localRepos')}>{tr('Lokales Repository öffnen', 'Open local repository')}</button>;
+  if (!repository.activeRepo) return <button onClick={() => ui.setActiveTab('localRepos')}>{t('ui.repoSidebarContainer.openLocalRepository')}</button>;
   return (
     <div className="repo-cockpit">
       <div className="repo-cockpit-header">
-        <span className="repo-cockpit-kicker">{tr('Repository-Arbeitsbereich', 'Repository workspace')}</span>
+        <span className="repo-cockpit-kicker">{t('ui.repoSidebarContainer.repositoryWorkspace')}</span>
         <strong className="repo-cockpit-title">{repository.activeRepo.split(/[\\/]/).pop()}</strong>
         <div className="repo-cockpit-path-row">
           <small className="repo-cockpit-path" title={repository.activeRepo}>
@@ -32,14 +32,14 @@ export const RepoSidebarContainer: React.FC = React.memo(() => {
           <IconButton
             className="repo-cockpit-path-open"
             size="xs"
-            aria-label={tr('Projektordner öffnen', 'Open project folder')}
+            aria-label={t('ui.repoSidebarContainer.openProjectFolder')}
             icon={<FolderOpen size={14} />}
             onClick={() => void openRepositoryPath({ action: 'open', repoPath: repository.activeRepo! })}
           />
           <IconButton
             size="xs"
-            aria-label={tr('Repository veröffentlichen', 'Publish repository')}
-            title={tr('Repository veröffentlichen', 'Publish repository')}
+            aria-label={t('ui.repoSidebarContainer.publishRepository')}
+            title={t('ui.repoSidebarContainer.publishRepository')}
             icon={<UploadCloud size={14} />}
             onClick={() => ui.onOpenRepositoryPublication?.()}
           />

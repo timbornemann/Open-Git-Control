@@ -45,7 +45,7 @@ export const PlannerItemContextMenu: React.FC<PlannerItemContextMenuProps> = ({
   onDelete,
   onStartWork,
 }) => {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const labels = usePlannerLabels();
   const menuRef = React.useRef<HTMLDivElement>(null);
   const submenuRef = React.useRef<HTMLDivElement>(null);
@@ -116,7 +116,7 @@ export const PlannerItemContextMenu: React.FC<PlannerItemContextMenuProps> = ({
         className="planner-item-context-submenu"
         role="menu"
         style={{ left: submenuPlacement.left, top: submenuPlacement.top }}
-        aria-label={isPriority ? tr('Prioritaet waehlen', 'Choose priority') : tr('Status waehlen', 'Choose status')}
+        aria-label={isPriority ? t('ui.plannerItemContextMenu.choosePriority') : t('ui.plannerItemContextMenu.chooseStatus')}
         onMouseDown={(event) => event.stopPropagation()}
       >
         {options.map((option) => {
@@ -187,7 +187,7 @@ export const PlannerItemContextMenu: React.FC<PlannerItemContextMenuProps> = ({
         ref={menuRef}
         className="planner-item-context-menu"
         role="menu"
-        aria-label={tr('Todo-Aktionen', 'Todo actions')}
+        aria-label={t('ui.plannerItemContextMenu.todoActions')}
         style={{ left: placement.left, top: placement.top }}
         onMouseDown={(event) => event.stopPropagation()}
         onContextMenu={(event) => event.preventDefault()}
@@ -198,12 +198,12 @@ export const PlannerItemContextMenu: React.FC<PlannerItemContextMenuProps> = ({
         {onStartWork && (
           <button type="button" role="menuitem" className="planner-item-context-action" disabled={busy} onClick={() => runAction(() => onStartWork(item))}>
             <GitBranch size={14} />
-            {activePlannerBranch(item) ? tr('Aufgaben-Workflow öffnen …', 'Open task workflow …') : tr('Bearbeitung starten', 'Start work')}
+            {activePlannerBranch(item) ? t('ui.plannerItemContextMenu.openTaskWorkflow') : t('ui.plannerItemContextMenu.startWork')}
           </button>
         )}
         <button type="button" role="menuitem" className="planner-item-context-action" onClick={() => runAction(() => onCopyAgentPrompt(item))}>
           <Copy size={14} />
-          {tr('Agent-Prompt kopieren', 'Copy agent prompt')}
+          {t('ui.plannerItemContextMenu.copyAgentPrompt')}
         </button>
         {canGenerateCommitMessage && (
           <button
@@ -214,16 +214,16 @@ export const PlannerItemContextMenu: React.FC<PlannerItemContextMenuProps> = ({
             onClick={() => runAction(() => onGenerateCommitMessage(item))}
           >
             <Sparkles size={14} />
-            {tr('KI-Commit-Nachricht erstellen', 'Create AI commit message')}
+            {t('ui.plannerItemContextMenu.createAiCommitMessage')}
           </button>
         )}
         <div className="planner-item-context-separator" />
-        {renderSubmenuTrigger('priority', tr('Prioritaet aendern', 'Change priority'), <Flag size={14} />)}
-        {renderSubmenuTrigger('status', tr('Status aendern', 'Change status'), <ListTodo size={14} />)}
+        {renderSubmenuTrigger('priority', t('ui.plannerItemContextMenu.changePriority'), <Flag size={14} />)}
+        {renderSubmenuTrigger('status', t('ui.plannerItemContextMenu.changeStatus'), <ListTodo size={14} />)}
         <div className="planner-item-context-separator" />
         <button type="button" role="menuitem" className="planner-item-context-action danger" disabled={busy} onClick={() => runAction(() => onDelete(item.id))}>
           <Trash2 size={14} />
-          {tr('Todo loeschen', 'Delete todo')}
+          {t('ui.plannerItemContextMenu.deleteTodo')}
         </button>
       </div>
     </div>,

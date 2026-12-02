@@ -16,7 +16,7 @@ export function PublicationRefs({
   update: (value: PublicationSelection) => void;
   disabled: boolean;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const showBranchCreator = useOptionalRepositoryContext()?.onSetCreatingBranch;
   const [advanced, setAdvanced] = useState(false);
   const main = selection.branches[0];
@@ -24,9 +24,9 @@ export function PublicationRefs({
     <div className="publication-refs">
       <div className="publication-grid">
         <label>
-          {tr('Hauptbranch', 'Main branch')}
+          {t('ui.publicationRefs.mainBranch')}
           <select
-            aria-label={tr('Hauptbranch', 'Main branch')}
+            aria-label={t('ui.publicationRefs.mainBranch')}
             value={main?.sourceBranch || ''}
             disabled={disabled || !context.branches.length}
             onChange={(event) => {
@@ -39,7 +39,7 @@ export function PublicationRefs({
               });
             }}
           >
-            <option value="">{tr('Branch auswählen', 'Choose branch')}</option>
+            <option value="">{t('ui.publicationRefs.chooseBranch')}</option>
             {context.branches.map((b) => (
               <option key={b.name} value={b.name}>
                 {b.name}
@@ -48,7 +48,7 @@ export function PublicationRefs({
           </select>
         </label>
         <label>
-          {tr('Branch am Hosting-Ziel', 'Branch at hosting target')}
+          {t('ui.publicationRefs.branchAtHostingTarget')}
           <TextField
             value={main?.destinationBranch || ''}
             disabled={disabled || !main}
@@ -60,32 +60,23 @@ export function PublicationRefs({
       </div>
       <p className="publication-help">
         {!context.snapshot.branch
-          ? tr(
-              'Detached HEAD: Wähle einen lokalen Branch oder erstelle einen in der Seitenleiste und aktualisiere die Auswahl. Ein Checkout ist für die Veröffentlichung nicht nötig.',
-              'Detached HEAD: choose a local branch or create one in the sidebar and refresh the selection. Publication does not require a checkout.',
-            )
+          ? t('ui.publicationRefs.detachedHeadChooseALocalBranchOr')
           : !context.branches.length
-            ? tr(
-                'Noch kein Commit vorhanden. Das Repository kann bereits erstellt und verbunden werden. Danach kannst du in Staging committen und hier fortsetzen.',
-                'No commits yet. You can create and connect the repository now, then make a commit in Staging and resume here.',
-              )
-            : tr(
-                'Der gewählte Branch wird einschließlich seiner Historie veröffentlicht. Arbeitsdateien werden nicht automatisch committet.',
-                'The selected branch is published with its history. Working files are not committed automatically.',
-              )}
+            ? t('ui.publicationRefs.noCommitsYetYouCanCreateAnd')
+            : t('ui.publicationRefs.theSelectedBranchIsPublishedWithIts')}
       </p>
       {!context.snapshot.branch && showBranchCreator && (
         <Button disabled={disabled} onClick={() => showBranchCreator(true)}>
-          {tr('Branch erstellen', 'Create branch')}
+          {t('ui.publicationRefs.createBranch')}
         </Button>
       )}
       <details open={advanced} onToggle={(event) => setAdvanced(event.currentTarget.open)}>
         <summary>
-          {tr('Weitere Branches und Tags', 'Additional branches and tags')} · {Math.max(0, selection.branches.length - 1)} / {selection.tagNames.length}
+          {t('ui.publicationRefs.additionalBranchesAndTags')} · {Math.max(0, selection.branches.length - 1)} / {selection.tagNames.length}
         </summary>
         <div className="publication-ref-lists">
           <div>
-            <strong>{tr('Zusätzliche Branches', 'Additional branches')}</strong>
+            <strong>{t('ui.publicationRefs.additionalBranches')}</strong>
             {context.branches
               .filter((b) => b.name !== main?.sourceBranch)
               .map((branch) => {
@@ -110,7 +101,7 @@ export function PublicationRefs({
                     </label>
                     {selected && (
                       <TextField
-                        aria-label={`${tr('Zielbranch für', 'Target branch for')} ${branch.name}`}
+                        aria-label={t('ui.publicationRefs.targetBranchForName', { name: branch.name })}
                         disabled={disabled}
                         value={selected.destinationBranch}
                         onChange={(event) =>
@@ -126,7 +117,7 @@ export function PublicationRefs({
               })}
           </div>
           <div>
-            <strong>Tags</strong>
+            <strong>{t('ui.publicationRefs.tags')}</strong>
             {context.tags.length ? (
               context.tags.map((tag) => (
                 <label className="publication-check publication-ref-row" key={tag.name}>
@@ -145,7 +136,7 @@ export function PublicationRefs({
                 </label>
               ))
             ) : (
-              <small>{tr('Keine lokalen Tags.', 'No local tags.')}</small>
+              <small>{t('ui.publicationRefs.noLocalTags')}</small>
             )}
           </div>
         </div>

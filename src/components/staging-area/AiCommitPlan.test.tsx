@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { createLanguageTranslations } from '@/i18nCore';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -150,7 +151,7 @@ describe('AI commit plan and run controls', () => {
     expect(controls.isAiJobRunning).toBe(false);
     const notification = toast.mock.calls.at(-1)![0];
     expect(notification).toMatchObject({ msg: message, isError: true, errorExplained: true });
-    expect(explainGitNotification(notification, (_de, en) => en)).toBe(notification);
+    expect(explainGitNotification(notification, createLanguageTranslations('en').t)).toBe(notification);
   });
 
   it('shows a cancellation only when the backend explicitly reports one', async () => {
@@ -178,7 +179,7 @@ describe('AI commit plan and run controls', () => {
 
     expect(notifications.publish).toHaveBeenCalledExactlyOnceWith({ msg: message, isError: true, errorExplained: true });
     expect(toast).not.toHaveBeenCalled();
-    expect(explainGitNotification(notifications.publish.mock.calls[0][0], (_de, en) => en).isError).toBe(true);
+    expect(explainGitNotification(notifications.publish.mock.calls[0][0], createLanguageTranslations('en').t).isError).toBe(true);
   });
 
   it('retains durable partial-result errors even when Git diagnostics contain aborted', async () => {
@@ -193,6 +194,6 @@ describe('AI commit plan and run controls', () => {
     expect(controls.aiGroups).toEqual([group]);
     const notification = toast.mock.calls.at(-1)![0];
     expect(notification).toMatchObject({ msg: summary, isError: true, errorExplained: true });
-    expect(explainGitNotification(notification, (_de, en) => en).isError).toBe(true);
+    expect(explainGitNotification(notification, createLanguageTranslations('en').t).isError).toBe(true);
   });
 });

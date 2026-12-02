@@ -38,7 +38,7 @@ export const Input: React.FC<InputProps> = ({
 }) => {
   const [values, setValues] = useState<Record<string, string>>({});
   const firstInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>(null);
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
 
   const initialValues = useMemo(() => {
     const nextValues: Record<string, string> = {};
@@ -58,7 +58,7 @@ export const Input: React.FC<InputProps> = ({
       if (field.visible && !field.visible(values)) continue;
       const value = values[field.id] ?? '';
       if (field.required && !value.trim()) {
-        return tr(`Bitte "${field.label}" ausfüllen.`, `Please fill "${field.label}".`);
+        return t('ui.input.pleaseFillLabel', { label: field.label });
       }
       if (field.validate) {
         const customError = field.validate(value, values);
@@ -66,7 +66,7 @@ export const Input: React.FC<InputProps> = ({
       }
     }
     return null;
-  }, [fields, tr, values]);
+  }, [fields, t, values]);
 
   const handleSubmit = () => {
     if (validationError) return;

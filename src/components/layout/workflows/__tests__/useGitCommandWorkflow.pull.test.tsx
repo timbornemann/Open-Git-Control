@@ -53,11 +53,11 @@ afterEach(() => {
 it('routes normal and recovery pulls through saved preferences or a one-off explicit strategy without raw Git IPC', async () => {
   render('/repo');
   await expect(run(['pull'])).resolves.toBe(true);
-  expect(mocked.pull).toHaveBeenLastCalledWith({ repoPath: '/repo', mode: 'pull' }, expect.any(AbortSignal));
+  expect(mocked.pull).toHaveBeenLastCalledWith({ repoPath: '/repo', mode: 'pull' }, expect.any(AbortSignal), expect.any(Function));
   await expect(run(['pull', '--rebase'], true)).resolves.toBe(true);
-  expect(mocked.pull).toHaveBeenLastCalledWith({ repoPath: '/repo', mode: 'pull', pullMode: 'rebase' }, expect.any(AbortSignal));
+  expect(mocked.pull).toHaveBeenLastCalledWith({ repoPath: '/repo', mode: 'pull', pullMode: 'rebase' }, expect.any(AbortSignal), expect.any(Function));
   await expect(run(['pull', '--no-ff'])).resolves.toBe(true);
-  expect(mocked.pull).toHaveBeenLastCalledWith({ repoPath: '/repo', mode: 'pull', pullMode: 'no-ff' }, expect.any(AbortSignal));
+  expect(mocked.pull).toHaveBeenLastCalledWith({ repoPath: '/repo', mode: 'pull', pullMode: 'no-ff' }, expect.any(AbortSignal), expect.any(Function));
   expect(gitClient.runGitCommandForRepo).not.toHaveBeenCalled();
 });
 

@@ -1,3 +1,4 @@
+import type { CatalogTranslateFn } from '@/i18n';
 import { openSystemTools } from '@/app/state/systemToolsStore';
 import { ensureCommitIdentity } from '@/app/state/gitIdentityStore';
 import { useHostingState } from '@/components/hosting/hostingState';
@@ -11,7 +12,7 @@ import { normalizeRepoPathKey } from '@/utils/repoPath';
 
 export type GitErrorEnvironment = {
   repoPath: string | null;
-  tr: (de: string, en: string) => string;
+  t: CatalogTranslateFn;
   notify: (message: NotificationMessage) => unknown;
   openWorkspace: () => void;
   openRepositories: () => void;
@@ -27,9 +28,9 @@ const notificationContext = (message: NotificationMessage, repoPath: string | nu
 export function prepareGitErrorNotification(message: NotificationMessage, read: EnvironmentReader): NotificationMessage {
   const environment = read();
   if (!environment || message.errorExplained) return message;
-  const prepared = explainGitNotification(message, environment.tr);
+  const prepared = explainGitNotification(message, environment.t);
   if (!prepared.errorExplained) return message;
-  const failure = describeGitFailure(message.technicalDetails || message.msg, environment.tr, Boolean(message.gitContext))!;
+  const failure = describeGitFailure(message.technicalDetails || message.msg, environment.t, Boolean(message.gitContext))!;
   if (failure.kind === 'cancelled') return prepared;
   const context = notificationContext(message, environment.repoPath);
   const connectionId = context?.connectionId;
@@ -53,10 +54,7 @@ export function prepareGitErrorNotification(message: NotificationMessage, read: 
     () => {
       if (needsContext && !current()) {
         read()?.notify({
-          msg: environment.tr(
-            'Repository oder Konto wurde gewechselt. Starte die Aktion im aktuellen Kontext erneut.',
-            'The repository or account changed. Start the action again in the current context.',
-          ),
+          msg: environment.t('ui.gitErrorPresentation.theRepositoryOrAccountChangedStartThe'),
           isError: false,
           kind: 'info',
         });
@@ -88,12 +86,12 @@ export function prepareGitErrorNotification(message: NotificationMessage, read: 
         });
     };
   let action: NonNullable<NotificationMessage['actions']>[number] | undefined;
-  const { tr } = environment;
+  const { t } = environment;
   switch (failure.kind) {
     case 'git-missing':
     case 'lfs-missing':
       action = {
-        label: failure.kind === 'git-missing' ? tr('Git installieren', 'Install Git') : tr('Git LFS installieren', 'Install Git LFS'),
+        label: failure.kind === 'git-missing' ? t('ui.gitErrorPresentation.installGit') : t('ui.gitErrorPresentation.installGitLfs'),
         onClick: run(() => {
           hideRemoteTransferResult();
           openSystemTools(failure.kind === 'git-missing' ? 'git' : 'git-lfs');
@@ -103,16 +101,16 @@ export function prepareGitErrorNotification(message: NotificationMessage, read: 
     case 'authentication':
       action =
         context?.connectionId === null || (context?.url && !/^https?:\/\//i.test(context.url))
-          ? { label: tr('Zugangsdaten prüfen', 'Check credentials'), onClick: run(environment.openRemoteConfiguration, true, true) }
-          : { label: tr('Anmelden', 'Sign in'), onClick: run(() => environment.openAccounts(connectionId ?? undefined), true, true) };
+          ? { label: t('ui.gitErrorPresentation.checkCredentials'), onClick: run(environment.openRemoteConfiguration, true, true) }
+          : { label: t('ui.gitErrorPresentation.signIn'), onClick: run(() => environment.openAccounts(connectionId ?? undefined), true, true) };
       break;
     case 'connection':
       action =
         context?.remote && context.url
           ? {
-              label: tr('Verbindung erneut prüfen', 'Verify connection again'),
+              label: t('ui.gitErrorPresentation.verifyConnectionAgain'),
               onClick: run(async () => {
-                environment.notify({ msg: tr('Verbindung wird geprüft …', 'Verifying connection …'), isError: false, kind: 'info' });
+                environment.notify({ msg: t('ui.gitErrorPresentation.verifyingConnection'), isError: false, kind: 'info' });
                 await transferClient.request('checkConnection', {
                   repoPath: context.repoPath,
                   remote: context.remote!,
@@ -121,21 +119,18 @@ export function prepareGitErrorNotification(message: NotificationMessage, read: 
                 });
                 if (current())
                   read()?.notify({
-                    msg: tr(
-                      'Der Git-Endpunkt ist erreichbar. Du kannst die Übertragung erneut starten; Schreibrechte werden erst beim Push geprüft.',
-                      'The Git endpoint is reachable. You can retry the transfer; write permissions are checked during push.',
-                    ),
+                    msg: t('ui.gitErrorPresentation.theGitEndpointIsReachableYouCan'),
                     isError: false,
                     kind: 'success',
                   });
               }),
             }
-          : { label: tr('Remote-Konfiguration öffnen', 'Open remote configuration'), onClick: run(environment.openRemoteConfiguration) };
+          : { label: t('ui.gitErrorPresentation.openRemoteConfiguration'), onClick: run(environment.openRemoteConfiguration) };
       break;
     case 'conflict':
       if (context)
         action = {
-          label: tr('Konflikt öffnen', 'Open conflict'),
+          label: t('ui.gitErrorPresentation.openConflict'),
           onClick: run(async () => {
             const status = await gitClient.runGitCommandForRepo(context.repoPath, 'statusPorcelain');
             if (!current()) return;
@@ -144,7 +139,7 @@ export function prepareGitErrorNotification(message: NotificationMessage, read: 
             if (path) environment.openConflict(path);
             else
               read()?.notify({
-                msg: tr('Es sind keine ungelösten Dateikonflikte mehr vorhanden.', 'There are no unresolved file conflicts left.'),
+                msg: t('ui.gitErrorPresentation.thereAreNoUnresolvedFileConflictsLeft'),
                 isError: false,
                 kind: 'info',
               });
@@ -152,20 +147,20 @@ export function prepareGitErrorNotification(message: NotificationMessage, read: 
         };
       break;
     case 'identity':
-      if (context) action = { label: tr('Commit-Identität einrichten', 'Set up commit identity'), onClick: run(() => ensureCommitIdentity(context.repoPath)) };
+      if (context) action = { label: t('ui.gitErrorPresentation.setUpCommitIdentity'), onClick: run(() => ensureCommitIdentity(context.repoPath)) };
       break;
     case 'configuration':
-      action = { label: tr('Remote-Konfiguration öffnen', 'Open remote configuration'), onClick: run(environment.openRemoteConfiguration) };
+      action = { label: t('ui.gitErrorPresentation.openRemoteConfiguration'), onClick: run(environment.openRemoteConfiguration) };
       break;
     case 'repository':
-      action = { label: tr('Repository-Liste öffnen', 'Open repository list'), onClick: run(environment.openRepositories, false) };
+      action = { label: t('ui.gitErrorPresentation.openRepositoryList'), onClick: run(environment.openRepositories, false) };
       break;
     case 'local-changes':
     case 'remote-branch-missing':
     case 'diverged':
     case 'locked':
     case 'unknown':
-      if (context) action = { label: tr('Arbeitsbereich öffnen', 'Open workspace'), onClick: run(environment.openWorkspace) };
+      if (context) action = { label: t('ui.gitErrorPresentation.openWorkspace'), onClick: run(environment.openWorkspace) };
       break;
   }
   return { ...prepared, gitContext: context, actions: [...(action ? [action] : []), ...(message.actions ?? [])] };

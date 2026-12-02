@@ -1,6 +1,6 @@
 import React, { useLayoutEffect } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import type { CatalogTranslateFn, TranslateFn } from '@/i18n';
+import type { CatalogTranslateFn } from '@/i18n';
 import type { GraphNode } from '@/utils/graphLayout';
 
 export type ContextMenuState = {
@@ -51,7 +51,6 @@ type CommitContextMenuProps = {
   onMergeCommit: (hash: string, shortHash: string) => void;
   onMergeBranchRef: (branchRef: string) => void;
   t: CatalogTranslateFn;
-  tr: TranslateFn;
 };
 
 export const CommitContextMenu: React.FC<CommitContextMenuProps> = ({
@@ -68,7 +67,6 @@ export const CommitContextMenu: React.FC<CommitContextMenuProps> = ({
   onMergeCommit,
   onMergeBranchRef,
   t,
-  tr,
 }) => {
   useLayoutEffect(() => {
     if (!contextMenuPlacement?.ready) return;
@@ -116,7 +114,7 @@ export const CommitContextMenu: React.FC<CommitContextMenuProps> = ({
         ref={contextMenuRef}
         className="ctx-menu commit-context-menu"
         role="menu"
-        aria-label={tr('Commit-Aktionen', 'Commit actions')}
+        aria-label={t('ui.commitContextMenu.commitActions')}
         tabIndex={-1}
         style={{
           left: contextMenuPlacement?.left ?? contextMenu.x,
@@ -164,12 +162,7 @@ export const CommitContextMenu: React.FC<CommitContextMenuProps> = ({
               {mergeCtxExpanded ? <ChevronDown size={14} className="ctx-menu-merge-chevron" /> : <ChevronRight size={14} className="ctx-menu-merge-chevron" />}
               <span className="ctx-menu-label">
                 <span>{t('generated.components.layout.branchcontextmenu.merge_into_current_branch_07cabe72')}</span>
-                <span className="ctx-menu-help">
-                  {tr(
-                    'Zeigt Optionen zum Zusammenführen von Commits und Branches mit deinem aktuellen Branch.',
-                    'Shows options for merging commits and branches into your current branch.',
-                  )}
-                </span>
+                <span className="ctx-menu-help">{t('ui.commitContextMenu.showsOptionsForMergingCommitsAndBranches')}</span>
               </span>
             </button>
             {mergeCtxExpanded && (
@@ -184,12 +177,7 @@ export const CommitContextMenu: React.FC<CommitContextMenuProps> = ({
                   >
                     {t('generated.components.layout.main.mainprimarypane.merge_83b759bf')} {mergeContextPayload.shortHash}
                     <span className="ctx-menu-merge-item-hint">{t('generated.components.commit_graph.commitcontextmenu.git_merge_commit_hash_71f2f1a9')}</span>
-                    <span className="ctx-menu-help">
-                      {tr(
-                        'Übernimmt die Änderungen dieses Entwicklungsstands in deinen aktuellen Branch. Bei Bedarf erstellt Git einen Merge-Commit.',
-                        'Merges this point in history into your current branch, creating a merge commit if needed.',
-                      )}
-                    </span>
+                    <span className="ctx-menu-help">{t('ui.commitContextMenu.mergesThisPointInHistoryIntoYour')}</span>
                   </button>
                 </div>
                 {mergeContextPayload.refsHere.length > 0 && (

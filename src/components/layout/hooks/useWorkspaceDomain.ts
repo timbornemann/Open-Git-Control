@@ -153,7 +153,7 @@ export const useWorkspaceDomain = ({
     });
   }, []);
 
-  const { t, tr } = useLanguageTranslations(language);
+  const { t } = useLanguageTranslations(language);
   const receiveRegistry = useCallback((data: StoredRepoData) => {
     const paths = data.repos.map((entry) => entry.path),
       meta = Object.fromEntries(data.repos.map(({ path, ...entry }) => [path, entry]));
@@ -361,7 +361,7 @@ export const useWorkspaceDomain = ({
       openSystemTools();
       return false;
     }
-    if (!(await confirmWorkingDirectoryNavigation({ kind: 'view', label: 'repository recovery' })) || !matches()) return false;
+    if (!(await confirmWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useWorkspaceDomain.repositoryRecovery') })) || !matches()) return false;
     const operationId = ++repoOperationSequenceRef.current;
     setIsRecoveringRepo(true);
     try {
@@ -390,10 +390,7 @@ export const useWorkspaceDomain = ({
             setActiveRepo(null);
             onNoActiveRepo();
             setGitActionToast({
-              msg: tr(
-                `Repository gefunden, konnte aber nicht geöffnet werden: ${String(error instanceof Error ? error.message : error)}`,
-                `Repository located, but could not be opened: ${String(error instanceof Error ? error.message : error)}`,
-              ),
+              msg: t('ui.useWorkspaceDomain.repositoryLocatedButCouldNotBeOpened', { message: String(error instanceof Error ? error.message : error) }),
               isError: true,
             });
           }
@@ -447,7 +444,7 @@ export const useWorkspaceDomain = ({
     const currentOpenRepos = openReposRef.current;
     if (!currentOpenRepos.some((candidate) => normalizeRepoPathKey(candidate) === repoKey)) return;
     const closesActiveRepo = Boolean(activeRepoRef.current && normalizeRepoPathKey(activeRepoRef.current) === repoKey);
-    if (closesActiveRepo && !(await confirmWorkingDirectoryNavigation({ kind: 'view', label: 'repository list' }))) return;
+    if (closesActiveRepo && !(await confirmWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useWorkspaceDomain.repositoryList') }))) return;
 
     const next = currentOpenRepos.filter((candidate) => normalizeRepoPathKey(candidate) !== repoKey);
     mutateRegistry({ kind: 'remove', path: repoPath });
@@ -561,33 +558,30 @@ export const useWorkspaceDomain = ({
         const repositoryName = getRepositoryNameFromPath(result.path);
         setInputDialog({
           title: t('generated.components.layout.hooks.useworkspacedomain.initialize_git_repository_0ba2d2a1'),
-          message: tr(
-            'Der ausgewaehlte Ordner ist noch kein Git-Repository. Waehle optional eine README-Vorlage und eine Lizenz, bevor Git initialisiert wird.',
-            'The selected folder is not a Git repository yet. Optionally choose a README template and a license before Git is initialized.',
-          ),
+          message: t('ui.useWorkspaceDomain.theSelectedFolderIsNotAGit'),
           fields: [
             {
               id: 'createReadme',
-              label: tr('README.md mit Open-Git-Control-Vorlage erstellen', 'Create README.md with an Open Git Control template'),
+              label: t('ui.useWorkspaceDomain.createReadmeMdWithAnOpenGit'),
               type: 'checkbox',
               defaultValue: 'false',
-              helperText: tr('Vorhandene README-Dateien werden nie ueberschrieben.', 'Existing README files are never overwritten.'),
+              helperText: t('ui.useWorkspaceDomain.existingReadmeFilesAreNeverOverwritten'),
             },
             {
               id: 'license',
-              label: tr('Lizenzvorlage', 'License template'),
+              label: t('ui.useWorkspaceDomain.licenseTemplate'),
               type: 'select',
               defaultValue: 'none',
               options: LICENSE_TEMPLATE_OPTIONS.map((option) => ({
                 value: option.value,
-                label: option.value === 'none' ? tr('Keine Lizenz', 'No license') : option.label,
+                label: option.value === 'none' ? t('ui.useWorkspaceDomain.noLicense') : option.label,
               })),
             },
             {
               id: 'copyrightHolder',
-              label: tr('Urheberrechtsinhaber', 'Copyright holder'),
-              placeholder: tr('Name oder Organisation', 'Name or organization'),
-              helperText: tr('Wird fuer diese Lizenz und ihren Anwendungsnachweis verwendet.', 'Used for this license and its application notice.'),
+              label: t('ui.useWorkspaceDomain.copyrightHolder'),
+              placeholder: t('ui.useWorkspaceDomain.nameOrOrganization'),
+              helperText: t('ui.useWorkspaceDomain.usedForThisLicenseAndItsApplication'),
               required: true,
               visible: (values) => {
                 const license = isLicenseTemplateId(values.license) ? values.license : 'none';
@@ -596,9 +590,9 @@ export const useWorkspaceDomain = ({
             },
             {
               id: 'programName',
-              label: tr('Programmname', 'Program name'),
+              label: t('ui.useWorkspaceDomain.programName'),
               defaultValue: repositoryName,
-              helperText: tr('Wird fuer den GNU-Lizenzhinweis verwendet.', 'Used for the GNU license notice.'),
+              helperText: t('ui.useWorkspaceDomain.usedForTheGnuLicenseNotice'),
               required: true,
               visible: (values) => {
                 const license = isLicenseTemplateId(values.license) ? values.license : 'none';
@@ -607,9 +601,9 @@ export const useWorkspaceDomain = ({
             },
             {
               id: 'programDescription',
-              label: tr('Kurze Programmbeschreibung', 'Short program description'),
-              placeholder: tr('Was macht dieses Programm?', 'What does this program do?'),
-              helperText: tr('Wird fuer den GNU-Lizenzhinweis verwendet.', 'Used for the GNU license notice.'),
+              label: t('ui.useWorkspaceDomain.shortProgramDescription'),
+              placeholder: t('ui.useWorkspaceDomain.whatDoesThisProgramDo'),
+              helperText: t('ui.useWorkspaceDomain.usedForTheGnuLicenseNotice'),
               required: true,
               visible: (values) => {
                 const license = isLicenseTemplateId(values.license) ? values.license : 'none';
@@ -622,10 +616,7 @@ export const useWorkspaceDomain = ({
             { label: t('generated.components.staging_area.useconflictresolver.action_ba062410'), value: 'git init' },
           ],
           irreversible: false,
-          consequences: tr(
-            'Eine .git-Struktur wird angelegt. Gewaehlte Dateien werden nur erstellt, wenn sie noch nicht vorhanden sind.',
-            'A .git directory will be created. Selected files are created only when they do not already exist.',
-          ),
+          consequences: t('ui.useWorkspaceDomain.aGitDirectoryWillBeCreatedSelected'),
           confirmLabel: t('generated.components.layout.hooks.useworkspacedomain.initialize_repository_540255ad'),
           onSubmit: async (values) => {
             if (!(await confirmWorkingDirectoryNavigation({ kind: 'repository', path: result.path }))) return;
@@ -652,7 +643,7 @@ export const useWorkspaceDomain = ({
               setGitActionToast({
                 msg:
                   createdFiles.length > 0
-                    ? tr(`Repository initialisiert. Erstellt: ${createdFiles.join(', ')}.`, `Repository initialized. Created: ${createdFiles.join(', ')}.`)
+                    ? t('ui.useWorkspaceDomain.repositoryInitializedCreatedCreatedFiles', { createdFiles: createdFiles.join(', ') })
                     : t('generated.components.layout.hooks.useworkspacedomain.initialized_new_git_repository_058c91a4'),
                 isError: false,
               });
@@ -670,7 +661,7 @@ export const useWorkspaceDomain = ({
     } catch (err) {
       console.error(err);
       setGitActionToast({
-        msg: err instanceof Error ? err.message : tr('Repository konnte nicht geöffnet werden.', 'Could not open the repository.'),
+        msg: err instanceof Error ? err.message : t('ui.useWorkspaceDomain.couldNotOpenTheRepository'),
         isError: true,
       });
     }

@@ -25,7 +25,7 @@ type Props = {
 const MENU_MARGIN = 8;
 
 export const GithubRepoContextMenu: React.FC<Props> = ({ menu, localPaths, online, pinned, onClose, onOpenDetails, onOpenLocalTab, onClone, onTogglePin }) => {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const showToast = useAppToast();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -64,18 +64,15 @@ export const GithubRepoContextMenu: React.FC<Props> = ({ menu, localPaths, onlin
   const openFolder = async (path: string) => {
     try {
       const result = await gitClient.openRepositoryPath({ action: 'open', repoPath: path });
-      if (!result.success) throw new Error(result.error || tr('Der Ordner konnte nicht geöffnet werden.', 'Could not open the folder.'));
+      if (!result.success) throw new Error(result.error || t('ui.githubRepoContextMenu.couldNotOpenTheFolder'));
     } catch (error) {
-      showToast(error instanceof Error ? error.message : tr('Der Ordner konnte nicht geöffnet werden.', 'Could not open the folder.'), true);
+      showToast(error instanceof Error ? error.message : t('ui.githubRepoContextMenu.couldNotOpenTheFolder'), true);
     }
   };
 
   const copyUrl = async () => {
     const copied = await copyTextToClipboard(repo.htmlUrl);
-    showToast(
-      copied ? tr('GitHub-URL kopiert.', 'GitHub URL copied.') : tr('Die GitHub-URL konnte nicht kopiert werden.', 'Could not copy the GitHub URL.'),
-      !copied,
-    );
+    showToast(copied ? t('ui.githubRepoContextMenu.gitHubUrlCopied') : t('ui.githubRepoContextMenu.couldNotCopyTheGitHubUrl'), !copied);
   };
 
   return createPortal(
@@ -91,7 +88,7 @@ export const GithubRepoContextMenu: React.FC<Props> = ({ menu, localPaths, onlin
         ref={menuRef}
         className="repo-list-context-menu github-repo-context-menu"
         role="menu"
-        aria-label={tr(`Aktionen für ${repo.fullName}`, `Actions for ${repo.fullName}`)}
+        aria-label={t('ui.githubRepoContextMenu.actionsForFullName', { fullName: repo.fullName })}
         style={{ left: placement?.left ?? menu.x, top: placement?.top ?? menu.y, visibility: placement ? 'visible' : 'hidden' }}
         onMouseDown={(event) => event.stopPropagation()}
         onContextMenu={(event) => event.preventDefault()}
@@ -100,7 +97,7 @@ export const GithubRepoContextMenu: React.FC<Props> = ({ menu, localPaths, onlin
           {repo.fullName}
         </div>
         <button type="button" role="menuitem" className="repo-list-context-action" onClick={() => runAction(() => onOpenDetails(repo))}>
-          <Info size={14} /> {tr('Repository-Details öffnen', 'Open repository details')}
+          <Info size={14} /> {t('ui.githubRepoContextMenu.openRepositoryDetails')}
         </button>
         {localPaths.map((path) => {
           const suffix = localPaths.length > 1 ? ` · ${path.split(/[\\/]/).filter(Boolean).slice(-2).join('/')}` : '';
@@ -109,14 +106,14 @@ export const GithubRepoContextMenu: React.FC<Props> = ({ menu, localPaths, onlin
               <button type="button" role="menuitem" className="repo-list-context-action" title={path} onClick={() => runAction(() => onOpenLocalTab(path))}>
                 <FolderGit2 size={14} />{' '}
                 <span>
-                  {tr('Repo-Tab öffnen', 'Open repository tab')}
+                  {t('ui.githubRepoContextMenu.openRepositoryTab')}
                   {suffix}
                 </span>
               </button>
               <button type="button" role="menuitem" className="repo-list-context-action" title={path} onClick={() => runAction(() => void openFolder(path))}>
                 <FolderOpen size={14} />{' '}
                 <span>
-                  {tr('Im Dateimanager öffnen', 'Open in file manager')}
+                  {t('ui.githubRepoContextMenu.openInFileManager')}
                   {suffix}
                 </span>
               </button>
@@ -125,19 +122,19 @@ export const GithubRepoContextMenu: React.FC<Props> = ({ menu, localPaths, onlin
         })}
         <div className="repo-list-context-separator" role="separator" />
         <button type="button" role="menuitem" className="repo-list-context-action" onClick={() => runAction(() => void openExternalUrl(repo.htmlUrl))}>
-          <ArrowUpRight size={14} /> {tr('Auf GitHub öffnen', 'Open on GitHub')}
+          <ArrowUpRight size={14} /> {t('ui.githubRepoContextMenu.openOnGitHub')}
         </button>
         <button type="button" role="menuitem" className="repo-list-context-action" onClick={() => runAction(() => void copyUrl())}>
-          <Copy size={14} /> {tr('GitHub-URL kopieren', 'Copy GitHub URL')}
+          <Copy size={14} /> {t('ui.githubRepoContextMenu.copyGitHubUrl')}
         </button>
         <div className="repo-list-context-separator" role="separator" />
         <button type="button" role="menuitem" className="repo-list-context-action" disabled={!online} onClick={() => runAction(() => onTogglePin(repo))}>
           <Star size={14} fill={pinned ? 'currentColor' : 'none'} />
-          {pinned ? tr('Pin entfernen', 'Remove pin') : tr('Repo anheften', 'Pin repository')}
+          {pinned ? t('ui.githubRepoContextMenu.removePin') : t('ui.githubRepoContextMenu.pinRepository')}
         </button>
         {online && !localPaths.length && (
           <button type="button" role="menuitem" className="repo-list-context-action" onClick={() => runAction(() => onClone(repo))}>
-            <Download size={14} /> {tr('Repository klonen', 'Clone repository')}
+            <Download size={14} /> {t('ui.githubRepoContextMenu.cloneRepository')}
           </button>
         )}
       </div>

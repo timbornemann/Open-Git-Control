@@ -18,25 +18,25 @@ type Props = {
 };
 
 export function CommitFileTree({ repoPath, files, collapsedPaths, onToggleDirectory, onSelectFile, selectedFilePath, revealFilePath }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const nodes = useMemo(() => buildCommitFileTree(files), [files]);
   const rows = useMemo(() => commitFileTreeRows(nodes, collapsedPaths), [nodes, collapsedPaths]);
   const [focusRequest, setFocusRequest] = useState<{ index: number; id: number }>();
   const statusNames: Record<string, string> = {
-    A: tr('Hinzugefügt', 'Added'),
-    D: tr('Gelöscht', 'Deleted'),
-    M: tr('Geändert', 'Modified'),
-    R: tr('Umbenannt', 'Renamed'),
-    C: tr('Kopiert', 'Copied'),
-    T: tr('Dateityp geändert', 'File type changed'),
+    A: t('ui.commitFileTree.added'),
+    D: t('ui.commitFileTree.deleted'),
+    M: t('ui.commitFileTree.modified'),
+    R: t('ui.commitFileTree.renamed'),
+    C: t('ui.commitFileTree.copied'),
+    T: t('ui.commitFileTree.fileTypeChanged'),
   };
 
   return (
-    <div className="working-directory-tree commit-file-tree commit-details-file-list" role="group" aria-label={tr('Geänderte Dateien', 'Changed files')}>
-      <div className="working-tree-root" title={tr('Nur in diesem Commit geänderte Dateien', 'Only files changed in this commit')}>
+    <div className="working-directory-tree commit-file-tree commit-details-file-list" role="group" aria-label={t('ui.commitFileTree.changedFiles')}>
+      <div className="working-tree-root" title={t('ui.commitFileTree.onlyFilesChangedInThisCommit')}>
         <FolderOpen className="working-tree-root__icon" size={16} strokeWidth={1.8} aria-hidden="true" />
-        <span className="working-tree-root__label">{repoPath?.split(/[\\/]/).filter(Boolean).at(-1) || 'Repository'}/</span>
-        <span className="commit-file-tree__count" aria-label={tr(`${files.length} geänderte Dateien`, `${files.length} changed files`)}>
+        <span className="working-tree-root__label">{repoPath?.split(/[\\/]/).filter(Boolean).at(-1) || t('ui.commitFileTree.repository')}/</span>
+        <span className="commit-file-tree__count" aria-label={t('ui.commitFileTree.filesCountChangedFiles', { filesCount: files.length })}>
           {files.length}
         </span>
       </div>
@@ -66,7 +66,11 @@ export function CommitFileTree({ repoPath, files, collapsedPaths, onToggleDirect
               data-commit-file={node.kind === 'file' ? node.path : undefined}
               data-file-status={node.kind === 'file' ? node.file.status : undefined}
               title={title}
-              aria-label={node.kind === 'directory' ? node.path : `${title}, ${statusNames[status] || tr('Geändert', 'Changed')}`}
+              aria-label={
+                node.kind === 'directory'
+                  ? node.path
+                  : t('ui.commitFileTree.fileStatus', { title, status: statusNames[status] || t('ui.commitFileTree.changed') })
+              }
               aria-expanded={node.kind === 'directory' ? open : undefined}
               aria-current={selected ? 'true' : undefined}
               onClick={() => (node.kind === 'directory' ? onToggleDirectory(node.path) : onSelectFile(node.file))}

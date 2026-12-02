@@ -1,3 +1,4 @@
+import { createLanguageTranslations } from '@/i18nCore';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HostingConnection } from '@/types/hostingDtos';
 import { prepareGitErrorNotification, type GitErrorEnvironment } from '../gitErrorPresentation';
@@ -30,7 +31,7 @@ beforeEach(() => {
   mock.connections = [];
   environment = {
     repoPath: '/repo',
-    tr: (_de, en) => en,
+    t: createLanguageTranslations('en').t,
     notify: vi.fn(),
     openWorkspace: vi.fn(),
     openRepositories: vi.fn(),

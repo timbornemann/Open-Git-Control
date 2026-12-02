@@ -23,49 +23,49 @@ export function HostingRepositoryOverview({
   onActivateLocal?: (path: string) => void;
   busy: boolean;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   return (
     <div className="hosting-overview">
       <Panel className="hosting-card">
-        <h3>{tr('Repository', 'Repository')}</h3>
+        <h3>{t('ui.hostingRepositoryOverview.repository')}</h3>
         <dl className="hosting-properties">
           <div>
-            <dt>{tr('Sichtbarkeit', 'Visibility')}</dt>
+            <dt>{t('ui.hostingRepositoryOverview.visibility')}</dt>
             <dd>
               <StatusBadge icon={repository.private ? <Lock size={12} /> : <Globe size={12} />}>
-                {repository.private ? tr('Privat', 'Private') : tr('Öffentlich', 'Public')}
+                {repository.private ? t('ui.hostingRepositoryOverview.private') : t('ui.hostingRepositoryOverview.public')}
               </StatusBadge>
             </dd>
           </div>
           <div>
-            <dt>{tr('Standardbranch', 'Default branch')}</dt>
+            <dt>{t('ui.hostingRepositoryOverview.defaultBranch')}</dt>
             <dd>
               <GitBranch size={13} />
               {repository.defaultBranch}
             </dd>
           </div>
           <div>
-            <dt>{tr('Konto', 'Account')}</dt>
+            <dt>{t('ui.hostingRepositoryOverview.account')}</dt>
             <dd>{connection?.label ?? '—'}</dd>
           </div>
           <div>
-            <dt>{tr('Server', 'Server')}</dt>
+            <dt>{t('ui.hostingRepositoryOverview.server')}</dt>
             <dd title={connection?.baseUrl}>{connection?.baseUrl ?? '—'}</dd>
           </div>
           {repository.parent && (
             <div>
-              <dt>{tr('Fork von', 'Fork of')}</dt>
+              <dt>{t('ui.hostingRepositoryOverview.forkOf')}</dt>
               <dd>{repository.parent.fullPath}</dd>
             </div>
           )}
         </dl>
       </Panel>
       <Panel className="hosting-card">
-        <h3>{tr('Lokale Arbeit', 'Local work')}</h3>
+        <h3>{t('ui.hostingRepositoryOverview.localWork')}</h3>
         <p className="hosting-help">
           {localPaths.length
-            ? tr('Öffne einen lokalen Klon für Git-Aktionen.', 'Open a local clone for Git actions.')
-            : tr('Dieses Repository ist noch nicht lokal geöffnet.', 'This repository is not open locally yet.')}
+            ? t('ui.hostingRepositoryOverview.openALocalCloneForGitActions')
+            : t('ui.hostingRepositoryOverview.thisRepositoryIsNotOpenLocallyYet')}
         </p>
         <div className="hosting-local-paths">
           {localPaths.map((path) => (
@@ -85,14 +85,14 @@ export function HostingRepositoryOverview({
         </div>
       </Panel>
       <Panel className="hosting-card hosting-overview__clone">
-        <h3>{tr('Clone-Adressen', 'Clone URLs')}</h3>
+        <h3>{t('ui.hostingRepositoryOverview.cloneUrls')}</h3>
         {[{ name: 'HTTPS', url: repository.cloneUrl }, ...(repository.sshUrl ? [{ name: 'SSH', url: repository.sshUrl }] : [])].map(({ name, url }) => (
           <label className="hosting-clone-url" key={name}>
             <span>{name}</span>
-            <TextField value={url} readOnly aria-label={`${name} clone URL`} />
+            <TextField value={url} readOnly aria-label={t('ui.hostingRepositoryOverview.nameCloneUrl', { name })} />
             <IconButton
               icon={<Copy size={14} />}
-              aria-label={tr(`${name}-Adresse kopieren`, `Copy ${name} URL`)}
+              aria-label={t('ui.hostingRepositoryOverview.copyNameUrl', { name })}
               onClick={() => void navigator.clipboard.writeText(url)}
             />
           </label>

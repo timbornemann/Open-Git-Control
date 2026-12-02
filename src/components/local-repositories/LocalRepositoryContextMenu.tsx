@@ -42,7 +42,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
   onTogglePin,
   onRemove,
 }) => {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const showToast = useAppToast();
   const menuRef = useRef<HTMLDivElement>(null);
   const [placement, setPlacement] = useState<{ left: number; top: number } | null>(null);
@@ -78,24 +78,24 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
   const openFolder = async () => {
     try {
       const result = await gitClient.openRepositoryPath({ action: 'open', repoPath: menu.path });
-      if (!result.success) throw new Error(result.error || tr('Der Ordner konnte nicht geöffnet werden.', 'Could not open the folder.'));
+      if (!result.success) throw new Error(result.error || t('ui.localRepositoryContextMenu.couldNotOpenTheFolder'));
     } catch (error) {
-      showToast(error instanceof Error ? error.message : tr('Der Ordner konnte nicht geöffnet werden.', 'Could not open the folder.'), true);
+      showToast(error instanceof Error ? error.message : t('ui.localRepositoryContextMenu.couldNotOpenTheFolder'), true);
     }
   };
 
   const copyPath = async () => {
     const copied = await copyTextToClipboard(menu.path);
-    showToast(copied ? tr('Pfad kopiert.', 'Path copied.') : tr('Pfad konnte nicht kopiert werden.', 'Could not copy the path.'), !copied);
+    showToast(copied ? t('ui.localRepositoryContextMenu.pathCopied') : t('ui.localRepositoryContextMenu.couldNotCopyThePath'), !copied);
   };
 
   const openRemote = async () => {
     if (!remoteUrl) return;
     try {
       const result = await appClient.openExternalUrl(remoteUrl);
-      if (!result.success) throw new Error(result.error || tr('Remote konnte nicht geöffnet werden.', 'Could not open the remote.'));
+      if (!result.success) throw new Error(result.error || t('ui.localRepositoryContextMenu.couldNotOpenTheRemote'));
     } catch (error) {
-      showToast(error instanceof Error ? error.message : tr('Remote konnte nicht geöffnet werden.', 'Could not open the remote.'), true);
+      showToast(error instanceof Error ? error.message : t('ui.localRepositoryContextMenu.couldNotOpenTheRemote'), true);
     }
   };
 
@@ -112,7 +112,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
         ref={menuRef}
         className="repo-list-context-menu local-repository-context-menu"
         role="menu"
-        aria-label={tr(`Aktionen für ${repoName(menu.path)}`, `Actions for ${repoName(menu.path)}`)}
+        aria-label={t('ui.localRepositoryContextMenu.actionsForPath', { path: repoName(menu.path) })}
         style={{ left: placement?.left ?? menu.x, top: placement?.top ?? menu.y, visibility: placement ? 'visible' : 'hidden' }}
         onMouseDown={(event) => event.stopPropagation()}
         onContextMenu={(event) => event.preventDefault()}
@@ -127,7 +127,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
           className="repo-list-context-action"
           onClick={() => run(() => onOpenRepoTab(menu.path))}
         >
-          <FolderGit2 size={14} /> {tr('Repo-Tab öffnen', 'Open repository tab')}
+          <FolderGit2 size={14} /> {t('ui.localRepositoryContextMenu.openRepositoryTab')}
         </button>
         {onOpenRepositoryAnalytics && (
           <button
@@ -137,7 +137,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
             className="repo-list-context-action"
             onClick={() => run(() => onOpenRepositoryAnalytics(menu.path))}
           >
-            <BarChart3 size={14} /> {tr('Statistik & Analyse', 'Statistics & analytics')}
+            <BarChart3 size={14} /> {t('ui.localRepositoryContextMenu.statisticsAnalytics')}
           </button>
         )}
         <button
@@ -147,7 +147,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
           className="repo-list-context-action"
           onClick={() => run(() => onOpenRunConfig(menu.path))}
         >
-          <Settings2 size={14} /> {tr('Run-Konfiguration', 'Run configuration')}
+          <Settings2 size={14} /> {t('ui.localRepositoryContextMenu.runConfiguration')}
         </button>
         <button
           type="button"
@@ -157,7 +157,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
           onClick={() => run(() => onOpenSecretScanAllowlist?.(menu.path))}
           disabled={!onOpenSecretScanAllowlist}
         >
-          <Settings2 size={14} /> {tr('Secret-Scan-Allowlist', 'Secret-scan allowlist')}
+          <Settings2 size={14} /> {t('ui.localRepositoryContextMenu.secretScanAllowlist')}
         </button>
         <button
           type="button"
@@ -166,7 +166,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
           className="repo-list-context-action"
           onClick={() => run(() => onOpenRemoteConfig(menu.path))}
         >
-          <Settings2 size={14} /> {tr('Remote-Konfiguration', 'Remote configuration')}
+          <Settings2 size={14} /> {t('ui.localRepositoryContextMenu.remoteConfiguration')}
         </button>
         {onPublishRepository && (
           <button
@@ -176,7 +176,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
             className="repo-list-context-action"
             onClick={() => run(() => onPublishRepository(menu.path))}
           >
-            <ArrowUpRight size={14} /> {tr('Repository veröffentlichen', 'Publish repository')}
+            <ArrowUpRight size={14} /> {t('ui.localRepositoryContextMenu.publishRepository')}
           </button>
         )}
         <button
@@ -186,10 +186,10 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
           className="repo-list-context-action"
           onClick={() => run(() => void openFolder())}
         >
-          <FolderOpen size={14} /> {tr('Im Dateimanager öffnen', 'Open in file manager')}
+          <FolderOpen size={14} /> {t('ui.localRepositoryContextMenu.openInFileManager')}
         </button>
         <button type="button" role="menuitem" data-tutorial="repo-action-copy" className="repo-list-context-action" onClick={() => run(() => void copyPath())}>
-          <Copy size={14} /> {tr('Pfad kopieren', 'Copy path')}
+          <Copy size={14} /> {t('ui.localRepositoryContextMenu.copyPath')}
         </button>
         {remoteUrl && (
           <button
@@ -199,7 +199,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
             className="repo-list-context-action"
             onClick={() => run(() => void openRemote())}
           >
-            <ArrowUpRight size={14} /> {tr('Remote im Browser öffnen', 'Open remote in browser')}
+            <ArrowUpRight size={14} /> {t('ui.localRepositoryContextMenu.openRemoteInBrowser')}
           </button>
         )}
         <div className="repo-list-context-separator" role="separator" />
@@ -210,7 +210,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
           className="repo-list-context-action"
           onClick={() => run(() => openRepositoryIconDialog(menu.path))}
         >
-          <Image size={14} /> {tr('Repository-Logo …', 'Repository logo …')}
+          <Image size={14} /> {t('ui.localRepositoryContextMenu.repositoryLogo')}
         </button>
         <button
           type="button"
@@ -220,7 +220,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
           onClick={() => run(() => onTogglePin(menu.path))}
         >
           {pinned ? <PinOff size={14} /> : <Pin size={14} />}
-          {pinned ? tr('Pin entfernen', 'Remove pin') : tr('Repo anheften', 'Pin repository')}
+          {pinned ? t('ui.localRepositoryContextMenu.removePin') : t('ui.localRepositoryContextMenu.pinRepository')}
         </button>
         <button
           type="button"
@@ -229,7 +229,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
           className="repo-list-context-action danger"
           onClick={() => run(() => onRemove(menu.path))}
         >
-          <X size={14} /> {tr('Aus Liste entfernen', 'Remove from list')}
+          <X size={14} /> {t('ui.localRepositoryContextMenu.removeFromList')}
         </button>
       </div>
     </div>,

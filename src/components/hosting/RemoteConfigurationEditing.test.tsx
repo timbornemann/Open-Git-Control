@@ -7,7 +7,6 @@ import { RemoteConfigurationView } from './RemoteConfigurationView';
 
 const mocks = vi.hoisted(() => ({ transfer: vi.fn(), hosting: vi.fn() }));
 vi.mock('@/services/hostingClient', () => ({ transferClient: { request: mocks.transfer }, hostingClient: { request: mocks.hosting } }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en, t: (key: string) => key }) }));
 let current: GitRemoteSnapshotDto;
 let root: Root, host: HTMLDivElement;
 const render = (repoPath = 'C:/repo') => act(async () => root.render(createElement(RemoteConfigurationView, { repoPath })));

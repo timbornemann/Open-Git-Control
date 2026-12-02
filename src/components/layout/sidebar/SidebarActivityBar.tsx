@@ -19,7 +19,7 @@ type SidebarActivityBarProps = Pick<AppSidebarProps, 'activeTab' | 'setActiveTab
 };
 
 export const SidebarActivityBar: React.FC<SidebarActivityBarProps> = ({ activeTab, setActiveTab, isSidebarCollapsed, onToggleSidebar }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const activateTab = (tab: AppSidebarProps['activeTab']) => {
     if (tab === activeTab) {
       onToggleSidebar();
@@ -54,8 +54,8 @@ export const SidebarActivityBar: React.FC<SidebarActivityBarProps> = ({ activeTa
         data-tutorial="nav-analytics"
         className={`icon-btn ${activeTab === 'analytics' ? 'active' : ''}`}
         onClick={() => activateTab('analytics')}
-        title={tr('Statistik & Analyse', 'Statistics & analytics')}
-        aria-label={tr('Statistik & Analyse', 'Statistics & analytics')}
+        title={t('ui.sidebarActivityBar.statisticsAnalytics')}
+        aria-label={t('ui.sidebarActivityBar.statisticsAnalytics')}
         aria-current={activeTab === 'analytics' ? 'page' : undefined}
       >
         <BarChart3 size={22} />
@@ -82,7 +82,7 @@ export const SidebarActivityBar: React.FC<SidebarActivityBarProps> = ({ activeTa
         data-tutorial="nav-hosting"
         className={`icon-btn ${activeTab === 'hosting' || activeTab === 'github' ? 'active' : ''}`}
         onClick={() => activateTab('hosting')}
-        title="Hosting"
+        title={t('ui.sidebarActivityBar.hosting')}
       >
         <Globe size={22} />
       </button>

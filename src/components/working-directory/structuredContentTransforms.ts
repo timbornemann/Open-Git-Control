@@ -1,17 +1,22 @@
+import { createLanguageTranslations, type CatalogTranslateFn } from '@/i18nCore';
 import { jsonSchemaClient } from '@/services/jsonSchemaClient';
 import { parseJsonText } from './fileContentTransforms';
 
-const yamlDocument = async (source: string) => {
+const defaultTranslate = createLanguageTranslations().t;
+
+const yamlDocument = async (source: string, t: CatalogTranslateFn) => {
   const { parseDocument } = await import('yaml');
   const document = parseDocument(source, { prettyErrors: true, uniqueKeys: true });
-  if (document.errors.length > 0) throw new Error(`Invalid YAML: ${document.errors.map((error) => error.message).join('\n')}`);
+  if (document.errors.length > 0)
+    throw new Error(t('ui.workingDirectoryFileTools.invalidYaml', { details: document.errors.map((error) => error.message).join('\n') }));
   return document;
 };
 
-export const formatYamlText = async (source: string): Promise<string> => (await yamlDocument(source)).toString({ indent: 2, lineWidth: 0 });
+export const formatYamlText = async (source: string, t = defaultTranslate): Promise<string> =>
+  (await yamlDocument(source, t)).toString({ indent: 2, lineWidth: 0 });
 
-export const validateYamlText = async (source: string): Promise<void> => {
-  await yamlDocument(source);
+export const validateYamlText = async (source: string, t = defaultTranslate): Promise<void> => {
+  await yamlDocument(source, t);
 };
 
 export const jsonToYaml = async (source: string): Promise<string> => {
@@ -19,7 +24,7 @@ export const jsonToYaml = async (source: string): Promise<string> => {
   return stringify(parseJsonText(source), { indent: 2, lineWidth: 0 });
 };
 
-export const yamlToJson = async (source: string): Promise<string> => JSON.stringify((await yamlDocument(source)).toJS(), null, 2);
+export const yamlToJson = async (source: string, t = defaultTranslate): Promise<string> => JSON.stringify((await yamlDocument(source, t)).toJS(), null, 2);
 
 export const formatXmlText = async (source: string): Promise<string> => {
   const { default: xmlFormat } = await import('xml-formatter');

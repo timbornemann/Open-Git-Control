@@ -32,8 +32,8 @@ export const SettingsSection = ({
   children: ReactNode;
   actions?: ReactNode;
 }) => {
-  const { tr } = useI18n();
-  const info = getSettingsGroups(tr).find((item) => item.id === group)!;
+  const { t } = useI18n();
+  const info = getSettingsGroups(t).find((item) => item.id === group)!;
   return (
     <section className={variant === 'sidebar' ? 'ssc-section' : 'settings-section'} id={`settings-${group}`} aria-labelledby={`settings-${group}-title`}>
       <header className="settings-section-heading">

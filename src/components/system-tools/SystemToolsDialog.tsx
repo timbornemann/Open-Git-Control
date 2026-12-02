@@ -9,7 +9,7 @@ import { toolName } from './toolLabels';
 import { useEffect } from 'react';
 
 export function SystemToolsDialog() {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const state = useSystemTools();
   useEffect(() => {
@@ -34,21 +34,13 @@ export function SystemToolsDialog() {
     <>
       <DialogFrame
         open={state.dialogOpen}
-        title={missingGit ? tr('Git wird benötigt', 'Git is required') : tr('Werkzeuge', 'System tools')}
+        title={missingGit ? t('ui.systemToolsDialog.gitIsRequired') : t('ui.systemToolsDialog.systemTools')}
         onClose={closeSystemTools}
-        cancelLabel={missingGit ? tr('Später', 'Later') : tr('Schließen', 'Close')}
+        cancelLabel={missingGit ? t('ui.systemToolsDialog.later') : t('ui.common.close')}
       >
         <div className="system-tools-dialog">
           <p className="system-tools-intro">
-            {missingGit
-              ? tr(
-                  'Git ist noch nicht nutzbar. Installiere Git, um Repositorys zu öffnen, Änderungen zu committen und zu übertragen. Deine gespeicherten Repositorys bleiben erhalten.',
-                  'Git is not usable yet. Install Git to open repositories, commit changes and transfer them. Your saved repositories are preserved.',
-                )
-              : tr(
-                  'Programme werden auf diesem Computer geprüft. Optionale Werkzeuge brauchst du nur für die jeweiligen Funktionen.',
-                  'Tools are checked on this computer. Optional tools are needed only for their specific features.',
-                )}
+            {missingGit ? t('ui.systemToolsDialog.gitIsNotUsableYetInstallGit') : t('ui.systemToolsDialog.toolsAreCheckedOnThisComputerOptional')}
           </p>
           <SystemToolsList />
         </div>
@@ -56,7 +48,7 @@ export function SystemToolsDialog() {
       <DialogFrame
         open={Boolean(installationTool)}
         title={
-          agreements ? tr('Vereinbarungen prüfen', 'Review agreements') : `${toolName(installationTool?.id || 'git')} ${tr('installieren', 'installation')}`
+          agreements ? t('ui.systemToolsDialog.reviewAgreements') : t('ui.systemToolsDialog.idInstallation', { id: toolName(installationTool?.id || 'git') })
         }
         onClose={closeReview}
         onConfirm={
@@ -68,42 +60,32 @@ export function SystemToolsDialog() {
               }
             : undefined
         }
-        confirmLabel={agreements ? tr('Zustimmen und installieren', 'Agree and install') : tr('Installieren', 'Install')}
+        confirmLabel={agreements ? t('ui.systemToolsDialog.agreeAndInstall') : t('ui.systemToolsDialog.install')}
         confirmDisabled={toolInstallationRunning(event) || installationTool?.state === 'available'}
       >
         {installationTool && (
           <div className="system-tools-install-review">
             <p>
-              {tr('Werkzeug', 'Tool')}: <strong>{toolName(installationTool.id)}</strong>
+              {t('ui.systemToolsDialog.tool')}: <strong>{toolName(installationTool.id)}</strong>
             </p>
             {installationTool.installation ? (
               <>
                 <p>
-                  {tr('Paketquelle', 'Package source')}: {installationTool.installation.source} · {installationTool.installation.packageName}
+                  {t('ui.systemToolsDialog.packageSource')}: {installationTool.installation.source} · {installationTool.installation.packageName}
                 </p>
                 <pre className="system-tool-command">{installationTool.installation.command}</pre>
                 {!installationTool.installation.available && <p>{installationTool.installation.reason}</p>}
                 <Button icon={<ClipboardCopy size={13} />} onClick={() => void navigator.clipboard?.writeText(installationTool.installation!.command)}>
-                  {tr('Befehl kopieren', 'Copy command')}
+                  {t('ui.systemToolsDialog.copyCommand')}
                 </Button>
               </>
             ) : (
-              <p>
-                {tr(
-                  'Kein unterstützter Paketmanager gefunden. Verwende die offizielle Installationsanleitung.',
-                  'No supported package manager found. Use the official installation instructions.',
-                )}
-              </p>
+              <p>{t('ui.systemToolsDialog.noSupportedPackageManagerFoundUseThe')}</p>
             )}
             {agreements?.agreements && <pre className="system-tool-agreements">{agreements.agreements}</pre>}
-            <p className="system-tools-hint">
-              {tr(
-                'Das Betriebssystem fragt bei Bedarf nach Administratorrechten. Das Schließen dieses Dialogs beendet keine laufende Installation.',
-                'The operating system requests administrator rights when needed. Closing this dialog does not stop an installation in progress.',
-              )}
-            </p>
+            <p className="system-tools-hint">{t('ui.systemToolsDialog.theOperatingSystemRequestsAdministratorRightsWhen')}</p>
             <Button icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(installationTool.instructionsUrl)}>
-              {tr('Offizielle Anleitung', 'Official instructions')}
+              {t('ui.systemToolsDialog.officialInstructions')}
             </Button>
           </div>
         )}

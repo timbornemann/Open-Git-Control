@@ -1,3 +1,4 @@
+import { nativeText } from '@/shared/nativeTranslation';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Sparkles } from 'lucide-react';
 import { useUIContext } from '@/contexts/AppStateContext';
@@ -51,7 +52,7 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
   context,
   readOnly = false,
 }) => {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const { setConfirmDialog, setInputDialog } = useUIContext();
   const showToast = useAppToast();
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -104,7 +105,7 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
     const commit = (transformed: string) => {
       if (!isCurrent()) return;
       if (transformed === text) {
-        showToast(tr('Keine Änderung erforderlich.', 'No change was needed.'), false);
+        showToast(t('ui.workingDirectoryFileTools.noChangeWasNeeded'), false);
         return;
       }
       onChange(transformed);
@@ -112,7 +113,7 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
     };
     const reportError = (error: unknown) => {
       if (!isCurrent()) return;
-      showToast(error instanceof Error ? error.message : tr('Datei konnte nicht verarbeitet werden.', 'Could not process the file.'), true);
+      showToast(error instanceof Error ? error.message : t('ui.workingDirectoryFileTools.couldNotProcessTheFile'), true);
     };
     try {
       const transformed = transform(text);
@@ -131,29 +132,29 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
       onChange(replaceTextSelection(text, target.selection, transform(target.value)));
       showToast(successMessage, false);
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : tr('Text konnte nicht verarbeitet werden.', 'Could not process the text.');
-      const known = [BASE64_DECODE_ERROR, URL_DECODE_ERROR].find((entry) => entry[1] === message);
-      showToast(known ? tr(known[0], known[1]) : message, true);
+      const message = error instanceof Error ? error.message : t('ui.workingDirectoryFileTools.couldNotProcessTheText');
+      const known = [BASE64_DECODE_ERROR, URL_DECODE_ERROR].find((entry) => nativeText('en', entry) === message);
+      showToast(known ? t('native.' + known) : message, true);
     }
   };
 
   const requestLineAffixes = () => {
     closeMenu();
     setInputDialog({
-      title: tr('Präfix/Suffix pro Zeile', 'Prefix/suffix per line'),
-      message: tr('Die Werte werden an jede Zeile angefügt.', 'The values are applied to every line.'),
+      title: t('ui.workingDirectoryFileTools.prefixSuffixPerLine'),
+      message: t('ui.workingDirectoryFileTools.theValuesAreAppliedToEveryLine'),
       fields: [
-        { id: 'prefix', label: tr('Präfix', 'Prefix') },
-        { id: 'suffix', label: tr('Suffix', 'Suffix') },
+        { id: 'prefix', label: t('ui.workingDirectoryFileTools.prefix') },
+        { id: 'suffix', label: t('ui.workingDirectoryFileTools.suffix') },
       ],
-      contextItems: [{ label: tr('Datei', 'File'), value: path }],
+      contextItems: [{ label: t('ui.workingDirectoryFileTools.file'), value: path }],
       irreversible: false,
-      consequences: tr('Die Änderung bleibt bis zum Speichern im Editor.', 'The change remains in the editor until saved.'),
-      confirmLabel: tr('Anwenden', 'Apply'),
+      consequences: t('ui.workingDirectoryFileTools.theChangeRemainsInTheEditorUntil'),
+      confirmLabel: t('ui.workingDirectoryFileTools.apply'),
       onSubmit: (values) => {
         if (readOnly || !isCurrent()) return;
         onChange(addToLines(text, values.prefix || '', values.suffix || ''));
-        showToast(tr('Präfix/Suffix ergänzt.', 'Prefix/suffix added.'), false);
+        showToast(t('ui.workingDirectoryFileTools.prefixSuffixAdded'), false);
       },
     });
   };
@@ -162,27 +163,21 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
     closeMenu();
     const compacted = compactTextToSingleLine(text);
     if (compacted === text) {
-      showToast(tr('Der Text ist bereits einzeilig komprimiert.', 'The text is already compacted to one line.'), false);
+      showToast(t('ui.workingDirectoryFileTools.theTextIsAlreadyCompactedToOne'), false);
       return;
     }
     setConfirmDialog({
       variant: 'danger',
-      title: tr('Text auf eine Zeile komprimieren?', 'Compact text to one line?'),
-      message: tr(
-        'Leerzeilen und äußere Leerzeichen werden entfernt, danach werden die Zeilen verbunden.',
-        'Blank lines and outer whitespace are removed, then the lines are joined.',
-      ),
-      contextItems: [{ label: tr('Datei', 'File'), value: path }],
+      title: t('ui.workingDirectoryFileTools.compactTextToOneLine'),
+      message: t('ui.workingDirectoryFileTools.blankLinesAndOuterWhitespaceAreRemoved'),
+      contextItems: [{ label: t('ui.workingDirectoryFileTools.file'), value: path }],
       irreversible: false,
-      consequences: tr(
-        'Dies kann die Bedeutung von Quellcode ändern. Das Ergebnis bleibt zunächst ungespeichert.',
-        'This can change the meaning of source code. The result initially remains unsaved.',
-      ),
-      confirmLabel: tr('Komprimieren', 'Compact'),
+      consequences: t('ui.workingDirectoryFileTools.thisCanChangeTheMeaningOfSource'),
+      confirmLabel: t('ui.workingDirectoryFileTools.compact'),
       onConfirm: () => {
         if (readOnly || !isCurrent()) return;
         onChange(compacted);
-        showToast(tr('Text komprimiert.', 'Text compacted.'), false);
+        showToast(t('ui.workingDirectoryFileTools.textCompacted'), false);
       },
     });
   };
@@ -190,34 +185,43 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
   const requestSchemaValidation = () => {
     closeMenu();
     setInputDialog({
-      title: tr('Mit JSON-Schema validieren', 'Validate with JSON Schema'),
-      message: tr('Füge das JSON-Schema ein, gegen das die Datei geprüft werden soll.', 'Paste the JSON Schema to validate this file against.'),
-      fields: [{ id: 'schema', label: 'JSON Schema', required: true, multiline: true, rows: 12, defaultValue: '{\n  "type": "object"\n}' }],
-      contextItems: [{ label: tr('Datei', 'File'), value: path }],
+      title: t('ui.workingDirectoryFileTools.validateWithJsonSchema'),
+      message: t('ui.workingDirectoryFileTools.pasteTheJsonSchemaToValidateThis'),
+      fields: [
+        {
+          id: 'schema',
+          label: t('ui.workingDirectoryFileTools.jsonSchema'),
+          required: true,
+          multiline: true,
+          rows: 12,
+          defaultValue: '{\n  "type": "object"\n}',
+        },
+      ],
+      contextItems: [{ label: t('ui.workingDirectoryFileTools.file'), value: path }],
       irreversible: false,
-      consequences: tr('Die Datei wird nur geprüft und nicht verändert.', 'The file is only validated and is not changed.'),
-      confirmLabel: tr('Validieren', 'Validate'),
+      consequences: t('ui.workingDirectoryFileTools.theFileIsOnlyValidatedAndIs'),
+      confirmLabel: t('ui.workingDirectoryFileTools.validate'),
       onSubmit: async (values) => {
         try {
           const errors = await validateJsonWithSchema(text, values.schema || '');
           if (!isCurrent()) return;
           if (errors.length === 0) {
-            showToast(tr('JSON entspricht dem Schema.', 'JSON matches the schema.'), false);
+            showToast(t('ui.workingDirectoryFileTools.jsonMatchesTheSchema'), false);
             return;
           }
           setConfirmDialog({
             variant: 'confirm',
-            title: tr('Schema-Validierung fehlgeschlagen', 'Schema validation failed'),
-            message: tr(`${errors.length} Problem(e) gefunden.`, `${errors.length} issue(s) found.`),
+            title: t('ui.workingDirectoryFileTools.schemaValidationFailed'),
+            message: t('ui.workingDirectoryFileTools.errorsCountIssueSFound', { errorsCount: errors.length }),
             contextItems: errors.slice(0, 12).map((error, index) => ({ label: `#${index + 1}`, value: error })),
             irreversible: false,
-            consequences: errors.length > 12 ? tr('Nur die ersten 12 Probleme werden angezeigt.', 'Only the first 12 issues are shown.') : '',
-            confirmLabel: tr('Schließen', 'Close'),
+            consequences: errors.length > 12 ? t('ui.workingDirectoryFileTools.onlyTheFirst12IssuesAreShown') : '',
+            confirmLabel: t('ui.common.close'),
             onConfirm: () => undefined,
           });
         } catch (error: unknown) {
           if (!isCurrent()) return;
-          showToast(error instanceof Error ? error.message : tr('Validierung fehlgeschlagen.', 'Validation failed.'), true);
+          showToast(error instanceof Error ? error.message : t('ui.workingDirectoryFileTools.validationFailed'), true);
         }
       },
     });
@@ -229,13 +233,11 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
       const jsonPath = getJsonPathAtOffset(text, selection.from);
       const copied = await copyTextToClipboard(jsonPath);
       showToast(
-        copied
-          ? tr(`JSON-Pfad kopiert: ${jsonPath}`, `Copied JSON path: ${jsonPath}`)
-          : tr('JSON-Pfad konnte nicht kopiert werden.', 'Could not copy the JSON path.'),
+        copied ? t('ui.workingDirectoryFileTools.copiedJsonPathJsonPath', { jsonPath }) : t('ui.workingDirectoryFileTools.couldNotCopyTheJsonPath'),
         !copied,
       );
     } catch (error: unknown) {
-      showToast(error instanceof Error ? error.message : tr('JSON-Pfad konnte nicht ermittelt werden.', 'Could not determine the JSON path.'), true);
+      showToast(error instanceof Error ? error.message : t('ui.workingDirectoryFileTools.couldNotDetermineTheJsonPath'), true);
     }
   };
 
@@ -246,7 +248,7 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
       showToast(
         ('hashError' in (result.data || {}) ? (result.data as WorkingDirectoryFileInfoDto).hashError : undefined) ||
           result.error ||
-          tr('Hashwerte konnten nicht berechnet werden.', 'Could not calculate hashes.'),
+          t('ui.workingDirectoryFileTools.couldNotCalculateHashes'),
         true,
       );
       return null;
@@ -258,9 +260,11 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
     const labels: Record<HashAlgorithm, string> = { sha256: 'SHA-256', sha1: 'SHA-1', md5: 'MD5' };
     const value = algorithm ? hashes[algorithm] : (Object.keys(labels) as HashAlgorithm[]).map((key) => `${labels[key]}: ${hashes[key]}`).join('\n');
     const copied = await copyTextToClipboard(value);
-    const targetLabel = algorithm ? labels[algorithm] : tr('Alle Hashwerte', 'All hashes');
+    const targetLabel = algorithm ? labels[algorithm] : t('ui.workingDirectoryFileTools.allHashes');
     showToast(
-      copied ? tr(`${targetLabel} kopiert.`, `${targetLabel} copied.`) : tr(`${targetLabel} konnte nicht kopiert werden.`, `Could not copy ${targetLabel}.`),
+      copied
+        ? t('ui.workingDirectoryFileTools.targetLabelCopied', { targetLabel })
+        : t('ui.workingDirectoryFileTools.couldNotCopyTargetLabel', { targetLabel }),
       !copied,
     );
   };
@@ -277,19 +281,19 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
     if (!hashes) return;
     setConfirmDialog({
       variant: 'confirm',
-      title: tr('Hashwerte der gespeicherten Datei', 'Hashes of the saved file'),
+      title: t('ui.workingDirectoryFileTools.hashesOfTheSavedFile'),
       message: context
-        ? tr('Die Werte beziehen sich auf die ausgewählte gespeicherte Version.', 'These values refer to the selected saved version.')
-        : tr('Die Werte beziehen sich auf die aktuellen Bytes auf dem Datenträger.', 'These values refer to the current bytes on disk.'),
+        ? t('ui.workingDirectoryFileTools.theseValuesReferToTheSelectedSaved')
+        : t('ui.workingDirectoryFileTools.theseValuesReferToTheCurrentBytes'),
       contextItems: [
         { label: 'SHA-256', value: hashes.sha256 },
         { label: 'SHA-1', value: hashes.sha1 },
         { label: 'MD5', value: hashes.md5 },
       ],
       irreversible: false,
-      consequences: tr('Ungespeicherte Änderungen sind nicht enthalten.', 'Unsaved changes are not included.'),
-      confirmLabel: tr('Schließen', 'Close'),
-      secondaryActionLabel: tr('Alle kopieren', 'Copy all'),
+      consequences: t('ui.workingDirectoryFileTools.unsavedChangesAreNotIncluded'),
+      confirmLabel: t('ui.common.close'),
+      secondaryActionLabel: t('ui.workingDirectoryFileTools.copyAll'),
       secondaryActionVariant: 'default',
       onConfirm: () => undefined,
       onSecondaryAction: () => copyHashes(hashes),
@@ -300,14 +304,11 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
     if (readOnly || !isCurrent()) return;
     closeMenu();
     if (target === 'latin1' && [...text].some((character) => (character.codePointAt(0) || 0) > 0xff)) {
-      showToast(tr('Der Text enthält Zeichen, die Latin-1 nicht darstellen kann.', 'The text contains characters that Latin-1 cannot represent.'), true);
+      showToast(t('ui.workingDirectoryFileTools.theTextContainsCharactersThatLatin1'), true);
       return;
     }
     onEncodingChange(target);
-    showToast(
-      tr(`Ziel-Encoding: ${textEncodingLabel(target)}. Speichern zum Übernehmen.`, `Target encoding: ${textEncodingLabel(target)}. Save to apply.`),
-      false,
-    );
+    showToast(t('ui.workingDirectoryFileTools.targetEncodingTextEncodingLabelSaveToApply', { textEncodingLabel: textEncodingLabel(target) }), false);
   };
 
   const groups = buildWorkingDirectoryFileToolGroups({
@@ -316,7 +317,7 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
     encoding,
     lineEnding,
     showWhitespace,
-    tr,
+    t,
     applyTransform,
     applySelectionTransform,
     requestLineAffixes,
@@ -326,12 +327,12 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
     validateYaml: async () => {
       closeMenu();
       try {
-        await validateYamlText(text);
+        await validateYamlText(text, t);
         if (!isCurrent()) return;
-        showToast(tr('YAML ist gültig.', 'YAML is valid.'), false);
+        showToast(t('ui.workingDirectoryFileTools.yamlIsValid'), false);
       } catch (error: unknown) {
         if (!isCurrent()) return;
-        showToast(error instanceof Error ? error.message : tr('YAML ist ungültig.', 'YAML is invalid.'), true);
+        showToast(error instanceof Error ? error.message : t('ui.workingDirectoryFileTools.yamlIsInvalid'), true);
       }
     },
     setTargetEncoding,
@@ -373,15 +374,15 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
         }}
       >
         <Sparkles size={14} />
-        {tr('Werkzeuge', 'Tools')}
+        {t('ui.workingDirectoryFileTools.tools')}
         <ChevronDown size={12} />
       </button>
       {open && (
         <WorkingDirectoryFileToolsMenu
           groups={groups}
           activeGroup={activeGroup}
-          ariaLabel={tr('Dateiwerkzeuge', 'File tools')}
-          backLabel={tr('Zurück zu allen Werkzeugen', 'Back to all tools')}
+          ariaLabel={t('ui.workingDirectoryFileTools.fileTools')}
+          backLabel={t('ui.workingDirectoryFileTools.backToAllTools')}
           onGroupChange={setActiveGroup}
         />
       )}

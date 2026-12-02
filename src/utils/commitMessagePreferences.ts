@@ -1,3 +1,5 @@
+import { APP_LANGUAGES, isAppLanguage, languageMetadata, normalizeAppLanguage } from '@/shared/languages';
+import { utilsCatalogs } from '@/shared/localization/utilsCatalogs';
 import type { AiCommitMessageLanguageDto, AiCommitMessageStyleDto } from '@/types/aiDtos';
 import type { CatalogTranslateFn } from '@/i18n';
 
@@ -16,21 +18,14 @@ export const getCommitMessageStyleLabel = (style: AiCommitMessageStyleDto, t: Tr
 };
 
 export const getCommitMessageLanguageLabel = (language: AiCommitMessageLanguageDto, t: Translate): string => {
-  switch (language) {
-    case 'de':
-      return t('commitMessage.languages.german');
-    case 'en':
-      return t('commitMessage.languages.english');
-    case 'auto':
-    default:
-      return t('commitMessage.languages.auto');
-  }
+  if (!isAppLanguage(language)) return t('commitMessage.languages.auto');
+  const { name, nameKey } = languageMetadata[language];
+  return nameKey ? t(nameKey) : name;
 };
 
 export const getCommitMessageLanguageOptions = (t: Translate): Array<{ value: AiCommitMessageLanguageDto; label: string }> => [
   { value: 'auto', label: getCommitMessageLanguageLabel('auto', t) },
-  { value: 'de', label: getCommitMessageLanguageLabel('de', t) },
-  { value: 'en', label: getCommitMessageLanguageLabel('en', t) },
+  ...APP_LANGUAGES.map((value) => ({ value, label: getCommitMessageLanguageLabel(value, t) })),
 ];
 
 export const getCommitMessageStyleOptions = (t: Translate): Array<{ value: AiCommitMessageStyleDto; label: string }> => [
@@ -44,41 +39,17 @@ export const getCommitMessageStyleExample = (
   language: AiCommitMessageLanguageDto,
   t: Translate,
 ): { title: string; description: string } => {
-  const useGerman = language === 'de';
+  const examples = utilsCatalogs[normalizeAppLanguage(language)].commitExamples;
 
   if (style === 'plain') {
-    return useGerman
-      ? {
-          title: 'verbessere Clone-Fortschritt',
-          description: t('commitMessage.examples.plainDescriptionHint'),
-        }
-      : {
-          title: 'improve clone progress',
-          description: t('commitMessage.examples.plainDescriptionHint'),
-        };
+    return { title: examples.plain.title, description: t('commitMessage.examples.plainDescriptionHint') };
   }
 
   if (style === 'detailed') {
-    return useGerman
-      ? {
-          title: 'verbessere Fortschritt fuer Clone und Pull',
-          description: 'Zeigt Receiving und Resolving als getrennte Ladezustaende.\nReduziert die rohe Git-Ausgabe auf relevante Statusdetails.',
-        }
-      : {
-          title: 'improve clone and pull progress feedback',
-          description: 'Shows Receiving and Resolving as separate loading states.\nReduces raw git output to relevant status details.',
-        };
+    return { ...examples.detailed };
   }
 
-  return useGerman
-    ? {
-        title: 'feat(git): zeige Transfer-Fortschritt',
-        description: 'Stellt Receiving und Resolving als eigene Fortschrittsphasen dar.',
-      }
-    : {
-        title: 'feat(git): show transfer progress phases',
-        description: 'Shows Receiving and Resolving as separate progress phases.',
-      };
+  return { ...examples.conventional };
 };
 
 export const formatCommitMessageStyleExample = (style: AiCommitMessageStyleDto, language: AiCommitMessageLanguageDto, t: Translate): string => {

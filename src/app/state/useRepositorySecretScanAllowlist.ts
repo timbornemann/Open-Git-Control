@@ -9,7 +9,7 @@ export function useRepositorySecretScanAllowlist(
   notify: (toast: { msg: string; isError: boolean }) => void,
   openEditor: () => void,
 ) {
-  const { tr } = useLanguageTranslations(language);
+  const { t } = useLanguageTranslations(language);
   useEffect(() => {
     if (!activeRepo || !repositorySecretScanAllowlistClient.isAvailable()) return;
     const open = (event: Event) => {
@@ -21,10 +21,11 @@ export function useRepositorySecretScanAllowlist(
       if (!report.importedRules && !report.discardedRules) return;
       const name = activeRepo.split(/[\\/]/).pop();
       notify({
-        msg: tr(
-          `${name}: ${report.importedRules} Allowlist-Regeln übernommen, ${report.discardedRules} nicht zuordenbare Regeln nicht übernommen.`,
-          `${name}: imported ${report.importedRules} allowlist rules; omitted ${report.discardedRules} rules that could not be assigned.`,
-        ),
+        msg: t('ui.useRepositorySecretScanAllowlist.nameImportedImportedRulesAllowlistRulesOmittedDiscardedRules', {
+          name: String(name),
+          importedRules: report.importedRules,
+          discardedRules: report.discardedRules,
+        }),
         isError: false,
       });
     });
@@ -37,5 +38,5 @@ export function useRepositorySecretScanAllowlist(
       unsubscribe();
       void repositorySecretScanAllowlistClient.watch(null).catch(() => {});
     };
-  }, [activeRepo, language, notify, tr, openEditor]);
+  }, [activeRepo, language, notify, t, openEditor]);
 }

@@ -25,13 +25,15 @@ const ConflictFileMeta = ({
   blocksForFile: number;
   isConflictBlockCountPending: boolean;
 }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
 
   return (
     <>
       {getConflictLabelForCode(code, t)}
       {blocksForFile > 0
-        ? tr(` - ${blocksForFile} Block${blocksForFile !== 1 ? 'e' : ''}`, ` - ${blocksForFile} block${blocksForFile !== 1 ? 's' : ''}`)
+        ? blocksForFile !== 1
+          ? t('ui.conflictFileList.blocksForFileBlocks', { blocksForFile })
+          : t('ui.conflictFileList.n1Block')
         : isConflictBlockCountPending
           ? ' - ...'
           : ''}
@@ -64,7 +66,7 @@ export const ConflictFileList = ({
               onClick={() => onOpenConflictResolver(file.path)}
               title={`${file.path} - ${getConflictLabelForCode(file.code, t)} (${file.code})`}
             >
-              <span className="conflict-file-icon" title={`Git status: ${file.code}`} aria-hidden="true">
+              <span className="conflict-file-icon" title={t('ui.conflictFileList.gitStatusCode', { code: file.code })} aria-hidden="true">
                 <GitMerge size={15} strokeWidth={2.2} />
               </span>
               <span className="conflict-file-path">{basename(file.path)}</span>
@@ -100,7 +102,7 @@ export const ConflictFileList = ({
               }}
               title={file.path}
             >
-              <span className="conflict-file-icon" title={`Git status: ${file.code}`} aria-hidden="true">
+              <span className="conflict-file-icon" title={t('ui.conflictFileList.gitStatusCode', { code: file.code })} aria-hidden="true">
                 <GitMerge size={15} strokeWidth={2.2} />
               </span>
               <span className="conflict-file-path">{basename(file.path)}</span>

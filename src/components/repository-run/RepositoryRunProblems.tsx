@@ -24,8 +24,8 @@ export function RepositoryRunProblems({
   onCreateBug: (problem: RepositoryRunProblem) => void;
   onCopyBugInfo: (problem: RepositoryRunProblem) => void;
 } & RepositoryRunFileLinkProps) {
-  const { tr } = useI18n();
-  if (!problems.length) return <p className="repository-run-console__empty">{tr('Keine auswertbaren Probleme gefunden.', 'No parseable problems found.')}</p>;
+  const { t } = useI18n();
+  if (!problems.length) return <p className="repository-run-console__empty">{t('ui.repositoryRunProblems.noParseableProblemsFound')}</p>;
   return (
     <div className="repository-run-console__problems">
       {problems.map((problem) => {
@@ -36,7 +36,7 @@ export function RepositoryRunProblems({
             {problem.severity === 'warning' ? <AlertTriangle size={16} /> : <AlertCircle size={16} />}
             <div>
               <div className="repository-run-console__problem-meta">
-                <strong>{problem.severity === 'warning' ? tr('Warnung', 'Warning') : tr('Fehler', 'Error')}</strong>
+                <strong>{problem.severity === 'warning' ? t('ui.repositoryRunProblems.warning') : t('ui.repositoryRunProblems.error')}</strong>
                 {problem.tool && <span>{problem.tool}</span>}
                 {!!problem.count && problem.count > 1 && <span>×{problem.count}</span>}
                 {problem.file && (
@@ -58,7 +58,7 @@ export function RepositoryRunProblems({
               {!!problem.details?.length && (
                 <details>
                   <summary>
-                    {tr('Technische Details', 'Technical details')} ({problem.details.length})
+                    {t('ui.repositoryRunProblems.technicalDetails')} ({problem.details.length})
                   </summary>
                   <pre>
                     <RepositoryRunLinkedText text={problem.details.join('\n')} repoPath={repoPath} onOpenFile={onOpenFile} />
@@ -67,15 +67,15 @@ export function RepositoryRunProblems({
               )}
               <div className="repository-run-console__problem-actions">
                 <button type="button" className="staging-tool-btn" onClick={() => onShowOutput(problem.sequence)}>
-                  {tr('In Konsole anzeigen', 'Show in console')}
+                  {t('ui.repositoryRunProblems.showInConsole')}
                 </button>
                 <button type="button" className="staging-tool-btn" onClick={() => onCreateBug(problem)}>
                   <Bug size={13} />
-                  {tr('Als Bug aufnehmen', 'Add as bug')}
+                  {t('ui.repositoryRunProblems.addAsBug')}
                 </button>
                 <button type="button" className="staging-tool-btn" onClick={() => onCopyBugInfo(problem)}>
                   <Copy size={13} aria-hidden="true" />
-                  {tr('Bug-Infos kopieren', 'Copy bug info')}
+                  {t('ui.repositoryRunProblems.copyBugInfo')}
                 </button>
               </div>
             </div>

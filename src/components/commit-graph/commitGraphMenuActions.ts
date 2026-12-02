@@ -1,5 +1,5 @@
 import type { ConfirmDialogState, InputDialogState } from '@/components/layout/layoutTypes';
-import type { CatalogTranslateFn, TranslateFn } from '@/i18n';
+import type { CatalogTranslateFn } from '@/i18n';
 import type { ToastMessage, BranchInfo } from '@/types/git';
 import type { GraphLayout, GraphNode } from '@/utils/graphLayout';
 import type { MenuAction } from './CommitContextMenu';
@@ -21,7 +21,6 @@ type BuildCommitMenuActionsParams = {
   refreshWorkingTreeStatus: () => Promise<void> | void;
   onEditCommitMessage?: (hash: string) => void;
   t: CatalogTranslateFn;
-  tr: TranslateFn;
 };
 
 export const buildCommitMenuActions = ({
@@ -39,7 +38,6 @@ export const buildCommitMenuActions = ({
   refreshWorkingTreeStatus,
   onEditCommitMessage,
   t,
-  tr,
 }: BuildCommitMenuActionsParams): MenuAction[] => [
   ...buildCommitRefMenuActions({
     node,
@@ -49,7 +47,6 @@ export const buildCommitMenuActions = ({
     setConfirmDialog,
     setInputDialog,
     t,
-    tr,
   }),
   ...buildCommitHistoryMenuActions({
     repoPath,
@@ -62,14 +59,14 @@ export const buildCommitMenuActions = ({
     setToast,
     refreshCommits,
     refreshWorkingTreeStatus,
-    tr,
+    t,
   }),
   ...(onEditCommitMessage
     ? [
         { label: '', icon: '', separator: true, action: () => {} },
         {
-          label: tr('Commit-Nachricht bearbeiten …', 'Edit commit message …'),
-          description: tr('Öffnet den Editor, um die Nachricht dieses Commits zu ändern.', 'Opens the editor to change this commit message.'),
+          label: t('ui.commitGraphMenuActions.editCommitMessage'),
+          description: t('ui.commitGraphMenuActions.opensTheEditorToChangeThisCommit'),
           icon: '✎',
           tutorialTarget: 'edit-commit-message',
           action: () => onEditCommitMessage(node.commit.hash),

@@ -31,7 +31,7 @@ export const useInitialCommitRecoveryWorkflow = ({
   setGitActionToast,
   language,
 }: Params) => {
-  const { t, tr } = useLanguageTranslations(language);
+  const { t } = useLanguageTranslations(language);
   const ensureInitialCommitForPush = useCallback(
     async (options: { skipBareRepoRecovery?: boolean; expectedRepoPath?: string } = {}): Promise<boolean> => {
       if (!gitClient.isAvailable()) return false;
@@ -42,7 +42,7 @@ export const useInitialCommitRecoveryWorkflow = ({
         if (!(await gitClient.ensureCommitIdentity(repoPath)) || getActiveRepo() !== repoPath) return false;
       } catch (error: unknown) {
         setGitActionToast({
-          msg: error instanceof Error ? error.message : tr('Git-Identität konnte nicht geprüft werden.', 'Could not check Git identity.'),
+          msg: error instanceof Error ? error.message : t('ui.useInitialCommitRecoveryWorkflow.couldNotCheckGitIdentity'),
           isError: true,
         });
         return false;
@@ -129,7 +129,7 @@ export const useInitialCommitRecoveryWorkflow = ({
       });
       return false;
     },
-    [getActiveRepo, recoverBareRepoForPush, setActiveTab, setGitActionToast, t, tr],
+    [getActiveRepo, recoverBareRepoForPush, setActiveTab, setGitActionToast, t],
   );
 
   const requestInitialCommitConfirmationIfNeeded = useCallback(
@@ -169,7 +169,7 @@ export const useInitialCommitRecoveryWorkflow = ({
             value:
               changedFiles === null
                 ? t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.status_could_not_be_read_69bd4231')
-                : tr(`${changedFiles} Datei${changedFiles === 1 ? '' : 'en'} betroffen`, `${changedFiles} file${changedFiles === 1 ? '' : 's'} affected`),
+                : t('ui.useInitialCommitRecoveryWorkflow.affectedFiles', { count: changedFiles }),
           },
           {
             label: t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.automatic_step_54ebc5e4'),
@@ -188,7 +188,7 @@ export const useInitialCommitRecoveryWorkflow = ({
       });
       return true;
     },
-    [getActiveRepo, setActiveTab, setConfirmDialog, t, tr],
+    [getActiveRepo, setActiveTab, setConfirmDialog, t],
   );
 
   return {

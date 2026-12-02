@@ -14,7 +14,7 @@ import type { RecoveryCenterState } from './useRecoveryCenter';
 import { RecoveryNotice } from './RecoveryNotice';
 
 export function RecoveryHistory({ state }: { state: RecoveryCenterState }) {
-  const { locale, tr } = useI18n();
+  const { locale, t } = useI18n();
   const { entries, filtered, selectedKey, setSelectedKey, filter, setFilter, source, setSource, isLoading, loadIssue, isBusy, loadReflog } = state;
   const { isInitialLoading, showLoadError, noResults } = getRecoveryLoadViewState(isLoading, entries.length, Boolean(loadIssue), filtered.length);
   const hasBackups = entries.some((entry) => getRecoveryEntryKind(entry) === 'backup');
@@ -28,9 +28,9 @@ export function RecoveryHistory({ state }: { state: RecoveryCenterState }) {
         <div className="recovery-center__section-heading">
           <h2 id="recovery-history-title">
             <span className="recovery-center__step">1</span>
-            {tr('Stand auswählen', 'Choose a restore point')}
+            {t('ui.recoveryHistory.chooseARestorePoint')}
           </h2>
-          <span>{tr(`${filtered.length} Einträge`, `${filtered.length} entries`)}</span>
+          <span>{t('ui.recoveryHistory.filteredCountEntries', { filteredCount: filtered.length })}</span>
         </div>
         <div className="recovery-center__search">
           <Search size={14} aria-hidden="true" />
@@ -39,8 +39,8 @@ export function RecoveryHistory({ state }: { state: RecoveryCenterState }) {
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
             disabled={isBusy}
-            aria-label={tr('Wiederherstellungspunkte durchsuchen', 'Search recovery points')}
-            placeholder={tr('Nachricht, Commit oder Datum suchen…', 'Search message, commit or date…')}
+            aria-label={t('ui.recoveryHistory.searchRecoveryPoints')}
+            placeholder={t('ui.recoveryHistory.searchMessageCommitOrDate')}
           />
           {filter && (
             <button
@@ -48,7 +48,7 @@ export function RecoveryHistory({ state }: { state: RecoveryCenterState }) {
               className="recovery-center__clear-search"
               onClick={() => setFilter('')}
               disabled={isBusy}
-              aria-label={tr('Suche leeren', 'Clear search')}
+              aria-label={t('ui.recoveryHistory.clearSearch')}
             >
               <X size={13} />
             </button>
@@ -58,14 +58,14 @@ export function RecoveryHistory({ state }: { state: RecoveryCenterState }) {
           <select
             data-tutorial="recovery-source"
             className="ui-field"
-            aria-label={tr('Art der Wiederherstellungspunkte', 'Recovery point source')}
+            aria-label={t('ui.recoveryHistory.recoveryPointSource')}
             value={source}
             disabled={isBusy}
             onChange={(event) => setSource(event.target.value as RecoveryEntryFilter)}
           >
-            <option value="all">{tr('Alle Wiederherstellungspunkte', 'All recovery points')}</option>
-            <option value="history">{tr('Lokaler Git-Verlauf', 'Local Git history')}</option>
-            <option value="backup">{tr('Sicherungen vor Nachrichtenänderungen', 'Backups before message edits')}</option>
+            <option value="all">{t('ui.recoveryHistory.allRecoveryPoints')}</option>
+            <option value="history">{t('ui.recoveryHistory.localGitHistory')}</option>
+            <option value="backup">{t('ui.recoveryHistory.backupsBeforeMessageEdits')}</option>
           </select>
         )}
       </div>
@@ -91,7 +91,7 @@ export function RecoveryHistory({ state }: { state: RecoveryCenterState }) {
         }}
       >
         {isInitialLoading ? (
-          <div className="recovery-center__loading" aria-label={tr('Wiederherstellungspunkte werden geladen', 'Loading recovery points')}>
+          <div className="recovery-center__loading" aria-label={t('ui.recoveryHistory.loadingRecoveryPoints')}>
             {Array.from({ length: 5 }, (_, index) => (
               <div key={index} className="recovery-center__skeleton">
                 <span />
@@ -105,17 +105,11 @@ export function RecoveryHistory({ state }: { state: RecoveryCenterState }) {
         ) : noResults ? (
           <div className="recovery-center__empty">
             <History size={24} aria-hidden="true" />
-            <strong>
-              {entries.length ? tr('Keine passenden Einträge', 'No matching entries') : tr('Noch keine gespeicherten Zustände', 'No restore points yet')}
-            </strong>
-            <p>
-              {entries.length
-                ? tr('Versuche einen anderen Suchbegriff oder zeige alle Einträge.', 'Try another search or show all entries.')
-                : tr('Nach Commits und Branch-Wechseln findest du hier frühere Zustände.', 'Earlier states appear here after commits and branch switches.')}
-            </p>
+            <strong>{entries.length ? t('ui.recoveryHistory.noMatchingEntries') : t('ui.recoveryHistory.noRestorePointsYet')}</strong>
+            <p>{entries.length ? t('ui.recoveryHistory.tryAnotherSearchOrShowAllEntries') : t('ui.recoveryHistory.earlierStatesAppearHereAfterCommitsAnd')}</p>
             {(filter || source !== 'all') && (
               <Button data-tutorial="recovery-show-all" size="sm" onClick={clearFilter}>
-                {tr('Alle Einträge anzeigen', 'Show all entries')}
+                {t('ui.recoveryHistory.showAllEntries')}
               </Button>
             )}
           </div>
@@ -123,8 +117,8 @@ export function RecoveryHistory({ state }: { state: RecoveryCenterState }) {
           filtered.map((entry, index) => {
             const key = entry.id;
             const kind = getRecoveryEntryKind(entry);
-            const label = getRecoveryActionLabel(entry, tr);
-            const description = getRecoveryDescription(entry, tr);
+            const label = getRecoveryActionLabel(entry, t);
+            const description = getRecoveryDescription(entry, t);
             const day = formatDate(entry.date, locale, { day: 'numeric', month: 'long', year: 'numeric' });
             const previousDay = index ? formatDate(filtered[index - 1].date, locale, { day: 'numeric', month: 'long', year: 'numeric' }) : null;
             const Icon =
@@ -158,9 +152,7 @@ export function RecoveryHistory({ state }: { state: RecoveryCenterState }) {
           })
         )}
       </div>
-      <p className="recovery-center__history-footnote">
-        {tr('Lokal gespeicherter Verlauf · neueste Einträge zuerst', 'Locally recorded history · newest first')}
-      </p>
+      <p className="recovery-center__history-footnote">{t('ui.recoveryHistory.locallyRecordedHistoryNewestFirst')}</p>
     </aside>
   );
 }

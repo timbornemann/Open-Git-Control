@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Folder, FolderOpen, Loader2 } from 'lucide-react';
 import type { InputDialogOption } from '@/app/state/contracts';
@@ -12,6 +13,7 @@ type Props = {
 const parentPath = (value: string): string => (value.includes('/') ? value.slice(0, value.lastIndexOf('/')) : '');
 
 export const FolderTreeSelect: React.FC<Props> = ({ value, options, loadChildren, onChange }) => {
+  const { t } = useI18n();
   const [allOptions, setAllOptions] = useState(options);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(['']));
   const [loadedParents, setLoadedParents] = useState<Set<string>>(() => new Set(['']));
@@ -97,7 +99,9 @@ export const FolderTreeSelect: React.FC<Props> = ({ value, options, loadChildren
             <button
               type="button"
               className="dialog-folder-tree__toggle"
-              aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${option.label}`}
+              aria-label={
+                isExpanded ? t('ui.folderTreeSelect.collapseLabel', { label: option.label }) : t('ui.folderTreeSelect.expandLabel', { label: option.label })
+              }
               data-dialog-no-enter
               onClick={() => void toggleFolder(option.value)}
             >
@@ -134,16 +138,19 @@ export const FolderTreeSelect: React.FC<Props> = ({ value, options, loadChildren
     );
   };
 
-  const rootOption = optionByValue.get('') || { value: '', label: 'Repository root', disabled: true };
+  const rootOption = optionByValue.get('') || { value: '', label: t('ui.folderTreeSelect.repositoryRoot'), disabled: true };
   const selectedOption = optionByValue.get(value);
 
   return (
     <>
-      <div className="dialog-folder-tree" role="tree" aria-label="Destination folder">
+      <div className="dialog-folder-tree" role="tree" aria-label={t('ui.folderTreeSelect.destinationFolder')}>
         {renderNode(rootOption, 0)}
       </div>
       {selectedOption && !selectedOption.disabled && (
-        <small className="dialog-folder-tree__selection">Selected: {selectedOption.value || selectedOption.label}</small>
+        <small className="dialog-folder-tree__selection">
+          {t('ui.folderTreeSelect.selected')}
+          {selectedOption.value || selectedOption.label}
+        </small>
       )}
     </>
   );

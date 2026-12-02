@@ -6,7 +6,7 @@ import { useI18n } from '@/i18n';
 type SidebarHeaderProps = Pick<AppSidebarProps, 'activeTab' | 'activeRepo' | 'onRefreshRemoteQuick' | 'remoteSync' | 'isGitActionRunning'>;
 
 export const SidebarHeader: React.FC<SidebarHeaderProps> = ({ activeTab, activeRepo, onRefreshRemoteQuick, remoteSync, isGitActionRunning }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
 
   return (
     <div className="sidebar-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -18,9 +18,9 @@ export const SidebarHeader: React.FC<SidebarHeaderProps> = ({ activeTab, activeR
             : activeTab === 'planner'
               ? t('sidebar.planner')
               : activeTab === 'analytics'
-                ? tr('Statistik & Analyse', 'Statistics & analytics')
+                ? t('ui.sidebarHeader.statisticsAnalytics')
                 : activeTab === 'github' || activeTab === 'hosting'
-                  ? 'Hosting'
+                  ? t('ui.sidebarHeader.hosting')
                   : t('sidebar.settings')}
       </span>
       <div className="sidebar-header-actions">

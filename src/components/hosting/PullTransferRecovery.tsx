@@ -20,7 +20,7 @@ export function PullTransferRecovery({
   recovery: GitPullRecoveryDto | null;
   switchToDefault: () => void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const missingBranch = recovery && !recovery.branchExists;
   const branchAvailable = recovery?.branchExists;
   const defaultBranch = missingBranch ? recovery.defaultBranch : null;
@@ -30,10 +30,10 @@ export function PullTransferRecovery({
       : failedPull.mode === 'merge'
         ? 'Merge'
         : failedPull.mode === 'ff-only'
-          ? 'Fast-forward only'
+          ? t('ui.pullTransferRecovery.fastForwardOnly')
           : failedPull.mode === 'no-ff'
-            ? 'Merge (no fast-forward)'
-            : tr('Git-Konfiguration', 'Git configuration');
+            ? t('ui.pullTransferRecovery.mergeNoFastForward')
+            : t('ui.pullTransferRecovery.gitConfiguration');
   return (
     <section className="pull-recovery">
       <div className="pull-recovery__heading">
@@ -41,17 +41,17 @@ export function PullTransferRecovery({
         <div>
           <h4>
             {branchAvailable
-              ? tr('Pull-Quelle wieder verfügbar', 'Pull source available again')
+              ? t('ui.pullTransferRecovery.pullSourceAvailableAgain')
               : recovery
-                ? tr('Remote-Branch nicht gefunden', 'Remote branch not found')
-                : tr('Pull wurde unterbrochen', 'Pull was interrupted')}
+                ? t('ui.pullTransferRecovery.remoteBranchNotFound')
+                : t('ui.pullTransferRecovery.pullWasInterrupted')}
           </h4>
-          <p>{tr('Prüfe den nächsten Schritt, bevor du den Pull wiederholst.', 'Review the next step before retrying the pull.')}</p>
+          <p>{t('ui.pullTransferRecovery.reviewTheNextStepBeforeRetryingThe')}</p>
         </div>
       </div>
       <dl className="pull-recovery__source">
         <div>
-          <dt>{tr('Pull-Quelle', 'Pull source')}</dt>
+          <dt>{t('ui.pullTransferRecovery.pullSource')}</dt>
           <dd>
             <code>
               {failedPull.remote}/{failedPull.branch}
@@ -59,25 +59,16 @@ export function PullTransferRecovery({
           </dd>
         </div>
         <div>
-          <dt>{tr('Pull-Modus', 'Pull strategy')}</dt>
+          <dt>{t('ui.pullTransferRecovery.pullStrategy')}</dt>
           <dd>{mode}</dd>
         </div>
       </dl>
       <p className="pull-recovery__explanation">
         {branchAvailable
-          ? tr(
-              'Der Branch ist inzwischen wieder auf dem Remote verfügbar. Du kannst den Pull erneut versuchen.',
-              'The branch is available on the remote again. You can retry the pull.',
-            )
+          ? t('ui.pullTransferRecovery.theBranchIsAvailableOnTheRemote')
           : missingBranch
-            ? tr(
-                'Nach dem Merge eines Pull Requests kann der Remote-Branch gelöscht werden. Dein lokaler Branch und seine Commits bleiben erhalten. Wechsle zum Standardbranch und führe dort Pull aus.',
-                'A remote branch can be deleted after merging a pull request. Your local branch and its commits are preserved. Switch to the default branch and pull there.',
-              )
-            : tr(
-                'Lokale Änderungen und Konflikte im Arbeitsbereich prüfen. Die Wiederholung verwendet dieselbe Quelle und denselben Pull-Modus.',
-                'Inspect local changes and conflicts in the workspace. Retry uses the same source and pull strategy.',
-              )}
+            ? t('ui.pullTransferRecovery.aRemoteBranchCanBeDeletedAfter')
+            : t('ui.pullTransferRecovery.inspectLocalChangesAndConflictsInThe')}
       </p>
       <div className="pull-recovery__next">
         {branchAvailable ? (
@@ -90,53 +81,32 @@ export function PullTransferRecovery({
         <div>
           <h4>
             {branchAvailable
-              ? tr('Quelle ist wieder erreichbar', 'Source is available again')
+              ? t('ui.pullTransferRecovery.sourceIsAvailableAgain')
               : defaultBranch
-                ? tr('Auf einem vorhandenen Branch weiterarbeiten', 'Continue on an existing branch')
-                : tr('Arbeitsstand zuerst prüfen', 'Check the working state first')}
+                ? t('ui.pullTransferRecovery.continueOnAnExistingBranch')
+                : t('ui.pullTransferRecovery.checkTheWorkingStateFirst')}
           </h4>
-          {missingBranch && !defaultBranch && (
-            <p>
-              {tr(
-                'Der Standardbranch konnte nicht sicher ermittelt werden. Wähle einen vorhandenen Branch im Arbeitsbereich.',
-                'The default branch could not be determined safely. Select an existing branch in the workspace.',
-              )}
-            </p>
-          )}
-          {defaultBranch && (
-            <p>{tr('Wechselt zum Standardbranch. Führe den Pull anschließend dort aus.', 'Switches to the default branch. Run the pull there afterwards.')}</p>
-          )}
-          {!recovery && (
-            <p>
-              {tr(
-                'Öffne die Dateien, sichere offene Änderungen oder löse vorhandene Konflikte.',
-                'Open the files, save uncommitted changes or resolve existing conflicts.',
-              )}
-            </p>
-          )}
+          {missingBranch && !defaultBranch && <p>{t('ui.pullTransferRecovery.theDefaultBranchCouldNotBeDetermined')}</p>}
+          {defaultBranch && <p>{t('ui.pullTransferRecovery.switchesToTheDefaultBranchRunThe')}</p>}
+          {!recovery && <p>{t('ui.pullTransferRecovery.openTheFilesSaveUncommittedChangesOr')}</p>}
           <Button variant="primary" disabled={busy} onClick={branchAvailable ? () => retry(failedPull) : defaultBranch ? switchToDefault : openWorkspace}>
             {branchAvailable
-              ? tr('Diese Pull-Quelle erneut versuchen', 'Retry this pull source')
+              ? t('ui.pullTransferRecovery.retryThisPullSource')
               : defaultBranch
-                ? tr(`Zu ${defaultBranch.name} wechseln`, `Switch to ${defaultBranch.name}`)
-                : tr('Arbeitsbereich öffnen', 'Open workspace')}
+                ? t('ui.pullTransferRecovery.switchToName', { name: defaultBranch.name })
+                : t('ui.pullTransferRecovery.openWorkspace')}
           </Button>
         </div>
       </div>
       {branchAvailable || defaultBranch ? (
         <Button variant="ghost" disabled={busy} icon={<FolderOpen size={14} aria-hidden="true" />} onClick={openWorkspace}>
-          {tr('Arbeitsbereich öffnen', 'Open workspace')}
+          {t('ui.pullTransferRecovery.openWorkspace')}
         </Button>
       ) : !recovery ? (
         <div className="pull-recovery__alternative">
-          <p>
-            {tr(
-              'Arbeitsstand bereits geprüft? Mit derselben Quelle und demselben Modus erneut versuchen.',
-              'Already checked the working state? Retry with the same source and strategy.',
-            )}
-          </p>
+          <p>{t('ui.pullTransferRecovery.alreadyCheckedTheWorkingStateRetryWith')}</p>
           <Button disabled={busy} icon={<RefreshCw size={14} aria-hidden="true" />} onClick={() => retry(failedPull)}>
-            {tr('Diese Pull-Quelle erneut versuchen', 'Retry this pull source')}
+            {t('ui.pullTransferRecovery.retryThisPullSource')}
           </Button>
         </div>
       ) : null}

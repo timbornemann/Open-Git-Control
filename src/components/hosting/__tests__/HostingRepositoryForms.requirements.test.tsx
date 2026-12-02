@@ -14,7 +14,6 @@ vi.mock('@/contexts/AppStateContext', () => ({
   useUIStore: () => undefined,
 }));
 vi.mock('@/hooks/useAppToast', () => ({ useAppToast: () => vi.fn() }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en }) }));
 const account: HostingConnection = {
   id: 'account',
   provider: 'bitbucket-cloud',

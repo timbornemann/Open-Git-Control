@@ -1,3 +1,4 @@
+import type { CatalogTranslateFn } from '@/i18n';
 import type { useAppState } from '@/components/layout/useAppState';
 import { requestRemoteTransfer } from '@/components/hosting/remoteTransferDialogState';
 import { requestWorkingDirectoryNavigation } from '@/components/working-directory/workingDirectoryNavigationGuard';
@@ -18,10 +19,10 @@ type State = Pick<
 >;
 
 /** Shared entry points for keyboard shortcuts and the command palette. */
-export function createAppRepositoryActions({ state, revealSidebar, tr }: { state: State; revealSidebar: () => void; tr: (de: string, en: string) => string }) {
+export function createAppRepositoryActions({ state, revealSidebar, t }: { state: State; revealSidebar: () => void; t: CatalogTranslateFn }) {
   const requireRepository = (run: (repoPath: string) => void) => {
     if (state.activeRepo) run(state.activeRepo);
-    else state.setGitActionToast({ msg: tr('Bitte zuerst ein Repository öffnen.', 'Please open a repository first.'), isError: true });
+    else state.setGitActionToast({ msg: t('ui.createAppRepositoryActions.pleaseOpenARepositoryFirst'), isError: true });
   };
   return {
     open: () => state.handleOpenFolder(),
@@ -33,7 +34,7 @@ export function createAppRepositoryActions({ state, revealSidebar, tr }: { state
       }),
     createBranch: () =>
       requireRepository(() => {
-        requestWorkingDirectoryNavigation({ kind: 'view', label: 'create branch' }, () => {
+        requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.createAppRepositoryActions.createBranch') }, () => {
           state.setActiveTab('repo');
           revealSidebar();
           if (state.isBranchPanelCollapsed) state.toggleBranchPanelCollapsed();

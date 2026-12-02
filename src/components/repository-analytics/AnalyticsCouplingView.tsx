@@ -13,7 +13,7 @@ export const AnalyticsCouplingView = memo(function AnalyticsCouplingView({
   snapshot: RepositoryAnalyticsSnapshot;
   onPath: (path: string) => void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const { rows, pending, loaded, total, error, retry, sessionKey } = useAnalyticsCoupling(snapshot);
   return (
     <div className="analytics-coupling-host">
@@ -28,14 +28,14 @@ export const AnalyticsCouplingView = memo(function AnalyticsCouplingView({
         <div className="analytics-coupling-loading" role="status">
           {error ? (
             <>
-              <span title={error}>{tr('Nicht alle Verbindungen konnten geladen werden.', 'Not all connections could be loaded.')}</span>
+              <span title={error}>{t('ui.analyticsCouplingView.notAllConnectionsCouldBeLoaded')}</span>
               <Button size="xs" onClick={retry}>
-                {tr('Erneut laden', 'Retry loading')}
+                {t('ui.analyticsCouplingView.retryLoading')}
               </Button>
             </>
           ) : (
             <span>
-              {tr('Verbindungen werden geladen…', 'Loading connections…')}
+              {t('ui.analyticsCouplingView.loadingConnections')}
               {total !== null ? ` ${count(loaded)} / ${count(total)}` : ''}
             </span>
           )}

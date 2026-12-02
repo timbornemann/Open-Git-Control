@@ -23,7 +23,7 @@ export function HostingChangeRequests({
   capabilities: HostingCapabilities;
   repoPath: string | null;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const revision = useHostingState((s) => s.revision);
   const refresh = useGitStore((s) => s.triggerRefresh);
@@ -50,22 +50,22 @@ export function HostingChangeRequests({
         setMergeCandidate(change);
       },
     );
-  if (!capabilities.changeRequests) return <p>{tr('Dieser Server unterstützt keine PR/MR-API.', 'This server does not support a change request API.')}</p>;
+  if (!capabilities.changeRequests) return <p>{t('ui.hostingChangeRequests.thisServerDoesNotSupportAChange')}</p>;
   return (
     <div className="hosting-changes">
       <div className="hosting-panel-toolbar">
         <SegmentedControl
-          ariaLabel={tr('Status filtern', 'Filter state')}
+          ariaLabel={t('ui.hostingChangeRequests.filterState')}
           value={filter}
           onChange={setFilter}
           options={[
-            { value: 'open', label: tr('Offen', 'Open') },
-            { value: 'closed', label: tr('Geschlossen', 'Closed') },
-            { value: 'all', label: tr('Alle', 'All') },
+            { value: 'open', label: t('ui.hostingChangeRequests.open') },
+            { value: 'closed', label: t('ui.hostingChangeRequests.closed') },
+            { value: 'all', label: t('ui.hostingChangeRequests.all') },
           ]}
         />
         <Button icon={<RefreshCw size={14} />} disabled={task.busy} onClick={() => void task.run(reload, setPage)}>
-          {tr('Aktualisieren', 'Refresh')}
+          {t('ui.common.refresh')}
         </Button>
       </div>
       {page.items.map((change) => (
@@ -78,7 +78,7 @@ export function HostingChangeRequests({
           </div>
           <div className="hosting-item-meta">
             {change.author}
-            {change.draft ? ' · Draft' : ''}
+            {change.draft ? t('ui.hostingChangeRequests.draft') : ''}
           </div>
           <p>
             {change.source.fullPath}:{change.sourceBranch} → {change.target.fullPath}:{change.targetBranch}
@@ -86,8 +86,8 @@ export function HostingChangeRequests({
           <code>{change.headSha}</code>
           <HostingChangeRequestChecks key={change.headSha} change={change} />
           <div className="hosting-actions">
-            <Button onClick={() => void openExternalUrl(change.htmlUrl)}>{tr('Öffnen', 'Open')}</Button>
-            <Button onClick={() => void navigator.clipboard.writeText(change.htmlUrl)}>{tr('Link kopieren', 'Copy link')}</Button>
+            <Button onClick={() => void openExternalUrl(change.htmlUrl)}>{t('ui.common.open')}</Button>
+            <Button onClick={() => void navigator.clipboard.writeText(change.htmlUrl)}>{t('ui.hostingChangeRequests.copyLink')}</Button>
             {repoPath && (
               <Button
                 disabled={task.busy}
@@ -100,12 +100,12 @@ export function HostingChangeRequests({
                   )
                 }
               >
-                Checkout
+                {t('ui.hostingChangeRequests.checkout')}
               </Button>
             )}
             {change.state === 'open' && !change.draft && (
               <Button disabled={task.busy} onClick={() => inspectMergeOptions(change)}>
-                Merge
+                {t('ui.hostingChangeRequests.merge')}
               </Button>
             )}
           </div>
@@ -121,19 +121,19 @@ export function HostingChangeRequests({
             )
           }
         >
-          {tr('Weitere laden', 'Load more')}
+          {t('ui.hostingChangeRequests.loadMore')}
         </Button>
       )}
       {!task.busy && !page.items.length && !task.error && (
         <div className="hosting-empty">
           <GitPullRequest size={30} aria-hidden="true" />
-          <h3>{tr('Keine Einträge für diesen Filter.', 'No entries for this filter.')}</h3>
+          <h3>{t('ui.hostingChangeRequests.noEntriesForThisFilter')}</h3>
         </div>
       )}
       {mergeCandidate && (
         <div className="hosting-card">
           <p>
-            {tr('Diesen geprüften Stand zusammenführen:', 'Merge this reviewed revision:')} #{mergeCandidate.number}
+            {t('ui.hostingChangeRequests.mergeThisReviewedRevision')} #{mergeCandidate.number}
           </p>
           <code>{mergeCandidate.headSha}</code>
           <select value={method} onChange={(e) => setMethod(e.target.value)}>
@@ -141,7 +141,7 @@ export function HostingChangeRequests({
               <option key={value}>{value}</option>
             ))}
           </select>
-          {!mergeMethods.length && <p>{tr('Für diesen Zielbranch ist keine Merge-Aktion erlaubt.', 'No merge action is permitted for this target branch.')}</p>}
+          {!mergeMethods.length && <p>{t('ui.hostingChangeRequests.noMergeActionIsPermittedForThis')}</p>}
           <div className="hosting-actions">
             <Button
               variant="primary"
@@ -168,15 +168,15 @@ export function HostingChangeRequests({
                 )
               }
             >
-              {tr('Merge bestätigen', 'Confirm merge')}
+              {t('ui.hostingChangeRequests.confirmMerge')}
             </Button>
-            <Button onClick={() => setMergeCandidate(null)}>{tr('Abbrechen', 'Cancel')}</Button>
+            <Button onClick={() => setMergeCandidate(null)}>{t('ui.common.cancel')}</Button>
           </div>
         </div>
       )}
       <details className="hosting-card">
         <summary>
-          {capabilities.changeRequestLabel} {tr('erstellen', 'create')}
+          {capabilities.changeRequestLabel} {t('ui.hostingChangeRequests.create')}
         </summary>
         <HostingCreateChangeRequest
           repository={repository}
@@ -194,7 +194,7 @@ export function HostingChangeRequests({
       )}
       {task.busy && (
         <p className="hosting-notice" role="status">
-          {tr('Laden …', 'Loading …')}
+          {t('ui.common.loading')}
         </p>
       )}
       {task.error && (

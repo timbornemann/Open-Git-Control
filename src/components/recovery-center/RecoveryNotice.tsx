@@ -14,7 +14,7 @@ export function RecoveryNotice({
   onRetry?: () => void;
   busy?: boolean;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   if (!issue && !message) return null;
   return (
     <div className={`recovery-center__notice${issue ? '' : ' recovery-center__notice--success'}`} role={issue ? 'alert' : 'status'}>
@@ -23,14 +23,14 @@ export function RecoveryNotice({
         <p>{issue?.message ?? message}</p>
         {issue?.details && (
           <details>
-            <summary>{tr('Technische Details', 'Technical details')}</summary>
+            <summary>{t('ui.recoveryNotice.technicalDetails')}</summary>
             <pre>{issue.details}</pre>
           </details>
         )}
       </div>
       {onRetry && (
         <Button size="xs" onClick={onRetry} disabled={busy}>
-          {tr('Erneut laden', 'Retry')}
+          {t('ui.recoveryNotice.retry')}
         </Button>
       )}
     </div>

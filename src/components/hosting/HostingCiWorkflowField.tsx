@@ -23,15 +23,15 @@ export function HostingCiWorkflowField({
   onChange: (value: string) => void;
   disabled: boolean;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const onToast = useGitStore((state) => state.onToast);
   const [result, setResult] = useState<HostingLocalWorkflows | null>(null);
   const [loading, setLoading] = useState(Boolean(repoPath));
   const [revision, setRevision] = useState(0);
   const [manual, setManual] = useState(true);
   const edited = useRef(false);
-  const callbacks = useRef({ onChange, onToast, tr });
-  callbacks.current = { onChange, onToast, tr };
+  const callbacks = useRef({ onChange, onToast, t });
+  callbacks.current = { onChange, onToast, t };
   const scope = JSON.stringify([hostedRepositoryKey(repository), repoPath]);
   useEffect(() => {
     let active = true;
@@ -49,7 +49,7 @@ export function HostingCiWorkflowField({
           }
           if (next.issues.length)
             callbacks.current.onToast(
-              callbacks.current.tr('Einige Workflow-Dateien konnten nicht gelesen werden: ', 'Some workflow files could not be read: ') +
+              callbacks.current.t('ui.hostingCiWorkflowField.someWorkflowFilesCouldNotBeRead') +
                 [...new Set(next.issues.map((issue) => issue.filePath))].join(', ').slice(0, 300),
               true,
             );
@@ -57,8 +57,7 @@ export function HostingCiWorkflowField({
         .catch((error: unknown) => {
           if (active)
             callbacks.current.onToast(
-              callbacks.current.tr('Lokale Workflows konnten nicht geladen werden: ', 'Local workflows could not be loaded: ') +
-                String(error instanceof Error ? error.message : error),
+              callbacks.current.t('ui.hostingCiWorkflowField.localWorkflowsCouldNotBeLoaded') + String(error instanceof Error ? error.message : error),
               true,
             );
         })
@@ -75,7 +74,7 @@ export function HostingCiWorkflowField({
   const manualEntry = selected < 0;
   return (
     <div className="hosting-ci-start__field">
-      <label htmlFor={repoPath ? id : `${id}-manual`}>{tr('Workflow / Pipeline', 'Workflow / pipeline')}</label>
+      <label htmlFor={repoPath ? id : `${id}-manual`}>{t('ui.hostingCiWorkflowField.workflowPipeline')}</label>
       {repoPath && (
         <div className="hosting-ci-workflow__choice">
           <select
@@ -96,14 +95,14 @@ export function HostingCiWorkflowField({
                 {entry.name} · {entry.filePath}
               </option>
             ))}
-            <option value="manual">{tr('Manuell eingeben', 'Enter manually')}</option>
+            <option value="manual">{t('ui.hostingCiWorkflowField.enterManually')}</option>
           </select>
           <Button
             variant="ghost"
             size="xs"
             icon={loading ? <Loader2 size={14} className="spin" /> : <RefreshCw size={14} />}
-            aria-label={tr('Lokale Workflows aktualisieren', 'Refresh local workflows')}
-            title={tr('Lokale Workflows aktualisieren', 'Refresh local workflows')}
+            aria-label={t('ui.hostingCiWorkflowField.refreshLocalWorkflows')}
+            title={t('ui.hostingCiWorkflowField.refreshLocalWorkflows')}
             disabled={disabled || loading}
             onClick={() => setRevision((previous) => previous + 1)}
           />
@@ -112,7 +111,7 @@ export function HostingCiWorkflowField({
       {manualEntry && (
         <TextField
           id={`${id}-manual`}
-          aria-label={tr('Workflow manuell eingeben', 'Enter workflow manually')}
+          aria-label={t('ui.hostingCiWorkflowField.enterWorkflowManually')}
           aria-describedby={`${id}-help`}
           value={value}
           onChange={(event) => {
@@ -120,34 +119,20 @@ export function HostingCiWorkflowField({
             setManual(true);
             onChange(event.target.value);
           }}
-          placeholder={
-            result?.provider === 'gitlab' ? tr('Leer = neue Pipeline; job:ID = manueller Job', 'Empty = new pipeline; job:ID = manual job') : 'ci.yml'
-          }
+          placeholder={result?.provider === 'gitlab' ? t('ui.hostingCiWorkflowField.emptyNewPipelineJobIdManualJob') : 'ci.yml'}
           disabled={disabled}
         />
       )}
       <small id={`${id}-help`}>
         {loading
-          ? tr('Lokale Workflows werden gelesen …', 'Reading local workflows …')
+          ? t('ui.hostingCiWorkflowField.readingLocalWorkflows')
           : workflows.length
-            ? tr(
-                'Lokale Vorschläge. Die Konfiguration muss auch auf dem gewählten Branch / Tag beim Anbieter vorhanden sein.',
-                'Local suggestions. The configuration must also exist on the selected branch / tag at the provider.',
-              )
+            ? t('ui.hostingCiWorkflowField.localSuggestionsTheConfigurationMustAlsoExist')
             : repoPath
               ? result
-                ? tr(
-                    'Keine manuell startbaren lokalen Workflows gefunden. Datei, ID oder Selector frei eingeben.',
-                    'No manually startable local workflows found. Enter a file, ID or selector.',
-                  )
-                : tr(
-                    'Lokale Vorschläge sind derzeit nicht verfügbar. Datei, ID oder Selector frei eingeben.',
-                    'Local suggestions are currently unavailable. Enter a file, ID or selector.',
-                  )
-              : tr(
-                  'Ein lokaler Klon liefert Workflow-Vorschläge. Datei, ID oder Selector kann auch direkt eingegeben werden.',
-                  'A local clone provides workflow suggestions. You can also enter a file, ID or selector directly.',
-                )}
+                ? t('ui.hostingCiWorkflowField.noManuallyStartableLocalWorkflowsFoundEnter')
+                : t('ui.hostingCiWorkflowField.localSuggestionsAreCurrentlyUnavailableEnterA')
+              : t('ui.hostingCiWorkflowField.aLocalCloneProvidesWorkflowSuggestionsYou')}
       </small>
     </div>
   );

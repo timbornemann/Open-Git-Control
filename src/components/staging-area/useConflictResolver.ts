@@ -44,7 +44,7 @@ export const useConflictResolver = ({
   isConflictOnly,
   onOpenConflictResolver,
 }: Params) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const [conflictEditor, setConflictEditor] = useState<ConflictEditorState | null>(null);
   const [isConflictEditorLoading, setIsConflictEditorLoading] = useState(false);
   const [selectedConflictBlockIndex, setSelectedConflictBlockIndex] = useState(0);
@@ -90,7 +90,7 @@ export const useConflictResolver = ({
         const result = await gitClient.readRepoFile(filePath, repoPath);
         if (!isCurrentRequest()) return;
         if (!result.success || typeof result.data !== 'string') {
-          setToast({ msg: result.error || tr(`Datei konnte nicht geladen werden: ${filePath}`, `Could not load file: ${filePath}`), isError: true });
+          setToast({ msg: result.error || t('ui.useConflictResolver.couldNotLoadFileFilePath', { filePath }), isError: true });
           return;
         }
         const content = result.data;
@@ -101,12 +101,12 @@ export const useConflictResolver = ({
         setSelectedConflictBlockIndex(boundedIndex);
       } catch (error: any) {
         if (!isCurrentRequest()) return;
-        setToast({ msg: error?.message || tr(`Datei konnte nicht geladen werden: ${filePath}`, `Could not load file: ${filePath}`), isError: true });
+        setToast({ msg: error?.message || t('ui.useConflictResolver.couldNotLoadFileFilePath', { filePath }), isError: true });
       } finally {
         if (isCurrentRequest()) setIsConflictEditorLoading(false);
       }
     },
-    [repoPath, setToast, tr],
+    [repoPath, setToast, t],
   );
 
   const openConflictEditor = useCallback(
@@ -116,18 +116,15 @@ export const useConflictResolver = ({
         const repoGeneration = repoGenerationRef.current;
         setConfirmDialog({
           variant: 'confirm',
-          title: tr('Ungespeicherte Konfliktloesung verwerfen?', 'Discard unsaved conflict resolution?'),
-          message: tr(
-            'Der sichtbare Konfliktentwurf wurde noch nicht gespeichert. Beim Wechsel zur anderen Datei gehen diese Aenderungen verloren.',
-            'The visible conflict draft has not been saved. Switching files will discard these changes.',
-          ),
+          title: t('ui.useConflictResolver.discardUnsavedConflictResolution'),
+          message: t('ui.useConflictResolver.theVisibleConflictDraftHasNotBeen'),
           contextItems: [
-            { label: tr('Aktuelle Datei', 'Current file'), value: sourcePath },
-            { label: tr('Zieldatei', 'Target file'), value: filePath },
+            { label: t('ui.useConflictResolver.currentFile'), value: sourcePath },
+            { label: t('ui.useConflictResolver.targetFile'), value: filePath },
           ],
           irreversible: true,
-          consequences: tr('Nicht gespeicherte Editor-Aenderungen werden verworfen.', 'Unsaved editor changes will be discarded.'),
-          confirmLabel: tr('Entwurf verwerfen', 'Discard draft'),
+          consequences: t('ui.useConflictResolver.unsavedEditorChangesWillBeDiscarded'),
+          confirmLabel: t('ui.useConflictResolver.discardDraft'),
           onConfirm: async () => {
             if (repoGenerationRef.current !== repoGeneration || conflictEditorRef.current?.filePath !== sourcePath) return;
             await loadConflictEditor(filePath, initialBlockIndex);
@@ -137,7 +134,7 @@ export const useConflictResolver = ({
       }
       await loadConflictEditor(filePath, initialBlockIndex);
     },
-    [conflictEditor, loadConflictEditor, setConfirmDialog, tr],
+    [conflictEditor, loadConflictEditor, setConfirmDialog, t],
   );
 
   const reloadActiveConflictEditor = useCallback(async () => {
@@ -200,11 +197,11 @@ export const useConflictResolver = ({
             ? t('generated.components.staging_area.conflictresolverpanel.incoming_version_321cfa46')
             : t('generated.components.staging_area.useconflictresolver.both_sides_a40e890e');
       setToast({
-        msg: tr(`${selectedLabel} fuer Block ${blockIndex + 1} uebernommen.`, `Applied ${selectedLabel} for block ${blockIndex + 1}.`),
+        msg: t('ui.useConflictResolver.appliedSelectedLabelForBlockValue', { selectedLabel, value: blockIndex + 1 }),
         isError: false,
       });
     },
-    [conflictEditor, selectedConflictBlockIndex, setToast, t, tr],
+    [conflictEditor, selectedConflictBlockIndex, setToast, t],
   );
 
   const applyConflictChoiceToAll = useCallback(
@@ -228,9 +225,9 @@ export const useConflictResolver = ({
           : choice === 'theirs'
             ? t('generated.components.staging_area.conflictresolverpanel.incoming_version_321cfa46')
             : t('generated.components.staging_area.useconflictresolver.both_sides_a40e890e');
-      setToast({ msg: tr(`${selectedLabel} fuer alle Konfliktbloecke uebernommen.`, `Applied ${selectedLabel} for all conflict blocks.`), isError: false });
+      setToast({ msg: t('ui.useConflictResolver.appliedSelectedLabelForAllConflictBlocks', { selectedLabel }), isError: false });
     },
-    [conflictEditor, setToast, t, tr],
+    [conflictEditor, setToast, t],
   );
 
   const resolveConflictByDeletion = useCallback(
@@ -244,7 +241,7 @@ export const useConflictResolver = ({
         // Accept the deletion side of a modify/delete conflict (`git rm`).
         const didResolve = await git(
           ['conflictTakeDeleted', filePath],
-          tr(`Geloeschte Seite fuer ${basename(filePath)} uebernommen`, `Took deleted side for ${basename(filePath)}`),
+          t('ui.useConflictResolver.tookDeletedSideForBasename', { basename: basename(filePath) }),
         );
         if (
           !didResolve ||
@@ -262,7 +259,7 @@ export const useConflictResolver = ({
         if (activeConflictActionRef.current === actionId) activeConflictActionRef.current = null;
       }
     },
-    [conflictEditor, git, tr],
+    [conflictEditor, git, t],
   );
 
   const resetConflictEditorDraft = useCallback(() => {
@@ -313,8 +310,8 @@ export const useConflictResolver = ({
         setConflictEditor((prev) => (prev?.filePath === targetPath ? { ...prev, isSaving: false } : prev));
         setToast({
           msg: markResolvedAfterSave
-            ? tr(`${basename(targetPath)} gespeichert + geloest`, `Saved ${basename(targetPath)} + resolved`)
-            : tr(`${basename(targetPath)} gespeichert`, `Saved ${basename(targetPath)}`),
+            ? t('ui.useConflictResolver.savedBasenameResolved', { basename: basename(targetPath) })
+            : t('ui.useConflictResolver.savedBasename', { basename: basename(targetPath) }),
           isError: false,
         });
         if (onRepoChanged) onRepoChanged();
@@ -334,7 +331,7 @@ export const useConflictResolver = ({
         if (activeConflictActionRef.current === actionId) activeConflictActionRef.current = null;
       }
     },
-    [conflictEditor, onRepoChanged, refresh, repoPath, setToast, t, tr],
+    [conflictEditor, onRepoChanged, refresh, repoPath, setToast, t],
   );
 
   const markConflictResolvedAndSync = useCallback(

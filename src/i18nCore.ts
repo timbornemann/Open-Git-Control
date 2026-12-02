@@ -1,6 +1,9 @@
 import { translateCatalog, type CatalogTranslateFn, type TranslationVariables } from './shared/catalogTranslation';
-import { DEFAULT_LANGUAGE, getLocale, type AppLanguage } from './shared/languages';
+import { DEFAULT_LANGUAGE, getLocale, mapLanguages, type AppLanguage } from './shared/languages';
 import { commonCatalogs } from './shared/localization/commonCatalogs';
+import { nativeCatalogs } from './shared/localization/nativeCatalogs';
+import { uiCatalogs } from './shared/localization/uiCatalogs';
+import { utilsCatalogs } from './shared/localization/utilsCatalogs';
 
 export { getLocale, type AppLanguage } from './shared/languages';
 export type { CatalogTranslateFn, TranslationVariables } from './shared/catalogTranslation';
@@ -14,8 +17,15 @@ export type I18nContextValue = {
   t: CatalogTranslateFn;
 };
 
+const catalogs = mapLanguages((language) => ({
+  ...commonCatalogs[language],
+  native: nativeCatalogs[language],
+  ui: uiCatalogs[language],
+  utils: utilsCatalogs[language],
+}));
+
 export const translateFromCatalog = (language: AppLanguage, key: string, variables?: TranslationVariables): string =>
-  translateCatalog(commonCatalogs, language, key, variables);
+  translateCatalog(catalogs, language, key, variables);
 
 export const trByLanguage = (language: AppLanguage, deText: string, enText: string): string => {
   return language === 'en' ? enText : deText;

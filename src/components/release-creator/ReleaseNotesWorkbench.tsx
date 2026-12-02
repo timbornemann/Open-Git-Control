@@ -71,7 +71,7 @@ export const ReleaseNotesWorkbench = ({
   onAddPendingAssets,
   onRemovePendingAsset,
 }: ReleaseNotesWorkbenchProps) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const isEditorDisabled = !hasRepository || releaseSubmitting || notesGenerating || published;
 
   return (
@@ -85,8 +85,8 @@ export const ReleaseNotesWorkbench = ({
           <div className="release-ai-panel">
             <div className="release-ai-headline">
               <div className="release-ai-headline-copy">
-                <strong>{tr('Release Notes', 'Release notes')}</strong>
-                <span>{tr('Mit Vorlage oder KI erstellen.', 'Generate with a template or AI.')}</span>
+                <strong>{t('ui.releaseNotesWorkbench.releaseNotes')}</strong>
+                <span>{t('ui.releaseNotesWorkbench.generateWithATemplateOrAi')}</span>
               </div>
             </div>
 
@@ -114,14 +114,14 @@ export const ReleaseNotesWorkbench = ({
               />
               <AiOptionToggle
                 label={t('generated.components.releasecreator.breaking_changes_section_ccb42c05')}
-                description={tr('Eigener Abschnitt, wenn inkompatible Änderungen belegt sind.', 'Separate section when incompatible changes are documented.')}
+                description={t('ui.releaseNotesWorkbench.separateSectionWhenIncompatibleChangesAreDocumented')}
                 checked={notesOptions.includeBreakingChangesSection}
                 onChange={(next) => setNotesOptions((prev) => ({ ...prev, includeBreakingChangesSection: next }))}
                 disabled={isEditorDisabled}
               />
               <AiOptionToggle
                 label={t('generated.components.releasecreator.append_automatic_commit_list_53700f8a')}
-                description={tr('Auch an KI-Notes anhängen; bei Vorlagen immer enthalten.', 'Also append to AI notes; always included in templates.')}
+                description={t('ui.releaseNotesWorkbench.alsoAppendToAiNotesAlwaysIncluded')}
                 checked={notesOptions.appendAlgorithmicChangeList}
                 onChange={(next) => setNotesOptions((prev) => ({ ...prev, appendAlgorithmicChangeList: next }))}
                 disabled={isEditorDisabled}
@@ -143,19 +143,18 @@ export const ReleaseNotesWorkbench = ({
                 className="release-offline-generate-btn"
                 onClick={() => void onGenerateOfflineNotes(effectiveVersionBump)}
                 disabled={!canGenerateOfflineNotes}
-                aria-label={tr('Notes aus Vorlage erstellen', 'Generate notes from template')}
-                title={tr(
-                  'Patch-, Minor- oder Major-Text mit Commit-Liste und Beschreibungen. Lokal, ohne KI.',
-                  'Patch, minor or major text with commit list and descriptions. Local, without AI.',
-                )}
+                aria-label={t('ui.releaseNotesWorkbench.generateNotesFromTemplate')}
+                title={t('ui.releaseNotesWorkbench.patchMinorOrMajorTextWithCommit')}
               >
                 <FileText size={15} aria-hidden="true" />
-                <span>{notesGenerating && notesGenerationMode === 'offline' ? tr('Wird erstellt …', 'Generating …') : tr('Aus Vorlage', 'From template')}</span>
+                <span>
+                  {notesGenerating && notesGenerationMode === 'offline' ? t('ui.releaseNotesWorkbench.generating') : t('ui.releaseNotesWorkbench.fromTemplate')}
+                </span>
               </button>
               <ActionRequirement
                 reason={notesRequirement}
                 remedy={
-                  onRefreshNotesContext ? { label: tr('Verlauf aktualisieren', 'Refresh history'), onClick: () => void onRefreshNotesContext() } : undefined
+                  onRefreshNotesContext ? { label: t('ui.releaseNotesWorkbench.refreshHistory'), onClick: () => void onRefreshNotesContext() } : undefined
                 }
               >
                 <button
@@ -167,14 +166,14 @@ export const ReleaseNotesWorkbench = ({
                 >
                   <Sparkles size={15} aria-hidden="true" />
                   <span>
-                    {notesGenerating && notesGenerationMode !== 'offline' ? tr('Wird erstellt …', 'Generating …') : tr('Mit KI generieren', 'Generate with AI')}
+                    {notesGenerating && notesGenerationMode !== 'offline'
+                      ? t('ui.releaseNotesWorkbench.generating')
+                      : t('ui.releaseNotesWorkbench.generateWithAi')}
                   </span>
                 </button>
               </ActionRequirement>
             </div>
-            <small className="release-generation-hint">
-              {tr('Vorlagen entstehen lokal. Eigene Anweisungen gelten für die KI.', 'Templates are generated locally. Custom instructions apply to AI.')}
-            </small>
+            <small className="release-generation-hint">{t('ui.releaseNotesWorkbench.templatesAreGeneratedLocallyCustomInstructionsApply')}</small>
           </div>
 
           <div className="release-publish-panel">
@@ -193,7 +192,7 @@ export const ReleaseNotesWorkbench = ({
                   />
                   <span className="release-option-copy">
                     <strong>{t('generated.components.layout.sidebar.repogithubactionscontent.draft_4fc4eecc')}</strong>
-                    <small>{tr('Unveröffentlicht speichern.', 'Save without publishing.')}</small>
+                    <small>{t('ui.releaseNotesWorkbench.saveWithoutPublishing')}</small>
                   </span>
                 </label>
               )}
@@ -207,7 +206,7 @@ export const ReleaseNotesWorkbench = ({
                   />
                   <span className="release-option-copy">
                     <strong>{t('generated.components.layout.sidebar.githubconnectedcontent.pre_release_4bb763f1')}</strong>
-                    <small>{tr('Vorabversion (Beta/RC).', 'Early preview (beta/RC).')}</small>
+                    <small>{t('ui.releaseNotesWorkbench.earlyPreviewBetaRc')}</small>
                   </span>
                 </label>
               )}
@@ -228,7 +227,7 @@ export const ReleaseNotesWorkbench = ({
                       return (
                         <li key={filePath} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 4 }}>
                           <span title={filePath}>{fileName}</span>
-                          {uploadedAssets.includes(filePath) && <Check size={14} aria-label={tr('Hochgeladen', 'Uploaded')} />}
+                          {uploadedAssets.includes(filePath) && <Check size={14} aria-label={t('ui.releaseNotesWorkbench.uploaded')} />}
                           <button
                             type="button"
                             className="icon-btn"
@@ -251,7 +250,13 @@ export const ReleaseNotesWorkbench = ({
               <ReleaseSubmitLabel
                 submitting={releaseSubmitting}
                 phase={releasePhase}
-                label={published ? tr('Veröffentlicht', 'Published') : capabilities?.releases === 'native' ? undefined : tr('Tag erstellen', 'Create tag')}
+                label={
+                  published
+                    ? t('ui.releaseNotesWorkbench.published')
+                    : capabilities?.releases === 'native'
+                      ? undefined
+                      : t('ui.releaseNotesWorkbench.createTag')
+                }
               />
             </button>
 

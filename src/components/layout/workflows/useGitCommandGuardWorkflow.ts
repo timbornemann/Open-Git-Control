@@ -43,7 +43,7 @@ export const useGitCommandGuardWorkflow = ({
   setConfirmDialog,
   setGitActionToast,
 }: Params) => {
-  const { t, tr } = useLanguageTranslations(settings.language as AppLanguage);
+  const { t } = useLanguageTranslations(settings.language as AppLanguage);
 
   const runWithOptions = useCallback(
     async (args: string[], successMsg: string, actionLabel: string | undefined, options: RunGitCommandOptions | undefined) => {
@@ -62,14 +62,13 @@ export const useGitCommandGuardWorkflow = ({
         return !activeRepoRef || activeRepoRef.current === repoPath;
       } catch (error: unknown) {
         setGitActionToast({
-          msg:
-            error instanceof Error ? error.message : tr('Secret-Scan-Allowlist konnte nicht gespeichert werden.', 'Could not save the secret scan allowlist.'),
+          msg: error instanceof Error ? error.message : t('ui.useGitCommandGuardWorkflow.couldNotSaveTheSecretScanAllowlist'),
           isError: true,
         });
         return false;
       }
     },
-    [activeRepoRef, setGitActionToast, tr],
+    [activeRepoRef, setGitActionToast, t],
   );
 
   const runGitCommandGuards = useCallback(
@@ -88,7 +87,6 @@ export const useGitCommandGuardWorkflow = ({
         setGitActionToast,
         addSecretScanFindingsToAllowlist,
         t,
-        tr,
       };
 
       if (shouldGuardForcePush && openForcePushGuard(request, runtime)) return true;
@@ -115,7 +113,6 @@ export const useGitCommandGuardWorkflow = ({
       settings.confirmDangerousOps,
       settings.secretScanBeforePushEnabled,
       t,
-      tr,
     ],
   );
 

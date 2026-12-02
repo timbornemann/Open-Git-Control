@@ -9,7 +9,6 @@ import type { HostingConnection, HostingConnectionInput } from '@/types/hostingD
 const mocks = vi.hoisted(() => ({ request: vi.fn(), close: vi.fn(), toast: vi.fn() }));
 vi.mock('@/services/hostingClient', () => ({ hostingClient: { request: mocks.request } }));
 vi.mock('@/hooks/useAppToast', () => ({ useAppToast: () => mocks.toast }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en }) }));
 const account: HostingConnection = {
   id: 'forge-account',
   provider: 'forgejo',

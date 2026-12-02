@@ -19,7 +19,7 @@ type Params = {
 };
 const empty = new Set<string>();
 export function useDiffLineSelection({ context, diffText, parsed, enabled, blocked, onApplied, onRefresh, onRepoChanged, onError }: Params) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const contextKey = JSON.stringify([context.repoPath, context.path, context.source]);
   const contextScope = useMemo(() => ({ contextKey }), [contextKey]);
   const identity = useMemo(() => ({ contextKey, diffText }), [contextKey, diffText]);
@@ -77,22 +77,15 @@ export function useDiffLineSelection({ context, diffText, parsed, enabled, block
       } else if (result.data.status === 'stale') {
         clear();
         onRefresh();
-        onError(tr('Der Diff hat sich geändert. Bitte die Zeilen erneut auswählen.', 'The diff changed. Please select the lines again.'));
+        onError(t('ui.useDiffLineSelection.theDiffChangedPleaseSelectTheLines'));
       } else
         onError(
           result.data.reason === 'lineEndingDependency'
-            ? tr(
-                'Bitte auch die angrenzende Ersetzung auswählen, die den letzten Zeilenumbruch ändert.',
-                'Also select the adjacent replacement that changes the final line ending.',
-              )
-            : tr(
-                'Diese Datei lässt sich nicht sicher zeilenweise bearbeiten. Bitte den Diff aktualisieren oder die Dateiaktionen verwenden.',
-                'This file cannot safely be staged by line. Refresh the diff or use the file actions.',
-              ),
+            ? t('ui.useDiffLineSelection.alsoSelectTheAdjacentReplacementThatChanges')
+            : t('ui.useDiffLineSelection.thisFileCannotSafelyBeStagedBy'),
         );
     } catch (error) {
-      if (scope.current === contextScope)
-        onError(error instanceof Error ? error.message : tr('Zeilenauswahl konnte nicht angewendet werden.', 'Applying selected lines failed.'));
+      if (scope.current === contextScope) onError(error instanceof Error ? error.message : t('ui.useDiffLineSelection.applyingSelectedLinesFailed'));
     } finally {
       running.current = false;
       if (scope.current !== null) setRunning(false);

@@ -24,7 +24,7 @@ export function HostingCiStartRun({
   onClose: () => void;
   onStarted: () => void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const task = useHostingTask(hostedRepositoryKey(repository));
   const fieldsId = useId();
   const pending = useRef(false);
@@ -35,7 +35,7 @@ export function HostingCiStartRun({
     <section className="hosting-ci-start" id={id} aria-labelledby={`${fieldsId}-title`}>
       <header className="hosting-ci-start__heading">
         <Play size={14} aria-hidden="true" />
-        <h3 id={`${fieldsId}-title`}>{tr('Manueller Lauf', 'Manual run')}</h3>
+        <h3 id={`${fieldsId}-title`}>{t('ui.hostingCiStartRun.manualRun')}</h3>
         <span>{repository.fullName}</span>
       </header>
       <form
@@ -46,15 +46,15 @@ export function HostingCiStartRun({
           pending.current = true;
           void task
             .run(async () => {
-              if (!ref.trim()) throw new Error(tr('Bitte einen Branch oder Tag angeben.', 'Enter a branch or tag.'));
+              if (!ref.trim()) throw new Error(t('ui.hostingCiStartRun.enterABranchOrTag'));
               let parsed: unknown;
               try {
                 parsed = inputs.trim() ? JSON.parse(inputs) : {};
               } catch {
-                throw new Error(tr('Inputs müssen ein gültiges JSON-Objekt mit Textwerten sein.', 'Inputs must be a valid JSON object with string values.'));
+                throw new Error(t('ui.hostingCiStartRun.inputsMustBeAValidJsonObject'));
               }
               if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object' || Object.values(parsed).some((value) => typeof value !== 'string'))
-                throw new Error(tr('Inputs müssen ein JSON-Objekt mit Textwerten sein.', 'Inputs must be a JSON object with string values.'));
+                throw new Error(t('ui.hostingCiStartRun.inputsMustBeAJsonObjectWith'));
               return hostingClient.request('dispatch', {
                 repository: repository.ref,
                 workflow: workflow.trim(),
@@ -77,7 +77,7 @@ export function HostingCiStartRun({
             disabled={task.busy}
           />
           <div className="hosting-ci-start__field">
-            <label htmlFor={`${fieldsId}-ref`}>{tr('Branch / Tag', 'Branch / tag')}</label>
+            <label htmlFor={`${fieldsId}-ref`}>{t('ui.hostingCiStartRun.branchTag')}</label>
             <TextField
               id={`${fieldsId}-ref`}
               aria-describedby={`${fieldsId}-ref-help`}
@@ -86,17 +86,17 @@ export function HostingCiStartRun({
               onChange={(event) => setRef(event.target.value)}
               disabled={task.busy}
             />
-            <small id={`${fieldsId}-ref-help`}>{tr('Branch oder Tag für den neuen Lauf.', 'Branch or tag for the new run.')}</small>
+            <small id={`${fieldsId}-ref-help`}>{t('ui.hostingCiStartRun.branchOrTagForTheNewRun')}</small>
           </div>
         </div>
         <details className="hosting-ci-start__inputs">
           <summary>
             <ChevronRight size={13} className="hosting-ci-start__chevron" aria-hidden="true" />
             <SlidersHorizontal size={13} aria-hidden="true" />
-            {tr('Inputs (optional)', 'Inputs (optional)')}
+            {t('ui.hostingCiStartRun.inputsOptional')}
           </summary>
           <label htmlFor={`${fieldsId}-inputs`}>
-            Inputs (JSON)
+            {t('ui.hostingCiStartRun.inputsJson')}
             <TextField
               as="textarea"
               id={`${fieldsId}-inputs`}
@@ -106,7 +106,7 @@ export function HostingCiStartRun({
               spellCheck={false}
               disabled={task.busy}
             />
-            <small>{tr('Textwerte als JSON, z. B. {"environment": "staging"}.', 'String values as JSON, e.g. {"environment": "staging"}.')}</small>
+            <small>{t('ui.hostingCiStartRun.stringValuesAsJsonEGEnvironment')}</small>
           </label>
         </details>
         {task.error && (
@@ -116,10 +116,10 @@ export function HostingCiStartRun({
         )}
         <div className="hosting-ci-start__actions">
           <Button onClick={onClose} disabled={task.busy}>
-            {tr('Abbrechen', 'Cancel')}
+            {t('ui.common.cancel')}
           </Button>
           <Button type="submit" variant="primary" icon={task.busy ? <Loader2 size={14} className="spin" /> : <Play size={14} />} disabled={task.busy}>
-            {task.busy ? tr('Wird gestartet …', 'Starting …') : tr('Lauf starten', 'Start run')}
+            {task.busy ? t('ui.hostingCiStartRun.starting') : t('ui.hostingCiStartRun.startRun')}
           </Button>
         </div>
       </form>

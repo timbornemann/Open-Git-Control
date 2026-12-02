@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { I18nProvider, type AppLanguage } from '@/i18n';
 import { act, createElement, Fragment } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,14 +12,13 @@ import { initialRemoteTransferState, useRemoteTransferState } from './remoteTran
 
 const mocks = vi.hoisted(() => ({
   repoPath: 'D:\\Projects\\Demo',
-  language: 'en',
+  language: 'en' as AppLanguage,
   request: vi.fn(),
   scan: vi.fn(),
   refresh: vi.fn(),
   cancel: vi.fn(),
   open: vi.fn(),
 }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (de: string, en: string) => (mocks.language === 'de' ? de : en), t: (key: string) => key }) }));
 vi.mock('@/services/hostingClient', () => ({ transferClient: { request: mocks.request } }));
 vi.mock('@/services/gitClient', () => ({ gitClient: { scanPushSecrets: mocks.scan, cancelSecretScan: mocks.cancel } }));
 vi.mock('./hostingState', () => ({ useHostingState: (select: (state: unknown) => unknown) => select({ connections: [] }) }));
@@ -61,7 +61,7 @@ describe('publishing planner branches through the transfer host', () => {
   };
   const render = () =>
     act(async () => {
-      root.render(createElement(Harness));
+      root.render(createElement(I18nProvider, { language: mocks.language, children: createElement(Harness) }));
       await settle();
     });
   const start = (repoPath: string) =>
@@ -153,7 +153,7 @@ describe('publishing planner branches through the transfer host', () => {
     expect(queue.toasts).toHaveLength(1);
     expect(queue.toasts[0].isError).toBe(false);
   });
-  it.each(['en', 'de'])('explains a genuinely different repository once in %s without starting a transfer', async (language) => {
+  it.each(['en', 'de'] as const)('explains a genuinely different repository once in %s without starting a transfer', async (language) => {
     mocks.language = language;
     await render();
     await start('D:/Projects/Other');

@@ -1,7 +1,7 @@
 import { useI18n } from '@/i18n';
 
 export function useFileDetailDates() {
-  const { t, tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   const formatDate = (dateString: string) => {
     if (!dateString) return '-';
     const parsed = new Date(dateString);
@@ -28,10 +28,10 @@ export function useFileDetailDates() {
     const day = 24 * hour;
 
     if (absMs < minute) return t('generated.components.commitdetails.just_now_c80ae697');
-    if (absMs < hour) return tr('vor ' + Math.max(1, Math.round(absMs / minute)) + ' Min', Math.max(1, Math.round(absMs / minute)) + ' min ago');
-    if (absMs < day) return tr('vor ' + Math.max(1, Math.round(absMs / hour)) + ' Std', Math.max(1, Math.round(absMs / hour)) + ' h ago');
+    if (absMs < hour) return t('ui.useFileDetailDates.countMinAgo', { count: Math.max(1, Math.round(absMs / minute)) });
+    if (absMs < day) return t('ui.useFileDetailDates.countHAgo', { count: Math.max(1, Math.round(absMs / hour)) });
     const days = Math.max(1, Math.round(absMs / day));
-    return tr('vor ' + days + ' Tag' + (days === 1 ? '' : 'en'), days + ' day' + (days === 1 ? '' : 's') + ' ago');
+    return t('ui.useFileDetailDates.daysAgo', { count: days });
   };
 
   const formatBlameDate = (dateString: string) => {

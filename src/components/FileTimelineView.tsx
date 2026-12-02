@@ -15,7 +15,7 @@ type FileTimelineViewProps = {
 };
 
 export const FileTimelineView: React.FC<FileTimelineViewProps> = React.memo(({ commits, visibleCommitHashes, pathFilter = '', contextKey = '' }) => {
-  const { t, tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   const indices = useMemo(
     () => commits.map((commit, index) => (!visibleCommitHashes || visibleCommitHashes.has(commit.hash) ? index : -1)).filter((index) => index >= 0),
     [commits, visibleCommitHashes],
@@ -55,7 +55,7 @@ export const FileTimelineView: React.FC<FileTimelineViewProps> = React.memo(({ c
     return (
       <div className="file-timeline-empty" role="status">
         {commits.length
-          ? tr('Keine Commits passen zu diesen Filtern auf der ausgewählten Elternlinie.', 'No commits match these filters on the selected parent line.')
+          ? t('ui.fileTimelineView.noCommitsMatchTheseFiltersOnThe')
           : t('generated.components.filetimelineview.no_commits_found_in_repository_1449958f')}
       </div>
     );
@@ -74,12 +74,13 @@ export const FileTimelineView: React.FC<FileTimelineViewProps> = React.memo(({ c
             </span>
           </div>
           <span className="file-timeline-position">
-            Commit {position + 1} / {indices.length.toLocaleString(locale)}
+            {t('ui.fileTimelineView.commit')}
+            {position + 1} / {indices.length.toLocaleString(locale)}
           </span>
         </div>
         <input
           className="file-timeline-slider"
-          aria-label={tr('Commit auswählen', 'Select commit')}
+          aria-label={t('ui.fileTimelineView.selectCommit')}
           type="range"
           min={0}
           max={indices.length - 1}
@@ -88,12 +89,12 @@ export const FileTimelineView: React.FC<FileTimelineViewProps> = React.memo(({ c
         />
         <div className="file-timeline-playback">
           <div className="file-timeline-playback-buttons">
-            <button className="icon-btn" aria-label={tr('Zum ersten Commit', 'First commit')} onClick={() => selectPosition(0)}>
+            <button className="icon-btn" aria-label={t('ui.fileTimelineView.firstCommit')} onClick={() => selectPosition(0)}>
               <RotateCcw size={16} />
             </button>
             <button
               className="icon-btn file-timeline-play"
-              aria-label={isPlaying ? tr('Pause', 'Pause') : tr('Abspielen', 'Play')}
+              aria-label={isPlaying ? t('ui.fileTimelineView.pause') : t('ui.fileTimelineView.play')}
               onClick={() => {
                 if (!isPlaying && position >= indices.length - 1) selectPosition(0);
                 setIsPlaying(!isPlaying);
@@ -101,14 +102,14 @@ export const FileTimelineView: React.FC<FileTimelineViewProps> = React.memo(({ c
             >
               {isPlaying ? <Pause size={17} /> : <Play size={17} />}
             </button>
-            <button className="icon-btn" aria-label={tr('Zum letzten Commit', 'Last commit')} onClick={() => selectPosition(indices.length - 1)}>
+            <button className="icon-btn" aria-label={t('ui.fileTimelineView.lastCommit')} onClick={() => selectPosition(indices.length - 1)}>
               <FastForward size={16} />
             </button>
           </div>
-          <div className="file-timeline-legend" aria-label={tr('Änderungsarten', 'Change types')}>
-            <span className="is-added">{tr('Neu', 'Added')}</span>
-            <span className="is-modified">{tr('Geändert', 'Modified')}</span>
-            <span className="is-renamed">{tr('Umbenannt', 'Renamed')}</span>
+          <div className="file-timeline-legend" aria-label={t('ui.fileTimelineView.changeTypes')}>
+            <span className="is-added">{t('ui.fileTimelineView.added')}</span>
+            <span className="is-modified">{t('ui.fileTimelineView.modified')}</span>
+            <span className="is-renamed">{t('ui.fileTimelineView.renamed')}</span>
           </div>
           <label className="file-timeline-speed">
             {t('generated.components.filetimelineview.speed_805e4a3b')}

@@ -21,7 +21,7 @@ const getRepositoryName = (repoPath: string): string =>
     .pop() || 'My Program';
 
 export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ repoPath }) => {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const { setConfirmDialog } = useUIContext();
   const { onToast, triggerRefresh } = useRepositoryContext();
   const [collapsed, setCollapsed] = React.useState(false);
@@ -89,12 +89,12 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
         if (!isCurrent()) return;
         setExistingLicenseFile(null);
         setExistingNoticeFile(null);
-        onToast(loadError instanceof Error ? loadError.message : tr('Lizenz konnte nicht geprueft werden.', 'Could not check the license.'), true);
+        onToast(loadError instanceof Error ? loadError.message : t('ui.repositoryLicensePanel.couldNotCheckTheLicense'), true);
       } finally {
         if (isCurrent()) setLoading(false);
       }
     },
-    [onToast, repoPath, tr],
+    [onToast, repoPath, t],
   );
 
   React.useEffect(() => {
@@ -116,10 +116,7 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
     try {
       documents = buildLicenseDocuments(license, { copyrightHolder, programName, programDescription });
     } catch (templateError: unknown) {
-      onToast(
-        templateError instanceof Error ? templateError.message : tr('Lizenzvorlage konnte nicht erstellt werden.', 'Could not create the license template.'),
-        true,
-      );
+      onToast(templateError instanceof Error ? templateError.message : t('ui.repositoryLicensePanel.couldNotCreateTheLicenseTemplate'), true);
       return;
     }
 
@@ -133,7 +130,7 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
       const targetPath = existingLicenseAtWrite || 'LICENSE';
       const licenseResult = await gitClient.writeRepoFile(targetPath, licenseDocument.content, repoAtWrite);
       if (!licenseResult.success) {
-        onToast(licenseResult.error || tr('Lizenz konnte nicht gespeichert werden.', 'Could not save the license.'), true);
+        onToast(licenseResult.error || t('ui.repositoryLicensePanel.couldNotSaveTheLicense'), true);
         return;
       }
       licenseWritten = true;
@@ -144,11 +141,7 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
         if (!noticeResult.success) {
           triggerRefresh();
           void refreshLicensePresence(repoAtWrite);
-          onToast(
-            noticeResult.error ||
-              tr('LICENSE wurde gespeichert, aber NOTICE konnte nicht aktualisiert werden.', 'LICENSE was saved, but NOTICE could not be updated.'),
-            true,
-          );
+          onToast(noticeResult.error || t('ui.repositoryLicensePanel.licenseWasSavedButNoticeCouldNot'), true);
           return;
         }
         noticeAction = existingNoticeAtWrite ? 'updated' : 'created';
@@ -157,14 +150,7 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
         if (!noticeDeleteResult.success) {
           triggerRefresh();
           void refreshLicensePresence(repoAtWrite);
-          onToast(
-            noticeDeleteResult.error ||
-              tr(
-                'LICENSE wurde gespeichert, aber der alte NOTICE-Hinweis konnte nicht entfernt werden.',
-                'LICENSE was saved, but the old NOTICE file could not be removed.',
-              ),
-            true,
-          );
+          onToast(noticeDeleteResult.error || t('ui.repositoryLicensePanel.licenseWasSavedButTheOldNotice'), true);
           return;
         }
         noticeAction = 'removed';
@@ -174,14 +160,14 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
       void refreshLicensePresence(repoAtWrite);
       onToast(
         noticeAction === 'created'
-          ? tr('LICENSE und NOTICE wurden gespeichert.', 'LICENSE and NOTICE were saved.')
+          ? t('ui.repositoryLicensePanel.licenseAndNoticeWereSaved')
           : noticeAction === 'updated'
-            ? tr('LICENSE und NOTICE wurden aktualisiert.', 'LICENSE and NOTICE were updated.')
+            ? t('ui.repositoryLicensePanel.licenseAndNoticeWereUpdated')
             : noticeAction === 'removed'
-              ? tr('LICENSE wurde aktualisiert und NOTICE entfernt.', 'LICENSE was updated and NOTICE removed.')
+              ? t('ui.repositoryLicensePanel.licenseWasUpdatedAndNoticeRemoved')
               : existingLicenseAtWrite
-                ? tr(`${existingLicenseAtWrite} wurde ersetzt.`, `${existingLicenseAtWrite} was replaced.`)
-                : tr('LICENSE wurde hinzugefuegt.', 'LICENSE was added.'),
+                ? t('ui.repositoryLicensePanel.existingLicenseAtWriteWasReplaced', { existingLicenseAtWrite })
+                : t('ui.repositoryLicensePanel.licenseWasAdded'),
         false,
       );
     } catch (writeError: unknown) {
@@ -189,7 +175,7 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
         triggerRefresh();
         void refreshLicensePresence(repoAtWrite);
       }
-      onToast(writeError instanceof Error ? writeError.message : tr('Lizenz konnte nicht gespeichert werden.', 'Could not save the license.'), true);
+      onToast(writeError instanceof Error ? writeError.message : t('ui.repositoryLicensePanel.couldNotSaveTheLicense'), true);
     } finally {
       setApplying(false);
     }
@@ -199,36 +185,30 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
     if (existingLicenseFile) {
       setConfirmDialog({
         variant: 'confirm',
-        title: tr('Lizenz ersetzen?', 'Replace license?'),
-        message: tr(
-          `${existingLicenseFile} ist bereits vorhanden. Die gewaehlte Lizenzvorlage ersetzt ihren gesamten Inhalt.`,
-          `${existingLicenseFile} already exists. The selected license template will replace its entire content.`,
-        ),
+        title: t('ui.repositoryLicensePanel.replaceLicense'),
+        message: t('ui.repositoryLicensePanel.existingLicenseFileAlreadyExistsTheSelectedLicenseTemplate', { existingLicenseFile }),
         contextItems: [
-          { label: tr('Datei', 'File'), value: existingLicenseFile },
-          { label: tr('Neue Vorlage', 'New template'), value: LICENSE_TEMPLATE_OPTIONS.find((option) => option.value === license)?.label || license },
+          { label: t('ui.repositoryLicensePanel.file'), value: existingLicenseFile },
+          { label: t('ui.repositoryLicensePanel.newTemplate'), value: LICENSE_TEMPLATE_OPTIONS.find((option) => option.value === license)?.label || license },
           ...(requiresApplicationNotice
             ? [
                 {
-                  label: tr('Anwendungsnachweis', 'Application notice'),
-                  value: existingNoticeFile ? tr(`${existingNoticeFile} wird aktualisiert`, `${existingNoticeFile} will be updated`) : 'NOTICE',
+                  label: t('ui.repositoryLicensePanel.applicationNotice'),
+                  value: existingNoticeFile ? t('ui.repositoryLicensePanel.existingNoticeFileWillBeUpdated', { existingNoticeFile }) : 'NOTICE',
                 },
               ]
             : existingNoticeFile
               ? [
                   {
-                    label: tr('Alter Anwendungsnachweis', 'Old application notice'),
-                    value: tr(`${existingNoticeFile} wird entfernt`, `${existingNoticeFile} will be removed`),
+                    label: t('ui.repositoryLicensePanel.oldApplicationNotice'),
+                    value: t('ui.repositoryLicensePanel.existingNoticeFileWillBeRemoved', { existingNoticeFile }),
                   },
                 ]
               : []),
         ],
         irreversible: false,
-        consequences: tr(
-          'Nicht gespeicherte lokale Aenderungen an betroffenen Lizenz- und NOTICE-Dateien werden ueberschrieben oder entfernt.',
-          'Unsaved local changes in affected license and NOTICE files will be overwritten or removed.',
-        ),
-        confirmLabel: tr('Lizenz ersetzen', 'Replace license'),
+        consequences: t('ui.repositoryLicensePanel.unsavedLocalChangesInAffectedLicenseAnd'),
+        confirmLabel: t('ui.repositoryLicensePanel.replaceLicense2'),
         onConfirm: writeLicense,
       });
       return;
@@ -244,25 +224,25 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
     (requirements.requiresProgramDescription && !programDescription.trim());
 
   const summary = loading
-    ? tr('Lizenz wird geprueft...', 'Checking license...')
+    ? t('ui.repositoryLicensePanel.checkingLicense')
     : existingLicenseFile
-      ? tr(`Vorhanden: ${existingLicenseFile}`, `Present: ${existingLicenseFile}`)
-      : tr('Keine Lizenzdatei', 'No license file');
+      ? t('ui.repositoryLicensePanel.presentExistingLicenseFile', { existingLicenseFile })
+      : t('ui.repositoryLicensePanel.noLicenseFile');
 
   return (
     <RepoCard className="repo-license-card">
       <RepoCardHeader
-        title={tr('Lizenz', 'License')}
+        title={t('ui.repositoryLicensePanel.license')}
         collapsed={collapsed}
         onToggleCollapsed={() => setCollapsed((value) => !value)}
-        toggleTitle={collapsed ? tr('Lizenz anzeigen', 'Show license') : tr('Lizenz einklappen', 'Collapse license')}
+        toggleTitle={collapsed ? t('ui.repositoryLicensePanel.showLicense') : t('ui.repositoryLicensePanel.collapseLicense')}
         actions={<span className={`repo-license-indicator ${existingLicenseFile ? 'is-present' : 'is-missing'}`} title={summary} />}
       />
       {!collapsed && (
         <RepoCardContent className="repo-form-stack repo-license-content">
           <div className="repo-license-summary">{summary}</div>
           <label className="repo-form-label">
-            {tr('Vorlage', 'Template')}
+            {t('ui.repositoryLicensePanel.template')}
             <select
               className="repo-filter-input"
               value={license}
@@ -278,19 +258,19 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
           </label>
           {requirements.requiresCopyrightHolder && (
             <label className="repo-form-label">
-              {tr('Urheberrechtsinhaber', 'Copyright holder')}
+              {t('ui.repositoryLicensePanel.copyrightHolder')}
               <input
                 className="repo-filter-input"
                 value={copyrightHolder}
                 onChange={(event) => setCopyrightHolder(event.target.value)}
-                placeholder={tr('Name oder Organisation', 'Name or organization')}
+                placeholder={t('ui.repositoryLicensePanel.nameOrOrganization')}
                 disabled={loading || applying}
               />
             </label>
           )}
           {requirements.requiresProgramName && (
             <label className="repo-form-label">
-              {tr('Programmname', 'Program name')}
+              {t('ui.repositoryLicensePanel.programName')}
               <input
                 className="repo-filter-input"
                 value={programName}
@@ -301,12 +281,12 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
           )}
           {requirements.requiresProgramDescription && (
             <label className="repo-form-label">
-              {tr('Kurze Programmbeschreibung', 'Short program description')}
+              {t('ui.repositoryLicensePanel.shortProgramDescription')}
               <input
                 className="repo-filter-input"
                 value={programDescription}
                 onChange={(event) => setProgramDescription(event.target.value)}
-                placeholder={tr('Was macht dieses Programm?', 'What does this program do?')}
+                placeholder={t('ui.repositoryLicensePanel.whatDoesThisProgramDo')}
                 disabled={loading || applying}
               />
             </label>
@@ -314,22 +294,16 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
           {requiresApplicationNotice && (
             <div className="repo-license-help">
               {existingNoticeFile
-                ? tr(
-                    `${existingNoticeFile} wird mit dem Rechteinhaber aktualisiert; LICENSE bleibt der unveraenderte Originaltext.`,
-                    `${existingNoticeFile} will be updated with the copyright holder; LICENSE remains the unmodified original text.`,
-                  )
-                : tr(
-                    'Erstellt zusaetzlich NOTICE mit dem ausgefuellten Anwendungsnachweis; LICENSE bleibt der unveraenderte Originaltext.',
-                    'Also creates NOTICE with the completed application notice; LICENSE remains the unmodified original text.',
-                  )}
+                ? t('ui.repositoryLicensePanel.existingNoticeFileWillBeUpdatedWithTheCopyright', { existingNoticeFile })
+                : t('ui.repositoryLicensePanel.alsoCreatesNoticeWithTheCompletedApplication')}
             </div>
           )}
           <button className="staging-tool-btn repo-license-submit" onClick={requestWriteLicense} disabled={cannotSubmit}>
             {applying
-              ? tr('Lizenz wird gespeichert...', 'Saving license...')
+              ? t('ui.repositoryLicensePanel.savingLicense')
               : existingLicenseFile
-                ? tr('Lizenz ersetzen', 'Replace license')
-                : tr('Lizenz hinzufuegen', 'Add license')}
+                ? t('ui.repositoryLicensePanel.replaceLicense2')
+                : t('ui.repositoryLicensePanel.addLicense')}
           </button>
         </RepoCardContent>
       )}

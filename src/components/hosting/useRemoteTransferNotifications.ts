@@ -1,3 +1,4 @@
+import type { CatalogTranslateFn } from '@/i18n';
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import { useWorkflowStore } from '@/contexts/AppStateContext';
 import { useNotifications } from '@/contexts/NotificationContext';
@@ -14,12 +15,12 @@ const notificationTitle = (current: RemoteTransferState) =>
   `${current.intent?.mode === 'pull' ? 'Pull' : current.intent?.mode === 'fetch' ? 'Fetch' : 'Push'} · ${current.intent?.repoPath.split(/[\\/]/).filter(Boolean).pop() ?? ''}`;
 
 /** Progress and completion share one entry in the app's central queue. */
-export function useRemoteTransferNotifications(coordinator: RemoteTransferCoordinator, contextKey: string, tr: (de: string, en: string) => string) {
+export function useRemoteTransferNotifications(coordinator: RemoteTransferCoordinator, contextKey: string, t: CatalogTranslateFn, locale: string) {
   const notifications = useNotifications();
   const state = useRemoteTransferState();
   const jobs = useWorkflowStore((s) => s.jobs);
-  const translate = useRef(tr);
-  translate.current = tr;
+  const translate = useRef(t);
+  translate.current = t;
   const entry = useRef<{ id: number; intent: RemoteTransferState['intent']; progress: boolean; startedAt: number } | null>(null);
   const owned = useRef(new Set<number>());
   const matchesRepository = (repoPath: unknown) =>
@@ -66,10 +67,10 @@ export function useRemoteTransferNotifications(coordinator: RemoteTransferCoordi
         detail:
           [
             batch && batch.targets.length
-              ? translate.current(
-                  `${completed} von ${batch.targets.length} Zielen abgeschlossen.`,
-                  `${completed} of ${batch.targets.length} targets completed.`,
-                )
+              ? translate.current('ui.useRemoteTransferNotifications.completedOfTargetsCountTargetsCompleted', {
+                  completed,
+                  targetsCount: batch.targets.length,
+                })
               : undefined,
             secretScanFallbackDetail(current.scan?.pushScope, translate.current),
           ]
@@ -82,9 +83,9 @@ export function useRemoteTransferNotifications(coordinator: RemoteTransferCoordi
               {
                 label: current.failedPull
                   ? current.pullRecovery
-                    ? translate.current('Branch-Wiederherstellung öffnen', 'Open branch recovery')
-                    : translate.current('Pull wiederaufnehmen', 'Resume pull')
-                  : translate.current('Übertragungsergebnis öffnen', 'Open transfer result'),
+                    ? translate.current('ui.useRemoteTransferNotifications.openBranchRecovery')
+                    : translate.current('ui.useRemoteTransferNotifications.resumePull')
+                  : translate.current('ui.useRemoteTransferNotifications.openTransferResult'),
                 onClick: () => {
                   if (useRemoteTransferState.getState().intent === current.intent) coordinator.showResult();
                 },
@@ -109,13 +110,13 @@ export function useRemoteTransferNotifications(coordinator: RemoteTransferCoordi
       return;
     }
     const message = state.cancelling
-      ? translate.current('Übertragung wird abgebrochen …', 'Cancelling transfer …')
+      ? translate.current('ui.useRemoteTransferNotifications.cancellingTransfer')
       : progress ||
         (state.intent.mode === 'push'
           ? state.transferStage === 'transferring'
-            ? translate.current('Push läuft …', 'Pushing …')
-            : translate.current('Push wird vorbereitet …', 'Preparing push …')
-          : translate.current('Übertragung läuft …', 'Transfer running …'));
+            ? translate.current('ui.useRemoteTransferNotifications.pushing')
+            : translate.current('ui.useRemoteTransferNotifications.preparingPush')
+          : translate.current('ui.useRemoteTransferNotifications.transferRunning'));
     const notification: NotificationMessage = {
       title: notificationTitle(state),
       msg: message,
@@ -123,9 +124,9 @@ export function useRemoteTransferNotifications(coordinator: RemoteTransferCoordi
       kind: 'progress',
       autoHideMs: null,
       dismissible: false,
-      ...(state.transferStage === 'scanning' && !state.cancelling ? secretScanNotification(scanProgress, translate.current) : {}),
-      ...(transferProgress && !state.cancelling ? remoteTransferProgressNotification(transferProgress, translate.current) : {}),
-      actions: [{ label: translate.current('Abbrechen', 'Cancel'), onClick: () => coordinator.cancel(), disabled: state.cancelling }],
+      ...(state.transferStage === 'scanning' && !state.cancelling ? secretScanNotification(scanProgress, translate.current, locale) : {}),
+      ...(transferProgress && !state.cancelling ? remoteTransferProgressNotification(transferProgress, translate.current, locale) : {}),
+      actions: [{ label: translate.current('ui.common.cancel'), onClick: () => coordinator.cancel(), disabled: state.cancelling }],
     };
     const previous = entry.current;
     const id = previous?.intent === state.intent && notifications.update(previous.id, notification) ? previous.id : notifications.publish(notification);
@@ -136,7 +137,7 @@ export function useRemoteTransferNotifications(coordinator: RemoteTransferCoordi
       progress: true,
       startedAt: previous?.progress && previous.intent === state.intent ? previous.startedAt : Date.now(),
     };
-  }, [coordinator, notifications, state, progress, scanProgress, transferProgress]);
+  }, [coordinator, notifications, state, progress, scanProgress, transferProgress, locale]);
 
   useLayoutEffect(() => {
     const ids = owned.current;

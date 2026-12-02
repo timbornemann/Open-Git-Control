@@ -32,7 +32,7 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
     setRefresh((value) => value + 1);
   }, []);
   const notifications = useOptionalNotifications();
-  const { tr } = useI18n();
+  const { t } = useI18n();
   useEffect(() => {
     reportRef.current = report;
   }, [report]);
@@ -48,7 +48,7 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
     let cacheLoaded = false;
     let latestProgress: AnalyticsProgress | undefined;
     const parsedFilters = JSON.parse(filterKey) as AnalyticsFilters;
-    const title = tr('Statistik & Analyse', 'Statistics & analytics');
+    const title = t('ui.useRepositoryAnalytics.statisticsAnalytics');
     const publish = (message: Omit<NotificationMessage, 'isError'> & { isError?: boolean }) => {
       if (notificationId === undefined) notificationId = notifications?.publish({ title, isError: false, ...message });
       else notifications?.update(notificationId, { title, isError: false, ...message });
@@ -60,7 +60,7 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
       setRunning(false);
       publish({
         kind: 'info',
-        msg: tr('Analyse abgebrochen. Gespeicherte Ergebnisse bleiben verfügbar.', 'Analysis cancelled. Saved results remain available.'),
+        msg: t('ui.useRepositoryAnalytics.analysisCancelledSavedResultsRemainAvailable'),
         autoHideMs: 3000,
       });
     };
@@ -71,20 +71,20 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
       if (newRecords || (event.snapshot && (baseline ? event.snapshot.id !== baseline.id : cacheLoaded))) notifyProgress = true;
       if (!notifyProgress) return;
       const phase = {
-        history: tr('Historie lesen', 'Reading history'),
-        project: tr('Projektstand auswerten', 'Analyzing project tree'),
-        blame: tr('Zuletzt geänderte Zeilen zuordnen', 'Attributing last changed lines'),
-        aggregation: tr('Auswertungen zusammenstellen', 'Aggregating results'),
+        history: t('ui.useRepositoryAnalytics.readingHistory'),
+        project: t('ui.useRepositoryAnalytics.analyzingProjectTree'),
+        blame: t('ui.useRepositoryAnalytics.attributingLastChangedLines'),
+        aggregation: t('ui.useRepositoryAnalytics.aggregatingResults'),
       }[event.phase];
       publish({
         kind: 'progress',
         msg: phase,
         progress: {
           value: event.total > 0 ? (event.completed / event.total) * 100 : null,
-          label: event.total > 0 ? `${event.completed.toLocaleString()} / ${event.total.toLocaleString()}` : tr('Keine neuen Datensätze', 'No new records'),
+          label: event.total > 0 ? `${event.completed.toLocaleString()} / ${event.total.toLocaleString()}` : t('ui.useRepositoryAnalytics.noNewRecords'),
         },
         autoHideMs: null,
-        actions: [{ label: tr('Abbrechen', 'Cancel'), onClick: cancel }],
+        actions: [{ label: t('ui.common.cancel'), onClick: cancel }],
       });
     };
     setError('');
@@ -116,9 +116,9 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
     if (notifyProgress)
       publish({
         kind: 'progress',
-        msg: tr('Lokale Auswertung wird vorbereitet…', 'Preparing local analysis…'),
+        msg: t('ui.useRepositoryAnalytics.preparingLocalAnalysis'),
         autoHideMs: null,
-        actions: [{ label: tr('Abbrechen', 'Cancel'), onClick: cancel }],
+        actions: [{ label: t('ui.common.cancel'), onClick: cancel }],
       });
     const dispose = gitClient.onRepositoryAnalyticsProgress((event) => {
       if (!active || controller.signal.aborted || event.repoPath !== repoPath || event.requestId !== requestId) return;
@@ -143,8 +143,7 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
           return gitClient.refreshRepositoryAnalytics({ repoPath, filters: parsedFilters, readRequest: readRequest ?? { requestId, priority: 'speculative' } });
         });
         if (!active || controller.signal.aborted) return;
-        if (!result.success || !result.data)
-          throw new Error(result.error ?? tr('Die Analyse konnte nicht abgeschlossen werden.', 'The analysis could not be completed.'));
+        if (!result.success || !result.data) throw new Error(result.error ?? t('ui.useRepositoryAnalytics.theAnalysisCouldNotBeCompleted'));
         completed = true;
         live = true;
         // A freshly hydrated main report makes saved detail reads retryable even if its totals are unchanged.
@@ -160,7 +159,7 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
         if (!notifyProgress && !baseline) await cacheRead;
         if (!active || controller.signal.aborted) return;
         if (notifyProgress || !baseline || reportContent(baseline) !== reportContent(result.data))
-          publish({ kind: result.data.complete ? 'success' : 'info', msg: tr('Lokale Auswertung aktualisiert.', 'Local analysis updated.'), autoHideMs: 3000 });
+          publish({ kind: result.data.complete ? 'success' : 'info', msg: t('ui.useRepositoryAnalytics.localAnalysisUpdated'), autoHideMs: 3000 });
       } catch (failure) {
         if (!active || controller.signal.aborted) return;
         const message = failure instanceof Error ? failure.message : String(failure);
@@ -168,9 +167,9 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
           if (notifyProgress)
             publish({
               kind: 'progress',
-              msg: tr('Analyse wartet auf interaktive Git-Aktionen.', 'Analysis is waiting for interactive Git operations.'),
+              msg: t('ui.useRepositoryAnalytics.analysisIsWaitingForInteractiveGitOperations'),
               autoHideMs: null,
-              actions: [{ label: tr('Abbrechen', 'Cancel'), onClick: cancel }],
+              actions: [{ label: t('ui.common.cancel'), onClick: cancel }],
             });
           retryTimer = setTimeout(() => void run(), 1500);
           return;
@@ -181,12 +180,12 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
         publish({
           kind: 'error',
           isError: true,
-          msg: tr('Die lokale Auswertung konnte nicht abgeschlossen werden.', 'The local analysis could not be completed.'),
+          msg: t('ui.useRepositoryAnalytics.theLocalAnalysisCouldNotBeCompleted'),
           technicalDetails: message,
           autoHideMs: null,
           actions: [
             {
-              label: tr('Erneut versuchen', 'Retry'),
+              label: t('ui.common.retry'),
               onClick: () => {
                 setPaused(false);
                 setRefresh((value) => value + 1);
@@ -204,7 +203,7 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
       clearTimeout(retryTimer);
       if (!completed && notificationId !== undefined) notifications?.dismiss(notificationId);
     };
-  }, [repoPath, filterKey, contextKey, refreshTrigger, busy, paused, refresh, notifications, tr]);
+  }, [repoPath, filterKey, contextKey, refreshTrigger, busy, paused, refresh, notifications, t]);
   return {
     snapshot: report?.contextKey === contextKey ? report.snapshot : null,
     running,

@@ -10,7 +10,7 @@ type Props = {
 };
 
 export function CommitFileDetails({ repoPath, details, onSelectCommit, onClose }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   if (!details.selectedFile) return null;
   return (
     <FileDetailsView
@@ -31,10 +31,7 @@ export function CommitFileDetails({ repoPath, details, onSelectCommit, onClose }
         onLoadMore: details.loadMoreHistory,
         formatDate: details.formatDate,
         formatRelativeDate: details.formatRelativeDate,
-        intro: tr(
-          'Dateiverlauf inklusive neuerer Commits. Eintrag anklicken, um die Änderung zu öffnen.',
-          'File history including newer commits. Select an entry to open the change.',
-        ),
+        intro: t('ui.commitFileDetails.fileHistoryIncludingNewerCommitsSelectAn'),
         currentHash: details.normalizedHash,
       }}
       blame={{
@@ -42,7 +39,7 @@ export function CommitFileDetails({ repoPath, details, onSelectCommit, onClose }
         loading: details.blameLoading,
         error: details.blameError,
         hasMore: details.blameHasMore,
-        intro: tr('Letzte Änderung je Zeile in diesem Dateistand.', 'Last change to each line in this revision.'),
+        intro: t('ui.commitFileDetails.lastChangeToEachLineInThis'),
         variant: 'detailed',
         formatBlameDate: details.formatBlameDate,
         onLoadMore: details.loadMoreBlame,

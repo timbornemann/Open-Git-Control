@@ -7,7 +7,7 @@ import { UserNotesDialog } from './UserNotesDialog';
 import { useUserNotesStatus } from './useUserNotesStatus';
 
 export function UserNotesNotification() {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const status = useUserNotesStatus();
   const { dialogOpen, openDialog, closeDialog, cancelPendingDialog } = useNotificationDialog(1);
   const [pages, setPages] = useState<UserNoteSummaryDto[]>([]);
@@ -30,8 +30,8 @@ export function UserNotesNotification() {
       {unread.length > 0 && (
         <button
           className="icon-btn activity-user-notes-btn"
-          title={tr('Neue Nutzerhinweise', 'New user notices')}
-          aria-label={tr('Neue Nutzerhinweise', 'New user notices')}
+          title={t('ui.userNotesNotification.newUserNotices')}
+          aria-label={t('ui.userNotesNotification.newUserNotices')}
           onClick={() => {
             setPages(unread);
             openDialog();

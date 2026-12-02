@@ -15,7 +15,7 @@ import '@/styles/planner-work.css';
 
 function WorkflowDialog({ target, onChanged }: { target: PlannerWorkDialogTarget; onChanged(): void }) {
   const { data } = useProjectPlanner();
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const close = usePlannerWorkDialogState((state) => state.close);
   const reportedBranch = useGitStore((state) => state.currentBranch);
   const [checkedOutBranch, setCheckedOutBranch] = useState<string>();
@@ -52,9 +52,9 @@ function WorkflowDialog({ target, onChanged }: { target: PlannerWorkDialogTarget
     <DialogFrame
       open={!suspended}
       initialFocusRef={initialFocusRef}
-      title={creatingPr ? tr('PR erstellen', 'Create PR') : tr('Aufgaben-Workflow', 'Task workflow')}
+      title={creatingPr ? t('ui.plannerWorkDialog.createPr') : t('ui.plannerWorkDialog.taskWorkflow')}
       onClose={creatingPr ? () => setCreatingPr(false) : close}
-      cancelLabel={creatingPr ? tr('Zur Übersicht', 'Back to overview') : target.onNavigate ? tr('Zur Aufgabe', 'Back to item') : tr('Schließen', 'Close')}
+      cancelLabel={creatingPr ? t('ui.plannerWorkDialog.backToOverview') : target.onNavigate ? t('ui.plannerWorkDialog.backToItem') : t('ui.common.close')}
     >
       <PlannerWorkPanel
         repoPath={target.repoPath}

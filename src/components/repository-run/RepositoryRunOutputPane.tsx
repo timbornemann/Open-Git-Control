@@ -23,7 +23,7 @@ const EntryIcon = ({ kind }: { kind: RunConsoleEntry['kind'] }) =>
   );
 
 export function RepositoryRunOutputPane({ lines, entries, focusSequence, repoPath, onOpenFile }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [mode, setMode] = useState<'structured' | 'plain'>('structured');
   const [filter, setFilter] = useState<'all' | 'warning' | 'error'>('all');
   const [following, setFollowing] = useState(true);
@@ -53,30 +53,30 @@ export function RepositoryRunOutputPane({ lines, entries, focusSequence, repoPat
   return (
     <div className="repository-run-console__pane">
       <div className="repository-run-console__output-tools">
-        <div className="repository-run-console__view-switch" aria-label={tr('Ausgabedarstellung', 'Output view')}>
+        <div className="repository-run-console__view-switch" aria-label={t('ui.repositoryRunOutputPane.outputView')}>
           <button aria-pressed={mode === 'structured'} onClick={() => setMode('structured')}>
-            {tr('Aufbereitet', 'Structured')}
+            {t('ui.repositoryRunOutputPane.structured')}
           </button>
           <button aria-pressed={mode === 'plain'} onClick={() => setMode('plain')}>
-            {tr('Textausgabe', 'Plain text')}
+            {t('ui.repositoryRunOutputPane.plainText')}
           </button>
         </div>
         <label className="repository-run-console__filter">
-          <span>{tr('Anzeigen', 'Show')}</span>
+          <span>{t('ui.repositoryRunOutputPane.show')}</span>
           <select
             className="ui-field"
-            aria-label={tr('Ausgabe filtern', 'Filter output')}
+            aria-label={t('ui.repositoryRunOutputPane.filterOutput')}
             value={filter}
             onChange={(event) => setFilter(event.target.value as typeof filter)}
           >
-            <option value="all">{tr('Alle Meldungen', 'All messages')}</option>
-            <option value="warning">{tr('Warnungen', 'Warnings')}</option>
-            <option value="error">{tr('Fehler', 'Errors')}</option>
+            <option value="all">{t('ui.repositoryRunOutputPane.allMessages')}</option>
+            <option value="warning">{t('ui.repositoryRunOutputPane.warnings')}</option>
+            <option value="error">{t('ui.repositoryRunOutputPane.errors')}</option>
           </select>
         </label>
         <label className="repository-run-console__wrap">
           <input type="checkbox" checked={wrap} onChange={(event) => setWrap(event.target.checked)} />
-          {tr('Zeilenumbruch', 'Wrap lines')}
+          {t('ui.repositoryRunOutputPane.wrapLines')}
         </label>
         <button
           className="staging-tool-btn repository-run-console__follow"
@@ -89,7 +89,7 @@ export function RepositoryRunOutputPane({ lines, entries, focusSequence, repoPat
           }
         >
           <ChevronsDown size={13} />
-          {tr('Ausgabe folgen', 'Follow output')}
+          {t('ui.repositoryRunOutputPane.followOutput')}
         </button>
       </div>
       <div
@@ -100,11 +100,11 @@ export function RepositoryRunOutputPane({ lines, entries, focusSequence, repoPat
           if (element) setFollowing(!explicitlyPaused.current && element.scrollHeight - element.scrollTop - element.clientHeight < 40);
         }}
         tabIndex={0}
-        aria-label={tr('Konsolenausgabe', 'Console output')}
+        aria-label={t('ui.repositoryRunOutputPane.consoleOutput')}
       >
         {(mode === 'structured' ? shownEntries.length : shownLines.length) === 0 && (
           <p className="repository-run-console__empty">
-            {lines.length ? tr('Keine passenden Meldungen.', 'No matching messages.') : tr('Warte auf Ausgabe…', 'Waiting for output…')}
+            {lines.length ? t('ui.repositoryRunOutputPane.noMatchingMessages') : t('ui.repositoryRunOutputPane.waitingForOutput')}
           </p>
         )}
         {mode === 'plain' ? (
@@ -131,7 +131,7 @@ export function RepositoryRunOutputPane({ lines, entries, focusSequence, repoPat
                   {entry.tool && <span className="repository-run-console__tool">{entry.tool}</span>}
                   <code>
                     {entry.group === 'watch' ? (
-                      tr(`${entry.count} Pfade werden auf Änderungen überwacht`, `Watching ${entry.count} paths for changes`)
+                      t('ui.repositoryRunOutputPane.watchingCountPathsForChanges', { count: entry.count })
                     ) : (
                       <RepositoryRunLinkedText text={entry.text} repoPath={repoPath} onOpenFile={onOpenFile} />
                     )}
@@ -142,10 +142,10 @@ export function RepositoryRunOutputPane({ lines, entries, focusSequence, repoPat
                   <details>
                     <summary>
                       {entry.group === 'watch'
-                        ? tr('Pfade anzeigen', 'Show paths')
+                        ? t('ui.repositoryRunOutputPane.showPaths')
                         : entry.group === 'progress'
-                          ? tr('Verlauf', 'Updates')
-                          : tr('Details', 'Details')}{' '}
+                          ? t('ui.repositoryRunOutputPane.updates')
+                          : t('ui.repositoryRunOutputPane.details')}{' '}
                       ({entry.details.length})
                     </summary>
                     <pre>

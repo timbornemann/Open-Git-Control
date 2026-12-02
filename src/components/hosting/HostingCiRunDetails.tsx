@@ -34,7 +34,7 @@ const formatArtifactSize = (size: number, locale: string) => {
 };
 
 function CiArtifact({ artifact, busy, onDownload }: { artifact: HostingArtifact; busy: boolean; onDownload: (id: string) => void }) {
-  const { tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   return (
     <div className="hosting-ci-artifact">
@@ -45,18 +45,18 @@ function CiArtifact({ artifact, busy, onDownload }: { artifact: HostingArtifact;
           {artifact.size !== undefined && formatArtifactSize(artifact.size, locale)}
           {artifact.expiresAt && (
             <span>
-              {tr('Verfügbar bis', 'Available until')} {formatDateTime(artifact.expiresAt, locale, { dateStyle: 'short', timeStyle: 'short' })}
+              {t('ui.hostingCiRunDetails.availableUntil')} {formatDateTime(artifact.expiresAt, locale, { dateStyle: 'short', timeStyle: 'short' })}
             </span>
           )}
         </span>
       </div>
       {artifact.downloadable ? (
         <Button size="xs" icon={<Download size={13} />} disabled={busy} onClick={() => onDownload(artifact.id)}>
-          {tr('Herunterladen', 'Download')}
+          {t('ui.hostingCiRunDetails.download')}
         </Button>
       ) : artifact.htmlUrl ? (
         <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(artifact.htmlUrl!)}>
-          {tr('Im Browser öffnen', 'Open in browser')}
+          {t('ui.hostingCiRunDetails.openInBrowser')}
         </Button>
       ) : null}
     </div>
@@ -82,7 +82,7 @@ export function HostingCiRunDetails({
   onDownload,
   onManualJob,
 }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const titleId = useId();
   const active = isHostingRunActive(run);
@@ -100,16 +100,16 @@ export function HostingCiRunDetails({
         <div className="hosting-ci-detail__actions">
           <HostingStateBadge state={run.conclusion ?? run.status} />
           <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(run.htmlUrl)}>
-            {tr('Im Browser öffnen', 'Open in browser')}
+            {t('ui.hostingCiRunDetails.openInBrowser')}
           </Button>
           {capabilities.cancelRun && active && (
             <Button size="xs" variant="danger" icon={<Square size={12} />} disabled={actionBusy} onClick={onCancel}>
-              {tr('Abbrechen', 'Cancel')}
+              {t('ui.common.cancel')}
             </Button>
           )}
           {capabilities.retryRun && !active && (
             <Button size="xs" icon={<RotateCw size={13} />} disabled={actionBusy} onClick={onRetry}>
-              {tr('Wiederholen', 'Retry')}
+              {t('ui.hostingCiRunDetails.retry')}
             </Button>
           )}
         </div>
@@ -117,7 +117,7 @@ export function HostingCiRunDetails({
       <section className="hosting-ci-section">
         <h4>
           <Layers size={14} aria-hidden="true" />
-          {capabilities.jobs ? 'Jobs' : 'Steps'}
+          {capabilities.jobs ? t('ui.hostingCiRunDetails.jobs') : t('ui.hostingCiRunDetails.steps2')}
           {jobs.items.length > 0 && <span>{jobs.items.length}</span>}
         </h4>
         {jobs.items.map((job) => (
@@ -126,13 +126,13 @@ export function HostingCiRunDetails({
         {!jobs.items.length && !busy && !error && (
           <p className="hosting-ci-help">
             {capabilities.jobs || capabilities.steps
-              ? tr('Keine Jobs oder Steps für diesen Lauf vorhanden.', 'No jobs or steps for this run.')
-              : tr('Diese Server-API bietet keine Jobdetails an.', 'This server API does not provide job details.')}
+              ? t('ui.hostingCiRunDetails.noJobsOrStepsForThisRun')
+              : t('ui.hostingCiRunDetails.thisServerApiDoesNotProvideJob')}
           </p>
         )}
         {jobs.nextCursor && (
           <Button size="xs" disabled={busy} onClick={onMoreJobs}>
-            {tr('Weitere Jobs laden', 'Load more jobs')}
+            {t('ui.hostingCiRunDetails.loadMoreJobs')}
           </Button>
         )}
       </section>
@@ -140,47 +140,43 @@ export function HostingCiRunDetails({
         <div className="hosting-ci-log-actions">
           {capabilities.runLogs && (
             <Button size="xs" icon={<FileText size={13} />} disabled={busy} onClick={() => onLog()}>
-              {tr('Lauf-Logs laden', 'Load run logs')}
+              {t('ui.hostingCiRunDetails.loadRunLogs')}
             </Button>
           )}
-          {!capabilities.logs && !capabilities.runLogs && (
-            <p className="hosting-ci-help">
-              {tr('Diese Server-API bietet keine Logs an. Logs im Browser öffnen.', 'This server API does not provide logs. Open logs in the browser.')}
-            </p>
-          )}
+          {!capabilities.logs && !capabilities.runLogs && <p className="hosting-ci-help">{t('ui.hostingCiRunDetails.thisServerApiDoesNotProvideLogs')}</p>}
         </div>
       )}
       {log && <CiLog log={log} name={logName} url={run.htmlUrl} busy={busy} onMore={onMoreLog} />}
       <section className="hosting-ci-section hosting-ci-artifacts">
         <h4>
           <Box size={14} aria-hidden="true" />
-          {tr('Artefakte', 'Artifacts')}
+          {t('ui.hostingCiRunDetails.artifacts')}
           {artifacts.items.length > 0 && <span>{artifacts.items.length}</span>}
         </h4>
         {artifacts.items.map((artifact) => (
           <CiArtifact key={artifact.id} artifact={artifact} busy={busy} onDownload={onDownload} />
         ))}
         {!artifacts.items.length && capabilities.artifacts && !busy && !error && (
-          <p className="hosting-ci-help">{tr('Keine Artefakte für diesen Lauf vorhanden.', 'No artifacts for this run.')}</p>
+          <p className="hosting-ci-help">{t('ui.hostingCiRunDetails.noArtifactsForThisRun')}</p>
         )}
         {!capabilities.artifacts && (
           <div className="hosting-ci-unavailable">
-            <p className="hosting-ci-help">{tr('Artefakte sind über diese API nicht verfügbar.', 'Artifacts are unavailable through this API.')}</p>
+            <p className="hosting-ci-help">{t('ui.hostingCiRunDetails.artifactsAreUnavailableThroughThisApi')}</p>
             <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(run.htmlUrl)}>
-              {tr('Im Browser öffnen', 'Open in browser')}
+              {t('ui.hostingCiRunDetails.openInBrowser')}
             </Button>
           </div>
         )}
         {artifacts.nextCursor && (
           <Button size="xs" disabled={busy} onClick={onMoreArtifacts}>
-            {tr('Weitere Artefakte laden', 'Load more artifacts')}
+            {t('ui.hostingCiRunDetails.loadMoreArtifacts')}
           </Button>
         )}
       </section>
       {busy && (
         <p className="hosting-ci-loading" role="status">
           <Loader2 size={15} className="spin" aria-hidden="true" />
-          {tr('Lauf wird aktualisiert …', 'Updating run …')}
+          {t('ui.hostingCiRunDetails.updatingRun')}
         </p>
       )}
       {error && (
@@ -193,29 +189,27 @@ export function HostingCiRunDetails({
 }
 
 function CiLog({ log, name, url, busy, onMore }: { log: HostingLog; name: string; url: string; busy: boolean; onMore: () => void }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   return (
-    <section className="hosting-ci-log" aria-label={tr('Lauf-Logs', 'Run logs')}>
+    <section className="hosting-ci-log" aria-label={t('ui.hostingCiRunDetails.runLogs')}>
       <header>
         <FileText size={14} aria-hidden="true" />
-        <h4>Logs</h4>
+        <h4>{t('ui.hostingCiRunDetails.logs')}</h4>
         <span>{name}</span>
         <Button size="xs" variant="ghost" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(url)}>
-          {tr('Im Browser öffnen', 'Open in browser')}
+          {t('ui.hostingCiRunDetails.openInBrowser')}
         </Button>
       </header>
       <pre className="hosting-log" tabIndex={0}>
-        {log.text || tr('Das Log enthält noch keine Ausgabe.', 'The log has no output yet.')}
+        {log.text || t('ui.hostingCiRunDetails.theLogHasNoOutputYet')}
       </pre>
       {(log.truncated || log.nextCursor) && (
         <footer>
-          {log.truncated && (
-            <span>{tr('Log gekürzt. Weitere Teile nachladen oder im Browser öffnen.', 'Log truncated. Load more or open it in the browser.')}</span>
-          )}
+          {log.truncated && <span>{t('ui.hostingCiRunDetails.logTruncatedLoadMoreOrOpenIt')}</span>}
           {log.nextCursor && (
             <Button size="xs" disabled={busy} onClick={onMore}>
-              {tr('Weitere Logs laden', 'Load more logs')}
+              {t('ui.hostingCiRunDetails.loadMoreLogs')}
             </Button>
           )}
         </footer>
@@ -232,7 +226,7 @@ function CiJob({
   onLog,
   onManualJob,
 }: { job: HostingJob } & Pick<Props, 'capabilities' | 'busy' | 'actionBusy' | 'onLog' | 'onManualJob'>) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   return (
     <div className="hosting-job">
@@ -243,17 +237,17 @@ function CiJob({
         <div className="hosting-job__actions">
           {capabilities.logs && (
             <Button icon={<FileText size={13} />} size="xs" disabled={busy} onClick={() => onLog(job.id)}>
-              Logs
+              {t('ui.hostingCiRunDetails.logs')}
             </Button>
           )}
           {job.htmlUrl && (
             <Button size="xs" variant="ghost" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(job.htmlUrl)}>
-              {tr('Öffnen', 'Open')}
+              {t('ui.common.open')}
             </Button>
           )}
           {job.status === 'manual' && capabilities.dispatch && (
             <Button size="xs" icon={<Play size={13} />} disabled={actionBusy} onClick={() => onManualJob(job.id)}>
-              {tr('Manuellen Job starten', 'Start manual job')}
+              {t('ui.hostingCiRunDetails.startManualJob')}
             </Button>
           )}
         </div>
@@ -262,7 +256,7 @@ function CiJob({
         <details className="hosting-job__steps">
           <summary>
             <ChevronRight size={13} className="hosting-job__chevron" aria-hidden="true" />
-            {tr('Schritte', 'Steps')}
+            {t('ui.hostingCiRunDetails.steps')}
             <span>{job.steps.length}</span>
           </summary>
           <ol>

@@ -2,7 +2,7 @@ import { useI18n } from '@/i18n';
 import { inputClass, SettingsField, SettingsSection, SettingsSwitch, type SettingsSectionProps } from './SettingsSectionPrimitives';
 
 export const SettingsSecuritySection = ({ settings, onUpdateSettings, variant }: SettingsSectionProps) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   return (
     <div className={variant === 'sidebar' ? 'ssc-root' : 'settings-grid'}>
       <SettingsSection group="safeguards" variant={variant}>
@@ -21,7 +21,7 @@ export const SettingsSecuritySection = ({ settings, onUpdateSettings, variant }:
         <SettingsSwitch
           variant={variant}
           checked={settings.secretScanBeforeCommitEnabled}
-          label={tr('Secret-Scan vor Commit', 'Secret scan before commit')}
+          label={t('ui.settingsSecuritySection.secretScanBeforeCommit')}
           onChange={(checked) => void onUpdateSettings({ secretScanBeforeCommitEnabled: checked })}
         />
         <SettingsSwitch
@@ -66,12 +66,7 @@ export const SettingsSecuritySection = ({ settings, onUpdateSettings, variant }:
         </SettingsField>
       </SettingsSection>
       <SettingsSection group="allowlist" variant={variant}>
-        <p>
-          {tr(
-            'Allowlist-Ausnahmen werden pro Repository unter .Open-Git-Control/secret-scan-allowlist.txt gespeichert. Öffne die Secret-Scan-Allowlist über das Repository-Menü.',
-            'Allowlist exceptions are stored per repository in .Open-Git-Control/secret-scan-allowlist.txt. Open the secret-scan allowlist from the repository menu.',
-          )}
-        </p>
+        <p>{t('ui.settingsSecuritySection.allowlistExceptionsAreStoredPerRepositoryIn')}</p>
       </SettingsSection>
     </div>
   );

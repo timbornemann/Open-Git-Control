@@ -36,7 +36,7 @@ export const useRepositoryCloneWorkflow = ({ onRepoCloned, setActiveTab, t }: Pa
         let path: string;
         if (options.connectionId) {
           const repository = await hostingClient.request('resolveRepository', { connectionId: options.connectionId, url: cloneSource });
-          if (!repository) throw new Error('The repository URL does not belong to the selected hosting account or is unavailable.');
+          if (!repository) throw new Error(t('ui.useRepositoryCloneWorkflow.theRepositoryUrlDoesNotBelongTo'));
           const result = await hostingClient.request('clone', {
             repository: repository.ref,
             targetDir,

@@ -39,7 +39,7 @@ export function FileViewer({
   onNavigationGuardChange,
   onRequestChange,
 }: FileViewerProps) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const shortcuts = useKeyboardShortcuts();
   const showToast = useAppToast();
   const [localRequest, setLocalRequest] = useState<{ original: FileViewerRequest; next: FileViewerRequest } | null>(null);
@@ -56,8 +56,8 @@ export function FileViewer({
   }, [onRepoChanged]);
   const saved = useCallback(() => {
     refreshed();
-    showToast(source === 'staged' ? tr('Staging gespeichert.', 'Staging saved.') : tr('Arbeitsdatei gespeichert.', 'Working file saved.'), false);
-  }, [refreshed, showToast, source, tr]);
+    showToast(source === 'staged' ? t('ui.fileViewer.stagingSaved') : t('ui.fileViewer.workingFileSaved'), false);
+  }, [refreshed, showToast, source, t]);
   const reportError = useCallback((message: string) => showToast(message, true), [showToast]);
   const document = useFileDocument(context, localRefresh + refreshTrigger, saved, reportError);
   const textFile = document.preview?.kind === 'text';
@@ -107,21 +107,21 @@ export function FileViewer({
   };
   const sourceLabel =
     source === 'staged'
-      ? tr('Git-Index · Staging', 'Git index · Staging')
+      ? t('ui.fileViewer.gitIndexStaging')
       : source === 'commit'
-        ? `${tr('Commit', 'Commit')} ${commitHash?.slice(0, 10)} · ${tr('schreibgeschützt', 'read-only')}`
-        : tr('Arbeitsdatei', 'Working file');
+        ? `${t('ui.fileViewer.commit')} ${commitHash?.slice(0, 10)} · ${t('ui.fileViewer.readOnly')}`
+        : t('ui.fileViewer.workingFile');
   const tabs: Array<{ id: FileViewerTab; label: string; available: boolean }> = [
-    { id: 'text', label: 'Text', available: true },
-    { id: 'diff', label: 'Diff', available: true },
+    { id: 'text', label: t('ui.fileViewer.text'), available: true },
+    { id: 'diff', label: t('ui.fileViewer.diff'), available: true },
     {
       id: 'preview',
-      label: tr('Vorschau', 'Preview'),
+      label: t('ui.fileViewer.preview'),
       available: hasPreview,
     },
-    { id: 'table', label: tr('Tabelle', 'Table'), available: textFile && isCsvFilePath(path) },
-    { id: 'history', label: 'History', available: true },
-    { id: 'blame', label: 'Blame', available: textFile },
+    { id: 'table', label: t('ui.fileViewer.table'), available: textFile && isCsvFilePath(path) },
+    { id: 'history', label: t('ui.fileViewer.history'), available: true },
+    { id: 'blame', label: t('ui.fileViewer.blame'), available: textFile },
   ];
   return (
     <div
@@ -176,20 +176,15 @@ export function FileViewer({
               onClick={() => void document.save()}
             >
               <Save size={15} />
-              {source === 'staged' ? tr('Staging speichern', 'Save staging') : tr('Arbeitsdatei speichern', 'Save working file')}
+              {source === 'staged' ? t('ui.fileViewer.saveStaging') : t('ui.fileViewer.saveWorkingFile')}
             </button>
           )}
-          <button
-            data-tutorial="close-file"
-            className="working-file-viewer__button"
-            aria-label={tr('Datei schließen', 'Close file')}
-            onClick={navigation.close}
-          >
+          <button data-tutorial="close-file" className="working-file-viewer__button" aria-label={t('ui.fileViewer.closeFile')} onClick={navigation.close}>
             <X size={15} />
           </button>
         </div>
       </div>
-      <div className="file-viewer-tabs" role="tablist" aria-label={tr('Dateiansichten', 'File views')}>
+      <div className="file-viewer-tabs" role="tablist" aria-label={t('ui.fileViewer.fileViews')}>
         {tabs
           .filter((item) => item.available)
           .map((item) => (
@@ -234,7 +229,7 @@ export function FileViewer({
           encoding={document.encoding}
           lineEnding={document.lineEnding}
           modifiedAt={document.preview?.modifiedAt}
-          tr={tr}
+          t={t}
         />
       )}
     </div>

@@ -1,3 +1,4 @@
+import type { CatalogTranslateFn } from '@/i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { ConfirmDialogState } from '@/app/state/contracts';
 import type { PlannerProject } from '@/types/projectPlanner';
@@ -10,7 +11,7 @@ type UseRepositoryProjectPromptParams = {
   loading: boolean;
   error: string | null;
   setConfirmDialog: (state: ConfirmDialogState | null) => void;
-  tr: (deText: string, enText: string) => string;
+  t: CatalogTranslateFn;
   onConfirmRepositoryProject: (repoPath: string) => Promise<boolean>;
 };
 
@@ -23,7 +24,7 @@ export const useRepositoryProjectPrompt = ({
   loading,
   error,
   setConfirmDialog,
-  tr,
+  t,
   onConfirmRepositoryProject,
 }: UseRepositoryProjectPromptParams) => {
   const [plannerEntry, setPlannerEntry] = useState({ id: 0, repoPath: null as string | null });
@@ -66,18 +67,12 @@ export const useRepositoryProjectPrompt = ({
     repositoryPromptOpenEntryRef.current = entryId;
     setConfirmDialog({
       variant: 'confirm',
-      title: tr('Repository zur Projektplanung hinzufuegen?', 'Add repository to project planning?'),
-      message: tr(
-        'Fuer dieses Repository gibt es noch kein Planungsprojekt. Moechtest du es jetzt zur Projektplanung hinzufuegen?',
-        'This repository does not have a planning project yet. Would you like to add it to project planning now?',
-      ),
-      contextItems: [{ label: tr('Repository', 'Repository'), value: repoPath }],
+      title: t('ui.useRepositoryProjectPrompt.addRepositoryToProjectPlanning'),
+      message: t('ui.useRepositoryProjectPrompt.thisRepositoryDoesNotHaveAPlanning'),
+      contextItems: [{ label: t('ui.useRepositoryProjectPrompt.repository'), value: repoPath }],
       irreversible: false,
-      consequences: tr(
-        'Ohne Bestaetigung wird kein Planungsprojekt angelegt. Du kannst es beim naechsten Wechsel in die Projektplanung erneut hinzufuegen.',
-        'No planning project will be created without confirmation. You can add it the next time you open project planning.',
-      ),
-      confirmLabel: tr('Projekt hinzufuegen', 'Add project'),
+      consequences: t('ui.useRepositoryProjectPrompt.noPlanningProjectWillBeCreatedWithout'),
+      confirmLabel: t('ui.useRepositoryProjectPrompt.addProject'),
       onConfirm: async () => {
         repositoryPromptOpenEntryRef.current = 0;
         await onConfirmRepositoryProject(repoPath);
@@ -88,5 +83,5 @@ export const useRepositoryProjectPrompt = ({
         }
       },
     });
-  }, [error, loading, onConfirmRepositoryProject, plannerActive, plannerEntry, projects, setConfirmDialog, tr]);
+  }, [error, loading, onConfirmRepositoryProject, plannerActive, plannerEntry, projects, setConfirmDialog, t]);
 };

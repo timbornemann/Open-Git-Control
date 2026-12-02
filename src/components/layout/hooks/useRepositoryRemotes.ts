@@ -64,7 +64,7 @@ export const useRepositoryRemotes = ({ activeRepo, refreshTrigger, language, run
   const remotes = preview?.remotes || loadedRemotes;
   const hasRemoteOrigin = preview?.hasOrigin ?? loadedHasOrigin;
   const remotesRepositoryPath = preview ? activeRepo : loadedRepoPath;
-  const { t, tr } = useLanguageTranslations(language);
+  const { t } = useLanguageTranslations(language);
   const activeRepoRef = useRef(activeRepo);
 
   useLayoutEffect(() => {
@@ -128,9 +128,8 @@ export const useRepositoryRemotes = ({ activeRepo, refreshTrigger, language, run
       buildAddRemoteDialog({
         activeRepo,
         t,
-        tr,
         onAdd: async (name, url) => {
-          await runRemoteMutation(repoAtDialogOpen, gitClient.buildAddRemoteArgs(name, url), tr(`Remote "${name}" hinzugefügt.`, `Added remote "${name}".`));
+          await runRemoteMutation(repoAtDialogOpen, gitClient.buildAddRemoteArgs(name, url), t('ui.useRepositoryRemotes.addedRemoteName', { name }));
         },
       }),
     );
@@ -143,12 +142,11 @@ export const useRepositoryRemotes = ({ activeRepo, refreshTrigger, language, run
         activeRepo,
         remoteName,
         t,
-        tr,
         onRemove: async () => {
           await runRemoteMutation(
             repoAtDialogOpen,
             gitClient.buildRemoveRemoteArgs(remoteName),
-            tr(`Remote "${remoteName}" entfernt.`, `Removed remote "${remoteName}".`),
+            t('ui.useRepositoryRemotes.removedRemoteRemoteName', { remoteName }),
           );
         },
       }),
@@ -161,12 +159,11 @@ export const useRepositoryRemotes = ({ activeRepo, refreshTrigger, language, run
       buildRenameRemoteDialog({
         remoteName,
         t,
-        tr,
         onRename: async (newName) => {
           await runRemoteMutation(
             repoAtDialogOpen,
             gitClient.buildRenameRemoteArgs(remoteName, newName),
-            tr(`Remote umbenannt: "${remoteName}" -> "${newName}".`, `Renamed remote: "${remoteName}" -> "${newName}".`),
+            t('ui.useRepositoryRemotes.renamedRemoteRemoteNameNewName', { remoteName, newName }),
           );
         },
       }),
@@ -180,12 +177,11 @@ export const useRepositoryRemotes = ({ activeRepo, refreshTrigger, language, run
         remoteName,
         currentUrl,
         t,
-        tr,
         onSetUrl: async (url) => {
           await runRemoteMutation(
             repoAtDialogOpen,
             gitClient.buildSetRemoteUrlArgs(remoteName, url),
-            tr(`URL für "${remoteName}" aktualisiert.`, `Updated URL for "${remoteName}".`),
+            t('ui.useRepositoryRemotes.updatedUrlForRemoteName', { remoteName }),
           );
         },
       }),

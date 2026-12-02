@@ -39,7 +39,7 @@ type PushWithoutOriginParams = {
 
 export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh, setConfirmDialog, setGitActionToast }: Params) => {
   const activeRepoRef = useRef<string | null>(workspace.activeRepo);
-  const { t, tr } = useLanguageTranslations(settings.language as AppLanguage);
+  const { t } = useLanguageTranslations(settings.language as AppLanguage);
   const isStillActiveRepo = useCallback((repoPath: string | null) => Boolean(repoPath && activeRepoRef.current === repoPath), []);
   useLayoutEffect(() => {
     activeRepoRef.current = workspace.activeRepo;
@@ -83,10 +83,7 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
       setConfirmDialog({
         variant: 'confirm',
         title: t('generated.components.layout.workflows.useremoterecoveryworkflow.remote_access_failed_9a3129df'),
-        message: tr(
-          'Git konnte den gewählten Endpunkt nicht verwenden. Konto, Berechtigungen und Remote-URL prüfen.',
-          'Git could not use the selected endpoint. Check the account, permissions, and remote URL.',
-        ),
+        message: t('ui.useRemoteRecoveryWorkflow.gitCouldNotUseTheSelectedEndpoint'),
         contextItems: shortError ? [{ label: t('generated.components.layout.workflows.useremoterecoveryworkflow.git_error_91da27d4'), value: shortError }] : [],
         irreversible: false,
         consequences: t(
@@ -100,7 +97,7 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
       });
       return true;
     },
-    [isStillActiveRepo, openRemoteSetupRecovery, setConfirmDialog, t, tr],
+    [isStillActiveRepo, openRemoteSetupRecovery, setConfirmDialog, t],
   );
 
   const maybeRecoverRemoteSetup = useCallback(
@@ -149,15 +146,12 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
       workspace.setActiveTab('repo');
       requestRemoteTransfer({ repoPath: repoAtStart, mode: 'remotes' });
       setGitActionToast({
-        msg: tr(
-          'Noch kein Remote eingerichtet. Ein Git-Ziel hinzufügen und das Konto auswählen.',
-          'No remote is configured. Add a Git endpoint and select its account.',
-        ),
+        msg: t('ui.useRemoteRecoveryWorkflow.noRemoteIsConfiguredAddAGit'),
         isError: false,
       });
       return true;
     },
-    [isStillActiveRepo, setGitActionToast, tr, workspace],
+    [isStillActiveRepo, setGitActionToast, t, workspace],
   );
 
   return {

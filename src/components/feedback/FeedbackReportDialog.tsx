@@ -23,7 +23,7 @@ type Props = {
 };
 
 export function FeedbackReportDialog({ request, onClose, onReported }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const draft = useFeedbackReportDraft(request);
   const delivery = useFeedbackReportDelivery((issue) => onReported(request.toastId, issue));
@@ -37,14 +37,14 @@ export function FeedbackReportDialog({ request, onClose, onReported }: Props) {
       <DialogFrame
         key="result"
         open
-        title={tr('Bericht erstellt', 'Report created')}
+        title={t('ui.feedbackReportDialog.reportCreated')}
         onClose={onClose}
         onConfirm={() => void delivery.openCreatedIssue()}
         confirmDisabled={delivery.busy}
-        confirmLabel={tr(`Issue #${delivery.result.issueNumber} öffnen`, `Open issue #${delivery.result.issueNumber}`)}
-        cancelLabel={tr('Schließen', 'Close')}
+        confirmLabel={t('ui.feedbackReportDialog.openIssueIssueNumber', { issueNumber: delivery.result.issueNumber })}
+        cancelLabel={t('ui.common.close')}
       >
-        <p className="dialog-message">{tr('Das GitHub-Issue wurde erfolgreich erstellt.', 'The GitHub issue was created successfully.')}</p>
+        <p className="dialog-message">{t('ui.feedbackReportDialog.theGitHubIssueWasCreatedSuccessfully')}</p>
         {error}
       </DialogFrame>
     );
@@ -54,18 +54,13 @@ export function FeedbackReportDialog({ request, onClose, onReported }: Props) {
       <DialogFrame
         key="opened"
         open
-        title={tr('GitHub-Formular geöffnet', 'GitHub form opened')}
+        title={t('ui.feedbackReportDialog.gitHubFormOpened')}
         onClose={onClose}
         onConfirm={onClose}
-        confirmLabel={tr('Fertig', 'Done')}
-        cancelLabel={tr('Schließen', 'Close')}
+        confirmLabel={t('ui.feedbackReportDialog.done')}
+        cancelLabel={t('ui.common.close')}
       >
-        <p className="dialog-message">
-          {tr(
-            'Das vorausgefüllte Formular wurde im Browser geöffnet. Prüfe die Angaben und sende die Meldung dort ab. Diagnosedaten wurden nicht in die URL übernommen.',
-            'The prefilled form was opened in your browser. Review and submit the report there. Diagnostics were not included in the URL.',
-          )}
-        </p>
+        <p className="dialog-message">{t('ui.feedbackReportDialog.thePrefilledFormWasOpenedInYour')}</p>
       </DialogFrame>
     );
 
@@ -74,19 +69,19 @@ export function FeedbackReportDialog({ request, onClose, onReported }: Props) {
       <DialogFrame
         key={`review-${delivery.review.preview.delivery}`}
         open
-        title={tr('Meldung überprüfen', 'Review report')}
+        title={t('ui.feedbackReportDialog.reviewReport')}
         onClose={delivery.back}
         cancelDisabled={delivery.busy}
         onConfirm={() => void delivery.submit()}
         confirmDisabled={delivery.busy}
-        cancelLabel={tr('Zurück bearbeiten', 'Back to editing')}
+        cancelLabel={t('ui.feedbackReportDialog.backToEditing')}
         closeOnBackdrop={false}
         confirmLabel={
           delivery.busy
-            ? tr('Wird gesendet …', 'Submitting …')
+            ? t('ui.feedbackReportDialog.submitting')
             : delivery.review.preview.delivery === 'browser'
-              ? tr('Im Browser fortsetzen', 'Continue in browser')
-              : tr('An GitHub senden', 'Submit to GitHub')
+              ? t('ui.feedbackReportDialog.continueInBrowser')
+              : t('ui.feedbackReportDialog.submitToGitHub')
         }
       >
         {error}
@@ -101,14 +96,14 @@ export function FeedbackReportDialog({ request, onClose, onReported }: Props) {
     <DialogFrame
       key="compose"
       open
-      title={tr('Feedback & Fehlerbericht', 'Feedback & issue report')}
+      title={t('ui.feedbackReportDialog.feedbackIssueReport')}
       onClose={delivery.busy ? () => {} : onClose}
       cancelDisabled={delivery.busy}
       onConfirm={review}
       onEnter={review}
-      confirmLabel={delivery.busy ? tr('Übersicht wird erstellt …', 'Preparing review …') : tr('Meldung überprüfen', 'Review report')}
+      confirmLabel={delivery.busy ? t('ui.feedbackReportDialog.preparingReview') : t('ui.feedbackReportDialog.reviewReport')}
       confirmDisabled={!draft.valid || delivery.busy}
-      cancelLabel={tr('Abbrechen', 'Cancel')}
+      cancelLabel={t('ui.common.cancel')}
       closeOnBackdrop={false}
       initialFocusRef={inputRef}
     >

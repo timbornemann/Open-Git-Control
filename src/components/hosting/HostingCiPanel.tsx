@@ -34,7 +34,7 @@ export function HostingCiPanel({
   capabilities: HostingCapabilities;
   repoPath?: string | null;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const onToast = useGitStore((state) => state.onToast);
   const revision = useHostingState((state) => state.revision);
   const filterId = useId();
@@ -128,12 +128,12 @@ export function HostingCiPanel({
       <header className="hosting-ci-toolbar">
         <div className="hosting-ci-toolbar__title">
           <Workflow size={17} aria-hidden="true" />
-          <h2>{capabilities.runs ? tr('Lauf-Verlauf', 'Run history') : tr('Buildstatus', 'Build status')}</h2>
-          {page.items.length > 0 && <span title={tr('Geladene Läufe', 'Loaded runs')}>{page.items.length}</span>}
+          <h2>{capabilities.runs ? t('ui.hostingCiPanel.runHistory') : t('ui.hostingCiPanel.buildStatus')}</h2>
+          {page.items.length > 0 && <span title={t('ui.hostingCiPanel.loadedRuns')}>{page.items.length}</span>}
         </div>
         <div className="hosting-ci-toolbar__actions">
           <Button icon={<RefreshCw size={14} />} disabled={task.busy} onClick={refreshCi}>
-            {tr('Aktualisieren', 'Refresh')}
+            {t('ui.common.refresh')}
           </Button>
           {capabilities.dispatch && (
             <Button
@@ -144,7 +144,7 @@ export function HostingCiPanel({
               disabled={startOpen}
               onClick={() => setStartOpen(true)}
             >
-              {tr('Neuen Lauf starten', 'Start a new run')}
+              {t('ui.hostingCiPanel.startANewRun')}
             </Button>
           )}
         </div>
@@ -158,32 +158,30 @@ export function HostingCiPanel({
           defaultRef={branch || repository.defaultBranch}
           onClose={() => setStartOpen(false)}
           onStarted={() => {
-            onToast(tr('Lauf gestartet.', 'Run started.'), false);
+            onToast(t('ui.hostingCiPanel.runStarted'), false);
             setStartOpen(false);
             refreshCi();
           }}
         />
       )}
       <div className="hosting-ci-filter">
-        <label htmlFor={filterId}>{tr('Branch / Ref', 'Branch / ref')}</label>
-        <TextField id={filterId} value={branch} onChange={(event) => setBranch(event.target.value)} placeholder={tr('Alle Branches', 'All branches')} />
-        {task.busy && <Loader2 size={14} className="spin" aria-label={tr('Laden …', 'Loading …')} />}
+        <label htmlFor={filterId}>{t('ui.hostingCiPanel.branchRef')}</label>
+        <TextField id={filterId} value={branch} onChange={(event) => setBranch(event.target.value)} placeholder={t('ui.hostingCiPanel.allBranches')} />
+        {task.busy && <Loader2 size={14} className="spin" aria-label={t('ui.common.loading')} />}
       </div>
       {!capabilities.runs && <HostingCiBuildStatus status={status} busy={task.busy} error={task.error} />}
       {page.items.length > 0 && <HostingCiRunList runs={page.items} selected={run?.id} onSelect={setRun} />}
       {capabilities.runs && !page.items.length && !task.busy && !task.error && (
         <div className="hosting-empty hosting-ci-empty">
           <Workflow size={28} aria-hidden="true" />
-          <h3>{tr('Keine Läufe für diesen Ref', 'No runs for this ref')}</h3>
-          <p>
-            {tr('Wähle einen anderen Branch oder starte einen neuen Lauf, sofern unterstützt.', 'Choose another branch or start a new run where supported.')}
-          </p>
+          <h3>{t('ui.hostingCiPanel.noRunsForThisRef')}</h3>
+          <p>{t('ui.hostingCiPanel.chooseAnotherBranchOrStartANew')}</p>
         </div>
       )}
       {task.busy && !page.items.length && (
         <p className="hosting-ci-loading" role="status">
           <Loader2 size={15} className="spin" aria-hidden="true" />
-          {tr('Läufe werden geladen …', 'Loading runs …')}
+          {t('ui.hostingCiPanel.loadingRuns')}
         </p>
       )}
       {page.nextCursor && (
@@ -197,7 +195,7 @@ export function HostingCiPanel({
               )
             }
           >
-            {tr('Weitere laden', 'Load more')}
+            {t('ui.hostingCiPanel.loadMore')}
           </Button>
         </div>
       )}
@@ -232,7 +230,7 @@ export function HostingCiPanel({
             void detailTask.run(
               () => hostingClient.request('downloadArtifact', { repository: repository.ref, runId: run.id, artifactId }),
               (saved) => {
-                if (saved) onToast(tr(`Artefakt gespeichert: ${saved.path}`, `Artifact saved: ${saved.path}`), false);
+                if (saved) onToast(t('ui.hostingCiPanel.artifactSavedPath', { path: saved.path }), false);
               },
             )
           }
@@ -240,7 +238,7 @@ export function HostingCiPanel({
             void task.run(
               () => hostingClient.request('dispatch', { repository: repository.ref, workflow: `job:${jobId}`, ref: run.branch }),
               () => {
-                onToast(tr('Manuellen Job gestartet.', 'Manual job started.'), false);
+                onToast(t('ui.hostingCiPanel.manualJobStarted'), false);
                 refreshCi();
               },
             )

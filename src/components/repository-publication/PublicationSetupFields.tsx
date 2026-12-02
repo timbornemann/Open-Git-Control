@@ -22,28 +22,23 @@ type Props = {
   update: (value: PublicationSelection) => void;
 };
 export function PublicationSetupFields({ step, context, selection, connection, connections, chooseAccount, created, busy, edit, update }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const setActiveTab = useUIStore((s) => s.setActiveTab);
   return (
     <>
       {step === 1 && (
         <section className="publication-section">
-          <p className="publication-help">
-            {tr(
-              'Erstelle ein leeres Hosting-Repository für dieses lokale Projekt. README, Lizenz und Gitignore kommen aus deiner vorhandenen Historie.',
-              'Create an empty hosted repository for this local project. README, license and gitignore come from your existing history.',
-            )}
-          </p>
+          <p className="publication-help">{t('ui.publicationSetupFields.createAnEmptyHostedRepositoryForThis')}</p>
           <div className="publication-grid">
             <label>
-              {tr('Anbieter, Server und Konto', 'Provider, server and account')}
+              {t('ui.publicationSetupFields.providerServerAndAccount')}
               <select
-                aria-label={tr('Anbieter, Server und Konto', 'Provider, server and account')}
+                aria-label={t('ui.publicationSetupFields.providerServerAndAccount')}
                 value={connection?.id || ''}
                 disabled={busy || created}
                 onChange={(event) => chooseAccount(event.target.value)}
               >
-                <option value="">{tr('Konto auswählen', 'Choose account')}</option>
+                <option value="">{t('ui.publicationSetupFields.chooseAccount')}</option>
                 {connections.map((c) => (
                   <option key={c.id} value={c.id}>
                     {providerLabels[c.provider]} · {c.baseUrl} · {c.username || c.label}
@@ -52,7 +47,7 @@ export function PublicationSetupFields({ step, context, selection, connection, c
               </select>
             </label>
             <label>
-              {tr('Repository-Name', 'Repository name')}
+              {t('ui.publicationSetupFields.repositoryName')}
               <TextField
                 value={selection.creation.name}
                 disabled={busy || created}
@@ -63,14 +58,14 @@ export function PublicationSetupFields({ step, context, selection, connection, c
           </div>
           {!connection ? (
             <div className="publication-prerequisite">
-              <p>{tr('Verbinde ein Hosting-Konto, um hier ein Repository anzulegen.', 'Connect a hosting account to create a repository here.')}</p>
+              <p>{t('ui.publicationSetupFields.connectAHostingAccountToCreateA')}</p>
               <Button
                 onClick={() => {
                   useHostingState.getState().navigate('connections');
                   setActiveTab('hosting');
                 }}
               >
-                {tr('Konten & Server', 'Accounts & servers')}
+                {t('ui.publicationSetupFields.accountsServers')}
               </Button>
             </div>
           ) : (
@@ -83,7 +78,7 @@ export function PublicationSetupFields({ step, context, selection, connection, c
           )}
           <div className="publication-grid">
             <label>
-              {tr('Beschreibung (optional)', 'Description (optional)')}
+              {t('ui.publicationSetupFields.descriptionOptional')}
               <TextField
                 value={selection.creation.description || ''}
                 disabled={busy || created}
@@ -91,15 +86,15 @@ export function PublicationSetupFields({ step, context, selection, connection, c
               />
             </label>
             <label>
-              {tr('Sichtbarkeit', 'Visibility')}
+              {t('ui.publicationSetupFields.visibility')}
               <select
-                aria-label={tr('Sichtbarkeit', 'Visibility')}
+                aria-label={t('ui.publicationSetupFields.visibility')}
                 disabled={busy || created}
                 value={selection.creation.private ? 'private' : 'public'}
                 onChange={(event) => edit({ creation: { ...selection.creation, private: event.target.value === 'private' } })}
               >
-                <option value="private">{tr('Privat', 'Private')}</option>
-                <option value="public">{tr('Öffentlich', 'Public')}</option>
+                <option value="private">{t('ui.publicationSetupFields.private')}</option>
+                <option value="public">{t('ui.publicationSetupFields.public')}</option>
               </select>
             </label>
           </div>
@@ -109,18 +104,18 @@ export function PublicationSetupFields({ step, context, selection, connection, c
         <section className="publication-section">
           <div className="publication-grid">
             <label>
-              {tr('Neuer Remote-Name', 'New remote name')}
+              {t('ui.publicationSetupFields.newRemoteName')}
               <TextField disabled={busy || created} value={selection.remoteName} onChange={(event) => edit({ remoteName: event.target.value })} />
               <small>
                 {context.snapshot.remotes.length
-                  ? tr('Bestehende Remotes werden zusätzlich beibehalten.', 'Existing remotes are kept alongside this connection.')
-                  : tr('origin ist die übliche erste Verbindung.', 'origin is the usual first connection.')}
+                  ? t('ui.publicationSetupFields.existingRemotesAreKeptAlongsideThisConnection')
+                  : t('ui.publicationSetupFields.originIsTheUsualFirstConnection')}
               </small>
             </label>
             <label>
-              {tr('Transport & Anmeldung', 'Transport & authentication')}
+              {t('ui.publicationSetupFields.transportAuthentication')}
               <select
-                aria-label={tr('Transport & Anmeldung', 'Transport & authentication')}
+                aria-label={t('ui.publicationSetupFields.transportAuthentication')}
                 disabled={busy || created}
                 value={`${selection.transport}:${selection.credentialMode}`}
                 onChange={(event) => {
@@ -131,9 +126,18 @@ export function PublicationSetupFields({ step, context, selection, connection, c
                   });
                 }}
               >
-                <option value="https:connection">HTTPS · {tr('Ausgewähltes App-Konto', 'Selected app account')}</option>
-                <option value="https:system">HTTPS · {tr('System-Credentials', 'System credentials')}</option>
-                <option value="ssh:system">SSH · {tr('System-Schlüssel', 'System keys')}</option>
+                <option value="https:connection">
+                  {t('ui.publicationSetupFields.https')}
+                  {t('ui.publicationSetupFields.selectedAppAccount')}
+                </option>
+                <option value="https:system">
+                  {t('ui.publicationSetupFields.https')}
+                  {t('ui.publicationSetupFields.systemCredentials')}
+                </option>
+                <option value="ssh:system">
+                  {t('ui.publicationSetupFields.ssh')}
+                  {t('ui.publicationSetupFields.systemKeys')}
+                </option>
               </select>
             </label>
           </div>
@@ -145,34 +149,23 @@ export function PublicationSetupFields({ step, context, selection, connection, c
                 disabled={busy || created}
                 onChange={(event) => edit({ makePrimary: event.target.checked })}
               />
-              {tr('Als neues Hauptziel verwenden', 'Use as new primary target')}
+              {t('ui.publicationSetupFields.useAsNewPrimaryTarget')}
             </label>
           )}
           <p className="publication-help">
             {context.snapshot.remotes.length && !selection.makePrimary
-              ? tr(
-                  'Hosting-, Fetch-, Pull-, Push-Ziel und Tracking bleiben wie bisher. Nur diese Veröffentlichung verwendet die neue Verbindung.',
-                  'Hosting, fetch, pull, push defaults and tracking stay as configured. This publication alone uses the new connection.',
-                )
-              : tr(
-                  'Die neue Verbindung wird nach geprüftem Upload zum Standard. Der veröffentlichte Branch erhält sein Tracking.',
-                  'After verified upload, this connection becomes the default and the published branch gets tracking.',
-                )}
+              ? t('ui.publicationSetupFields.hostingFetchPullPushDefaultsAndTracking')
+              : t('ui.publicationSetupFields.afterVerifiedUploadThisConnectionBecomesThe')}
           </p>
           <PublicationRefs context={context} selection={selection} disabled={busy} update={update} />
           {context.dirtyFiles > 0 && (
             <div className="publication-working-changes">
               <strong>
-                {context.dirtyFiles} {tr('offene Dateiänderungen', 'uncommitted file changes')}
+                {context.dirtyFiles} {t('ui.publicationSetupFields.uncommittedFileChanges')}
               </strong>
-              <p>
-                {tr(
-                  'Hochgeladen werden ausschließlich Commits. Committe diese Änderungen bei Bedarf zuerst im Staging.',
-                  'Only commits are uploaded. Commit these changes in Staging first if needed.',
-                )}
-              </p>
+              <p>{t('ui.publicationSetupFields.onlyCommitsAreUploadedCommitTheseChanges')}</p>
               <Button disabled={busy} onClick={() => window.dispatchEvent(new Event(APPLICATION_OPEN_STAGING_COMMIT_EVENT))}>
-                {tr('Staging öffnen', 'Open staging')}
+                {t('ui.publicationSetupFields.openStaging')}
               </Button>
             </div>
           )}

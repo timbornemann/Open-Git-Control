@@ -7,7 +7,7 @@ import type { PlannerUpdateWorkRequest, PlannerWorkDetails } from '@/types/plann
 export type PlannerWorkAction<T = PlannerUpdateWorkRequest> = T extends unknown ? Omit<T, 'repoPath' | 'itemId' | 'expectedRevision'> : never;
 
 export function usePlannerWorkDetails(repoPath: string, item: PlannerItem, onItemChanged: (item: PlannerItem) => void) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [details, setDetails] = useState<PlannerWorkDetails>();
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -75,12 +75,7 @@ export function usePlannerWorkDetails(repoPath: string, item: PlannerItem, onIte
       const latest = await plannerClient.getWork({ repoPath, itemId: item.id });
       if (!latest.success) throw new Error(latest.error);
       if (!latest.data.revision || !latest.data.workflowId || latest.data.workflowId !== item.references?.activeWorkflowId)
-        throw new Error(
-          tr(
-            'Die Branch-Zuordnung hat sich während der PR-Erstellung geändert. Prüfe den Aufgaben-Workflow.',
-            'The branch assignment changed during PR creation. Review the task workflow.',
-          ),
-        );
+        throw new Error(t('ui.usePlannerWorkDetails.theBranchAssignmentChangedDuringPrCreation'));
       await applyUpdate({ action: 'automation', paused: false }, latest.data.revision);
     });
   return { details, busy, loading, error, refresh, update, activateAfterPr };

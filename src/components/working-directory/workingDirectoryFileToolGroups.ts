@@ -1,3 +1,4 @@
+import type { CatalogTranslateFn } from '@/i18n';
 import { Binary, Braces, Code2, FileCode2, Fingerprint, ListFilter } from 'lucide-react';
 import type { TextFileEncodingDto } from '@/shared/ipc/contracts/git';
 import type { LineEnding } from '@/utils/lineEndings';
@@ -18,7 +19,6 @@ import {
 import { textEncodingLabel } from './WorkingDirectoryFileStatusBar';
 import type { WorkingDirectoryToolGroup, WorkingDirectoryToolItem } from './WorkingDirectoryFileToolsMenu';
 
-type Translate = (german: string, english: string) => string;
 type ApplyTransform = (transform: (source: string) => string | Promise<string>, successMessage: string) => void;
 type ApplySelectionTransform = (transform: (source: string) => string, successMessage: string) => void;
 type HashAlgorithm = 'sha256' | 'sha1' | 'md5';
@@ -29,7 +29,7 @@ type Params = {
   encoding: TextFileEncodingDto;
   lineEnding: LineEnding;
   showWhitespace: boolean;
-  tr: Translate;
+  t: CatalogTranslateFn;
   applyTransform: ApplyTransform;
   applySelectionTransform: ApplySelectionTransform;
   requestLineAffixes: () => void;
@@ -46,59 +46,74 @@ type Params = {
 };
 
 const buildLineItems = (params: Params): WorkingDirectoryToolItem[] => {
-  const { tr, applyTransform } = params;
+  const { t, applyTransform } = params;
   return [
-    { id: 'sort-lines', label: tr('Zeilen sortieren', 'Sort lines'), action: () => applyTransform(sortLines, tr('Zeilen sortiert.', 'Lines sorted.')) },
+    {
+      id: 'sort-lines',
+      label: t('ui.workingDirectoryFileToolGroups.sortLines'),
+      action: () => applyTransform(sortLines, t('ui.workingDirectoryFileToolGroups.linesSorted')),
+    },
     {
       id: 'dedupe-lines',
-      label: tr('Duplikate entfernen', 'Remove duplicate lines'),
-      action: () => applyTransform(removeDuplicateLines, tr('Doppelte Zeilen entfernt.', 'Duplicate lines removed.')),
+      label: t('ui.workingDirectoryFileToolGroups.removeDuplicateLines'),
+      action: () => applyTransform(removeDuplicateLines, t('ui.workingDirectoryFileToolGroups.duplicateLinesRemoved')),
     },
     {
       id: 'empty-lines',
-      label: tr('Leere Zeilen entfernen', 'Remove empty lines'),
-      action: () => applyTransform(removeEmptyLines, tr('Leere Zeilen entfernt.', 'Empty lines removed.')),
+      label: t('ui.workingDirectoryFileToolGroups.removeEmptyLines'),
+      action: () => applyTransform(removeEmptyLines, t('ui.workingDirectoryFileToolGroups.emptyLinesRemoved')),
     },
-    { id: 'trim-lines', label: tr('Zeilen trimmen', 'Trim lines'), action: () => applyTransform(trimLines, tr('Zeilen getrimmt.', 'Lines trimmed.')) },
-    { id: 'affixes', label: tr('Präfix/Suffix ergänzen', 'Add prefix/suffix'), action: params.requestLineAffixes },
+    {
+      id: 'trim-lines',
+      label: t('ui.workingDirectoryFileToolGroups.trimLines'),
+      action: () => applyTransform(trimLines, t('ui.workingDirectoryFileToolGroups.linesTrimmed')),
+    },
+    { id: 'affixes', label: t('ui.workingDirectoryFileToolGroups.addPrefixSuffix'), action: params.requestLineAffixes },
     {
       id: 'uppercase',
-      label: tr('In Großbuchstaben', 'Convert to uppercase'),
-      action: () => applyTransform((source) => changeTextCase(source, 'upper'), tr('Text in Großbuchstaben umgewandelt.', 'Converted text to uppercase.')),
+      label: t('ui.workingDirectoryFileToolGroups.convertToUppercase'),
+      action: () => applyTransform((source) => changeTextCase(source, 'upper'), t('ui.workingDirectoryFileToolGroups.convertedTextToUppercase')),
     },
     {
       id: 'lowercase',
-      label: tr('In Kleinbuchstaben', 'Convert to lowercase'),
-      action: () => applyTransform((source) => changeTextCase(source, 'lower'), tr('Text in Kleinbuchstaben umgewandelt.', 'Converted text to lowercase.')),
+      label: t('ui.workingDirectoryFileToolGroups.convertToLowercase'),
+      action: () => applyTransform((source) => changeTextCase(source, 'lower'), t('ui.workingDirectoryFileToolGroups.convertedTextToLowercase')),
     },
-    { id: 'compact', label: tr('Auf eine Zeile komprimieren', 'Compact to one line'), action: params.requestTextCompaction },
+    { id: 'compact', label: t('ui.workingDirectoryFileToolGroups.compactToOneLine'), action: params.requestTextCompaction },
   ];
 };
 
 const buildStructuredGroups = (params: Params): WorkingDirectoryToolGroup[] => {
-  const { path, tr, applyTransform } = params;
+  const { path, t, applyTransform } = params;
   const groups: WorkingDirectoryToolGroup[] = [];
   if (isJsonFilePath(path)) {
     groups.push({
       id: 'json',
       label: 'JSON',
-      description: tr('Formatieren, prüfen und konvertieren', 'Format, validate and convert'),
+      description: t('ui.workingDirectoryFileToolGroups.formatValidateAndConvert'),
       icon: Braces,
       items: [
-        { id: 'json-format', label: tr('Formatieren', 'Format'), action: () => applyTransform(formatJsonText, tr('JSON formatiert.', 'JSON formatted.')) },
-        { id: 'json-minify', label: tr('Minifizieren', 'Minify'), action: () => applyTransform(minifyJsonText, tr('JSON minifiziert.', 'JSON minified.')) },
+        {
+          id: 'json-format',
+          label: t('ui.workingDirectoryFileToolGroups.format'),
+          action: () => applyTransform(formatJsonText, t('ui.workingDirectoryFileToolGroups.jsonFormatted')),
+        },
+        {
+          id: 'json-minify',
+          label: t('ui.workingDirectoryFileToolGroups.minify'),
+          action: () => applyTransform(minifyJsonText, t('ui.workingDirectoryFileToolGroups.jsonMinified')),
+        },
         {
           id: 'json-sort',
-          label: tr('Schlüssel sortieren', 'Sort keys'),
-          action: () => applyTransform(sortJsonKeys, tr('JSON-Schlüssel sortiert.', 'JSON keys sorted.')),
+          label: t('ui.workingDirectoryFileToolGroups.sortKeys'),
+          action: () => applyTransform(sortJsonKeys, t('ui.workingDirectoryFileToolGroups.jsonKeysSorted')),
         },
-        { id: 'json-path', label: tr('Pfad an Auswahl kopieren', 'Copy path at selection'), action: params.copyJsonPath },
-        { id: 'json-schema', label: tr('Mit Schema validieren', 'Validate with schema'), action: params.requestSchemaValidation },
+        { id: 'json-path', label: t('ui.workingDirectoryFileToolGroups.copyPathAtSelection'), action: params.copyJsonPath },
+        { id: 'json-schema', label: t('ui.workingDirectoryFileToolGroups.validateWithSchema'), action: params.requestSchemaValidation },
         {
           id: 'json-yaml',
-          label: tr('JSON → YAML', 'JSON → YAML'),
-          action: () =>
-            applyTransform(jsonToYaml, tr('In YAML konvertiert; Dateiendung bleibt unverändert.', 'Converted to YAML; the extension is unchanged.')),
+          label: t('ui.workingDirectoryFileToolGroups.jsonYaml'),
+          action: () => applyTransform(jsonToYaml, t('ui.workingDirectoryFileToolGroups.convertedToYamlTheExtensionIsUnchanged')),
         },
       ],
     });
@@ -107,16 +122,19 @@ const buildStructuredGroups = (params: Params): WorkingDirectoryToolGroup[] => {
     groups.push({
       id: 'yaml',
       label: 'YAML',
-      description: tr('Formatieren, validieren und konvertieren', 'Format, validate and convert'),
+      description: t('ui.workingDirectoryFileToolGroups.formatValidateAndConvert2'),
       icon: FileCode2,
       items: [
-        { id: 'yaml-format', label: tr('Formatieren', 'Format'), action: () => applyTransform(formatYamlText, tr('YAML formatiert.', 'YAML formatted.')) },
-        { id: 'yaml-validate', label: tr('Validieren', 'Validate'), action: params.validateYaml },
+        {
+          id: 'yaml-format',
+          label: t('ui.workingDirectoryFileToolGroups.format'),
+          action: () => applyTransform((source) => formatYamlText(source, t), t('ui.workingDirectoryFileToolGroups.yamlFormatted')),
+        },
+        { id: 'yaml-validate', label: t('ui.workingDirectoryFileToolGroups.validate'), action: params.validateYaml },
         {
           id: 'yaml-json',
-          label: tr('YAML → JSON', 'YAML → JSON'),
-          action: () =>
-            applyTransform(yamlToJson, tr('In JSON konvertiert; Dateiendung bleibt unverändert.', 'Converted to JSON; the extension is unchanged.')),
+          label: t('ui.workingDirectoryFileToolGroups.yamlJson'),
+          action: () => applyTransform((source) => yamlToJson(source, t), t('ui.workingDirectoryFileToolGroups.convertedToJsonTheExtensionIsUnchanged')),
         },
       ],
     });
@@ -126,18 +144,18 @@ const buildStructuredGroups = (params: Params): WorkingDirectoryToolGroup[] => {
     groups.push({
       id: 'markup',
       label: isHtml ? 'HTML' : 'XML',
-      description: tr('Markup formatieren oder minifizieren', 'Format or minify markup'),
+      description: t('ui.workingDirectoryFileToolGroups.formatOrMinifyMarkup'),
       icon: Code2,
       items: [
         {
           id: 'markup-format',
-          label: tr('Formatieren', 'Format'),
-          action: () => applyTransform(isHtml ? formatHtmlText : formatXmlText, tr('Markup formatiert.', 'Markup formatted.')),
+          label: t('ui.workingDirectoryFileToolGroups.format'),
+          action: () => applyTransform(isHtml ? formatHtmlText : formatXmlText, t('ui.workingDirectoryFileToolGroups.markupFormatted')),
         },
         {
           id: 'markup-minify',
-          label: tr('Minifizieren', 'Minify'),
-          action: () => applyTransform(isHtml ? minifyHtmlText : minifyXmlText, tr('Markup minifiziert.', 'Markup minified.')),
+          label: t('ui.workingDirectoryFileToolGroups.minify'),
+          action: () => applyTransform(isHtml ? minifyHtmlText : minifyXmlText, t('ui.workingDirectoryFileToolGroups.markupMinified')),
         },
       ],
     });
@@ -146,30 +164,35 @@ const buildStructuredGroups = (params: Params): WorkingDirectoryToolGroup[] => {
 };
 
 export const buildWorkingDirectoryFileToolGroups = (params: Params): WorkingDirectoryToolGroup[] => {
-  const { tr, encoding, lineEnding, selection, applySelectionTransform } = params;
+  const { t, encoding, lineEnding, selection, applySelectionTransform } = params;
   return [
     ...buildStructuredGroups(params),
     {
       id: 'lines',
-      label: tr('Zeilen bearbeiten', 'Edit lines'),
-      description: tr('Sortieren, bereinigen und Schreibweise ändern', 'Sort, clean and change casing'),
+      label: t('ui.workingDirectoryFileToolGroups.editLines'),
+      description: t('ui.workingDirectoryFileToolGroups.sortCleanAndChangeCasing'),
       icon: ListFilter,
       items: buildLineItems(params),
     },
     {
       id: 'encoding',
-      label: tr('Encoding und Zeilenenden', 'Encoding and line endings'),
+      label: t('ui.workingDirectoryFileToolGroups.encodingAndLineEndings'),
       description: `${textEncodingLabel(encoding)} · ${lineEnding === '\r\n' ? 'CRLF' : 'LF'}`,
       icon: Binary,
       items: [
         { id: 'utf8', label: 'UTF-8', active: encoding === 'utf8', action: () => params.setTargetEncoding('utf8') },
         { id: 'utf8-bom', label: 'UTF-8 BOM', active: encoding === 'utf8-bom', action: () => params.setTargetEncoding('utf8-bom') },
         { id: 'latin1', label: 'Latin-1', active: encoding === 'latin1', action: () => params.setTargetEncoding('latin1') },
-        { id: 'lf', label: tr('Zeilenenden: LF', 'Line endings: LF'), active: lineEnding === '\n', action: () => params.setTargetLineEnding('\n') },
-        { id: 'crlf', label: tr('Zeilenenden: CRLF', 'Line endings: CRLF'), active: lineEnding === '\r\n', action: () => params.setTargetLineEnding('\r\n') },
+        { id: 'lf', label: t('ui.workingDirectoryFileToolGroups.lineEndingsLf'), active: lineEnding === '\n', action: () => params.setTargetLineEnding('\n') },
+        {
+          id: 'crlf',
+          label: t('ui.workingDirectoryFileToolGroups.lineEndingsCrlf'),
+          active: lineEnding === '\r\n',
+          action: () => params.setTargetLineEnding('\r\n'),
+        },
         {
           id: 'whitespace',
-          label: tr('Unsichtbare Zeichen anzeigen', 'Show invisible characters'),
+          label: t('ui.workingDirectoryFileToolGroups.showInvisibleCharacters'),
           active: params.showWhitespace,
           action: params.toggleWhitespace,
         },
@@ -177,46 +200,46 @@ export const buildWorkingDirectoryFileToolGroups = (params: Params): WorkingDire
     },
     {
       id: 'codecs',
-      label: tr('Base64 und URL-Encoding', 'Base64 and URL encoding'),
+      label: t('ui.workingDirectoryFileToolGroups.base64AndUrlEncoding'),
       description:
         selection.from === selection.to
-          ? tr('Gesamte Datei verarbeiten', 'Process entire file')
-          : tr('Aktuelle Auswahl verarbeiten', 'Process current selection'),
+          ? t('ui.workingDirectoryFileToolGroups.processEntireFile')
+          : t('ui.workingDirectoryFileToolGroups.processCurrentSelection'),
       icon: Fingerprint,
       items: [
         {
           id: 'base64-encode',
-          label: tr('Base64 codieren', 'Encode Base64'),
-          action: () => applySelectionTransform(encodeBase64, tr('Base64 codiert.', 'Base64 encoded.')),
+          label: t('ui.workingDirectoryFileToolGroups.encodeBase64'),
+          action: () => applySelectionTransform(encodeBase64, t('ui.workingDirectoryFileToolGroups.base64Encoded')),
         },
         {
           id: 'base64-decode',
-          label: tr('Base64 decodieren', 'Decode Base64'),
-          action: () => applySelectionTransform(decodeBase64, tr('Base64 decodiert.', 'Base64 decoded.')),
+          label: t('ui.workingDirectoryFileToolGroups.decodeBase64'),
+          action: () => applySelectionTransform(decodeBase64, t('ui.workingDirectoryFileToolGroups.base64Decoded')),
         },
         {
           id: 'url-encode',
-          label: tr('URL codieren', 'URL encode'),
-          action: () => applySelectionTransform(encodeUrlComponent, tr('URL-codiert.', 'URL encoded.')),
+          label: t('ui.workingDirectoryFileToolGroups.urlEncode'),
+          action: () => applySelectionTransform(encodeUrlComponent, t('ui.workingDirectoryFileToolGroups.urlEncoded')),
         },
         {
           id: 'url-decode',
-          label: tr('URL decodieren', 'URL decode'),
-          action: () => applySelectionTransform(decodeUrlComponent, tr('URL decodiert.', 'URL decoded.')),
+          label: t('ui.workingDirectoryFileToolGroups.urlDecode'),
+          action: () => applySelectionTransform(decodeUrlComponent, t('ui.workingDirectoryFileToolGroups.urlDecoded')),
         },
       ],
     },
     {
       id: 'hashes',
-      label: tr('Hashwerte', 'Hashes'),
-      description: tr('SHA-256, SHA-1 und MD5 der gespeicherten Datei', 'SHA-256, SHA-1 and MD5 of the saved file'),
+      label: t('ui.workingDirectoryFileToolGroups.hashes'),
+      description: t('ui.workingDirectoryFileToolGroups.sha256Sha1AndMd5Of'),
       icon: Fingerprint,
       items: [
-        { id: 'show-hashes', label: tr('Hashwerte anzeigen', 'Show hashes'), action: params.showHashes },
-        { id: 'copy-sha256', label: tr('SHA-256 kopieren', 'Copy SHA-256'), action: () => params.copyHash('sha256') },
-        { id: 'copy-sha1', label: tr('SHA-1 kopieren', 'Copy SHA-1'), action: () => params.copyHash('sha1') },
-        { id: 'copy-md5', label: tr('MD5 kopieren', 'Copy MD5'), action: () => params.copyHash('md5') },
-        { id: 'copy-all-hashes', label: tr('Alle Hashwerte kopieren', 'Copy all hashes'), action: params.copyAllHashes },
+        { id: 'show-hashes', label: t('ui.workingDirectoryFileToolGroups.showHashes'), action: params.showHashes },
+        { id: 'copy-sha256', label: t('ui.workingDirectoryFileToolGroups.copySha256'), action: () => params.copyHash('sha256') },
+        { id: 'copy-sha1', label: t('ui.workingDirectoryFileToolGroups.copySha1'), action: () => params.copyHash('sha1') },
+        { id: 'copy-md5', label: t('ui.workingDirectoryFileToolGroups.copyMd5'), action: () => params.copyHash('md5') },
+        { id: 'copy-all-hashes', label: t('ui.workingDirectoryFileToolGroups.copyAllHashes'), action: params.copyAllHashes },
       ],
     },
   ];

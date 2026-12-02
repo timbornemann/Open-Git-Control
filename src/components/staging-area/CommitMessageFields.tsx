@@ -13,24 +13,24 @@ type Props = {
 };
 
 export const CommitMessageFields = ({ commitForm, disabled, hasOpenConflicts, titleRequirement, titleHintId }: Props) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const fieldId = useId();
   const messageField = useRef<HTMLTextAreaElement>(null);
   const subject = commitForm.commitSubject;
   const typeLabels: Record<Exclude<CommitType, ''>, string> = {
-    feat: tr('Neue Funktion', 'New feature'),
-    fix: tr('Fehlerbehebung', 'Bug fix'),
-    docs: tr('Dokumentation', 'Documentation'),
-    perf: tr('Performance', 'Performance'),
-    add: tr('Ergänzung', 'Addition'),
-    refactor: tr('Umstrukturierung', 'Refactoring'),
-    style: tr('Formatierung', 'Formatting'),
-    test: tr('Tests', 'Tests'),
-    build: tr('Build', 'Build'),
-    ci: tr('Automatisierung', 'Automation'),
-    chore: tr('Wartung', 'Maintenance'),
-    revert: tr('Rücknahme', 'Revert'),
-    remove: tr('Entfernung', 'Removal'),
+    feat: t('ui.commitMessageFields.newFeature'),
+    fix: t('ui.commitMessageFields.bugFix'),
+    docs: t('ui.commitMessageFields.documentation'),
+    perf: t('ui.commitMessageFields.performance'),
+    add: t('ui.commitMessageFields.addition'),
+    refactor: t('ui.commitMessageFields.refactoring'),
+    style: t('ui.commitMessageFields.formatting'),
+    test: t('ui.commitMessageFields.tests'),
+    build: t('ui.commitMessageFields.build'),
+    ci: t('ui.commitMessageFields.automation'),
+    chore: t('ui.commitMessageFields.maintenance'),
+    revert: t('ui.commitMessageFields.revert'),
+    remove: t('ui.commitMessageFields.removal'),
   };
 
   return (
@@ -38,18 +38,18 @@ export const CommitMessageFields = ({ commitForm, disabled, hasOpenConflicts, ti
       <div className="staging-commit-title-field">
         <div className="staging-commit-subject">
           <label className="staging-commit-field" htmlFor={`${fieldId}-type`}>
-            <span>{tr('Typ', 'Type')}</span>
+            <span>{t('ui.commitMessageFields.type')}</span>
             <select
               data-tutorial="commit-type"
               id={`${fieldId}-type`}
               className="staging-commit-control"
               value={subject.type}
-              title={subject.type ? typeLabels[subject.type] : tr('Commit ohne Typ', 'Commit without a type')}
+              title={subject.type ? typeLabels[subject.type] : t('ui.commitMessageFields.commitWithoutAType')}
               onChange={(event) => commitForm.setCommitSubject({ type: event.target.value as CommitType })}
               disabled={disabled}
             >
-              <option value="" title={tr('Commit ohne Typ', 'Commit without a type')}>
-                {tr('Standard', 'Default')}
+              <option value="" title={t('ui.commitMessageFields.commitWithoutAType')}>
+                {t('ui.commitMessageFields.default')}
               </option>
               {COMMIT_TYPES.map((type) => (
                 <option key={type} value={type} title={typeLabels[type]}>
@@ -59,12 +59,12 @@ export const CommitMessageFields = ({ commitForm, disabled, hasOpenConflicts, ti
             </select>
           </label>
           <label className="staging-commit-field" htmlFor={`${fieldId}-scope`}>
-            <span>{subject.type ? tr('Bereich (optional)', 'Scope (optional)') : tr('Präfix (optional)', 'Prefix (optional)')}</span>
+            <span>{subject.type ? t('ui.commitMessageFields.scopeOptional') : t('ui.commitMessageFields.prefixOptional')}</span>
             <input
               data-tutorial="commit-prefix"
               id={`${fieldId}-scope`}
               className="staging-commit-control"
-              placeholder={subject.type ? tr('z. B. backend', 'e.g. backend') : tr('Text vor der Nachricht', 'Text before the message')}
+              placeholder={subject.type ? t('ui.commitMessageFields.eGBackend') : t('ui.commitMessageFields.textBeforeTheMessage')}
               value={subject.scope}
               onChange={(event) => commitForm.setCommitSubject({ scope: event.target.value })}
               disabled={disabled}
@@ -72,7 +72,7 @@ export const CommitMessageFields = ({ commitForm, disabled, hasOpenConflicts, ti
             />
           </label>
           <label className="staging-commit-field staging-commit-message-field" htmlFor={`${fieldId}-message`}>
-            <span>{tr('Nachricht', 'Message')}</span>
+            <span>{t('ui.commitMessageFields.message')}</span>
             <textarea
               data-tutorial="commit-message"
               ref={messageField}
@@ -82,7 +82,7 @@ export const CommitMessageFields = ({ commitForm, disabled, hasOpenConflicts, ti
               placeholder={
                 hasOpenConflicts
                   ? t('generated.components.staging_area.stagingcommitpanel.resolve_conflicts_then_commit_507014dd')
-                  : tr('Was hat sich geändert?', 'What changed?')
+                  : t('ui.commitMessageFields.whatChanged')
               }
               value={subject.message}
               onChange={(event) => commitForm.setCommitSubject({ message: event.target.value })}
@@ -93,19 +93,19 @@ export const CommitMessageFields = ({ commitForm, disabled, hasOpenConflicts, ti
         </div>
         {commitForm.commitMsg.trim() && (subject.type || subject.scope.trim()) && (
           <div className="staging-commit-preview">
-            <span>{tr('Vorschau', 'Preview')}</span>
+            <span>{t('ui.commitMessageFields.preview')}</span>
             <code>{commitForm.commitMsg}</code>
           </div>
         )}
         <ActionRequirementHelp id={titleHintId} reason={titleRequirement} remedy={{ onClick: () => messageField.current?.focus() }} />
       </div>
       <label className="staging-commit-field" htmlFor={`${fieldId}-description`}>
-        <span>{tr('Beschreibung (optional)', 'Description (optional)')}</span>
+        <span>{t('ui.commitMessageFields.descriptionOptional')}</span>
         <textarea
           data-tutorial="commit-description"
           id={`${fieldId}-description`}
           className="staging-commit-input staging-commit-description"
-          placeholder={tr('Zusätzlicher Kontext zu den Änderungen…', 'Additional context for these changes…')}
+          placeholder={t('ui.commitMessageFields.additionalContextForTheseChanges')}
           value={commitForm.commitDescription}
           onChange={(event) => commitForm.setCommitDescription(event.target.value)}
           disabled={disabled}

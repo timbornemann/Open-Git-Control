@@ -57,7 +57,7 @@ export const ConflictManualEditor = React.forwardRef<
     onChange: (next: string) => void;
   }
 >(({ content, disabled, onChange }, ref) => {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const lines = useMemo(() => splitContentLines(content), [content]);
   const gutterKinds = useMemo(() => getConflictLineGutterKinds(lines), [lines]);
   const textareaHeightPx = useMemo(() => {
@@ -90,7 +90,7 @@ export const ConflictManualEditor = React.forwardRef<
             })}
           </div>
           <textarea
-            aria-label={tr('Konfliktdatei bearbeiten', 'Edit conflict file')}
+            aria-label={t('ui.conflictEditorParts.editConflictFile')}
             data-tutorial="conflict-content"
             className="conflict-manual-textarea"
             spellCheck={false}

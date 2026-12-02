@@ -51,7 +51,7 @@ export const useFileOperations = ({
   externalSnapshotId,
   externalRefresh,
 }: Params) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   // The same status-first reader serves standalone staging windows too; a
   // second polling loop must not run full numstat diffs every three seconds.
   const localWorkingTree = useWorkingTreeSnapshot(externalRefresh || externalStatus !== undefined ? null : repoPath);
@@ -118,14 +118,11 @@ export const useFileOperations = ({
     } catch (error) {
       if (repoPath && isCurrentRepoGeneration(generation, repoPath))
         setToast({
-          msg:
-            tr('Der Dateistatus konnte nicht aktualisiert werden.', 'The file status could not be refreshed.') +
-            ' ' +
-            (error instanceof Error ? error.message : String(error)),
+          msg: t('ui.useFileOperations.theFileStatusCouldNotBeRefreshed') + ' ' + (error instanceof Error ? error.message : String(error)),
           isError: true,
         });
     }
-  }, [isCurrentRepoGeneration, readFreshStatus, repoPath, setToast, tr]);
+  }, [isCurrentRepoGeneration, readFreshStatus, repoPath, setToast, t]);
 
   useLayoutEffect(() => {
     if (!repoPath || sourceRepo === null || (sourceRepo !== undefined && !isSameRepoPath(sourceRepo, repoPath)) || !sourceStatus) {
@@ -177,15 +174,12 @@ export const useFileOperations = ({
       } catch (error) {
         if (succeeded && isCurrentRepoGeneration(generation, repo))
           setToast({
-            msg:
-              tr('Git wurde ausgeführt, aber der Dateistatus konnte nicht aktualisiert werden.', 'Git completed, but the file status could not be refreshed.') +
-              ' ' +
-              (error instanceof Error ? error.message : String(error)),
+            msg: t('ui.useFileOperations.gitCompletedButTheFileStatusCould') + ' ' + (error instanceof Error ? error.message : String(error)),
             isError: true,
           });
       }
     },
-    [isCurrentRepoGeneration, readFreshStatus, setToast, tr],
+    [isCurrentRepoGeneration, readFreshStatus, setToast, t],
   );
 
   const git = useCallback(
@@ -361,24 +355,21 @@ export const useFileOperations = ({
         const result = await gitClient.openRepositoryPath({ path: filePath, action, repoPath });
         if (!result.success) {
           setToast({
-            msg: result.error || tr('Der Pfad konnte nicht im Dateisystem geoeffnet werden.', 'The path could not be opened in the file system.'),
+            msg: result.error || t('ui.useFileOperations.thePathCouldNotBeOpenedIn'),
             isError: true,
           });
         }
       } catch (error: unknown) {
         setToast({
-          msg:
-            error instanceof Error
-              ? error.message
-              : tr('Der Pfad konnte nicht im Dateisystem geoeffnet werden.', 'The path could not be opened in the file system.'),
+          msg: error instanceof Error ? error.message : t('ui.useFileOperations.thePathCouldNotBeOpenedIn'),
           isError: true,
         });
       }
     },
-    [repoPath, setToast, tr],
+    [repoPath, setToast, t],
   );
 
-  const addIgnoreRule = useIgnoreRule({ repoPath, setToast, tr, t, onRepoChanged, refresh });
+  const addIgnoreRule = useIgnoreRule({ repoPath, setToast, t, onRepoChanged, refresh });
   const trackLfs = useCallback(
     async (request: TrackWithGitLfsRequest) => {
       const generation = repoGenerationRef.current;
@@ -388,16 +379,13 @@ export const useFileOperations = ({
       try {
         const result = await gitClient.trackWithGitLfs(request);
         if (!isCurrentRepoGeneration(generation, request.repoPath)) return false;
-        if (!result.success) throw new Error(result.error || tr('Git-LFS-Umstellung fehlgeschlagen.', 'Git LFS conversion failed.'));
+        if (!result.success) throw new Error(result.error || t('ui.useFileOperations.gitLfsConversionFailed'));
         const message =
           request.staging === 'none'
-            ? tr('LFS-Regel hinzugefügt; Staging unverändert', 'LFS rule added; staging unchanged')
+            ? t('ui.useFileOperations.lfsRuleAddedStagingUnchanged')
             : request.staging === 'matching'
-              ? tr(
-                  `${result.data?.stagedFiles ?? 0} passende Dateien mit Git LFS gestagt`,
-                  `Staged ${result.data?.stagedFiles ?? 0} matching files with Git LFS`,
-                )
-              : tr(`${basename(request.path)} mit Git LFS gestagt`, `Staged ${basename(request.path)} with Git LFS`);
+              ? t('ui.useFileOperations.stagedStagedFilesMatchingFilesWithGitLfs', { stagedFiles: result.data?.stagedFiles ?? 0 })
+              : t('ui.useFileOperations.stagedPathWithGitLfs', { path: basename(request.path) });
         setToast({ msg: message, isError: false });
         onRepoChanged?.();
         await refresh();
@@ -410,7 +398,7 @@ export const useFileOperations = ({
         setMutationStartedAt(null);
       }
     },
-    [hasCurrentStatusForRepo, isCurrentRepoGeneration, onRepoChanged, refresh, setToast, tr],
+    [hasCurrentStatusForRepo, isCurrentRepoGeneration, onRepoChanged, refresh, setToast, t],
   );
   const lfs = useStagingLfs(repoPath, status, trackLfs, setInputDialog, {
     revision: externalSnapshotId === undefined && externalStatus === undefined ? (localWorkingTree.snapshot?.snapshotId ?? null) : externalSnapshotId,
@@ -467,11 +455,11 @@ export const useFileOperations = ({
         consequences: t('generated.components.staging_area.usefileoperations.discarded_lines_cannot_be_restored_from_git_d40dd8f1'),
         confirmLabel: t('generated.components.staging_area.conflictresolverpanel.discard_changes_b80ac3bd'),
         onConfirm: async () => {
-          await git(['checkout', '--', f], tr(`${basename(f)} verworfen`, `Discarded ${basename(f)}`), true);
+          await git(['checkout', '--', f], t('ui.useFileOperations.discardedBasename', { basename: basename(f) }), true);
         },
       });
     },
-    [setConfirmDialog, t, git, tr],
+    [setConfirmDialog, t, git],
   );
 
   const discardAll = useCallback(() => {
@@ -484,19 +472,16 @@ export const useFileOperations = ({
     setConfirmDialog({
       variant: 'danger',
       title: isFiltering
-        ? tr('Angezeigte Änderungen verwerfen', 'Discard displayed changes')
+        ? t('ui.useFileOperations.discardDisplayedChanges')
         : t('generated.components.staging_area.usefileoperations.discard_all_unstaged_changes_aa3f4f05'),
-      message: tr(
-        'Die ungestagten Änderungen der ausgewählten Dateien werden auf den Stand im Staging zurückgesetzt.',
-        'The unstaged changes in the selected files will be restored from the index.',
-      ),
+      message: t('ui.useFileOperations.theUnstagedChangesInTheSelectedFiles'),
       contextItems: [
         {
           label: t('generated.components.staging_area.usefileoperations.scope_7d90ed9d'),
-          value: isFiltering ? tr('Angezeigte ungestagte Dateien', 'Displayed unstaged files') : tr('Alle ungestagten Dateien', 'All unstaged files'),
+          value: isFiltering ? t('ui.useFileOperations.displayedUnstagedFiles') : t('ui.useFileOperations.allUnstagedFiles'),
         },
-        { label: tr('Dateien', 'Files'), value: String(paths.length) },
-        ...(isFiltering ? [{ label: tr('Suchfilter', 'Search filter'), value: searchQuery.trim() }] : []),
+        { label: t('ui.useFileOperations.files'), value: String(paths.length) },
+        ...(isFiltering ? [{ label: t('ui.useFileOperations.searchFilter'), value: searchQuery.trim() }] : []),
         {
           label: t('generated.components.staging_area.usefileoperations.affects_80a8b1b0'),
           value: t('generated.components.staging_area.usefileoperations.only_unstaged_files_edd96f1c'),
@@ -504,11 +489,11 @@ export const useFileOperations = ({
       ],
       irreversible: true,
       consequences: t('generated.components.staging_area.usefileoperations.unsaved_changes_will_be_permanently_lost_7fed012c'),
-      confirmLabel: isFiltering ? tr('Treffer verwerfen', 'Discard matches') : t('generated.components.staging_area.usefileoperations.discard_all_5a080ac9'),
+      confirmLabel: isFiltering ? t('ui.useFileOperations.discardMatches') : t('generated.components.staging_area.usefileoperations.discard_all_5a080ac9'),
       onConfirm: async () => {
         if (confirmed || !isCurrentRepoGeneration(generation, repoAtStart)) return;
         confirmed = true;
-        await git(commands, tr('Ausgewählte Änderungen verworfen', 'Discarded selected changes'), true);
+        await git(commands, t('ui.useFileOperations.discardedSelectedChanges'), true);
       },
     });
   }, [
@@ -520,7 +505,6 @@ export const useFileOperations = ({
     searchQuery,
     setConfirmDialog,
     t,
-    tr,
     isCurrentRepoGeneration,
     git,
   ]);
@@ -542,11 +526,11 @@ export const useFileOperations = ({
         consequences: t('generated.components.staging_area.usefileoperations.the_file_cannot_be_restored_without_backup_afterwards_cb997723'),
         confirmLabel: t('generated.components.staging_area.usefileoperations.delete_file_67f7198d'),
         onConfirm: async () => {
-          await git(['clean', '-f', '--', f], tr(`${basename(f)} geloescht`, `Deleted ${basename(f)}`), true);
+          await git(['clean', '-f', '--', f], t('ui.useFileOperations.deletedBasename', { basename: basename(f) }), true);
         },
       });
     },
-    [setConfirmDialog, t, git, tr],
+    [setConfirmDialog, t, git],
   );
 
   const stashFile = useCallback(
@@ -575,12 +559,12 @@ export const useFileOperations = ({
         onSubmit: async (values) => {
           const msg = (values.message || '').trim();
           const args = ['stash', 'push', ...(section === 'untracked' ? ['--include-untracked'] : []), ...(msg ? ['-m', msg] : []), '--', filePath];
-          const ok = await git(args, tr(`${basename(filePath)} gestasht`, `Stashed ${basename(filePath)}`), true);
+          const ok = await git(args, t('ui.useFileOperations.stashedBasename', { basename: basename(filePath) }), true);
           if (ok) onStashChanged?.();
         },
       });
     },
-    [setInputDialog, t, repoPath, git, tr, onStashChanged],
+    [setInputDialog, t, repoPath, git, onStashChanged],
   );
 
   const stashAll = useCallback(() => {

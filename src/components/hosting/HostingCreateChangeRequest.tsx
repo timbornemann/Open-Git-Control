@@ -18,7 +18,7 @@ export function HostingCreateChangeRequest({
   initialDraft: HostingChangeRequestDraft;
   onCreated(change: HostingChangeRequest): void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const task = useHostingTask(`create/${repository.ref.connectionId}/${repository.ref.repositoryId}`);
   const [target, setTarget] = useState(initialDraft.target || repository.ref);
   const [source, setSource] = useState(repository.ref);
@@ -26,7 +26,7 @@ export function HostingCreateChangeRequest({
   const change = (key: keyof HostingChangeRequestDraft, value: string) => setDraft((previous) => ({ ...previous, [key]: value }));
   const resolve = async (url: string) => {
     const resolved = await hostingClient.request('resolveRepository', { connectionId: repository.ref.connectionId, url });
-    if (!resolved) throw new Error(tr('Repository gehört nicht zu diesem Server und Konto.', 'Repository does not belong to this server and account.'));
+    if (!resolved) throw new Error(t('ui.hostingCreateChangeRequest.repositoryDoesNotBelongToThisServer'));
     return resolved.ref;
   };
   return (
@@ -53,14 +53,14 @@ export function HostingCreateChangeRequest({
     >
       <div className="hosting-form-grid">
         <HostingRepositoryPicker
-          label={tr('Quellrepository', 'Source repository')}
+          label={t('ui.hostingCreateChangeRequest.sourceRepository')}
           selected={source}
           defaultUrl={repository.htmlUrl}
           busy={task.busy}
           onResolve={(url) => void task.run(() => resolve(url), setSource)}
         />
         <HostingRepositoryPicker
-          label={tr('Zielrepository', 'Target repository')}
+          label={t('ui.hostingCreateChangeRequest.targetRepository')}
           selected={target}
           defaultUrl={repository.htmlUrl}
           busy={task.busy}
@@ -68,27 +68,27 @@ export function HostingCreateChangeRequest({
         >
           {repository.parent && (
             <Button type="button" onClick={() => setTarget(repository.parent!)}>
-              {tr('Übergeordnetes Repository', 'Parent repository')}
+              {t('ui.hostingCreateChangeRequest.parentRepository')}
             </Button>
           )}
         </HostingRepositoryPicker>
       </div>
       <div className="hosting-form-grid">
         <label>
-          {tr('Quellbranch', 'Source branch')}
+          {t('ui.hostingCreateChangeRequest.sourceBranch')}
           <TextField required value={draft.sourceBranch} onChange={(e) => change('sourceBranch', e.target.value)} />
         </label>
         <label>
-          {tr('Zielbranch', 'Target branch')}
+          {t('ui.hostingCreateChangeRequest.targetBranch')}
           <TextField required value={draft.targetBranch} onChange={(e) => change('targetBranch', e.target.value)} />
         </label>
       </div>
       <label>
-        {tr('Titel', 'Title')}
+        {t('ui.hostingCreateChangeRequest.title')}
         <TextField required value={draft.title} onChange={(e) => change('title', e.target.value)} />
       </label>
       <label>
-        {tr('Beschreibung', 'Description')}
+        {t('ui.common.description')}
         <TextField as="textarea" value={draft.body} onChange={(e) => change('body', e.target.value)} />
       </label>
       {task.error && (
@@ -97,7 +97,7 @@ export function HostingCreateChangeRequest({
         </p>
       )}
       <Button type="submit" variant="primary" disabled={task.busy}>
-        {task.busy ? tr('Wird erstellt …', 'Creating …') : tr('Erstellen', 'Create')}
+        {task.busy ? t('ui.hostingCreateChangeRequest.creating') : t('ui.hostingCreateChangeRequest.create')}
       </Button>
     </form>
   );

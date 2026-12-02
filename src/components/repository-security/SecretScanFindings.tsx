@@ -26,12 +26,12 @@ const RULE_LABELS: Record<string, string> = {
 
 /** Only backend-redacted context is displayed. Missing redaction fails closed. */
 function MaskedContext({ finding }: { finding: SecretScanFindingDto }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   // A PEM header can share a physical line with escaped key material. Keep the
   // entire line hidden even if an older scan only redacted the header itself.
   const contextLine = finding.ruleId === 'private-key-block' ? '[REDACTED_SECRET]' : finding.contextLine;
   const marker = contextLine.search(/\[REDACTED(?:_SECRET)?\]/);
-  if (marker < 0) return <span className="secret-scan-finding__unavailable">{tr('Keine sichere Vorschau verfügbar.', 'No safe preview available.')}</span>;
+  if (marker < 0) return <span className="secret-scan-finding__unavailable">{t('ui.secretScanFindings.noSafePreviewAvailable')}</span>;
 
   // Keep the finding in view, including when a minified line has a large prefix.
   const start = Math.max(0, marker - 100);
@@ -40,7 +40,7 @@ function MaskedContext({ finding }: { finding: SecretScanFindingDto }) {
   return preview.split(/(\[REDACTED(?:_SECRET)?\])/).map((part, index) =>
     /^\[REDACTED(?:_SECRET)?\]$/.test(part) ? (
       <span className="secret-scan-finding__mask" key={index}>
-        {tr('••• Secret verborgen •••', '••• Secret hidden •••')}
+        {t('ui.secretScanFindings.secretHidden')}
       </span>
     ) : (
       part
@@ -49,7 +49,7 @@ function MaskedContext({ finding }: { finding: SecretScanFindingDto }) {
 }
 
 export function SecretScanFindings({ findings }: { findings: SecretScanFindingDto[] }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const files = new Map<string, SecretScanFindingDto[]>();
   for (const finding of findings) {
     const group = files.get(finding.filePath) ?? [];
@@ -57,21 +57,21 @@ export function SecretScanFindings({ findings }: { findings: SecretScanFindingDt
     files.set(finding.filePath, group);
   }
   const sourceLabels = {
-    staged: tr('Index · für Commit vorgemerkt', 'Index · staged for commit'),
-    'to-push': tr('Zu pushende Commit-Historie', 'Outgoing commit history'),
-    tag: tr('Tag-Historie', 'Tag history'),
+    staged: t('ui.secretScanFindings.indexStagedForCommit'),
+    'to-push': t('ui.secretScanFindings.outgoingCommitHistory'),
+    tag: t('ui.secretScanFindings.tagHistory'),
   };
-  const severityLabels = { medium: tr('Mittel', 'Medium'), high: tr('Hoch', 'High'), critical: tr('Kritisch', 'Critical') };
+  const severityLabels = { medium: t('ui.secretScanFindings.medium'), high: t('ui.secretScanFindings.high'), critical: t('ui.secretScanFindings.critical') };
   const ruleLabel = (ruleId: string) => {
-    if (ruleId === 'private-key-block') return tr('Privater Schlüssel', 'Private key');
+    if (ruleId === 'private-key-block') return t('ui.secretScanFindings.privateKey');
     if (['credential-assignment', 'high-entropy-assignment', 'configuration-secret-assignment'].includes(ruleId)) {
-      return tr('Mögliche Zugangsdaten', 'Possible credentials');
+      return t('ui.secretScanFindings.possibleCredentials');
     }
     return RULE_LABELS[ruleId] ?? ruleId;
   };
 
   return (
-    <ol className="secret-scan-files" aria-label={tr('Fundstellen nach Datei', 'Findings by file')}>
+    <ol className="secret-scan-files" aria-label={t('ui.secretScanFindings.findingsByFile')}>
       {[...files].map(([filePath, matches]) => {
         const lastSlash = Math.max(filePath.lastIndexOf('/'), filePath.lastIndexOf('\\'));
         return (
@@ -82,9 +82,7 @@ export function SecretScanFindings({ findings }: { findings: SecretScanFindingDt
                 <span>{filePath.slice(0, lastSlash + 1)}</span>
                 <strong>{filePath.slice(lastSlash + 1)}</strong>
               </code>
-              <span className="secret-scan-file__count">
-                {tr(`${matches.length} Treffer`, `${matches.length} ${matches.length === 1 ? 'match' : 'matches'}`)}
-              </span>
+              <span className="secret-scan-file__count">{t('ui.secretScanFindings.matchCount', { count: matches.length })}</span>
             </div>
             <ol className="secret-scan-file__findings">
               {[...matches]
@@ -92,10 +90,10 @@ export function SecretScanFindings({ findings }: { findings: SecretScanFindingDt
                 .map((finding) => (
                   <li className="secret-scan-finding" key={finding.id}>
                     <div className="secret-scan-finding__location">
-                      <strong>{tr(`Zeile ${finding.lineNumber}`, `Line ${finding.lineNumber}`)}</strong>
+                      <strong>{t('ui.secretScanFindings.lineLineNumber', { lineNumber: finding.lineNumber })}</strong>
                       <span>{sourceLabels[finding.source]}</span>
                       <span className={`secret-scan-finding__severity secret-scan-finding__severity--${finding.severity}`}>
-                        {tr('Risiko:', 'Risk:')} {severityLabels[finding.severity]}
+                        {t('ui.secretScanFindings.risk')} {severityLabels[finding.severity]}
                       </span>
                     </div>
                     <div className="secret-scan-finding__rule" title={finding.ruleId}>

@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { freshRead, peekResource } from '@/data/clientCache';
 import { gitClient } from '@/services/gitClient';
@@ -21,6 +22,7 @@ const cachedPreview = (context: RepositoryFileContextDto) => {
 };
 
 export function useFileDocument(context: RepositoryFileContextDto, refreshTrigger: number, onSaved: () => void, onError: (message: string) => void) {
+  const { t } = useI18n();
   const key = fileViewerIdentity(context);
   const keyRef = useRef<string | null>(key);
   keyRef.current = key;
@@ -53,12 +55,13 @@ export function useFileDocument(context: RepositoryFileContextDto, refreshTrigge
           setState(next);
         }
       } catch (error) {
-        if (keyRef.current === key && generationRef.current === generation) setError(error instanceof Error ? error.message : 'Could not load file.');
+        if (keyRef.current === key && generationRef.current === generation)
+          setError(error instanceof Error ? error.message : t('ui.useFileDocument.couldNotLoadFile'));
       } finally {
         if (keyRef.current === key && generationRef.current === generation) setLoading(false);
       }
     },
-    [context, key],
+    [context, key, t],
   );
 
   useLayoutEffect(() => {
@@ -130,7 +133,7 @@ export function useFileDocument(context: RepositoryFileContextDto, refreshTrigge
         return !dirtyDocument(next);
       } catch (error) {
         if (keyRef.current === key && operation === saveGenerationRef.current) {
-          const message = error instanceof Error ? error.message : 'Could not save file.';
+          const message = error instanceof Error ? error.message : t('ui.useFileDocument.couldNotSaveFile');
           setError(message);
           onError(message);
         }
@@ -144,6 +147,6 @@ export function useFileDocument(context: RepositoryFileContextDto, refreshTrigge
     })();
     saveRef.current = promise;
     return promise;
-  }, [context, key, onSaved, onError]);
+  }, [key, context, onSaved, t, onError]);
   return { ...state, dirty: dirtyDocument(state), loading, saving, error, update, discard, save, reload: load };
 }

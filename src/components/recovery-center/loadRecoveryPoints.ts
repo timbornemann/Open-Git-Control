@@ -1,6 +1,6 @@
 import { gitClient } from '@/services/gitClient';
 import { parseGitReflog } from '@/utils/gitParsing';
-import type { TranslateFn } from '@/i18n';
+import type { CatalogTranslateFn } from '@/i18n';
 import type { IpcResult } from '@/types/ipc';
 import { identifyRecoveryEntries, messageBackupEntries, sortRecoveryEntries, type RecoveryIssue } from './recoveryCenterUtils';
 
@@ -9,7 +9,7 @@ function failureDetail(result: PromiseSettledResult<IpcResult<unknown>>): string
   return result.value.success ? '' : result.value.error;
 }
 
-export async function loadRecoveryPoints(repoPath: string, tr: TranslateFn) {
+export async function loadRecoveryPoints(repoPath: string, t: CatalogTranslateFn) {
   const [history, backups] = await Promise.allSettled([
     gitClient.runGitCommandForRepo(repoPath, 'reflog', '300'),
     gitClient.getCommitMessageEditBackups(repoPath),
@@ -20,22 +20,14 @@ export async function loadRecoveryPoints(repoPath: string, tr: TranslateFn) {
   const backupsAvailable = Boolean(backupResult?.success);
   let issue: RecoveryIssue | null = null;
   if (!historyAvailable || !backupsAvailable) {
-    let message = tr('Wiederherstellungspunkte konnten nicht geladen werden.', 'Recovery points could not be loaded.');
-    if (historyAvailable)
-      message = tr(
-        'Gespeicherte Sicherungen konnten nicht geladen werden. Der Git-Verlauf bleibt verfügbar.',
-        'Saved backups could not be loaded. Git history is still available.',
-      );
-    else if (backupsAvailable)
-      message = tr(
-        'Der Git-Verlauf konnte nicht aktualisiert werden. Verfügbare Wiederherstellungspunkte bleiben sichtbar.',
-        'Git history could not be refreshed. Available recovery points remain visible.',
-      );
+    let message = t('ui.loadRecoveryPoints.recoveryPointsCouldNotBeLoaded');
+    if (historyAvailable) message = t('ui.loadRecoveryPoints.savedBackupsCouldNotBeLoadedGit');
+    else if (backupsAvailable) message = t('ui.loadRecoveryPoints.gitHistoryCouldNotBeRefreshedAvailable');
     issue = { message, details: [failureDetail(history), failureDetail(backups)].filter(Boolean).join('\n') };
   }
   const entries = sortRecoveryEntries(
     identifyRecoveryEntries([
-      ...messageBackupEntries(backupResult?.success ? backupResult.data : [], tr('Nachrichten-Sicherung', 'Message backup')),
+      ...messageBackupEntries(backupResult?.success ? backupResult.data : [], t('ui.loadRecoveryPoints.messageBackup')),
       ...parseGitReflog(historyResult?.success ? String(historyResult.data || '') : ''),
     ]),
   );

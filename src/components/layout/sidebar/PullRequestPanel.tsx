@@ -189,7 +189,7 @@ export const PullRequestPanel: React.FC<PullRequestPanelProps> = ({
                 <div className="pr-card__body">
                   <div className="pr-card__title">
                     {pr.title}
-                    {pr.draft && <span className="pr-card__draft">Draft</span>}
+                    {pr.draft && <span className="pr-card__draft">{t('ui.pullRequestPanel.draft')}</span>}
                   </div>
                   <div className="pr-card__meta">
                     #{pr.number} | {pr.head} {'->'} {pr.base} | {pr.user}
@@ -215,7 +215,10 @@ export const PullRequestPanel: React.FC<PullRequestPanelProps> = ({
                         <div className="pr-card__workflow-name">{run.workflowName || run.name}</div>
                         <div className="pr-card__workflow-meta">
                           <Clock3 size={11} />
-                          Trigger: {run.event} | Duration: {formatDuration(run.startedAt, run.updatedAt)}
+                          {t('ui.pullRequestPanel.trigger')}
+                          {run.event}
+                          {t('ui.pullRequestPanel.duration')}
+                          {formatDuration(run.startedAt, run.updatedAt)}
                         </div>
                       </div>
                       <IconButton
@@ -255,7 +258,13 @@ export const PullRequestPanel: React.FC<PullRequestPanelProps> = ({
                             : t('generated.components.layout.sidebar.githubconnectedcontent.rebase_commits_onto_base_8ff66a8d')
                       }
                     >
-                      <span className="pr-merge-panel__method-name">{method === 'merge' ? 'Merge' : method === 'squash' ? 'Squash' : 'Rebase'}</span>
+                      <span className="pr-merge-panel__method-name">
+                        {method === 'merge'
+                          ? t('ui.pullRequestPanel.merge')
+                          : method === 'squash'
+                            ? t('ui.pullRequestPanel.squash')
+                            : t('ui.pullRequestPanel.rebase')}
+                      </span>
                       <span className="pr-merge-panel__method-description">
                         {method === 'merge'
                           ? t('generated.components.layout.sidebar.githubconnectedcontent.create_merge_commit_db6ca958')

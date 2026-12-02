@@ -8,7 +8,7 @@ import '@/styles/project-planner.css';
 export const ProjectPlannerSidebarContent: React.FC = () => {
   const { data, selectedProjectId, selectProject, loading, busy, requestCreateProject, requestCreateItem, requestEditProject, requestDeleteProject } =
     useProjectPlanner();
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const [projectContextMenu, setProjectContextMenu] = React.useState<PlannerProjectContextMenuState | null>(null);
 
   const itemCountByProject = React.useMemo(() => {
@@ -45,7 +45,7 @@ export const ProjectPlannerSidebarContent: React.FC = () => {
           className="planner-sidebar-project-delete"
           onClick={() => requestDeleteProject(project.id)}
           title={t('generated.components.project_planner.plannerdialogs.delete_project_idea_b471802f')}
-          aria-label={tr(`Projektidee ${project.name} loeschen`, `Delete project idea ${project.name}`)}
+          aria-label={t('ui.projectPlannerSidebarContent.deleteProjectIdeaName', { name: project.name })}
           disabled={busy}
         >
           <Trash2 size={13} />

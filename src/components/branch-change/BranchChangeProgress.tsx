@@ -28,14 +28,14 @@ export function useBranchChangeProgress(repo: string, id: string, operation?: st
 }
 
 export function BranchChangeProgressView({ activity, cancelling = false }: { activity?: Activity; cancelling?: boolean }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const progress = activity?.progress;
   const total = progress?.totalFiles;
   const completed = progress?.processedFiles;
   const counted = typeof total === 'number' && total > 0 && typeof completed === 'number';
   const message = cancelling
-    ? tr('Abbruch wird abgeschlossen …', 'Finishing cancellation …')
-    : branchChangeText(activity?.message || 'Reading repository and worktrees', tr);
+    ? t('ui.branchChangeProgress.finishingCancellation')
+    : branchChangeText(activity?.message || 'Reading repository and worktrees', t);
   return (
     <div className="branch-change-progress" role="status" aria-live="polite">
       <div className="branch-change-progress-heading">
@@ -44,8 +44,8 @@ export function BranchChangeProgressView({ activity, cancelling = false }: { act
       </div>
       {counted ? (
         <>
-          <progress aria-label={tr('Dateiinhalte prüfen', 'Checking file contents')} value={completed} max={total} />
-          <span>{tr(`Datei ${completed} von ${total} geprüft`, `Checked ${completed} of ${total} files`)}</span>
+          <progress aria-label={t('ui.branchChangeProgress.checkingFileContents')} value={completed} max={total} />
+          <span>{t('ui.branchChangeProgress.checkedCompletedOfTotalFiles', { completed, total })}</span>
         </>
       ) : (
         <progress aria-label={message} />

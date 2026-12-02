@@ -8,6 +8,7 @@ import {
   getCommitMessageStyleOptions,
 } from '@/utils/commitMessagePreferences';
 import { translateFromCatalog, type CatalogTranslateFn } from '@/i18nCore';
+import { APP_LANGUAGES } from '@/shared/languages';
 
 const de: CatalogTranslateFn = (key, variables) => translateFromCatalog('de', key, variables);
 const en: CatalogTranslateFn = (key, variables) => translateFromCatalog('en', key, variables);
@@ -28,11 +29,15 @@ describe('commitMessagePreferences', () => {
   });
 
   it('builds ordered style and language option lists', () => {
-    expect(getCommitMessageLanguageOptions(en)).toEqual([
-      { value: 'auto', label: 'Auto from notes' },
-      { value: 'de', label: 'German' },
-      { value: 'en', label: 'English' },
-    ]);
+    const languages = getCommitMessageLanguageOptions(en);
+    expect(languages.map(({ value }) => value)).toEqual(['auto', ...APP_LANGUAGES]);
+    expect(languages).toEqual(
+      expect.arrayContaining([
+        { value: 'auto', label: 'Auto from notes' },
+        { value: 'de', label: 'German' },
+        { value: 'en', label: 'English' },
+      ]),
+    );
 
     expect(getCommitMessageStyleOptions(en)).toEqual([
       { value: 'conventional', label: 'Conventional Commits' },

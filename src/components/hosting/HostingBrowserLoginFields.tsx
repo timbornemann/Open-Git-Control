@@ -32,54 +32,40 @@ export function HostingBrowserLoginFields({
   setAllowHttpLoopback: (value: boolean) => void;
   loopbackRef: Ref<HTMLInputElement>;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   return (
     <>
-      <p className="hosting-help">
-        {tr(
-          'Verwende die Zugangsdaten einer OAuth-Anwendung auf deinem Server. Ein persönlicher Zugriffstoken gehört zur Token-Anmeldung.',
-          'Use the credentials of an OAuth application registered on your server. Personal access tokens belong in token sign-in.',
-        )}
-      </p>
+      <p className="hosting-help">{t('ui.hostingBrowserLoginFields.useTheCredentialsOfAnOauthApplication')}</p>
       <label>
-        OAuth Client ID / Consumer Key
+        {t('ui.hostingBrowserLoginFields.oauthClientIdConsumerKey')}
         <TextField ref={clientIdRef} value={clientId} onChange={(event) => setClientId(event.target.value)} autoComplete="off" />
       </label>
       {provider !== 'github' && (
         <>
           <label>
             {provider === 'forgejo' || provider === 'gitlab'
-              ? tr('Client Secret (für vertrauliche Anwendungen)', 'Client Secret (for confidential applications)')
-              : 'Client Secret'}
+              ? t('ui.hostingBrowserLoginFields.clientSecretForConfidentialApplications')
+              : t('ui.hostingBrowserLoginFields.clientSecret')}
             <TextField
               type="password"
               autoComplete="off"
               value={clientSecret}
               onChange={(event) => setClientSecret(event.target.value)}
-              placeholder={editing ? tr('Leer lassen zum Beibehalten', 'Leave blank to keep') : ''}
+              placeholder={editing ? t('ui.hostingBrowserLoginFields.leaveBlankToKeep') : ''}
             />
           </label>
-          {provider === 'forgejo' && (
-            <p className="hosting-help">
-              {tr(
-                'Ist in Forgejo „Vertraulicher Client“ aktiviert, gib auch das Client Secret dieser Anwendung ein. Bei einem öffentlichen Client bleibt das Feld leer. PKCE ist in beiden Fällen aktiv.',
-                'If “Confidential client” is enabled in Forgejo, also enter that application’s Client Secret. Leave it empty for a public client. PKCE is enabled in both cases.',
-              )}
-            </p>
-          )}
+          {provider === 'forgejo' && <p className="hosting-help">{t('ui.hostingBrowserLoginFields.ifConfidentialClientIsEnabledInForgejo')}</p>}
           <label>
-            {tr('Registrierte Callback-URL', 'Registered callback URL')}
+            {t('ui.hostingBrowserLoginFields.registeredCallbackUrl')}
             <TextField ref={callbackRef} value={redirectUri} onChange={(event) => setRedirectUri(event.target.value)} />
           </label>
-          <p className="hosting-help">
-            {tr('Diese Adresse muss genau so in der OAuth-Anwendung registriert sein.', 'Register this exact address in the OAuth application.')}
-          </p>
+          <p className="hosting-help">{t('ui.hostingBrowserLoginFields.registerThisExactAddressInTheOauth')}</p>
         </>
       )}
       {provider === 'bitbucket-data-center' && (
         <label className="hosting-checkbox">
           <input ref={loopbackRef} type="checkbox" checked={allowHttpLoopback} onChange={(event) => setAllowHttpLoopback(event.target.checked)} />
-          {tr('Administrator erlaubt diesen HTTP-Loopback-Callback', 'Administrator permits this HTTP loopback callback')}
+          {t('ui.hostingBrowserLoginFields.administratorPermitsThisHttpLoopbackCallback')}
         </label>
       )}
     </>

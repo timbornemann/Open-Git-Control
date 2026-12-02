@@ -20,18 +20,23 @@ export function HostingRepositoryPicker({
   onResolve: (url: string) => void;
   children?: ReactNode;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [url, setUrl] = useState(defaultUrl);
   return (
     <div className="hosting-repository-picker">
       <label>
         {label}
         <span className="hosting-source-ref">{selected.fullPath}</span>
-        <TextField disabled={busy} value={url} onChange={(event) => setUrl(event.target.value)} aria-label={tr(`${label}: Web-URL`, `${label}: web URL`)} />
+        <TextField
+          disabled={busy}
+          value={url}
+          onChange={(event) => setUrl(event.target.value)}
+          aria-label={t('ui.hostingRepositoryPicker.labelWebUrl', { label })}
+        />
       </label>
       <div className="hosting-actions">
         <Button disabled={busy || !url.trim()} onClick={() => onResolve(url.trim())}>
-          {tr('Repository auswählen', 'Select repository')}
+          {t('ui.hostingRepositoryPicker.selectRepository')}
         </Button>
         {children}
       </div>

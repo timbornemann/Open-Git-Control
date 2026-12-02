@@ -51,7 +51,7 @@ export const useRepositoryTags = ({
   const tags = useMemo(() => (cached.data?.success ? parseTags(cached.data.data) : loadedTags), [cached.data, loadedTags]);
   const [tagConflicts, setTagConflicts] = useState<string[]>([]);
   const [tagRemoteName, setTagRemoteName] = useState<string | null>(null);
-  const { t, tr } = useLanguageTranslations(language);
+  const { t } = useLanguageTranslations(language);
   const activeRepoRef = useRef<string | null>(activeRepo);
 
   useLayoutEffect(() => {
@@ -114,14 +114,13 @@ export const useRepositoryTags = ({
       buildCreateTagDialog({
         currentBranch,
         t,
-        tr,
         onCreate: async (name, message) => {
           if (message) {
-            await runGitCommand(gitClient.buildCreateTagArgs(name, { message }), tr(`Tag "${name}" erstellt.`, `Created tag "${name}".`), undefined, {
+            await runGitCommand(gitClient.buildCreateTagArgs(name, { message }), t('ui.useRepositoryTags.createdTagName', { name }), undefined, {
               expectedRepoPath: repoAtDialogOpen,
             });
           } else {
-            await runGitCommand(gitClient.buildCreateTagArgs(name), tr(`Tag "${name}" erstellt.`, `Created tag "${name}".`), undefined, {
+            await runGitCommand(gitClient.buildCreateTagArgs(name), t('ui.useRepositoryTags.createdTagName', { name }), undefined, {
               expectedRepoPath: repoAtDialogOpen,
             });
           }
@@ -138,9 +137,8 @@ export const useRepositoryTags = ({
       buildDeleteTagDialog({
         tagName,
         t,
-        tr,
         onDelete: async () => {
-          const deleted = await runGitCommand(gitClient.buildDeleteTagArgs(tagName), tr(`Tag "${tagName}" gelöscht.`, `Deleted tag "${tagName}".`), undefined, {
+          const deleted = await runGitCommand(gitClient.buildDeleteTagArgs(tagName), t('ui.useRepositoryTags.deletedTagTagName', { tagName }), undefined, {
             expectedRepoPath: repoAtDialogOpen,
           });
           if (!deleted || !adoptsTrackedRemoteTag || !tagRemoteName) return;
@@ -150,7 +148,7 @@ export const useRepositoryTags = ({
           // metadata without an unscoped network fetch.
           await runGitCommand(
             gitWorkflowCommands.adoptTrackedRemoteTag(tagRemoteName, tagName),
-            tr(`Remote-Tag "${tagName}" lokal übernommen.`, `Remote tag "${tagName}" adopted locally.`),
+            t('ui.useRepositoryTags.remoteTagTagNameAdoptedLocally', { tagName }),
             undefined,
             { expectedRepoPath: repoAtDialogOpen },
           );
@@ -175,7 +173,7 @@ export const useRepositoryTags = ({
 
         if (!result.success || !isFullGitObjectId(hash)) {
           setGitActionToast({
-            msg: result.error || tr(`Commit fuer Tag "${tagName}" konnte nicht gefunden werden.`, `Could not find the commit for tag "${tagName}".`),
+            msg: result.error || t('ui.useRepositoryTags.couldNotFindTheCommitForTag', { tagName }),
             isError: true,
           });
           return;
@@ -184,12 +182,12 @@ export const useRepositoryTags = ({
         onNavigateToCommit(hash);
       } catch (error: any) {
         setGitActionToast({
-          msg: error?.message || tr(`Tag "${tagName}" konnte nicht geoeffnet werden.`, `Could not open tag "${tagName}".`),
+          msg: error?.message || t('ui.useRepositoryTags.couldNotOpenTagTagName', { tagName }),
           isError: true,
         });
       }
     },
-    [activeRepo, onNavigateToCommit, setGitActionToast, tr],
+    [activeRepo, onNavigateToCommit, setGitActionToast, t],
   );
 
   const handlePushTags = async () => {

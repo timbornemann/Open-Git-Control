@@ -25,7 +25,7 @@ type StashFileState = {
 };
 
 export const StashPanel: React.FC<Props> = ({ repoPath, onRepoChanged, setInputDialog, refreshTrigger }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const showToast = useAppToast();
   const [collapsed, setCollapsed] = useState(true);
   const [stashes, setStashes] = useState<GitStashEntryDto[]>([]);
@@ -178,7 +178,7 @@ export const StashPanel: React.FC<Props> = ({ repoPath, onRepoChanged, setInputD
     try {
       const stash = stashes.find((entry) => entry.name === stashName);
       if (isGuidedStash(stash, op)) {
-        await restoreGuidedStash(capturedRepoPath, stash, op, () => isCurrentGeneration(generation, capturedRepoPath), tr);
+        await restoreGuidedStash(capturedRepoPath, stash, op, () => isCurrentGeneration(generation, capturedRepoPath), t);
         if (isCurrentGeneration(generation, capturedRepoPath)) {
           await load();
           onRepoChanged?.();
@@ -356,7 +356,7 @@ export const StashPanel: React.FC<Props> = ({ repoPath, onRepoChanged, setInputD
 
           {!loading && loadError && (
             <button className="staging-btn-sm" onClick={() => void load()}>
-              {tr('Erneut versuchen', 'Retry')}
+              {t('ui.common.retry')}
             </button>
           )}
 
@@ -376,7 +376,7 @@ export const StashPanel: React.FC<Props> = ({ repoPath, onRepoChanged, setInputD
                 <div key={stash.name} className="stash-entry" data-stash-name={stash.name} data-stash-hash={stash.hash}>
                   {pendingOp?.name === stash.name && pendingOp.op === 'drop' ? (
                     <div className="stash-entry-confirm">
-                      <span className="stash-entry-confirm-msg">{tr(`"${stash.subject}" loeschen?`, `Delete "${stash.subject}"?`)}</span>
+                      <span className="stash-entry-confirm-msg">{t('ui.stashPanel.deleteSubject', { subject: stash.subject })}</span>
                       <div style={{ display: 'flex', gap: '4px', justifyContent: 'flex-end' }}>
                         <button
                           className="staging-btn-sm staging-btn-danger"
@@ -425,10 +425,7 @@ export const StashPanel: React.FC<Props> = ({ repoPath, onRepoChanged, setInputD
                           data-stash-action="apply"
                           title={
                             isGuidedStash(stash, 'apply')
-                              ? tr(
-                                  'Geführte Wiederherstellung prüfen; die zugeordnete Sicherung wird nach bestätigtem Erfolg entfernt.',
-                                  'Review guided restoration; its assigned backup is removed after verified success.',
-                                )
+                              ? t('ui.stashPanel.reviewGuidedRestorationItsAssignedBackupIs')
                               : t('generated.components.staging_area.stashpanel.apply_stash_keep_stash_43a20097')
                           }
                         >

@@ -61,7 +61,7 @@ export const useAppState = () => {
     executeInputDialog,
   } = useDialogControllers();
 
-  const { settings, handleUpdateSettings, updateSettingsWithResult, t, tr } = useSettingsState({ setGitActionToast });
+  const { settings, handleUpdateSettings, updateSettingsWithResult, t } = useSettingsState({ setGitActionToast });
 
   const {
     selectedCommit,
@@ -105,7 +105,7 @@ export const useAppState = () => {
   });
   const setWorkspaceTab = workspace.setActiveTab;
   const onOpenSecretScanAllowlist = useCallback(() => {
-    requestWorkingDirectoryNavigation({ kind: 'view', label: 'secret-scan allowlist' }, () => {
+    requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.secretScanAllowlist') }, () => {
       setRunConfigOpen(false);
       setRemoteConfigOpen(false);
       setReleaseCreatorOpen(false);
@@ -113,9 +113,9 @@ export const useAppState = () => {
       setWorkspaceTab('repo');
       setSecretScanAllowlistOpen(true);
     });
-  }, [setWorkspaceTab]);
+  }, [setWorkspaceTab, t]);
   useRepositorySecretScanAllowlist(workspace.activeRepo, settings.language, setGitActionToast, onOpenSecretScanAllowlist);
-  const repositoryRun = useRepositoryRun({ activeRepo: workspace.activeRepo, triggerRefresh, notify: notifications.publish, tr });
+  const repositoryRun = useRepositoryRun({ activeRepo: workspace.activeRepo, triggerRefresh, notify: notifications.publish, t });
   const { activeGitActionLabel, activeGitCommand, isGitActionRunning, isGitActionRunningRef, runGitCommand, setActiveGitActionLabel } = useGitCommandWorkflow({
     workspace: {
       activeRepo: workspace.activeRepo,
@@ -182,42 +182,42 @@ export const useAppState = () => {
 
   useLayoutEffect(() => {
     const openWorkspace = () =>
-      requestWorkingDirectoryNavigation({ kind: 'view', label: 'repository workspace' }, () => {
+      requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.repositoryWorkspace') }, () => {
         hideRemoteTransferResult();
         resetRepositoryView();
         workspace.setActiveTab('repo');
       });
     errorEnvironment.current = {
       repoPath: workspace.activeRepo,
-      tr,
+      t,
       notify: notifications.publish,
       openWorkspace,
       openRepositories: () =>
-        requestWorkingDirectoryNavigation({ kind: 'view', label: 'repository list' }, () => {
+        requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.repositoryList') }, () => {
           hideRemoteTransferResult();
           workspace.setActiveTab('localRepos');
         }),
       openAccounts: (connectionId) =>
-        requestWorkingDirectoryNavigation({ kind: 'view', label: 'hosting accounts' }, () => {
+        requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.hostingAccounts') }, () => {
           hideRemoteTransferResult();
           useHostingState.getState().navigate('connections');
           if (connectionId) useHostingState.getState().requestConnectionEditor(connectionId);
           workspace.setActiveTab('hosting');
         }),
       openRemoteConfiguration: () =>
-        requestWorkingDirectoryNavigation({ kind: 'view', label: 'remote configuration' }, () => {
+        requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.remoteConfiguration') }, () => {
           hideRemoteTransferResult();
           resetRepositoryView();
           setRemoteConfigOpen(true);
           workspace.setActiveTab('repo');
         }),
       openConflict: (path) =>
-        requestWorkingDirectoryNavigation({ kind: 'view', label: 'conflict resolver' }, () => {
+        requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.conflictResolver') }, () => {
           hideRemoteTransferResult();
           openConflictResolverForPath(path);
         }),
     };
-  }, [workspace, tr, notifications, resetRepositoryView, openConflictResolverForPath]);
+  }, [workspace, t, notifications, resetRepositoryView, openConflictResolverForPath]);
 
   const clone = useRepositoryCloneWorkflow({
     onRepoCloned: workspace.addOpenRepo,
@@ -229,7 +229,6 @@ export const useAppState = () => {
     setInputDialog,
     setGitActionToast,
     t,
-    tr,
   });
 
   const { handleCheckoutRemoteBranch, handleSetUpstreamForCurrentBranch } = useBranchTrackingWorkflow({
@@ -242,7 +241,7 @@ export const useAppState = () => {
 
   const closeRunConsole = repositoryRun.closeRunConsole;
   const onOpenRepositoryAnalytics = useCallback(() => {
-    requestWorkingDirectoryNavigation({ kind: 'view', label: 'repository analytics' }, () => {
+    requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.repositoryAnalytics') }, () => {
       setRunConfigOpen(false);
       setRemoteConfigOpen(false);
       setSecretScanAllowlistOpen(false);
@@ -251,7 +250,7 @@ export const useAppState = () => {
       closeRunConsole();
       setWorkspaceTab('analytics');
     });
-  }, [setWorkspaceTab, closeRunConsole]);
+  }, [t, closeRunConsole, setWorkspaceTab]);
   const setActiveTab = useCallback(
     (tab: AppTabId) => {
       if (tab === 'analytics') onOpenRepositoryAnalytics();
@@ -289,7 +288,7 @@ export const useAppState = () => {
     isReleaseCreatorOpen,
     releaseCreatorTarget,
     onOpenReleaseCreator: (target?: HostedRepositoryRef) => {
-      requestWorkingDirectoryNavigation({ kind: 'view', label: 'release' }, () => {
+      requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.release') }, () => {
         setSecretScanAllowlistOpen(false);
         setRepositoryPublicationOpen(false);
         setRunConfigOpen(false);
@@ -307,7 +306,7 @@ export const useAppState = () => {
     isRepositoryPublicationOpen,
     publicationConnectionId,
     onOpenRepositoryPublication: (connectionId?: string) => {
-      requestWorkingDirectoryNavigation({ kind: 'view', label: 'repository publication' }, () => {
+      requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.repositoryPublication') }, () => {
         setSecretScanAllowlistOpen(false);
         setRunConfigOpen(false);
         setRemoteConfigOpen(false);

@@ -17,7 +17,7 @@ const repoKey = normalizeRepoPathKey;
 
 export const QuickRepositoryTodoDialog: React.FC<QuickRepositoryTodoDialogProps> = ({ requestId, activeRepo, preferSelectedProject = false }) => {
   const { data, loading, busy, createItem, createRepositoryProject, notify, selectedProjectId } = useProjectPlanner();
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const draftRequest = useRepositoryTodoDraftState((state) => state.request);
   const consumeDraftRequest = useRepositoryTodoDraftState((state) => state.consume);
   const [initialInput, setInitialInput] = React.useState<PlannerItemInput>();
@@ -47,10 +47,7 @@ export const QuickRepositoryTodoDialog: React.FC<QuickRepositoryTodoDialogProps>
       return;
     }
     if (!activeRepo) {
-      notify(
-        tr('Bitte zuerst ein Repository öffnen oder im Planner ein Projekt auswählen.', 'Please open a repository or select a project in the planner first.'),
-        true,
-      );
+      notify(t('ui.quickRepositoryTodoDialog.pleaseOpenARepositoryOrSelectA'), true);
       return;
     }
     setTargetRepoPath(activeRepo);
@@ -58,13 +55,13 @@ export const QuickRepositoryTodoDialog: React.FC<QuickRepositoryTodoDialogProps>
     setInitialInput(undefined);
     setProjectId(null);
     setRepositoryProjectConfirmationOpen(false);
-  }, [activeRepo, notify, requestId, tr, loading, preferSelectedProject, selectedProjectId]);
+  }, [activeRepo, notify, requestId, t, loading, preferSelectedProject, selectedProjectId]);
 
   React.useEffect(() => {
     if (!draftRequest) return;
     consumeDraftRequest(draftRequest);
     if (!activeRepo || repoKey(activeRepo) !== repoKey(draftRequest.repoPath)) {
-      notify(tr('Bitte zuerst das zugehörige Repository öffnen.', 'Please open the associated repository first.'), true);
+      notify(t('ui.quickRepositoryTodoDialog.pleaseOpenTheAssociatedRepositoryFirst'), true);
       return;
     }
     generationRef.current += 1;
@@ -72,7 +69,7 @@ export const QuickRepositoryTodoDialog: React.FC<QuickRepositoryTodoDialogProps>
     setInitialInput(draftRequest.input);
     setProjectId(null);
     setRepositoryProjectConfirmationOpen(false);
-  }, [activeRepo, consumeDraftRequest, draftRequest, notify, tr]);
+  }, [activeRepo, consumeDraftRequest, draftRequest, notify, t]);
 
   React.useEffect(() => {
     if (!targetRepoPath || loading || projectId || repositoryProjectConfirmationOpen) return;
@@ -102,21 +99,16 @@ export const QuickRepositoryTodoDialog: React.FC<QuickRepositoryTodoDialogProps>
     <>
       <DialogFrame
         open={repositoryProjectConfirmationOpen}
-        title={tr('Projektplanung fuer dieses Repository aktivieren?', 'Enable project planning for this repository?')}
+        title={t('ui.quickRepositoryTodoDialog.enableProjectPlanningForThisRepository')}
         onClose={close}
         onConfirm={() => void createProjectAndOpenTodo()}
         onEnter={() => void createProjectAndOpenTodo()}
-        confirmLabel={tr('Projekt hinzufuegen', 'Add project')}
+        confirmLabel={t('ui.quickRepositoryTodoDialog.addProject')}
         confirmDisabled={busy}
       >
-        <p className="dialog-message">
-          {tr(
-            'Zum Anlegen eines Todos wird ein Planungsprojekt fuer dieses Repository benoetigt. Es wird erst nach deiner Bestaetigung angelegt.',
-            'A planning project is required to create a todo. It will only be created after your confirmation.',
-          )}
-        </p>
+        <p className="dialog-message">{t('ui.quickRepositoryTodoDialog.aPlanningProjectIsRequiredToCreate')}</p>
         <dl className="dialog-context-list">
-          <dt>{tr('Repository', 'Repository')}</dt>
+          <dt>{t('ui.quickRepositoryTodoDialog.repository')}</dt>
           <dd>{targetRepoPath}</dd>
         </dl>
       </DialogFrame>

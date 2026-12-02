@@ -204,6 +204,7 @@ describe('shared publication wizard', () => {
         expectedTagRefs: [],
       }),
       expect.any(AbortSignal),
+      expect.any(Function),
     );
     expect(container.textContent).toContain('Repository published');
     expect(mocks.notifications.publish).toHaveBeenCalledWith(expect.objectContaining({ kind: 'success' }));

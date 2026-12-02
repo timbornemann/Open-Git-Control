@@ -7,7 +7,7 @@ import { useI18n } from '@/i18n';
 import { readIdentitySettingsScope, rememberIdentitySettingsScope } from './gitIdentityScopePreference';
 
 export function useGitIdentityForm(repoPath: string | null, initial?: GitIdentityStatus, options: { rememberScope?: boolean } = {}) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const toast = useAppToast();
   const [scope, setScopeState] = useState<GitIdentityScope>(
     () => initial?.scope || (options.rememberScope ? readIdentitySettingsScope(repoPath) : repoPath ? 'repository' : 'global'),
@@ -25,10 +25,10 @@ export function useGitIdentityForm(repoPath: string | null, initial?: GitIdentit
   const [failed, setFailed] = useState(false);
   const generation = useRef(0);
   const savingRef = useRef(false);
-  const feedback = useRef({ toast, tr });
+  const feedback = useRef({ toast, t });
   useLayoutEffect(() => {
-    feedback.current = { toast, tr };
-  }, [toast, tr]);
+    feedback.current = { toast, t };
+  }, [toast, t]);
   const available = gitIdentityClient.isAvailable();
 
   useLayoutEffect(() => {
@@ -61,10 +61,7 @@ export function useGitIdentityForm(repoPath: string | null, initial?: GitIdentit
       .catch((error: unknown) => {
         if (cancelled || current !== generation.current) return;
         setFailed(true);
-        feedback.current.toast(
-          error instanceof Error ? error.message : feedback.current.tr('Git-Identität konnte nicht gelesen werden.', 'Could not read Git identity.'),
-          true,
-        );
+        feedback.current.toast(error instanceof Error ? error.message : feedback.current.t('ui.useGitIdentityForm.couldNotReadGitIdentity'), true);
       })
       .finally(() => {
         if (!cancelled && current === generation.current) setLoading(false);
@@ -90,27 +87,16 @@ export function useGitIdentityForm(repoPath: string | null, initial?: GitIdentit
         if (current !== generation.current) return false;
         if (!effective.success) throw new Error(effective.error);
         if (!effective.data.ready || effective.data.name !== desired.name || effective.data.email !== desired.email)
-          throw new Error(
-            tr(
-              'Git verwendet für dieses Repository weiterhin andere oder unvollständige Angaben. Prüfe den Geltungsbereich; lokale Einstellungen und Autor-/Committer-Vorgaben haben Vorrang.',
-              'Git still uses different or incomplete details for this repository. Check the scope; local settings and author/committer overrides take precedence.',
-            ),
-          );
+          throw new Error(t('ui.useGitIdentityForm.gitStillUsesDifferentOrIncompleteDetails'));
       }
       if (!result.data.ready || result.data.name !== desired.name || result.data.email !== desired.email)
-        throw new Error(
-          tr(
-            'Git hat die eingegebenen Werte nicht übernommen. Andere Git-Vorgaben überschreiben sie. Lade die aktuellen Werte neu und prüfe den Geltungsbereich.',
-            'Git did not apply the entered values. Other Git settings override them. Reload the current values and check the scope.',
-          ),
-        );
+        throw new Error(t('ui.useGitIdentityForm.gitDidNotApplyTheEnteredValues'));
       setName(result.data.name);
       setEmail(result.data.email);
-      toast(tr('Git-Commit-Identität gespeichert.', 'Git commit identity saved.'), false);
+      toast(t('ui.useGitIdentityForm.gitCommitIdentitySaved'), false);
       return true;
     } catch (error: unknown) {
-      if (current === generation.current)
-        toast(error instanceof Error ? error.message : tr('Git-Identität konnte nicht gespeichert werden.', 'Could not save Git identity.'), true);
+      if (current === generation.current) toast(error instanceof Error ? error.message : t('ui.useGitIdentityForm.couldNotSaveGitIdentity'), true);
       return false;
     } finally {
       savingRef.current = false;

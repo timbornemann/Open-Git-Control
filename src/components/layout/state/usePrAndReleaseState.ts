@@ -1,3 +1,4 @@
+import type { AppLanguage } from '@/shared/languages';
 import { useState } from 'react';
 import type { GitHubCreateReleaseParamsDto, GitHubReleaseContextDto, GitHubReleaseDto } from '@/types/githubDtos';
 import type { ReleaseNotesOptions } from '@/types/releaseNotes';
@@ -30,7 +31,7 @@ export const usePrAndReleaseState = () => {
   const [releaseContextError, setReleaseContextError] = useState<string | null>(null);
   const [releaseContext, setReleaseContext] = useState<GitHubReleaseContextDto | null>(null);
   const [releaseNotesGenerating, setReleaseNotesGenerating] = useState(false);
-  const [releaseNotesLanguage, setReleaseNotesLanguage] = useState<'de' | 'en'>('en');
+  const [releaseNotesLanguage, setReleaseNotesLanguage] = useState<AppLanguage>('en');
   const [releaseNotesOptions, setReleaseNotesOptions] = useState<ReleaseNotesOptions>(DEFAULT_RELEASE_NOTES_OPTIONS);
 
   return {

@@ -22,7 +22,7 @@ export const ConflictEditorToolbar = ({
   markConflictResolvedAndSync,
   resolveConflictByDeletion,
 }: ConflictEditorToolbarProps) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
 
   return (
     <div className="conflict-editor-toolbar conflict-editor-toolbar--resolver">
@@ -33,10 +33,7 @@ export const ConflictEditorToolbar = ({
         <div className="conflict-editor-meta-row">
           <span className={cx('conflict-editor-state-badge', conflictBlocksCount > 0 && 'conflict-editor-state-badge--unresolved')}>
             {conflictBlocksCount > 0
-              ? tr(
-                  `${conflictBlocksCount} ungeloeste${conflictBlocksCount === 1 ? 'r' : ''} Block${conflictBlocksCount === 1 ? '' : 'e'}`,
-                  `${conflictBlocksCount} unresolved block${conflictBlocksCount === 1 ? '' : 's'}`,
-                )
+              ? t('ui.conflictEditorToolbar.unresolvedBlocks', { count: conflictBlocksCount })
               : t('generated.components.staging_area.conflictresolverpanel.ready_to_save_cfc68801')}
           </span>
           <Button data-tutorial="conflict-reload" size="xs" variant="secondary" onClick={reloadActiveConflictEditor} disabled={conflictEditor.isSaving}>
@@ -69,12 +66,9 @@ export const ConflictEditorToolbar = ({
           onClick={() => {
             void resolveConflictByDeletion(conflictEditor.filePath);
           }}
-          title={tr(
-            'Loest den Konflikt, indem die Datei geloescht wird (geloeschte Seite uebernehmen).',
-            'Resolves the conflict by deleting the file (take the deleted side).',
-          )}
+          title={t('ui.conflictEditorToolbar.resolvesTheConflictByDeletingTheFile')}
         >
-          {tr('Loeschung uebernehmen', 'Take deleted side')}
+          {t('ui.conflictEditorToolbar.takeDeletedSide')}
         </Button>
         <Button
           data-tutorial="conflict-mark"

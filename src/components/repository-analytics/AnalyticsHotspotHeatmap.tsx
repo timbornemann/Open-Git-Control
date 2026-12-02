@@ -25,7 +25,7 @@ function alignedSpan(start: number, size: number) {
 }
 
 export function AnalyticsHotspotHeatmap({ rows, maxChanges = 0, directory = false, preview = false, onFile, onPath }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const { ref, width, height } = useAnalyticsSize();
   const { tiles, groups } = useMemo(() => analyticsTreemapLayout(rows, width, height), [rows, width, height]);
   const position = (rect: TreemapRect, gutter = false) => {
@@ -64,8 +64,8 @@ export function AnalyticsHotspotHeatmap({ rows, maxChanges = 0, directory = fals
     };
   }, [tooltipVisible]);
   if (!rows.length) return null;
-  const pathLabel = (row: AnalyticsChanges) => (directory && row.path === '.' ? tr('Repository-Wurzel', 'Repository root') : row.path);
-  const changeLabel = (row: AnalyticsChanges) => `${count(row.changes)} ${row.changes === 1 ? tr('Änderung', 'change') : tr('Änderungen', 'changes')}`;
+  const pathLabel = (row: AnalyticsChanges) => (directory && row.path === '.' ? t('ui.analyticsHotspotHeatmap.repositoryRoot') : row.path);
+  const changeLabel = (row: AnalyticsChanges) => `${count(row.changes)} ${t('ui.analyticsHotspotHeatmap.changeCount', { count: row.changes })}`;
   const open = (row: AnalyticsChanges) => {
     setDismissed(true);
     if (directory) onPath(row.path === '.' ? '' : row.path);
@@ -74,23 +74,18 @@ export function AnalyticsHotspotHeatmap({ rows, maxChanges = 0, directory = fals
   return (
     <div className={`analytics-heatmap${preview ? ' analytics-heatmap--preview' : ''}`}>
       <div className="analytics-heatmap-caption">
-        <span
-          title={tr(
-            'Nach Verzeichnissen gruppiert. Fläche und Farbe zeigen Änderungshäufigkeit.',
-            'Grouped by directory. Area and color show change frequency.',
-          )}
-        >
+        <span title={t('ui.analyticsHotspotHeatmap.groupedByDirectoryAreaAndColorShow')}>
           {preview
-            ? `${count(rows.length)} ${rows.length === 1 ? tr('Datei', 'file') : tr('Dateien', 'files')}`
-            : tr('Nach Verzeichnissen gruppiert', 'Grouped by directory')}
+            ? t('ui.analyticsHotspotHeatmap.rowsCountRowsCount2', {
+                rowsCount: count(rows.length),
+                rowsCount2: t('ui.analyticsHotspotHeatmap.fileCount', { count: rows.length }),
+              })
+            : t('ui.analyticsHotspotHeatmap.groupedByDirectory')}
           {' · '}
-          {preview ? tr('Änderungen', 'Changes') : tr('Fläche & Farbe = Änderungen', 'Area & color = changes')}
+          {preview ? t('ui.analyticsHotspotHeatmap.changes2') : t('ui.analyticsHotspotHeatmap.areaColorChanges')}
         </span>
-        <div
-          className="analytics-heatmap-legend"
-          aria-label={`${tr('Farbskala: Änderungshäufigkeit bis', 'Color scale: change frequency up to')} ${count(max)}`}
-        >
-          <span>{tr('Weniger', 'Fewer')}</span>
+        <div className="analytics-heatmap-legend" aria-label={t('ui.analyticsHotspotHeatmap.colorScaleChangeFrequencyUpToCount', { count: count(max) })}>
+          <span>{t('ui.analyticsHotspotHeatmap.fewer')}</span>
           <span className="analytics-heatmap-scale" aria-hidden="true">
             {[1, 2, 3, 4, 5].map((level) => (
               <i key={level} className={`analytics-heatmap-level--${level}`} />
@@ -99,12 +94,7 @@ export function AnalyticsHotspotHeatmap({ rows, maxChanges = 0, directory = fals
           <span>{count(max)}</span>
         </div>
       </div>
-      <div
-        ref={ref}
-        className="analytics-heatmap-grid analytics-treemap"
-        role="group"
-        aria-label={tr('Baumkarte der Änderungsschwerpunkte', 'Change hotspots treemap')}
-      >
+      <div ref={ref} className="analytics-heatmap-grid analytics-treemap" role="group" aria-label={t('ui.analyticsHotspotHeatmap.changeHotspotsTreemap')}>
         {groups.map((group) => (
           <div key={group.path} className="analytics-treemap-group" data-depth={group.depth} style={position(group)} aria-hidden="true">
             {group.label && <span style={{ height: treemapHeadingHeight }}>{group.path}</span>}

@@ -17,7 +17,7 @@ export function PlannerWorkArchive({
   activeId?: string;
   onOpen(sha: string): void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const [history, setHistory] = useState<Record<string, PlannerWorkDetails>>({});
   const [error, setError] = useState('');
@@ -25,7 +25,7 @@ export function PlannerWorkArchive({
   if (!branches.length) return null;
   return (
     <details>
-      <summary>{tr('Frühere Zuordnungen', 'Previous assignments')}</summary>
+      <summary>{t('ui.plannerWorkArchive.previousAssignments')}</summary>
       {error && <p role="status">{error}</p>}
       {branches.map((branch) => (
         <details

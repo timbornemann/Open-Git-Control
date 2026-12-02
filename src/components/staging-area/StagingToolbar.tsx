@@ -10,8 +10,8 @@ type StagingToolbarProps = {
 };
 
 export const StagingToolbar: React.FC<StagingToolbarProps> = ({ searchQuery, setSearchQuery, onStageAll, canStageAll, hasConflicts }) => {
-  const { tr } = useI18n();
-  const searchLabel = tr('Datei oder Ordner suchen', 'Search files or folders');
+  const { t } = useI18n();
+  const searchLabel = t('ui.stagingToolbar.searchFilesOrFolders');
 
   return (
     <div className="staging-toolbar">
@@ -31,16 +31,11 @@ export const StagingToolbar: React.FC<StagingToolbarProps> = ({ searchQuery, set
           onClick={onStageAll}
           disabled={!canStageAll}
           title={
-            hasConflicts
-              ? tr('Löse zuerst alle Konflikte, bevor du das gesamte Repository hinzufügst.', 'Resolve all conflicts before staging the whole repository.')
-              : tr(
-                  'Alle geänderten, gelöschten und neuen Dateien hinzufügen, auch ausgeblendete Suchergebnisse.',
-                  'Stage every modified, deleted and untracked file, including files hidden by the search filter.',
-                )
+            hasConflicts ? t('ui.stagingToolbar.resolveAllConflictsBeforeStagingTheWhole') : t('ui.stagingToolbar.stageEveryModifiedDeletedAndUntrackedFile')
           }
         >
           <Plus size={14} aria-hidden="true" />
-          <span>{tr('Gesamtes Repository hinzufügen', 'Stage whole repository')}</span>
+          <span>{t('ui.stagingToolbar.stageWholeRepository')}</span>
         </button>
       </div>
     </div>

@@ -26,7 +26,7 @@ export function HostingReleases({
   localPaths?: string[];
   onClone?: (repository: HostedRepository) => void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const readAppState = useAppStateReader();
   const activeRepo = useGitStore((state) => state.activeRepo);
   const revision = useHostingState((state) => state.revision);
@@ -67,21 +67,21 @@ export function HostingReleases({
       <header className="hosting-releases-toolbar">
         <div className="hosting-releases-toolbar__title">
           <Tag size={17} aria-hidden="true" />
-          <h2>{capabilities.releases === 'native' ? tr('Release-Verlauf', 'Release history') : tr('Tag-Verlauf', 'Tag history')}</h2>
-          {page.items.length > 0 && <span title={tr('Geladene Versionen', 'Loaded versions')}>{page.items.length}</span>}
+          <h2>{capabilities.releases === 'native' ? t('ui.hostingReleases.releaseHistory') : t('ui.hostingReleases.tagHistory')}</h2>
+          {page.items.length > 0 && <span title={t('ui.hostingReleases.loadedVersions')}>{page.items.length}</span>}
         </div>
         <div className="hosting-releases-toolbar__actions">
           {paths.length > 1 && (
             <select
               ref={cloneField}
               className="ui-field"
-              aria-label={tr('Lokaler Klon', 'Local clone')}
+              aria-label={t('ui.hostingReleases.localClone')}
               value={path}
               onChange={(event) => setSelectedPath(event.target.value)}
               disabled={task.busy}
             >
               <option value="" disabled>
-                {tr('Klon auswählen', 'Choose clone')}
+                {t('ui.hostingReleases.chooseClone')}
               </option>
               {paths.map((localPath) => (
                 <option key={localPath} value={localPath}>
@@ -91,26 +91,26 @@ export function HostingReleases({
             </select>
           )}
           <Button icon={<RefreshCw size={14} />} disabled={task.busy} onClick={refresh}>
-            {tr('Aktualisieren', 'Refresh')}
+            {t('ui.common.refresh')}
           </Button>
           {paths.length ? (
             <ActionRequirement
-              reason={!task.busy && !path ? tr('Wähle den lokalen Klon für die Release-Erstellung.', 'Choose the local clone for release creation.') : null}
-              remedy={{ label: tr('Klon auswählen', 'Choose clone'), onClick: () => cloneField.current?.focus() }}
+              reason={!task.busy && !path ? t('ui.hostingReleases.chooseTheLocalCloneForReleaseCreation') : null}
+              remedy={{ label: t('ui.hostingReleases.chooseClone'), onClick: () => cloneField.current?.focus() }}
             >
               <Button variant="primary" icon={<Plus size={14} />} disabled={task.busy || !path} onClick={openCreator}>
-                {capabilities.releases === 'native' ? tr('Release erstellen', 'Create release') : tr('Tag & Notes erstellen', 'Create tag & notes')}
+                {capabilities.releases === 'native' ? t('ui.hostingReleases.createRelease') : t('ui.hostingReleases.createTagNotes')}
               </Button>
             </ActionRequirement>
           ) : (
             <>
               {onClone && (
                 <Button icon={<Download size={14} />} onClick={() => onClone(repository)}>
-                  {tr('Für die Erstellung klonen', 'Clone to create a release')}
+                  {t('ui.hostingReleases.cloneToCreateARelease')}
                 </Button>
               )}
               <Button icon={<FolderOpen size={14} />} onClick={() => void readAppState().repository.onOpenFolder()}>
-                {tr('Lokales Repository öffnen', 'Open local repository')}
+                {t('ui.hostingReleases.openLocalRepository')}
               </Button>
             </>
           )}
@@ -119,11 +119,8 @@ export function HostingReleases({
       {capabilities.releases !== 'native' && (
         <p className="hosting-help">
           {capabilities.releases === 'downloads'
-            ? tr('Dieser Anbieter verwendet Tags und separate Downloads.', 'This provider uses tags and separate downloads.')
-            : tr(
-                'Dieser Anbieter veröffentlicht Tags. Release-Notes können kopiert oder lokal gespeichert werden.',
-                'This provider publishes tags. Release notes can be copied or saved locally.',
-              )}
+            ? t('ui.hostingReleases.thisProviderUsesTagsAndSeparateDownloads')
+            : t('ui.hostingReleases.thisProviderPublishesTagsReleaseNotesCan')}
         </p>
       )}
       {capabilities.releases === 'downloads' && <HostingReleaseFiles repository={repository.ref} />}
@@ -133,8 +130,8 @@ export function HostingReleases({
       {!page.items.length && !task.busy && !task.error && (
         <div className="hosting-empty hosting-releases-empty">
           <Tag size={28} aria-hidden="true" />
-          <h3>{capabilities.releases === 'native' ? tr('Noch keine Releases', 'No releases yet') : tr('Noch keine Tags', 'No tags yet')}</h3>
-          <p>{tr('Neue Versionen lassen sich im Release-Creator vorbereiten.', 'Prepare new versions in the release creator.')}</p>
+          <h3>{capabilities.releases === 'native' ? t('ui.hostingReleases.noReleasesYet') : t('ui.hostingReleases.noTagsYet')}</h3>
+          <p>{t('ui.hostingReleases.prepareNewVersionsInTheReleaseCreator')}</p>
         </div>
       )}
       {page.nextCursor && (
@@ -148,14 +145,14 @@ export function HostingReleases({
               )
             }
           >
-            {tr('Weitere laden', 'Load more')}
+            {t('ui.hostingReleases.loadMore')}
           </Button>
         </div>
       )}
       {task.busy && (
         <p className="hosting-releases-loading" role="status">
           <Loader2 size={15} className="spin" aria-hidden="true" />
-          {capabilities.releases === 'native' ? tr('Releases werden geladen …', 'Loading releases …') : tr('Tags werden geladen …', 'Loading tags …')}
+          {capabilities.releases === 'native' ? t('ui.hostingReleases.loadingReleases') : t('ui.hostingReleases.loadingTags')}
         </p>
       )}
       {task.error && (

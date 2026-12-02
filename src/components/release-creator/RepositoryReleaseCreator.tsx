@@ -26,7 +26,7 @@ export function RepositoryReleaseCreator({ repoPath, requestedTarget }: Props) {
 }
 
 function ReleaseSessionView({ draftKey, repoPath, target }: { draftKey: string; repoPath: string; target: ReturnType<typeof useReleaseTarget> }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const branch = useGitStore((state) => state.currentBranch);
   const refreshTrigger = useGitStore((state) => state.refreshTrigger);
   const appLanguage = useSettingsStore((state) => state.settings.language);
@@ -124,17 +124,17 @@ function ReleaseSessionView({ draftKey, repoPath, target }: { draftKey: string; 
     <section className="repository-release-page" aria-busy={target.loading || history.loading || locked}>
       <div className="release-target-toolbar">
         <div className="release-target-toolbar__identity">
-          <span className="release-target-label">{tr('Veröffentlichungsziel', 'Publication target')}:</span>
+          <span className="release-target-label">{t('ui.repositoryReleaseCreator.publicationTarget')}:</span>
           {target.choices.length > 1 ? (
             <select
               className="release-select"
-              aria-label={tr('Hosting-Ziel', 'Hosting target')}
+              aria-label={t('ui.repositoryReleaseCreator.hostingTarget')}
               value={target.endpoint ? target.choices.indexOf(target.endpoint) : ''}
               disabled={locked || target.loading}
               onChange={(event) => target.choose(target.choices[Number(event.target.value)])}
             >
               <option value="" disabled>
-                {tr('Ziel auswählen', 'Choose target')}
+                {t('ui.repositoryReleaseCreator.chooseTarget')}
               </option>
               {target.choices.map((_, index) => (
                 <option key={index} value={index}>
@@ -147,13 +147,13 @@ function ReleaseSessionView({ draftKey, repoPath, target }: { draftKey: string; 
               {target.endpoint
                 ? targetLabel(target.choices.indexOf(target.endpoint))
                 : target.loading
-                  ? tr('Hosting-Ziel wird geladen …', 'Loading hosting target …')
-                  : tr('Kein Ziel zugeordnet', 'No target configured')}
+                  ? t('ui.repositoryReleaseCreator.loadingHostingTarget')
+                  : t('ui.repositoryReleaseCreator.noTargetConfigured')}
             </span>
           )}
         </div>
         <Button variant="ghost" disabled={locked} onClick={onOpenRemoteConfig}>
-          {tr('Remote-Konfiguration', 'Remote configuration')}
+          {t('ui.repositoryReleaseCreator.remoteConfiguration')}
         </Button>
         {!target.loading && !target.repository && (
           <Button
@@ -163,20 +163,20 @@ function ReleaseSessionView({ draftKey, repoPath, target }: { draftKey: string; 
               setActiveTab('hosting');
             }}
           >
-            {tr('Konten & Server', 'Accounts & servers')}
+            {t('ui.repositoryReleaseCreator.accountsServers')}
           </Button>
         )}
-        {publication.busy && <Button onClick={publication.cancel}>{tr('Veröffentlichung abbrechen', 'Cancel publication')}</Button>}
+        {publication.busy && <Button onClick={publication.cancel}>{t('ui.repositoryReleaseCreator.cancelPublication')}</Button>}
         {session.created && (
           <>
             {session.created.localTag && !['created', 'existing'].includes(session.created.localTag.status) && (
               <Button disabled={locked} onClick={() => void publication.retryTag()}>
-                {tr('Lokalen Tag erneut anlegen', 'Retry local tag')}
+                {t('ui.repositoryReleaseCreator.retryLocalTag')}
               </Button>
             )}
             {session.assets.some((file) => !session.uploaded.includes(file)) && (
               <Button disabled={locked} onClick={() => void publication.retryAssets()}>
-                {tr('Ausstehende Dateien hochladen', 'Upload pending files')}
+                {t('ui.repositoryReleaseCreator.uploadPendingFiles')}
               </Button>
             )}
             <Button
@@ -186,7 +186,7 @@ function ReleaseSessionView({ draftKey, repoPath, target }: { draftKey: string; 
                 void history.refresh();
               }}
             >
-              {tr('Neuen Release vorbereiten', 'Prepare another release')}
+              {t('ui.repositoryReleaseCreator.prepareAnotherRelease')}
             </Button>
           </>
         )}

@@ -13,14 +13,13 @@ type Params = {
 };
 
 export const useSettingsPanelModel = ({ settings, onUpdateSettings, jobs }: Params) => {
-  const { t, tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   const showToast = useAppToast();
   const sortedJobs = useMemo(() => [...jobs].sort((a, b) => b.timestamp - a.timestamp).slice(0, 20), [jobs]);
-  const aiUpdater = useSettingsAiUpdater({ settings, onUpdateSettings, t, tr, onToast: showToast });
+  const aiUpdater = useSettingsAiUpdater({ settings, onUpdateSettings, t, onToast: showToast });
 
   return {
     t,
-    tr,
     locale,
     sortedJobs,
     aiUpdater,

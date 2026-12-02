@@ -7,7 +7,6 @@ import { SidebarActivityBar } from './SidebarActivityBar';
 import { SHORTCUT_ACTIONS } from '@/shared/keyboardShortcuts';
 
 vi.mock('@/data/viewModules', () => ({ preloadViewModule: vi.fn().mockResolvedValue(undefined) }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ t: (key: string) => key, tr: (_de: string, en: string) => en }) }));
 vi.mock('./UpdateNotification', () => ({ UpdateNotification: () => null }));
 vi.mock('./RepositoryActivityRail', () => ({ RepositoryActivityRail: () => null }));
 vi.mock('@/components/system-tools/SystemToolsWarning', () => ({ SystemToolsWarning: () => null }));
@@ -37,12 +36,12 @@ describe('navigation intent view preloading', () => {
 
   it('keeps numbered shortcut defaults in the rendered sidebar order', () => {
     const tabsByTitle: Record<string, string> = {
-      'sidebar.currentRepository': 'repo',
+      'Current repository': 'repo',
       'Statistics & analytics': 'analytics',
-      'sidebar.planner': 'planner',
-      'sidebar.localRepos': 'localRepos',
+      'Project planning': 'planner',
+      'Local repositories': 'localRepos',
       Hosting: 'hosting',
-      'sidebar.settings': 'settings',
+      Settings: 'settings',
     };
     const sidebarTabs = [...host.querySelectorAll<HTMLButtonElement>('button')].map((node) => tabsByTitle[node.title]).filter(Boolean);
     const shortcuts = SHORTCUT_ACTIONS.filter((entry) => entry.group === 'navigation' && entry.id !== 'commandPalette');
@@ -51,11 +50,11 @@ describe('navigation intent view preloading', () => {
   });
 
   it.each([
-    ['sidebar.currentRepository', 'repo'],
+    ['Current repository', 'repo'],
     ['Statistics & analytics', 'analytics'],
-    ['sidebar.planner', 'planner'],
+    ['Project planning', 'planner'],
     ['Hosting', 'hosting'],
-    ['sidebar.settings', 'settings'],
+    ['Settings', 'settings'],
   ])('prepares %s on hover without changing the active page', (title, name) => {
     act(() => button(title).dispatchEvent(new Event('pointerover', { bubbles: true })));
     expect(preloadViewModule).toHaveBeenCalledExactlyOnceWith(name);
@@ -72,8 +71,8 @@ describe('navigation intent view preloading', () => {
   });
 
   it('leaves already eager local repository navigation available without speculative imports', () => {
-    act(() => button('sidebar.localRepos').focus());
-    act(() => button('sidebar.localRepos').click());
+    act(() => button('Local repositories').focus());
+    act(() => button('Local repositories').click());
     expect(preloadViewModule).not.toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledExactlyOnceWith('localRepos');
   });

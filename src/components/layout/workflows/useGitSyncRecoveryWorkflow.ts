@@ -43,7 +43,7 @@ type SyncMismatchFailureParams = AutostashPullFlowParams & {
 };
 
 export const useGitSyncRecoveryWorkflow = ({ runGitCommandRef, setActiveTab, setConfirmDialog, setGitActionToast, language }: Params) => {
-  const { t, tr } = useLanguageTranslations(language);
+  const { t } = useLanguageTranslations(language);
 
   const runRemoteAheadQuickFix = useCallback(
     async ({ command, options }: RemoteAheadQuickFixParams): Promise<void> => {
@@ -102,18 +102,14 @@ export const useGitSyncRecoveryWorkflow = ({ runGitCommandRef, setActiveTab, set
       }
 
       setGitActionToast({
-        msg: tr(
+        msg:
           command === 'push'
-            ? 'Quick-Fix abgeschlossen (stash -> pull --rebase -> stash pop). Du kannst jetzt erneut pushen.'
-            : 'Quick-Fix abgeschlossen (stash -> pull --rebase -> stash pop).',
-          command === 'push'
-            ? 'Quick fix completed (stash -> pull --rebase -> stash pop). You can push again now.'
-            : 'Quick fix completed (stash -> pull --rebase -> stash pop).',
-        ),
+            ? t('ui.useGitSyncRecoveryWorkflow.quickFixCompletedStashPullRebaseStash')
+            : t('ui.useGitSyncRecoveryWorkflow.quickFixCompletedStashPullRebaseStashPop'),
         isError: false,
       });
     },
-    [runGitCommandRef, setGitActionToast, t, tr],
+    [runGitCommandRef, setGitActionToast, t],
   );
 
   const runAutostashPullFlow = useCallback(

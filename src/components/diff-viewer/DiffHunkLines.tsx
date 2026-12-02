@@ -24,7 +24,7 @@ type Props = {
   selection?: DiffLineSelectionControls;
 };
 export function DiffHunkLines({ hunk, sideBySide, selection, ...blame }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const { highlightLine } = useDiffSyntaxHighlighting();
   const units = hunkSelectionUnits(hunk);
   const byRow = new Map(units.flatMap((unit) => unit.rowIndices.map((index) => [index, unit.id] as const)));
@@ -43,11 +43,16 @@ export function DiffHunkLines({ hunk, sideBySide, selection, ...blame }: Props) 
             data-selection-unit={id}
             aria-pressed={selection.selected.has(id)}
             disabled={selection.disabled}
-            aria-label={tr(
-              `Änderung zum ${selection.operation === 'stage' ? 'Stagen' : 'Unstagen'} auswählen: ${line.type === 'del' ? 'alte' : 'neue'} Zeile ${line.leftNo ?? line.rightNo}`,
-              `Select change for ${selection.operation === 'stage' ? 'staging' : 'unstaging'}: ${line.type === 'del' ? 'old' : 'new'} line ${line.leftNo ?? line.rightNo}`,
-            )}
-            title={selection.operation === 'stage' ? tr('Zum Stagen auswählen', 'Select for staging') : tr('Zum Unstagen auswählen', 'Select for unstaging')}
+            aria-label={
+              selection.operation === 'stage'
+                ? line.type === 'del'
+                  ? t('ui.diffHunkLines.selectChangeForStagingOldLineRightNo', { rightNo: String(line.leftNo ?? line.rightNo) })
+                  : t('ui.diffHunkLines.selectChangeForStagingNewLineRightNo', { rightNo: String(line.leftNo ?? line.rightNo) })
+                : line.type === 'del'
+                  ? t('ui.diffHunkLines.selectChangeForUnstagingOldLineRightNo', { rightNo: String(line.leftNo ?? line.rightNo) })
+                  : t('ui.diffHunkLines.selectChangeForUnstagingNewLineRightNo', { rightNo: String(line.leftNo ?? line.rightNo) })
+            }
+            title={selection.operation === 'stage' ? t('ui.diffHunkLines.selectForStaging') : t('ui.diffHunkLines.selectForUnstaging')}
             onClick={(event) => selection.toggle(id, event.shiftKey)}
           >
             {selection.operation === 'stage' ? <Plus size={12} aria-hidden="true" /> : <Minus size={12} aria-hidden="true" />}

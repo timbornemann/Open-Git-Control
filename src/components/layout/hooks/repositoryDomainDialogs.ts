@@ -60,9 +60,9 @@ export const buildMergeBranchDialog = ({
   targetBranch,
   mode,
   switchTarget = false,
-  tr,
+  t,
   onMerge,
-}: Pick<RepositoryTranslator, 'tr'> & {
+}: Pick<RepositoryTranslator, 't'> & {
   sourceBranch: string;
   targetBranch: string;
   mode: GitMergeMode;
@@ -70,38 +70,29 @@ export const buildMergeBranchDialog = ({
   onMerge: () => Promise<void>;
 }): ConfirmDialogState => ({
   variant: 'confirm',
-  title: tr('Branches zusammenführen?', 'Merge branches?'),
+  title: t('ui.repositoryDomainDialogs.mergeBranches'),
   message: switchTarget
-    ? tr(
-        `Die App wechselt zu „${targetBranch}“ und übernimmt dort die Änderungen aus „${sourceBranch}“.`,
-        `The app switches to "${targetBranch}" and takes the changes from "${sourceBranch}" there.`,
-      )
-    : tr(
-        `Die Änderungen aus „${sourceBranch}“ werden in „${targetBranch}“ übernommen. Du bleibst auf dem aktuellen Branch.`,
-        `Take the changes from "${sourceBranch}" into "${targetBranch}". You stay on the current branch.`,
-      ),
+    ? t('ui.repositoryDomainDialogs.theAppSwitchesToTargetBranchAndTakes', { targetBranch, sourceBranch })
+    : t('ui.repositoryDomainDialogs.takeTheChangesFromSourceBranchIntoTargetBranch', { sourceBranch, targetBranch }),
   contextItems: [
-    { label: tr('Von (bleibt unverändert)', 'From (unchanged)'), value: sourceBranch },
-    { label: tr('Nach (erhält die Änderungen)', 'Into (receives changes)'), value: targetBranch },
-    { label: tr('Zusammenführung', 'Merge behavior'), value: mergeModePresentation(mode, tr).label },
+    { label: t('ui.repositoryDomainDialogs.fromUnchanged'), value: sourceBranch },
+    { label: t('ui.repositoryDomainDialogs.intoReceivesChanges'), value: targetBranch },
+    { label: t('ui.repositoryDomainDialogs.mergeBehavior'), value: mergeModePresentation(mode, t).label },
   ],
   irreversible: false,
   consequences: [
-    mergeModePresentation(mode, tr).description,
+    mergeModePresentation(mode, t).description,
     switchTarget
-      ? tr(
-          `Offene Änderungen müssen vorher committed oder gestasht werden. „${targetBranch}“ bleibt danach aktiv, auch bei Konflikten.`,
-          `Commit or stash open changes first. "${targetBranch}" stays active afterwards, including when there are conflicts.`,
-        )
-      : tr('Bei Konflikten öffnet sich die Konfliktlösung.', 'If there are conflicts, the conflict resolver opens.'),
-    tr('Es wird nichts hochgeladen. Der Quellbranch bleibt erhalten.', 'Nothing is uploaded. The source branch is kept.'),
+      ? t('ui.repositoryDomainDialogs.commitOrStashOpenChangesFirstTargetBranch', { targetBranch })
+      : t('ui.repositoryDomainDialogs.ifThereAreConflictsTheConflictResolver'),
+    t('ui.repositoryDomainDialogs.nothingIsUploadedTheSourceBranchIs'),
   ].join(' '),
   confirmLabel:
     mode === 'squash'
-      ? tr('Änderungen vorbereiten', 'Prepare changes')
+      ? t('ui.repositoryDomainDialogs.prepareChanges')
       : switchTarget
-        ? tr('Wechseln und zusammenführen', 'Switch and merge')
-        : tr('Zusammenführen', 'Merge'),
+        ? t('ui.repositoryDomainDialogs.switchAndMerge')
+        : t('ui.repositoryDomainDialogs.merge'),
   onConfirm: onMerge,
 });
 
@@ -156,7 +147,12 @@ export const buildCreateTagDialog = ({
   title: t('generated.components.sidebar.tagpanel.create_tag_9d35faa7'),
   message: t('generated.components.layout.hooks.userepositorydomain.create_a_new_tag_701b9837'),
   fields: [
-    { id: 'name', label: t('generated.components.layout.hooks.userepositorydomain.tag_name_f3738999'), placeholder: 'v1.2.3', required: true },
+    {
+      id: 'name',
+      label: t('generated.components.layout.hooks.userepositorydomain.tag_name_f3738999'),
+      placeholder: t('ui.repositoryDomainDialogs.v123'),
+      required: true,
+    },
     {
       id: 'message',
       label: t('generated.components.layout.hooks.userepositorydomain.tag_message_optional_27f056f4'),

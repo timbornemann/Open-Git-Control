@@ -10,7 +10,7 @@ import { ChevronRight, FileText } from 'lucide-react';
 
 type Selection = { file: BranchChangeFile; group: 'staged' | 'unstaged' | 'new' };
 function ChangePreview({ inspection, selection }: { inspection: BranchChangeInspection; selection: Selection }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [data, setData] = useState({ text: '', loading: true, error: '', truncated: false, binary: selection.file.binary });
   const { file, group } = selection;
   useEffect(() => {
@@ -82,7 +82,7 @@ function ChangePreview({ inspection, selection }: { inspection: BranchChangeInsp
       className="branch-change-preview"
       data-branch-change-source={group}
       data-branch-change-path={file.path}
-      aria-label={tr('Änderungsvorschau', 'Change preview')}
+      aria-label={t('ui.branchChangeFiles.changePreview')}
     >
       <DiffContentPane
         request={{ path: file.path, source: 'commit' }}
@@ -109,12 +109,12 @@ function ChangePreview({ inspection, selection }: { inspection: BranchChangeInsp
   );
 }
 export function BranchChangeFiles({ inspection }: { inspection: BranchChangeInspection }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [selected, setSelected] = useState<Selection>();
   const groups = [
-    { id: 'staged' as const, label: tr('Gestagt', 'Staged'), files: inspection.files.filter((file) => ![' ', '?'].includes(file.index)) },
-    { id: 'unstaged' as const, label: tr('Ungestagt', 'Unstaged'), files: inspection.files.filter((file) => ![' ', '?'].includes(file.worktree)) },
-    { id: 'new' as const, label: tr('Neue, nicht versionierte Dateien', 'New, untracked files'), files: inspection.files.filter((file) => file.index === '?') },
+    { id: 'staged' as const, label: t('ui.branchChangeFiles.staged'), files: inspection.files.filter((file) => ![' ', '?'].includes(file.index)) },
+    { id: 'unstaged' as const, label: t('ui.branchChangeFiles.unstaged'), files: inspection.files.filter((file) => ![' ', '?'].includes(file.worktree)) },
+    { id: 'new' as const, label: t('ui.branchChangeFiles.newUntrackedFiles'), files: inspection.files.filter((file) => file.index === '?') },
   ];
   return (
     <>
@@ -139,14 +139,14 @@ export function BranchChangeFiles({ inspection }: { inspection: BranchChangeInsp
                         {file.previousPath ? `${file.previousPath} → ` : ''}
                         {file.path}
                       </code>{' '}
-                      <span>{file.binary ? tr('Binärdatei', 'Binary file') : group.id === 'staged' ? file.index : file.worktree}</span>
+                      <span>{file.binary ? t('ui.branchChangeFiles.binaryFile') : group.id === 'staged' ? file.index : file.worktree}</span>
                       <ChevronRight size={13} aria-hidden="true" />
                     </button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="branch-change-muted">{tr('Keine', 'None')}</p>
+              <p className="branch-change-muted">{t('ui.branchChangeFiles.none')}</p>
             )}
           </section>
         ))}

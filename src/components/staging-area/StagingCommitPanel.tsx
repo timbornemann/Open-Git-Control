@@ -53,7 +53,7 @@ export const StagingCommitPanel: React.FC<StagingCommitPanelProps> = ({
   aiCommitMessageStyleLabel,
   openAiCommitMessageDialog,
 }) => {
-  const { t, tr, language } = useI18n();
+  const { t, language } = useI18n();
   const shortcuts = useKeyboardShortcuts();
   const commitShortcut = formatShortcut(getShortcutBinding('commit', shortcuts), language, /Mac/i.test(navigator.platform)).join('+');
   const openSettings = useOpenSettingsGroup();
@@ -69,26 +69,26 @@ export const StagingCommitPanel: React.FC<StagingCommitPanelProps> = ({
   });
   const titleRequirement =
     !busy && !hasOpenConflicts && status && (status.staged.length || commitForm.amendCommit) && !commitForm.commitMsg.trim()
-      ? tr('Commit-Titel eingeben', 'Enter commit title')
+      ? t('ui.stagingCommitPanel.enterCommitTitle')
       : null;
   const commitRequirement = busy
     ? null
     : hasOpenConflicts
-      ? tr('Löse zuerst die offenen Konflikte.', 'Resolve the open conflicts first.')
+      ? t('ui.stagingCommitPanel.resolveTheOpenConflictsFirst')
       : !status
-        ? tr('Der Repository-Status wird noch geladen.', 'Repository status is still loading.')
+        ? t('ui.stagingCommitPanel.repositoryStatusIsStillLoading')
         : null;
   const phaseLabels: Record<string, string> = {
-    snapshot: tr('Änderungen erfassen', 'Capturing changes'),
-    context: tr('Kontext analysieren', 'Analyzing context'),
-    grouping: tr('Commits planen', 'Planning commits'),
-    validating: tr('Commit-Plan prüfen', 'Validating commit plan'),
-    committing: tr('Commits erstellen', 'Creating commits'),
-    retry: tr('Plan korrigieren', 'Correcting plan'),
-    fallback: tr('Ersatz-Commits vorbereiten', 'Preparing fallback commits'),
-    done: tr('Abgeschlossen', 'Completed'),
-    failed: tr('Gestoppt', 'Stopped'),
-    cancelled: tr('Abgebrochen', 'Cancelled'),
+    snapshot: t('ui.stagingCommitPanel.capturingChanges'),
+    context: t('ui.stagingCommitPanel.analyzingContext'),
+    grouping: t('ui.stagingCommitPanel.planningCommits'),
+    validating: t('ui.stagingCommitPanel.validatingCommitPlan'),
+    committing: t('ui.stagingCommitPanel.creatingCommits'),
+    retry: t('ui.stagingCommitPanel.correctingPlan'),
+    fallback: t('ui.stagingCommitPanel.preparingFallbackCommits'),
+    done: t('ui.stagingCommitPanel.completed'),
+    failed: t('ui.stagingCommitPanel.stopped'),
+    cancelled: t('ui.stagingCommitPanel.cancelled'),
   };
 
   return (
@@ -106,7 +106,7 @@ export const StagingCommitPanel: React.FC<StagingCommitPanelProps> = ({
           <span style={{ fontSize: '0.72rem', color: hasOpenConflicts ? 'var(--status-danger)' : 'var(--text-secondary)' }}>
             {hasOpenConflicts
               ? t('generated.components.staging_area.stagingcommitpanel.open_conflicts_block_commit_3da4f319')
-              : commitShortcut || tr('Kein Tastenkürzel', 'No shortcut')}
+              : commitShortcut || t('ui.stagingCommitPanel.noShortcut')}
           </span>
           <label
             data-tutorial="commit-amend"
@@ -144,7 +144,7 @@ export const StagingCommitPanel: React.FC<StagingCommitPanelProps> = ({
               {[
                 phaseLabels[aiCommit.aiPhase],
                 aiCommit.aiGroupId !== null ? `${t('generated.components.staging_area.stagingcommitpanel.group_a3309056')}: ${aiCommit.aiGroupId}` : null,
-                aiCommit.aiGroupSize !== null ? `${aiCommit.aiGroupSize} ${aiCommit.aiGroupSize === 1 ? tr('Datei', 'file') : tr('Dateien', 'files')}` : null,
+                aiCommit.aiGroupSize !== null ? `${aiCommit.aiGroupSize} ${t('ui.stagingCommitPanel.fileCount', { count: aiCommit.aiGroupSize })}` : null,
               ]
                 .filter(Boolean)
                 .join(' | ')}
@@ -194,22 +194,17 @@ export const StagingCommitPanel: React.FC<StagingCommitPanelProps> = ({
             disabled={
               hasOpenConflicts || commitForm.isCommitting || aiCommit.isAiCommitting || aiCommit.isAiJobRunning || aiCommit.isAiMessageGenerating || !status
             }
-            title={tr(
-              `Commit-Message aus Notizen generieren (${aiCommitMessageStyleLabel})`,
-              `Generate commit message from notes (${aiCommitMessageStyleLabel})`,
-            )}
+            title={t('ui.stagingCommitPanel.generateCommitMessageFromNotesAiCommitMessageStyleLabel', { aiCommitMessageStyleLabel })}
           >
             {aiCommit.isAiMessageGenerating
               ? t('generated.components.staging_area.stagingcommitpanel.ai_generating_3587dac6')
               : t('generated.components.staging_area.stagingcommitpanel.ai_message_5546e8b1')}
           </button>
           <ActionRequirement
-            reason={
-              !busy && !aiConfigEnabled ? tr('KI-Auto-Commit ist in den Einstellungen ausgeschaltet.', 'AI auto-commit is turned off in settings.') : null
-            }
+            reason={!busy && !aiConfigEnabled ? t('ui.stagingCommitPanel.aiAutoCommitIsTurnedOffIn') : null}
             remedy={
               openSettings
-                ? { label: tr('KI-Auto-Commit einstellen', 'Configure AI auto-commit'), onClick: () => openSettings({ tab: 'api', id: 'ai-automation' }) }
+                ? { label: t('ui.stagingCommitPanel.configureAiAutoCommit'), onClick: () => openSettings({ tab: 'api', id: 'ai-automation' }) }
                 : undefined
             }
           >
@@ -254,7 +249,7 @@ export const StagingCommitPanel: React.FC<StagingCommitPanelProps> = ({
               }
             >
               {hasOpenConflicts
-                ? tr('Konflikte', 'Conflicts')
+                ? t('ui.stagingCommitPanel.conflicts')
                 : commitForm.isCommitting
                   ? t('generated.components.staging_area.stagingcommitpanel.committing_1888ee3c')
                   : t('generated.components.commit_graph.commitgraph.commit_b9ec78bd')}

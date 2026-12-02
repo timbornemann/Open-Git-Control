@@ -56,7 +56,7 @@ export const TopbarMoreMenu: React.FC<Props> = ({
   onOpenRepositoryAnalytics,
   onPublishRepository,
 }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
 
   if (view === 'moreMerge') {
     return (
@@ -112,8 +112,8 @@ export const TopbarMoreMenu: React.FC<Props> = ({
           onOpenRepositoryAnalytics?.();
         }}
       >
-        <span className="topbar-dropdown-item-label">{tr('Statistik & Analyse', 'Statistics & analytics')}</span>
-        <span className="topbar-dropdown-item-hint">{tr('Lokale Git-Historie auswerten', 'Analyze local Git history')}</span>
+        <span className="topbar-dropdown-item-label">{t('ui.topbarMoreMenu.statisticsAnalytics')}</span>
+        <span className="topbar-dropdown-item-hint">{t('ui.topbarMoreMenu.analyzeLocalGitHistory')}</span>
       </button>
       {onPublishRepository && (
         <button
@@ -124,8 +124,8 @@ export const TopbarMoreMenu: React.FC<Props> = ({
             onPublishRepository();
           }}
         >
-          <span className="topbar-dropdown-item-label">{tr('Repository veröffentlichen', 'Publish repository')}</span>
-          <span className="topbar-dropdown-item-hint">{tr('Erstellen, verbinden und hochladen', 'Create, connect and upload')}</span>
+          <span className="topbar-dropdown-item-label">{t('ui.topbarMoreMenu.publishRepository')}</span>
+          <span className="topbar-dropdown-item-hint">{t('ui.topbarMoreMenu.createConnectAndUpload')}</span>
         </button>
       )}
       <button
@@ -146,10 +146,10 @@ export const TopbarMoreMenu: React.FC<Props> = ({
         disabled={!activeRepo || isGitActionRunning || branchCount === 0}
       >
         <span className="topbar-dropdown-item-label">{t('generated.components.topbar.topbaractions.merge_branch_8c3efbb0')}</span>
-        <span className="topbar-dropdown-item-hint">{tr('Quelle, Ziel und Wirkung auswählen', 'Choose source, target and behavior')}</span>
+        <span className="topbar-dropdown-item-hint">{t('ui.topbarMoreMenu.chooseSourceTargetAndBehavior')}</span>
       </button>
       <button className="topbar-dropdown-item" data-topbar-more-run onClick={() => setView('moreRun')} disabled={!activeRepo}>
-        <span className="topbar-dropdown-item-label">Run</span>
+        <span className="topbar-dropdown-item-label">{t('ui.topbarMoreMenu.run')}</span>
       </button>
       <button
         className="topbar-dropdown-item"
@@ -159,7 +159,7 @@ export const TopbarMoreMenu: React.FC<Props> = ({
         }}
         disabled={!activeRepo || !onOpenRemoteConfig}
       >
-        <span className="topbar-dropdown-item-label">{tr('Remote-Konfiguration', 'Remote configuration')}</span>
+        <span className="topbar-dropdown-item-label">{t('ui.topbarMoreMenu.remoteConfiguration')}</span>
       </button>
       <button
         className="topbar-dropdown-item"
@@ -169,7 +169,7 @@ export const TopbarMoreMenu: React.FC<Props> = ({
         }}
         disabled={!activeRepo || !onOpenSecretScanAllowlist}
       >
-        <span className="topbar-dropdown-item-label">{tr('Secret-Scan-Allowlist', 'Secret-scan allowlist')}</span>
+        <span className="topbar-dropdown-item-label">{t('ui.topbarMoreMenu.secretScanAllowlist')}</span>
       </button>
       <button
         className="topbar-dropdown-item"

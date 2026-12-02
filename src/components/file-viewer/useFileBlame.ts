@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBlamePreview } from '@/data/useBlamePreview';
 import { gitClient } from '@/services/gitClient';
@@ -6,6 +7,7 @@ import type { RepositoryFileContextDto } from '@/shared/ipc/repositoryFiles';
 import { fileViewerIdentity } from './fileViewerRequest';
 
 export function useFileBlame(context: RepositoryFileContextDto, active: boolean, refreshTrigger = 0, all = false) {
+  const { t } = useI18n();
   const { repoPath, path, source, commitHash } = context;
   const commit = source === 'commit' ? commitHash : undefined;
   const mode = source === 'commit' ? undefined : source;
@@ -30,20 +32,20 @@ export function useFileBlame(context: RepositoryFileContextDto, active: boolean,
           : await gitClient.getFileBlameRange(path, commit, start, BLAME_LOOKAHEAD_COUNT, repoPath, mode);
         if (generationRef.current !== generation) return;
         if (!result.success) {
-          setError(result.error || 'Could not load blame data.');
+          setError(result.error || t('ui.useFileBlame.couldNotLoadBlameData'));
           return;
         }
         const page = all ? { lines: result.data || [], hasMore: false } : splitBlamePage(result.data || []);
         setLines((old) => (append ? [...old, ...page.lines] : page.lines));
         setHasMore(page.hasMore);
       } catch (error) {
-        if (generationRef.current === generation) setError(error instanceof Error ? error.message : 'Could not load blame data.');
+        if (generationRef.current === generation) setError(error instanceof Error ? error.message : t('ui.useFileBlame.couldNotLoadBlameData'));
       } finally {
         if (busyRef.current === generation) busyRef.current = null;
         if (generationRef.current === generation) setLoading(false);
       }
     },
-    [all, path, commit, repoPath, mode, setLines, setHasMore],
+    [all, path, commit, repoPath, mode, setLines, setHasMore, t],
   );
   useEffect(() => {
     const generation = ++generationRef.current;

@@ -37,7 +37,7 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
   onOpenLocal,
   onOpenReleaseCreator,
 }) => {
-  const { tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const [owner, repo] = repository.fullName.split('/');
   const [tab, setTab] = useState<'overview' | 'prs' | 'actions'>('overview');
@@ -100,13 +100,7 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
     setActivationMessage(null);
     try {
       const activated = await onActivateLocal(path);
-      if (!activated)
-        setActivationMessage(
-          tr(
-            'Lokaler Wechsel abgebrochen. Die Remote-Ansicht bleibt geöffnet; lokale Aktionen sind gesperrt.',
-            'Local switch cancelled. The remote view remains open; local actions are disabled.',
-          ),
-        );
+      if (!activated) setActivationMessage(t('ui.githubRepositoryDetail.localSwitchCancelledTheRemoteViewRemains'));
     } catch (caught) {
       setActivationMessage(caught instanceof Error ? caught.message : String(caught));
     }
@@ -116,7 +110,7 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
     <div className="github-workspace__inner">
       <div className="github-detail__back">
         <button onClick={onBack}>
-          <ArrowLeft size={16} /> {tr('Alle Repositories', 'All repositories')}
+          <ArrowLeft size={16} /> {t('ui.githubRepositoryDetail.allRepositories')}
         </button>
       </div>
       <div className="github-detail__hero">
@@ -127,7 +121,7 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
           <div>
             <span>{owner}</span>
             <h1>{repo}</h1>
-            <p>{repository.description || tr('Keine Beschreibung vorhanden.', 'No description available.')}</p>
+            <p>{repository.description || t('ui.githubRepositoryDetail.noDescriptionAvailable')}</p>
           </div>
         </div>
         <div className="github-detail__hero-actions">
@@ -136,12 +130,12 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
           </button>
           {online && !localPaths.length && (
             <button onClick={onClone}>
-              <Download size={16} /> {tr('Klonen', 'Clone')}
+              <Download size={16} /> {t('ui.githubRepositoryDetail.clone')}
             </button>
           )}
           {activeLocalPath && (
             <button onClick={onOpenLocal}>
-              <FolderGit2 size={16} /> {tr('Repo-Tab öffnen', 'Open repository tab')}
+              <FolderGit2 size={16} /> {t('ui.githubRepositoryDetail.openRepositoryTab')}
             </button>
           )}
         </div>
@@ -151,49 +145,54 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
           {warning || detailError || activationMessage}
         </div>
       )}
-      <div className="github-detail__tabs" role="tablist" aria-label={tr('Repository-Bereiche', 'Repository sections')}>
+      <div className="github-detail__tabs" role="tablist" aria-label={t('ui.githubRepositoryDetail.repositorySections')}>
         <button role="tab" aria-selected={tab === 'overview'} onClick={() => setTab('overview')}>
-          {tr('Überblick', 'Overview')}
+          {t('ui.githubRepositoryDetail.overview')}
         </button>
         <button role="tab" aria-selected={tab === 'prs'} disabled={!online} onClick={() => setTab('prs')}>
-          <GitPullRequest size={15} /> {tr('Pull Requests', 'Pull requests')}
+          <GitPullRequest size={15} /> {t('ui.githubRepositoryDetail.pullRequests')}
         </button>
         <button role="tab" aria-selected={tab === 'actions'} disabled={!online} onClick={() => setTab('actions')}>
-          <Workflow size={15} /> Actions
+          <Workflow size={15} />
+          {t('ui.githubRepositoryDetail.actions')}
         </button>
       </div>
       {tab === 'overview' && (
         <div className="github-detail__overview">
           <section className="github-detail__info">
-            <h2>{tr('Repository', 'Repository')}</h2>
+            <h2>{t('ui.githubRepositoryDetail.repository')}</h2>
             <dl>
               <div>
-                <dt>{tr('Sichtbarkeit', 'Visibility')}</dt>
+                <dt>{t('ui.githubRepositoryDetail.visibility')}</dt>
                 <dd>
                   {repository.private ? (
                     <>
-                      <LockKeyhole size={14} /> {tr('Privat', 'Private')}
+                      <LockKeyhole size={14} /> {t('ui.githubRepositoryDetail.private')}
                     </>
                   ) : (
-                    tr('Öffentlich', 'Public')
+                    t('ui.githubRepositoryDetail.public')
                   )}
                 </dd>
               </div>
               <div>
-                <dt>{tr('Aktualisiert', 'Updated')}</dt>
+                <dt>{t('ui.githubRepositoryDetail.updated')}</dt>
                 <dd>{repository.updatedAt ? new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date(repository.updatedAt)) : '—'}</dd>
               </div>
               <div>
-                <dt>{tr('Standard-Branch', 'Default branch')}</dt>
+                <dt>{t('ui.githubRepositoryDetail.defaultBranch')}</dt>
                 <dd>{details?.defaultBranch || '—'}</dd>
               </div>
               <div>
-                <dt>{tr('Lokaler Status', 'Local status')}</dt>
-                <dd>{localPaths.length ? `${localPaths.length} ${tr('Klone', 'clones')}` : tr('Nur Remote', 'Remote only')}</dd>
+                <dt>{t('ui.githubRepositoryDetail.localStatus')}</dt>
+                <dd>
+                  {localPaths.length
+                    ? t('ui.githubRepositoryDetail.localPathsCountClones', { localPathsCount: localPaths.length })
+                    : t('ui.githubRepositoryDetail.remoteOnly')}
+                </dd>
               </div>
               {details?.fork && details.parent && (
                 <div>
-                  <dt>Fork</dt>
+                  <dt>{t('ui.githubRepositoryDetail.fork')}</dt>
                   <dd>
                     {details.parent.owner}/{details.parent.repo}
                   </dd>
@@ -202,35 +201,29 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
             </dl>
           </section>
           <section className="github-detail__info">
-            <h2>{tr('Lokale Arbeit', 'Local work')}</h2>
+            <h2>{t('ui.githubRepositoryDetail.localWork')}</h2>
             {localPaths.length ? (
               <>
-                <p>
-                  {activeLocalPath
-                    ? tr('Ein passender Klon ist aktiv.', 'A matching clone is active.')
-                    : tr('Aktiviere einen Klon für lokale Aktionen.', 'Activate a clone for local actions.')}
-                </p>
+                <p>{activeLocalPath ? t('ui.githubRepositoryDetail.aMatchingCloneIsActive') : t('ui.githubRepositoryDetail.activateACloneForLocalActions')}</p>
                 <div className="github-detail__local-list">
                   {localPaths.map((path) => (
                     <button key={path} disabled={!online || path === activeLocalPath} onClick={() => void activate(path)}>
                       <FolderGit2 size={15} />
                       <span title={path}>{path.split(/[\\/]/).pop()}</span>
-                      {path === activeLocalPath ? tr('Aktiv', 'Active') : tr('Aktivieren', 'Activate')}
+                      {path === activeLocalPath ? t('ui.githubRepositoryDetail.active') : t('ui.githubRepositoryDetail.activate')}
                     </button>
                   ))}
                 </div>
               </>
             ) : (
-              <p>{tr('Dieses Repository ist noch nicht lokal geklont.', 'This repository has not been cloned locally.')}</p>
+              <p>{t('ui.githubRepositoryDetail.thisRepositoryHasNotBeenClonedLocally')}</p>
             )}
             <div className="github-detail__release">
               <button onClick={online && activeLocalPath ? onOpenReleaseCreator : () => void openExternalUrl(`${repository.htmlUrl}/releases`)}>
-                {tr('Releases', 'Releases')} <ArrowUpRight size={14} />
+                {t('ui.githubRepositoryDetail.releases')} <ArrowUpRight size={14} />
               </button>
               <span>
-                {online && activeLocalPath
-                  ? tr('Release Creator im Repo-Tab', 'Release Creator in repository tab')
-                  : tr('Releases auf GitHub öffnen', 'Open releases on GitHub')}
+                {online && activeLocalPath ? t('ui.githubRepositoryDetail.releaseCreatorInRepositoryTab') : t('ui.githubRepositoryDetail.openReleasesOnGitHub')}
               </span>
             </div>
           </section>
@@ -242,7 +235,7 @@ export const GithubRepositoryDetail: React.FC<Props> = ({
             {details?.fork && details.parent && (
               <label>
                 <input type="checkbox" checked={useUpstream} onChange={(event) => setUseUpstream(event.target.checked)} />{' '}
-                {tr('Pull Requests des Upstreams anzeigen', 'Show upstream pull requests')} ({details.parent.owner}/{details.parent.repo})
+                {t('ui.githubRepositoryDetail.showUpstreamPullRequests')} ({details.parent.owner}/{details.parent.repo})
               </label>
             )}
           </div>

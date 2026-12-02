@@ -15,7 +15,7 @@ type Props = {
 };
 
 export const TagPanel: React.FC<Props> = ({ tags, tagConflicts, onCreateTag, onPushTags, onDeleteTag, onSelectTag, collapsed, onToggleCollapsed }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const [query, setQuery] = useState('');
   const conflictingTagNames = useMemo(() => new Set(tagConflicts), [tagConflicts]);
 
@@ -77,10 +77,7 @@ export const TagPanel: React.FC<Props> = ({ tags, tagConflicts, onCreateTag, onP
                 {filteredTags.map((tag) => {
                   const hasConflict = conflictingTagNames.has(tag);
                   const title = hasConflict
-                    ? tr(
-                        'Tag-Konflikt: Der lokale und der Remote-Tag zeigen auf unterschiedliche Commits. Loesche oder verschiebe den gewuenschten Tag bewusst.',
-                        'Tag conflict: the local and remote tags point to different commits. Delete or move the intended tag deliberately.',
-                      )
+                    ? t('ui.tagPanel.tagConflictTheLocalAndRemoteTags')
                     : t('generated.components.sidebar.tagpanel.jump_to_this_tag_commit_a17f9ab2');
 
                   return (
@@ -102,7 +99,7 @@ export const TagPanel: React.FC<Props> = ({ tags, tagConflicts, onCreateTag, onP
                       title={title}
                     >
                       {hasConflict ? (
-                        <AlertTriangle size={12} className="tag-card-icon" aria-label={tr('Tag-Konflikt', 'Tag conflict')} />
+                        <AlertTriangle size={12} className="tag-card-icon" aria-label={t('ui.tagPanel.tagConflict')} />
                       ) : (
                         <Tag size={12} className="tag-card-icon" />
                       )}

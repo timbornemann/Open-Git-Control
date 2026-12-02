@@ -14,7 +14,7 @@ import { gitWorkflowCommands } from '@/components/layout/workflows/gitWorkflowCo
 
 /** Mounted once regardless of the selected repository subpage. */
 export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguration: (repoPath: string) => void }) {
-  const { tr } = useI18n();
+  const { t, locale } = useI18n();
   const repoPath = useGitStore((state) => state.activeRepo);
   const branch = useGitStore((state) => state.currentBranch);
   const tags = useGitStore((state) => state.tags);
@@ -27,21 +27,21 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
   const context: RemoteTransferContext = { repoPath, branch, accounts, scanEnabled };
   const contextRevision = remoteTransferContextKey(context);
   const complete = useRef<(message: string, error: boolean) => void>(() => {});
-  const environment = useRef({ context, refresh, tr, onOpenConfiguration });
+  const environment = useRef({ context, refresh, t, onOpenConfiguration });
   useLayoutEffect(() => {
-    environment.current = { context: { repoPath, branch, accounts, scanEnabled }, refresh, tr, onOpenConfiguration };
-  }, [repoPath, branch, accounts, scanEnabled, refresh, tr, onOpenConfiguration]);
+    environment.current = { context: { repoPath, branch, accounts, scanEnabled }, refresh, t, onOpenConfiguration };
+  }, [repoPath, branch, accounts, scanEnabled, refresh, t, onOpenConfiguration]);
   const coordinatorRef = useRef<RemoteTransferCoordinator | null>(null);
   if (!coordinatorRef.current)
     coordinatorRef.current = new RemoteTransferCoordinator({
       getContext: () => environment.current.context,
       refresh: () => environment.current.refresh(),
       toast: (message, error) => complete.current(message, error),
-      tr: (de, en) => environment.current.tr(de, en),
+      t: (key, variables) => environment.current.t(key, variables),
       openConfiguration: (path) => environment.current.onOpenConfiguration(path),
     });
   const coordinator = coordinatorRef.current;
-  complete.current = useRemoteTransferNotifications(coordinator, contextRevision, tr);
+  complete.current = useRemoteTransferNotifications(coordinator, contextRevision, t, locale);
   useLayoutEffect(() => {
     coordinator.invalidate();
   }, [coordinator, contextRevision]);
@@ -64,14 +64,14 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
   const reviewingSecrets = state.phase === 'review' && Boolean(state.scan?.findings.length);
   const reviewingPull = state.phase === 'result' && Boolean(state.failedPull);
   const title = reviewingSecrets
-    ? tr('Secret-Scan · Push angehalten', 'Secret scan · Push paused')
+    ? t('ui.remoteTransferHost.secretScanPushPaused')
     : reviewingPull
-      ? tr('Pull prüfen', 'Review pull')
+      ? t('ui.remoteTransferHost.reviewPull')
       : state.intent?.mode === 'push'
-        ? tr('Push-Ziele', 'Push targets')
+        ? t('ui.remoteTransferHost.pushTargets')
         : state.intent?.mode === 'pull'
-          ? tr('Pull-Quelle', 'Pull source')
-          : tr('Fetch-Quelle', 'Fetch source');
+          ? t('ui.remoteTransferHost.pullSource')
+          : t('ui.remoteTransferHost.fetchSource');
   const modal = ['selection', 'review'].includes(state.phase) || (state.phase === 'result' && state.resultVisible);
   return (
     <>
@@ -85,7 +85,7 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
           coordinator.close();
           if (reviewingSecrets) setActiveTab('repo');
         }}
-        cancelLabel={reviewingSecrets ? tr('Abbrechen und beheben', 'Cancel and fix') : tr('Schließen', 'Close')}
+        cancelLabel={reviewingSecrets ? t('ui.remoteTransferHost.cancelAndFix') : t('ui.common.close')}
       >
         <RemoteTransferPanel
           state={state}
@@ -107,11 +107,8 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
                 target.localExists
                   ? gitWorkflowCommands.checkoutBranch(target.name)
                   : gitWorkflowCommands.createBranchFromRef(target.name, `refs/remotes/${remote}/${target.name}`),
-                tr(
-                  `Zu ${target.name} gewechselt. Führe dort Pull aus, um den Branch zu aktualisieren.`,
-                  `Switched to ${target.name}. Pull there to update the branch.`,
-                ),
-                tr('Branch wird gewechselt …', 'Switching branch …'),
+                t('ui.remoteTransferHost.switchedToNamePullThereToUpdate', { name: target.name }),
+                t('ui.remoteTransferHost.switchingBranch'),
                 { expectedRepoPath: path },
               ),
             )

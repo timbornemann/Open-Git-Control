@@ -33,7 +33,7 @@ export const extractCommitDescription = (message: string): string => {
 };
 
 export const useCommitDetailsData = ({ repoPath, hash, onOpenDiff, onSelectCommit, activeDiffRequest, refreshTrigger = 0 }: Params) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const { formatDate, formatRelativeDate, formatBlameDate } = useFileDetailDates();
 
   const normalizedHash = useMemo(() => {
@@ -184,10 +184,10 @@ export const useCommitDetailsData = ({ repoPath, hash, onOpenDiff, onSelectCommi
         source: 'commit',
         path,
         commitHash: normalizedHash,
-        title: tr(`Commit Diff ${normalizedHash.slice(0, 8)}`, `Commit diff ${normalizedHash.slice(0, 8)}`),
+        title: t('ui.useCommitDetailsData.commitDiffNormalizedHash', { normalizedHash: normalizedHash.slice(0, 8) }),
       });
     },
-    [normalizedHash, onOpenDiff, tr],
+    [normalizedHash, onOpenDiff, t],
   );
 
   const selectFile = useCallback(

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { createLanguageTranslations } from '@/i18nCore';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -36,7 +37,7 @@ describe('provider-independent repository cloning', () => {
     vi.spyOn(gitClient, 'gitClone').mockResolvedValue({ success: true, repoPath: 'C:/Clones/repository' });
     vi.spyOn(gitClient, 'onCloneProgress').mockReturnValue(vi.fn());
     const Harness = () => {
-      workflow = useRepositoryCloneWorkflow({ onRepoCloned, setActiveTab, t: (key) => key });
+      workflow = useRepositoryCloneWorkflow({ onRepoCloned, setActiveTab, t: createLanguageTranslations('en').t });
       return null;
     };
     act(() => root.render(createElement(Harness)));

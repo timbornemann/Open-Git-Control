@@ -28,7 +28,7 @@ export function useTutorialWelcome() {
 }
 
 export function TutorialWelcome({ onClose }: { onClose: () => void }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -68,19 +68,9 @@ export function TutorialWelcome({ onClose }: { onClose: () => void }) {
           <BookOpen size={32} aria-hidden="true" />
         </div>
         <p className="tutorial-eyebrow">Open-Git-Control</p>
-        <h1 id="tutorial-welcome-title">{tr('Dein Projekt. Dein nächster Schritt.', 'Your project. Your next step.')}</h1>
-        <p id="tutorial-welcome-description">
-          {tr(
-            'Starte mit einer Übersicht durch alle Bereiche der linken Navigation. Danach entscheidest du, ob du mit ausführlichen Übungen weiterlernen oder direkt zur App wechseln möchtest.',
-            'Start with an overview of every area in the activity bar. Afterwards, choose detailed practice lessons or return straight to the app.',
-          )}
-        </p>
-        <p className="tutorial-entry-muted">
-          {tr(
-            'Mit Beispieldaten, ohne Anmeldung. Deine eigenen Projekte bleiben unberührt. Alle Kapitel findest du später unter Einstellungen → Einführung & Hilfe.',
-            'With sample data and no sign-in. Your own projects stay safe. Find every chapter later in Settings → Introduction & help.',
-          )}
-        </p>
+        <h1 id="tutorial-welcome-title">{t('ui.tutorialWelcome.yourProjectYourNextStep')}</h1>
+        <p id="tutorial-welcome-description">{t('ui.tutorialWelcome.startWithAnOverviewOfEveryArea')}</p>
+        <p className="tutorial-entry-muted">{t('ui.tutorialWelcome.withSampleDataAndNoSignIn')}</p>
         {error && (
           <p role="alert" className="tutorial-entry-error">
             {error}
@@ -96,19 +86,15 @@ export function TutorialWelcome({ onClose }: { onClose: () => void }) {
               setError('');
               void launchTutorial({ chapterId: 'basics' })
                 .then(onClose)
-                .catch(() =>
-                  setError(
-                    tr('Die Einführung konnte nicht geöffnet werden. Bitte versuche es erneut.', 'The introduction could not be opened. Please try again.'),
-                  ),
-                )
+                .catch(() => setError(t('ui.tutorialWelcome.theIntroductionCouldNotBeOpenedPlease')))
                 .finally(() => setBusy(false));
             }}
           >
-            {tr('Einführung starten', 'Start introduction')}
+            {t('ui.tutorialWelcome.startIntroduction')}
             <ArrowRight size={16} aria-hidden="true" />
           </button>
           <button type="button" className="tutorial-button" onClick={onClose}>
-            {tr('Überspringen', 'Skip')}
+            {t('ui.tutorialWelcome.skip')}
           </button>
         </div>
       </div>

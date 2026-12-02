@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { createLanguageTranslations } from '@/i18nCore';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
@@ -8,7 +9,11 @@ import { explainGitNotification } from '@/utils/gitFailure';
 let root: Root;
 let queue: ReturnType<typeof useToastQueue>;
 function Harness() {
-  queue = useToastQueue({ autoHideMs: 3000, errorAutoHideMs: null, prepareMessage: (message) => explainGitNotification(message, (_de, en) => en) });
+  queue = useToastQueue({
+    autoHideMs: 3000,
+    errorAutoHideMs: null,
+    prepareMessage: (message) => explainGitNotification(message, createLanguageTranslations('en').t),
+  });
   return null;
 }
 beforeEach(() => {

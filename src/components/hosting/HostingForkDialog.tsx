@@ -20,7 +20,7 @@ export function HostingForkDialog({
   open: boolean;
   onClose: () => void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [namespace, setNamespace] = useState('');
   const [name, setName] = useState('');
   const [defaultBranchOnly, setDefaultBranchOnly] = useState(false);
@@ -29,7 +29,7 @@ export function HostingForkDialog({
   return (
     <HostingDialog
       open={open}
-      title={tr('Repository forken', 'Fork repository')}
+      title={t('ui.hostingForkDialog.forkRepository')}
       onClose={() => {
         if (!task.busy) onClose();
       }}
@@ -52,21 +52,21 @@ export function HostingForkDialog({
       >
         <p className="hosting-help">{repository.fullName}</p>
         <label>
-          {tr('Zielnamespace', 'Destination namespace')}
+          {t('ui.hostingForkDialog.destinationNamespace')}
           <TextField value={namespace} onChange={(event) => setNamespace(event.target.value)} />
         </label>
         <label>
-          {tr('Optionaler Name', 'Optional name')}
+          {t('ui.hostingForkDialog.optionalName')}
           <TextField value={name} onChange={(event) => setName(event.target.value)} placeholder={repository.name} />
         </label>
         {capabilities.defaultBranchOnlyFork && (
           <label className="hosting-checkbox">
             <input type="checkbox" checked={defaultBranchOnly} onChange={(event) => setDefaultBranchOnly(event.target.checked)} />
-            {tr('Nur Standardbranch', 'Default branch only')}
+            {t('ui.hostingForkDialog.defaultBranchOnly')}
           </label>
         )}
         <Button type="submit" variant="primary" icon={<GitFork size={14} />} disabled={task.busy}>
-          {tr('Fork erstellen', 'Create fork')}
+          {t('ui.hostingForkDialog.createFork')}
         </Button>
         {task.error && (
           <p className="hosting-error" role="alert">

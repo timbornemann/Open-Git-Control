@@ -45,7 +45,6 @@ const render = () =>
         onMergeCommit={vi.fn()}
         onMergeBranchRef={vi.fn()}
         t={createLanguageTranslations('en').t}
-        tr={(_de, en) => en}
       />,
     ),
   );

@@ -44,7 +44,7 @@ const asNumber = (value: unknown): number | null => (typeof value === 'number' &
 const asString = (value: unknown): string | null => (typeof value === 'string' && value.trim().length > 0 ? value : null);
 
 export const useAiCommit = ({ repoPath, status, setToast, refresh, onRepoChanged, onCommitsCreated }: Params) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const notifications = useOptionalNotifications();
   const notifyAiResult = useCallback(
     (message: NotificationMessage) => {
@@ -287,8 +287,8 @@ export const useAiCommit = ({ repoPath, status, setToast, refresh, onRepoChanged
         });
       } else {
         const list = commits.map((commit) => `${commit.hash} ${commit.subject}`).join(' | ');
-        const extra = warnings.length > 0 ? tr(` | Hinweise: ${warnings.length}`, ` | Warnings: ${warnings.length}`) : '';
-        setToast({ msg: tr(`KI Commit(s): ${list}${extra}`, `AI commit(s): ${list}${extra}`), isError: false });
+        const extra = warnings.length > 0 ? t('ui.useAiCommit.warningsWarningsCount', { warningsCount: warnings.length }) : '';
+        setToast({ msg: t('ui.useAiCommit.aiCommitSListExtra', { list, extra }), isError: false });
       }
 
       if (diagnostics.length > 0) {
@@ -311,7 +311,7 @@ export const useAiCommit = ({ repoPath, status, setToast, refresh, onRepoChanged
       setIsAiJobRunning(false);
       scheduleTerminalClear();
     },
-    [refreshHistory, refresh, scheduleTerminalClear, setToast, notifyAiResult, t, tr],
+    [refreshHistory, refresh, scheduleTerminalClear, setToast, notifyAiResult, t],
   );
 
   const handleAiAutoCommit = useCallback(async () => {

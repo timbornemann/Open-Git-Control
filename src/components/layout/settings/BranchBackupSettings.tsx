@@ -3,7 +3,7 @@ import { FolderOpen, HardDrive, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { useAppToast } from '@/hooks/useAppToast';
-import { useI18n, type TranslateFn } from '@/i18n';
+import { useI18n, type CatalogTranslateFn } from '@/i18n';
 import type { BranchBackupOverview, BranchBackupRemoval, BranchBackupStatus } from '@/shared/ipc/branchRecovery';
 import type { IpcResult } from '@/types/ipc';
 import { branchBackupClient } from '@/services/branchRecoveryClient';
@@ -13,7 +13,7 @@ import { formatStorageBytes } from './storageLabels';
 import './branchBackupSettings.css';
 
 export function BranchBackupSettings() {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const showToast = useAppToast();
   const available = branchBackupClient.isAvailable();
   const [overview, setOverview] = useState<BranchBackupOverview | null>(null);
@@ -56,7 +56,7 @@ export function BranchBackupSettings() {
     const errors = new Map<string, string>();
     if (overviewError) errors.set('overview', overviewError);
     if (overview?.directoryError) {
-      const label = tr('Speicherort nicht erreichbar', 'Backup destination unavailable');
+      const label = t('ui.branchBackupSettings.backupDestinationUnavailable');
       errors.set(`directory:${overview.directory}`, `${label} · ${overview.directoryError}`);
     }
     for (const repo of overview?.repositories ?? []) {
@@ -69,7 +69,7 @@ export function BranchBackupSettings() {
     for (const [key, message] of errors) {
       if (previous.get(key) !== message) showToast(message, true);
     }
-  }, [overview, overviewError, showToast, tr]);
+  }, [overview, overviewError, showToast, t]);
 
   const perform = async <T,>(key: string, task: () => Promise<IpcResult<T>>, accepted: (value: T) => void) => {
     if (action) return;
@@ -94,9 +94,9 @@ export function BranchBackupSettings() {
       () => branchBackupClient.backupNow(repoPath),
       (outcome) => {
         const messages = {
-          created: tr('Sicherung erstellt und geprüft.', 'Backup created and verified.'),
-          'up-to-date': tr('Der aktuelle Branchstand ist bereits gesichert.', 'The current branch tips are already backed up.'),
-          empty: tr('Das Repository enthält noch keine lokalen Branch-Commits.', 'This repository has no local branch commits yet.'),
+          created: t('ui.branchBackupSettings.backupCreatedAndVerified'),
+          'up-to-date': t('ui.branchBackupSettings.theCurrentBranchTipsAreAlreadyBacked'),
+          empty: t('ui.branchBackupSettings.thisRepositoryHasNoLocalBranchCommits'),
         };
         setNotice(messages[outcome]);
       },
@@ -106,8 +106,7 @@ export function BranchBackupSettings() {
       'remove',
       () => branchBackupClient.remove(selection),
       (count) => {
-        if (count)
-          setNotice(count === 1 ? tr('Eine Sicherung gelöscht.', 'One backup deleted.') : tr(`${count} Sicherungen gelöscht.`, `${count} backups deleted.`));
+        if (count) setNotice(t('ui.branchBackupSettings.backupsDeleted', { count }));
       },
     );
 
@@ -123,28 +122,25 @@ export function BranchBackupSettings() {
       actions={
         available && (
           <Button size="sm" variant="ghost" icon={<RefreshCw size={14} />} disabled={busy} onClick={() => void refresh()}>
-            {tr('Aktualisieren', 'Refresh')}
+            {t('ui.common.refresh')}
           </Button>
         )
       }
     >
-      {!available && <p>{tr('Repository-Sicherungen stehen in der Desktop-App zur Verfügung.', 'Repository backups are available in the desktop app.')}</p>}
-      {available && !overview && !overviewError && <p role="status">{tr('Sicherungen werden geladen …', 'Loading backups …')}</p>}
+      {!available && <p>{t('ui.branchBackupSettings.repositoryBackupsAreAvailableInTheDesktop')}</p>}
+      {available && !overview && !overviewError && <p role="status">{t('ui.branchBackupSettings.loadingBackups')}</p>}
       {notice && (
         <p className="backup-notice" role="status">
           {notice}
         </p>
       )}
-      {action === 'remove' && <p role="status">{tr('Sicherungsauswahl wird geprüft …', 'Checking selected backups …')}</p>}
+      {action === 'remove' && <p role="status">{t('ui.branchBackupSettings.checkingSelectedBackups')}</p>}
       {overview && (
         <div className="backup-settings">
           <SettingsSwitch
             variant="main"
-            label={tr('Automatische Sicherungen aktivieren', 'Enable automatic backups')}
-            description={tr(
-              'Prüft ausgewählte Repositorys alle 15 Minuten und behält bis zu drei Versionen.',
-              'Checks selected repositories every 15 minutes and keeps up to three versions.',
-            )}
+            label={t('ui.branchBackupSettings.enableAutomaticBackups')}
+            description={t('ui.branchBackupSettings.checksSelectedRepositoriesEvery15MinutesAnd')}
             checked={overview.enabled}
             disabled={busy}
             onChange={(enabled) => change(() => branchBackupClient.enable(enabled))}
@@ -152,18 +148,18 @@ export function BranchBackupSettings() {
           <div className="backup-destination">
             <div className="backup-destination-path">
               <span>
-                <FolderOpen size={16} aria-hidden="true" /> {tr('Speicherort', 'Backup destination')}
+                <FolderOpen size={16} aria-hidden="true" /> {t('ui.branchBackupSettings.backupDestination')}
               </span>
               <code>{overview.directory}</code>
-              {overview.directory === overview.defaultDirectory && <small>{tr('Standardordner', 'Default folder')}</small>}
+              {overview.directory === overview.defaultDirectory && <small>{t('ui.branchBackupSettings.defaultFolder')}</small>}
             </div>
             <div className="settings-inline-actions">
               <Button size="sm" disabled={busy} onClick={() => change(branchBackupClient.chooseDirectory)}>
-                {tr('Ordner auswählen …', 'Choose folder …')}
+                {t('ui.branchBackupSettings.chooseFolder')}
               </Button>
               {overview.directory !== overview.defaultDirectory && (
                 <Button size="sm" variant="ghost" disabled={busy} onClick={() => change(branchBackupClient.resetDirectory)}>
-                  {tr('Standardordner verwenden', 'Use default folder')}
+                  {t('ui.branchBackupSettings.useDefaultFolder')}
                 </Button>
               )}
             </div>
@@ -173,38 +169,33 @@ export function BranchBackupSettings() {
               <HardDrive size={16} aria-hidden="true" />
               <strong>{formatStorageBytes(overview.totalBytes)}</strong>
               <span>
-                {versionCount(overview.versionCount, tr)} {tr('am Speicherort', 'at this destination')}
+                {versionCount(overview.versionCount, t)} {t('ui.branchBackupSettings.atThisDestination')}
               </span>
             </div>
           )}
           <div className="backup-list-tools">
             <TextField
               type="search"
-              aria-label={tr('Repositorys filtern', 'Filter repositories')}
-              placeholder={tr('Repositorys filtern …', 'Filter repositories …')}
+              aria-label={t('ui.branchBackupSettings.filterRepositories')}
+              placeholder={t('ui.branchBackupSettings.filterRepositories2')}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
             <div className="settings-inline-actions">
               <Button size="sm" disabled={busy || selected === registered.length} onClick={() => change(() => branchBackupClient.select({ automatic: true }))}>
-                {tr('Alle auswählen', 'Select all')}
+                {t('ui.branchBackupSettings.selectAll')}
               </Button>
               <Button size="sm" variant="ghost" disabled={busy || selected === 0} onClick={() => change(() => branchBackupClient.select({ automatic: false }))}>
-                {tr('Alle abwählen', 'Deselect all')}
+                {t('ui.branchBackupSettings.deselectAll')}
               </Button>
             </div>
             <span className="storage-hint">
-              {tr(
-                `${selected} von ${registered.length} für automatische Sicherung ausgewählt`,
-                `${selected} of ${registered.length} selected for automatic backup`,
-              )}
+              {t('ui.branchBackupSettings.selectedOfRegisteredCountSelectedForAutomaticBackup', { selected, registeredCount: registered.length })}
             </span>
           </div>
           {visible.length === 0 && (
             <p className="storage-hint">
-              {query
-                ? tr('Keine passenden Repositorys.', 'No matching repositories.')
-                : tr('Füge ein lokales Repository hinzu, um es hier zu sichern.', 'Add a local repository to back it up here.')}
+              {query ? t('ui.branchBackupSettings.noMatchingRepositories') : t('ui.branchBackupSettings.addALocalRepositoryToBackIt')}
             </p>
           )}
           <ul className="backup-repositories">
@@ -251,9 +242,9 @@ function RepositoryBackupRow({
   onBackup: () => void;
   onRemove: (versionId?: string) => void;
 }) {
-  const { tr, language } = useI18n();
-  const date = (value: number) => new Date(value).toLocaleString(language === 'de' ? 'de-DE' : 'en-US');
-  const name = repo.repoPath ? repoName(repo.repoPath) : tr('Unbekanntes Repository', 'Unknown repository');
+  const { t, locale } = useI18n();
+  const date = (value: number) => new Date(value).toLocaleString(locale);
+  const name = repo.repoPath ? repoName(repo.repoPath) : t('ui.branchBackupSettings.unknownRepository');
   const count = repo.versions.length;
   const size = formatStorageBytes(repo.versions.reduce((sum, version) => sum + version.bytes, 0));
   return (
@@ -262,19 +253,17 @@ function RepositoryBackupRow({
         <div className="backup-repository-path">
           <strong>{name}</strong>
           <code>{repo.repoPath ?? repo.repositoryKey}</code>
-          {!repo.registered && (
-            <small>{tr('Sicherungen eines nicht mehr eingebundenen Repositorys', 'Backups of a repository that is no longer registered')}</small>
-          )}
+          {!repo.registered && <small>{t('ui.branchBackupSettings.backupsOfARepositoryThatIsNo')}</small>}
         </div>
         <div className="backup-repository-summary">
           {directoryAvailable && (
             <strong>
-              {versionCount(count, tr)} · {size}
+              {versionCount(count, t)} · {size}
             </strong>
           )}
           {repo.verifiedAt && (
             <small>
-              {tr('Zuletzt geprüft', 'Last verified')} · {date(repo.verifiedAt)}
+              {t('ui.branchBackupSettings.lastVerified')} · {date(repo.verifiedAt)}
             </small>
           )}
         </div>
@@ -284,35 +273,35 @@ function RepositoryBackupRow({
           <SettingsSwitch
             variant="main"
             compact
-            label={tr('Automatisch sichern', 'Back up automatically')}
+            label={t('ui.branchBackupSettings.backUpAutomatically')}
             checked={repo.automatic}
             disabled={disabled}
             onChange={onAutomatic}
           />
           <Button size="sm" disabled={disabled || !directoryAvailable || saving} onClick={onBackup}>
-            {saving ? tr('Sicherung läuft …', 'Backing up …') : tr('Jetzt sichern', 'Back up now')}
+            {saving ? t('ui.branchBackupSettings.backingUp') : t('ui.branchBackupSettings.backUpNow')}
           </Button>
         </div>
       )}
       {count > 0 && (
-        <SettingsDisclosure title={tr('Sicherungsversionen', 'Backup versions')}>
+        <SettingsDisclosure title={t('ui.branchBackupSettings.backupVersions')}>
           <ul className="backup-versions">
             {repo.versions.map((version, index) => (
               <li key={version.id}>
                 <span>
                   <time dateTime={new Date(version.verifiedAt).toISOString()}>{date(version.verifiedAt)}</time>
-                  {index === 0 && <small> · {tr('Neueste', 'Newest')}</small>}
+                  {index === 0 && <small> · {t('ui.branchBackupSettings.newest')}</small>}
                 </span>
                 <span>{formatStorageBytes(version.bytes)}</span>
                 <Button size="xs" variant="ghost" disabled={disabled || saving} onClick={() => onRemove(version.id)}>
-                  {tr('Löschen …', 'Delete …')}
+                  {t('ui.branchBackupSettings.delete')}
                 </Button>
               </li>
             ))}
           </ul>
           {count > 1 && (
             <Button size="sm" disabled={disabled || saving} onClick={() => onRemove()}>
-              {tr('Nur neueste Version behalten …', 'Keep newest version only …')}
+              {t('ui.branchBackupSettings.keepNewestVersionOnly')}
             </Button>
           )}
         </SettingsDisclosure>
@@ -321,5 +310,5 @@ function RepositoryBackupRow({
   );
 }
 
-const versionCount = (count: number, tr: TranslateFn) => (count === 1 ? tr('1 Version', '1 version') : tr(`${count} Versionen`, `${count} versions`));
+const versionCount = (count: number, t: CatalogTranslateFn) => t('ui.branchBackupSettings.versionCount', { count });
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));

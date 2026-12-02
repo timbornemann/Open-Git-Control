@@ -27,7 +27,7 @@ export function AnalyticsDetailsView({ snapshot, kind, onFile, onPath }: Props) 
   );
 }
 function PaginatedAnalyticsDetails({ snapshot, kind, onFile, onPath }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [page, setPage] = useState(0);
   const [data, setData] = useState<AnalyticsDetails | null>(null);
   const [pending, setPending] = useState(false);
@@ -60,12 +60,12 @@ function PaginatedAnalyticsDetails({ snapshot, kind, onFile, onPath }: Props) {
   const total = data?.total ?? fallbackRows(snapshot, kind).length;
   const heatmap = kind === 'hotspots' || kind === 'directories';
   const headings = [
-    tr(kind === 'directories' ? 'Verzeichnis' : 'Datei', kind === 'directories' ? 'Directory' : 'File'),
-    tr('Änderungen', 'Changes'),
+    kind === 'directories' ? t('ui.analyticsDetails.directory') : t('ui.analyticsDetails.file'),
+    t('ui.analyticsDetails.changes'),
     '+ / −',
-    tr('Personen', 'People'),
-    tr('Letzte Änderung', 'Last change'),
-    tr('Aktionen', 'Actions'),
+    t('ui.analyticsDetails.people'),
+    t('ui.analyticsDetails.lastChange'),
+    t('ui.analyticsDetails.actions'),
   ];
   return (
     <>
@@ -87,24 +87,22 @@ function PaginatedAnalyticsDetails({ snapshot, kind, onFile, onPath }: Props) {
         </AnalyticsTable>
       )}
       {!rows.length && (
-        <AnalyticsEmpty>
-          {pending ? tr('Details werden geladen…', 'Loading details…') : tr('Keine Einträge für diese Auswahl.', 'No entries for this selection.')}
-        </AnalyticsEmpty>
+        <AnalyticsEmpty>{pending ? t('ui.analyticsDetails.loadingDetails') : t('ui.analyticsDetails.noEntriesForThisSelection')}</AnalyticsEmpty>
       )}
       <div className="analytics-pagination">
         <span>
           {total ? `${count(page * 50 + 1)}–${count(Math.min(total, (page + 1) * 50))} / ${count(total)}` : '0'}
-          {!data && total >= 100 ? ` · ${tr('gespeicherte Vorschau', 'saved preview')}` : ''}
+          {!data && total >= 100 ? t('ui.analyticsDetails.savedPreview2') : ''}
         </span>
         <Button size="xs" disabled={page === 0 || pending} onClick={() => setPage((value) => value - 1)}>
-          {tr('Zurück', 'Previous')}
+          {t('ui.analyticsDetails.previous')}
         </Button>
         <Button size="xs" disabled={(page + 1) * 50 >= total || pending} onClick={() => setPage((value) => value + 1)}>
-          {tr('Weiter', 'Next')}
+          {t('ui.common.next')}
         </Button>
         {!data && !pending && (
           <Button size="xs" onClick={() => setRetry((value) => value + 1)}>
-            {tr('Details nachladen', 'Load details')}
+            {t('ui.analyticsDetails.loadDetails')}
           </Button>
         )}
       </div>
@@ -112,7 +110,7 @@ function PaginatedAnalyticsDetails({ snapshot, kind, onFile, onPath }: Props) {
   );
 }
 function ChangeRow({ row, directory, onFile, onPath }: { row: AnalyticsChanges; directory: boolean; onFile: Props['onFile']; onPath: Props['onPath'] }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   return (
     <tr>
       <td title={row.path}>
@@ -124,7 +122,7 @@ function ChangeRow({ row, directory, onFile, onPath }: { row: AnalyticsChanges; 
       <td>{count(row.changes)}</td>
       <td>
         {row.binary && !row.additions && !row.deletions ? (
-          tr('Binär / LFS', 'Binary / LFS')
+          t('ui.analyticsDetails.binaryLfs')
         ) : (
           <>
             <span className="analytics-added">+{count(row.additions)}</span> / <span className="analytics-deleted">−{count(row.deletions)}</span>
@@ -135,7 +133,7 @@ function ChangeRow({ row, directory, onFile, onPath }: { row: AnalyticsChanges; 
       <td>{dateLabel(row.lastChanged)}</td>
       <td>
         <button className="analytics-link" onClick={() => onPath(row.path === '.' ? '' : row.path)}>
-          {tr('Analysieren', 'Analyze')}
+          {t('ui.analyticsDetails.analyze')}
         </button>
       </td>
     </tr>

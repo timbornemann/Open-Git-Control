@@ -11,7 +11,7 @@ type Props = {
   onToggle: (id: string) => void;
 };
 export function BranchCleanupCandidates({ candidates, targets, selected, disabled, onToggle }: Props) {
-  const { tr, language } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <div className="branch-cleanup-candidates">
       {[...candidates]
@@ -34,7 +34,7 @@ export function BranchCleanupCandidates({ candidates, targets, selected, disable
                   checked={selected.has(candidate.id)}
                   disabled={disabled || Boolean(candidate.blocks.length)}
                   onChange={() => onToggle(candidate.id)}
-                  aria-label={tr(`${candidate.name} zum Löschen auswählen`, `Select ${candidate.name} for deletion`)}
+                  aria-label={t('ui.branchCleanupCandidates.selectNameForDeletion', { name: candidate.name })}
                 />
                 <span className="branch-cleanup-name">
                   {candidate.blocks.length ? <Lock size={14} /> : candidate.kind === 'server' ? <Server size={14} /> : <GitBranch size={14} />}
@@ -43,12 +43,12 @@ export function BranchCleanupCandidates({ candidates, targets, selected, disable
                 </span>
                 <span className={`branch-cleanup-badge ${candidate.classification}`}>
                   {candidate.classification === 'merged'
-                    ? tr('Zusammengeführt', 'Merged')
+                    ? t('ui.branchCleanupCandidates.merged')
                     : candidate.classification === 'orphaned'
-                      ? tr('Möglicherweise verwaist', 'Possibly orphaned')
+                      ? t('ui.branchCleanupCandidates.possiblyOrphaned')
                       : candidate.blocks.length
-                        ? tr('Beibehalten', 'Keep')
-                        : tr('Manuell prüfen', 'Manual review')}
+                        ? t('ui.branchCleanupCandidates.keep')
+                        : t('ui.branchCleanupCandidates.manualReview')}
                 </span>
               </label>
               <div className="branch-cleanup-details">
@@ -57,27 +57,31 @@ export function BranchCleanupCandidates({ candidates, targets, selected, disable
                     {candidate.remoteName} · {candidate.endpoint}
                   </div>
                 )}
-                {candidate.upstream && <div>Upstream: {candidate.upstream}</div>}
+                {candidate.upstream && (
+                  <div>
+                    {t('ui.branchCleanupCandidates.upstream')}
+                    {candidate.upstream}
+                  </div>
+                )}
                 <div>
-                  {tr('Vergleich', 'Comparison')}: {target?.name ?? '—'}
+                  {t('ui.branchCleanupCandidates.comparison')}: {target?.name ?? '—'}
                 </div>
                 <div>
-                  {tr('Letzter Commit', 'Last commit')}:{' '}
-                  {candidate.lastCommitAt === null ? '—' : new Date(candidate.lastCommitAt).toLocaleDateString(language === 'de' ? 'de-DE' : 'en-US')}
+                  {t('ui.branchCleanupCandidates.lastCommit')}:{' '}
+                  {candidate.lastCommitAt === null ? '—' : new Date(candidate.lastCommitAt).toLocaleDateString(locale)}
                   {candidate.unmergedCommitCount !== null && candidate.unmergedCommitCount > 0 && (
                     <>
                       {' '}
                       ·{' '}
-                      {tr(
-                        `${candidate.unmergedCommitCount} Commits außerhalb des Zielverlaufs`,
-                        `${candidate.unmergedCommitCount} commits outside the target history`,
-                      )}
+                      {t('ui.branchCleanupCandidates.unmergedCommitCountCommitsOutsideTheTargetHistory', {
+                        unmergedCommitCount: candidate.unmergedCommitCount,
+                      })}
                     </>
                   )}
                 </div>
                 <ul>
                   {explanations.map((reason, index) => (
-                    <li key={index}>{branchCleanupReasonText(reason, tr)}</li>
+                    <li key={index}>{branchCleanupReasonText(reason, t)}</li>
                   ))}
                 </ul>
                 {candidate.worktrees.length > 0 && (

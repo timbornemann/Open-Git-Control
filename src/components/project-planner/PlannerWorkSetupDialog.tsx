@@ -39,7 +39,7 @@ export function PlannerWorkSetupDialog({
   onClose(): void;
 }) {
   const { activateRepositoryProject, refresh } = useProjectPlanner();
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [inspection, setInspection] = useState<PlannerWorkInspection>();
   const [name, setName] = useState('');
   const [base, setBase] = useState('');
@@ -159,25 +159,25 @@ export function PlannerWorkSetupDialog({
   return (
     <DialogFrame
       open={!suspended}
-      title={existing ? tr('Zum Aufgabenbranch wechseln', 'Switch to task branch') : tr('Bearbeitung starten', 'Start work')}
+      title={existing ? t('ui.plannerWorkSetupDialog.switchToTaskBranch') : t('ui.plannerWorkSetupDialog.startWork')}
       onClose={() => {
         if (!busy) onClose();
       }}
-      cancelLabel={existing ? tr('Zur Übersicht', 'Back to overview') : tr('Abbrechen', 'Cancel')}
+      cancelLabel={existing ? t('ui.plannerWorkSetupDialog.backToOverview') : t('ui.common.cancel')}
       onConfirm={alreadyActive ? undefined : partial ? () => void recover() : () => void start()}
       confirmLabel={
         partial
-          ? tr('Zuordnung wiederherstellen', 'Recover assignment')
+          ? t('ui.plannerWorkSetupDialog.recoverAssignment')
           : existing
-            ? tr('Branch wechseln', 'Switch branch')
-            : tr('Branch erstellen und starten', 'Create branch and start')
+            ? t('ui.plannerWorkSetupDialog.switchBranch')
+            : t('ui.plannerWorkSetupDialog.createBranchAndStart')
       }
       confirmDisabled={setupDisabled(busy, partial, recoveredChanges, startDisabled(inspection, name, base, Boolean(occupied), acceptChanges))}
     >
       <div className="planner-dialog-form planner-work">
         <h3>{target.item.title}</h3>
         <PlannerWorkProgress item={inspection?.item || target.item} phase={existing ? undefined : 0} />
-        {busy && <p role="status">{tr('Arbeitsstand wird geprüft …', 'Checking working state …')}</p>}
+        {busy && <p role="status">{t('ui.plannerWorkSetupDialog.checkingWorkingState')}</p>}
         {error && (
           <p role="alert" className="hosting-error">
             {error}
@@ -185,7 +185,7 @@ export function PlannerWorkSetupDialog({
         )}
         {alreadyActive ? (
           <p role="status" className="planner-work-notice">
-            {tr('Dieser Aufgabenbranch ist hier bereits aktiv.', 'This task branch is already active here.')}
+            {t('ui.plannerWorkSetupDialog.thisTaskBranchIsAlreadyActiveHere')}
           </p>
         ) : partial ? (
           <PlannerWorkRecoveryReview
@@ -199,14 +199,14 @@ export function PlannerWorkSetupDialog({
         ) : (
           <>
             <label>
-              {tr('Arbeitsbranch', 'Work branch')}
+              {t('ui.plannerWorkSetupDialog.workBranch')}
               <input value={name} onChange={(e) => setName(e.target.value)} disabled={busy || Boolean(existing)} maxLength={80} />
             </label>
             {!existing && (
               <label>
-                {tr('Ausgangsbasis', 'Base branch')}
+                {t('ui.plannerWorkSetupDialog.baseBranch')}
                 <select value={base} onChange={(e) => setBase(e.target.value)} disabled={busy}>
-                  <option value="">{tr('Basis ausdrücklich auswählen', 'Choose a base explicitly')}</option>
+                  <option value="">{t('ui.plannerWorkSetupDialog.chooseABaseExplicitly')}</option>
                   {inspection?.bases.map((entry) => (
                     <option key={entry.ref} value={entry.ref}>
                       {entry.ref.replace(/^refs\/(heads|remotes)\//, '')} · {entry.sha.slice(0, 10)}
@@ -215,18 +215,11 @@ export function PlannerWorkSetupDialog({
                 </select>
               </label>
             )}
-            {!inspection?.defaultBase && !existing && (
-              <p>
-                {tr(
-                  'Standardbranch unbekannt oder lokale und Remote-Historie divergieren. Es wird kein Fetch ausgeführt.',
-                  'The default branch is unknown or local and remote histories diverge. No fetch is performed.',
-                )}
-              </p>
-            )}
+            {!inspection?.defaultBase && !existing && <p>{t('ui.plannerWorkSetupDialog.theDefaultBranchIsUnknownOrLocal')}</p>}
             {occupied && (
               <div role="status">
                 <p>
-                  {tr('Dieser Branch ist in einem Worktree belegt:', 'This branch is checked out in a worktree:')} <code>{occupied.path}</code>
+                  {t('ui.plannerWorkSetupDialog.thisBranchIsCheckedOutInA')} <code>{occupied.path}</code>
                 </p>
                 <button
                   type="button"
@@ -236,13 +229,13 @@ export function PlannerWorkSetupDialog({
                     void activateRepositoryProject(occupied.path);
                   }}
                 >
-                  {tr('Zum Worktree wechseln', 'Switch to worktree')}
+                  {t('ui.plannerWorkSetupDialog.switchToWorktree')}
                 </button>
               </div>
             )}
             {Boolean(inspection?.changes.length) && (
               <>
-                <p>{tr('Nicht committete Änderungen:', 'Uncommitted changes:')}</p>
+                <p>{t('ui.plannerWorkSetupDialog.uncommittedChanges')}</p>
                 <ul className="planner-work-list">
                   {inspection?.changes.map((file) => (
                     <li key={file}>
@@ -253,27 +246,15 @@ export function PlannerWorkSetupDialog({
                 {!hasBranchChangeApi() && (
                   <label className="planner-work-checkbox">
                     <input type="checkbox" checked={acceptChanges} onChange={(e) => setAcceptChanges(e.target.checked)} disabled={busy} />
-                    {tr('Diese Änderungen ausdrücklich mitnehmen', 'Explicitly carry these changes')}
+                    {t('ui.plannerWorkSetupDialog.explicitlyCarryTheseChanges')}
                   </label>
                 )}
-                {hasBranchChangeApi() && (
-                  <p>
-                    {tr(
-                      'Vor dem Wechsel prüfst du diese Änderungen im Assistenten und wählst Mitnehmen oder Parken.',
-                      'Before switching, review these changes in the assistant and choose Carry or Park.',
-                    )}
-                  </p>
-                )}
+                {hasBranchChangeApi() && <p>{t('ui.plannerWorkSetupDialog.beforeSwitchingReviewTheseChangesInThe')}</p>}
               </>
             )}
-            <p>
-              {tr(
-                'Nach erfolgreichem Checkout wird die Aufgabe auf „In Arbeit“ gesetzt. Checkout-Konflikte brechen den Vorgang ab.',
-                'After a successful checkout, the task moves to “In progress”. Checkout conflicts abort the operation.',
-              )}
-            </p>
+            <p>{t('ui.plannerWorkSetupDialog.afterASuccessfulCheckoutTheTaskMoves')}</p>
             <button type="button" disabled={busy} onClick={() => setRevision((value) => value + 1)}>
-              {tr('Erneut prüfen', 'Review again')}
+              {t('ui.plannerWorkSetupDialog.reviewAgain')}
             </button>
           </>
         )}

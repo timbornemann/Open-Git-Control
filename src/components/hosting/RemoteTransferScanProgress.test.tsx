@@ -21,7 +21,6 @@ vi.mock('@/services/gitClient', () => ({
     runGitCommandForRepo: mocked.command,
   },
 }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en, t: (key: string) => key }) }));
 vi.mock('@/contexts/AppStateContext', () => ({
   useGitStore: (select: (state: unknown) => unknown) => select(repository),
   useSettingsStore: (select: (state: unknown) => unknown) => select({ settings: { secretScanBeforePushEnabled: true } }),

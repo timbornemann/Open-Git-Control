@@ -4,7 +4,6 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BranchContextMenu } from './BranchContextMenu';
 
-vi.mock('@/i18n', () => ({ useI18n: () => ({ t: (key: string) => key, tr: (_de: string, en: string) => en }) }));
 let root: Root;
 let container: HTMLDivElement;
 const onDelete = vi.fn();

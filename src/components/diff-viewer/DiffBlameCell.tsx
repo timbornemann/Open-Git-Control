@@ -14,7 +14,7 @@ type DiffBlameCellProps = {
 };
 
 export const DiffBlameCell: React.FC<DiffBlameCellProps> = ({ line, prevLine, side = 'right', showBlame, isBlameLoading, blameMap, onNavigateToCommit }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
 
   if (!showBlame) return null;
 
@@ -55,7 +55,7 @@ export const DiffBlameCell: React.FC<DiffBlameCellProps> = ({ line, prevLine, si
 
   const displayHash = isUncommitted ? '' : blame.abbrevHash || blame.commitHash.substring(0, 8);
   const displayAuthor = isUncommitted ? t('generated.components.diff_viewer.diffblamecell.not_committed_yet_2c5ac479') : blame.author;
-  const displayDate = isUncommitted ? '' : formatBlameDate(blame.authorTime, t, tr);
+  const displayDate = isUncommitted ? '' : formatBlameDate(blame.authorTime, t);
 
   return (
     <div className={cellClass} onClick={handleClick} title={`${blame.author} - ${blame.summary}`}>

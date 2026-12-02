@@ -16,7 +16,7 @@ type FileTimelineCanvasProps = {
 };
 
 export const FileTimelineCanvas: React.FC<FileTimelineCanvasProps> = React.memo(({ fileTree, activeCommit, contextKey = '' }) => {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDraggingRef = useRef(false);
   const dragMovedRef = useRef(false);
@@ -180,10 +180,7 @@ export const FileTimelineCanvas: React.FC<FileTimelineCanvasProps> = React.memo(
           cursor: isDraggingRef.current ? 'grabbing' : hoveredNode?.type === 'folder' ? 'pointer' : 'grab',
         }}
         tabIndex={0}
-        aria-label={tr(
-          'Dateibaum-Timeline. Mit Pfeiltasten verschieben, mit Plus und Minus zoomen.',
-          'File tree timeline. Pan with arrow keys, zoom with plus and minus.',
-        )}
+        aria-label={t('ui.fileTimelineCanvas.fileTreeTimelinePanWithArrowKeys')}
         onPointerDown={handleMouseDown}
         onPointerMove={handleMouseMove}
         onPointerUp={handleMouseUp}

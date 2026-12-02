@@ -31,7 +31,7 @@ export const FileHistoryPanel: React.FC<FileHistoryPanelProps> = ({
   hasMore,
   onLoadMore,
 }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
 
   return (
     <div className="file-history-panel">
@@ -62,7 +62,7 @@ export const FileHistoryPanel: React.FC<FileHistoryPanelProps> = ({
             onClick={() => normalizedEntryHash && onSelectCommit?.(normalizedEntryHash, entry.path)}
             title={
               onSelectCommit && normalizedEntryHash
-                ? tr(`Commit ${normalizedEntryHash.slice(0, 8)} öffnen`, `Open commit ${normalizedEntryHash.slice(0, 8)}`)
+                ? t('ui.fileHistoryPanel.openCommitNormalizedEntryHash', { normalizedEntryHash: normalizedEntryHash.slice(0, 8) })
                 : undefined
             }
             aria-current={isCurrentCommit ? 'true' : undefined}
@@ -72,7 +72,7 @@ export const FileHistoryPanel: React.FC<FileHistoryPanelProps> = ({
               <code className="file-history-entry__hash">
                 {entry.abbrevHash || (normalizedEntryHash ? normalizedEntryHash.slice(0, 8) : t('generated.components.commitdetails.invalid_4296db6c'))}
               </code>
-              {isCurrentCommit && <span className="file-history-entry__current">{tr('Ausgewählt', 'Selected')}</span>}
+              {isCurrentCommit && <span className="file-history-entry__current">{t('ui.fileHistoryPanel.selected')}</span>}
               <time className="file-history-entry__date" dateTime={entry.date || undefined} title={formatDate(entry.date)} aria-label={formatDate(entry.date)}>
                 {formatRelativeDate ? formatRelativeDate(entry.date) : formatDate(entry.date)}
               </time>
@@ -84,7 +84,7 @@ export const FileHistoryPanel: React.FC<FileHistoryPanelProps> = ({
       })}
       {hasMore && onLoadMore && (
         <button type="button" className="staging-tool-btn file-history-panel__more" onClick={() => void onLoadMore()} disabled={loading}>
-          {loading ? tr('Laden …', 'Loading…') : tr('Weitere Commits laden', 'Load more commits')}
+          {loading ? t('ui.fileHistoryPanel.loading') : t('ui.fileHistoryPanel.loadMoreCommits')}
         </button>
       )}
     </div>

@@ -7,7 +7,7 @@ import { useGitIdentityForm } from './useGitIdentityForm';
 import type { GitIdentityStatus } from '@/shared/ipc/gitIdentity';
 
 function IdentitySetup({ id, repoPath, status }: { id: number; repoPath: string; status: GitIdentityStatus }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const form = useGitIdentityForm(repoPath, status);
   const save = async () => {
     if (await form.save(true)) finishGitIdentitySetup(id, true);
@@ -15,15 +15,15 @@ function IdentitySetup({ id, repoPath, status }: { id: number; repoPath: string;
   return (
     <DialogFrame
       open
-      title={tr('Git-Commit-Identität einrichten', 'Set up Git commit identity')}
+      title={t('ui.gitIdentityDialog.setUpGitCommitIdentity')}
       closeOnBackdrop={false}
       onClose={() => {
         if (!form.saving) finishGitIdentitySetup(id, false);
       }}
       onConfirm={() => void save()}
       confirmDisabled={!form.canSave}
-      confirmLabel={form.saving ? tr('Wird gespeichert …', 'Saving …') : tr('Speichern und fortfahren', 'Save and continue')}
-      cancelLabel={tr('Abbrechen', 'Cancel')}
+      confirmLabel={form.saving ? t('ui.gitIdentityDialog.saving') : t('ui.gitIdentityDialog.saveAndContinue')}
+      cancelLabel={t('ui.common.cancel')}
     >
       <GitIdentityFields form={form} repoPath={repoPath} />
     </DialogFrame>

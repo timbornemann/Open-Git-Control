@@ -70,7 +70,7 @@ export const useGitCommandWorkflow = ({
     return () => controller.abort();
   }, [workspace.activeRepo]);
 
-  const { t, tr } = useLanguageTranslations(settings.language as AppLanguage);
+  const { t } = useLanguageTranslations(settings.language as AppLanguage);
 
   const { ensureInitialCommitForPush, maybeHandlePushWithoutOrigin, maybeRecoverRemoteSetup, requestInitialCommitConfirmationIfNeeded } =
     useRemoteRecoveryWorkflow({
@@ -125,9 +125,9 @@ export const useGitCommandWorkflow = ({
       if (command === 'pull') {
         setIsGitActionRunning(true);
         setActiveGitCommand(command);
-        setActiveGitActionLabel(actionLabel || tr('Pull wird ausgeführt …', 'Running pull …'));
+        setActiveGitActionLabel(actionLabel || t('ui.useGitCommandWorkflow.runningPull'));
         try {
-          await awaitPullTransfer(pullIntentFromArguments(repoAtStart, args), pullAbort.current.signal);
+          await awaitPullTransfer(pullIntentFromArguments(repoAtStart, args, t), pullAbort.current.signal, t);
           return isStillActiveRepo();
         } catch {
           // The coordinator retains the exact failed source, branch and strategy for recovery.
@@ -211,36 +211,30 @@ export const useGitCommandWorkflow = ({
             };
             setConfirmDialog({
               variant: 'danger',
-              title: tr('GitHub hat den Push wegen eines Secrets blockiert', 'GitHub blocked this push because of a secret'),
-              message: tr(
-                'GitHub Push Protection hat ein moegliches Secret in der Push-Historie erkannt. Entferne ein echtes Secret aus dem Commit und pushe danach erneut. Nutze das Freigeben nur fuer Testdaten oder einen bestaetigten Fehlalarm.',
-                'GitHub Push Protection found a potential secret in the commits being pushed. Remove a real secret from the commit history and push again. Only unblock a confirmed test value or false positive.',
-              ),
+              title: t('ui.useGitCommandWorkflow.gitHubBlockedThisPushBecauseOfA'),
+              message: t('ui.useGitCommandWorkflow.gitHubPushProtectionFoundAPotentialSecret'),
               contextItems: [
-                ...(violation?.secretType ? [{ label: tr('Erkanntes Secret', 'Detected secret'), value: violation.secretType }] : []),
+                ...(violation?.secretType ? [{ label: t('ui.useGitCommandWorkflow.detectedSecret'), value: violation.secretType }] : []),
                 ...(violation?.filePath
-                  ? [{ label: tr('Fundstelle', 'Location'), value: `${violation.filePath}${violation.lineNumber ? `:${violation.lineNumber}` : ''}` }]
+                  ? [{ label: t('ui.useGitCommandWorkflow.location'), value: `${violation.filePath}${violation.lineNumber ? `:${violation.lineNumber}` : ''}` }]
                   : []),
-                ...(violation?.commitHash ? [{ label: tr('Commit', 'Commit'), value: violation.commitHash }] : []),
+                ...(violation?.commitHash ? [{ label: t('ui.useGitCommandWorkflow.commit'), value: violation.commitHash }] : []),
                 ...(pushProtection.violations.length > 1
-                  ? [{ label: tr('Weitere Treffer', 'Additional findings'), value: String(pushProtection.violations.length - 1) }]
+                  ? [{ label: t('ui.useGitCommandWorkflow.additionalFindings'), value: String(pushProtection.violations.length - 1) }]
                   : []),
               ],
               irreversible: false,
-              consequences: tr(
-                'Der Push wurde nicht ausgefuehrt. Deine lokalen Commits bleiben unveraendert.',
-                'The push was not performed. Your local commits remain unchanged.',
-              ),
-              confirmLabel: unblockUrl ? tr('GitHub-Freigabe oeffnen', 'Open GitHub unblock page') : tr('Schliessen', 'Close'),
-              secondaryActionLabel: helpUrl ? tr('GitHub-Hilfe oeffnen', 'Open GitHub help') : undefined,
+              consequences: t('ui.useGitCommandWorkflow.thePushWasNotPerformedYourLocal'),
+              confirmLabel: unblockUrl ? t('ui.useGitCommandWorkflow.openGitHubUnblockPage') : t('ui.useGitCommandWorkflow.close'),
+              secondaryActionLabel: helpUrl ? t('ui.useGitCommandWorkflow.openGitHubHelp') : undefined,
               secondaryActionVariant: 'default',
               onConfirm: async () => {
                 if (!unblockUrl) return;
-                await openUrl(unblockUrl, tr('Die GitHub-Freigabeseite konnte nicht geoeffnet werden.', 'Could not open the GitHub unblock page.'));
+                await openUrl(unblockUrl, t('ui.useGitCommandWorkflow.couldNotOpenTheGitHubUnblockPage'));
               },
               onSecondaryAction: helpUrl
                 ? async () => {
-                    await openUrl(helpUrl, tr('Die GitHub-Hilfe konnte nicht geoeffnet werden.', 'Could not open GitHub help.'));
+                    await openUrl(helpUrl, t('ui.useGitCommandWorkflow.couldNotOpenGitHubHelp'));
                   }
                 : undefined,
             });
@@ -253,10 +247,7 @@ export const useGitCommandWorkflow = ({
         if (missingUpstream) {
           requestRemoteTransfer({ repoPath: repoAtStart, mode: 'push' });
           setGitActionToast({
-            msg: tr(
-              'Push verwendet die Remote-Konfiguration. Ein Upstream kann dort bei Bedarf ausdrücklich gesetzt werden.',
-              'Push uses the remote configuration. Set an upstream explicitly there if needed.',
-            ),
+            msg: t('ui.useGitCommandWorkflow.pushUsesTheRemoteConfigurationSetAn'),
             isError: true,
           });
           return false;
@@ -282,18 +273,11 @@ export const useGitCommandWorkflow = ({
             workspace.setActiveTab('repo');
             setConflictResolverPath(conflictPath);
             setGitActionToast({
-              msg: tr(
-                mergeInProgress
-                  ? 'Ein laufender Merge ist noch nicht abgeschlossen. Konflikt-Resolver wird geoeffnet.'
-                  : cherryPickInProgress
-                    ? 'Ein laufender Cherry-Pick ist noch nicht abgeschlossen. Konflikt-Resolver wird geoeffnet.'
-                    : 'Merge-Konflikt: Konflikt-Resolver wird geoeffnet.',
-                mergeInProgress
-                  ? 'A merge is already in progress and not finished yet. Opening the conflict resolver.'
-                  : cherryPickInProgress
-                    ? 'A cherry-pick is already in progress and not finished yet. Opening the conflict resolver.'
-                    : 'Merge conflict: opening the conflict resolver.',
-              ),
+              msg: mergeInProgress
+                ? t('ui.useGitCommandWorkflow.aMergeIsAlreadyInProgressAnd')
+                : cherryPickInProgress
+                  ? t('ui.useGitCommandWorkflow.aCherryPickIsAlreadyInProgress')
+                  : t('ui.useGitCommandWorkflow.mergeConflictOpeningTheConflictResolver'),
               isError: false,
             });
             triggerRefresh();
@@ -315,10 +299,7 @@ export const useGitCommandWorkflow = ({
         if (cherryPickInProgress) {
           workspace.setActiveTab('repo');
           setGitActionToast({
-            msg: tr(
-              'Ein Cherry-Pick ist noch aktiv (CHERRY_PICK_HEAD). Bitte fortsetzen oder abbrechen.',
-              'A cherry-pick is still active (CHERRY_PICK_HEAD). Please continue or abort.',
-            ),
+            msg: t('ui.useGitCommandWorkflow.aCherryPickIsStillActiveCherry'),
             isError: true,
           });
           return false;
@@ -385,7 +366,7 @@ export const useGitCommandWorkflow = ({
       }
       setIsGitActionRunning(true);
       setActiveGitCommand(command);
-      setActiveGitActionLabel(actionLabel || tr(`Git ${command} wird ausgeführt...`, `Running git ${command}...`));
+      setActiveGitActionLabel(actionLabel || t('ui.useGitCommandWorkflow.runningGitCommand', { command }));
 
       try {
         if (needsCommitIdentity(args) && (!(await gitClient.ensureCommitIdentity(repoAtStart)) || !isStillActiveRepo())) return false;
@@ -422,7 +403,6 @@ export const useGitCommandWorkflow = ({
       setGitActionToast,
       t,
       triggerRefresh,
-      tr,
       workspace,
     ],
   );

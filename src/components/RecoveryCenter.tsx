@@ -13,7 +13,7 @@ import type { BranchHeadProblem } from '@/shared/ipc/branchRecovery';
 import { useOpenSettingsGroup } from '@/hooks/useOpenSettingsGroup';
 
 export function RecoveryCenter(props: RecoveryCenterProps & { headProblem?: BranchHeadProblem | null }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const canRepair = branchRecoveryClient.isAvailable();
   const openSettings = useOpenSettingsGroup();
   const canManageBackups = openSettings && branchBackupClient.isAvailable();
@@ -21,16 +21,14 @@ export function RecoveryCenter(props: RecoveryCenterProps & { headProblem?: Bran
   const state = useRecoveryCenter({ ...props, repoPath: showBranchRepair ? null : props.repoPath });
   const { entries, selected, isLoading, isBusy, isAvailable, loadReflog, loadIssue, dangerAction, setDangerAction } = state;
   return (
-    <section className="recovery-center" data-tutorial="recovery" data-loading={isLoading} aria-label={tr('Recovery Center', 'Recovery Center')}>
+    <section className="recovery-center" data-tutorial="recovery" data-loading={isLoading} aria-label={t('ui.recoveryCenter.recoveryCenter')}>
       {(!showBranchRepair || canManageBackups) && (
         <header className="recovery-center__intro">
-          {!showBranchRepair && (
-            <p>{tr('Frühere Commits wiederfinden und auf einem neuen Branch weiterarbeiten.', 'Find earlier commits and continue working on a new branch.')}</p>
-          )}
+          {!showBranchRepair && <p>{t('ui.recoveryCenter.findEarlierCommitsAndContinueWorkingOn')}</p>}
           <div className="recovery-center__intro-actions">
             {canManageBackups && (
               <Button size="xs" variant="ghost" onClick={() => openSettings({ id: 'branch-backups', tab: 'backups' })}>
-                {tr('Repository-Sicherungen', 'Repository backups')}
+                {t('ui.recoveryCenter.repositoryBackups')}
               </Button>
             )}
             {!showBranchRepair && (
@@ -42,7 +40,7 @@ export function RecoveryCenter(props: RecoveryCenterProps & { headProblem?: Bran
                 disabled={isLoading || isBusy || !props.repoPath || !isAvailable}
                 onClick={() => void loadReflog()}
               >
-                {tr('Aktualisieren', 'Refresh')}
+                {t('ui.common.refresh')}
               </Button>
             )}
           </div>
@@ -60,30 +58,21 @@ export function RecoveryCenter(props: RecoveryCenterProps & { headProblem?: Bran
       {showBranchRepair ? null : !props.repoPath || !isAvailable ? (
         <div className="recovery-center__empty">
           <FolderGit2 size={28} aria-hidden="true" />
-          <h2>{!props.repoPath ? tr('Repository öffnen', 'Open a repository') : tr('Git ist nicht verfügbar', 'Git is unavailable')}</h2>
-          <p>
-            {!props.repoPath
-              ? tr('Öffne zuerst ein lokales Repository, um dessen Wiederherstellungspunkte zu sehen.', 'Open a local repository to see its recovery points.')
-              : tr('Prüfe die Git-Installation unter Einstellungen → App & Diagnose.', 'Check the Git installation in Settings → App & diagnostics.')}
-          </p>
+          <h2>{!props.repoPath ? t('ui.recoveryCenter.openARepository') : t('ui.recoveryCenter.gitIsUnavailable')}</h2>
+          <p>{!props.repoPath ? t('ui.recoveryCenter.openALocalRepositoryToSeeIts') : t('ui.recoveryCenter.checkTheGitInstallationInSettingsApp')}</p>
         </div>
       ) : (
         <div className="recovery-center__layout">
           <RecoveryHistory state={state} />
-          <main className="recovery-center__detail" aria-label={tr('Ausgewählter Wiederherstellungspunkt', 'Selected recovery point')}>
+          <main className="recovery-center__detail" aria-label={t('ui.recoveryCenter.selectedRecoveryPoint')}>
             {entries.length > 0 && <RecoveryNotice issue={loadIssue} onRetry={() => void loadReflog()} busy={isLoading || isBusy} />}
             {selected ? (
               <RecoveryActions state={state} />
             ) : (
               <div className="recovery-center__empty">
                 <History size={28} aria-hidden="true" />
-                <h2>{tr('Einen früheren Stand auswählen', 'Choose an earlier state')}</h2>
-                <p>
-                  {tr(
-                    'Wähle links einen Eintrag. Hier siehst du anschließend, wie du damit weiterarbeiten kannst.',
-                    'Select an entry in the history. Recovery options will appear here.',
-                  )}
-                </p>
+                <h2>{t('ui.recoveryCenter.chooseAnEarlierState')}</h2>
+                <p>{t('ui.recoveryCenter.selectAnEntryInTheHistoryRecovery')}</p>
               </div>
             )}
           </main>

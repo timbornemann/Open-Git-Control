@@ -10,7 +10,7 @@ import { branchBackupClient } from '@/services/branchRecoveryClient';
 import './settingsStorage.css';
 
 export function SettingsStorageSection({ settings, onUpdateSettings, variant }: SettingsSectionProps) {
-  const { tr } = useI18n();
+  const { t, locale } = useI18n();
   const [overview, setOverview] = useState<StorageOverview | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
@@ -60,42 +60,34 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
       <SettingsSwitch
         variant={variant}
         checked={settings.automaticMaintenanceEnabled !== false}
-        label={tr('Automatische Datenpflege', 'Automatic data maintenance')}
-        description={tr(
-          'Erste Prüfung nach 30 Sekunden, danach alle sechs Stunden. Alte Bestandsdaten erhalten neue Beobachtungsfristen.',
-          'First check after 30 seconds, then every six hours. Existing data starts with new observation periods.',
-        )}
+        label={t('ui.settingsStorageSection.automaticDataMaintenance')}
+        description={t('ui.settingsStorageSection.firstCheckAfter30SecondsThenEvery')}
         onChange={(enabled) => {
           void onUpdateSettings({ automaticMaintenanceEnabled: enabled }).catch((failure) => setError(String(failure)));
         }}
       />
-      <p className="storage-hint">
-        {tr(
-          'Repository-Dateien, Planung, Einstellungen, Anmeldungen und Wiederherstellungsdaten bleiben geschützt. Das Cache-Budget gilt nur für wiederherstellbare Daten.',
-          'Repository files, planning, settings, logins and recovery data remain protected. The cache budget applies only to rebuildable data.',
-        )}
-      </p>
+      <p className="storage-hint">{t('ui.settingsStorageSection.repositoryFilesPlanningSettingsLoginsAndRecovery')}</p>
       <div className="settings-inline-actions">
         <Button disabled={!available || busy} onClick={() => void perform()}>
-          {tr('Jetzt prüfen', 'Check now')}
+          {t('ui.settingsStorageSection.checkNow')}
         </Button>
         <Button disabled={!available || busy || Boolean(overview?.blockedReason)} onClick={() => void perform({ mode: 'eligible' })}>
-          {tr('Fällige Bereinigung ausführen', 'Run due cleanup')}
+          {t('ui.settingsStorageSection.runDueCleanup')}
         </Button>
         <Button
           disabled={!available || busy || Boolean(overview?.blockedReason)}
           onClick={() => void perform({ mode: 'all-caches', categories: ['previews', 'analytics', 'statistics', 'http', 'code', 'auxiliary'] })}
         >
-          {tr('Wiederherstellbare Caches leeren', 'Clear rebuildable caches')}
+          {t('ui.settingsStorageSection.clearRebuildableCaches')}
         </Button>
       </div>
       <div role="status" aria-live="polite">
         {busy
-          ? tr('Speicher wird geprüft …', 'Checking storage …')
+          ? t('ui.settingsStorageSection.checkingStorage')
           : overview
-            ? tr(`Stand: ${new Date(overview.checkedAt).toLocaleString('de-DE')}`, `Checked: ${new Date(overview.checkedAt).toLocaleString('en-US')}`)
+            ? t('ui.settingsStorageSection.checkedCheckedAt', { checkedAt: new Date(overview.checkedAt).toLocaleString(locale) })
             : !available
-              ? tr('Speicherprüfung ist in der Desktop-App verfügbar.', 'Storage checks are available in the desktop app.')
+              ? t('ui.settingsStorageSection.storageChecksAreAvailableInTheDesktop')
               : ''}
       </div>
       {error && (
@@ -105,7 +97,7 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
       )}
       {overview?.blockedReason && (
         <p role="alert" className="storage-error">
-          {tr('Bereinigung gesperrt: ', 'Cleanup blocked: ')}
+          {t('ui.settingsStorageSection.cleanupBlocked')}
           {overview.blockedReason}
         </p>
       )}
@@ -115,16 +107,16 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
             <table className="storage-table">
               <thead>
                 <tr>
-                  <th>{tr('Datenbereich', 'Storage area')}</th>
-                  <th>{tr('Verbrauch', 'Used')}</th>
-                  <th>{tr('Budget', 'Budget')}</th>
-                  <th>{tr('Bereinigbar', 'Reclaimable')}</th>
+                  <th>{t('ui.settingsStorageSection.storageArea')}</th>
+                  <th>{t('ui.settingsStorageSection.used')}</th>
+                  <th>{t('ui.settingsStorageSection.budget')}</th>
+                  <th>{t('ui.settingsStorageSection.reclaimable')}</th>
                 </tr>
               </thead>
               <tbody>
                 {overview.groups.map((group) => (
                   <tr key={group.category}>
-                    <th scope="row">{storageCategoryLabel(group.category, tr)}</th>
+                    <th scope="row">{storageCategoryLabel(group.category, t)}</th>
                     <td>{formatStorageBytes(group.bytes)}</td>
                     <td>{group.budget === null ? '—' : formatStorageBytes(group.budget)}</td>
                     <td>{formatStorageBytes(group.reclaimableBytes)}</td>
@@ -133,14 +125,9 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
               </tbody>
             </table>
           </div>
-          <p className="storage-hint">
-            {tr(
-              'Analysen: höchstens 256 MiB je Repository. Browser-Caches werden über Electron geleert; Dateialter allein löst keine Löschung aus.',
-              'Analytics: at most 256 MiB per repository. Browser caches are cleared through Electron; file age alone never triggers deletion.',
-            )}
-          </p>
+          <p className="storage-hint">{t('ui.settingsStorageSection.analyticsAtMost256MiBPerRepository')}</p>
           {overview.removedRepositories.some((entry) => entry.expiresAt > overview.checkedAt) && (
-            <SettingsDisclosure title={tr('Entfernte Repositories wieder aufnehmen', 'Reopen removed repositories')}>
+            <SettingsDisclosure title={t('ui.settingsStorageSection.reopenRemovedRepositories')}>
               {overview.removedRepositories
                 .filter((entry) => entry.expiresAt > overview.checkedAt)
                 .map((ticket) => (
@@ -148,8 +135,8 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
                     <span>
                       {ticket.entry.path}
                       <small>
-                        {tr('Rückkehrfrist bis ', 'Return period until ')}
-                        {new Date(ticket.expiresAt).toLocaleDateString(settings.language === 'de' ? 'de-DE' : 'en-US')}
+                        {t('ui.settingsStorageSection.returnPeriodUntil')}
+                        {new Date(ticket.expiresAt).toLocaleDateString(locale)}
                       </small>
                     </span>
                     <Button
@@ -166,44 +153,44 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
                           .finally(() => setBusy(false));
                       }}
                     >
-                      {tr('Wieder aufnehmen', 'Reopen')}
+                      {t('ui.settingsStorageSection.reopen')}
                     </Button>
                   </div>
                 ))}
             </SettingsDisclosure>
           )}
-          <SettingsDisclosure title={tr('Zuordnung, Schutz und unklare Daten', 'Associations, protection and unclear data')}>
+          <SettingsDisclosure title={t('ui.settingsStorageSection.associationsProtectionAndUnclearData')}>
             {overview.issues.length === 0 ? (
-              <p>{tr('Keine unklaren Daten festgestellt.', 'No unclear data found.')}</p>
+              <p>{t('ui.settingsStorageSection.noUnclearDataFound')}</p>
             ) : (
               <ul className="storage-issues">
                 {overview.issues.map((issue, index) => (
                   <li key={`${issue.path}-${index}`}>
-                    <span>{storageReasonLabel(issue.reason, tr)}</span>
+                    <span>{storageReasonLabel(issue.reason, t)}</span>
                     {issue.path && <code>{issue.path}</code>}
                   </li>
                 ))}
               </ul>
             )}
           </SettingsDisclosure>
-          <SettingsDisclosure title={tr('Bereinigungsberichte (höchstens 30 / 1 MiB)', 'Cleanup reports (at most 30 / 1 MiB)')}>
+          <SettingsDisclosure title={t('ui.settingsStorageSection.cleanupReportsAtMost301MiB')}>
             {overview.reports
               .slice()
               .reverse()
               .map((report, index) => (
                 <details key={`${report.startedAt}-${index}`}>
                   <summary>
-                    {new Date(report.finishedAt).toLocaleString(settings.language === 'de' ? 'de-DE' : 'en-US')} · {formatStorageBytes(report.removedBytes)} ·{' '}
-                    {report.removedFiles} {tr('Dateien', 'files')}
+                    {new Date(report.finishedAt).toLocaleString(locale)} · {formatStorageBytes(report.removedBytes)} · {report.removedFiles}{' '}
+                    {t('ui.settingsStorageSection.files')}
                   </summary>
                   {[...(report.removed || []), ...report.deferred].map((item, i) => (
                     <p key={i}>
-                      {storageReasonLabel(item.reason, tr)}: <code>{item.path}</code>
+                      {storageReasonLabel(item.reason, t)}: <code>{item.path}</code>
                     </p>
                   ))}
                   {report.removedRepositories.map((repo) => (
                     <p key={repo}>
-                      {tr('Seit 90 Tagen bestätigt fehlend: ', 'Confirmed missing for 90 days: ')}
+                      {t('ui.settingsStorageSection.confirmedMissingFor90Days')}
                       <code>{repo}</code>
                     </p>
                   ))}
@@ -220,21 +207,16 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
       {variant === 'main' && branchBackupClient.isAvailable() && (
         <div className="settings-inline-actions">
           <Button onClick={() => requestSettingsDestination({ id: 'branch-backups', tab: 'backups' })}>
-            {tr('Repository-Sicherungen öffnen', 'Open repository backups')}
+            {t('ui.settingsStorageSection.openRepositoryBackups')}
           </Button>
         </div>
       )}
-      <SettingsDisclosure title={tr('Wiederherstellungssicherungen bewusst bereinigen', 'Explicitly clean recovery backups')}>
-        <p className="storage-hint">
-          {tr(
-            'Offene oder unklare Vorgänge bleiben erhalten. Abgeschlossene Sicherungen werden nur nach deiner Auswahl und Bestätigung entfernt.',
-            'Open or unclear operations are retained. Completed backups are removed only after selection and confirmation.',
-          )}
-        </p>
+      <SettingsDisclosure title={t('ui.settingsStorageSection.explicitlyCleanRecoveryBackups')}>
+        <p className="storage-hint">{t('ui.settingsStorageSection.openOrUnclearOperationsAreRetainedCompleted')}</p>
         <Button disabled={!available || busy} onClick={() => void loadRecovery()}>
-          {tr('Abgeschlossene Vorgänge anzeigen', 'Show completed operations')}
+          {t('ui.settingsStorageSection.showCompletedOperations')}
         </Button>
-        {backups?.length === 0 && <p>{tr('Keine abgeschlossenen Vorgänge vorhanden.', 'No completed operations available.')}</p>}
+        {backups?.length === 0 && <p>{t('ui.settingsStorageSection.noCompletedOperationsAvailable')}</p>}
         {recoveryRepos.map((repo) => (
           <fieldset className="storage-recovery" key={repo}>
             <legend>{repo}</legend>
@@ -255,13 +237,9 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
                     }
                   />
                   <span>
-                    {new Date(entry.createdAt).toLocaleString(settings.language === 'de' ? 'de-DE' : 'en-US')}
-                    <code>
-                      {entry.objectId
-                        ? entry.reference
-                        : tr('Abgeschlossenes Journal ohne Git-Sicherungsreferenz', 'Completed journal without Git backup reference')}
-                    </code>
-                    {entry.kind === 'branch-repair' && <small>{tr('Git-Metadaten vor Branch-Reparatur', 'Git metadata before branch repair')}</small>}
+                    {new Date(entry.createdAt).toLocaleString(locale)}
+                    <code>{entry.objectId ? entry.reference : t('ui.settingsStorageSection.completedJournalWithoutGitBackupReference')}</code>
+                    {entry.kind === 'branch-repair' && <small>{t('ui.settingsStorageSection.gitMetadataBeforeBranchRepair')}</small>}
                   </span>
                 </label>
               ))}
@@ -283,7 +261,7 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
                   .finally(() => setBusy(false));
               }}
             >
-              {tr('Ausgewählte Sicherungen entfernen …', 'Remove selected backups …')}
+              {t('ui.settingsStorageSection.removeSelectedBackups')}
             </Button>
           </fieldset>
         ))}

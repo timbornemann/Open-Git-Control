@@ -1,3 +1,7 @@
+import { createLanguageTranslations } from '@/i18nCore';
+
+const defaultTranslate = createLanguageTranslations().t;
+
 export type CsvDelimiter = ',' | ';' | '\t';
 
 export type CsvDocument = {
@@ -37,7 +41,7 @@ const detectLineEnding = (source: string): CsvDocument['lineEnding'] => {
   return firstCr >= 0 ? '\r' : '\n';
 };
 
-export const parseCsvDocument = (source: string, requestedDelimiter?: CsvDelimiter): CsvDocument => {
+export const parseCsvDocument = (source: string, requestedDelimiter?: CsvDelimiter, t = defaultTranslate): CsvDocument => {
   const delimiter = requestedDelimiter || detectDelimiter(source);
   const rows: string[][] = [];
   let row: string[] = [];
@@ -91,9 +95,9 @@ export const parseCsvDocument = (source: string, requestedDelimiter?: CsvDelimit
       finishRow();
       continue;
     }
-    if (justClosedQuote) throw new Error(`Unexpected character after a quoted field at character ${index + 1}.`);
+    if (justClosedQuote) throw new Error(t('ui.csvDocument.afterQuote', { position: index + 1 }));
     if (character === '"') {
-      if (fieldStarted || field.length > 0) throw new Error(`Unexpected quote in an unquoted field at character ${index + 1}.`);
+      if (fieldStarted || field.length > 0) throw new Error(t('ui.csvDocument.unexpectedQuote', { position: index + 1 }));
       inQuotes = true;
       fieldStarted = true;
       endedWithLineBreak = false;
@@ -104,7 +108,7 @@ export const parseCsvDocument = (source: string, requestedDelimiter?: CsvDelimit
     endedWithLineBreak = false;
   }
 
-  if (inQuotes) throw new Error('The CSV file contains an unterminated quoted field.');
+  if (inQuotes) throw new Error(t('ui.csvDocument.unterminated'));
   if (source.length === 0) rows.push(['']);
   else if (!endedWithLineBreak) {
     finishField();

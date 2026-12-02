@@ -8,7 +8,7 @@ import { useI18n } from '@/i18n';
 import type { PublicationSelection, RepositoryPublication } from '@/types/repositoryPublication';
 
 export function useRepositoryPublication(selection: PublicationSelection, refresh: () => Promise<void>, scope: string) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const notifications = useNotifications();
   const triggerRefresh = useGitStore((s) => s.triggerRefresh);
   const [record, setRecord] = useState<RepositoryPublication | null>(null);
@@ -40,22 +40,17 @@ export function useRepositoryPublication(selection: PublicationSelection, refres
       expectedScope = scope;
     const checked = () => {
       if (abort.signal.aborted || current.current.scope !== expectedScope || JSON.stringify(current.current.selection) !== expected)
-        throw new Error(
-          tr(
-            'Veröffentlichung abgebrochen oder Kontext geändert. Erledigte Schritte bleiben erhalten.',
-            'Publication cancelled or context changed. Completed steps are preserved.',
-          ),
-        );
+        throw new Error(t('ui.useRepositoryPublication.publicationCancelledOrContextChangedCompletedSteps'));
     };
-    const title = `${tr('Repository veröffentlichen', 'Publish repository')} · ${selection.creation.name}`;
+    const title = `${t('ui.useRepositoryPublication.publishRepository')} · ${selection.creation.name}`;
     let id = notifications.publish({
-      msg: tr('Auswahl prüfen …', 'Checking selection …'),
+      msg: t('ui.useRepositoryPublication.checkingSelection'),
       title,
       kind: 'progress',
       isError: false,
       autoHideMs: null,
-      progress: { value: null, label: tr('Vorbereitung', 'Preparation') },
-      actions: [{ label: tr('Abbrechen', 'Cancel'), onClick: cancel }],
+      progress: { value: null, label: t('ui.useRepositoryPublication.preparation') },
+      actions: [{ label: t('ui.common.cancel'), onClick: cancel }],
     });
     const progress = (message: string) => {
       checked();
@@ -67,7 +62,7 @@ export function useRepositoryPublication(selection: PublicationSelection, refres
         isError: false,
         autoHideMs: null,
         progress: { value: null, label: message },
-        actions: [{ label: tr('Abbrechen', 'Cancel'), onClick: cancel }],
+        actions: [{ label: t('ui.common.cancel'), onClick: cancel }],
       };
       if (!notifications.update(id, entry)) id = notifications.publish(entry);
     };
@@ -105,15 +100,15 @@ export function useRepositoryPublication(selection: PublicationSelection, refres
   };
   const publish = (options?: { confirmCandidate?: boolean; retryCreation?: boolean }) =>
     run(async (checked, progress, signal, pause) => {
-      if (!record) throw new Error(tr('Zuerst die Auswahl prüfen.', 'Review the selection first.'));
+      if (!record) throw new Error(t('ui.useRepositoryPublication.reviewTheSelectionFirst'));
       let next = record;
-      progress(tr('Repository erstellen und verbinden …', 'Creating and connecting repository …'));
+      progress(t('ui.useRepositoryPublication.creatingAndConnectingRepository'));
       next = await hostingClient.request('connectPublication', { repoPath: selection.repoPath, publicationId: next.id, ...options });
       checked();
       setRecord(next);
       if (next.stage === 'uncertain') {
         notifications.publish({
-          title: tr('Ausgang der Erstellung prüfen', 'Check creation outcome'),
+          title: t('ui.useRepositoryPublication.checkCreationOutcome'),
           msg: next.message || '',
           kind: 'warning',
           isError: false,
@@ -121,7 +116,7 @@ export function useRepositoryPublication(selection: PublicationSelection, refres
         return;
       }
       if (next.branches.length) {
-        progress(tr('Stand am neuen Ziel prüfen …', 'Checking the new endpoint …'));
+        progress(t('ui.useRepositoryPublication.checkingTheNewEndpoint'));
         next = await hostingClient.request('finishPublication', { repoPath: selection.repoPath, publicationId: next.id, inspectOnly: true });
         checked();
         setRecord(next);
@@ -140,24 +135,22 @@ export function useRepositoryPublication(selection: PublicationSelection, refres
               expectedTagRefs: next.tags,
             },
             signal,
+            t,
           );
           checked();
         }
       }
-      progress(tr('Hauptbranch und Einrichtung abschließen …', 'Finishing default branch and setup …'));
+      progress(t('ui.useRepositoryPublication.finishingDefaultBranchAndSetup'));
       next = await hostingClient.request('finishPublication', { repoPath: selection.repoPath, publicationId: next.id });
       checked();
       setRecord(next);
       if (next.repository) useHostingState.getState().select(next.repository);
       notifications.publish({
-        title: tr('Repository veröffentlichen', 'Publish repository'),
+        title: t('ui.useRepositoryPublication.publishRepository'),
         msg:
           next.stage === 'complete'
-            ? tr('Repository erstellt, verbunden und veröffentlicht.', 'Repository created, connected and published.')
-            : tr(
-                'Repository erstellt und verbunden. Erstelle den ersten Commit im Staging und setze hier fort.',
-                'Repository created and connected. Make the first commit in Staging, then resume here.',
-              ),
+            ? t('ui.useRepositoryPublication.repositoryCreatedConnectedAndPublished')
+            : t('ui.useRepositoryPublication.repositoryCreatedAndConnectedMakeTheFirst'),
         kind: 'success',
         isError: false,
         detail: next.repository?.fullName,

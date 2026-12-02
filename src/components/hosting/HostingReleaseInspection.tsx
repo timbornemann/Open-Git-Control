@@ -17,30 +17,35 @@ export function HostingReleaseInspection({
   onSuggest: () => void;
   onTransfer: () => void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   return (
     <div className="hosting-card">
-      <h3>{tr('Geprüfter Veröffentlichungsstand', 'Reviewed publication revision')}</h3>
+      <h3>{t('ui.hostingReleaseInspection.reviewedPublicationRevision')}</h3>
       <p>
-        Local: <code>{inspection.localSha ?? '—'}</code>
+        {t('ui.hostingReleaseInspection.local')}
+        <code>{inspection.localSha ?? '—'}</code>
       </p>
       <p>
-        Remote: <code>{inspection.remoteSha ?? '—'}</code>
+        {t('ui.hostingReleaseInspection.remote')}
+        <code>{inspection.remoteSha ?? '—'}</code>
       </p>
       <p>
-        Ahead {inspection.ahead} · Behind {inspection.behind}
+        {t('ui.hostingReleaseInspection.ahead')}
+        {inspection.ahead}
+        {t('ui.hostingReleaseInspection.behind')}
+        {inspection.behind}
       </p>
       {inspection.pushBlockedReason && <p>{inspection.pushBlockedReason}</p>}
       <div className="hosting-actions">
         <Button variant="primary" disabled={busy || !inspection.canReleaseRemote} onClick={onPublish}>
-          {native ? tr('Remote-Stand veröffentlichen', 'Publish remote revision') : tr('Tag auf Remote-Stand erstellen', 'Create tag on remote revision')}
+          {native ? t('ui.hostingReleaseInspection.publishRemoteRevision') : t('ui.hostingReleaseInspection.createTagOnRemoteRevision')}
         </Button>
         <Button type="button" disabled={busy} onClick={onSuggest}>
-          {tr('Nächsten Versionstag vorschlagen', 'Suggest next version tag')}
+          {t('ui.hostingReleaseInspection.suggestNextVersionTag')}
         </Button>
         {inspection.localSha && (!inspection.remoteSha || inspection.ahead > 0) && (
           <Button disabled={busy} onClick={onTransfer}>
-            {tr('Lokalen Stand zuerst pushen', 'Push local revision first')}
+            {t('ui.hostingReleaseInspection.pushLocalRevisionFirst')}
           </Button>
         )}
       </div>

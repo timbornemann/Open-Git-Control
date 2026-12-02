@@ -27,7 +27,7 @@ const MenuLabel: React.FC<MenuLabelProps> = ({ label, help }) => (
 );
 
 export const BranchContextMenu: React.FC<Props> = ({ branchContextMenu, setBranchContextMenu, onCheckout, onMerge, onRename, onDelete }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const menuRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!branchContextMenu) return;
@@ -55,7 +55,7 @@ export const BranchContextMenu: React.FC<Props> = ({ branchContextMenu, setBranc
         ref={menuRef}
         tabIndex={-1}
         role="menu"
-        aria-label={tr('Branch-Aktionen', 'Branch actions')}
+        aria-label={t('ui.branchContextMenu.branchActions')}
         data-tutorial="branch-menu"
         data-branch-name={branchContextMenu.branch}
         style={{ left: branchContextMenu.x, top: branchContextMenu.y }}
@@ -210,7 +210,7 @@ export const BranchContextMenu: React.FC<Props> = ({ branchContextMenu, setBranc
             disabled={protectedBranch}
             title={
               protectedBranch
-                ? tr('Der Hauptbranch ist vor dem lokalen Löschen geschützt.', 'The primary branch is protected from local deletion.')
+                ? t('ui.branchContextMenu.thePrimaryBranchIsProtectedFromLocal')
                 : t('generated.components.layout.branchcontextmenu.deletes_this_local_branch_04f13ca4')
             }
             onClick={() => {
@@ -224,7 +224,7 @@ export const BranchContextMenu: React.FC<Props> = ({ branchContextMenu, setBranc
               label={t('generated.components.layout.branchcontextmenu.delete_branch_a5055577')}
               help={
                 protectedBranch
-                  ? tr('Geschützter Hauptbranch', 'Protected primary branch')
+                  ? t('ui.branchContextMenu.protectedPrimaryBranch')
                   : t('generated.components.layout.branchcontextmenu.removes_the_local_branch_remote_branches_are_untouched_e5d04caa')
               }
             />

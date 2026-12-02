@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { createLanguageTranslations } from '@/i18nCore';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -188,7 +189,7 @@ describe('shared tool dialog, warning and notifications', () => {
     expect(recheck).toHaveBeenCalledTimes(2);
   });
   it('includes tool management in the settings search', () => {
-    expect(searchSettingsGroups('git lfs', (_de, en) => en).map((group) => group.id)).toContain('tools');
-    expect(searchSettingsGroups('werkzeuge', (de) => de).map((group) => group.id)).toContain('tools');
+    expect(searchSettingsGroups('git lfs', createLanguageTranslations('en').t).map((group) => group.id)).toContain('tools');
+    expect(searchSettingsGroups('werkzeuge', createLanguageTranslations('de').t).map((group) => group.id)).toContain('tools');
   });
 });

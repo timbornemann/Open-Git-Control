@@ -54,16 +54,16 @@ export const SettingsMainContent: React.FC<SettingsMainContentProps> = ({
   onResetLayout,
 }) => {
   const { locale, sortedJobs, aiUpdater } = useSettingsPanelModel({ settings, onUpdateSettings, jobs });
-  const { tr, language } = useI18n();
+  const { t, language } = useI18n();
   const [tutorialError, setTutorialError] = useState('');
   const [query, setQuery] = useState('');
   const contentRef = useRef<HTMLDivElement>(null);
   const pendingGroupRef = useRef<{ id: string; tab: SettingsTabId } | null>(null);
   const previousTabRef = useRef(activeTab);
-  const categories = getSettingsCategories(tr);
+  const categories = getSettingsCategories(t);
   const category = categories.find((item) => item.id === activeTab)!;
   const searching = activeTab !== 'help' && Boolean(query.trim());
-  const matches = searchSettingsGroups(query, tr);
+  const matches = searchSettingsGroups(query, t);
   const helpMatches = searching
     ? TUTORIAL_CHAPTERS.filter((chapter) =>
         query
@@ -106,22 +106,13 @@ export const SettingsMainContent: React.FC<SettingsMainContentProps> = ({
     <div className={`settings-main${activeTab === 'help' ? ' settings-main--help' : ''}`}>
       <header className="settings-page-header">
         <div className="settings-page-heading">
-          <h2 id="settings-page-title">{searching ? tr('Suchergebnisse', 'Search results') : category.label}</h2>
-          <p>
-            {searching
-              ? matches.length + helpMatches.length === 1
-                ? tr('1 passende Einstellung oder Hilfe', '1 matching setting or help topic')
-                : tr(
-                    `${matches.length + helpMatches.length} passende Einstellungen und Hilfen`,
-                    `${matches.length + helpMatches.length} matching settings and help topics`,
-                  )
-              : category.description}
-          </p>
+          <h2 id="settings-page-title">{searching ? t('ui.settingsMainContent.searchResults') : category.label}</h2>
+          <p>{searching ? t('ui.settingsMainContent.matchCount', { count: matches.length + helpMatches.length }) : category.description}</p>
         </div>
         <div className="settings-page-tools">
           <select
             className="ui-field ui-field--sm settings-mobile-category"
-            aria-label={tr('Einstellungskategorie', 'Settings category')}
+            aria-label={t('ui.settingsMainContent.settingsCategory')}
             value={activeTab}
             onChange={(event) => onSelectTab(event.target.value as SettingsTabId)}
           >
@@ -135,19 +126,15 @@ export const SettingsMainContent: React.FC<SettingsMainContentProps> = ({
             <Search size={14} aria-hidden="true" />
             <TextField
               type="search"
-              aria-label={
-                activeTab === 'help'
-                  ? tr('Lektionen, Schritte und Fragen durchsuchen', 'Search lessons, steps and questions')
-                  : tr('Einstellungen durchsuchen', 'Search settings')
-              }
-              placeholder={activeTab === 'help' ? tr('Lektionen durchsuchen …', 'Search lessons …') : tr('Einstellungen durchsuchen …', 'Search settings …')}
+              aria-label={activeTab === 'help' ? t('ui.settingsMainContent.searchLessonsStepsAndQuestions') : t('ui.settingsMainContent.searchSettings')}
+              placeholder={activeTab === 'help' ? t('ui.settingsMainContent.searchLessons') : t('ui.settingsMainContent.searchSettings2')}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') setQuery('');
               }}
             />
-            {query && <IconButton aria-label={tr('Suche leeren', 'Clear search')} icon={<X size={13} />} size="xs" onClick={() => setQuery('')} />}
+            {query && <IconButton aria-label={t('ui.settingsMainContent.clearSearch')} icon={<X size={13} />} size="xs" onClick={() => setQuery('')} />}
           </div>
         </div>
       </header>
@@ -156,9 +143,7 @@ export const SettingsMainContent: React.FC<SettingsMainContentProps> = ({
           <div className="settings-search-results">
             {tutorialError && <p role="alert">{tutorialError}</p>}
             {matches.length === 0 && helpMatches.length === 0 && (
-              <p className="settings-empty">
-                {tr('Keine passenden Einstellungen gefunden. Suche nach einem anderen Begriff.', 'No matching settings found. Try another search term.')}
-              </p>
+              <p className="settings-empty">{t('ui.settingsMainContent.noMatchingSettingsFoundTryAnotherSearch')}</p>
             )}
             {matches.map((group) => (
               <button
@@ -187,12 +172,12 @@ export const SettingsMainContent: React.FC<SettingsMainContentProps> = ({
                 onClick={() => {
                   setTutorialError('');
                   void launchTutorial({ chapterId: chapter.id, stepId: tutorialSearchStep(chapter, query) || TUTORIAL_QUESTION_STEPS[chapter.id] }).catch(() =>
-                    setTutorialError(tr('Die Einführung konnte nicht geöffnet werden.', 'The introduction could not be opened.')),
+                    setTutorialError(t('ui.settingsMainContent.theIntroductionCouldNotBeOpened')),
                   );
                 }}
               >
                 <span>
-                  <small>{tr('Einführung & Hilfe', 'Introduction & help')}</small>
+                  <small>{t('ui.settingsMainContent.introductionHelp')}</small>
                   <strong>{tutorialText(chapter.question, language)}</strong>
                   <span>{tutorialText(chapter.description, language)}</span>
                 </span>

@@ -30,7 +30,7 @@ export const ReleaseVersionStep = ({
   onApplySuggestedTag,
   onSelectVersionBump,
 }: ReleaseVersionStepProps) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const isDisabled = !hasRepository || releaseSubmitting;
 
   return (
@@ -58,7 +58,7 @@ export const ReleaseVersionStep = ({
               onClick={() => onSelectVersionBump(bump)}
               disabled={isDisabled}
             >
-              {bump === 'major' ? 'Major' : bump === 'minor' ? 'Minor' : 'Patch'}
+              {bump === 'major' ? t('ui.releaseVersionStep.major') : bump === 'minor' ? t('ui.releaseVersionStep.minor') : t('ui.releaseVersionStep.patch')}
             </button>
           ))}
         </div>
@@ -112,7 +112,7 @@ export const ReleaseVersionStep = ({
           />
         </label>
         <label className="release-field">
-          <span className="release-field-label">{tr('Notes ab Tag / Ref (optional)', 'Notes since tag / ref (optional)')}</span>
+          <span className="release-field-label">{t('ui.releaseVersionStep.notesSinceTagRefOptional')}</span>
           <input
             type="text"
             className="release-input"

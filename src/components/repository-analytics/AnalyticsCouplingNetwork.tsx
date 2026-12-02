@@ -25,7 +25,7 @@ type Props = {
 };
 
 export function AnalyticsCouplingNetwork({ scene, rows, file, selected, max, loading, onSelectFile, onSelectPair, onInteract, sessionKey }: Props) {
-  const { tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   const { ref, width, height } = useAnalyticsSize(700, 440);
   const viewport = useCouplingViewport(scene, width, height, loading, ref, onInteract, sessionKey);
   const { camera } = viewport;
@@ -77,7 +77,7 @@ export function AnalyticsCouplingNetwork({ scene, rows, file, selected, max, loa
         className={`analytics-coupling-network${viewport.dragging ? ' is-dragging' : ''}`}
         role="group"
         tabIndex={0}
-        aria-label={tr('Netz gemeinsam geänderter Dateien', 'Network of files changed together')}
+        aria-label={t('ui.analyticsCouplingNetwork.networkOfFilesChangedTogether')}
         aria-busy={loading}
         style={{ '--coupling-edge-opacity': edgeOpacity } as React.CSSProperties}
         {...viewport.interaction}
@@ -115,7 +115,14 @@ export function AnalyticsCouplingNetwork({ scene, rows, file, selected, max, loa
                     style={{ strokeWidth: 12 / camera.scale }}
                     onClick={() => onSelectPair(pair)}
                   >
-                    <title>{`${pair.first} ↔ ${pair.second}\n${count(pair.commits)} ${tr('gemeinsame Commits', 'shared commits')} · ${percent(pair.share, locale)}`}</title>
+                    <title>
+                      {t('ui.analyticsCouplingNetwork.firstSecondCommitsSharedCommitsShare', {
+                        first: pair.first,
+                        second: pair.second,
+                        commits: count(pair.commits),
+                        share: percent(pair.share, locale),
+                      })}
+                    </title>
                   </line>
                 </g>
               );
@@ -138,7 +145,11 @@ export function AnalyticsCouplingNetwork({ scene, rows, file, selected, max, loa
                     '--coupling-node-size': `${Math.max(3, Math.min(18, 9 + Math.log2(1 + node.connections)) * camera.scale) / camera.scale}px`,
                   } as React.CSSProperties
                 }
-                aria-label={`${node.path} · ${count(node.connections)} ${node.connections === 1 ? tr('Verbindung', 'connection') : tr('Verbindungen', 'connections')}`}
+                aria-label={t('ui.analyticsCouplingNetwork.pathConnectionsConnections2', {
+                  path: node.path,
+                  connections: count(node.connections),
+                  connections2: t('ui.analyticsCouplingNetwork.connectionCount', { count: node.connections }),
+                })}
                 aria-pressed={file === node.path}
                 title={node.path}
                 onClick={() => onSelectFile(node.path)}
@@ -163,28 +174,26 @@ export function AnalyticsCouplingNetwork({ scene, rows, file, selected, max, loa
         </div>
         {!rows.length && (
           <AnalyticsEmpty>
-            {loading
-              ? tr('Verbindungen werden geladen…', 'Loading connections…')
-              : tr('Keine Dateien wurden in mindestens drei gemeinsamen Commits geändert.', 'No files changed together in at least three commits.')}
+            {loading ? t('ui.analyticsCouplingNetwork.loadingConnections') : t('ui.analyticsCouplingNetwork.noFilesChangedTogetherInAtLeast')}
           </AnalyticsEmpty>
         )}
-        <div className="analytics-coupling-viewport-controls" aria-label={tr('Netzansicht', 'Network view')}>
+        <div className="analytics-coupling-viewport-controls" aria-label={t('ui.analyticsCouplingNetwork.networkView')}>
           <Button
             size="xs"
             variant="ghost"
             icon={<Minus size={14} />}
-            aria-label={tr('Verkleinern', 'Zoom out')}
-            title={tr('Verkleinern', 'Zoom out')}
+            aria-label={t('ui.analyticsCouplingNetwork.zoomOut')}
+            title={t('ui.analyticsCouplingNetwork.zoomOut')}
             disabled={!rows.length}
             onClick={() => viewport.zoom(0.8)}
           />
-          <span aria-label={tr('Zoom', 'Zoom')}>{percent(camera.scale, locale)}</span>
+          <span aria-label={t('ui.analyticsCouplingNetwork.zoom')}>{percent(camera.scale, locale)}</span>
           <Button
             size="xs"
             variant="ghost"
             icon={<Plus size={14} />}
-            aria-label={tr('Vergrößern', 'Zoom in')}
-            title={tr('Vergrößern', 'Zoom in')}
+            aria-label={t('ui.analyticsCouplingNetwork.zoomIn')}
+            title={t('ui.analyticsCouplingNetwork.zoomIn')}
             disabled={!rows.length}
             onClick={() => viewport.zoom(1.25)}
           />
@@ -192,11 +201,11 @@ export function AnalyticsCouplingNetwork({ scene, rows, file, selected, max, loa
             size="xs"
             variant="ghost"
             icon={<Maximize2 size={14} />}
-            title={tr('Gesamtes Netz anzeigen', 'Show entire network')}
+            title={t('ui.analyticsCouplingNetwork.showEntireNetwork')}
             disabled={!rows.length}
             onClick={viewport.fit}
           >
-            {tr('Gesamtes Netz anzeigen', 'Show entire network')}
+            {t('ui.analyticsCouplingNetwork.showEntireNetwork')}
           </Button>
         </div>
       </div>
@@ -206,13 +215,8 @@ export function AnalyticsCouplingNetwork({ scene, rows, file, selected, max, loa
           <i />
           <i />
         </span>
-        <span>{tr('Dickere Linien = mehr gemeinsame Commits', 'Thicker lines = more shared commits')}</span>
-        <span>
-          {tr(
-            'Mausrad: Zoom · Ziehen: Verschieben · Tastatur: + / −, Pfeiltasten und Pos1',
-            'Mouse wheel: zoom · Drag: pan · Keyboard: + / −, arrow keys and Home',
-          )}
-        </span>
+        <span>{t('ui.analyticsCouplingNetwork.thickerLinesMoreSharedCommits')}</span>
+        <span>{t('ui.analyticsCouplingNetwork.mouseWheelZoomDragPanKeyboardArrow')}</span>
       </div>
     </div>
   );

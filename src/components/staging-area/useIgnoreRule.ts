@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react';
-import type { CatalogTranslateFn, TranslateFn } from '@/i18n';
+import type { CatalogTranslateFn } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
 import type { ToastMessage } from '@/types/git';
 import type { FileEntry } from '@/utils/gitParsing';
@@ -8,13 +8,12 @@ import type { FileSection } from './types';
 type Params = {
   repoPath: string | null;
   setToast: (msg: ToastMessage | null) => void;
-  tr: TranslateFn;
   t: CatalogTranslateFn;
   onRepoChanged?: () => void;
   refresh: () => Promise<void>;
 };
 
-export const useIgnoreRule = ({ repoPath, setToast, tr, t, onRepoChanged, refresh }: Params) => {
+export const useIgnoreRule = ({ repoPath, setToast, t, onRepoChanged, refresh }: Params) => {
   const activeRepoRef = useRef(repoPath);
   activeRepoRef.current = repoPath;
 
@@ -51,8 +50,8 @@ export const useIgnoreRule = ({ repoPath, setToast, tr, t, onRepoChanged, refres
         if (activeRepoRef.current !== repoAtStart) return;
         setToast({
           msg: result.added
-            ? tr(`Ignore-Regel hinzugefuegt: ${normalizedPattern}`, `Added ignore rule: ${normalizedPattern}`)
-            : tr(`Regel existiert bereits: ${normalizedPattern}`, `Rule already exists: ${normalizedPattern}`),
+            ? t('ui.useIgnoreRule.addedIgnoreRuleNormalizedPattern', { normalizedPattern })
+            : t('ui.useIgnoreRule.ruleAlreadyExistsNormalizedPattern', { normalizedPattern }),
           isError: false,
         });
         if (onRepoChanged) onRepoChanged();
@@ -62,6 +61,6 @@ export const useIgnoreRule = ({ repoPath, setToast, tr, t, onRepoChanged, refres
         setToast({ msg: e.message || t('generated.components.staging_area.usefileoperations.could_not_update_gitignore_074773f8'), isError: true });
       }
     },
-    [repoPath, setToast, tr, onRepoChanged, refresh, t],
+    [repoPath, setToast, onRepoChanged, refresh, t],
   );
 };

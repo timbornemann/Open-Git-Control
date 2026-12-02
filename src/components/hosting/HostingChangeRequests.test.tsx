@@ -13,7 +13,6 @@ vi.mock('@/contexts/AppStateContext', () => ({
   useGitStore: (selector: (value: unknown) => unknown) => selector({ triggerRefresh: vi.fn(), currentBranch: 'feature' }),
   useOptionalRepositoryContext: () => null,
 }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en }) }));
 const ref: HostedRepositoryRef = { connectionId: 'private-gitlab', repositoryId: '42', fullPath: 'team/tools/project' };
 const repository: HostedRepository = {
   ref,

@@ -6,7 +6,7 @@ import { applyMarkdownPreviewImageDataUrls, renderMarkdownToSanitizedHtml } from
 import '@/styles/markdown-preview.css';
 
 export function HostingReleaseNotes({ body }: { body?: string }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const handleMarkdownPreviewClick = useMarkdownPreviewNavigation();
   const html = useMemo(() => applyMarkdownPreviewImageDataUrls(renderMarkdownToSanitizedHtml(body || ''), {}, true), [body]);
   return (
@@ -14,7 +14,7 @@ export function HostingReleaseNotes({ body }: { body?: string }) {
       <MarkdownPreviewPane
         markdownPreview={{ loading: false, error: null, html }}
         onPreviewClick={handleMarkdownPreviewClick}
-        emptyMessage={tr('Für diese Version sind keine Release Notes hinterlegt.', 'No release notes are available for this version.')}
+        emptyMessage={t('ui.hostingReleaseNotes.noReleaseNotesAreAvailableForThis')}
       />
     </div>
   );

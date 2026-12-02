@@ -26,7 +26,7 @@ export function WorkingTreeFileDetails({
   onSelectCommit,
   onClose,
 }: WorkingTreeFileDetailsProps) {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<FileDetailsTab>('history');
   const dates = useFileDetailDates();
   // An uncommitted rename still has its committed history under the old name.
@@ -59,18 +59,15 @@ export function WorkingTreeFileDetails({
         onLoadMore: history.loadMore,
         formatDate: dates.formatDate,
         formatRelativeDate: dates.formatRelativeDate,
-        intro: tr(
-          'Dateiverlauf bis zum neuesten Commit. Eintrag anklicken, um die Änderung zu öffnen.',
-          'File history through the latest commit. Select an entry to open the change.',
-        ),
+        intro: t('ui.workingTreeFileDetails.fileHistoryThroughTheLatestCommitSelect'),
       }}
       blame={{
         lines: isDeleted ? [] : blame.lines,
         loading: !isDeleted && blame.loading,
-        error: isDeleted ? tr('Blame ist für gelöschte Dateien nicht verfügbar.', 'Blame is not available for deleted files.') : blame.error,
+        error: isDeleted ? t('ui.workingTreeFileDetails.blameIsNotAvailableForDeletedFiles') : blame.error,
         hasMore: !isDeleted && blame.hasMore,
         onLoadMore: blame.loadMore,
-        intro: tr('Letzte Änderung je Zeile in diesem Dateistand.', 'Last change to each line in this revision.'),
+        intro: t('ui.workingTreeFileDetails.lastChangeToEachLineInThis'),
         variant: 'detailed',
         formatBlameDate: dates.formatBlameDate,
       }}

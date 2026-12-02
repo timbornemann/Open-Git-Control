@@ -1,3 +1,4 @@
+import type { CatalogTranslateFn } from '@/i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { SegmentedControl } from '@/components/ui';
 import { DialogFrame } from '@/components/DialogFrame';
@@ -24,15 +25,12 @@ type Props = {
   onOpenFile: (path: string, hash: string) => void;
 };
 export function RepositoryAnalyticsView(props: Props) {
-  const { tr } = useI18n();
-  if (!props.repoPath)
-    return (
-      <AnalyticsEmpty>{tr('Öffne ein lokales Repository, um seine Git-Daten auszuwerten.', 'Open a local repository to analyze its Git data.')}</AnalyticsEmpty>
-    );
+  const { t } = useI18n();
+  if (!props.repoPath) return <AnalyticsEmpty>{t('ui.repositoryAnalyticsView.openALocalRepositoryToAnalyzeIts')}</AnalyticsEmpty>;
   return <AnalyticsDashboard key={props.repoPath} {...props} repoPath={props.repoPath} />;
 }
 function AnalyticsDashboard({ repoPath, refreshTrigger, busy = false, onOpenFile }: Props & { repoPath: string }) {
-  const { tr } = useI18n();
+  const { t, language } = useI18n();
   const filters = useAnalyticsFilters(repoPath);
   const tab = useAnalyticsTab(repoPath);
   const setTab = (value: AnalyticsTab) => selectAnalyticsTab(repoPath, value);
@@ -70,7 +68,7 @@ function AnalyticsDashboard({ repoPath, refreshTrigger, busy = false, onOpenFile
     if (snapshot) onFilters({ ...filters, ...periodRange(date, snapshot, filters.aggregation) });
     if (tab !== 'churn') setTab('contributions');
   };
-  const labels = analyticsSections(tr);
+  const labels = analyticsSections(t);
   const details = (kind: 'hotspots' | 'directories' | 'coupling') =>
     snapshot && <AnalyticsDetailsView key={JSON.stringify([repoPath, filters, kind])} snapshot={snapshot} kind={kind} onPath={onPath} onFile={onOpenFile} />;
   return (
@@ -86,9 +84,7 @@ function AnalyticsDashboard({ repoPath, refreshTrigger, busy = false, onOpenFile
           <AnalyticsReleaseComparison repoPath={repoPath} snapshot={snapshot} filters={filters} loading={running || busy} onChange={onFilters} />
         ) : !snapshot ? (
           <AnalyticsEmpty>
-            {running || busy
-              ? tr('Die lokale Auswertung wird vorbereitet…', 'Preparing local analysis…')
-              : tr('Noch keine Auswertung vorhanden. Starte die Analyse mit „Aktualisieren“.', 'No analysis yet. Start it with “Refresh”.')}
+            {running || busy ? t('ui.repositoryAnalyticsView.preparingLocalAnalysis') : t('ui.repositoryAnalyticsView.noAnalysisYetStartItWithRefresh')}
           </AnalyticsEmpty>
         ) : (
           <>
@@ -107,24 +103,19 @@ function AnalyticsDashboard({ repoPath, refreshTrigger, busy = false, onOpenFile
             {tab === 'hotspots' && (
               <section className="analytics-section analytics-hotspots">
                 <div className="analytics-section-toolbar">
-                  <h3>{tr('Änderungsschwerpunkte', 'Change hotspots')}</h3>
+                  <h3>{t('ui.repositoryAnalyticsView.changeHotspots')}</h3>
                   <SegmentedControl
                     className="analytics-hotspot-grouping"
-                    ariaLabel={tr('Gruppierung', 'Grouping')}
+                    ariaLabel={t('ui.repositoryAnalyticsView.grouping')}
                     value={hotspotKind}
                     onChange={setHotspotKind}
                     options={[
-                      { value: 'hotspots', label: tr('Dateien', 'Files') },
-                      { value: 'directories', label: tr('Verzeichnisse', 'Directories') },
+                      { value: 'hotspots', label: t('ui.repositoryAnalyticsView.files') },
+                      { value: 'directories', label: t('ui.repositoryAnalyticsView.directories') },
                     ]}
                   />
                 </div>
-                <p className="analytics-description">
-                  {tr(
-                    'Änderungshäufigkeit und Zeilenänderungen gewöhnlicher Commits. Dies ist keine Messung der Code-Komplexität.',
-                    'Change frequency and line changes from ordinary commits. This is not a measurement of code complexity.',
-                  )}
-                </p>
+                <p className="analytics-description">{t('ui.repositoryAnalyticsView.changeFrequencyAndLineChangesFromOrdinary')}</p>
                 {details(hotspotKind)}
               </section>
             )}
@@ -142,17 +133,13 @@ function AnalyticsDashboard({ repoPath, refreshTrigger, busy = false, onOpenFile
             {tab === 'churn' && <AnalyticsChurn snapshot={snapshot} onPeriod={onPeriod} />}
             {tab === 'coupling' && (
               <section className="analytics-section analytics-coupling-section">
-                <h3>{tr('Dateikopplung', 'File coupling')}</h3>
+                <h3>{t('ui.repositoryAnalyticsView.fileCoupling')}</h3>
                 <p className="analytics-description">
-                  {tr(
-                    'Welche Dateien ändern sich häufig zusammen? Verbindungen erscheinen ab drei gemeinsamen Commits.',
-                    'Which files often change together? Connections appear from three shared commits.',
-                  )}
+                  {t('ui.repositoryAnalyticsView.whichFilesOftenChangeTogetherConnectionsAppear')}
                   {snapshot.excludedCouplingCommits > 0 && (
                     <>
                       {' '}
-                      · {count(snapshot.excludedCouplingCommits)}{' '}
-                      {tr('Commits mit über 50 Dateien sind hier ausgeschlossen.', 'commits with over 50 files are excluded here.')}
+                      · {count(snapshot.excludedCouplingCommits)} {t('ui.repositoryAnalyticsView.commitsWithOver50FilesAreExcluded')}
                     </>
                   )}
                 </p>
@@ -164,20 +151,19 @@ function AnalyticsDashboard({ repoPath, refreshTrigger, busy = false, onOpenFile
       </div>
       <DialogFrame
         open={showCoverage && !!snapshot?.warnings.length}
-        title={tr('Hinweise zur Abdeckung', 'Coverage notes')}
+        title={t('ui.repositoryAnalyticsView.coverageNotes')}
         onClose={() => setShowCoverage(false)}
-        cancelLabel={tr('Schließen', 'Close')}
+        cancelLabel={t('ui.common.close')}
       >
         {snapshot?.warnings.map((warning) => (
-          <p key={warning}>{translateWarning(warning, tr)}</p>
+          <p key={warning}>{language === 'en' ? warning : translateWarning(warning, t)}</p>
         ))}
       </DialogFrame>
     </div>
   );
 }
-function translateWarning(warning: string, tr: (de: string, en: string) => string) {
-  if (warning.startsWith('Shallow repository')) return tr('Flacher Klon: Die Auswertung umfasst nur die lokal vorhandene Historie.', warning);
-  if (warning.startsWith('Some text files'))
-    return tr('Einige Textdateien konnten nicht vollständig zugeordnet werden. Die Blame-Abdeckung wird separat angezeigt.', warning);
+function translateWarning(warning: string, t: CatalogTranslateFn) {
+  if (warning.startsWith('Shallow repository')) return t('ui.repositoryAnalyticsView.shallowRepositoryOnlyLocallyAvailableHistoryIs');
+  if (warning.startsWith('Some text files')) return t('ui.repositoryAnalyticsView.someTextFilesCouldNotBeFully');
   return warning;
 }

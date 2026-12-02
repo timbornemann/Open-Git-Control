@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { createLanguageTranslations } from '@/i18nCore';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -85,7 +86,7 @@ afterEach(() => {
 
 describe('shared Git identity form', () => {
   it('offers discoverable settings, shows effective values and saves only by an explicit action', async () => {
-    expect(searchSettingsGroups('user.email', (_de, en) => en).map((group) => group.id)).toContain('git-identity');
+    expect(searchSettingsGroups('user.email', createLanguageTranslations('en').t).map((group) => group.id)).toContain('git-identity');
     await render();
     expect(input('name').value).toBe('Existing Name');
     expect(host.textContent).toContain('Hosting sign-in is independent');

@@ -10,7 +10,7 @@ type Props = {
 };
 
 export const GithubCreateRepoDialog: React.FC<Props> = ({ onClose, onCreated }) => {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [isPrivate, setIsPrivate] = useState(true);
@@ -44,7 +44,7 @@ export const GithubCreateRepoDialog: React.FC<Props> = ({ onClose, onCreated }) 
     setError(null);
     try {
       const result = await githubClient.createRepositoryWithReadme(name.trim(), description.trim(), isPrivate);
-      if (!result.success) throw new Error(result.error || tr('Repository konnte nicht erstellt werden.', 'Repository could not be created.'));
+      if (!result.success) throw new Error(result.error || t('ui.githubCreateRepoDialog.repositoryCouldNotBeCreated'));
       onCreated(result.data);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
@@ -72,20 +72,15 @@ export const GithubCreateRepoDialog: React.FC<Props> = ({ onClose, onCreated }) 
         <div className="github-dialog__head">
           <div>
             <span className="github-workspace__eyebrow">GITHUB</span>
-            <h2 id="github-create-title">{tr('Neues Remote-Repository', 'New remote repository')}</h2>
+            <h2 id="github-create-title">{t('ui.githubCreateRepoDialog.newRemoteRepository')}</h2>
           </div>
-          <button type="button" className="icon-btn" aria-label={tr('Schließen', 'Close')} onClick={onClose}>
+          <button type="button" className="icon-btn" aria-label={t('ui.common.close')} onClick={onClose}>
             <X size={18} />
           </button>
         </div>
-        <p>
-          {tr(
-            'Das Repo wird in deinem persönlichen GitHub-Konto erstellt. GitHub legt zuerst eine README an; anschließend ersetzt die App sie durch die Open-Git-Control-Vorlage.',
-            'The repository will be created in your personal GitHub account. GitHub creates an initial README, then the app replaces it with the Open Git Control template.',
-          )}
-        </p>
+        <p>{t('ui.githubCreateRepoDialog.theRepositoryWillBeCreatedInYour')}</p>
         <label>
-          {tr('Repository-Name', 'Repository name')}
+          {t('ui.githubCreateRepoDialog.repositoryName')}
           <input
             autoFocus
             required
@@ -97,22 +92,22 @@ export const GithubCreateRepoDialog: React.FC<Props> = ({ onClose, onCreated }) 
           />
         </label>
         <label>
-          {tr('Beschreibung', 'Description')}
+          {t('ui.common.description')}
           <textarea
             rows={3}
             maxLength={350}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder={tr('Worum geht es in diesem Projekt?', 'What is this project about?')}
+            placeholder={t('ui.githubCreateRepoDialog.whatIsThisProjectAbout')}
           />
         </label>
         <fieldset>
-          <legend>{tr('Sichtbarkeit', 'Visibility')}</legend>
+          <legend>{t('ui.githubCreateRepoDialog.visibility')}</legend>
           <label>
-            <input type="radio" checked={isPrivate} onChange={() => setIsPrivate(true)} /> {tr('Privat', 'Private')}
+            <input type="radio" checked={isPrivate} onChange={() => setIsPrivate(true)} /> {t('ui.githubCreateRepoDialog.private')}
           </label>
           <label>
-            <input type="radio" checked={!isPrivate} onChange={() => setIsPrivate(false)} /> {tr('Öffentlich', 'Public')}
+            <input type="radio" checked={!isPrivate} onChange={() => setIsPrivate(false)} /> {t('ui.githubCreateRepoDialog.public')}
           </label>
         </fieldset>
         {error && (
@@ -122,10 +117,10 @@ export const GithubCreateRepoDialog: React.FC<Props> = ({ onClose, onCreated }) 
         )}
         <div className="github-dialog__actions">
           <button type="button" onClick={onClose} disabled={submitting}>
-            {tr('Abbrechen', 'Cancel')}
+            {t('ui.common.cancel')}
           </button>
           <button className="github-workspace__primary" type="submit" disabled={!name.trim() || submitting}>
-            {submitting ? tr('Erstelle …', 'Creating …') : tr('Repository erstellen', 'Create repository')}
+            {submitting ? t('ui.githubCreateRepoDialog.creating') : t('ui.githubCreateRepoDialog.createRepository')}
           </button>
         </div>
       </form>

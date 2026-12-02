@@ -1,3 +1,4 @@
+import { I18nProvider } from '@/i18n';
 import { JSDOM } from 'jsdom';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -259,7 +260,7 @@ describe('useCommitForm repository isolation', () => {
       });
       return null;
     };
-    act(() => root.render(createElement(Harness)));
+    act(() => root.render(createElement(I18nProvider, { language: 'de', children: createElement(Harness) })));
     act(() => current!.setCommitMsg('feat: protect config'));
 
     await act(async () => {

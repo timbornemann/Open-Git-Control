@@ -51,7 +51,7 @@ export const usePullRequestWorkflow = ({
   triggerRefresh,
   language,
 }: Params) => {
-  const { t, tr } = useLanguageTranslations(language);
+  const { t } = useLanguageTranslations(language);
   const mergeInFlightRef = useRef(new Set<string>());
   const ownerRepoScope = ownerRepo ? `${ownerRepo.owner}/${ownerRepo.repo}` : '';
   const ownerRepoScopeRef = useRef(ownerRepoScope);
@@ -72,10 +72,10 @@ export const usePullRequestWorkflow = ({
   const handleOpenPR = useCallback(
     async (url: string) => {
       if (!githubClient.isAvailable()) return;
-      const error = await ipcActionError(() => githubClient.openExternalUrl(url), tr('Der Link konnte nicht geöffnet werden.', 'Could not open the link.'));
+      const error = await ipcActionError(() => githubClient.openExternalUrl(url), t('ui.usePullRequestWorkflow.couldNotOpenTheLink'));
       if (error) setGitActionToast({ msg: error, isError: true });
     },
-    [setGitActionToast, tr],
+    [setGitActionToast, t],
   );
 
   const handleCopyPRUrl = useCallback(
@@ -106,7 +106,7 @@ export const usePullRequestWorkflow = ({
           if (activeRepoRef.current !== repoAtStart || ownerRepoScopeRef.current !== scopeAtStart) return;
           if (!authorization.success) {
             setGitActionToast({
-              msg: authorization.error || tr('Das zugehoerige Repository ist nicht mehr aktiv.', 'The associated repository is no longer active.'),
+              msg: authorization.error || t('ui.usePullRequestWorkflow.theAssociatedRepositoryIsNoLongerActive'),
               isError: true,
             });
             return;
@@ -129,7 +129,7 @@ export const usePullRequestWorkflow = ({
             return;
           }
 
-          setGitActionToast({ msg: tr(`PR #${prNumber} wurde gemergt.`, `PR #${prNumber} merged.`), isError: false });
+          setGitActionToast({ msg: t('ui.usePullRequestWorkflow.prPrNumberMerged', { prNumber }), isError: false });
           refreshRemoteState(true);
           triggerRefresh();
         } catch (error: any) {
@@ -146,11 +146,13 @@ export const usePullRequestWorkflow = ({
       if (confirmDangerousOps) {
         setConfirmDialog({
           variant: 'danger',
-          title: tr(`Pull Request #${prNumber} mergen?`, `Merge pull request #${prNumber}?`),
-          message: tr(
-            `Dieser Vorgang merged PR #${prNumber} per ${mergeMethod} in ${ownerRepo.owner}/${ownerRepo.repo}.`,
-            `This will merge PR #${prNumber} with ${mergeMethod} into ${ownerRepo.owner}/${ownerRepo.repo}.`,
-          ),
+          title: t('ui.usePullRequestWorkflow.mergePullRequestPrNumber', { prNumber }),
+          message: t('ui.usePullRequestWorkflow.thisWillMergePrPrNumberWithMergeMethod', {
+            prNumber,
+            mergeMethod,
+            owner: ownerRepo.owner,
+            repo: ownerRepo.repo,
+          }),
           contextItems: [
             { label: t('generated.components.layout.cloneprogressmodal.repository_3c2e75cb'), value: `${ownerRepo.owner}/${ownerRepo.repo}` },
             { label: t('generated.components.layout.workflows.usepullrequestworkflow.method_bde313dd'), value: mergeMethod },
@@ -165,7 +167,7 @@ export const usePullRequestWorkflow = ({
 
       await executeMerge();
     },
-    [activeRepo, confirmDangerousOps, ownerRepo, ownerRepoScope, refreshRemoteState, setConfirmDialog, setGitActionToast, t, tr, triggerRefresh],
+    [activeRepo, confirmDangerousOps, ownerRepo, ownerRepoScope, refreshRemoteState, setConfirmDialog, setGitActionToast, t, triggerRefresh],
   );
 
   const handleCheckoutPR = useCallback(
@@ -180,7 +182,7 @@ export const usePullRequestWorkflow = ({
         if (activeRepoRef.current !== repoAtStart || ownerRepoScopeRef.current !== scopeAtStart) return;
         if (!remotesResult.success) {
           setGitActionToast({
-            msg: remotesResult.error || tr('Remotes konnten nicht geladen werden.', 'Could not load remotes.'),
+            msg: remotesResult.error || t('ui.usePullRequestWorkflow.couldNotLoadRemotes'),
             isError: true,
           });
           return;
@@ -202,8 +204,8 @@ export const usePullRequestWorkflow = ({
       }
       const fetched = await runGitCommand(
         gitClient.buildFetchPullRequestBranchArgs(prNumber, fetchRemote),
-        tr(`PR #${prNumber} Branch geladen.`, `Loaded branch for PR #${prNumber}.`),
-        tr(`PR #${prNumber} wird geladen...`, `Loading PR #${prNumber}...`),
+        t('ui.usePullRequestWorkflow.loadedBranchForPrPrNumber', { prNumber }),
+        t('ui.usePullRequestWorkflow.loadingPrPrNumber', { prNumber }),
         { skipDirtyGuard: true },
       );
       if (!fetched || activeRepoRef.current !== repoAtStart || ownerRepoScopeRef.current !== scopeAtStart) return;
@@ -211,7 +213,7 @@ export const usePullRequestWorkflow = ({
       if (activeRepoRef.current !== repoAtStart || ownerRepoScopeRef.current !== scopeAtStart) return;
       if (!localBranchResult.success) {
         setGitActionToast({
-          msg: localBranchResult.error || tr('Lokaler PR-Branch konnte nicht geprueft werden.', 'Could not inspect the local PR branch.'),
+          msg: localBranchResult.error || t('ui.usePullRequestWorkflow.couldNotInspectTheLocalPrBranch'),
           isError: true,
         });
         return;
@@ -221,7 +223,7 @@ export const usePullRequestWorkflow = ({
         .some((line) => line.trim().replace(/^\*\s+/, '') === targetBranch);
       const checkedOut = await runGitCommand(
         localBranchExists ? gitClient.buildCheckoutExistingPullRequestBranchArgs(targetBranch) : gitClient.buildCheckoutPullRequestBranchArgs(targetBranch),
-        tr(`PR-Branch ${targetBranch} ausgecheckt.`, `Checked out PR branch ${targetBranch}.`),
+        t('ui.usePullRequestWorkflow.checkedOutPrBranchTargetBranch', { targetBranch }),
       );
       if (!checkedOut || activeRepoRef.current !== repoAtStart || ownerRepoScopeRef.current !== scopeAtStart) return;
 
@@ -230,7 +232,7 @@ export const usePullRequestWorkflow = ({
       if (activeRepoRef.current !== repoAtStart || ownerRepoScopeRef.current !== scopeAtStart) return;
       if (!remoteResult.success) {
         setGitActionToast({
-          msg: remoteResult.error || tr('PR-Upstream konnte nicht eingerichtet werden.', 'Could not configure the PR upstream.'),
+          msg: remoteResult.error || t('ui.usePullRequestWorkflow.couldNotConfigureThePrUpstream'),
           isError: true,
         });
         return;
@@ -239,12 +241,12 @@ export const usePullRequestWorkflow = ({
       if (activeRepoRef.current !== repoAtStart || ownerRepoScopeRef.current !== scopeAtStart) return;
       if (!mergeResult.success) {
         setGitActionToast({
-          msg: mergeResult.error || tr('PR-Upstream konnte nicht eingerichtet werden.', 'Could not configure the PR upstream.'),
+          msg: mergeResult.error || t('ui.usePullRequestWorkflow.couldNotConfigureThePrUpstream'),
           isError: true,
         });
       }
     },
-    [activeRepo, githubHost, ownerRepo, ownerRepoScope, runGitCommand, setGitActionToast, tr],
+    [activeRepo, githubHost, ownerRepo, ownerRepoScope, runGitCommand, setGitActionToast, t],
   );
 
   return {

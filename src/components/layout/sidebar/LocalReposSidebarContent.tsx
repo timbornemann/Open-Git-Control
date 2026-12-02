@@ -15,18 +15,18 @@ type Props = {
 };
 
 export const LocalReposSidebarContent: React.FC<Props> = ({ activeRepo, count, isRestoringRepos, onOpenRepoTab, onOpenFolder, onCloneByUrl }) => {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const logoMenu = useRepositoryIconMenu();
   const activeName = activeRepo?.split(/[\\/]/).filter(Boolean).pop() || activeRepo;
 
   return (
     <div className="local-repos-sidebar">
       <div className="local-repos-sidebar__count">
-        <span>{tr('Gespeichert', 'Saved')}</span>
+        <span>{t('ui.localReposSidebarContent.saved')}</span>
         <strong>{count}</strong>
       </div>
-      <section className="local-repos-sidebar__workspace" aria-label={tr('Aktives Repository', 'Active repository')}>
-        <h2 className="local-repos-sidebar__group-label">{tr('Aktives Repository', 'Active repository')}</h2>
+      <section className="local-repos-sidebar__workspace" aria-label={t('ui.localReposSidebarContent.activeRepository')}>
+        <h2 className="local-repos-sidebar__group-label">{t('ui.localReposSidebarContent.activeRepository')}</h2>
         {activeRepo ? (
           <Button
             variant="ghost"
@@ -45,19 +45,17 @@ export const LocalReposSidebarContent: React.FC<Props> = ({ activeRepo, count, i
           </Button>
         ) : (
           <p className="local-repos-sidebar__empty" role="status">
-            {isRestoringRepos
-              ? tr('Repositories werden wiederhergestellt …', 'Restoring repositories …')
-              : tr('Kein Repository aktiv.', 'No active repository.')}
+            {isRestoringRepos ? t('ui.localReposSidebarContent.restoringRepositories') : t('ui.localReposSidebarContent.noActiveRepository')}
           </p>
         )}
       </section>
-      <nav className="local-repos-sidebar__actions" aria-label={tr('Repository-Aktionen', 'Repository actions')}>
-        <h2 className="local-repos-sidebar__group-label">{tr('Aktionen', 'Actions')}</h2>
+      <nav className="local-repos-sidebar__actions" aria-label={t('ui.localReposSidebarContent.repositoryActions')}>
+        <h2 className="local-repos-sidebar__group-label">{t('ui.localReposSidebarContent.actions')}</h2>
         <Button variant="ghost" icon={<FolderPlus size={15} />} onClick={onOpenFolder}>
-          {tr('Repository hinzufügen', 'Add repository')}
+          {t('ui.localReposSidebarContent.addRepository')}
         </Button>
         <Button variant="ghost" icon={<Download size={15} />} onClick={onCloneByUrl}>
-          {tr('Per URL klonen', 'Clone from URL')}
+          {t('ui.localReposSidebarContent.cloneFromUrl')}
         </Button>
       </nav>
       {logoMenu.menu}

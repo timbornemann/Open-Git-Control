@@ -1,3 +1,4 @@
+import type { AppLanguage } from '@/shared/languages';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, vi } from 'vitest';
@@ -60,7 +61,7 @@ afterEach(() => {
 });
 export async function renderDialog(
   request: FeedbackDialogRequest = { category: 'bug', source: 'error-toast', area: 'Settings', errorMessage: 'Settings failed badly', toastId: 4 },
-  language: 'de' | 'en' = 'en',
+  language: AppLanguage = 'en',
 ) {
   root = createRoot(document.getElementById('root')!);
   await act(async () => {

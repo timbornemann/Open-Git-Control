@@ -5,8 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PullTransferRecovery } from './PullTransferRecovery';
 import type { GitPullRecoveryDto } from '@/types/remoteTransfers';
 
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en }) }));
-
 let root: Root;
 let container: HTMLDivElement;
 const retry = vi.fn();

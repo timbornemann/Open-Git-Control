@@ -13,7 +13,7 @@ type Props = {
 };
 const CUSTOM = '__analytics_custom_revision__';
 export function AnalyticsVersionSelect({ label, value, source, automatic = false, onChange }: Props) {
-  const { tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   const id = useId();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
@@ -40,11 +40,11 @@ export function AnalyticsVersionSelect({ label, value, source, automatic = false
           }
         }}
       >
-        {automatic && <option value="">{tr('Neuestes erreichbares Release', 'Latest reachable release')}</option>}
-        <option value="HEAD">{tr('HEAD · Aktueller Commit', 'HEAD · Current commit')}</option>
+        {automatic && <option value="">{t('ui.analyticsVersionSelect.latestReachableRelease')}</option>}
+        <option value="HEAD">{t('ui.analyticsVersionSelect.headCurrentCommit')}</option>
         {!!value && value !== 'HEAD' && !ref && !tag && <option value={value}>{value}</option>}
         {!!source?.tags.length && (
-          <optgroup label={tr('Lokale Tags', 'Local tags')}>
+          <optgroup label={t('ui.analyticsVersionSelect.localTags')}>
             {source.tags.map((tag) => (
               <option key={tag.name} value={`refs/tags/${tag.name}`}>
                 {tag.name}
@@ -53,7 +53,7 @@ export function AnalyticsVersionSelect({ label, value, source, automatic = false
           </optgroup>
         )}
         {!!source?.refs.length && (
-          <optgroup label={tr('Branches', 'Branches')}>
+          <optgroup label={t('ui.analyticsVersionSelect.branches')}>
             {source.refs.map((ref) => (
               <option key={ref.name} value={ref.name}>
                 {ref.name.replace(/^refs\/(heads|remotes)\//, '')}
@@ -61,24 +61,24 @@ export function AnalyticsVersionSelect({ label, value, source, automatic = false
             ))}
           </optgroup>
         )}
-        <option value={CUSTOM}>{tr('Andere Revision…', 'Other revision…')}</option>
+        <option value={CUSTOM}>{t('ui.analyticsVersionSelect.otherRevision')}</option>
       </select>
       {editing ? (
         <div className="analytics-version-custom">
           <TextField
             autoFocus
-            aria-label={`${label} · ${tr('Revision', 'Revision')}`}
+            aria-label={t('ui.analyticsVersionSelect.labelRevision', { label })}
             value={draft}
-            placeholder={tr('Tag, Branch oder vollständige Commit-ID', 'Tag, branch or full commit ID')}
+            placeholder={t('ui.analyticsVersionSelect.tagBranchOrFullCommitId')}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') apply();
             }}
           />
           <Button size="xs" disabled={!draft.trim()} onClick={apply}>
-            {tr('Übernehmen', 'Apply')}
+            {t('ui.analyticsVersionSelect.apply')}
           </Button>
-          <IconButton size="xs" icon={<X size={13} />} aria-label={tr('Abbrechen', 'Cancel')} onClick={() => setEditing(false)} />
+          <IconButton size="xs" icon={<X size={13} />} aria-label={t('ui.common.cancel')} onClick={() => setEditing(false)} />
         </div>
       ) : (
         <div className="analytics-version-meta">

@@ -38,13 +38,13 @@ export function RemoteTransferPanel({
   openWorkspace: () => void;
   openConfiguration: () => void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const reviewingPull = state.phase === 'result' && Boolean(state.failedPull);
   return (
     <section className="hosting-transfers">
       <small>{state.intent?.repoPath}</small>
       {state.phase === 'selection' && <RemoteTransferSelectionForm state={state} tags={tags} choose={choose} />}
-      {state.phase === 'selection' && state.reason === 'no-branch' && <button onClick={openWorkspace}>{tr('Arbeitsbereich öffnen', 'Open workspace')}</button>}
+      {state.phase === 'selection' && state.reason === 'no-branch' && <button onClick={openWorkspace}>{t('ui.remoteTransferPanel.openWorkspace')}</button>}
       {state.phase === 'review' && state.plan && (
         <PushTransferReview
           plan={state.plan}
@@ -82,10 +82,10 @@ export function RemoteTransferPanel({
       {state.error && <GitFailureMessage message={state.error} context={transferFailureContext(state)} detailsOnly={reviewingPull} />}
       {(state.phase === 'review' && state.scan?.findings.length) || reviewingPull ? (
         <Button className="transfer-configuration" variant="ghost" icon={<Settings2 size={13} aria-hidden="true" />} onClick={openConfiguration}>
-          {tr('Remote-Konfiguration öffnen', 'Open remote configuration')}
+          {t('ui.remoteTransferPanel.openRemoteConfiguration')}
         </Button>
       ) : (
-        <button onClick={openConfiguration}>{tr('Remote-Konfiguration öffnen', 'Open remote configuration')}</button>
+        <button onClick={openConfiguration}>{t('ui.remoteTransferPanel.openRemoteConfiguration')}</button>
       )}
     </section>
   );

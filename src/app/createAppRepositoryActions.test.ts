@@ -1,3 +1,4 @@
+import { createLanguageTranslations } from '@/i18nCore';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAppRepositoryActions } from './createAppRepositoryActions';
 import { requestRemoteTransfer } from '@/components/hosting/remoteTransferDialogState';
@@ -24,7 +25,7 @@ function setup(activeRepo: string | null = 'C:/project') {
     setIsCreatingBranch: vi.fn(),
   };
   const revealSidebar = vi.fn();
-  const actions = createAppRepositoryActions({ state, revealSidebar, tr: (_de, en) => en });
+  const actions = createAppRepositoryActions({ state, revealSidebar, t: createLanguageTranslations('en').t });
   return { actions, state, revealSidebar };
 }
 

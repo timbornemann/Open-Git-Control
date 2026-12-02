@@ -1,12 +1,15 @@
+import { createLanguageTranslations } from '@/i18nCore';
 import { requestRemoteTransfer, useRemoteTransferDialogState, type RemoteTransferDialog } from './remoteTransferDialogState';
 import { useRemoteTransferState } from './remoteTransferState';
 import type { GitPushBatchDto } from '@/types/remoteTransfers';
 
+const defaultTranslate = createLanguageTranslations().t;
+
 /** A publication only continues after its own transfer, including a targeted retry. */
-export function awaitRemoteTransfer(intent: RemoteTransferDialog, signal: AbortSignal): Promise<GitPushBatchDto> {
-  if (signal.aborted) return Promise.reject(new Error('Publication cancelled.'));
+export function awaitRemoteTransfer(intent: RemoteTransferDialog, signal: AbortSignal, t = defaultTranslate): Promise<GitPushBatchDto> {
+  if (signal.aborted) return Promise.reject(new Error(t('ui.transferErrors.publicationCancelled')));
   if (useRemoteTransferState.getState().busy || useRemoteTransferDialogState.getState().dialog)
-    return Promise.reject(new Error('Another transfer is running. Wait for it to finish.'));
+    return Promise.reject(new Error(t('ui.transferErrors.alreadyRunning')));
   const requestId = crypto.randomUUID();
   return new Promise((resolve, reject) => {
     let started = false;
@@ -17,13 +20,13 @@ export function awaitRemoteTransfer(intent: RemoteTransferDialog, signal: AbortS
     const abort = () => {
       cleanup();
       useRemoteTransferDialogState.getState().cancelRequest(requestId);
-      reject(new Error('Publication cancelled.'));
+      reject(new Error(t('ui.transferErrors.publicationCancelled')));
     };
     const unsubscribe = useRemoteTransferState.subscribe((state) => {
       if (state.intent?.requestId !== requestId) {
         if (started) {
           cleanup();
-          reject(new Error('The publication transfer context changed.'));
+          reject(new Error(t('ui.transferErrors.publicationContextChanged')));
         }
         return;
       }
@@ -33,7 +36,7 @@ export function awaitRemoteTransfer(intent: RemoteTransferDialog, signal: AbortS
         resolve(state.batch);
       } else if (state.batch?.state === 'cancelled') {
         cleanup();
-        reject(new Error('Publication cancelled.'));
+        reject(new Error(t('ui.transferErrors.publicationCancelled')));
       } else if (state.error && !state.batch) {
         cleanup();
         reject(new Error(state.error));

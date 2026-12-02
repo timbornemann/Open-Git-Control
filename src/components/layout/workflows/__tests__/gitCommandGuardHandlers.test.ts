@@ -1,3 +1,4 @@
+import { createLanguageTranslations } from '@/i18nCore';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
 import { runSecretScanGuard } from '@/components/layout/workflows/gitCommandGuardHandlers';
@@ -45,8 +46,7 @@ describe('secret scan renderer approval', () => {
       runWithOptions,
       setConfirmDialog,
       setGitActionToast,
-      t: (key: string) => key,
-      tr: (_de: string, en: string) => en,
+      t: createLanguageTranslations('en').t,
     } as any;
 
     await expect(
@@ -113,8 +113,7 @@ describe('secret scan renderer approval', () => {
       setConfirmDialog,
       setGitActionToast: vi.fn(),
       addSecretScanFindingsToAllowlist,
-      t: (key: string) => key,
-      tr: (_de: string, en: string) => en,
+      t: createLanguageTranslations('en').t,
     } as any;
 
     await runSecretScanGuard(
@@ -164,8 +163,7 @@ describe('secret scan renderer approval', () => {
       runWithOptions,
       setConfirmDialog,
       setGitActionToast: vi.fn(),
-      t: (key: string) => key,
-      tr: (_de: string, en: string) => en,
+      t: createLanguageTranslations('en').t,
     } as any;
 
     const guardResult = runSecretScanGuard(
@@ -226,8 +224,7 @@ describe('secret scan renderer approval', () => {
       runWithOptions: vi.fn(),
       setConfirmDialog: vi.fn(),
       setGitActionToast: vi.fn(),
-      t: (key: string) => key,
-      tr: (_de: string, en: string) => en,
+      t: createLanguageTranslations('en').t,
     } as any;
 
     const guardResult = runSecretScanGuard(
@@ -265,8 +262,7 @@ describe('secret scan renderer approval', () => {
       runWithOptions: vi.fn(),
       setConfirmDialog: vi.fn(),
       setGitActionToast: vi.fn(),
-      t: (key: string) => key,
-      tr: (_de: string, en: string) => en,
+      t: createLanguageTranslations('en').t,
     } as any;
 
     await expect(

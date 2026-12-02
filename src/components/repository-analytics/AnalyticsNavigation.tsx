@@ -14,11 +14,11 @@ const icons: Record<AnalyticsTab, LucideIcon> = {
 };
 
 export function AnalyticsNavigation({ repoPath }: { repoPath: string | null }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const tab = useAnalyticsTab(repoPath);
   return (
-    <nav className="analytics-sidebar-nav" aria-label={tr('Auswertungen', 'Analyses')}>
-      {analyticsSections(tr).map(({ id, label }) => {
+    <nav className="analytics-sidebar-nav" aria-label={t('ui.analyticsNavigation.analyses')}>
+      {analyticsSections(t).map(({ id, label }) => {
         const Icon = icons[id];
         return (
           <button

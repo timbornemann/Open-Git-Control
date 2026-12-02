@@ -55,7 +55,7 @@ export function StagingFileSections({
   onSelectFileInspect,
   selectedFile,
 }: StagingFileSectionsProps) {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const id = useId();
   const viewportRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<(FocusedFile & { index: number }) | null>(null);
@@ -65,7 +65,7 @@ export function StagingFileSections({
   const [focusedFile, setFocusedFile] = useState<FocusedFile | null>(null);
   const { isFiltering, status } = fileOps;
   const query = fileOps.searchQuery.trim().toLowerCase();
-  const allLabel = isFiltering ? tr('Alle Treffer', 'All matches') : t('generated.components.layout.sidebar.githubconnectedcontent.all_2ba206ff');
+  const allLabel = isFiltering ? t('ui.stagingFileSections.allMatches') : t('generated.components.layout.sidebar.githubconnectedcontent.all_2ba206ff');
 
   const measureViewport = useCallback((element: HTMLDivElement) => {
     const { scrollTop, clientHeight } = element;
@@ -98,7 +98,7 @@ export function StagingFileSections({
   const groups: Group[] = [
     {
       section: 'staged',
-      label: tr('Gestagt', 'Staged'),
+      label: t('ui.stagingFileSections.staged'),
       color: 'var(--status-success)',
       files: visibleStaged,
       stats: fileOps.stagedStats,
@@ -107,7 +107,7 @@ export function StagingFileSections({
           tutorial: 'unstage-section',
           text: `− ${allLabel}`,
           title: isFiltering
-            ? tr('Angezeigte Dateien aus dem Staging entfernen', 'Unstage displayed files')
+            ? t('ui.stagingFileSections.unstageDisplayedFiles')
             : t('generated.components.staging_area.stagingfilesections.unstage_all_13421edd'),
           run: fileOps.unstageAll,
         },
@@ -115,7 +115,7 @@ export function StagingFileSections({
     },
     {
       section: 'unstaged',
-      label: tr('Ungestagt', 'Unstaged'),
+      label: t('ui.stagingFileSections.unstaged'),
       color: 'var(--status-warning)',
       files: visibleUnstaged,
       stats: fileOps.unstagedStats,
@@ -123,13 +123,13 @@ export function StagingFileSections({
         {
           tutorial: 'stage-modified-section',
           text: `+ ${allLabel}`,
-          title: tr('Alle angezeigten Änderungen dieses Bereichs hinzufügen', 'Stage all displayed changes in this section'),
+          title: t('ui.stagingFileSections.stageAllDisplayedChangesInThisSection'),
           run: fileOps.stageAllUnstaged,
         },
         {
           tutorial: 'discard-modified-section',
           text: '×',
-          title: tr('Alle angezeigten ungestagten Änderungen verwerfen', 'Discard all displayed unstaged changes'),
+          title: t('ui.stagingFileSections.discardAllDisplayedUnstagedChanges'),
           run: fileOps.discardAll,
           destructive: true,
         },
@@ -137,14 +137,14 @@ export function StagingFileSections({
     },
     {
       section: 'untracked',
-      label: tr('Neu', 'Untracked'),
+      label: t('ui.stagingFileSections.untracked'),
       color: 'var(--status-untracked)',
       files: visibleUntracked,
       actions: [
         {
           tutorial: 'stage-untracked-section',
           text: `+ ${allLabel}`,
-          title: tr('Alle angezeigten neuen Dateien hinzufügen', 'Stage all displayed untracked files'),
+          title: t('ui.stagingFileSections.stageAllDisplayedUntrackedFiles'),
           run: fileOps.stageAllUntracked,
         },
       ],
@@ -218,7 +218,7 @@ export function StagingFileSections({
     <div
       className="staging-change-list"
       role="region"
-      aria-label={tr('Geänderte Dateien', 'Changed files')}
+      aria-label={t('ui.stagingFileSections.changedFiles')}
       ref={viewportRef}
       style={{ ...listStyle, flexGrow: Math.max(1, Math.min(8, Math.ceil(nextHeaderTop / rowHeight))) }}
       onScroll={(event) => measureViewport(event.currentTarget)}
@@ -245,7 +245,7 @@ export function StagingFileSections({
                 <span style={{ color: group.color }}>{group.label}</span>
                 <span
                   className="staging-count"
-                  title={isFiltering ? tr(`${files.length} von ${total} Dateien`, `${files.length} of ${total} files`) : undefined}
+                  title={isFiltering ? t('ui.stagingFileSections.filesCountOfTotalFiles', { filesCount: files.length, total }) : undefined}
                 >
                   {count}
                 </span>

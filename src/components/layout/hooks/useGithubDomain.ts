@@ -43,7 +43,7 @@ export const useGithubDomain = ({ onRepoCloned, setActiveTab, language, githubOa
   const oauthStatusRequestRef = useRef(0);
   const reportedAuthFeedbackRef = useRef({ auth: null as string | null, device: null as string | null, web: null as string | null });
 
-  const { t, tr } = useLanguageTranslations(language);
+  const { t } = useLanguageTranslations(language);
   const repositoryPages = useGithubRepositoryPages({ isAuthenticated, username: githubUser, host: githubHost, t });
   const cloneWorkflow = useGithubCloneWorkflow({ onRepoCloned, setActiveTab, t });
   const { resetRepositoryPages } = repositoryPages;
@@ -301,10 +301,7 @@ export const useGithubDomain = ({ onRepoCloned, setActiveTab, language, githubOa
       const flow = startResult.data;
       setDeviceFlow(flow);
 
-      const browserError = await ipcActionError(
-        () => appClient.openExternalUrl(flow.verificationUri),
-        tr('Die Anmeldeseite konnte nicht geöffnet werden.', 'Could not open the sign-in page.'),
-      );
+      const browserError = await ipcActionError(() => appClient.openExternalUrl(flow.verificationUri), t('ui.useGithubDomain.couldNotOpenTheSignInPage'));
       if (!isCurrentAuthRun(run)) return;
       if (browserError) setDeviceFlowError(browserError);
       schedulePoll(flow.deviceCode, flow.interval, run);
@@ -388,7 +385,7 @@ export const useGithubDomain = ({ onRepoCloned, setActiveTab, language, githubOa
   };
 
   const handleLogout = async () => {
-    if (!(await confirmWorkingDirectoryNavigation({ kind: 'view', label: 'GitHub login' }))) return;
+    if (!(await confirmWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useGithubDomain.gitHubLogin') }))) return;
     invalidateAuthRuns();
     const run = beginAuthRun('logout');
     if (!run) return;
@@ -427,7 +424,7 @@ export const useGithubDomain = ({ onRepoCloned, setActiveTab, language, githubOa
       resetRepositoryPages({ clearRepos: true });
     } catch (e) {
       console.error('GitHub logout failed:', e);
-      if (isCurrentAuthRun(run)) setAuthError(e instanceof Error ? e.message : 'GitHub logout failed.');
+      if (isCurrentAuthRun(run)) setAuthError(e instanceof Error ? e.message : t('ui.useGithubDomain.gitHubLogoutFailed'));
     } finally {
       if (isCurrentAuthRun(run)) {
         setIsAuthenticating(false);

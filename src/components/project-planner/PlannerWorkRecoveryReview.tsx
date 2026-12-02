@@ -20,17 +20,12 @@ export function PlannerWorkRecoveryReview({
   onAccept(value: boolean): void;
   onClose(): void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [error, setError] = useState('');
   const openConflicts = useWorkflowStore((state) => state.onOpenConflictResolverForPath);
   return (
     <>
-      <p>
-        {tr(
-          'Der Branch wurde ausgecheckt. Prüfe den Arbeitsstand, bevor die Aufgabe zugeordnet wird.',
-          'The branch was checked out. Review the working state before assigning the task.',
-        )}
-      </p>
+      <p>{t('ui.plannerWorkRecoveryReview.theBranchWasCheckedOutReviewThe')}</p>
       {partial.branchChange && (
         <BranchChangeOutcome
           result={partial.branchChange}
@@ -56,7 +51,7 @@ export function PlannerWorkRecoveryReview({
       {partial.requiresChangesReview && (
         <label className="planner-work-checkbox">
           <input type="checkbox" checked={accepted} disabled={busy} onChange={(event) => onAccept(event.target.checked)} />
-          {tr('Ich habe die gesicherten Änderungen wiederhergestellt oder bewusst geparkt.', 'I restored the saved changes or intentionally kept them parked.')}
+          {t('ui.plannerWorkRecoveryReview.iRestoredTheSavedChangesOrIntentionally')}
         </label>
       )}
     </>

@@ -1,121 +1,33 @@
+import type { AppLanguage } from './languages';
+import { nativeText } from './nativeTranslation';
+
 /** Serializable shortcuts shared by the renderer and the settings store. */
 export type ShortcutBinding = { key: string; primary: boolean; alt: boolean; shift: boolean };
-type Text = readonly [de: string, en: string];
 type Group = 'navigation' | 'repository' | 'files';
 const binding = (key: string, shift = false): ShortcutBinding => ({ key, primary: true, alt: false, shift });
-const action = <Id extends string, ActionGroup extends Group>(id: Id, group: ActionGroup, label: Text, description: Text, defaultBinding: ShortcutBinding) =>
-  ({ id, group, label, description, defaultBinding }) as const;
+const action = <Id extends string, ActionGroup extends Group>(id: Id, group: ActionGroup, defaultBinding: ShortcutBinding) =>
+  ({ id, group, label: `native.shortcuts.${id}.label`, description: `native.shortcuts.${id}.description`, defaultBinding }) as const;
 
 export const SHORTCUT_ACTIONS = [
-  action('repo', 'navigation', ['Repository', 'Repository'], ['Zur Repository-Ansicht wechseln.', 'Switch to the repository view.'], binding('1')),
-  action(
-    'analytics',
-    'navigation',
-    ['Statistik & Analyse', 'Statistics & analytics'],
-    ['Repository-Statistiken anzeigen.', 'Show repository statistics.'],
-    binding('2'),
-  ),
-  action('planner', 'navigation', ['Aufgaben / Planner', 'Tasks / Planner'], ['Projektplanung öffnen.', 'Open project planning.'], binding('3')),
-  action(
-    'localRepos',
-    'navigation',
-    ['Lokale Repositories', 'Local repositories'],
-    ['Lokale Repositories anzeigen.', 'Show local repositories.'],
-    binding('4'),
-  ),
-  action('hosting', 'navigation', ['Hosting', 'Hosting'], ['Hosting-Verbindungen anzeigen.', 'Show hosting connections.'], binding('5')),
-  action('settings', 'navigation', ['Einstellungen', 'Settings'], ['Einstellungen öffnen.', 'Open settings.'], binding('6')),
-  action('commandPalette', 'navigation', ['Befehlspalette', 'Command palette'], ['Nach App-Befehlen suchen.', 'Search app commands.'], binding('p', true)),
-  action(
-    'refresh',
-    'repository',
-    ['Repository aktualisieren', 'Refresh repository'],
-    ['Status, Verlauf und lokale Repository-Daten neu laden.', 'Reload status, history and local repository data.'],
-    { key: 'F5', primary: false, alt: false, shift: false },
-  ),
-  action(
-    'openRepository',
-    'repository',
-    ['Repository öffnen', 'Open repository'],
-    ['Ein lokales Repository über die Ordnerauswahl öffnen.', 'Open a local repository using the folder picker.'],
-    binding('o'),
-  ),
-  action(
-    'cloneRepository',
-    'repository',
-    ['Repository klonen', 'Clone repository'],
-    ['Ein Repository über seine URL klonen.', 'Clone a repository from its URL.'],
-    binding('o', true),
-  ),
-  action(
-    'createBranch',
-    'repository',
-    ['Branch erstellen', 'Create branch'],
-    ['Die Eingabe für einen neuen Branch im aktiven Repository öffnen.', 'Open the new branch input for the active repository.'],
-    binding('b', true),
-  ),
-  action(
-    'fetch',
-    'repository',
-    ['Fetch', 'Fetch'],
-    ['Remote-Änderungen für das aktive Repository abrufen.', 'Fetch remote changes for the active repository.'],
-    binding('f', true),
-  ),
-  action(
-    'pull',
-    'repository',
-    ['Pull', 'Pull'],
-    ['Den Pull-Dialog für das aktive Repository öffnen.', 'Open the pull dialog for the active repository.'],
-    binding('l', true),
-  ),
-  action(
-    'push',
-    'repository',
-    ['Push', 'Push'],
-    ['Den Push-Dialog für das aktive Repository öffnen.', 'Open the push dialog for the active repository.'],
-    binding('u', true),
-  ),
-  action(
-    'quickTodo',
-    'repository',
-    ['Neues Todo', 'New todo'],
-    [
-      'Ein Todo für das aktive Repository oder das ausgewählte Planner-Projekt erstellen.',
-      'Create a todo for the active repository or selected planner project.',
-    ],
-    binding('t', true),
-  ),
-  action(
-    'previousRepository',
-    'repository',
-    ['Vorheriges Repository', 'Previous repository'],
-    ['Unter den geöffneten Repositories zurückwechseln.', 'Cycle backwards through open repositories.'],
-    binding('ArrowUp'),
-  ),
-  action(
-    'nextRepository',
-    'repository',
-    ['Nächstes Repository', 'Next repository'],
-    ['Unter den geöffneten Repositories weiterwechseln.', 'Cycle forwards through open repositories.'],
-    binding('ArrowDown'),
-  ),
-  action(
-    'commit',
-    'repository',
-    ['Commit erstellen', 'Create commit'],
-    [
-      'Commit-Bereich öffnen und vorbereitete Änderungen committen; ohne Titel die Eingabe fokussieren.',
-      'Open the commit area and commit prepared changes; focus the message field if the title is empty.',
-    ],
-    binding('Enter'),
-  ),
-  action(
-    'saveFile',
-    'files',
-    ['Datei speichern', 'Save file'],
-    ['Die bearbeitete Datei im Dateibetrachter speichern.', 'Save the edited file in the file viewer.'],
-    binding('s'),
-  ),
+  action('repo', 'navigation', binding('1')),
+  action('analytics', 'navigation', binding('2')),
+  action('planner', 'navigation', binding('3')),
+  action('localRepos', 'navigation', binding('4')),
+  action('hosting', 'navigation', binding('5')),
+  action('settings', 'navigation', binding('6')),
+  action('commandPalette', 'navigation', binding('p', true)),
+  action('refresh', 'repository', { key: 'F5', primary: false, alt: false, shift: false }),
+  action('openRepository', 'repository', binding('o')),
+  action('cloneRepository', 'repository', binding('o', true)),
+  action('createBranch', 'repository', binding('b', true)),
+  action('fetch', 'repository', binding('f', true)),
+  action('pull', 'repository', binding('l', true)),
+  action('push', 'repository', binding('u', true)),
+  action('quickTodo', 'repository', binding('t', true)),
+  action('previousRepository', 'repository', binding('ArrowUp')),
+  action('nextRepository', 'repository', binding('ArrowDown')),
+  action('commit', 'repository', binding('Enter')),
+  action('saveFile', 'files', binding('s')),
 ] as const;
 
 export type ShortcutActionId = (typeof SHORTCUT_ACTIONS)[number]['id'];
@@ -267,13 +179,13 @@ export function matchesShortcut(event: ShortcutEvent, b: ShortcutBinding | null,
   return Boolean(pressed && fingerprint(pressed) === fingerprint(b));
 }
 
-export function formatShortcut(b: ShortcutBinding | null, language: 'de' | 'en', mac = false): string[] {
+export function formatShortcut(b: ShortcutBinding | null, language: AppLanguage, mac = false): string[] {
   if (!b) return [];
-  const keys: Record<string, string> = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: language === 'de' ? 'Leertaste' : 'Space' };
+  const key = namedKeys.has(b.key) ? nativeText(language, 'shortcuts.keys.' + b.key) : b.key.length === 1 ? b.key.toUpperCase() : b.key;
   return [
-    b.primary ? (mac ? 'Cmd' : language === 'de' ? 'Strg' : 'Ctrl') : '',
-    b.alt ? 'Alt' : '',
-    b.shift ? (language === 'de' ? 'Umschalt' : 'Shift') : '',
-    keys[b.key] || (b.key.length === 1 ? b.key.toUpperCase() : b.key),
+    b.primary ? nativeText(language, mac ? 'shortcuts.keys.cmd' : 'shortcuts.keys.ctrl') : '',
+    b.alt ? nativeText(language, 'shortcuts.keys.alt') : '',
+    b.shift ? nativeText(language, 'shortcuts.keys.shift') : '',
+    key,
   ].filter(Boolean);
 }

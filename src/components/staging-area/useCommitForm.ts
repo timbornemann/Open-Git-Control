@@ -25,7 +25,7 @@ type Params = {
 };
 
 export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChanged, onCommitsCreated, settings, setConfirmDialog }: Params) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const { commitMsg, commitDescription, commitSubject, setCommitMsg, setCommitDescription, setCommitSubject, clearCommittedDraft } = useCommitMessageDraft(
     repoPath,
     settings.commitTemplate,
@@ -135,22 +135,19 @@ export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChang
         if (!isCurrent()) return false;
         const staged = await gitClient.stagePaths([SECRET_SCAN_ALLOWLIST_PATH], repoPath);
         if (!isCurrent()) return false;
-        if (!staged.success) throw new Error(staged.error || tr('Die Allowlist konnte nicht gestagt werden.', 'Could not stage the allowlist.'));
+        if (!staged.success) throw new Error(staged.error || t('ui.useCommitForm.couldNotStageTheAllowlist'));
         await refresh();
         return isCurrent();
       } catch (error: unknown) {
         if (!isCurrent()) return false;
         setToast({
-          msg:
-            error instanceof Error
-              ? error.message
-              : tr('Die Secret-Scan-Allowlist konnte nicht gespeichert werden.', 'Could not save the secret scan allowlist.'),
+          msg: error instanceof Error ? error.message : t('ui.useCommitForm.couldNotSaveTheSecretScanAllowlist'),
           isError: true,
         });
         return false;
       }
     },
-    [repoPath, refresh, setToast, tr],
+    [repoPath, refresh, setToast, t],
   );
 
   const handleCommit = useCallback(async (): Promise<void> => {
@@ -184,7 +181,7 @@ export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChang
       if (!isCurrentScan()) return;
       if (!scan.success) {
         setToast({
-          msg: scan.error || tr('Der Secret-Scan vor dem Commit ist fehlgeschlagen.', 'The secret scan before the commit failed.'),
+          msg: scan.error || t('ui.useCommitForm.theSecretScanBeforeTheCommitFailed'),
           isError: true,
         });
         return;
@@ -202,10 +199,7 @@ export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChang
         if (!isCurrentRepo()) return;
         if (!approval.success) {
           setToast({
-            msg: tr(
-              'Der Repository-Zustand hat sich geaendert. Bitte fuehre den Secret-Scan erneut aus.',
-              'The repository state changed. Run the secret scan again before committing.',
-            ),
+            msg: t('ui.useCommitForm.theRepositoryStateChangedRunTheSecret'),
             isError: true,
           });
           return;
@@ -215,28 +209,22 @@ export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChang
 
       setConfirmDialog({
         variant: 'danger',
-        title: tr('Moegliche Secrets vor dem Commit erkannt', 'Potential secrets detected before commit'),
-        message: tr(
-          `${findings.length} moegliche Secret-Treffer wurden in den gestagten Aenderungen gefunden.`,
-          `${findings.length} potential secret hit(s) were found in the staged changes.`,
-        ),
+        title: t('ui.useCommitForm.potentialSecretsDetectedBeforeCommit'),
+        message: t('ui.useCommitForm.findingsCountPotentialSecretHitSWereFound', { findingsCount: findings.length }),
         contextItems: findings.slice(0, 8).map((finding, index) => ({
-          label: tr(`Treffer ${index + 1}`, `Finding ${index + 1}`),
+          label: t('ui.useCommitForm.findingValue', { value: index + 1 }),
           value: `${finding.filePath}:${finding.lineNumber}  ${finding.contextLine}`,
         })),
         irreversible: true,
-        consequences: tr(
-          'Pruefe die Dateien vor dem Commit. Das Allowlisten einer Datei unterdrueckt kuenftige Treffer in dieser Datei. „Dateien allowlisten und committen“ stagt die gesamte aktualisierte Allowlist und nimmt sie in denselben Commit auf.',
-          'Review the files before committing. Allowlisting a file suppresses future findings in that file. “Allowlist files and commit” stages the entire updated allowlist and includes it in the same commit.',
-        ),
+        consequences: t('ui.useCommitForm.reviewTheFilesBeforeCommittingAllowlistingA'),
         contextAction: {
-          label: tr('Allowlist bearbeiten', 'Edit allowlist'),
+          label: t('ui.useCommitForm.editAllowlist'),
           onClick: () => {
             if (isCurrentRepo()) requestSecretScanAllowlistEditor(repoAtStart);
           },
         },
-        confirmLabel: tr('Trotzdem committen', 'Commit anyway'),
-        secondaryActionLabel: tr('Dateien allowlisten und committen', 'Allowlist files and commit'),
+        confirmLabel: t('ui.useCommitForm.commitAnyway'),
+        secondaryActionLabel: t('ui.useCommitForm.allowlistFilesAndCommit'),
         secondaryActionVariant: 'default',
         onSecondaryAction: async () => {
           if (!isCurrentRepo() || !(await addFindingsToAllowlist(findings, isCurrentRepo)) || !isCurrentRepo()) return;
@@ -247,7 +235,7 @@ export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChang
     } catch (error: unknown) {
       if (!isCurrentScan()) return;
       setToast({
-        msg: error instanceof Error ? error.message : tr('Der Secret-Scan vor dem Commit ist fehlgeschlagen.', 'The secret scan before the commit failed.'),
+        msg: error instanceof Error ? error.message : t('ui.useCommitForm.theSecretScanBeforeTheCommitFailed'),
         isError: true,
       });
     } finally {
@@ -268,7 +256,6 @@ export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChang
     settings.secretScanBeforeCommitEnabled,
     status,
     t,
-    tr,
   ]);
 
   return {

@@ -5,7 +5,7 @@ import type { AnalyticsChanges } from '@/shared/ipc/repositoryAnalytics';
 import { count, dateLabel } from './AnalyticsCharts';
 
 export function AnalyticsHotspotTooltip({ id, anchor, row, directory }: { id: string; anchor: HTMLElement; row: AnalyticsChanges; directory: boolean }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const tooltip = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ left: 0, top: 0 });
   useLayoutEffect(() => {
@@ -26,27 +26,27 @@ export function AnalyticsHotspotTooltip({ id, anchor, row, directory }: { id: st
   }, [anchor, row]);
   return createPortal(
     <div ref={tooltip} id={id} role="tooltip" className="analytics-heatmap-tooltip" style={position}>
-      <strong>{directory && row.path === '.' ? tr('Repository-Wurzel', 'Repository root') : row.path.split('/').at(-1)}</strong>
+      <strong>{directory && row.path === '.' ? t('ui.analyticsHotspotTooltip.repositoryRoot') : row.path.split('/').at(-1)}</strong>
       <span className="analytics-heatmap-tooltip-path">{row.path}</span>
       {row.oldPath && (
         <span className="analytics-heatmap-tooltip-path">
-          {tr('Zuvor', 'Previously')}: {row.oldPath}
+          {t('ui.analyticsHotspotTooltip.previously')}: {row.oldPath}
         </span>
       )}
       <dl>
         <div>
-          <dt>{tr('Änderungen', 'Changes')}</dt>
+          <dt>{t('ui.analyticsHotspotTooltip.changes')}</dt>
           <dd>{count(row.changes)}</dd>
         </div>
         <div>
-          <dt>{tr('Personen', 'People')}</dt>
+          <dt>{t('ui.analyticsHotspotTooltip.people')}</dt>
           <dd>{count(row.authors)}</dd>
         </div>
         <div>
-          <dt>{tr('Zeilen', 'Lines')}</dt>
+          <dt>{t('ui.analyticsHotspotTooltip.lines')}</dt>
           <dd>
             {row.binary && !row.additions && !row.deletions ? (
-              tr('Binär / LFS', 'Binary / LFS')
+              t('ui.analyticsHotspotTooltip.binaryLfs')
             ) : (
               <>
                 <span className="analytics-added">+{count(row.additions)}</span> / <span className="analytics-deleted">−{count(row.deletions)}</span>
@@ -55,14 +55,12 @@ export function AnalyticsHotspotTooltip({ id, anchor, row, directory }: { id: st
           </dd>
         </div>
         <div>
-          <dt>{tr('Letzte Änderung', 'Last change')}</dt>
+          <dt>{t('ui.analyticsHotspotTooltip.lastChange')}</dt>
           <dd>{dateLabel(row.lastChanged)}</dd>
         </div>
       </dl>
       <span className="analytics-heatmap-tooltip-hint">
-        {directory
-          ? tr('Klicken, um das Verzeichnis auszuwerten', 'Click to analyze directory')
-          : tr('Klicken, um die Dateiversion zu öffnen', 'Click to open file version')}
+        {directory ? t('ui.analyticsHotspotTooltip.clickToAnalyzeDirectory') : t('ui.analyticsHotspotTooltip.clickToOpenFileVersion')}
       </span>
     </div>,
     document.body,

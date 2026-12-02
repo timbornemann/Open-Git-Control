@@ -16,10 +16,10 @@ export function HostingDialog({
   children: ReactNode;
   cancelLabel?: string;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   return createPortal(
     <div className="hosting-dialog">
-      <DialogFrame open={open} title={title} onClose={onClose} closeOnBackdrop={false} cancelLabel={cancelLabel ?? tr('Schließen', 'Close')}>
+      <DialogFrame open={open} title={title} onClose={onClose} closeOnBackdrop={false} cancelLabel={cancelLabel ?? t('ui.common.close')}>
         {children}
       </DialogFrame>
     </div>,

@@ -7,7 +7,7 @@ import './sidebarActionsMenu.css';
 type Action = { id: string; label: string; icon: ReactNode; disabled?: boolean; run: () => void };
 
 export function SidebarActionsMenu({ actions }: { actions: Action[] }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const id = useId();
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
@@ -81,8 +81,8 @@ export function SidebarActionsMenu({ actions }: { actions: Action[] }) {
         ref={trigger}
         type="button"
         className="icon-btn sidebar-row-action-icon"
-        aria-label={tr('Branch-Aktionen', 'Branch actions')}
-        title={tr('Branch-Aktionen', 'Branch actions')}
+        aria-label={t('ui.sidebarActionsMenu.branchActions')}
+        title={t('ui.sidebarActionsMenu.branchActions')}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -119,7 +119,7 @@ export function SidebarActionsMenu({ actions }: { actions: Action[] }) {
             id={id}
             ref={menu}
             role="menu"
-            aria-label={tr('Branch-Aktionen', 'Branch actions')}
+            aria-label={t('ui.sidebarActionsMenu.branchActions')}
             className="sidebar-actions-menu"
             style={position}
             onMouseEnter={keepOpen}

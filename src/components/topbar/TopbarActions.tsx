@@ -76,7 +76,7 @@ export const TopbarActions: React.FC<Props> = ({
   onOpenRepositoryAnalytics,
   onPublishRepository,
 }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const normalizedAction = (activeActionLabel || '').toLowerCase();
   const isPullRunning = isGitActionRunning && normalizedAction.includes('pull');
   const isPushRunning = isGitActionRunning && normalizedAction.includes('push');
@@ -172,7 +172,7 @@ export const TopbarActions: React.FC<Props> = ({
           onOpenRemoteConfig();
         }}
       >
-        <span className="topbar-dropdown-item-label">{tr('Remote-Konfiguration', 'Remote configuration')}</span>
+        <span className="topbar-dropdown-item-label">{t('ui.topbarActions.remoteConfiguration')}</span>
       </button>
     </>
   );
@@ -189,14 +189,14 @@ export const TopbarActions: React.FC<Props> = ({
         title={t('generated.components.sidebar.remotepanel.refresh_remote_e97c388d')}
       >
         <RefreshCw size={16} className={isFetching ? 'spin' : ''} />
-        <span className="topbar-action-label">Fetch</span>
+        <span className="topbar-action-label">{t('ui.topbarActions.fetch')}</span>
       </button>
       <div className="topbar-split-wrap topbar-action-secondary">
         <button
           className="icon-btn topbar-action-btn topbar-action-btn-sync topbar-split-main"
           onClick={() => setOpenMenu((prev) => (prev === 'merge' ? null : 'merge'))}
           disabled={!activeRepo || isGitActionRunning || branches.length === 0}
-          title={tr('Branches zusammenführen: Quelle und Ziel auswählen', 'Merge branches: choose source and target')}
+          title={t('ui.topbarActions.mergeBranchesChooseSourceAndTarget')}
         >
           <GitMerge size={16} />
           <span className="topbar-action-label">{t('generated.components.layout.main.mainprimarypane.merge_83b759bf')}</span>
@@ -220,7 +220,7 @@ export const TopbarActions: React.FC<Props> = ({
           title={t('generated.components.topbar.topbaractions.default_action_pull_590eb177')}
         >
           <ArrowDownCircle size={16} className={isPullRunning ? 'spin' : ''} />
-          <span className="topbar-action-label">Pull</span>
+          <span className="topbar-action-label">{t('ui.topbarActions.pull')}</span>
         </button>
         <button
           className="icon-btn topbar-action-btn topbar-split-toggle"
@@ -260,7 +260,7 @@ export const TopbarActions: React.FC<Props> = ({
           title={t('generated.components.topbar.topbaractions.default_action_push_8196dfeb')}
         >
           <ArrowUpCircle size={16} className={isPushRunning ? 'spin' : ''} />
-          <span className="topbar-action-label">Push</span>
+          <span className="topbar-action-label">{t('ui.topbarActions.push')}</span>
         </button>
         <button
           className="icon-btn topbar-action-btn topbar-split-toggle"

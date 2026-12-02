@@ -9,7 +9,6 @@ import { useHostingState } from './hostingState';
 const mocks = vi.hoisted(() => ({ request: vi.fn<(operation: string, input?: unknown) => Promise<unknown>>(), openExternal: vi.fn() }));
 vi.mock('@/services/hostingClient', () => ({ hostingClient: { request: mocks.request } }));
 vi.mock('@/services/appClient', () => ({ appClient: { openExternalUrl: mocks.openExternal } }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en }) }));
 
 const cloud: HostedRepositoryRef = { connectionId: 'bitbucket-cloud', repositoryId: 'same-id', fullPath: 'team/project' };
 const github: HostedRepositoryRef = { connectionId: 'github-backup', repositoryId: 'same-id', fullPath: 'team/project' };

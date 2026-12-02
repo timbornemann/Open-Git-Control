@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { I18nProvider } from '@/i18n';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,6 +29,7 @@ vi.mock('@/services/gitClient', () => ({
 describe('RepositoryLicensePanel', () => {
   let host: HTMLDivElement;
   let root: Root;
+  const renderInGerman = (child: ReturnType<typeof createElement>) => root.render(createElement(I18nProvider, { language: 'de', children: child }));
 
   const flush = async () => {
     await act(async () => {
@@ -78,7 +80,7 @@ describe('RepositoryLicensePanel', () => {
 
   it('adds a selected license when the repository has no license file', async () => {
     await act(async () => {
-      root.render(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' }));
+      renderInGerman(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' }));
     });
     await flush();
 
@@ -99,7 +101,7 @@ describe('RepositoryLicensePanel', () => {
   it('requires confirmation before replacing an existing license', async () => {
     vi.mocked(gitClient.readRepoFile).mockResolvedValueOnce({ success: true, data: 'existing license' });
     await act(async () => {
-      root.render(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' }));
+      renderInGerman(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' }));
     });
     await flush();
 
@@ -117,7 +119,7 @@ describe('RepositoryLicensePanel', () => {
 
   it('keeps the copyright holder editable for Apache and can be collapsed', async () => {
     await act(async () => {
-      root.render(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' }));
+      renderInGerman(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' }));
     });
     await flush();
 
@@ -141,7 +143,7 @@ describe('RepositoryLicensePanel', () => {
       data: 'existing file',
     }));
     await act(async () => {
-      root.render(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' }));
+      renderInGerman(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' }));
     });
     await flush();
 
@@ -169,7 +171,7 @@ describe('RepositoryLicensePanel', () => {
       data: 'existing file',
     }));
     await act(async () => {
-      root.render(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' }));
+      renderInGerman(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' }));
     });
     await flush();
 
@@ -191,7 +193,7 @@ describe('RepositoryLicensePanel', () => {
   it('automatically collapses after detecting a license but keeps the panel open after a manual expansion', async () => {
     vi.mocked(gitClient.readRepoFile).mockResolvedValueOnce({ success: true, data: 'existing license' });
     await act(async () => {
-      root.render(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' }));
+      renderInGerman(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' }));
     });
     await flush();
 
@@ -215,10 +217,10 @@ describe('RepositoryLicensePanel', () => {
         : Promise.resolve({ success: false }),
     );
     await act(async () => {
-      root.render(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Old' }));
+      renderInGerman(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Old' }));
     });
     await act(async () => {
-      root.render(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/New' }));
+      renderInGerman(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/New' }));
     });
     await act(async () => resolveOldLookup?.({ success: true, data: 'old license' }));
     await flush();
@@ -230,7 +232,7 @@ describe('RepositoryLicensePanel', () => {
   it('reports a repository read error instead of treating it as a missing license', async () => {
     vi.mocked(gitClient.readRepoFile).mockResolvedValue({ success: false, error: 'Permission denied' });
     await act(async () => {
-      root.render(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' }));
+      renderInGerman(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' }));
     });
     await flush();
 
@@ -240,7 +242,7 @@ describe('RepositoryLicensePanel', () => {
     vi.mocked(gitClient.readRepoFile)
       .mockRejectedValueOnce(new CancelledError({ silent: true }))
       .mockResolvedValueOnce({ success: true, data: 'existing license' });
-    await act(async () => root.render(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' })));
+    await act(async () => renderInGerman(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' })));
     await flush();
     expect(gitClient.readRepoFile).toHaveBeenNthCalledWith(2, 'LICENSE', 'C:/Repos/Example');
     expect(host.querySelector('.repo-card-toggle')?.getAttribute('aria-expanded')).toBe('false');
@@ -250,7 +252,7 @@ describe('RepositoryLicensePanel', () => {
   });
   it('reports a genuine read error whose message is CancelledError', async () => {
     vi.mocked(gitClient.readRepoFile).mockRejectedValueOnce(new Error('CancelledError'));
-    await act(async () => root.render(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' })));
+    await act(async () => renderInGerman(createElement(RepositoryLicensePanel, { repoPath: 'C:/Repos/Example' })));
     await flush();
     expect(onToast).toHaveBeenCalledWith('CancelledError', true);
   });

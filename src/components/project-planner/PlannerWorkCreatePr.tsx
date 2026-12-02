@@ -17,18 +17,13 @@ export function PlannerWorkCreatePr({
   headingRef?: RefObject<HTMLHeadingElement>;
   onCreated(): void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   return (
     <section className="planner-work planner-dialog-form">
       <h3 ref={headingRef} tabIndex={-1}>
         {item.title}
       </h3>
-      <p className="planner-work-muted">
-        {tr(
-          'Mit dem Erstellen des PRs wird die Statusautomatik aktiviert. Nach dem bestätigten Merge wird diese Aufgabe automatisch erledigt. Spätere manuelle Statusänderungen pausieren die Automatik wieder.',
-          'Creating the PR enables status automation. After its confirmed merge, this task is completed automatically. Later manual status changes pause automation again.',
-        )}
-      </p>
+      <p className="planner-work-muted">{t('ui.plannerWorkCreatePr.creatingThePrEnablesStatusAutomationAfter')}</p>
       <HostingCreateChangeRequest
         repository={repository}
         initialDraft={{

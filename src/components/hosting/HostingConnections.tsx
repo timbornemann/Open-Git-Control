@@ -11,14 +11,11 @@ import { HostingConnectionEditor } from './HostingConnectionEditor';
 import { useAppToast } from '@/hooks/useAppToast';
 
 export function HostingConnections({ headingId }: { headingId?: string } = {}) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const { connections, setConnections, refresh } = useHostingState();
   const [editor, setEditor] = useState<{ connection: HostingConnection | null } | null>(null);
   const showToast = useAppToast();
-  const reportError = useCallback(
-    (message: string) => showToast(`${tr('Hosting-Aktion fehlgeschlagen', 'Hosting operation failed')}: ${message}`, true),
-    [showToast, tr],
-  );
+  const reportError = useCallback((message: string) => showToast(`${t('ui.hostingConnections.hostingOperationFailed')}: ${message}`, true), [showToast, t]);
   const task = useHostingTask('connections', reportError);
   const { run } = task;
   const reload = useCallback(() => hostingClient.request('connections', undefined), []);
@@ -41,14 +38,12 @@ export function HostingConnections({ headingId }: { headingId?: string } = {}) {
       <div className="hosting-section-heading">
         <div>
           <h2 id={headingId} tabIndex={headingId ? -1 : undefined}>
-            {tr('Verbundene Konten', 'Connected accounts')}
+            {t('ui.hostingConnections.connectedAccounts')}
           </h2>
-          <p className="hosting-help">
-            {tr('Jedes Konto behält seine eigenen Repositories und Zugangsdaten.', 'Each account keeps its own repositories and credentials.')}
-          </p>
+          <p className="hosting-help">{t('ui.hostingConnections.eachAccountKeepsItsOwnRepositoriesAnd')}</p>
         </div>
         <Button variant="primary" icon={<Plus size={14} />} disabled={task.busy} onClick={() => setEditor({ connection: null })}>
-          {tr('Verbindung hinzufügen', 'Add connection')}
+          {t('ui.hostingConnections.addConnection')}
         </Button>
       </div>
       <div className="hosting-card-grid">
@@ -63,21 +58,21 @@ export function HostingConnections({ headingId }: { headingId?: string } = {}) {
                 <span>{providerLabels[connection.provider]}</span>
               </div>
               <StatusBadge tone={connection.authenticated ? 'success' : 'warning'}>
-                {connection.authenticated ? tr('Verbunden', 'Connected') : tr('Anmeldung erforderlich', 'Sign-in required')}
+                {connection.authenticated ? t('ui.hostingConnections.connected') : t('ui.hostingConnections.signInRequired')}
               </StatusBadge>
             </header>
             <dl className="hosting-properties">
               <div>
-                <dt>{tr('Server', 'Server')}</dt>
+                <dt>{t('ui.hostingConnections.server')}</dt>
                 <dd>{connection.baseUrl}</dd>
               </div>
               <div>
-                <dt>{tr('Konto', 'Account')}</dt>
-                <dd>{connection.username ?? tr('Nicht angemeldet', 'Signed out')}</dd>
+                <dt>{t('ui.hostingConnections.account')}</dt>
+                <dd>{connection.username ?? t('ui.hostingConnections.signedOut')}</dd>
               </div>
             </dl>
             {connection.hasCredentials && connection.tokenPersisted === false && (
-              <p className="hosting-help">{tr('Zugangsdaten nur für diese Sitzung gespeichert.', 'Credentials stored for this session only.')}</p>
+              <p className="hosting-help">{t('ui.hostingConnections.credentialsStoredForThisSessionOnly')}</p>
             )}
             <div className="hosting-account__actions">
               {connection.hasCredentials && !connection.authenticated && (
@@ -91,11 +86,11 @@ export function HostingConnections({ headingId }: { headingId?: string } = {}) {
                     }, updated)
                   }
                 >
-                  {tr('Verbindung prüfen', 'Verify connection')}
+                  {t('ui.hostingConnections.verifyConnection')}
                 </Button>
               )}
               <Button icon={<Pencil size={13} />} disabled={task.busy} onClick={() => setEditor({ connection })}>
-                {tr('Bearbeiten', 'Edit')}
+                {t('ui.hostingConnections.edit')}
               </Button>
               {connection.hasCredentials && (
                 <Button
@@ -109,7 +104,7 @@ export function HostingConnections({ headingId }: { headingId?: string } = {}) {
                     }, updated)
                   }
                 >
-                  {tr('Abmelden', 'Sign out')}
+                  {t('ui.hostingConnections.signOut')}
                 </Button>
               )}
               <Button
@@ -124,7 +119,7 @@ export function HostingConnections({ headingId }: { headingId?: string } = {}) {
                   }, updated)
                 }
               >
-                {tr('Entfernen', 'Remove')}
+                {t('ui.hostingConnections.remove')}
               </Button>
             </div>
           </article>
@@ -133,13 +128,13 @@ export function HostingConnections({ headingId }: { headingId?: string } = {}) {
       {!connections.length && !task.busy && (
         <div className="hosting-empty">
           <Server size={30} aria-hidden="true" />
-          <h3>{tr('Noch keine Verbindung', 'No connections yet')}</h3>
-          <p>{tr('Füge ein Konto hinzu, um deine Repositories zu sehen.', 'Add an account to see your repositories.')}</p>
+          <h3>{t('ui.hostingConnections.noConnectionsYet')}</h3>
+          <p>{t('ui.hostingConnections.addAnAccountToSeeYourRepositories')}</p>
         </div>
       )}
       {task.busy && (
         <p className="hosting-notice" role="status">
-          {tr('Verbindungen werden geladen …', 'Loading connections …')}
+          {t('ui.hostingConnections.loadingConnections')}
         </p>
       )}
       {editor && <HostingConnectionEditor connection={editor.connection} onClose={() => setEditor(null)} />}

@@ -4,7 +4,7 @@ import { AnalyticsEmpty, AnalyticsTable, count, percent, percentWidth } from './
 import './analyticsContributors.css';
 
 export function AnalyticsContributors({ snapshot, onPerson }: { snapshot: RepositoryAnalyticsSnapshot; onPerson: (id: string) => void }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const { project } = snapshot;
   const activity = new Map(snapshot.contributors.map((person) => [person.id, person]));
   const ownership = new Map(project.ownership.map((person) => [person.id, person]));
@@ -15,26 +15,22 @@ export function AnalyticsContributors({ snapshot, onPerson }: { snapshot: Reposi
   const blameReady = snapshot.sections.includes('blame');
   return (
     <section className="analytics-section analytics-contributors">
-      <h3>{tr('Mitwirkende', 'Contributors')}</h3>
+      <h3>{t('ui.analyticsContributors.contributors')}</h3>
       <p className="analytics-description">
-        {tr(
-          'Aktivität gemäß Historienfiltern. Zuletzt geänderte Zeilen zeigen die letzte Bearbeitung im Projektstand',
-          'Activity follows history filters. Last changed lines show the last editor in project tree',
-        )}{' '}
-        <strong>{snapshot.filters.revision}</strong>.
+        {t('ui.analyticsContributors.activityFollowsHistoryFiltersLastChangedLines')} <strong>{snapshot.filters.revision}</strong>.
       </p>
       {people.length ? (
         <AnalyticsTable
-          scrollLabel={tr('Mitwirkende: Aktivität und Zeilenanteile', 'Contributor activity and line shares')}
+          scrollLabel={t('ui.analyticsContributors.contributorActivityAndLineShares')}
           headings={[
-            tr('Person', 'Person'),
+            t('ui.analyticsContributors.person'),
             'Commits',
             'Merges',
-            tr('Dateien', 'Files'),
-            tr('Hinzugefügt', 'Added'),
-            tr('Gelöscht', 'Deleted'),
-            tr('Zuletzt geänderte Zeilen', 'Last changed lines'),
-            tr('Zeilenanteil', 'Line share'),
+            t('ui.analyticsContributors.files'),
+            t('ui.analyticsContributors.added'),
+            t('ui.analyticsContributors.deleted'),
+            t('ui.analyticsContributors.lastChangedLines'),
+            t('ui.analyticsContributors.lineShare'),
           ]}
         >
           {people.map((person) => {
@@ -73,20 +69,17 @@ export function AnalyticsContributors({ snapshot, onPerson }: { snapshot: Reposi
           })}
         </AnalyticsTable>
       ) : (
-        <AnalyticsEmpty>{tr('Keine Mitwirkenden für diese Auswahl.', 'No contributors for this selection.')}</AnalyticsEmpty>
+        <AnalyticsEmpty>{t('ui.analyticsContributors.noContributorsForThisSelection')}</AnalyticsEmpty>
       )}
       <p className="analytics-description analytics-contributors-coverage">
         {snapshot.sections.includes('project') && (
           <>
-            {tr('Zeilenabdeckung', 'Line coverage')}: {count(project.blamedLines)} / {count(project.lines)}
+            {t('ui.analyticsContributors.lineCoverage')}: {count(project.blamedLines)} / {count(project.lines)}
             {project.lines > 0 && ` (${percent(project.blamedLines / project.lines)})`}
             {project.unblamedFiles > 0 && (
               <>
                 {' '}
-                · {count(project.unblamedFiles)}{' '}
-                {project.unblamedFiles === 1
-                  ? tr('Datei nicht zuordenbar', 'file could not be attributed')
-                  : tr('Dateien nicht zuordenbar', 'files could not be attributed')}
+                · {count(project.unblamedFiles)} {t('ui.analyticsContributors.unattributedFiles', { count: project.unblamedFiles })}
               </>
             )}
           </>
@@ -94,7 +87,7 @@ export function AnalyticsContributors({ snapshot, onPerson }: { snapshot: Reposi
         {!blameReady && (
           <>
             {snapshot.sections.includes('project') && ' · '}
-            {tr('Zeilenzuordnung unvollständig; verfügbare Werte werden angezeigt.', 'Line attribution incomplete; available values are shown.')}
+            {t('ui.analyticsContributors.lineAttributionIncompleteAvailableValuesAreShown')}
           </>
         )}
       </p>

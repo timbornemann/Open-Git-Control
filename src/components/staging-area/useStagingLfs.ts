@@ -21,7 +21,7 @@ export function useStagingLfs(
     const tool = state.status?.tools.find((tool) => tool.id === 'git-lfs');
     return `${tool?.state}:${tool?.version}:${tool?.executable}`;
   });
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [snapshot, setSnapshot] = useState<{ repo: string; revision?: string; status: GitLfsStatus } | null>(null);
   const [retry, setRetry] = useState(0);
   const attempts = useRef(0);
@@ -92,10 +92,9 @@ export function useStagingLfs(
   const stateFor = (filePath: string, section: FileSection) => filesBySource.get(`${section === 'staged' ? 'staged' : 'unstaged'}:${filePath}`);
   const recommendationTitle = (file: GitLfsFileState): string => {
     const size = `${(file.bytes / 1024 / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 })} MiB`;
-    return tr(
-      `Git LFS empfohlen: ${file.recommendation === 'asset' ? 'große Medien-/Assetdatei' : 'große Binärdatei'} (${size}). Über das Kontextmenü umstellen.`,
-      `Git LFS recommended: large ${file.recommendation === 'asset' ? 'media/asset' : 'binary'} file (${size}). Convert through the context menu.`,
-    );
+    return file.recommendation === 'asset'
+      ? t('ui.useStagingLfs.gitLfsRecommendedLargeMediaAssetFile', { size })
+      : t('ui.useStagingLfs.gitLfsRecommendedLargeBinaryFileSize', { size });
   };
   const trackFile = (entry: FileEntry, section: FileSection, scope: 'file' | 'extension', staging?: GitLfsStagingMode) => {
     const file = stateFor(entry.path, section);
@@ -106,47 +105,30 @@ export function useStagingLfs(
     const file = stateFor(entry.path, section);
     if (!repoPath || !file?.eligible || !data?.available || (scope === 'extension' && !file.extension)) return;
     setInputDialog?.({
-      title:
-        scope === 'extension'
-          ? tr('Dateityp mit Git LFS verwalten', 'Manage file type with Git LFS')
-          : tr('Datei mit Git LFS verwalten', 'Manage file with Git LFS'),
+      title: scope === 'extension' ? t('ui.useStagingLfs.manageFileTypeWithGitLfs') : t('ui.useStagingLfs.manageFileWithGitLfs'),
       message:
         scope === 'extension'
-          ? tr(
-              `Die Regel *${file.extension} gilt im gesamten Repository. Wähle, ob du zusätzlich Dateien stagen möchtest.`,
-              `The *${file.extension} rule applies throughout the repository. Choose whether to stage files as well.`,
-            )
-          : tr(
-              'Die LFS-Regel gilt nur für diese Datei. Wähle, ob du sie zusätzlich stagen möchtest.',
-              'The LFS rule applies only to this file. Choose whether to stage it as well.',
-            ),
-      contextItems: [{ label: tr('Datei', 'File'), value: entry.path }],
+          ? t('ui.useStagingLfs.theExtensionRuleAppliesThroughoutTheRepository', { extension: String(file.extension) })
+          : t('ui.useStagingLfs.theLfsRuleAppliesOnlyToThis'),
+      contextItems: [{ label: t('ui.useStagingLfs.file'), value: entry.path }],
       fields: [
         {
           id: 'staging',
-          label: tr('Staging', 'Staging'),
+          label: t('ui.useStagingLfs.staging'),
           type: 'select',
           defaultValue: 'none',
           options: [
-            { value: 'none', label: tr('Nur zur LFS-Konfiguration hinzufügen', 'Add to LFS configuration only') },
-            { value: 'selected', label: tr('Diese Datei zusätzlich stagen', 'Also stage this file') },
-            ...(scope === 'extension' ? [{ value: 'matching', label: tr('Alle passenden Dateien stagen', 'Stage all matching files') }] : []),
+            { value: 'none', label: t('ui.useStagingLfs.addToLfsConfigurationOnly') },
+            { value: 'selected', label: t('ui.useStagingLfs.alsoStageThisFile') },
+            ...(scope === 'extension' ? [{ value: 'matching', label: t('ui.useStagingLfs.stageAllMatchingFiles') }] : []),
           ],
           helperText:
-            scope === 'extension'
-              ? tr(
-                  'Die ausgewählte Dateiversion wird verwendet. Bei anderen Dateien bleiben Teil-Stagings erhalten. Ignorierte neue Dateien und LFS-Ausnahmen werden übersprungen.',
-                  'The selected file version is used. Other files retain existing partial staging. Ignored new files and LFS exclusions are skipped.',
-                )
-              : tr('Beim Stagen wird die hier ausgewählte Dateiversion verwendet.', 'Staging uses the file version selected here.'),
+            scope === 'extension' ? t('ui.useStagingLfs.theSelectedFileVersionIsUsedOther') : t('ui.useStagingLfs.stagingUsesTheFileVersionSelectedHere'),
         },
       ],
       irreversible: false,
-      consequences: tr(
-        'Nur konfigurieren lässt das Staging unverändert. Beim Stagen wird auch die benötigte .gitattributes-Regel gestagt.',
-        'Configuration only leaves staging unchanged. Staging also includes the required .gitattributes rule.',
-      ),
-      confirmLabel: tr('Übernehmen', 'Apply'),
+      consequences: t('ui.useStagingLfs.configurationOnlyLeavesStagingUnchangedStagingAlso'),
+      confirmLabel: t('ui.useStagingLfs.apply'),
       onSubmit: async ({ staging }) => {
         if (staging === 'none' || staging === 'selected' || (scope === 'extension' && staging === 'matching')) await trackFile(entry, section, scope, staging);
       },

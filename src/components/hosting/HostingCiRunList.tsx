@@ -45,11 +45,11 @@ export function HostingCiStatusIcon({ state }: { state: string }) {
 }
 
 export function HostingCiRunMeta({ run }: { run: HostingRun }) {
-  const { tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <span className="hosting-ci-meta">
       {run.branch && (
-        <span title={tr('Branch', 'Branch')}>
+        <span title={t('ui.hostingCiRunList.branch')}>
           <GitBranch size={12} aria-hidden="true" />
           {run.branch}
         </span>
@@ -72,9 +72,9 @@ export function HostingCiRunMeta({ run }: { run: HostingRun }) {
 }
 
 export function HostingCiRunList({ runs, selected, onSelect }: { runs: HostingRun[]; selected?: string; onSelect: (run: HostingRun) => void }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   return (
-    <div className="hosting-ci-runs" role="list" aria-label={tr('Lauf-Verlauf', 'Run history')}>
+    <div className="hosting-ci-runs" role="list" aria-label={t('ui.hostingCiRunList.runHistory')}>
       {runs.map((run) => (
         <div role="listitem" key={run.id}>
           <Button className="hosting-run" variant="ghost" aria-pressed={selected === run.id} onClick={() => onSelect(run)}>
@@ -96,16 +96,11 @@ export function HostingCiRunList({ runs, selected, onSelect }: { runs: HostingRu
 }
 
 export function HostingCiBuildStatus({ status, busy, error }: { status: HostingStatus | null; busy: boolean; error: string | null }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   return (
     <section className="hosting-ci-builds">
-      <p className="hosting-ci-help">
-        {tr(
-          'Externe Buildstatus. Die Bedienung des CI-Systems erfolgt über dessen Buildlink.',
-          'External build statuses. Control your CI system through its build link.',
-        )}
-      </p>
+      <p className="hosting-ci-help">{t('ui.hostingCiRunList.externalBuildStatusesControlYourCiSystem')}</p>
       {status?.checks.map((check) => (
         <div className="hosting-ci-check" key={check.id}>
           <HostingCiStatusIcon state={check.status} />
@@ -116,14 +111,12 @@ export function HostingCiBuildStatus({ status, busy, error }: { status: HostingS
           <HostingStateBadge state={check.status} />
           {check.htmlUrl && (
             <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(check.htmlUrl!)}>
-              {tr('Build öffnen', 'Open build')}
+              {t('ui.hostingCiRunList.openBuild')}
             </Button>
           )}
         </div>
       ))}
-      {status && !status.checks.length && !busy && !error && (
-        <p className="hosting-ci-help">{tr('Keine Buildstatus für diesen Ref vorhanden.', 'No build statuses for this ref.')}</p>
-      )}
+      {status && !status.checks.length && !busy && !error && <p className="hosting-ci-help">{t('ui.hostingCiRunList.noBuildStatusesForThisRef')}</p>}
     </section>
   );
 }

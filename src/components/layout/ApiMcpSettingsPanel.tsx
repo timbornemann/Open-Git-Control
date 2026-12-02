@@ -92,7 +92,7 @@ const buildAgentConfig = (mcpUrl: string, authHeaderName: string, authToken: str
   );
 
 export const ApiMcpSettingsPanel: React.FC<ApiMcpSettingsPanelProps> = ({ aiSettings }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const showToast = useAppToast();
   const [apiInfo, setApiInfo] = useState<PlanningApiInfoDto | null>(null);
   const [tokenLifetime, setTokenLifetime] = useState<PlanningApiTokenLifetimeDto>('month');
@@ -250,13 +250,13 @@ export const ApiMcpSettingsPanel: React.FC<ApiMcpSettingsPanelProps> = ({ aiSett
         <div className="settings-api-status-grid">
           <CopyValueRow label={t('generated.components.layout.apimcpsettingspanel.status_b853ab43')} value={apiInfo?.status || 'starting'} />
           <CopyValueRow label="IP" value={apiHost} />
-          <CopyValueRow label="Port" value={apiPort} />
+          <CopyValueRow label={t('ui.apiMcpSettingsPanel.port')} value={apiPort} />
           <CopyValueRow label={t('generated.components.layout.apimcpsettingspanel.base_url_929883ce')} value={baseUrl} />
         </div>
-        <SettingsDisclosure title={tr('URLs und Zugriff', 'URLs and access')}>
+        <SettingsDisclosure title={t('ui.apiMcpSettingsPanel.urlsAndAccess')}>
           <div className="settings-api-status-grid">
             <CopyValueRow label={t('generated.components.layout.apimcpsettingspanel.api_docs_3610985f')} value={docsUrl} />
-            <CopyValueRow label="OpenAPI" value={openApiUrl} />
+            <CopyValueRow label={t('ui.apiMcpSettingsPanel.openApi')} value={openApiUrl} />
             <CopyValueRow label="MCP" value={mcpUrl} />
             <CopyValueRow label={t('generated.components.layout.apimcpsettingspanel.token_header_2861ebc8')} value={authHeaderName} />
             <CopyValueRow
@@ -311,7 +311,7 @@ export const ApiMcpSettingsPanel: React.FC<ApiMcpSettingsPanelProps> = ({ aiSett
           </div>
           <pre>{mcpConfig}</pre>
         </div>
-        <SettingsDisclosure title={tr('Aufrufbeispiele mit curl', 'curl request examples')}>
+        <SettingsDisclosure title={t('ui.apiMcpSettingsPanel.curlRequestExamples')}>
           <div className="settings-api-command-grid">
             <CopyValueRow label={t('generated.components.layout.apimcpsettingspanel.list_tools_ed53da16')} value={listToolsCurl} />
             <CopyValueRow label={t('generated.components.layout.apimcpsettingspanel.call_tool_e25d577f')} value={callToolCurl} />

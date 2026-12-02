@@ -22,7 +22,6 @@ vi.mock('@/contexts/AppStateContext', () => ({
   useUIStore: (selector: (value: unknown) => unknown) =>
     selector({ activeTab: mocks.activeTab, setActiveTab: mocks.setTab, onOpenRemoteConfig: mocks.openRemotes }),
 }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en }) }));
 
 const connection = (id: string, provider: HostingConnection['provider'], baseUrl: string): HostingConnection => ({
   id,

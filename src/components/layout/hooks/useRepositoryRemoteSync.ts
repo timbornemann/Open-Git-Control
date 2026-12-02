@@ -57,7 +57,7 @@ export const useRepositoryRemoteSync = ({
   const remoteFetchRunIdRef = useRef(0);
   const completedSyncVersionRef = useRef(0);
   const activeRepoRef = useRef<string | null>(activeRepo);
-  const { t, tr } = useLanguageTranslations(language);
+  const { t } = useLanguageTranslations(language);
 
   // Key by value (not array identity) so a caller passing a freshly built
   // `remotes` array on every render does not churn the fetch callback/effect.
@@ -200,7 +200,7 @@ export const useRepositoryRemoteSync = ({
           setRemoteSync((prev) => ({ ...prev, isFetching: false, lastFetchError: null }));
           if (showToast) {
             setGitActionToast({
-              msg: tr('Lokales Repository aktualisiert (kein Remote konfiguriert).', 'Local repository refreshed (no remote configured).'),
+              msg: t('ui.useRepositoryRemoteSync.localRepositoryRefreshedNoRemoteConfigured'),
               isError: false,
             });
           }
@@ -222,10 +222,7 @@ export const useRepositoryRemoteSync = ({
             isFetching: false,
             ...(preferences.selectionModes?.fetch === 'remember'
               ? {
-                  lastFetchError: tr(
-                    'Gespeicherte Fetch-Quelle ist ungültig. Remote-Konfiguration prüfen.',
-                    'The saved fetch source is invalid. Check the remote configuration.',
-                  ),
+                  lastFetchError: t('ui.useRepositoryRemoteSync.theSavedFetchSourceIsInvalidCheck'),
                 }
               : {}),
           }));
@@ -278,7 +275,6 @@ export const useRepositoryRemoteSync = ({
       setGitActionToast,
       setRemoteSync,
       t,
-      tr,
       triggerRefresh,
     ],
   );
@@ -375,10 +371,7 @@ export const useRepositoryRemoteSync = ({
     if (remoteSync.ahead > 0 && remoteSync.behind > 0) {
       return {
         title: t('generated.components.layout.hooks.userepositorydomain.local_and_remote_diverged_b0bb5820'),
-        detail: tr(
-          `Lokal ${remoteSync.ahead} voraus, Remote ${remoteSync.behind} voraus.`,
-          `Local ahead by ${remoteSync.ahead}, remote ahead by ${remoteSync.behind}.`,
-        ),
+        detail: t('ui.useRepositoryRemoteSync.localAheadByAheadRemoteAheadBy', { ahead: remoteSync.ahead, behind: remoteSync.behind }),
         color: 'var(--status-warning)',
         backgroundColor: 'var(--status-warning-soft)',
         borderColor: 'var(--status-warning-border)',
@@ -387,10 +380,7 @@ export const useRepositoryRemoteSync = ({
 
     if (remoteSync.behind > 0) {
       return {
-        title: tr(
-          `Remote ist ${remoteSync.behind} Commit${remoteSync.behind === 1 ? '' : 's'} voraus`,
-          `Remote is ahead by ${remoteSync.behind} commit${remoteSync.behind === 1 ? '' : 's'}`,
-        ),
+        title: t('ui.useRepositoryRemoteSync.behind', { count: remoteSync.behind }),
         detail: t('generated.components.layout.hooks.userepositorydomain.remote_has_newer_commits_than_your_local_branch_eea6b334'),
         color: 'var(--status-warning)',
         backgroundColor: 'var(--status-warning-soft)',
@@ -400,10 +390,7 @@ export const useRepositoryRemoteSync = ({
 
     if (remoteSync.ahead > 0) {
       return {
-        title: tr(
-          `Lokal ist ${remoteSync.ahead} Commit${remoteSync.ahead === 1 ? '' : 's'} voraus`,
-          `Local is ahead by ${remoteSync.ahead} commit${remoteSync.ahead === 1 ? '' : 's'}`,
-        ),
+        title: t('ui.useRepositoryRemoteSync.ahead', { count: remoteSync.ahead }),
         detail: t('generated.components.layout.hooks.userepositorydomain.your_local_commits_have_not_been_pushed_yet_92f12a9e'),
         color: 'var(--text-accent)',
         backgroundColor: 'var(--accent-primary-soft)',
@@ -418,7 +405,7 @@ export const useRepositoryRemoteSync = ({
       backgroundColor: 'var(--status-success-soft)',
       borderColor: 'var(--status-success-border)',
     };
-  }, [formatLastFetchedAt, hasAnyRemote, remoteSync, t, tr]);
+  }, [formatLastFetchedAt, hasAnyRemote, remoteSync, t]);
 
   return {
     remoteSync,

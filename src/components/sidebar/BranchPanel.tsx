@@ -30,7 +30,7 @@ export const BranchPanel: React.FC<Props> = ({
   onToggleCollapsed,
   onCleanup,
 }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const [query, setQuery] = useState('');
   const [newBranchName, setNewBranchName] = useState('');
   const newBranchInputRef = useRef<HTMLInputElement | null>(null);
@@ -125,7 +125,7 @@ export const BranchPanel: React.FC<Props> = ({
               actions={[
                 {
                   id: 'cleanup',
-                  label: tr('Branches aufräumen …', 'Clean up branches …'),
+                  label: t('ui.branchPanel.cleanUpBranches'),
                   icon: <Brush size={14} />,
                   disabled: !onCleanup,
                   run: () => onCleanup?.(),
@@ -170,7 +170,7 @@ export const BranchPanel: React.FC<Props> = ({
                 type="text"
                 placeholder="branch-name"
                 data-tutorial="branch-name"
-                aria-label={tr('Branch-Name', 'Branch name')}
+                aria-label={t('ui.branchPanel.branchName')}
                 value={newBranchName}
                 onChange={(event) => setNewBranchName(event.target.value)}
                 onKeyDown={(event) => {

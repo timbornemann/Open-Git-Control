@@ -17,7 +17,7 @@ import { useHostingConnections } from './useHostingConnections';
 
 export function HostingSidebar({ local = false }: { local?: boolean }) {
   useHostingConnections();
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const state = useHostingState();
   const { revision, setConnections } = state;
   const activeRepo = useGitStore((s) => s.activeRepo);
@@ -56,7 +56,7 @@ export function HostingSidebar({ local = false }: { local?: boolean }) {
       ) === index,
   );
   const connection = state.connections.find((candidate) => candidate.id === target.repository?.ref.connectionId);
-  const labels = hostingRepositoryLabels(connection?.provider, target.repository?.capabilities, tr);
+  const labels = hostingRepositoryLabels(connection?.provider, target.repository?.capabilities, t);
   const link = (section: HostingSection, label: string, icon: ReactNode, onClick = () => open(section)) => (
     <Button
       variant="ghost"
@@ -72,14 +72,14 @@ export function HostingSidebar({ local = false }: { local?: boolean }) {
   return (
     <RepoCard className="hosting-sidebar">
       <RepoCardHeader
-        title="Hosting"
+        title={t('ui.hostingSidebar.hosting')}
         collapsed={collapsed}
         onToggleCollapsed={() => setCollapsed((value) => !value)}
-        toggleTitle={collapsed ? tr('Hosting aufklappen', 'Expand hosting') : tr('Hosting einklappen', 'Collapse hosting')}
+        toggleTitle={collapsed ? t('ui.hostingSidebar.expandHosting') : t('ui.hostingSidebar.collapseHosting')}
         actions={
           <IconButton
             size="xs"
-            aria-label={tr('Hosting aktualisieren', 'Refresh hosting')}
+            aria-label={t('ui.hostingSidebar.refreshHosting')}
             icon={<RefreshCw size={13} />}
             disabled={target.loading}
             onClick={state.refresh}
@@ -100,18 +100,18 @@ export function HostingSidebar({ local = false }: { local?: boolean }) {
             />
           )}
           {local && target.repository && (
-            <nav className="hosting-sidebar__navigation" aria-label={tr('Hosting-Funktionen für dieses Repository', 'Hosting features for this repository')}>
+            <nav className="hosting-sidebar__navigation" aria-label={t('ui.hostingSidebar.hostingFeaturesForThisRepository')}>
               {link('changes', labels.changes, <GitPullRequest size={14} />)}
               {link('ci', labels.ci, <Workflow size={14} />)}
               {link('releases', labels.releases, <Tag size={14} />)}
             </nav>
           )}
-          <nav className="hosting-sidebar__navigation hosting-sidebar__management" aria-label={tr('Hosting-Verwaltung', 'Hosting management')}>
-            <span className="hosting-sidebar__group-label">{tr('Verwalten', 'Manage')}</span>
-            {activeRepo && link('repositories', tr('Repository veröffentlichen', 'Publish repository'), <UploadCloud size={14} />, () => onPublish?.())}
-            {activeRepo && link('remotes', tr('Remote-Konfiguration', 'Remote configuration'), <Settings2 size={14} />, onOpenRemoteConfig)}
-            {link('repositories', tr('Repository-Katalog', 'Repository catalog'), <BookOpen size={14} />)}
-            {!local && link('connections', tr('Konten & Server', 'Accounts & servers'), <Server size={14} />)}
+          <nav className="hosting-sidebar__navigation hosting-sidebar__management" aria-label={t('ui.hostingSidebar.hostingManagement')}>
+            <span className="hosting-sidebar__group-label">{t('ui.hostingSidebar.manage')}</span>
+            {activeRepo && link('repositories', t('ui.hostingSidebar.publishRepository'), <UploadCloud size={14} />, () => onPublish?.())}
+            {activeRepo && link('remotes', t('ui.hostingSidebar.remoteConfiguration'), <Settings2 size={14} />, onOpenRemoteConfig)}
+            {link('repositories', t('ui.hostingSidebar.repositoryCatalog'), <BookOpen size={14} />)}
+            {!local && link('connections', t('ui.hostingSidebar.accountsServers'), <Server size={14} />)}
           </nav>
         </RepoCardContent>
       )}

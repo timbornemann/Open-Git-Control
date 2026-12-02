@@ -32,7 +32,7 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
   onOpenSettings,
   onClose,
 }) => {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const isRunning = repositoryRun?.status === 'running';
   const hasCompletedRun = Boolean(repositoryRun && !isRunning);
   const runAction = (action: RepositoryRunActionId) => {
@@ -43,7 +43,7 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
   if (isRunning) {
     return (
       <>
-        <div className="topbar-dropdown-header">{tr('Befehl läuft', 'Command running')}</div>
+        <div className="topbar-dropdown-header">{t('ui.repositoryRunMenu.commandRunning')}</div>
         <button
           className="topbar-dropdown-item"
           onClick={() => {
@@ -51,7 +51,7 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
             onOpenConsole();
           }}
         >
-          <span className="topbar-dropdown-item-label">{tr('Konsole öffnen', 'Open console')}</span>
+          <span className="topbar-dropdown-item-label">{t('ui.repositoryRunMenu.openConsole')}</span>
           <span className="topbar-dropdown-item-hint">{repositoryRun?.repoPath}</span>
         </button>
         <button
@@ -62,7 +62,7 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
           }}
         >
           <Square size={13} />
-          <span className="topbar-dropdown-item-label">{tr('Prozess stoppen', 'Stop process')}</span>
+          <span className="topbar-dropdown-item-label">{t('ui.repositoryRunMenu.stopProcess')}</span>
         </button>
       </>
     );
@@ -70,7 +70,7 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
 
   return (
     <>
-      <div className="topbar-dropdown-header">{tr('Repository-Befehle', 'Repository commands')}</div>
+      <div className="topbar-dropdown-header">{t('ui.repositoryRunMenu.repositoryCommands')}</div>
       {hasCompletedRun && (
         <button
           className="topbar-dropdown-item"
@@ -79,9 +79,9 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
             onOpenConsole();
           }}
         >
-          <span className="topbar-dropdown-item-label">{tr('Letzten Lauf öffnen', 'Open latest run')}</span>
+          <span className="topbar-dropdown-item-label">{t('ui.repositoryRunMenu.openLatestRun')}</span>
           <span className="topbar-dropdown-item-hint">
-            {repositoryRun?.action.toUpperCase()} • {repositoryRun?.status === 'succeeded' ? tr('Erfolgreich', 'Succeeded') : tr('Fehlgeschlagen', 'Failed')}
+            {repositoryRun?.action.toUpperCase()} • {repositoryRun?.status === 'succeeded' ? t('ui.repositoryRunMenu.succeeded') : t('ui.common.failed')}
           </span>
         </button>
       )}
@@ -94,15 +94,12 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
             <span className="topbar-dropdown-item-label">{actionLabels[action]}</span>
             <span className="topbar-dropdown-item-hint">
               {!configured
-                ? tr('Noch nicht konfiguriert', 'Not configured yet')
+                ? t('ui.repositoryRunMenu.notConfiguredYet')
                 : missing.length
-                  ? tr(
-                      `Fehlt: ${missing.map((program) => RUN_PROGRAM_LABELS[program]).join(', ')} · beim Start erneut prüfen`,
-                      `Missing: ${missing.map((program) => RUN_PROGRAM_LABELS[program]).join(', ')} · recheck on start`,
-                    )
+                  ? t('ui.repositoryRunMenu.missingMissingRecheckOnStart', { missing: missing.map((program) => RUN_PROGRAM_LABELS[program]).join(', ') })
                   : unknown.length
-                    ? tr('Benötigte Programme beim Start erneut prüfen', 'Recheck required programs on start')
-                    : tr('Konfigurierte Aktion ausführen', 'Run configured action')}
+                    ? t('ui.repositoryRunMenu.recheckRequiredProgramsOnStart')
+                    : t('ui.repositoryRunMenu.runConfiguredAction')}
             </span>
           </button>
         );
@@ -115,7 +112,7 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
           onOpenSettings();
         }}
       >
-        <span className="topbar-dropdown-item-label">{tr('Run-Konfiguration', 'Run configuration')}</span>
+        <span className="topbar-dropdown-item-label">{t('ui.repositoryRunMenu.runConfiguration')}</span>
         <span className="topbar-dropdown-item-hint">.Open-Git-Control/run.json</span>
       </button>
     </>
@@ -134,7 +131,7 @@ export const RepositoryRunMenu: React.FC<Props> = ({
   onOpenConsole,
   onOpenSettings,
 }) => {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const isRunning = repositoryRun?.status === 'running';
   const resultStatus = hasUnreadResult ? repositoryRun?.status : null;
   const runAction = (action: RepositoryRunActionId) => {
@@ -150,21 +147,21 @@ export const RepositoryRunMenu: React.FC<Props> = ({
         disabled={!activeRepo || (!isRunning && !hasUnreadResult && !activeRunConfig?.availableActions?.run)}
         title={
           isRunning
-            ? tr('Laufende Konsole öffnen', 'Open running console')
+            ? t('ui.repositoryRunMenu.openRunningConsole')
             : hasUnreadResult
-              ? tr('Letztes Ergebnis öffnen', 'Open latest result')
-              : tr('Standardbefehl ausführen', 'Run default command')
+              ? t('ui.repositoryRunMenu.openLatestResult')
+              : t('ui.repositoryRunMenu.runDefaultCommand')
         }
       >
         <Play size={16} className={isRunning ? 'spin' : ''} />
-        <span className="topbar-action-label">Run</span>
+        <span className="topbar-action-label">{t('ui.repositoryRunMenu.run')}</span>
       </button>
       <button
         className="icon-btn topbar-action-btn topbar-split-toggle"
         onClick={() => setOpen(!open)}
         disabled={!activeRepo}
-        aria-label={tr('Run-Aktionen öffnen', 'Open run actions')}
-        title={tr('Run-Aktionen öffnen', 'Open run actions')}
+        aria-label={t('ui.repositoryRunMenu.openRunActions')}
+        title={t('ui.repositoryRunMenu.openRunActions')}
       >
         <ChevronDown size={14} />
       </button>

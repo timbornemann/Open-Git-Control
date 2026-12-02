@@ -71,7 +71,7 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
   const repository = useRepositoryContext();
   const workflow = useWorkflowContext();
   const commitEditor = useCommitMessageEditor(repository.activeRepo, repository.selectedCommit, repository.onNavigateToCommit, repository.triggerRefresh);
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const [workingDirectoryCloseRequest, setWorkingDirectoryCloseRequest] = React.useState<(() => void) | null>(null);
   const handleWorkingDirectoryCloseRequestChange = React.useCallback((request: (() => void) | null) => {
     setWorkingDirectoryCloseRequest(() => request);
@@ -115,7 +115,7 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
   const isAnalyticsView = route === 'analytics';
   const isReleaseCreatorView = route === 'releaseCreator';
   const isRepositoryPublicationView = route === 'repositoryPublication';
-  const primaryPaneTitle = getMainPrimaryTitle(route, t, tr);
+  const primaryPaneTitle = getMainPrimaryTitle(route, t);
   const shouldShowPrimaryPaneHeader = hasMainPrimaryHeader(route);
   const lazyPaneFallback = (
     <div
@@ -160,19 +160,19 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
           <span className="pane-header-main-title">{primaryPaneTitle}</span>
           {isSettingsView ? null : isRepositoryPublicationView ? (
             <button className="icon-btn pane-header-nav-btn" onClick={ui.onCloseRepositoryPublication}>
-              {tr('Zurück', 'Back')}
+              {t('ui.mainPrimaryPane.back')}
             </button>
           ) : isReleaseCreatorView ? (
             <button className="icon-btn pane-header-nav-btn" onClick={ui.onCloseReleaseCreator}>
-              {tr('Zurück', 'Back')}
+              {t('ui.mainPrimaryPane.back')}
             </button>
           ) : isSecretScanAllowlistView ? (
             <button className="icon-btn pane-header-nav-btn" onClick={ui.onCloseSecretScanAllowlist}>
-              {tr('Zurück zum Repository', 'Back to repository')}
+              {t('ui.mainPrimaryPane.backToRepository')}
             </button>
           ) : isRunConfigView || isRemoteConfigView ? (
             <button className="icon-btn pane-header-nav-btn" onClick={isRemoteConfigView ? ui.onCloseRemoteConfig : ui.onCloseRunConfig}>
-              {tr('Zurück zum Repository', 'Back to repository')}
+              {t('ui.mainPrimaryPane.backToRepository')}
             </button>
           ) : showRecoveryCenter ? (
             <button data-tutorial="close-recovery" className="icon-btn pane-header-nav-btn" onClick={() => setShowRecoveryCenter(false)}>

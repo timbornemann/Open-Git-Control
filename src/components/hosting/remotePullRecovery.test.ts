@@ -1,3 +1,4 @@
+import { createLanguageTranslations } from '@/i18nCore';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GitRemoteSnapshotDto, GitPullRecoveryDto } from '@/types/remoteTransfers';
 import { RemoteTransferCoordinator, type RemoteTransferContext } from './remoteTransferCoordinator';
@@ -33,7 +34,13 @@ beforeEach(() => {
     if (operation === 'pull') throw new Error(missing);
     return { output: '' };
   });
-  coordinator = new RemoteTransferCoordinator({ getContext: () => context, toast, refresh: vi.fn(), openConfiguration: vi.fn(), tr: (_de, en) => en });
+  coordinator = new RemoteTransferCoordinator({
+    getContext: () => context,
+    toast,
+    refresh: vi.fn(),
+    openConfiguration: vi.fn(),
+    t: createLanguageTranslations('en').t,
+  });
 });
 const start = () => coordinator.start({ repoPath: '/repo', mode: 'pull', pullMode: 'rebase' });
 const calls = (operation: string) => mock.request.mock.calls.filter(([name]) => name === operation);

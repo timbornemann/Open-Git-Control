@@ -66,9 +66,9 @@ export const useRepositoryBranches = ({
   const currentBranch = cached.data?.success ? (/^\((HEAD detached|no branch)/i.test(cachedHead) ? '' : cachedHead) : loadedCurrentBranch;
   const [isCreatingBranch, setIsCreatingBranch] = useState(false);
   const [branchContextMenu, setBranchContextMenu] = useState<BranchContextMenuState>(null);
-  const { t, tr } = useLanguageTranslations(language);
+  const { t } = useLanguageTranslations(language);
 
-  const handleMergeBranch = useRepositoryMergeActions({ activeRepo, currentBranch, branches, runGitCommand, setConfirmDialog, setGitActionToast, tr });
+  const handleMergeBranch = useRepositoryMergeActions({ activeRepo, currentBranch, branches, runGitCommand, setConfirmDialog, setGitActionToast, t });
 
   useLayoutEffect(() => {
     activeRepoRef.current = activeRepo;
@@ -162,7 +162,7 @@ export const useRepositoryBranches = ({
     }
 
     setIsCreatingBranch(false);
-    const created = await runGitCommand(gitClient.buildCreateBranchArgs(name), tr(`Branch "${name}" erstellt.`, `Created branch "${name}".`), undefined, {
+    const created = await runGitCommand(gitClient.buildCreateBranchArgs(name), t('ui.useRepositoryBranches.createdBranchName', { name }), undefined, {
       expectedRepoPath: repoAtStart,
     });
     if (!created || activeRepoRef.current !== repoAtStart) return;
@@ -172,15 +172,12 @@ export const useRepositoryBranches = ({
       if (snapshot.remotes.length)
         setConfirmDialog({
           variant: 'confirm',
-          title: tr('Branch veröffentlichen', 'Publish branch'),
-          message: tr(`Branch „${name}“ wurde lokal erstellt. Jetzt veröffentlichen?`, `Branch "${name}" was created locally. Publish it now?`),
-          contextItems: [{ label: 'Branch', value: name }],
+          title: t('ui.useRepositoryBranches.publishBranch'),
+          message: t('ui.useRepositoryBranches.branchNameWasCreatedLocallyPublishIt', { name }),
+          contextItems: [{ label: t('ui.useRepositoryBranches.branch'), value: name }],
           irreversible: false,
-          consequences: tr(
-            'Die Push-Ziele folgen der Remote-Konfiguration. Der Upstream bleibt unverändert.',
-            'Push targets follow the remote configuration. Upstream tracking stays unchanged.',
-          ),
-          confirmLabel: tr('Branch veröffentlichen', 'Publish branch'),
+          consequences: t('ui.useRepositoryBranches.pushTargetsFollowTheRemoteConfigurationUpstream'),
+          confirmLabel: t('ui.useRepositoryBranches.publishBranch'),
           onConfirm: () => {
             if (activeRepoRef.current !== repoAtStart) return;
             requestRemoteTransfer({ repoPath: repoAtStart, mode: 'push', destinationBranch: name, expectedBranch: name });
@@ -194,10 +191,7 @@ export const useRepositoryBranches = ({
   const handleDeleteBranch = async (branchName: string) => {
     const repoAtStart = activeRepo;
     if (!repoAtStart) return;
-    const protectedMessage = tr(
-      `Der Hauptbranch „${branchName}“ ist vor dem lokalen Löschen geschützt.`,
-      `The primary branch "${branchName}" is protected from local deletion.`,
-    );
+    const protectedMessage = t('ui.useRepositoryBranches.thePrimaryBranchBranchNameIsProtectedFrom', { branchName });
     if (isPrimaryBranchName(branchName) || protectedBranchNames.has(branchName)) {
       setGitActionToast({ msg: protectedMessage, isError: false });
       return;
@@ -207,7 +201,6 @@ export const useRepositoryBranches = ({
         branchName,
         currentBranch,
         t,
-        tr,
         onDelete: async () => {
           if (!gitClient.isAvailable() || activeRepoRef.current !== repoAtStart) return;
           const deleteArgs = gitClient.buildDeleteBranchArgs(branchName);
@@ -216,7 +209,7 @@ export const useRepositoryBranches = ({
           if (activeRepoRef.current !== repoAtStart) return;
           if (result.success) {
             setGitActionToast({
-              msg: tr(`Branch "${branchName}" gelöscht.`, `Deleted branch "${branchName}".`),
+              msg: t('ui.useRepositoryBranches.deletedBranchBranchName', { branchName }),
               isError: false,
             });
             triggerRefresh();
@@ -234,11 +227,10 @@ export const useRepositoryBranches = ({
               buildForceDeleteBranchDialog({
                 branchName,
                 t,
-                tr,
                 onForceDelete: async () => {
                   await runGitCommand(
                     gitClient.buildDeleteBranchArgs(branchName, { force: true }),
-                    tr(`Branch "${branchName}" force-gelöscht.`, `Force-deleted branch "${branchName}".`),
+                    t('ui.useRepositoryBranches.forceDeletedBranchBranchName', { branchName }),
                     undefined,
                     { expectedRepoPath: repoAtStart },
                   );
@@ -249,7 +241,7 @@ export const useRepositoryBranches = ({
           }
 
           setGitActionToast({
-            msg: compactGitError(result.error) || tr(`Branch "${branchName}" konnte nicht gelöscht werden.`, `Could not delete branch "${branchName}".`),
+            msg: compactGitError(result.error) || t('ui.useRepositoryBranches.couldNotDeleteBranchBranchName', { branchName }),
             isError: true,
           });
         },
@@ -264,11 +256,10 @@ export const useRepositoryBranches = ({
       buildRenameBranchDialog({
         oldName,
         t,
-        tr,
         onRename: async (newName) => {
           await runGitCommand(
             gitClient.buildRenameBranchArgs(oldName, newName),
-            tr(`Branch umbenannt: "${oldName}" -> "${newName}".`, `Renamed branch: "${oldName}" -> "${newName}".`),
+            t('ui.useRepositoryBranches.renamedBranchOldNameNewName', { oldName, newName }),
             undefined,
             { expectedRepoPath: repoAtStart },
           );

@@ -70,12 +70,12 @@ function StagingEmptyState({
   isConflictOnly: boolean;
   isFiltering: boolean;
 }) {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   if (isFiltering && !isConflictOnly) {
     if (Object.values(visibleFiles).some((entries) => entries.length > 0)) return null;
     return (
       <p className="staging-empty-search" role="status">
-        {tr('Keine passenden Dateien', 'No matching files')}
+        {t('ui.stagingArea.noMatchingFiles')}
       </p>
     );
   }

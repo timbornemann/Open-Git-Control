@@ -5,9 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseDiff } from '@/utils/diffParser';
 import { DiffContentPane } from './DiffContentPane';
 
-vi.mock('@/i18n', () => ({
-  useI18n: () => ({ t: (key: string) => key, tr: (_de: string, en: string) => en }),
-}));
 vi.mock('@/hooks/useDiffSyntaxHighlighting', () => ({
   useDiffSyntaxHighlighting: () => ({ highlightLine: (value: string) => value }),
 }));

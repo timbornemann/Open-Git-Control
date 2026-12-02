@@ -18,23 +18,17 @@ export const ConflictStructuredView = ({
   isSaving,
   applyConflictChoiceToSelected,
 }: ConflictStructuredViewProps) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
 
   return (
     <div className="conflict-structured-view" data-tutorial="conflict-comparison">
       <div className="conflict-block-header">
         <div className="conflict-block-header-meta">
           <span className="conflict-block-header-title">
-            {tr(
-              `Konfliktblock ${safeSelectedConflictBlockIndex + 1} von ${conflictBlocksCount}`,
-              `Conflict block ${safeSelectedConflictBlockIndex + 1} of ${conflictBlocksCount}`,
-            )}
+            {t('ui.conflictStructuredView.conflictBlockValueOfConflictBlocksCount', { value: safeSelectedConflictBlockIndex + 1, conflictBlocksCount })}
           </span>
           <span className="conflict-block-header-range">
-            {tr(
-              `Zeile ${selectedConflictBlock.startLine} - ${selectedConflictBlock.endLine}`,
-              `Line ${selectedConflictBlock.startLine} - ${selectedConflictBlock.endLine}`,
-            )}
+            {t('ui.conflictStructuredView.lineStartLineEndLine', { startLine: selectedConflictBlock.startLine, endLine: selectedConflictBlock.endLine })}
           </span>
         </div>
       </div>

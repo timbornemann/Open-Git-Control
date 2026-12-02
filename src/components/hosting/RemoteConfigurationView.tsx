@@ -14,19 +14,19 @@ import { ActionRequirement } from '@/components/ui/ActionRequirement';
 import { remoteConfigurationIssue } from './remoteConfigurationValidation';
 
 export function RemoteConfigurationView({ repoPath }: { repoPath: string | null }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const editor = useRemoteConfiguration(repoPath);
   const onPublish = useOptionalUIContext()?.onOpenRepositoryPublication;
   const [addRequest, setAddRequest] = useState<{ repoPath: string; id: number } | null>(null);
   const snapshot = editor.snapshot;
-  const issue = snapshot ? remoteConfigurationIssue(snapshot, editor.preferences, tr) : null;
+  const issue = snapshot ? remoteConfigurationIssue(snapshot, editor.preferences, t) : null;
   const addRemote = () => {
     if (!repoPath || !snapshot || editor.task.busy) return;
     setAddRequest((previous) => ({ repoPath, id: (previous?.id ?? 0) + 1 }));
   };
-  if (!repoPath) return <p className="hosting-empty">{tr('Zuerst ein lokales Repository öffnen.', 'Open a local repository first.')}</p>;
+  if (!repoPath) return <p className="hosting-empty">{t('ui.remoteConfigurationView.openALocalRepositoryFirst')}</p>;
   return (
-    <main className="remote-configuration hosting-workspace" aria-label={tr('Remote-Konfiguration', 'Remote configuration')}>
+    <main className="remote-configuration hosting-workspace" aria-label={t('ui.remoteConfigurationView.remoteConfiguration')}>
       <header className="remote-configuration__heading">
         <div>
           <h1>{repoPath.split(/[\\/]/).pop()}</h1>
@@ -36,23 +36,23 @@ export function RemoteConfigurationView({ repoPath }: { repoPath: string | null 
           <div className="remote-configuration__context">
             <span>
               <GitBranch size={14} aria-hidden="true" />
-              {snapshot.branch || tr('Kein Branch ausgewählt', 'No branch selected')}
+              {snapshot.branch || t('ui.remoteConfigurationView.noBranchSelected')}
             </span>
             <span>
               <Network size={14} aria-hidden="true" />
-              {snapshot.remotes.length} {tr('Remotes', 'remotes')}
+              {snapshot.remotes.length} {t('ui.remoteConfigurationView.remotes')}
             </span>
             <Button icon={<Plus size={14} />} disabled={editor.task.busy} onClick={addRemote}>
-              {tr('Remote hinzufügen', 'Add remote')}
+              {t('ui.remoteConfigurationView.addRemote')}
             </Button>
           </div>
         )}
       </header>
-      <nav className="remote-configuration__navigation" aria-label={tr('Zu einem Abschnitt springen', 'Jump to section')}>
-        <a href="#remote-connections">{tr('Remotes', 'Remotes')}</a>
-        <a href="#remote-transfers">{tr('Synchronisierung', 'Synchronization')}</a>
-        {Boolean(snapshot?.remotes.length) && <a href="#remote-branches">{tr('Branches & Profile', 'Branches & profiles')}</a>}
-        <a href="#remote-hosting">{tr('Hosting-Ziel', 'Hosting target')}</a>
+      <nav className="remote-configuration__navigation" aria-label={t('ui.remoteConfigurationView.jumpToSection')}>
+        <a href="#remote-connections">{t('ui.remoteConfigurationView.remotes2')}</a>
+        <a href="#remote-transfers">{t('ui.remoteConfigurationView.synchronization')}</a>
+        {Boolean(snapshot?.remotes.length) && <a href="#remote-branches">{t('ui.remoteConfigurationView.branchesProfiles')}</a>}
+        <a href="#remote-hosting">{t('ui.remoteConfigurationView.hostingTarget')}</a>
       </nav>
       <div className="remote-configuration__content" aria-busy={editor.task.busy}>
         {snapshot && (
@@ -60,17 +60,12 @@ export function RemoteConfigurationView({ repoPath }: { repoPath: string | null 
             <section id="remote-connections" className="remote-configuration__section">
               <div className="remote-configuration__section-heading">
                 <div>
-                  <h2>{tr('Remotes', 'Remotes')}</h2>
-                  <p>
-                    {tr(
-                      'Ein Remote verbindet dieses Projekt mit einem Git-Repository auf einem Server. Wähle eine Verbindung, um ihre Adresse oder ihren Zugang zu ändern.',
-                      'A remote connects this project to a Git repository on a server. Select a connection to change its address or access.',
-                    )}
-                  </p>
+                  <h2>{t('ui.remoteConfigurationView.remotes2')}</h2>
+                  <p>{t('ui.remoteConfigurationView.aRemoteConnectsThisProjectToA')}</p>
                 </div>
                 {onPublish && (
                   <Button disabled={editor.task.busy} onClick={() => onPublish()}>
-                    {tr('Repository veröffentlichen', 'Publish repository')}
+                    {t('ui.remoteConfigurationView.publishRepository')}
                   </Button>
                 )}
               </div>
@@ -112,13 +107,8 @@ export function RemoteConfigurationView({ repoPath }: { repoPath: string | null 
                 />
               ) : (
                 <section className="remote-configuration__section">
-                  <h2>{tr('Synchronisierung', 'Synchronization')}</h2>
-                  <p>
-                    {tr(
-                      'Füge oben dein erstes Remote hinzu. Danach kannst du hier die Quellen und Ziele für Fetch, Pull und Push festlegen.',
-                      'Add your first remote above. Then choose sources and targets for fetch, pull and push here.',
-                    )}
-                  </p>
+                  <h2>{t('ui.remoteConfigurationView.synchronization')}</h2>
+                  <p>{t('ui.remoteConfigurationView.addYourFirstRemoteAboveThenChoose')}</p>
                   <RemotePullStrategy
                     preferences={editor.preferences}
                     configuration={editor.pullConfiguration}
@@ -133,49 +123,42 @@ export function RemoteConfigurationView({ repoPath }: { repoPath: string | null 
         )}
         {!snapshot && editor.task.busy && (
           <p className="remote-configuration__loading" role="status">
-            {tr('Verbindungen und Einstellungen werden geladen …', 'Loading connections and settings …')}
+            {t('ui.remoteConfigurationView.loadingConnectionsAndSettings')}
           </p>
         )}
       </div>
       <footer className="remote-configuration__footer">
         <div className="remote-configuration__save-status" role="status">
           <strong>
-            {editor.dirty
-              ? tr('Ungespeicherter Entwurf', 'Unsaved draft')
-              : editor.message || tr('Lokale Repository-Einstellungen', 'Local repository settings')}
+            {editor.dirty ? t('ui.remoteConfigurationView.unsavedDraft') : editor.message || t('ui.remoteConfigurationView.localRepositorySettings')}
           </strong>
-          <small>
-            {tr(
-              'Speichert Synchronisierung und Repository-Zuordnungen. Remote-Adressen und Namen werden separat direkt übernommen.',
-              'Saves synchronization and repository bindings. Remote addresses and names are applied separately and immediately.',
-            )}
-          </small>
+          <small>{t('ui.remoteConfigurationView.savesSynchronizationAndRepositoryBindingsRemoteAddresses')}</small>
         </div>
         <div className="hosting-actions">
           <Button icon={<RotateCcw size={14} />} disabled={editor.task.busy || !editor.dirty} onClick={editor.reset}>
-            {tr('Entwurf verwerfen', 'Discard draft')}
+            {t('ui.remoteConfigurationView.discardDraft')}
           </Button>
           <ActionRequirement
             reason={editor.task.busy ? null : issue}
             remedy={
               issue
                 ? {
-                    label: tr('Auswahl prüfen', 'Review selection'),
+                    label: t('ui.remoteConfigurationView.reviewSelection'),
                     onClick: () => document.getElementById('remote-transfers')?.scrollIntoView({ block: 'start' }),
                   }
                 : undefined
             }
           >
             <Button variant="primary" icon={<Save size={14} />} disabled={editor.task.busy || !snapshot} onClick={editor.save}>
-              {tr('Speichern', 'Save')}
+              {t('ui.common.save')}
             </Button>
           </ActionRequirement>
         </div>
         {editor.task.error && (
           <div className="remote-configuration__error" role="alert">
-            <strong>{tr('Die Änderung konnte nicht übernommen werden.', 'The change could not be applied.')}</strong>
+            <strong>{t('ui.remoteConfigurationView.theChangeCouldNotBeApplied')}</strong>
             <details>
-              <summary>{tr('Technische Details', 'Technical details')}</summary>
+              <summary>{t('ui.remoteConfigurationView.technicalDetails')}</summary>
               <p>{editor.task.error}</p>
             </details>
           </div>

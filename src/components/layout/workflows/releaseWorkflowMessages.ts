@@ -1,3 +1,4 @@
+import type { CatalogTranslateFn } from '@/i18n';
 import type { validateGithubReleaseInput } from '@/utils/githubReleaseValidation';
 
 type ReleaseValidation = ReturnType<typeof validateGithubReleaseInput>;
@@ -28,30 +29,27 @@ export const getCreateReleaseErrorMessage = (errorText: string, t: (key: string)
   return errorText || t('generated.components.layout.workflows.usereleaseworkflow.could_not_create_release_7ed5aef0');
 };
 
-export const getReleaseAssetErrorMessage = (errorText: string, tr: (german: string, english: string) => string): string => {
+export const getReleaseAssetErrorMessage = (errorText: string, t: CatalogTranslateFn): string => {
   switch (errorText) {
     case 'RELEASE_ASSET_OWNER_REPOSITORY_REQUIRED':
-      return tr('Owner und Repository sind erforderlich.', 'Owner and repository are required.');
+      return t('ui.releaseWorkflowMessages.ownerAndRepositoryAreRequired');
     case 'RELEASE_ASSET_RELEASE_ID_REQUIRED':
-      return tr('Eine gueltige Release-ID ist erforderlich.', 'A valid release ID is required.');
+      return t('ui.releaseWorkflowMessages.aValidReleaseIdIsRequired');
     case 'RELEASE_ASSET_FILE_PATH_REQUIRED':
-      return tr('Ein Release-Asset muss ausgewaehlt werden.', 'A release asset must be selected.');
+      return t('ui.releaseWorkflowMessages.aReleaseAssetMustBeSelected');
     case 'RELEASE_ASSET_FILE_NOT_AUTHORIZED':
-      return tr('Release-Assets muessen zuvor ueber den Dateidialog ausgewaehlt werden.', 'Release assets must first be selected through the file dialog.');
+      return t('ui.releaseWorkflowMessages.releaseAssetsMustFirstBeSelectedThrough');
     case 'RELEASE_ASSET_TARGET_NOT_AUTHORIZED':
-      return tr('Das Ziel-Release wurde nicht in dieser Repository-Sitzung erstellt.', 'The target release was not created in this repository session.');
+      return t('ui.releaseWorkflowMessages.theTargetReleaseWasNotCreatedIn');
     case 'RELEASE_ASSET_REPOSITORY_NOT_ACTIVE':
-      return tr(
-        'Das zugehoerige Repository ist nicht mehr aktiv. Der Asset-Upload wurde abgebrochen.',
-        'The associated repository is no longer active. The asset upload was cancelled.',
-      );
+      return t('ui.releaseWorkflowMessages.theAssociatedRepositoryIsNoLongerActive');
     case 'RELEASE_ASSET_NAME_REQUIRED':
-      return tr('Der Name des Release-Assets ist erforderlich.', 'A release asset name is required.');
+      return t('ui.releaseWorkflowMessages.aReleaseAssetNameIsRequired');
     case 'RELEASE_ASSET_FILE_NOT_FOUND':
-      return tr('Die Release-Asset-Datei wurde nicht gefunden.', 'The release asset file was not found.');
+      return t('ui.releaseWorkflowMessages.theReleaseAssetFileWasNotFound');
     case 'RELEASE_ASSET_UPLOAD_FAILED':
-      return tr('Release-Asset konnte nicht hochgeladen werden.', 'Could not upload the release asset.');
+      return t('ui.releaseWorkflowMessages.couldNotUploadTheReleaseAsset');
     default:
-      return errorText || tr('Release-Asset konnte nicht hochgeladen werden.', 'Could not upload the release asset.');
+      return errorText || t('ui.releaseWorkflowMessages.couldNotUploadTheReleaseAsset');
   }
 };

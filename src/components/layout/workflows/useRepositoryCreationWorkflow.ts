@@ -10,10 +10,9 @@ type Params = {
   setInputDialog: Dispatch<SetStateAction<InputDialogState | null>>;
   setGitActionToast: (toast: { msg: string; isError: boolean }) => void;
   t: (key: string, variables?: TranslationVariables) => string;
-  tr: (de: string, en: string) => string;
 };
 
-export const useRepositoryCreationWorkflow = ({ cloneRepository, setInputDialog, setGitActionToast, t, tr }: Params) => {
+export const useRepositoryCreationWorkflow = ({ cloneRepository, setInputDialog, setGitActionToast, t }: Params) => {
   const handleCloneByUrl = useCallback(async () => {
     let accounts: HostingConnection[] = [];
     try {
@@ -31,17 +30,15 @@ export const useRepositoryCreationWorkflow = ({ cloneRepository, setInputDialog,
           placeholder: 'https://git.example.org/team/repository.git',
           required: true,
           validate: (value) =>
-            !value.trim() || isCloneSourceLikelyRemote(value.trim())
-              ? null
-              : tr('Bitte eine HTTP-, HTTPS- oder SSH-URL eingeben.', 'Enter an HTTP, HTTPS, or SSH URL.'),
+            !value.trim() || isCloneSourceLikelyRemote(value.trim()) ? null : t('ui.useRepositoryCreationWorkflow.enterAnHttpHttpsOrSshUrl'),
         },
         {
           id: 'connectionId',
-          label: tr('Hosting-Konto', 'Hosting account'),
+          label: t('ui.useRepositoryCreationWorkflow.hostingAccount'),
           type: 'select',
           defaultValue: '',
           options: [
-            { value: '', label: tr('SSH / Git-Zugangsdaten des Systems', 'SSH / system Git credentials') },
+            { value: '', label: t('ui.useRepositoryCreationWorkflow.sshSystemGitCredentials') },
             ...accounts.map((account) => ({ value: account.id, label: `${account.label} · ${account.username ?? account.baseUrl}` })),
           ],
         },
@@ -67,6 +64,6 @@ export const useRepositoryCreationWorkflow = ({ cloneRepository, setInputDialog,
         if (cloned) setGitActionToast({ msg: t('generated.components.layout.useappstate.repository_cloned_successfully_7b3b2cd9'), isError: false });
       },
     });
-  }, [cloneRepository, setGitActionToast, setInputDialog, t, tr]);
+  }, [cloneRepository, setGitActionToast, setInputDialog, t]);
   return { handleCloneByUrl };
 };

@@ -19,31 +19,31 @@ type StagingFileRowProps = {
 };
 
 export function StagingFileRow({ entry, section, index, style, fileOps, isSelected, onInspect, onMoveFocus, onFocusChange }: StagingFileRowProps) {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const descriptionId = useId();
   const staged = section === 'staged';
   const untracked = section === 'untracked';
   const statusCode = staged ? entry.x : entry.y;
   const statusLabels: Record<string, string> = {
-    A: tr('Hinzugefügt', 'Added'),
-    M: tr('Geändert', 'Modified'),
-    D: tr('Gelöscht', 'Deleted'),
-    R: tr('Umbenannt', 'Renamed'),
-    C: tr('Kopiert', 'Copied'),
-    T: tr('Dateityp geändert', 'File type changed'),
-    '?': tr('Unversioniert', 'Untracked'),
+    A: t('ui.stagingFileRow.added'),
+    M: t('ui.stagingFileRow.modified'),
+    D: t('ui.stagingFileRow.deleted'),
+    R: t('ui.stagingFileRow.renamed'),
+    C: t('ui.stagingFileRow.copied'),
+    T: t('ui.stagingFileRow.fileTypeChanged'),
+    '?': t('ui.stagingFileRow.untracked'),
   };
-  const statusLabel = statusLabels[statusCode] ?? tr('Geändert', 'Changed');
+  const statusLabel = statusLabels[statusCode] ?? t('ui.stagingFileRow.changed');
   const partial = !untracked && entry.x !== ' ' && entry.y !== ' ';
-  const otherChanges = staged ? tr('Auch ungestagte Änderungen', 'Also has unstaged changes') : tr('Auch gestagte Änderungen', 'Also has staged changes');
-  const previousPath = entry.originalPath ? tr(`Zuvor ${entry.originalPath}`, `Previously ${entry.originalPath}`) : '';
+  const otherChanges = staged ? t('ui.stagingFileRow.alsoHasUnstagedChanges') : t('ui.stagingFileRow.alsoHasStagedChanges');
+  const previousPath = entry.originalPath ? t('ui.stagingFileRow.previouslyOriginalPath', { originalPath: entry.originalPath }) : '';
   const pathTitle = previousPath ? `${entry.path}\n${previousPath}` : entry.path;
 
   // Git paths use slashes, including on Windows. A backslash can be part of a filename.
   const lastSlash = entry.path.lastIndexOf('/');
   const parentStart = lastSlash > 0 ? entry.path.lastIndexOf('/', lastSlash - 1) + 1 : 0;
   const parentPrefix = entry.path.slice(0, parentStart);
-  const parentName = lastSlash < 0 ? tr('Repository-Stamm', 'Repository root') : entry.path.slice(parentStart, lastSlash + 1);
+  const parentName = lastSlash < 0 ? t('ui.stagingFileRow.repositoryRoot') : entry.path.slice(parentStart, lastSlash + 1);
   const lfsState = fileOps.lfs?.stateFor(entry.path, section);
   const recommendation = lfsState?.recommendation ? fileOps.lfs.recommendationTitle(lfsState) : '';
   const stageLabel = staged

@@ -50,7 +50,7 @@ export const MainTopbar: React.FC<MainTopbarProps> = ({ canShowInspectorPane, sh
   const onStartRepositoryRun = useWorkflowStore((state) => state.onStartRepositoryRun);
   const onStopRepositoryRun = useWorkflowStore((state) => state.onStopRepositoryRun);
   const onOpenRunConsole = useWorkflowStore((state) => state.onOpenRunConsole);
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const isPlannerView = activeTab === 'planner';
   const isGithubView = activeTab === 'github' || activeTab === 'hosting';
   const isLocalReposView = activeTab === 'localRepos';
@@ -88,9 +88,9 @@ export const MainTopbar: React.FC<MainTopbarProps> = ({ canShowInspectorPane, sh
           </div>
           <span className="topbar-repo-title">
             {isAnalyticsView
-              ? tr('Statistik & Analyse', 'Statistics & analytics')
+              ? t('ui.mainTopbar.statisticsAnalytics')
               : isGithubView
-                ? 'Hosting'
+                ? t('ui.mainTopbar.hosting')
                 : isLocalReposView
                   ? t('sidebar.localRepos')
                   : isPlannerView

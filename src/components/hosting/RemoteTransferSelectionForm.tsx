@@ -12,29 +12,13 @@ export function RemoteTransferSelectionForm({
   tags: string[];
   choose: (selection: RemoteTransferSelection, mode: RemoteSelectionMode) => void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [selection, setSelection] = useState(state.selection);
   const [profileId, setProfileId] = useState(state.preferences.activeProfileId ?? '');
   const { intent, snapshot } = state;
-  if (!snapshot || !intent || !snapshot.remotes.length)
-    return (
-      <p>
-        {tr(
-          'Noch keine Remotes eingerichtet. Eine Verbindung auf der Konfigurationsseite ergänzen.',
-          'No remotes configured. Add a connection on the configuration page.',
-        )}
-      </p>
-    );
+  if (!snapshot || !intent || !snapshot.remotes.length) return <p>{t('ui.remoteTransferSelectionForm.noRemotesConfiguredAddAConnectionOn')}</p>;
   const pushing = intent.mode === 'push';
-  if (state.reason === 'no-branch')
-    return (
-      <p className="hosting-error">
-        {tr(
-          'Für Push oder Pull zuerst einen lokalen Branch auschecken. Der aktuelle Stand ist keinem Branch zugeordnet.',
-          'Check out a local branch before pushing or pulling. The current checkout has no branch.',
-        )}
-      </p>
-    );
+  if (state.reason === 'no-branch') return <p className="hosting-error">{t('ui.remoteTransferSelectionForm.checkOutALocalBranchBeforePushing')}</p>;
   const chooseRemote = (remote: string) => {
     const branch =
       intent.mode === 'pull' && state.preferences.pullRemote === remote && state.preferences.pullBranches?.[snapshot.branch]
@@ -49,16 +33,9 @@ export function RemoteTransferSelectionForm({
   return (
     <div className="hosting-form">
       <p>
-        {tr('Aktueller Branch:', 'Current branch:')} <strong>{snapshot.branch || 'HEAD'}</strong>
+        {t('ui.remoteTransferSelectionForm.currentBranch')} <strong>{snapshot.branch || 'HEAD'}</strong>
       </p>
-      {state.reason === 'selection-invalid' && (
-        <p className="hosting-error">
-          {tr(
-            'Die gespeicherte Auswahl wurde durch eine Remote- oder Kontoänderung ungültig. Ziele erneut auswählen.',
-            'A remote or account change invalidated the saved selection. Select the targets again.',
-          )}
-        </p>
-      )}
+      {state.reason === 'selection-invalid' && <p className="hosting-error">{t('ui.remoteTransferSelectionForm.aRemoteOrAccountChangeInvalidatedThe')}</p>}
       {pushing ? (
         <>
           {snapshot.remotes.map((remote) => (
@@ -87,7 +64,7 @@ export function RemoteTransferSelectionForm({
           ))}
           {!intent.constrainedRemoteNames && (
             <label>
-              {tr('Push-Profil', 'Push profile')}
+              {t('ui.remoteTransferSelectionForm.pushProfile')}
               <select
                 value={profileId}
                 onChange={(event) => {
@@ -115,7 +92,7 @@ export function RemoteTransferSelectionForm({
                     });
                 }}
               >
-                <option value="">{tr('Einmalige Auswahl', 'One-time selection')}</option>
+                <option value="">{t('ui.remoteTransferSelectionForm.oneTimeSelection')}</option>
                 {state.preferences.profiles?.map((profile) => (
                   <option key={profile.id} value={profile.id}>
                     {profile.name}
@@ -127,9 +104,9 @@ export function RemoteTransferSelectionForm({
         </>
       ) : (
         <label>
-          {intent.mode === 'pull' ? tr('Pull-Remote', 'Pull remote') : tr('Fetch-Remote', 'Fetch remote')}
+          {intent.mode === 'pull' ? t('ui.remoteTransferSelectionForm.pullRemote') : t('ui.remoteTransferSelectionForm.fetchRemote')}
           <select value={selection.selectedRemoteNames[0] ?? ''} onChange={(event) => chooseRemote(event.target.value)}>
-            <option value="">{tr('Quelle auswählen', 'Select source')}</option>
+            <option value="">{t('ui.remoteTransferSelectionForm.selectSource')}</option>
             {snapshot.remotes.map((remote) => (
               <option key={remote.name}>{remote.name}</option>
             ))}
@@ -138,7 +115,7 @@ export function RemoteTransferSelectionForm({
       )}
       {intent.mode !== 'fetch' && (
         <label>
-          {pushing ? tr('Zielbranch', 'Destination branch') : tr('Remote-Branch', 'Remote branch')}
+          {pushing ? t('ui.remoteTransferSelectionForm.destinationBranch') : t('ui.remoteTransferSelectionForm.remoteBranch')}
           <input
             value={selection.branch}
             disabled={Boolean(intent.destinationBranch)}
@@ -153,7 +130,7 @@ export function RemoteTransferSelectionForm({
         !intent.constrainedRemoteNames &&
         selection.selectedRemoteNames.map((name) => (
           <label key={name}>
-            {tr(`Zielbranch für ${name}`, `Destination branch for ${name}`)}
+            {t('ui.remoteTransferSelectionForm.destinationBranchForName', { name })}
             <input
               value={selection.targetBranches[name] ?? ''}
               placeholder={selection.branch}
@@ -166,7 +143,7 @@ export function RemoteTransferSelectionForm({
         ))}
       {intent.selectTags && (
         <fieldset>
-          <legend>{tr('Tags ausdrücklich auswählen', 'Explicitly select tags')}</legend>
+          <legend>{t('ui.remoteTransferSelectionForm.explicitlySelectTags')}</legend>
           {tags.map((tag) => (
             <label className="hosting-checkbox" key={tag}>
               <input
@@ -187,15 +164,15 @@ export function RemoteTransferSelectionForm({
       <div className="hosting-actions">
         {intent.constrainedRemoteNames ? (
           <button disabled={!valid || state.busy} onClick={() => choose(selection, 'ask')}>
-            {tr('Ausführen', 'Execute')}
+            {t('ui.remoteTransferSelectionForm.execute')}
           </button>
         ) : (
           <>
             <button disabled={!valid || state.busy} onClick={() => choose({ ...selection, ...(pushing ? { profileId: profileId || null } : {}) }, 'remember')}>
-              {tr('Speichern und ausführen', 'Save and execute')}
+              {t('ui.remoteTransferSelectionForm.saveAndExecute')}
             </button>
             <button disabled={!valid || state.busy} onClick={() => choose({ ...selection, ...(pushing ? { profileId: profileId || null } : {}) }, 'ask')}>
-              {tr('Jedes Mal fragen', 'Ask every time')}
+              {t('ui.remoteTransferSelectionForm.askEveryTime')}
             </button>
           </>
         )}

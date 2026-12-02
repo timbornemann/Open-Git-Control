@@ -129,7 +129,7 @@ export const ItemDialog: React.FC<ItemDialogProps> = ({
   isAiCommitGenerating = false,
   workPanel,
 }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const labels = usePlannerLabels();
   const [title, setTitle] = React.useState('');
   const [description, setDescription] = React.useState('');
@@ -258,9 +258,9 @@ export const ItemDialog: React.FC<ItemDialogProps> = ({
               className="planner-btn planner-btn-secondary"
               onClick={() => onCopyAgentPrompt(promptItem)}
               disabled={!canRunAiAction}
-              title={tr('Fertigen Prompt fuer einen Coding-Agent kopieren', 'Copy a ready-to-use prompt for a coding agent')}
+              title={t('ui.plannerDialogs.copyAReadyToUsePromptFor')}
             >
-              <Copy size={14} /> {tr('Agent-Prompt kopieren', 'Copy agent prompt')}
+              <Copy size={14} /> {t('ui.plannerDialogs.copyAgentPrompt')}
             </button>
             {onGenerateCommitMessage && (
               <button
@@ -268,10 +268,9 @@ export const ItemDialog: React.FC<ItemDialogProps> = ({
                 className="planner-btn planner-btn-secondary"
                 onClick={() => onGenerateCommitMessage(commitMessageItem)}
                 disabled={!canRunAiAction || isAiCommitGenerating}
-                title={tr('KI-Commit-Nachricht aus diesem Todo erstellen', 'Create an AI commit message from this todo')}
+                title={t('ui.plannerDialogs.createAnAiCommitMessageFromThis')}
               >
-                <Sparkles size={14} />{' '}
-                {isAiCommitGenerating ? tr('KI erstellt Nachricht...', 'AI is creating message...') : tr('KI-Commit-Nachricht', 'AI commit message')}
+                <Sparkles size={14} /> {isAiCommitGenerating ? t('ui.plannerDialogs.aiIsCreatingMessage') : t('ui.plannerDialogs.aiCommitMessage')}
               </button>
             )}
           </div>

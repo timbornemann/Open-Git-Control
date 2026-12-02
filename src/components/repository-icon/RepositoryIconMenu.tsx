@@ -22,7 +22,7 @@ export function useRepositoryIconMenu() {
   return { open, keyboard, menu: state ? <RepositoryIconMenu state={state} onClose={() => setState(null)} /> : null };
 }
 function RepositoryIconMenu({ state, onClose }: { state: MenuState; onClose: () => void }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ left: state.x, top: state.y });
   useLayoutEffect(() => {
@@ -60,7 +60,7 @@ function RepositoryIconMenu({ state, onClose }: { state: MenuState; onClose: () 
             openRepositoryIconDialog(state.repoPath);
           }}
         >
-          <Image size={14} /> {tr('Repository-Logo …', 'Repository logo …')}
+          <Image size={14} /> {t('ui.repositoryIconMenu.repositoryLogo')}
         </button>
       </div>
     </div>,

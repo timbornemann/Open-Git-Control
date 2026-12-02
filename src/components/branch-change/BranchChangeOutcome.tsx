@@ -6,19 +6,16 @@ import { Button } from '@/components/ui/Button';
 import './branch-change.css';
 
 export function BranchChangeOutcome({ result, onRestore, onConflicts }: { result: BranchChangeResult; onRestore(): void; onConflicts(): void }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const needsReview = Boolean(result.error || result.conflicts.length || (!result.restored && !result.switched));
   const Icon = needsReview ? AlertTriangle : CheckCircle2;
   const status = result.conflicts.length
-    ? tr(
-        'Konflikte beim Wiederherstellen. Löse die betroffenen Dateien; die Sicherung bleibt erhalten.',
-        'Restoration has conflicts. Resolve the affected files; the backup is retained.',
-      )
+    ? t('ui.branchChangeOutcome.restorationHasConflictsResolveTheAffectedFiles')
     : result.restored
-      ? tr('Änderungen und Staging-Zustand wiederhergestellt.', 'Changes and staged state restored.')
+      ? t('ui.branchChangeOutcome.changesAndStagedStateRestored')
       : result.switched && !result.error
-        ? tr('Branch gewechselt. Die Änderungen sind geparkt.', 'Branch switched. Changes are parked.')
-        : tr('Der Vorgang benötigt deine Prüfung. Die Sicherung bleibt erhalten.', 'Review is needed. The backup is retained.');
+        ? t('ui.branchChangeOutcome.branchSwitchedChangesAreParked')
+        : t('ui.branchChangeOutcome.reviewIsNeededTheBackupIsRetained');
   return (
     <div className="branch-change-outcome">
       <p
@@ -34,17 +31,17 @@ export function BranchChangeOutcome({ result, onRestore, onConflicts }: { result
       {result.session && (
         <p className="branch-change-saved-hint">
           <Archive size={15} aria-hidden="true" />
-          {tr('Stash:', 'Stash:')} {result.session.name} <code>{result.session.stashOid?.slice(0, 12)}</code>
+          {t('ui.branchChangeOutcome.stash')} {result.session.name} <code>{result.session.stashOid?.slice(0, 12)}</code>
         </p>
       )}
       {result.error && (
         <p className="branch-change-block" role="status">
-          {branchChangeText(result.error, tr)}
+          {branchChangeText(result.error, t)}
         </p>
       )}
       {(result.session?.currentBranch || result.session?.currentHead) && (
         <p>
-          {tr('Aktuell ausgecheckt:', 'Currently checked out:')} <code>{result.session.currentBranch || result.session.currentHead}</code>
+          {t('ui.branchChangeOutcome.currentlyCheckedOut')} <code>{result.session.currentBranch || result.session.currentHead}</code>
         </p>
       )}
       {result.conflicts.length > 0 && (
@@ -57,13 +54,13 @@ export function BranchChangeOutcome({ result, onRestore, onConflicts }: { result
             ))}
           </ul>
           <Button variant="primary" icon={<Wrench size={14} aria-hidden="true" />} onClick={onConflicts}>
-            {tr('Konflikte lösen', 'Resolve conflicts')}
+            {t('ui.branchChangeOutcome.resolveConflicts')}
           </Button>
         </>
       )}
       {result.session && (
         <Button icon={<RotateCcw size={14} aria-hidden="true" />} onClick={onRestore}>
-          {tr('Wiederherstellung prüfen', 'Review restoration')}
+          {t('ui.branchChangeOutcome.reviewRestoration')}
         </Button>
       )}
     </div>

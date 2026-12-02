@@ -8,7 +8,6 @@ import { useSystemTools } from '@/app/state/systemToolsStore';
 
 const task = vi.hoisted(() => ({ busy: false, run: vi.fn(), cancel: vi.fn(), setError: vi.fn(), error: null }));
 vi.mock('../useHostingTask', () => ({ useHostingTask: () => task }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en }) }));
 const account: HostingConnection = {
   id: 'selected-account',
   provider: 'forgejo',

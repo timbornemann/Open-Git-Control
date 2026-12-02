@@ -24,7 +24,6 @@ vi.mock('@/contexts/AppStateContext', () => ({
   useGitStore: (selector: (value: unknown) => unknown) => selector({ ...mocks.git, onSwitchRepo: mocks.switchRepo, onAddRepo: vi.fn() }),
   useUIStore: (selector: (value: unknown) => unknown) => selector({ setActiveTab: vi.fn() }),
 }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en }) }));
 
 type Page = HostingPage<HostedRepository>;
 function deferred<T>() {

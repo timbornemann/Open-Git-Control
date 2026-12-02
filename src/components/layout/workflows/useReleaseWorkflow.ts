@@ -74,7 +74,7 @@ type Params = {
   setShowReleaseCreator: Dispatch<SetStateAction<boolean>>;
   releaseNotesGenerating: boolean;
   setReleaseNotesGenerating: Dispatch<SetStateAction<boolean>>;
-  releaseNotesLanguage: 'de' | 'en';
+  releaseNotesLanguage: AppLanguage;
   releaseNotesOptions: ReleaseNotesOptions;
   setConfirmDialog: Dispatch<SetStateAction<ConfirmDialogState | null>>;
   setGitActionToast: (toast: Toast) => void;
@@ -109,7 +109,7 @@ export const useReleaseWorkflow = ({
   triggerRefresh,
   language,
 }: Params) => {
-  const { t, tr } = useLanguageTranslations(language);
+  const { t } = useLanguageTranslations(language);
   const generationRef = useRef(0);
   const activeRepoRef = useRef<string | null>(activeRepo);
   const ownerRepoRef = useRef<RepoOwnerRef | null>(ownerRepo);
@@ -376,13 +376,13 @@ export const useReleaseWorkflow = ({
       }
 
       if (releaseNotesGeneratingRef.current) {
-        setReleaseError(tr('Bitte warte, bis die Release-Notes-Generierung abgeschlossen ist.', 'Please wait until release-note generation has finished.'));
+        setReleaseError(t('ui.useReleaseWorkflow.pleaseWaitUntilReleaseNoteGenerationHas'));
         return;
       }
 
       const repoPath = confirmedSnapshot?.repoPath || activeRepoRef.current;
       if (!repoPath) {
-        setReleaseError(tr('Das zugehoerige Repository ist nicht mehr aktiv.', 'The associated repository is no longer active.'));
+        setReleaseError(t('ui.useReleaseWorkflow.theAssociatedRepositoryIsNoLongerActive'));
         return;
       }
       const createParams = confirmedSnapshot?.createParams || buildReleaseCreateParams(releaseForm, ownerRepo, currentBranch, repoPath);
@@ -488,7 +488,7 @@ export const useReleaseWorkflow = ({
           });
           if (!isCurrentGeneration(generation, repoPath)) return false;
           if (!uploadResult.success) {
-            setReleaseError(getReleaseAssetErrorMessage(uploadResult.error || '', tr));
+            setReleaseError(getReleaseAssetErrorMessage(uploadResult.error || '', t));
             setReleaseSuccess(releaseData);
             return false;
           }
@@ -498,7 +498,7 @@ export const useReleaseWorkflow = ({
 
       const performReleaseCreation = async (): Promise<void> => {
         if (!repoPath || !gitClient.isAvailable()) {
-          throw new Error(tr('Das zugehoerige Repository ist nicht mehr aktiv.', 'The associated repository is no longer active.'));
+          throw new Error(t('ui.useReleaseWorkflow.theAssociatedRepositoryIsNoLongerActive'));
         }
         // GitHub writes do not inherently carry a local repository path. Use a
         // cheap main-process authorization barrier immediately before the
@@ -507,7 +507,7 @@ export const useReleaseWorkflow = ({
         const authorization = await gitClient.getRepoOriginUrl(repoPath);
         if (!isCurrentGeneration(generation, repoPath)) return;
         if (!authorization.success) {
-          throw new Error(authorization.error || tr('Das zugehoerige Repository ist nicht mehr aktiv.', 'The associated repository is no longer active.'));
+          throw new Error(authorization.error || t('ui.useReleaseWorkflow.theAssociatedRepositoryIsNoLongerActive'));
         }
 
         let targetInspection = snapshot.targetInspection;
@@ -519,7 +519,7 @@ export const useReleaseWorkflow = ({
           inspectionIdRef.current = target.inspectionId;
           if (target.ahead > 0) {
             if (!target.canPush && !target.canReleaseRemote)
-              throw new Error(target.pushBlockedReason || tr('Kein gültiges Release-Ziel verfügbar.', 'No valid release target is available.'));
+              throw new Error(target.pushBlockedReason || t('ui.useReleaseWorkflow.noValidReleaseTargetIsAvailable'));
             awaitingDecision = true;
             setReleasePhase('awaiting-decision');
             let answered = false;
@@ -530,7 +530,7 @@ export const useReleaseWorkflow = ({
               await handleCreateRelease(true, { ...snapshot, targetInspection: { id: target.inspectionId, mode } });
             };
             setConfirmDialog(
-              releaseTargetDialog(target, `${createParams.owner}/${createParams.repo}`, tr, continueWith, () => {
+              releaseTargetDialog(target, `${createParams.owner}/${createParams.repo}`, t, continueWith, () => {
                 if (answered) return;
                 answered = true;
                 if (!isCurrentGeneration(generation, repoPath)) return;
@@ -565,7 +565,7 @@ export const useReleaseWorkflow = ({
 
         setReleaseSuccess(result.data);
         setGitActionToast({
-          msg: tr(`Release ${result.data.tagName} erstellt.`, `Release ${result.data.tagName} created.`),
+          msg: t('ui.useReleaseWorkflow.releaseTagNameCreated', { tagName: result.data.tagName }),
           isError: false,
         });
         resetReleaseDraft({ clearContext: true, clearSuccess: false });
@@ -603,7 +603,6 @@ export const useReleaseWorkflow = ({
       setReleaseSubmitting,
       setReleaseSuccess,
       t,
-      tr,
       triggerRefresh,
     ],
   );
@@ -616,7 +615,7 @@ export const useReleaseWorkflow = ({
         return;
       }
       if (releaseContextLoadingRef.current) {
-        setReleaseError(tr('Bitte warte, bis der Release-Kontext aktualisiert wurde.', 'Please wait until the release context has refreshed.'));
+        setReleaseError(t('ui.useReleaseWorkflow.pleaseWaitUntilTheReleaseContextHas'));
         return;
       }
 
@@ -636,12 +635,7 @@ export const useReleaseWorkflow = ({
       }
       const effectiveTarget = (releaseForm.targetCommitish || '').trim() || currentBranch;
       if (!releaseContext || releaseContext.commitsTarget !== effectiveTarget) {
-        setReleaseError(
-          tr(
-            'Der Release-Kontext passt nicht mehr zum Ziel. Bitte aktualisiere ihn zuerst.',
-            'The release context no longer matches the target. Refresh it first.',
-          ),
-        );
+        setReleaseError(t('ui.useReleaseWorkflow.theReleaseContextNoLongerMatchesThe'));
         return;
       }
 
@@ -674,7 +668,7 @@ export const useReleaseWorkflow = ({
         const authorization = await gitClient.getRepoOriginUrl(repoPath);
         if (!isCurrentGeneration(generation, repoPath)) return;
         if (!authorization.success) {
-          setReleaseError(authorization.error || tr('Das zugehoerige Repository ist nicht mehr aktiv.', 'The associated repository is no longer active.'));
+          setReleaseError(authorization.error || t('ui.useReleaseWorkflow.theAssociatedRepositoryIsNoLongerActive'));
           return;
         }
 
@@ -696,8 +690,7 @@ export const useReleaseWorkflow = ({
         const usedFallback = result.data.source !== 'ai';
         setGitActionToast({
           msg: usedFallback
-            ? result.data.warning ||
-              tr('KI nicht verfuegbar; deterministische Release Notes wurden erstellt.', 'AI unavailable; deterministic release notes were generated.')
+            ? result.data.warning || t('ui.useReleaseWorkflow.aiUnavailableDeterministicReleaseNotesWereGenerated')
             : t('generated.components.layout.workflows.usereleaseworkflow.ai_release_notes_generated_c784fbf3'),
           isError: usedFallback,
         });
@@ -732,7 +725,6 @@ export const useReleaseWorkflow = ({
       t,
       setReleaseFormState,
       setGitActionToast,
-      tr,
     ],
   );
 
@@ -750,13 +742,13 @@ export const useReleaseWorkflow = ({
   }, []);
 
   const openReleaseCreator = useCallback(() => {
-    requestWorkingDirectoryNavigation({ kind: 'view', label: 'release' }, () => {
+    requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useReleaseWorkflow.release') }, () => {
       setActiveTab('repo');
       setReleaseSubmitting(false);
       resetReleaseDraft({ clearContext: true, clearSuccess: true });
       setShowReleaseCreator(true);
     });
-  }, [resetReleaseDraft, setActiveTab, setReleaseSubmitting, setShowReleaseCreator]);
+  }, [resetReleaseDraft, setActiveTab, setReleaseSubmitting, setShowReleaseCreator, t]);
 
   const closeReleaseCreator = useCallback(() => {
     submissionBusyRef.current = false;

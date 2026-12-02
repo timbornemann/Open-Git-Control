@@ -67,29 +67,29 @@ export const getMainPrimaryRoute = ({
   return 'graph';
 };
 
-export const getMainPrimaryTitle = (route: MainPrimaryRoute, t: Translate, tr: (de: string, en: string) => string): string => {
+export const getMainPrimaryTitle = (route: MainPrimaryRoute, t: Translate): string => {
   switch (route) {
     case 'analytics':
-      return tr('Statistik & Analyse', 'Statistics & analytics');
+      return t('ui.mainPrimaryRoute.statisticsAnalytics');
     case 'settings':
       return t('generated.components.layout.main.mainprimarypane.settings_c6256784');
     case 'runConfig':
-      return tr('Run-Konfiguration', 'Run configuration');
+      return t('ui.mainPrimaryRoute.runConfiguration');
     case 'secretScanAllowlist':
-      return tr('Secret-Scan-Allowlist', 'Secret-scan allowlist');
+      return t('ui.mainPrimaryRoute.secretScanAllowlist');
     case 'remoteConfig':
-      return tr('Remote-Konfiguration', 'Remote configuration');
+      return t('ui.mainPrimaryRoute.remoteConfiguration');
     case 'releaseCreator':
-      return tr('Release erstellen', 'Create release');
+      return t('ui.mainPrimaryRoute.createRelease');
     case 'repositoryPublication':
-      return tr('Repository veröffentlichen', 'Publish repository');
+      return t('ui.mainPrimaryRoute.publishRepository');
     case 'recovery':
       return t('generated.components.layout.main.mainprimarypane.recovery_center_0adebec8');
     case 'conflict':
       return t('generated.components.layout.main.mainprimarypane.conflict_resolver_1f790ac5');
     case 'diff':
     case 'file':
-      return tr('Datei-Viewer', 'File viewer');
+      return t('ui.mainPrimaryRoute.fileViewer');
     default:
       return '';
   }

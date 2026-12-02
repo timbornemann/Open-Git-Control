@@ -5,34 +5,26 @@ import { useI18n } from '@/i18n';
 import { actionRowClass, hintClass, SettingsSection, type SettingsSectionProps } from './SettingsSectionPrimitives';
 
 export const SettingsFeedbackSection = ({ variant }: SettingsSectionProps) => {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const feedback = useFeedbackReport();
   const content = (
     <>
-      <p className={hintClass(variant)}>
-        {tr(
-          'Melde Fehler, Ideen oder Fragen direkt an das öffentliche Open-Git-Control-Repository auf GitHub.',
-          'Send bugs, ideas, or questions directly to the public Open-Git-Control repository on GitHub.',
-        )}
-      </p>
+      <p className={hintClass(variant)}>{t('ui.settingsFeedbackSection.sendBugsIdeasOrQuestionsDirectlyTo')}</p>
       <div className={`${actionRowClass(variant)} feedback-settings-actions`}>
         <Button icon={<Bug size={13} />} onClick={() => feedback.openManualReport('bug')}>
-          {tr('Fehler melden', 'Report bug')}
+          {t('ui.settingsFeedbackSection.reportBug')}
         </Button>
         <Button icon={<Lightbulb size={13} />} onClick={() => feedback.openManualReport('feature')}>
-          {tr('Idee vorschlagen', 'Suggest idea')}
+          {t('ui.settingsFeedbackSection.suggestIdea')}
         </Button>
         <Button icon={<HelpCircle size={13} />} onClick={() => feedback.openManualReport('question')}>
-          {tr('Frage stellen', 'Ask question')}
+          {t('ui.settingsFeedbackSection.askQuestion')}
         </Button>
       </div>
       <p className={hintClass(variant)}>
         {feedback.capability?.directSubmissionAvailable
-          ? tr('Direkte Meldungen sind über die aktive GitHub.com-Sitzung verfügbar.', 'Direct reports are available through the active GitHub.com session.')
-          : tr(
-              'Ohne aktive GitHub.com-Sitzung werden Meldungen als vorausgefülltes Browserformular geöffnet.',
-              'Without an active GitHub.com session, reports open as a prefilled browser form.',
-            )}
+          ? t('ui.settingsFeedbackSection.directReportsAreAvailableThroughTheActive')
+          : t('ui.settingsFeedbackSection.withoutAnActiveGitHubComSessionReports')}
       </p>
     </>
   );

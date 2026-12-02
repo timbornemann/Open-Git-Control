@@ -52,12 +52,10 @@ export const ConflictResolverHeader = ({
   onCherryPickContinue,
   onCherryPickAbort,
 }: ConflictResolverHeaderProps) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const conflictCountTitle = t('generated.components.staging_area.conflictresolverpanel.conflict_blocks_in_visible_files_not_only_file_count_47a797f8');
-  const visibleFilesLabel = tr(
-    `${visibleConflictCount} Datei${visibleConflictCount !== 1 ? 'en' : ''}`,
-    `${visibleConflictCount} file${visibleConflictCount !== 1 ? 's' : ''}`,
-  );
+  const visibleFilesLabel =
+    visibleConflictCount !== 1 ? t('ui.conflictResolverHeader.visibleConflictCountFiles', { visibleConflictCount }) : t('ui.conflictResolverHeader.n1File');
 
   const operationActions =
     showOperationActions && (onMergeContinue || onRebaseContinue || onCherryPickContinue) ? (
@@ -176,13 +174,10 @@ export const ConflictResolverHeader = ({
             {isStructuredConflictViewLocked
               ? t('generated.components.staging_area.conflictresolverpanel.manual_marker_editing_detected_comparison_temporarily_pa_e67c6165')
               : activeConflictFileIndex >= 0
-                ? tr(`Datei ${activeConflictFileIndex + 1} von ${conflictPathsCount}`, `File ${activeConflictFileIndex + 1} of ${conflictPathsCount}`)
+                ? t('ui.conflictResolverHeader.fileValueOfConflictPathsCount', { value: activeConflictFileIndex + 1, conflictPathsCount })
                 : t('generated.components.staging_area.conflictresolverpanel.file_968af4e2')}
             {!isStructuredConflictViewLocked && conflictBlocksCount > 0
-              ? tr(
-                  ` - Block ${safeSelectedConflictBlockIndex + 1} von ${conflictBlocksCount}`,
-                  ` - Block ${safeSelectedConflictBlockIndex + 1} of ${conflictBlocksCount}`,
-                )
+              ? t('ui.conflictResolverHeader.blockValueOfConflictBlocksCount', { value: safeSelectedConflictBlockIndex + 1, conflictBlocksCount })
               : !isStructuredConflictViewLocked
                 ? t('generated.components.staging_area.conflictresolverpanel.no_conflict_markers_in_this_file_58c4dc70')
                 : ''}

@@ -101,14 +101,17 @@ describe('ItemDialog', () => {
 
     await act(async () => {
       root.render(
-        createElement(ItemDialog, {
-          open: true,
-          item,
-          busy: false,
-          onClose: vi.fn(),
-          onSubmit: vi.fn(),
-          onCopyAgentPrompt,
-          onGenerateCommitMessage,
+        createElement(I18nProvider, {
+          language: 'de',
+          children: createElement(ItemDialog, {
+            open: true,
+            item,
+            busy: false,
+            onClose: vi.fn(),
+            onSubmit: vi.fn(),
+            onCopyAgentPrompt,
+            onGenerateCommitMessage,
+          }),
         }),
       );
     });
@@ -131,13 +134,16 @@ describe('ItemDialog', () => {
   it('does not render the commit action when no repository action is supplied', async () => {
     await act(async () => {
       root.render(
-        createElement(ItemDialog, {
-          open: true,
-          item,
-          busy: false,
-          onClose: vi.fn(),
-          onSubmit: vi.fn(),
-          onCopyAgentPrompt: vi.fn(),
+        createElement(I18nProvider, {
+          language: 'de',
+          children: createElement(ItemDialog, {
+            open: true,
+            item,
+            busy: false,
+            onClose: vi.fn(),
+            onSubmit: vi.fn(),
+            onCopyAgentPrompt: vi.fn(),
+          }),
         }),
       );
     });

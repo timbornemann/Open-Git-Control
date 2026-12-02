@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { I18nProvider } from '@/i18n';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +21,7 @@ describe('repository activity rail', () => {
   const closeRunConfig = vi.fn();
   const toggleSidebar = vi.fn();
   const toast = vi.fn();
-  const render = () => act(async () => root.render(createElement(RepositoryActivityRail)));
+  const render = () => act(async () => root.render(createElement(I18nProvider, { language: 'de', children: createElement(RepositoryActivityRail) })));
   const buttons = () => [...host.querySelectorAll<HTMLButtonElement>('button')];
   const click = (index = 0) => act(async () => buttons()[index].click());
 

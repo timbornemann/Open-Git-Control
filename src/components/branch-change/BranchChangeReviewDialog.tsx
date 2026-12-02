@@ -16,11 +16,11 @@ import { BranchChangeChoices, BranchChangeGuide, BranchChangeFilesHeading, Branc
 import './branch-change.css';
 
 export function BranchChangeReviewDialog({ dialog, onChanged, onWorktree }: { dialog: Dialog; onChanged(): void; onWorktree(path: string): void }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openConflict = useWorkflowStore((state) => state.onOpenConflictResolverForPath);
   const [inspection, setInspection] = useState(dialog.inspection);
   const [step, setStep] = useState(0);
-  const [name, setName] = useState(inspection.suggestedName.replace(/^Branch switch:/, tr('Branchwechsel:', 'Branch switch:')));
+  const [name, setName] = useState(inspection.suggestedName.replace(/^Branch switch:/, t('ui.branchChangeReviewDialog.branchSwitch')));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const activity = useBranchChangeProgress(inspection.repoPath, dialog.id);
@@ -83,7 +83,7 @@ export function BranchChangeReviewDialog({ dialog, onChanged, onWorktree }: { di
   };
   const restore = Boolean(inspection.session);
   const blocked = Boolean(inspection.blocks.length);
-  const labels = branchChangeLabels(restore, step, busy, Boolean(result), tr);
+  const labels = branchChangeLabels(restore, step, busy, Boolean(result), t);
   return (
     <DialogFrame
       open
@@ -97,14 +97,14 @@ export function BranchChangeReviewDialog({ dialog, onChanged, onWorktree }: { di
       confirmLabel={labels.confirm}
       confirmDisabled={busy || blocked || (!restore && step === 1 && !name.trim())}
       onSecondaryAction={!result && !busy && !blocked && step === 1 && !restore ? () => void run('park') : undefined}
-      secondaryActionLabel={tr('Parken und wechseln', 'Park and switch')}
+      secondaryActionLabel={t('ui.branchChangeReviewDialog.parkAndSwitch')}
       secondaryActionDisabled={!name.trim()}
     >
       <div className="branch-change" aria-busy={busy} data-branch-change-mode={restore ? 'restore' : 'switch'}>
         <BranchChangeGuide inspection={inspection} step={step} finished={Boolean(result)} />
         {restore && Boolean(dialog.alternatives && dialog.alternatives.length > 1) && !result && (
           <label>
-            {tr('Geparkte Änderungen auswählen', 'Choose parked changes')}
+            {t('ui.branchChangeReviewDialog.chooseParkedChanges')}
             <select
               disabled={busy}
               value={inspection.session?.id}
@@ -130,10 +130,10 @@ export function BranchChangeReviewDialog({ dialog, onChanged, onWorktree }: { di
           </label>
         )}
         {busy && <BranchChangeProgressView activity={activity} />}
-        {error && <p role="alert">{branchChangeText(error, tr)}</p>}
+        {error && <p role="alert">{branchChangeText(error, t)}</p>}
         {inspection.blocks.map((block) => (
           <p className="branch-change-block" role="status" key={block}>
-            {branchChangeText(block, tr)}
+            {branchChangeText(block, t)}
           </p>
         ))}
         {Boolean(inspection.conflicts?.length) && (
@@ -144,7 +144,7 @@ export function BranchChangeReviewDialog({ dialog, onChanged, onWorktree }: { di
               openConflict?.(inspection.conflicts![0]);
             }}
           >
-            {tr('Konflikte lösen', 'Resolve conflicts')}
+            {t('ui.branchChangeReviewDialog.resolveConflicts')}
           </button>
         )}
         {inspection.occupiedWorktree && (
@@ -157,7 +157,7 @@ export function BranchChangeReviewDialog({ dialog, onChanged, onWorktree }: { di
                 onWorktree(inspection.occupiedWorktree!);
               }}
             >
-              {tr('Zum Worktree wechseln', 'Switch to worktree')}
+              {t('ui.branchChangeReviewDialog.switchToWorktree')}
             </button>
           </p>
         )}
@@ -208,7 +208,7 @@ export function BranchChangeReviewDialog({ dialog, onChanged, onWorktree }: { di
                       .finally(() => setBusy(false));
                   }}
                 />
-                {tr('Arbeitsstand geprüft; erneute Wiederherstellung ausdrücklich erlauben', 'Working state reviewed; explicitly allow another restoration')}
+                {t('ui.branchChangeReviewDialog.workingStateReviewedExplicitlyAllowAnotherRestoration')}
               </label>
             )}
             {step === 0 || restore ? (
@@ -220,7 +220,7 @@ export function BranchChangeReviewDialog({ dialog, onChanged, onWorktree }: { di
               <>
                 <BranchChangeChoices />
                 <label className="branch-change-name">
-                  <strong>{tr('Name der Sicherung', 'Backup name')}</strong>
+                  <strong>{t('ui.branchChangeReviewDialog.backupName')}</strong>
                   <input
                     ref={nameRef}
                     data-tutorial="branch-change-name"
@@ -229,7 +229,7 @@ export function BranchChangeReviewDialog({ dialog, onChanged, onWorktree }: { di
                     onChange={(event) => setName(event.target.value)}
                     disabled={busy}
                   />
-                  <small>{tr('Unter diesem Namen findest du den Stash später wieder.', 'Use this name to find the stash later.')}</small>
+                  <small>{t('ui.branchChangeReviewDialog.useThisNameToFindTheStash')}</small>
                 </label>
               </>
             )}
@@ -243,7 +243,7 @@ export function BranchChangeReviewDialog({ dialog, onChanged, onWorktree }: { di
                   disabled={busy}
                   onClick={() => setStep(0)}
                 >
-                  {tr('Zurück zur Prüfung', 'Back to review')}
+                  {t('ui.branchChangeReviewDialog.backToReview')}
                 </Button>
               )}
               <Button
@@ -253,7 +253,7 @@ export function BranchChangeReviewDialog({ dialog, onChanged, onWorktree }: { di
                 disabled={busy}
                 onClick={() => void review()}
               >
-                {tr('Erneut prüfen', 'Review again')}
+                {t('ui.branchChangeReviewDialog.reviewAgain')}
               </Button>
             </div>
           </>

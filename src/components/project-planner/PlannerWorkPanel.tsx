@@ -36,7 +36,7 @@ export function PlannerWorkPanel({
   onSetup(): void;
   onItemChanged(item: PlannerItem): void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const navigate = useGitStore((state) => state.onNavigateToCommit);
   const branch = activePlannerBranch(item);
   const { details, busy, loading, error, refresh, update, activateAfterPr } = usePlannerWorkDetails(repoPath, item, onItemChanged);
@@ -71,7 +71,7 @@ export function PlannerWorkPanel({
       />
     );
   return (
-    <section className="planner-work planner-work-overview planner-dialog-form" aria-label={tr('Aufgabe und Git', 'Task and Git')} aria-busy={busy || loading}>
+    <section className="planner-work planner-work-overview planner-dialog-form" aria-label={t('ui.plannerWorkPanel.taskAndGit')} aria-busy={busy || loading}>
       <h3 ref={headingRef} tabIndex={-1} className="planner-work-title">
         {item.title}
       </h3>
@@ -89,10 +89,7 @@ export function PlannerWorkPanel({
       <PlannerWorkCompletion item={item} details={details} busy={busy} onResume={() => void update({ action: 'automation', paused: false })} />
       {details?.branchMissing && (
         <p className="planner-work-notice" role="status">
-          {tr(
-            'Der Branch fehlt lokal. Verlauf und Links bleiben erhalten. Einen Ersatzbranch kannst du in den Optionen zuordnen.',
-            'The branch is missing locally. History and links are preserved. Assign a replacement in the options.',
-          )}
+          {t('ui.plannerWorkPanel.theBranchIsMissingLocallyHistoryAnd')}
         </p>
       )}
       {(error || details?.error) && (
@@ -100,25 +97,27 @@ export function PlannerWorkPanel({
           {error || details?.error}
         </p>
       )}
-      {loading && <p role="status">{tr('Gespeicherten Verlauf laden …', 'Loading saved history …')}</p>}
+      {loading && <p role="status">{t('ui.plannerWorkPanel.loadingSavedHistory')}</p>}
       {branch && (
         <>
           <div className="planner-work-refresh">
             <span className="planner-work-muted">
               {details?.checkedAt
-                ? tr('Stand:', 'As of:') + ' ' + new Date(details.checkedAt).toLocaleString()
-                : tr('Gespeicherte Verknüpfungen', 'Saved references')}
+                ? t('ui.plannerWorkPanel.asOf') + ' ' + new Date(details.checkedAt).toLocaleString()
+                : t('ui.plannerWorkPanel.savedReferences')}
             </span>
             <button type="button" className="planner-btn planner-btn-secondary" disabled={busy} onClick={() => void refresh()}>
               <RefreshCw size={13} />
-              {busy ? tr('Aktualisieren …', 'Refreshing …') : tr('Aktualisieren', 'Refresh')}
+              {busy ? t('ui.plannerWorkPanel.refreshing') : t('ui.common.refresh')}
             </button>
           </div>
           <details className="planner-work-disclosure">
             <summary>
-              {tr('Commits und PR-Verknüpfungen', 'Commits and PR links')}{' '}
+              {t('ui.plannerWorkPanel.commitsAndPrLinks')}{' '}
               <span className="planner-work-muted">
-                · {tr('Commits', 'Commits')} ({details?.commits.filter((entry) => entry.state === 'current').length || 0}) · PRs ({refs.length})
+                · {t('ui.plannerWorkPanel.commits')} ({details?.commits.filter((entry) => entry.state === 'current').length || 0}
+                {t('ui.plannerWorkPanel.prs')}
+                {refs.length})
               </span>
             </summary>
             <PlannerWorkHistory details={details} onOpen={openCommit} />

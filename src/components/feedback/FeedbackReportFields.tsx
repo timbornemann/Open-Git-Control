@@ -9,27 +9,21 @@ import type { FeedbackReportDraft } from './useFeedbackReportDraft';
 type Props = { draft: FeedbackReportDraft; disabled: boolean; initialFocusRef: RefObject<HTMLTextAreaElement> };
 
 export function FeedbackReportFields({ draft, disabled, initialFocusRef }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const message =
     draft.category === 'bug'
       ? {
-          label: tr('Was ist passiert?', 'What happened?'),
-          placeholder: tr(
-            'Beschreibe den Fehler. Wenn möglich: Was hast du gemacht und was sollte stattdessen passieren?',
-            'Describe the bug. If possible, mention what you did and what you expected to happen.',
-          ),
+          label: t('ui.feedbackReportFields.whatHappened'),
+          placeholder: t('ui.feedbackReportFields.describeTheBugIfPossibleMentionWhat'),
         }
       : draft.category === 'feature'
         ? {
-            label: tr('Deine Idee', 'Your idea'),
-            placeholder: tr('Was wünschst du dir oder was könnte einfacher sein?', 'What would you like to see, or what could be easier?'),
+            label: t('ui.feedbackReportFields.yourIdea'),
+            placeholder: t('ui.feedbackReportFields.whatWouldYouLikeToSeeOr'),
           }
         : {
-            label: tr('Deine Frage', 'Your question'),
-            placeholder: tr(
-              'Was möchtest du wissen? Falls hilfreich, beschreibe kurz, was du gerade versuchst.',
-              'What would you like to know? If helpful, briefly describe what you are trying to do.',
-            ),
+            label: t('ui.feedbackReportFields.yourQuestion'),
+            placeholder: t('ui.feedbackReportFields.whatWouldYouLikeToKnowIf'),
           };
   const extra = (field: keyof typeof draft.details, label: string) => (
     <ReportTextarea key={field} label={label} value={draft.details[field]} onChange={(value) => draft.changeDetail(field, value)} disabled={disabled} />
@@ -38,7 +32,7 @@ export function FeedbackReportFields({ draft, disabled, initialFocusRef }: Props
   return (
     <div className="feedback-report-form">
       <SegmentedControl
-        ariaLabel={tr('Meldeart', 'Report type')}
+        ariaLabel={t('ui.feedbackReportFields.reportType')}
         value={draft.category}
         onChange={draft.setCategory}
         disabled={disabled}
@@ -48,7 +42,7 @@ export function FeedbackReportFields({ draft, disabled, initialFocusRef }: Props
             label: (
               <>
                 <Bug size={14} aria-hidden="true" />
-                {tr('Fehler', 'Bug')}
+                {t('ui.feedbackReportFields.bug')}
               </>
             ),
           },
@@ -57,7 +51,7 @@ export function FeedbackReportFields({ draft, disabled, initialFocusRef }: Props
             label: (
               <>
                 <Lightbulb size={14} aria-hidden="true" />
-                {tr('Idee', 'Idea')}
+                {t('ui.feedbackReportFields.idea')}
               </>
             ),
           },
@@ -66,7 +60,7 @@ export function FeedbackReportFields({ draft, disabled, initialFocusRef }: Props
             label: (
               <>
                 <HelpCircle size={14} aria-hidden="true" />
-                {tr('Frage', 'Question')}
+                {t('ui.feedbackReportFields.question')}
               </>
             ),
           },
@@ -87,26 +81,23 @@ export function FeedbackReportFields({ draft, disabled, initialFocusRef }: Props
         />
       </label>
       <p className="feedback-report-hint" id="feedback-report-message-help">
-        {tr(
-          'Ein Text genügt. Der Titel entsteht automatisch; vor dem Senden kannst du alles prüfen.',
-          'One text is enough. The title is created automatically; you can review everything before sending.',
-        )}
+        {t('ui.feedbackReportFields.oneTextIsEnoughTheTitleIs')}
       </p>
       <details className="feedback-report-details">
-        <summary>{tr('Weitere Angaben (optional)', 'More details (optional)')}</summary>
+        <summary>{t('ui.feedbackReportFields.moreDetailsOptional')}</summary>
         <div className="feedback-report-extra-fields">
           <label className="dialog-field">
-            <span>{tr('Eigener Titel', 'Custom title')}</span>
+            <span>{t('ui.feedbackReportFields.customTitle')}</span>
             <input
               value={draft.details.title}
               maxLength={FEEDBACK_TITLE_MAX}
               disabled={disabled}
-              placeholder={tr('Automatisch aus der ersten Textzeile', 'Automatically taken from the first line')}
+              placeholder={t('ui.feedbackReportFields.automaticallyTakenFromTheFirstLine')}
               onChange={(event) => draft.changeDetail('title', event.target.value)}
             />
           </label>
           <label className="dialog-field">
-            <span>{tr('Betroffener Bereich', 'Affected area')}</span>
+            <span>{t('ui.feedbackReportFields.affectedArea')}</span>
             <select value={draft.area} disabled={disabled} onChange={(event) => draft.setArea(event.target.value as FeedbackReportAreaDto)}>
               {FEEDBACK_REPORT_AREAS.map((option) => (
                 <option key={option} value={option}>
@@ -117,21 +108,21 @@ export function FeedbackReportFields({ draft, disabled, initialFocusRef }: Props
           </label>
           {draft.category === 'bug' && (
             <>
-              {extra('steps', tr('Schritte zum Reproduzieren', 'Steps to reproduce'))}
-              {extra('expected', tr('Erwartetes Verhalten', 'Expected behavior'))}
+              {extra('steps', t('ui.feedbackReportFields.stepsToReproduce'))}
+              {extra('expected', t('ui.feedbackReportFields.expectedBehavior'))}
             </>
           )}
           {draft.category === 'feature' && (
             <>
-              {extra('desiredWorkflow', tr('Gewünschter Ablauf', 'Desired workflow'))}
-              {extra('proposal', tr('Lösungsvorschlag', 'Proposed solution'))}
-              {extra('value', tr('Nutzen', 'User value'))}
+              {extra('desiredWorkflow', t('ui.feedbackReportFields.desiredWorkflow'))}
+              {extra('proposal', t('ui.feedbackReportFields.proposedSolution'))}
+              {extra('value', t('ui.feedbackReportFields.userValue'))}
             </>
           )}
           {draft.category === 'question' && (
             <>
-              {extra('context', tr('Kontext', 'Context'))}
-              {extra('tried', tr('Bereits versucht', 'Already tried'))}
+              {extra('context', t('ui.feedbackReportFields.context'))}
+              {extra('tried', t('ui.feedbackReportFields.alreadyTried'))}
             </>
           )}
         </div>
@@ -145,19 +136,14 @@ export function FeedbackReportFields({ draft, disabled, initialFocusRef }: Props
               disabled={disabled}
               onChange={(event) => draft.setIncludeDiagnostics(event.target.checked)}
             />
-            {tr('Diagnoseinformationen anhängen', 'Attach diagnostics')}
+            {t('ui.feedbackReportFields.attachDiagnostics')}
           </label>
           {draft.includeDiagnostics && (
             <>
-              <p className="feedback-report-hint">
-                {tr(
-                  'Kann lokale Pfade und Repository-Namen enthalten. Du kannst die Daten hier prüfen und bearbeiten.',
-                  'May contain local paths and repository names. You can review and edit the data here.',
-                )}
-              </p>
+              <p className="feedback-report-hint">{t('ui.feedbackReportFields.mayContainLocalPathsAndRepositoryNames')}</p>
               {draft.diagnostics.status === 'loading' && (
                 <p className="feedback-report-hint" role="status">
-                  {tr('Diagnose wird geladen …', 'Loading diagnostics …')}
+                  {t('ui.feedbackReportFields.loadingDiagnostics')}
                 </p>
               )}
               {draft.diagnostics.status === 'error' && (
@@ -167,19 +153,19 @@ export function FeedbackReportFields({ draft, disabled, initialFocusRef }: Props
                   </p>
                   <div className="feedback-report-diagnostics-actions">
                     <Button size="xs" variant="ghost" onClick={draft.diagnostics.retry} disabled={disabled}>
-                      {tr('Erneut laden', 'Retry')}
+                      {t('ui.feedbackReportFields.retry')}
                     </Button>
                     <Button size="xs" variant="ghost" onClick={() => draft.setIncludeDiagnostics(false)} disabled={disabled}>
-                      {tr('Ohne Diagnose fortfahren', 'Continue without diagnostics')}
+                      {t('ui.feedbackReportFields.continueWithoutDiagnostics')}
                     </Button>
                   </div>
                 </>
               )}
               {draft.diagnostics.status === 'ready' && (
                 <details className="feedback-report-details">
-                  <summary>{tr('Diagnose ansehen und bearbeiten', 'View and edit diagnostics')}</summary>
+                  <summary>{t('ui.feedbackReportFields.viewAndEditDiagnostics')}</summary>
                   <ReportTextarea
-                    label={tr('Diagnosebericht', 'Diagnostics report')}
+                    label={t('ui.feedbackReportFields.diagnosticsReport')}
                     value={draft.diagnostics.value}
                     onChange={draft.diagnostics.edit}
                     rows={8}

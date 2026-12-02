@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n';
 import React, { useEffect, useRef } from 'react';
 import { indentWithTab } from '@codemirror/commands';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
@@ -136,6 +137,7 @@ export const WorkingDirectoryCodeEditor: React.FC<Props> = ({
   onSelectionChange,
   position,
 }) => {
+  const { t } = useI18n();
   const shortcuts = useKeyboardShortcuts();
   const saveBindingRef = useRef(getShortcutBinding('saveFile', shortcuts));
   saveBindingRef.current = getShortcutBinding('saveFile', shortcuts);
@@ -245,5 +247,12 @@ export const WorkingDirectoryCodeEditor: React.FC<Props> = ({
     viewRef.current?.dispatch({ effects: readOnlyCompartmentRef.current.reconfigure([EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)]) });
   }, [readOnly]);
 
-  return <div data-tutorial="file-editor" ref={hostRef} className="working-file-viewer__code-editor" aria-label={`Code editor for ${path}`} />;
+  return (
+    <div
+      data-tutorial="file-editor"
+      ref={hostRef}
+      className="working-file-viewer__code-editor"
+      aria-label={t('ui.workingDirectoryCodeEditor.codeEditorForPath', { path })}
+    />
+  );
 };

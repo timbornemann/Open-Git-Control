@@ -22,9 +22,6 @@ vi.mock('@/hooks/useAppToast', () => ({
 vi.mock('@/utils/clipboard', () => ({
   copyTextToClipboard: copyTextToClipboardMock,
 }));
-vi.mock('@/i18n', () => ({
-  useI18n: () => ({ tr: (_german: string, english: string) => english }),
-}));
 
 describe('WorkingDirectoryFileTools', () => {
   let root: Root | null = null;

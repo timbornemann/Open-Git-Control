@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { I18nProvider } from '@/i18n';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -34,20 +35,23 @@ describe('RepoList context menu', () => {
   it('opens a repository folder from the right-click menu without selecting it', async () => {
     await act(async () => {
       root.render(
-        createElement(RepoList, {
-          openRepos: ['C:/Repos/Example'],
-          isRestoringRepos: false,
-          repoMeta: {},
-          sortBy: 'lastOpenedDesc',
-          onSortChange: vi.fn(),
-          activeRepo: null,
-          onSwitchRepo: vi.fn(),
-          onCloseRepo: vi.fn(),
-          onOpenFolder: vi.fn(),
-          onCloneByUrl: vi.fn(),
-          onTogglePin: vi.fn(),
-          collapsed: false,
-          onToggleCollapsed: vi.fn(),
+        createElement(I18nProvider, {
+          language: 'de',
+          children: createElement(RepoList, {
+            openRepos: ['C:/Repos/Example'],
+            isRestoringRepos: false,
+            repoMeta: {},
+            sortBy: 'lastOpenedDesc',
+            onSortChange: vi.fn(),
+            activeRepo: null,
+            onSwitchRepo: vi.fn(),
+            onCloseRepo: vi.fn(),
+            onOpenFolder: vi.fn(),
+            onCloneByUrl: vi.fn(),
+            onTogglePin: vi.fn(),
+            collapsed: false,
+            onToggleCollapsed: vi.fn(),
+          }),
         }),
       );
     });

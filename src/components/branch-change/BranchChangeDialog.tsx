@@ -8,7 +8,7 @@ import { branchChangeText } from './branchChangeText';
 import './branch-change.css';
 
 function BranchChangePreparation({ dialog, onChanged }: { dialog: Dialog; onChanged(): void }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const activity = useBranchChangeProgress(
     dialog.repoPath,
     dialog.id,
@@ -26,7 +26,7 @@ function BranchChangePreparation({ dialog, onChanged }: { dialog: Dialog; onChan
     }
   }, [dialog.refreshNeeded, onChanged]);
   const failed = dialog.preparation === 'failed';
-  const title = dialog.sessionId ? tr('Wiederherstellung vorbereiten', 'Preparing restoration') : tr('Branchwechsel vorbereiten', 'Preparing branch change');
+  const title = dialog.sessionId ? t('ui.branchChangeDialog.preparingRestoration') : t('ui.branchChangeDialog.preparingBranchChange');
   const target = dialog.target?.kind === 'detached' ? dialog.target.ref : dialog.target?.branch;
   return (
     <DialogFrame
@@ -34,30 +34,26 @@ function BranchChangePreparation({ dialog, onChanged }: { dialog: Dialog; onChan
       className="branch-change-dialog"
       title={title}
       onClose={failed ? () => dialog.finish(null) : dialog.cancel}
-      cancelLabel={failed ? tr('Schließen', 'Close') : tr('Abbrechen', 'Cancel')}
+      cancelLabel={failed ? t('ui.common.close') : t('ui.common.cancel')}
       onConfirm={failed ? dialog.retry : undefined}
-      confirmLabel={tr('Erneut prüfen', 'Review again')}
+      confirmLabel={t('ui.branchChangeDialog.reviewAgain')}
       closeOnBackdrop={false}
     >
       <div className="branch-change" aria-busy={!failed}>
         {target && (
           <p>
-            {tr('Zielbranch:', 'Target branch:')} <code>{target}</code>
+            {t('ui.branchChangeDialog.targetBranch')} <code>{target}</code>
           </p>
         )}
         {failed ? (
-          <p role="alert">{branchChangeText(dialog.error || '', tr)}</p>
+          <p role="alert">{branchChangeText(dialog.error || '', t)}</p>
         ) : (
           <BranchChangeProgressView
             activity={activity || (dialog.preparation === 'execute' ? { message: 'Switching branch' } : undefined)}
             cancelling={dialog.cancelling}
           />
         )}
-        {!failed && (
-          <p className="branch-change-muted">
-            {tr('Repository, offene Änderungen und Wechselziel werden geprüft.', 'Checking repository, uncommitted changes and checkout target.')}
-          </p>
-        )}
+        {!failed && <p className="branch-change-muted">{t('ui.branchChangeDialog.checkingRepositoryUncommittedChangesAndCheckoutTarget')}</p>}
       </div>
     </DialogFrame>
   );

@@ -4,7 +4,6 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { BranchPanel } from './BranchPanel';
 import type { TutorialHostApi } from '@/shared/tutorial/types';
-vi.mock('@/i18n', () => ({ useI18n: () => ({ t: (key: string) => key, tr: (_de: string, en: string) => en }) }));
 let host: HTMLDivElement, root: Root;
 const checkout = vi.fn(),
   menu = vi.fn(),

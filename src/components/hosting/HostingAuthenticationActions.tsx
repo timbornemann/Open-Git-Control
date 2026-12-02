@@ -21,29 +21,32 @@ export function HostingAuthenticationActions({
   save: () => void;
   signInWithCli?: () => void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const cliState = useSystemTools((state) => state.status?.tools.find((tool) => tool.id === 'github-cli')?.state);
   const cliUnavailable = cliState === 'missing' || cliState === 'unusable';
   return (
     <div className="hosting-actions">
       {method === 'token' ? (
         <Button type="submit" variant="primary" disabled={busy || !token}>
-          {tr('Mit Token anmelden', 'Sign in with token')}
+          {t('ui.hostingAuthenticationActions.signInWithToken')}
         </Button>
       ) : (
-        <ActionRequirement reason={!busy ? requirement?.reason : null} remedy={{ label: tr('OAuth einrichten', 'Configure OAuth'), onClick: configure }}>
+        <ActionRequirement
+          reason={!busy ? requirement?.reason : null}
+          remedy={{ label: t('ui.hostingAuthenticationActions.configureOauth'), onClick: configure }}
+        >
           <Button type="submit" variant="primary" disabled={busy || Boolean(requirement)}>
-            {tr('Im Browser anmelden', 'Sign in in browser')}
+            {t('ui.hostingAuthenticationActions.signInInBrowser')}
           </Button>
         </ActionRequirement>
       )}
       <Button type="button" disabled={busy} onClick={save}>
-        {tr('Nur speichern', 'Save without signing in')}
+        {t('ui.hostingAuthenticationActions.saveWithoutSigningIn')}
       </Button>
       {method === 'browser' && signInWithCli && (
         <ActionRequirement
-          reason={!busy && cliUnavailable ? tr('GitHub CLI ist nicht verfügbar.', 'GitHub CLI is unavailable.') : null}
-          remedy={{ label: tr('Werkzeuge öffnen', 'Open tools'), onClick: () => openSystemTools('github-cli') }}
+          reason={!busy && cliUnavailable ? t('ui.hostingAuthenticationActions.gitHubCliIsUnavailable') : null}
+          remedy={{ label: t('ui.hostingAuthenticationActions.openTools'), onClick: () => openSystemTools('github-cli') }}
         >
           <Button type="button" disabled={busy || cliUnavailable} onClick={signInWithCli}>
             GitHub CLI

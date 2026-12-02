@@ -1,3 +1,4 @@
+import { translateFromCatalog } from '@/i18nCore';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { aiClient } from '@/services/aiClient';
 import { hostingClient } from '@/services/hostingClient';
@@ -24,16 +25,8 @@ async function loadLocalReleaseCommits(repoPath: string, session: ReleaseSession
     date: commit.date || '',
   }));
   const warnings = [
-    local.length > 400
-      ? session.language === 'de'
-        ? 'Die Offline-Notes enthalten die neuesten 400 Commits.'
-        : 'Offline notes include the latest 400 commits.'
-      : '',
-    !fromRef
-      ? session.language === 'de'
-        ? 'Ohne verfügbaren Hosting-Kontext oder explizite Notes-Ausgangsrevision verwendet die Vorlage die lokale Historie; die letzte Veröffentlichung wurde nicht geprüft.'
-        : 'Without hosting context or an explicit notes baseline, the template uses local history; the last publication was not checked.'
-      : '',
+    local.length > 400 ? translateFromCatalog(session.language, 'ui.useReleaseNotesGeneration.offlineNotesIncludeTheLatest400Commits') : '',
+    !fromRef ? translateFromCatalog(session.language, 'ui.useReleaseNotesGeneration.withoutHostingContextOrAnExplicitNotes') : '',
   ];
   return { commits, warning: warnings.filter(Boolean).join(' ') };
 }
@@ -125,10 +118,7 @@ export function useReleaseNotesGeneration(
       update((previous) => ({ ...previous, form: { ...previous.form, body: [markdown, automatic].filter(Boolean).join('\n\n') } }));
       if (result.data.source !== 'ai')
         setMessage(
-          result.data.warning ||
-            (session.language === 'de'
-              ? 'KI nicht verfügbar; deterministische Release-Notes wurden erstellt.'
-              : 'AI unavailable; deterministic release notes were generated.'),
+          result.data.warning || translateFromCatalog(session.language, 'ui.useReleaseNotesGeneration.aiUnavailableDeterministicReleaseNotesWereGenerated'),
         );
     } catch (reason) {
       if (valid()) {

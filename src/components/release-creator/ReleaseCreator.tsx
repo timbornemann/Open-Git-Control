@@ -85,7 +85,7 @@ export const ReleaseCreator: React.FC<Props> = ({
   published = false,
   uploadedAssets,
 }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
 
   const normalizedTag = (releaseForm.tagName || '').trim().toLowerCase();
   const trimmedTagName = (releaseForm.tagName || '').trim();
@@ -165,23 +165,22 @@ export const ReleaseCreator: React.FC<Props> = ({
   };
 
   const createHint = useMemo(() => {
-    if (published) return tr('Dieser Release wurde bereits erstellt.', 'This release has already been created.');
-    if (releaseSubmitting) return tr('Die Veröffentlichung läuft.', 'Publication is running.');
-    if (notesGenerating) return tr('Warte, bis die Notes erstellt wurden.', 'Wait until note generation finishes.');
-    if (contextLoading) return tr('Das Veröffentlichungsziel wird noch geprüft.', 'The publication target is still being checked.');
+    if (published) return t('ui.releaseCreator.thisReleaseHasAlreadyBeenCreated');
+    if (releaseSubmitting) return t('ui.releaseCreator.publicationIsRunning');
+    if (notesGenerating) return t('ui.releaseCreator.waitUntilNoteGenerationFinishes');
+    if (contextLoading) return t('ui.releaseCreator.thePublicationTargetIsStillBeingChecked');
     if (!repositoryLabel) {
-      return tr('Wähle ein Hosting-Ziel für dieses Repository.', 'Choose a hosting target for this repository.');
+      return t('ui.releaseCreator.chooseAHostingTargetForThisRepository');
     }
-    if (!contextMatchesTarget)
-      return tr('Aktualisiere den Verlauf für den gewählten Zielbranch oder Commit.', 'Refresh history for the selected target branch or commit.');
-    if (!capabilities) return tr('Die Fähigkeiten des Hosting-Ziels sind noch nicht verfügbar.', 'The hosting target capabilities are not available yet.');
+    if (!contextMatchesTarget) return t('ui.releaseCreator.refreshHistoryForTheSelectedTargetBranch');
+    if (!capabilities) return t('ui.releaseCreator.theHostingTargetCapabilitiesAreNotAvailable');
     if (tagAlreadyExists) {
       return t('generated.components.releasecreator.this_tag_already_exists_please_use_a_new_tag_a371149d');
     }
     if (!validation.valid && validationMessage) {
       return validationMessage;
     }
-    return tr('Die Veröffentlichung verwendet ausschließlich das ausgewählte Hosting-Ziel.', 'Publication uses only the selected hosting target.');
+    return t('ui.releaseCreator.publicationUsesOnlyTheSelectedHostingTarget');
   }, [
     published,
     releaseSubmitting,
@@ -190,7 +189,6 @@ export const ReleaseCreator: React.FC<Props> = ({
     repositoryLabel,
     contextMatchesTarget,
     capabilities,
-    tr,
     t,
     tagAlreadyExists,
     validation.valid,
@@ -208,7 +206,7 @@ export const ReleaseCreator: React.FC<Props> = ({
       hasTag: Boolean(trimmedTagName),
       commits: commitsCount,
     },
-    tr,
+    t,
   );
 
   return (

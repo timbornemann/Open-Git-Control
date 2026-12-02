@@ -8,29 +8,29 @@ import { reviewSystemTool, recheckSystemTools, toolInstallationRunning, useSyste
 import { toolName, toolPurpose, toolStateLabel } from './toolLabels';
 
 export function SystemToolsList() {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const { status, checking } = useSystemTools();
   const busy = toolInstallationRunning(status?.installation);
   return (
     <div className="system-tools-list">
-      {!status && <p className="system-tools-hint">{tr('Werkzeuge werden geprüft …', 'Checking system tools …')}</p>}
+      {!status && <p className="system-tools-hint">{t('ui.systemToolsList.checkingSystemTools')}</p>}
       {status?.tools.map((tool) => (
         <div className="system-tool-row" key={tool.id} data-tool={tool.id}>
           <Terminal size={17} className="system-tool-icon" aria-hidden="true" />
           <div className="system-tool-content">
             <div className="system-tool-heading">
               <strong>{toolName(tool.id)}</strong>
-              <span className="system-tool-requirement">{tool.required ? tr('Erforderlich', 'Required') : tr('Optional', 'Optional')}</span>
+              <span className="system-tool-requirement">{tool.required ? t('ui.systemToolsList.required') : t('ui.systemToolsList.optional')}</span>
               <StatusBadge tone={tool.state === 'available' ? 'success' : tool.state === 'checking' ? 'neutral' : tool.required ? 'warning' : 'neutral'}>
-                {toolStateLabel(tool.state, tr)}
+                {toolStateLabel(tool.state, t)}
               </StatusBadge>
               {tool.version && <code>{tool.version}</code>}
             </div>
-            <p>{toolPurpose(tool.id, tr)}</p>
+            <p>{toolPurpose(tool.id, t)}</p>
             {tool.detail && (
               <details className="system-tool-detail">
-                <summary>{tr('Prüfdetails', 'Check details')}</summary>
+                <summary>{t('ui.systemToolsList.checkDetails')}</summary>
                 <pre>{tool.detail}</pre>
               </details>
             )}
@@ -39,16 +39,16 @@ export function SystemToolsList() {
                 <ActionRequirement
                   reason={
                     busy
-                      ? tr('Eine Werkzeuginstallation läuft bereits.', 'A tool installation is already running.')
+                      ? t('ui.systemToolsList.aToolInstallationIsAlreadyRunning')
                       : tool.state === 'checking'
-                        ? tr('Die Verfügbarkeit wird noch geprüft.', 'Availability is still being checked.')
+                        ? t('ui.systemToolsList.availabilityIsStillBeingChecked')
                         : !tool.installation?.available
-                          ? tool.installation?.reason || tr('Kein unterstützter Paketmanager verfügbar.', 'No supported package manager is available.')
+                          ? tool.installation?.reason || t('ui.systemToolsList.noSupportedPackageManagerIsAvailable')
                           : null
                   }
                   remedy={
                     !busy && tool.state !== 'checking' && !tool.installation?.available
-                      ? { label: tr('Installationsanleitung', 'Installation instructions'), onClick: () => reviewSystemTool(tool.id) }
+                      ? { label: t('ui.systemToolsList.installationInstructions'), onClick: () => reviewSystemTool(tool.id) }
                       : undefined
                   }
                 >
@@ -58,28 +58,21 @@ export function SystemToolsList() {
                     disabled={busy || tool.state === 'checking' || !tool.installation?.available}
                     onClick={() => reviewSystemTool(tool.id)}
                   >
-                    {tr('Installieren', 'Install')}
+                    {t('ui.systemToolsList.install')}
                   </Button>
                 </ActionRequirement>
               )}
               <Button icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(tool.downloadUrl)}>
-                {tr('Offizieller Download', 'Official download')}
+                {t('ui.systemToolsList.officialDownload')}
               </Button>
             </div>
           </div>
         </div>
       ))}
-      {status?.platform === 'win32' && (
-        <p className="system-tools-hint">
-          {tr(
-            'Git for Windows enthält Git LFS standardmäßig. Die Komponente kann im Installer abgewählt werden.',
-            'Git for Windows includes Git LFS by default. The component can be deselected in the installer.',
-          )}
-        </p>
-      )}
+      {status?.platform === 'win32' && <p className="system-tools-hint">{t('ui.systemToolsList.gitForWindowsIncludesGitLfsBy')}</p>}
       <div className="system-tool-actions">
         <Button icon={<RefreshCw size={13} className={checking ? 'spin' : undefined} />} disabled={checking || busy} onClick={() => void recheckSystemTools()}>
-          {checking ? tr('Prüfung läuft …', 'Checking …') : tr('Erneut prüfen', 'Recheck')}
+          {checking ? t('ui.systemToolsList.checking') : t('ui.systemToolsList.recheck')}
         </Button>
       </div>
     </div>

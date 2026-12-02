@@ -13,10 +13,10 @@ export function RepositoryRunFileLink({
   children: ReactNode;
   onOpenFile?: RepositoryRunFileLinkProps['onOpenFile'];
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   if (!onOpenFile) return <>{children}</>;
   const location = target.path + (target.line ? ':' + target.line + (target.column ? ':' + target.column : '') : '');
-  const label = tr('Im App-Editor öffnen: ' + location, 'Open in app editor: ' + location);
+  const label = t('ui.repositoryRunLinkedText.openInAppEditorLocation', { location });
   return (
     <button type="button" className="repository-run-console__file-link" title={label} aria-label={label} onClick={() => onOpenFile(target)}>
       {children}

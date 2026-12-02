@@ -1,4 +1,5 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import { useI18n } from '@/i18n';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { githubClient } from '@/legacy/github/githubClient';
 
 type Params = {
@@ -15,6 +16,7 @@ type GitHubRepository = {
 };
 
 export const useGitHubAuth = ({ onAuthChanged }: Params = {}) => {
+  const { t } = useI18n();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [githubUser, setGithubUser] = useState<string | null>(null);
   const [githubRepos, setGithubRepos] = useState<GitHubRepository[]>([]);
@@ -146,14 +148,14 @@ export const useGitHubAuth = ({ onAuthChanged }: Params = {}) => {
       setTokenInput('');
     } catch (error) {
       console.error('GitHub logout failed:', error);
-      if (isCurrentOperation()) setAuthError(error instanceof Error ? error.message : 'GitHub logout failed.');
+      if (isCurrentOperation()) setAuthError(error instanceof Error ? error.message : t('ui.useGitHubAuth.gitHubLogoutFailed'));
     } finally {
       if (isCurrentOperation()) {
         activeAuthOperationRef.current = null;
         setIsAuthenticating(false);
       }
     }
-  }, [onAuthChanged]);
+  }, [onAuthChanged, t]);
 
   return {
     isAuthenticated,

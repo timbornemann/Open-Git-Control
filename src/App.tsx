@@ -29,7 +29,6 @@ const App: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const welcome = useTutorialWelcome();
   const state = useAppState();
   useAppPreloading(state.activeRepo, state.openRepos, state.activeTab, state.settings.showSecondaryHistory);
-  const tr = useCallback((deText: string, enText: string) => (state.settings.language === 'en' ? enText : deText), [state.settings.language]);
   const t = useCallback(
     (key: string, variables?: TranslationVariables) => translateFromCatalog(state.settings.language, key, variables),
     [state.settings.language],
@@ -41,14 +40,11 @@ const App: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
       getElectronApi()?.app?.onTutorialClosed?.((failed) => {
         if (failed)
           showTutorialError({
-            msg: tr(
-              'Die Einführung konnte nicht fortgesetzt werden. Dein Arbeitsbereich ist erhalten. Du kannst sie in den Einstellungen erneut starten.',
-              'The introduction could not continue. Your workspace is preserved. You can restart it from Settings.',
-            ),
+            msg: t('ui.app.theIntroductionCouldNotContinueYourWorkspace'),
             isError: true,
           });
       }),
-    [showTutorialError, tr],
+    [showTutorialError, t],
   );
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [quickTodoRequestId, setQuickTodoRequestId] = useState(0);
@@ -62,7 +58,7 @@ const App: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
 
   const repositoryActions = createAppRepositoryActions({
     state,
-    tr,
+    t,
     revealSidebar: () => {
       if (isSidebarCollapsed) handleToggleSidebar();
     },
@@ -84,7 +80,7 @@ const App: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
     },
     onCreateCommit: () => {
       if (!state.activeRepo) {
-        state.setGitActionToast({ msg: tr('Bitte zuerst ein Repository öffnen.', 'Please open a repository first.'), isError: true });
+        state.setGitActionToast({ msg: t('ui.app.pleaseOpenARepositoryFirst'), isError: true });
         return;
       }
       openStagingCommitArea({ repoPath: state.activeRepo, submit: true });
@@ -113,9 +109,9 @@ const App: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
         void state.handleCheckoutRemoteBranch(branch);
         return;
       }
-      void state.runGitCommand(['checkout', branch], tr(`Ausgecheckt: ${branch}`, `Checked out: ${branch}`));
+      void state.runGitCommand(['checkout', branch], t('ui.app.checkedOutBranch', { branch }));
     },
-    [state, tr],
+    [state, t],
   );
   const handleCloneProgressClose = useCallback(() => {
     state.closeCloneProgress();
@@ -128,7 +124,6 @@ const App: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
     setSettingsTab,
     resetLayout,
     t,
-    tr,
     uiState: {
       sidebarWidth,
       isSidebarCollapsed,

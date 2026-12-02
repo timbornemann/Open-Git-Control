@@ -31,7 +31,6 @@ vi.mock('@/contexts/AppStateContext', () => ({
   useOptionalUIContext: () => ({ onOpenRepositoryPublication: mocks.openPublication }),
   useAppStateReader: () => () => ({ repository: { ...mocks.git, onSwitchRepo: mocks.switchRepo }, ui: { onOpenReleaseCreator: mocks.openCreator } }),
 }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en }) }));
 vi.mock('@/services/appClient', () => ({
   appClient: { selectProjectParentDirectory: async () => 'C:/Clones', selectFiles: async () => ['C:/Exports/source.zip'], openExternalUrl: vi.fn() },
 }));

@@ -10,14 +10,14 @@ import { useHostingState } from './hostingState';
 import './hosting-releases.css';
 
 export function HostingReleaseFiles({ repository, releaseId, embedded = false }: { repository: HostedRepositoryRef; releaseId?: string; embedded?: boolean }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const revision = useHostingState((state) => state.revision);
   const task = useHostingTask(`${repository.connectionId}:${repository.repositoryId}:${repository.fullPath}:files:${releaseId ?? 'downloads'}`);
   const [page, setPage] = useState<HostingPage<HostingReleaseAsset>>({ items: [], nextCursor: null });
   const { run } = task;
   const reload = useCallback(() => hostingClient.request('releaseAssets', { repository, releaseId }), [repository, releaseId]);
-  const label = releaseId ? tr('Dateianhänge', 'Attachments') : tr('Repository-Downloads', 'Repository downloads');
+  const label = releaseId ? t('ui.hostingReleaseFiles.attachments') : t('ui.hostingReleaseFiles.repositoryDownloads');
   useEffect(() => {
     setPage({ items: [], nextCursor: null });
     void run(reload, setPage);
@@ -37,13 +37,11 @@ export function HostingReleaseFiles({ repository, releaseId, embedded = false }:
             <span title={asset.name}>{asset.name}</span>
           </span>
           <Button size="xs" aria-label={asset.name} icon={<ExternalLink size={13} />} variant="ghost" onClick={() => void openExternalUrl(asset.htmlUrl)}>
-            {tr('Öffnen', 'Open')}
+            {t('ui.common.open')}
           </Button>
         </div>
       ))}
-      {!page.items.length && !task.busy && !task.error && (
-        <p className="hosting-release-files__empty">{tr('Keine Dateien vorhanden.', 'No files available.')}</p>
-      )}
+      {!page.items.length && !task.busy && !task.error && <p className="hosting-release-files__empty">{t('ui.hostingReleaseFiles.noFilesAvailable')}</p>}
       {page.nextCursor && (
         <Button
           disabled={task.busy}
@@ -54,13 +52,13 @@ export function HostingReleaseFiles({ repository, releaseId, embedded = false }:
             )
           }
         >
-          {tr('Weitere Dateien laden', 'Load more files')}
+          {t('ui.hostingReleaseFiles.loadMoreFiles')}
         </Button>
       )}
       {task.busy && (
         <p className="hosting-releases-loading" role="status">
           <Loader2 size={14} className="spin" aria-hidden="true" />
-          {tr('Dateien werden geladen …', 'Loading files …')}
+          {t('ui.hostingReleaseFiles.loadingFiles')}
         </p>
       )}
       {task.error && (

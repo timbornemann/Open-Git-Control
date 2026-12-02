@@ -26,7 +26,7 @@ type Params = {
 const fingerprint = (session: ReleaseSession) => JSON.stringify([session.form, session.assets]);
 
 export function useReleasePublication(params: Params) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const readAppState = useAppStateReader();
   const setDialog = useUIStore((state) => state.setConfirmDialog);
   const refreshRepository = useGitStore((state) => state.triggerRefresh);
@@ -63,7 +63,7 @@ export function useReleasePublication(params: Params) {
         signal.removeEventListener('abort', abort);
         setDialog((previous) => (previous === state ? null : previous));
         ownedDialog.current = null;
-        if (value === undefined) reject(new Error(tr('Veröffentlichung abgebrochen.', 'Publication cancelled.')));
+        if (value === undefined) reject(new Error(t('ui.useReleasePublication.publicationCancelled')));
         else resolve(value);
       };
       const abort = () => finish();
@@ -97,12 +97,7 @@ export function useReleasePublication(params: Params) {
         normalizeRepoPathKey(readAppState().repository.activeRepo || '') !== normalizeRepoPathKey(snapshot.repoPath) ||
         hostingClient.sessionVersion(snapshot.repository!.ref.connectionId) !== authVersion
       )
-        throw new Error(
-          tr(
-            'Repository, Konto oder Release-Auftrag wurde geändert. Bitte erneut prüfen.',
-            'The repository, account or release request changed. Inspect it again.',
-          ),
-        );
+        throw new Error(t('ui.useReleasePublication.theRepositoryAccountOrReleaseRequestChanged'));
     };
     busyRef.current = true;
     setBusy(true);
@@ -133,10 +128,10 @@ export function useReleasePublication(params: Params) {
       assertCurrent();
       if (release.localTag && !['created', 'existing'].includes(release.localTag.status))
         throw new Error(
-          tr(
-            `Release ${release.tagName} wurde erstellt. Der lokale Tag fehlt oder steht im Konflikt: ${release.localTag.message || release.localTag.status}`,
-            `Release ${release.tagName} was created. Its local tag is missing or conflicted: ${release.localTag.message || release.localTag.status}`,
-          ),
+          t('ui.useReleasePublication.releaseTagNameWasCreatedItsLocalTag', {
+            tagName: release.tagName,
+            status: release.localTag.message || release.localTag.status,
+          }),
         );
       const branch = readAppState().repository.currentBranch || snapshot.session.form.targetCommitish;
       snapshot.update((previous) => completedReleaseSession(previous, branch, release, context || snapshot.context));
@@ -162,22 +157,21 @@ export function useReleasePublication(params: Params) {
       if (snapshot.session.created) return;
       const form = snapshot.session.form;
       if (!validateReleaseInput({ tagName: form.tagName, releaseName: form.releaseName }).valid)
-        throw new Error(tr('Bitte einen gültigen Tag und Release-Namen angeben.', 'Enter a valid tag and release name.'));
-      if (snapshot.context!.existingTags.includes(form.tagName.trim()))
-        throw new Error(tr('Dieser Tag existiert bereits am ausgewählten Ziel.', 'This tag already exists at the selected target.'));
+        throw new Error(t('ui.useReleasePublication.enterAValidTagAndReleaseName'));
+      if (snapshot.context!.existingTags.includes(form.tagName.trim())) throw new Error(t('ui.useReleasePublication.thisTagAlreadyExistsAtTheSelected'));
       if (!form.body.trim()) {
         setPhase('awaiting-decision');
         await decision(
           {
             variant: 'confirm',
             irreversible: false,
-            consequences: tr('Der Release wird ohne Beschreibung erstellt.', 'The release will be created without a description.'),
-            title: tr('Release ohne Notes erstellen?', 'Create release without notes?'),
-            message: tr('Dieser Release enthält keine Beschreibung.', 'This release has no description.'),
-            confirmLabel: tr('Ohne Notes erstellen', 'Create without notes'),
+            consequences: t('ui.useReleasePublication.theReleaseWillBeCreatedWithoutA'),
+            title: t('ui.useReleasePublication.createReleaseWithoutNotes'),
+            message: t('ui.useReleasePublication.thisReleaseHasNoDescription'),
+            confirmLabel: t('ui.useReleasePublication.createWithoutNotes'),
             contextItems: [
-              { label: 'Repository', value: snapshot.repository.fullName },
-              { label: 'Tag', value: form.tagName },
+              { label: t('ui.useReleasePublication.repository'), value: snapshot.repository.fullName },
+              { label: t('ui.useReleasePublication.tag'), value: form.tagName },
             ],
           },
           true,
@@ -204,26 +198,18 @@ export function useReleasePublication(params: Params) {
           {
             variant: 'confirm',
             irreversible: true,
-            title: tr('Ungepushte Commits vor dem Release', 'Unpushed commits before release'),
-            message: tr(
-              `${inspection.ahead} lokale Commits fehlen am ausgewählten Hosting-Ziel.`,
-              `${inspection.ahead} local commits are missing from the selected hosting target.`,
-            ),
+            title: t('ui.useReleasePublication.unpushedCommitsBeforeRelease'),
+            message: t('ui.useReleasePublication.aheadLocalCommitsAreMissingFromThe', { ahead: inspection.ahead }),
             contextItems: [
-              { label: 'Repository', value: snapshot.repository!.fullName },
-              { label: tr('Zielbranch', 'Target branch'), value: inspection.targetBranch || input.target },
-              { label: tr('Lokal', 'Local'), value: inspection.localSha || '—' },
-              { label: 'Remote', value: inspection.remoteSha || '—' },
-              ...(inspection.pushBlockedReason ? [{ label: tr('Push nicht möglich', 'Push unavailable'), value: inspection.pushBlockedReason }] : []),
+              { label: t('ui.useReleasePublication.repository'), value: snapshot.repository!.fullName },
+              { label: t('ui.useReleasePublication.targetBranch'), value: inspection.targetBranch || input.target },
+              { label: t('ui.useReleasePublication.local'), value: inspection.localSha || '—' },
+              { label: t('ui.useReleasePublication.remote'), value: inspection.remoteSha || '—' },
+              ...(inspection.pushBlockedReason ? [{ label: t('ui.useReleasePublication.pushUnavailable'), value: inspection.pushBlockedReason }] : []),
             ],
-            consequences: tr(
-              'Ohne Push fehlen die lokalen Commits im Release. Die Notes bleiben unverändert.',
-              'Without pushing, the release excludes local commits. Notes remain unchanged.',
-            ),
-            confirmLabel: inspection.canPush
-              ? tr('Pushen und Release erstellen', 'Push and create release')
-              : tr('Ohne Push erstellen', 'Create without pushing'),
-            secondaryActionLabel: inspection.canPush && inspection.canReleaseRemote ? tr('Ohne Push erstellen', 'Create without pushing') : undefined,
+            consequences: t('ui.useReleasePublication.withoutPushingTheReleaseExcludesLocalCommits'),
+            confirmLabel: inspection.canPush ? t('ui.useReleasePublication.pushAndCreateRelease') : t('ui.useReleasePublication.createWithoutPushing'),
+            secondaryActionLabel: inspection.canPush && inspection.canReleaseRemote ? t('ui.useReleasePublication.createWithoutPushing') : undefined,
           },
           inspection.canPush ? 'push' : 'remote',
           inspection.canPush && inspection.canReleaseRemote ? 'remote' : undefined,
@@ -237,7 +223,7 @@ export function useReleasePublication(params: Params) {
         assertCurrent,
         setPhase,
         choose,
-        tr,
+        t,
       });
       assertCurrent();
       setPhase('creating');
@@ -250,14 +236,7 @@ export function useReleasePublication(params: Params) {
     } catch (reason) {
       if (started === lifecycle.generation && !signal.signal.aborted) {
         const message = reason instanceof Error ? reason.message : String(reason);
-        setError(
-          published
-            ? tr(
-                `Release ${published.tagName} wurde erstellt; Nachbereitung offen: ${message}`,
-                `Release ${published.tagName} was created; follow-up pending: ${message}`,
-              )
-            : message,
-        );
+        setError(published ? t('ui.useReleasePublication.releaseTagNameWasCreatedFollowUpPending', { tagName: published.tagName, message }) : message);
         if (published) {
           try {
             assertCurrent();

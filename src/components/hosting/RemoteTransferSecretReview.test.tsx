@@ -20,7 +20,6 @@ vi.mock('@/services/gitClient', () => ({ gitClient: { scanPushSecrets: mocked.sc
 vi.mock('@/services/repositorySecretScanAllowlistClient', () => ({ addSecretScanFindingPaths: mocked.allowlist }));
 vi.mock('@/components/repository-security/secretScanAllowlistNavigation', () => ({ requestSecretScanAllowlistEditor: mocked.editor }));
 vi.mock('./useRemoteTransferNotifications', () => ({ useRemoteTransferNotifications: () => vi.fn() }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en, t: (key: string) => key }) }));
 vi.mock('@/contexts/AppStateContext', () => ({
   useGitStore: (select: (state: unknown) => unknown) => select({ activeRepo: '/repo', currentBranch: 'main', tags: [], triggerRefresh: mocked.refresh }),
   useSettingsStore: (select: (state: unknown) => unknown) => select({ settings: { secretScanBeforePushEnabled: true } }),

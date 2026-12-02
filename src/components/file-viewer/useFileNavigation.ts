@@ -24,7 +24,7 @@ export function useFileNavigation({
   onNavigationGuardChange?: (guard: WorkingDirectoryNavigationGuard | null) => void;
 }) {
   const { setConfirmDialog } = useUIContext();
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const identity = fileViewerIdentity(context);
   const currentIdentity = useMemo(() => ({ identity }), [identity]);
   const identityRef = useRef<typeof currentIdentity | null>(currentIdentity);
@@ -44,18 +44,16 @@ export function useFileNavigation({
     }
     setConfirmDialog({
       variant: 'danger',
-      title: tr('Ungespeicherte Änderungen', 'Unsaved changes'),
-      message: toDiff
-        ? tr('Vor dem Wechsel zum Diff speichern oder den Entwurf verwerfen?', 'Save or discard the draft before switching to Diff?')
-        : tr('Vor dem Wechsel speichern oder den Entwurf verwerfen?', 'Save or discard the draft before leaving this file?'),
+      title: t('ui.useFileNavigation.unsavedChanges'),
+      message: toDiff ? t('ui.useFileNavigation.saveOrDiscardTheDraftBeforeSwitching') : t('ui.useFileNavigation.saveOrDiscardTheDraftBeforeLeaving'),
       contextItems: [
-        { label: tr('Datei', 'File'), value: context.path },
-        { label: tr('Quelle', 'Source'), value: context.source },
+        { label: t('ui.useFileNavigation.file'), value: context.path },
+        { label: t('ui.useFileNavigation.source'), value: context.source },
       ],
       irreversible: false,
-      consequences: tr('Beim Verwerfen gehen nur ungespeicherte Editoränderungen verloren.', 'Discarding only loses unsaved editor changes.'),
-      confirmLabel: toDiff ? tr('Entwurf verwerfen und zum Diff', 'Discard draft and open Diff') : tr('Entwurf verwerfen', 'Discard draft'),
-      secondaryActionLabel: toDiff ? tr('Speichern und zum Diff', 'Save and open Diff') : tr('Speichern und weiter', 'Save and continue'),
+      consequences: t('ui.useFileNavigation.discardingOnlyLosesUnsavedEditorChanges'),
+      confirmLabel: toDiff ? t('ui.useFileNavigation.discardDraftAndOpenDiff') : t('ui.useFileNavigation.discardDraft'),
+      secondaryActionLabel: toDiff ? t('ui.useFileNavigation.saveAndOpenDiff') : t('ui.useFileNavigation.saveAndContinue'),
       secondaryActionVariant: 'default',
       onCancel: cancel,
       onConfirm: () => {

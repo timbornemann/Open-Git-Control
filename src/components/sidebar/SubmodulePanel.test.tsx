@@ -2,13 +2,12 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import type { GitSubmoduleInfo } from '@/types/git';
-import { trByLanguage, translateFromCatalog, type AppLanguage } from '@/i18nCore';
+import { translateFromCatalog, type AppLanguage } from '@/i18nCore';
 import { SubmodulePanel } from './SubmodulePanel';
 let language: AppLanguage = 'en';
 vi.mock('@/i18n', () => ({
   useI18n: () => ({
     t: (key: string) => translateFromCatalog(language, key),
-    tr: (de: string, en: string) => trByLanguage(language, de, en),
   }),
 }));
 const labels = {

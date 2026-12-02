@@ -13,7 +13,7 @@ import { useRepositoryActivityVisibility } from '@/hooks/useRepositoryActivityVi
 export const LocalRepositoriesView: React.FC = () => {
   const repository = useRepositoryContext();
   const ui = useUIContext();
-  const { t, tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   const showToast = useAppToast();
   const [search, setSearch] = useState('');
   const [pinnedOnly, setPinnedOnly] = useState(false);
@@ -55,7 +55,7 @@ export const LocalRepositoriesView: React.FC = () => {
         }
       }
     } catch (error) {
-      showToast(error instanceof Error ? error.message : tr('Repository konnte nicht geöffnet werden.', 'Could not open the repository.'), true);
+      showToast(error instanceof Error ? error.message : t('ui.localRepositoriesView.couldNotOpenTheRepository'), true);
     } finally {
       setSwitchingPath(null);
     }
@@ -65,16 +65,16 @@ export const LocalRepositoriesView: React.FC = () => {
     <main className="local-repositories-view" ref={visibilityRef}>
       <header className="local-repositories-view__hero">
         <div>
-          <span className="local-repositories-view__eyebrow">LOCAL WORKSPACE</span>
+          <span className="local-repositories-view__eyebrow">{t('ui.localRepositoriesView.localWorkspace')}</span>
           <h1>{t('sidebar.localRepos')}</h1>
-          <p>{tr('Deine gespeicherten Arbeitsverzeichnisse an einem Ort.', 'Your saved working directories in one place.')}</p>
+          <p>{t('ui.localRepositoriesView.yourSavedWorkingDirectoriesInOnePlace')}</p>
         </div>
         <div className="local-repositories-view__hero-actions">
           <button type="button" data-tutorial="repo-add" onClick={repository.onOpenFolder}>
-            <FolderPlus size={16} /> {tr('Hinzufügen', 'Add repository')}
+            <FolderPlus size={16} /> {t('ui.localRepositoriesView.addRepository')}
           </button>
           <button type="button" data-tutorial="repo-clone" onClick={repository.onCloneByUrl}>
-            <Download size={16} /> {tr('Klonen', 'Clone')}
+            <Download size={16} /> {t('ui.localRepositoriesView.clone')}
           </button>
         </div>
       </header>
@@ -84,10 +84,10 @@ export const LocalRepositoriesView: React.FC = () => {
           <input
             type="search"
             data-tutorial="repo-search"
-            aria-label={tr('Lokale Repositories durchsuchen', 'Search local repositories')}
+            aria-label={t('ui.localRepositoriesView.searchLocalRepositories')}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder={tr('Name oder Pfad suchen …', 'Search name or path …')}
+            placeholder={t('ui.localRepositoriesView.searchNameOrPath')}
           />
         </label>
         <button
@@ -97,7 +97,7 @@ export const LocalRepositoriesView: React.FC = () => {
           aria-pressed={pinnedOnly}
           onClick={() => setPinnedOnly((value) => !value)}
         >
-          <Pin size={14} /> {tr('Angeheftet', 'Pinned')}
+          <Pin size={14} /> {t('ui.localRepositoriesView.pinned')}
         </button>
         <select
           data-tutorial="repo-sort"
@@ -114,15 +114,15 @@ export const LocalRepositoriesView: React.FC = () => {
       </div>
       <div className="local-repositories-view__results" role="status">
         <span>
-          {visible.length} {tr('von', 'of')} {repository.openRepos.length} {tr('Repositories', 'repositories')}
+          {visible.length} {t('ui.localRepositoriesView.of')} {repository.openRepos.length} {t('ui.localRepositoriesView.repositories')}
         </span>
         {repository.isRestoringRepos && (
           <span className="local-repositories-view__restoring">
-            <Loader2 size={13} className="spin" /> {tr('Gespeicherte Einträge werden geprüft …', 'Checking saved entries …')}
+            <Loader2 size={13} className="spin" /> {t('ui.localRepositoriesView.checkingSavedEntries')}
           </span>
         )}
       </div>
-      <div className="local-repositories-view__scroll" role="region" aria-label={tr('Lokale Repository-Liste', 'Local repository list')} tabIndex={0}>
+      <div className="local-repositories-view__scroll" role="region" aria-label={t('ui.localRepositoriesView.localRepositoryList')} tabIndex={0}>
         {visible.length > 0 ? (
           <div className="local-repositories-view__list">
             {visible.map((path) => {
@@ -147,19 +147,19 @@ export const LocalRepositoriesView: React.FC = () => {
                   <button type="button" className="local-repositories-view__row-main" onClick={() => void openRepoTab(path)} disabled={switchingPath !== null}>
                     <span className="local-repositories-view__row-title">
                       <strong>{name}</strong>
-                      {isActive && <small>{tr('AKTIV', 'ACTIVE')}</small>}
+                      {isActive && <small>{t('ui.localRepositoriesView.active')}</small>}
                     </span>
                     <span className="local-repositories-view__path" title={path}>
                       {path}
                     </span>
                     {origin && (
                       <span className="local-repositories-view__origin" title={origin}>
-                        {tr('Ursprung', 'Origin')}: {origin}
+                        {t('ui.localRepositoriesView.origin')}: {origin}
                       </span>
                     )}
                   </button>
                   <span className="local-repositories-view__last-opened">
-                    <small>{tr('ZULETZT GEÖFFNET', 'LAST OPENED')}</small>
+                    <small>{t('ui.localRepositoriesView.lastOpened')}</small>
                     {lastOpened && Number.isFinite(lastOpened)
                       ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(lastOpened))
                       : '—'}
@@ -168,7 +168,7 @@ export const LocalRepositoriesView: React.FC = () => {
                     type="button"
                     className={`local-repositories-view__row-action${pinned ? ' is-pinned' : ''}`}
                     data-tutorial="repo-pin"
-                    aria-label={pinned ? tr(`${name}: Pin entfernen`, `${name}: remove pin`) : tr(`${name}: anheften`, `${name}: pin`)}
+                    aria-label={pinned ? t('ui.localRepositoriesView.nameRemovePin', { name }) : t('ui.localRepositoriesView.namePin', { name })}
                     aria-pressed={pinned}
                     onClick={() => repository.onToggleRepoPin(path)}
                   >
@@ -178,7 +178,7 @@ export const LocalRepositoriesView: React.FC = () => {
                     type="button"
                     className="local-repositories-view__row-action"
                     data-tutorial="repo-menu"
-                    aria-label={tr(`Aktionen für ${name}`, `Actions for ${name}`)}
+                    aria-label={t('ui.localRepositoriesView.actionsForName', { name })}
                     onClick={(event) => {
                       const rect = event.currentTarget.getBoundingClientRect();
                       setMenu({ x: rect.right, y: rect.bottom, path });
@@ -191,7 +191,7 @@ export const LocalRepositoriesView: React.FC = () => {
             })}
           </div>
         ) : repository.isRestoringRepos && repository.openRepos.length === 0 ? (
-          <div className="local-repositories-view__placeholder" aria-label={tr('Repositories werden wiederhergestellt', 'Restoring repositories')}>
+          <div className="local-repositories-view__placeholder" aria-label={t('ui.localRepositoriesView.restoringRepositories')}>
             <span />
             <span />
             <span />
@@ -200,13 +200,11 @@ export const LocalRepositoriesView: React.FC = () => {
           <div className="local-repositories-view__empty">
             <FolderGit2 size={28} />
             <strong>
-              {repository.openRepos.length === 0
-                ? tr('Noch keine Repositories gespeichert.', 'No repositories saved yet.')
-                : tr('Keine passenden Repositories.', 'No matching repositories.')}
+              {repository.openRepos.length === 0 ? t('ui.localRepositoriesView.noRepositoriesSavedYet') : t('ui.localRepositoriesView.noMatchingRepositories')}
             </strong>
             {repository.openRepos.length === 0 && (
               <button type="button" onClick={repository.onOpenFolder}>
-                {tr('Repository hinzufügen', 'Add repository')}
+                {t('ui.localRepositoriesView.addRepository2')}
               </button>
             )}
           </div>

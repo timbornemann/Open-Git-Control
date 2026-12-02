@@ -8,7 +8,6 @@ import type { RepositorySecretScanAllowlistDto } from '@/types/repositorySecretS
 const mock = vi.hoisted(() => ({ get: vi.fn(), save: vi.fn(), onChanged: vi.fn(), toast: vi.fn(), refresh: vi.fn() }));
 let activeRepo: string | null;
 vi.mock('@/contexts/AppStateContext', () => ({ useRepositoryContext: () => ({ activeRepo, onToast: mock.toast, triggerRefresh: mock.refresh }) }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en }) }));
 vi.mock('@/services/repositorySecretScanAllowlistClient', () => ({ repositorySecretScanAllowlistClient: { ...mock, isAvailable: () => true } }));
 let root: Root;
 let container: HTMLDivElement;

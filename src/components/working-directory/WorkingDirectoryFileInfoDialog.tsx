@@ -1,3 +1,4 @@
+import { useI18n, type CatalogTranslateFn } from '@/i18n';
 import React, { useEffect, useState } from 'react';
 import { DialogFrame } from '@/components/DialogFrame';
 import { gitClient } from '@/services/gitClient';
@@ -29,28 +30,32 @@ const formatDate = (value: string): string => {
   return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' }).format(date);
 };
 
-const getGitStatusLabel = (info: WorkingDirectoryFileInfoDto['git']): string => {
-  if (info.ignored) return 'Ignored';
-  if (!info.tracked) return 'Untracked';
-  if (info.conflicted) return 'Conflicted';
-  if (info.staged && info.modified) return 'Staged and modified';
-  if (info.staged) return 'Staged';
-  if (info.modified) return 'Modified';
-  return 'Tracked and clean';
+const getGitStatusLabel = (info: WorkingDirectoryFileInfoDto['git'], t: CatalogTranslateFn): string => {
+  if (info.ignored) return t('ui.workingDirectoryFileInfoDialog.ignored');
+  if (!info.tracked) return t('ui.workingDirectoryFileInfoDialog.untracked');
+  if (info.conflicted) return t('ui.workingDirectoryFileInfoDialog.conflicted');
+  if (info.staged && info.modified) return t('ui.workingDirectoryFileInfoDialog.stagedAndModified');
+  if (info.staged) return t('ui.workingDirectoryFileInfoDialog.staged');
+  if (info.modified) return t('ui.workingDirectoryFileInfoDialog.modified');
+  return t('ui.workingDirectoryFileInfoDialog.trackedAndClean');
 };
 
-const CommitSummary: React.FC<{ label: string; commit: GitFileHistoryEntryDto }> = ({ label, commit }) => (
-  <div className="working-file-info__commit">
-    <span className="working-file-info__commit-label">{label}</span>
-    <strong title={commit.hash}>{commit.abbrevHash}</strong>
-    <span>{commit.subject || '(no commit message)'}</span>
-    <small>
-      {commit.author} · {formatDate(commit.date)}
-    </small>
-  </div>
-);
+const CommitSummary: React.FC<{ label: string; commit: GitFileHistoryEntryDto }> = ({ label, commit }) => {
+  const { t } = useI18n();
+  return (
+    <div className="working-file-info__commit">
+      <span className="working-file-info__commit-label">{label}</span>
+      <strong title={commit.hash}>{commit.abbrevHash}</strong>
+      <span>{commit.subject || t('ui.workingDirectoryFileInfoDialog.noCommitMessage')}</span>
+      <small>
+        {commit.author} · {formatDate(commit.date)}
+      </small>
+    </div>
+  );
+};
 
 export const WorkingDirectoryFileInfoDialog: React.FC<Props> = ({ repoPath, path, onClose }) => {
+  const { t } = useI18n();
   const [info, setInfo] = useState<WorkingDirectoryFileInfoDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -68,10 +73,10 @@ export const WorkingDirectoryFileInfoDialog: React.FC<Props> = ({ repoPath, path
           setInfo(result.data);
           return;
         }
-        setError(result.error || 'Could not load file information.');
+        setError(result.error || t('ui.workingDirectoryFileInfoDialog.couldNotLoadFileInformation'));
       })
       .catch((loadError: unknown) => {
-        if (active) setError(loadError instanceof Error ? loadError.message : 'Could not load file information.');
+        if (active) setError(loadError instanceof Error ? loadError.message : t('ui.workingDirectoryFileInfoDialog.couldNotLoadFileInformation'));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -79,31 +84,40 @@ export const WorkingDirectoryFileInfoDialog: React.FC<Props> = ({ repoPath, path
     return () => {
       active = false;
     };
-  }, [path, repoPath]);
+  }, [path, repoPath, t]);
 
   return (
-    <DialogFrame open={true} title="File information" onClose={onClose} cancelLabel="Close">
-      {loading && <p className="working-file-info__loading">Loading file information…</p>}
+    <DialogFrame
+      open={true}
+      title={t('ui.workingDirectoryFileInfoDialog.fileInformation')}
+      onClose={onClose}
+      cancelLabel={t('ui.workingDirectoryFileInfoDialog.close')}
+    >
+      {loading && <p className="working-file-info__loading">{t('ui.workingDirectoryFileInfoDialog.loadingFileInformation')}</p>}
       {error && <p className="working-file-info__error">{error}</p>}
       {info && (
         <>
           <section className="working-file-info__section" aria-labelledby="working-file-info-file">
-            <h4 id="working-file-info-file">File</h4>
+            <h4 id="working-file-info-file">{t('ui.workingDirectoryFileInfoDialog.file')}</h4>
             <dl className="working-file-info__list">
-              <dt>Path</dt>
+              <dt>{t('ui.workingDirectoryFileInfoDialog.path')}</dt>
               <dd>{info.path}</dd>
-              <dt>Type</dt>
-              <dd>{info.extension ? `.${info.extension} file` : 'File without extension'}</dd>
-              <dt>Size</dt>
+              <dt>{t('ui.workingDirectoryFileInfoDialog.type')}</dt>
+              <dd>
+                {info.extension
+                  ? t('ui.workingDirectoryFileInfoDialog.extensionFile', { extension: info.extension })
+                  : t('ui.workingDirectoryFileInfoDialog.fileWithoutExtension')}
+              </dd>
+              <dt>{t('ui.workingDirectoryFileInfoDialog.size')}</dt>
               <dd>{formatBytes(info.bytes)}</dd>
-              <dt>Created</dt>
+              <dt>{t('ui.workingDirectoryFileInfoDialog.created')}</dt>
               <dd>{formatDate(info.createdAt)}</dd>
-              <dt>Modified</dt>
+              <dt>{t('ui.workingDirectoryFileInfoDialog.modified')}</dt>
               <dd>{formatDate(info.modifiedAt)}</dd>
-              <dt>Last accessed</dt>
+              <dt>{t('ui.workingDirectoryFileInfoDialog.lastAccessed')}</dt>
               <dd>{formatDate(info.accessedAt)}</dd>
-              <dt>Writable</dt>
-              <dd>{info.readOnly ? 'No' : 'Yes'}</dd>
+              <dt>{t('ui.workingDirectoryFileInfoDialog.writable')}</dt>
+              <dd>{info.readOnly ? t('ui.workingDirectoryFileInfoDialog.no') : t('ui.workingDirectoryFileInfoDialog.yes')}</dd>
             </dl>
             {info.hashes && (
               <dl className="working-file-info__list">
@@ -115,24 +129,34 @@ export const WorkingDirectoryFileInfoDialog: React.FC<Props> = ({ repoPath, path
                 <dd>{info.hashes.md5}</dd>
               </dl>
             )}
-            {info.hashError && <p className="working-file-info__error">Hashes could not be calculated: {info.hashError}</p>}
+            {info.hashError && (
+              <p className="working-file-info__error">
+                {t('ui.workingDirectoryFileInfoDialog.hashesCouldNotBeCalculated')}
+                {info.hashError}
+              </p>
+            )}
           </section>
 
           <section className="working-file-info__section" aria-labelledby="working-file-info-git">
             <h4 id="working-file-info-git">Git</h4>
             <dl className="working-file-info__list">
-              <dt>Status</dt>
-              <dd>{getGitStatusLabel(info.git)}</dd>
-              <dt>Changes in history</dt>
+              <dt>{t('ui.workingDirectoryFileInfoDialog.status')}</dt>
+              <dd>{getGitStatusLabel(info.git, t)}</dd>
+              <dt>{t('ui.workingDirectoryFileInfoDialog.changesInHistory')}</dt>
               <dd>{info.git.historyCount.toLocaleString()}</dd>
             </dl>
             {info.git.firstCommit ? (
-              <CommitSummary label="First added to Git" commit={info.git.firstCommit} />
+              <CommitSummary label={t('ui.workingDirectoryFileInfoDialog.firstAddedToGit')} commit={info.git.firstCommit} />
             ) : (
-              <p className="working-file-info__empty">No Git history is available for this file.</p>
+              <p className="working-file-info__empty">{t('ui.workingDirectoryFileInfoDialog.noGitHistoryIsAvailableForThis')}</p>
             )}
-            {info.git.latestCommit && <CommitSummary label="Latest change" commit={info.git.latestCommit} />}
-            {info.git.error && <p className="working-file-info__error">Git information could not be fully loaded: {info.git.error}</p>}
+            {info.git.latestCommit && <CommitSummary label={t('ui.workingDirectoryFileInfoDialog.latestChange')} commit={info.git.latestCommit} />}
+            {info.git.error && (
+              <p className="working-file-info__error">
+                {t('ui.workingDirectoryFileInfoDialog.gitInformationCouldNotBeFullyLoaded')}
+                {info.git.error}
+              </p>
+            )}
           </section>
         </>
       )}

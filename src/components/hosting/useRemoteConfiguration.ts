@@ -20,7 +20,7 @@ import {
 } from './remoteConfigurationDraft';
 
 export function useRemoteConfiguration(repoPath: string | null) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const notifications = useOptionalNotifications();
   const task = useHostingTask(repoPath ?? '');
   const [snapshot, setSnapshot] = useState<GitRemoteSnapshotDto | null>(null);
@@ -47,7 +47,7 @@ export function useRemoteConfiguration(repoPath: string | null) {
   const scoped = async <T>(operation: () => Promise<T>) => {
     const generation = lifecycle.current;
     const result = await operation();
-    if (generation !== lifecycle.current) throw new Error(tr('Repository wurde gewechselt.', 'Repository changed.'));
+    if (generation !== lifecycle.current) throw new Error(t('ui.useRemoteConfiguration.repositoryChanged'));
     return result;
   };
   const request = <K extends RemoteTransferOperation>(operation: K, input: RemoteTransferOperations[K]['input']) =>
@@ -59,7 +59,7 @@ export function useRemoteConfiguration(repoPath: string | null) {
     } catch (error) {
       if (generation === lifecycle.current)
         notifications?.publish({
-          msg: tr('Die Git-Pull-Konfiguration konnte nicht gelesen werden.', 'Could not read the Git pull configuration.'),
+          msg: t('ui.useRemoteConfiguration.couldNotReadTheGitPullConfiguration'),
           isError: true,
           technicalDetails: error instanceof Error ? error.message : String(error),
           gitContext: { repoPath },
@@ -109,9 +109,7 @@ export function useRemoteConfiguration(repoPath: string | null) {
     setPersisted(nextPreferences);
     setPreferences(rebased);
     writeRemoteConfigurationDraft(nextSnapshot, rebased, nextPreferences);
-    setMessage(
-      tr('Remote geändert. Der Entwurf wurde an die gültigen Endpunkte angepasst.', 'Remote changed. The draft has been adjusted to the valid endpoints.'),
-    );
+    setMessage(t('ui.useRemoteConfiguration.remoteChangedTheDraftHasBeenAdjusted'));
   };
   const edit = (action: 'remove' | 'rename' | 'set-url', name: string, value?: string) =>
     task.run(async () => {
@@ -123,9 +121,9 @@ export function useRemoteConfiguration(repoPath: string | null) {
   const bind = (name: string, endpointUrl: string, connectionId: string, resolutionUrl = endpointUrl) =>
     void task.run(
       async () => {
-        if (!connectionId) throw new Error(tr('Ein Konto auswählen.', 'Select an account.'));
+        if (!connectionId) throw new Error(t('ui.useRemoteConfiguration.selectAnAccount'));
         const repository = await scoped(() => hostingClient.request('resolveRepository', { connectionId, url: resolutionUrl }));
-        if (!repository) throw new Error(tr('Die URL gehört nicht zu diesem Konto und Server.', 'The URL does not belong to this account and server.'));
+        if (!repository) throw new Error(t('ui.useRemoteConfiguration.theUrlDoesNotBelongToThis'));
         return {
           ...currentPreferences.current,
           bindings: [
@@ -149,10 +147,9 @@ export function useRemoteConfiguration(repoPath: string | null) {
       async () => {
         if (!snapshot || !repoPath) return null;
         const [current, pullConfiguration] = await Promise.all([request('getRemotes', { repoPath }), readPullConfiguration(repoPath)]);
-        if (current.branch !== snapshot.branch)
-          throw new Error(tr('Der aktuelle Branch wurde geändert. Seite neu öffnen.', 'The current branch changed. Reopen this page.'));
+        if (current.branch !== snapshot.branch) throw new Error(t('ui.useRemoteConfiguration.theCurrentBranchChangedReopenThisPage'));
         if (JSON.stringify(current.remotes) !== JSON.stringify(snapshot.remotes))
-          throw new Error(tr('Remotes wurden außerhalb der Anwendung geändert. Seite neu öffnen.', 'Remotes changed outside the app. Reopen this page.'));
+          throw new Error(t('ui.useRemoteConfiguration.remotesChangedOutsideTheAppReopenThis'));
         const saved = await request('setPreferences', { repoPath, preferences: stampRemoteConfiguration(current, currentPreferences.current) });
         return { saved, pullConfiguration };
       },
@@ -163,7 +160,7 @@ export function useRemoteConfiguration(repoPath: string | null) {
         setPreferences(saved);
         setPersisted(saved);
         clearRemoteConfigurationDraft(repoPath);
-        setMessage(tr('Remote-Konfiguration gespeichert.', 'Remote configuration saved.'));
+        setMessage(t('ui.useRemoteConfiguration.remoteConfigurationSaved'));
       },
     );
   const reset = () => {
@@ -176,15 +173,14 @@ export function useRemoteConfiguration(repoPath: string | null) {
       async () => {
         if (!repoPath || !snapshot) return null;
         const current = await request('getRemotes', { repoPath });
-        if (current.branch !== snapshot.branch)
-          throw new Error(tr('Der aktuelle Branch wurde geändert. Seite neu öffnen.', 'The current branch changed. Reopen this page.'));
+        if (current.branch !== snapshot.branch) throw new Error(t('ui.useRemoteConfiguration.theCurrentBranchChangedReopenThisPage'));
         await request('setUpstream', { repoPath, remote, branch });
         return request('getRemotes', { repoPath });
       },
       (next) => {
         if (next) {
           setSnapshot(next);
-          setMessage(tr('Upstream für den aktuellen Branch gesetzt.', 'Upstream set for the current branch.'));
+          setMessage(t('ui.useRemoteConfiguration.upstreamSetForTheCurrentBranch'));
         }
       },
     );

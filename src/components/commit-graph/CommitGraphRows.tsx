@@ -137,13 +137,33 @@ export const CommitGraphRows = ({
           }}
         >
           <div className="commit-info">
-            <span className="commit-hash">WORKDIR</span>
+            <span className="commit-hash">{t('ui.commitGraphRows.workdir')}</span>
             <div className="commit-main">
               <div className="commit-refs">
-                {workingTreeSummary.conflicts > 0 && <span className="branch-label working-tree">{workingTreeSummary.conflicts} conflicts</span>}
-                {workingTreeSummary.staged > 0 && <span className="branch-label tag">{workingTreeSummary.staged} staged</span>}
-                {workingTreeSummary.unstaged > 0 && <span className="branch-label working-tree">{workingTreeSummary.unstaged} unstaged</span>}
-                {workingTreeSummary.untracked > 0 && <span className="branch-label remote">{workingTreeSummary.untracked} untracked</span>}
+                {workingTreeSummary.conflicts > 0 && (
+                  <span className="branch-label working-tree">
+                    {workingTreeSummary.conflicts}
+                    {t('ui.commitGraphRows.conflicts')}
+                  </span>
+                )}
+                {workingTreeSummary.staged > 0 && (
+                  <span className="branch-label tag">
+                    {workingTreeSummary.staged}
+                    {t('ui.commitGraphRows.staged')}
+                  </span>
+                )}
+                {workingTreeSummary.unstaged > 0 && (
+                  <span className="branch-label working-tree">
+                    {workingTreeSummary.unstaged}
+                    {t('ui.commitGraphRows.unstaged')}
+                  </span>
+                )}
+                {workingTreeSummary.untracked > 0 && (
+                  <span className="branch-label remote">
+                    {workingTreeSummary.untracked}
+                    {t('ui.commitGraphRows.untracked')}
+                  </span>
+                )}
               </div>
               <div className="commit-subject-row">
                 <span className="commit-subject">{workingTreeLabel}</span>
@@ -277,7 +297,7 @@ export const CommitGraphRows = ({
                           <span
                             key={index}
                             className={`branch-label ${getRefKind(ref, localBranchNames)}${hasTagConflict ? ' tag-conflict' : ''}`}
-                            title={hasTagConflict ? 'Tag-Konflikt: Lokaler und Remote-Tag zeigen auf unterschiedliche Commits.' : undefined}
+                            title={hasTagConflict ? t('ui.commitGraphRows.tagKonfliktLokalerUndRemoteTagZeigen') : undefined}
                           >
                             {ref}
                           </span>
@@ -358,7 +378,7 @@ export const CommitGraphRows = ({
               opacity: loadingMore ? 0.7 : 1,
             }}
           >
-            {loadingMore ? 'Lade weitere Commits...' : 'Mehr laden'}
+            {loadingMore ? t('ui.commitGraphRows.ladeWeitereCommits') : t('ui.commitGraphRows.mehrLaden')}
           </button>
         </div>
       )}

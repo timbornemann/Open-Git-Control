@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { CommitContextMenu } from '../CommitContextMenu';
 import type { ConfirmDialogState, InputDialogState } from '@/components/layout/layoutTypes';
 import { buildCommitMenuActions } from '@/components/commit-graph/commitGraphMenuActions';
-import { trByLanguage, translateFromCatalog, type AppLanguage } from '@/i18nCore';
+import { translateFromCatalog, type AppLanguage } from '@/i18nCore';
 import type { GraphNode } from '@/utils/graphLayout';
 import { gitClient } from '@/services/gitClient';
 
@@ -68,7 +68,6 @@ const buildActions = (
     refreshWorkingTreeStatus,
     onEditCommitMessage: editMessage,
     t: (key, variables) => translateFromCatalog(language, key, variables),
-    tr: (deText, enText) => trByLanguage(language, deText, enText),
   });
 
   return {
@@ -243,7 +242,6 @@ describe('commit graph menu localization', () => {
         onMergeCommit: vi.fn(),
         onMergeBranchRef: vi.fn(),
         t: (key, variables) => translateFromCatalog('en', key, variables),
-        tr: (de, en) => en || de,
       }),
     );
     expect(markup).toContain('Edit commit message …');

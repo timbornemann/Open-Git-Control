@@ -1,3 +1,5 @@
+import { createLanguageTranslations } from '@/i18nCore';
+import type { CatalogTranslateFn } from '@/i18n';
 import { useResourceState } from '@/data/resourceHooks';
 import { invalidateResources, resourceKey } from '@/data/clientCache';
 import { updateResource } from '@/data/queryClient';
@@ -55,16 +57,17 @@ const appendRunOutput = (state: RepositoryRunStateDto, lines: RepositoryRunState
   return newer.length ? { ...state, output: trimRunLines(state.output.concat(newer)) } : state;
 };
 
+const defaultTranslate = createLanguageTranslations('en').t;
 export const useRepositoryRun = ({
   activeRepo,
   triggerRefresh,
   notify,
-  tr = (_de, en) => en,
+  t = defaultTranslate,
 }: {
   activeRepo: string | null;
   triggerRefresh: () => void;
   notify?: NotificationController['publish'];
-  tr?: (de: string, en: string) => string;
+  t?: CatalogTranslateFn;
 }) => {
   const [runState, setRunState] = useState<RepositoryRunStateDto | null>(null);
   const [activeConfig, setActiveConfig] = useResourceState<RepositoryRunConfigStateDto | null>('runs', 'getConfig', [activeRepo], null);
@@ -210,21 +213,22 @@ export const useRepositoryRun = ({
       if (!activeRepo || !repositoryRunClient.isAvailable() || startingRef.current) return false;
       startingRef.current = true;
       try {
-        if (!(await confirmWorkingDirectoryNavigation({ kind: 'view', label: 'run console' })) || activeRepo !== activeRepoRef.current) return false;
+        if (!(await confirmWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useRepositoryRun.runConsole') })) || activeRepo !== activeRepoRef.current)
+          return false;
         const result = await repositoryRunClient.start(activeRepo, action);
         if (!result.success) {
           if (activeRepo !== activeRepoRef.current) return false;
-          const explanation = describeRunPrerequisiteError(result.error, tr);
+          const explanation = describeRunPrerequisiteError(result.error, t);
           notify?.({
             msg: explanation ?? result.error,
             isError: true,
-            title: tr('Befehl konnte nicht gestartet werden', 'Command could not be started'),
+            title: t('ui.useRepositoryRun.commandCouldNotBeStarted'),
             errorExplained: true,
             ...(explanation
               ? {
                   actions: [
                     {
-                      label: tr('Erneut prüfen und starten', 'Check again and start'),
+                      label: t('ui.useRepositoryRun.checkAgainAndStart'),
                       onClick: () => {
                         if (activeRepo === activeRepoRef.current) void startRun(action);
                       },
@@ -244,7 +248,7 @@ export const useRepositoryRun = ({
       } catch (error) {
         if (activeRepo === activeRepoRef.current)
           notify?.({
-            msg: error instanceof Error ? error.message : tr('Befehl konnte nicht gestartet werden.', 'Command could not be started.'),
+            msg: error instanceof Error ? error.message : t('ui.useRepositoryRun.commandCouldNotBeStarted2'),
             isError: true,
             errorExplained: true,
           });
@@ -253,7 +257,7 @@ export const useRepositoryRun = ({
         startingRef.current = false;
       }
     },
-    [activeRepo, notify, tr, refreshConfig],
+    [activeRepo, notify, t, refreshConfig],
   );
 
   const stopRun = useCallback(async (): Promise<boolean> => {
@@ -263,12 +267,12 @@ export const useRepositoryRun = ({
 
   const openRunConsole = useCallback(() => {
     if (!runState || runState.repoPath !== activeRepo) return;
-    requestWorkingDirectoryNavigation({ kind: 'view', label: 'run console' }, () => {
+    requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useRepositoryRun.runConsole') }, () => {
       if (runState.status !== 'running') setLastViewedRunId(runState.runId);
       isConsoleOpenRef.current = true;
       setConsoleOpen(true);
     });
-  }, [activeRepo, runState]);
+  }, [activeRepo, runState, t]);
 
   const closeRunConsole = useCallback(() => {
     isConsoleOpenRef.current = false;

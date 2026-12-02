@@ -3,7 +3,7 @@ import type { HostingConnection } from '@/types/hostingDtos';
 import type { RemotePreferences } from '@/types/remoteTransfers';
 type Props = { preferences: RemotePreferences; connections: HostingConnection[]; update: (next: RemotePreferences) => void; disabled: boolean };
 export function RemoteConfigurationHosting({ preferences, connections, update, disabled }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const bindings = (preferences.bindings ?? []).filter((binding) => binding.repository);
   const current = bindings.findIndex(
     (binding) =>
@@ -14,15 +14,10 @@ export function RemoteConfigurationHosting({ preferences, connections, update, d
   );
   return (
     <section id="remote-hosting" className="remote-configuration__section">
-      <h2>{tr('Repository für PRs, CI und Releases', 'Repository for PRs, CI and releases')}</h2>
-      <p>
-        {tr(
-          'Dieses Ziel bestimmt, welches Konto und Repository für Change Requests, CI und Releases verwendet wird. Übertragungsziele bleiben unabhängig davon.',
-          'This target determines the account and repository used for change requests, CI and releases. Transfer targets are selected separately.',
-        )}
-      </p>
+      <h2>{t('ui.remoteConfigurationHosting.repositoryForPrsCiAndReleases')}</h2>
+      <p>{t('ui.remoteConfigurationHosting.thisTargetDeterminesTheAccountAndRepository')}</p>
       <label>
-        {tr('Repository für Hosting-Funktionen', 'Repository for hosting features')}
+        {t('ui.remoteConfigurationHosting.repositoryForHostingFeatures')}
         <select
           disabled={disabled}
           value={current < 0 ? '' : String(current)}
@@ -39,7 +34,7 @@ export function RemoteConfigurationHosting({ preferences, connections, update, d
             update(next);
           }}
         >
-          <option value="">{tr('Kein Hosting-Ziel', 'No hosting target')}</option>
+          <option value="">{t('ui.remoteConfigurationHosting.noHostingTarget')}</option>
           {bindings.map((binding, index) => (
             <option key={`${binding.remoteName}/${binding.url}`} value={index}>
               {binding.remoteName} ·{' '}
@@ -49,20 +44,8 @@ export function RemoteConfigurationHosting({ preferences, connections, update, d
           ))}
         </select>
       </label>
-      {!bindings.length && (
-        <p>
-          {tr(
-            'Wähle oben ein Remote und ordne unter „Zugang für dieses Remote“ ein vorhandenes Konto zu. Anschließend kannst du sein Repository hier auswählen.',
-            'Select a remote above and bind an existing account under Access for this remote. You can then select its repository here.',
-          )}
-        </p>
-      )}
-      <small>
-        {tr(
-          'Diese Auswahl wird mit „Speichern“ übernommen. Der Release-Creator nutzt dieses Repository als Vorauswahl; Push-Ziele bleiben unabhängig.',
-          'Save applies this selection. The release creator uses this repository as its default; push targets remain independent.',
-        )}
-      </small>
+      {!bindings.length && <p>{t('ui.remoteConfigurationHosting.selectARemoteAboveAndBindAn')}</p>}
+      <small>{t('ui.remoteConfigurationHosting.saveAppliesThisSelectionTheReleaseCreator')}</small>
     </section>
   );
 }

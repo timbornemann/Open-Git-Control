@@ -24,7 +24,7 @@ type Props = { query?: string; onClearSearch?: () => void };
 const searchableChapters = TUTORIAL_CHAPTERS.map((chapter) => ({ chapter, text: tutorialSearchText(chapter) }));
 
 export function SettingsTutorialSection({ query = '', onClearSearch }: Props) {
-  const { language, tr } = useI18n();
+  const { language, t } = useI18n();
   const [completed, setCompleted] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -55,9 +55,7 @@ export function SettingsTutorialSection({ query = '', onClearSearch }: Props) {
     setBusy(true);
     setError('');
     void launchTutorial({ chapterId, ...(stepId ? { stepId } : {}) })
-      .catch(() =>
-        setError(tr('Die Einführung konnte nicht geöffnet werden. Bitte versuche es erneut.', 'The introduction could not be opened. Please try again.')),
-      )
+      .catch(() => setError(t('ui.settingsTutorialSection.theIntroductionCouldNotBeOpenedPlease')))
       .finally(() => {
         starting.current = false;
         setBusy(false);
@@ -72,11 +70,11 @@ export function SettingsTutorialSection({ query = '', onClearSearch }: Props) {
   const completedCount = TUTORIAL_CHAPTERS.filter((chapter) => completed.includes(chapter.id)).length;
   const topicLabel = (id: Topic) =>
     id === 'all'
-      ? tr('Alle Lektionen', 'All lessons')
+      ? t('ui.settingsTutorialSection.allLessons')
       : id === 'repo'
-        ? tr('Git & Dateien', 'Git & files')
+        ? t('ui.settingsTutorialSection.gitFiles')
         : id === 'settings'
-          ? tr('KI & Einstellungen', 'AI & settings')
+          ? t('ui.settingsTutorialSection.aiSettings')
           : tutorialText(TUTORIAL_SECTIONS.find((section) => section.id === id)!.title, language);
   const selectTopic = (value: Topic) => {
     setTopic(value);
@@ -89,20 +87,20 @@ export function SettingsTutorialSection({ query = '', onClearSearch }: Props) {
       <header className="tutorial-catalog-intro">
         <div>
           <h3 id="settings-tutorial-title" tabIndex={-1}>
-            {tr('Mit Beispieldaten üben', 'Practice with sample data')}
+            {t('ui.settingsTutorialSection.practiceWithSampleData')}
           </h3>
-          <p>
-            {tr(
-              'Wähle einen Bereich oder suche nach einer Aufgabe. Jede Lektion lässt sich auch ab einem einzelnen Schritt starten.',
-              'Choose a topic or search for a task. You can also start a lesson from any individual step.',
-            )}
-          </p>
+          <p>{t('ui.settingsTutorialSection.chooseATopicOrSearchForA')}</p>
         </div>
         <div className="tutorial-catalog-progress">
-          <span>{tr(`${completedCount} von ${TUTORIAL_CHAPTERS.length} abgeschlossen`, `${completedCount} of ${TUTORIAL_CHAPTERS.length} completed`)}</span>
+          <span>
+            {t('ui.settingsTutorialSection.completedCountOfTutorialChaptersCountCompleted', {
+              completedCount,
+              tutorialChaptersCount: TUTORIAL_CHAPTERS.length,
+            })}
+          </span>
           <div
             role="progressbar"
-            aria-label={tr('Lernfortschritt', 'Learning progress')}
+            aria-label={t('ui.settingsTutorialSection.learningProgress')}
             aria-valuemin={0}
             aria-valuemax={TUTORIAL_CHAPTERS.length}
             aria-valuenow={completedCount}
@@ -111,19 +109,15 @@ export function SettingsTutorialSection({ query = '', onClearSearch }: Props) {
           </div>
         </div>
       </header>
-      {!available && (
-        <p className="tutorial-catalog-notice">
-          {tr('Die interaktive Einführung ist in der Desktop-App verfügbar.', 'The interactive introduction is available in the desktop app.')}
-        </p>
-      )}
+      {!available && <p className="tutorial-catalog-notice">{t('ui.settingsTutorialSection.theInteractiveIntroductionIsAvailableInThe')}</p>}
       {error && (
         <p role="alert" className="tutorial-catalog-error">
           {error}
         </p>
       )}
       <div className="tutorial-catalog-layout">
-        <nav className="tutorial-topics" aria-label={tr('Lektionsbereiche', 'Lesson topics')}>
-          <span className="tutorial-topics-label">{tr('Bereiche', 'Topics')}</span>
+        <nav className="tutorial-topics" aria-label={t('ui.settingsTutorialSection.lessonTopics')}>
+          <span className="tutorial-topics-label">{t('ui.settingsTutorialSection.topics')}</span>
           {[{ id: 'all' as const }, ...TUTORIAL_SECTIONS].map(({ id }) => {
             const Icon = id === 'all' ? Layers : topicIcons[id];
             const count = matches.filter((chapter) => id === 'all' || tutorialSection(chapter) === id).length;
@@ -147,10 +141,8 @@ export function SettingsTutorialSection({ query = '', onClearSearch }: Props) {
             <h3>{topicLabel(topic)}</h3>
             <span role="status">
               {terms.length
-                ? tr(`${chapters.length} Treffer`, chapters.length === 1 ? '1 result' : `${chapters.length} results`)
-                : chapters.length === 1
-                  ? tr('1 Lektion', '1 lesson')
-                  : tr(`${chapters.length} Lektionen`, `${chapters.length} lessons`)}
+                ? t('ui.settingsTutorialSection.resultCount', { count: chapters.length })
+                : t('ui.settingsTutorialSection.lessonCount', { count: chapters.length })}
             </span>
           </div>
           {TUTORIAL_SECTIONS.map((section) => {
@@ -179,17 +171,17 @@ export function SettingsTutorialSection({ query = '', onClearSearch }: Props) {
           {!chapters.length && (
             <div className="tutorial-catalog-empty">
               <Search size={24} aria-hidden="true" />
-              <h4>{tr('Keine passenden Lektionen', 'No matching lessons')}</h4>
-              <p>{tr('Versuche einen anderen Suchbegriff oder wähle einen anderen Bereich.', 'Try another search term or choose a different topic.')}</p>
+              <h4>{t('ui.settingsTutorialSection.noMatchingLessons')}</h4>
+              <p>{t('ui.settingsTutorialSection.tryAnotherSearchTermOrChooseA')}</p>
               <div>
                 {topic !== 'all' && (
                   <Button variant="ghost" onClick={() => selectTopic('all')}>
-                    {tr('Alle Bereiche durchsuchen', 'Search all topics')}
+                    {t('ui.settingsTutorialSection.searchAllTopics')}
                   </Button>
                 )}
                 {query && onClearSearch && (
                   <Button variant="ghost" onClick={onClearSearch}>
-                    {tr('Suche leeren', 'Clear search')}
+                    {t('ui.settingsTutorialSection.clearSearch')}
                   </Button>
                 )}
               </div>

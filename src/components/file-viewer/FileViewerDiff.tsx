@@ -25,7 +25,7 @@ type Props = {
   onOpenStagedDiff: () => void;
 };
 export function FileViewerDiff({ context, refreshTrigger, onRepoChanged, onNavigateToCommit, onOpenStagedDiff }: Props) {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const { setConfirmDialog } = useUIContext();
   const showToast = useAppToast();
   const { repoPath, path, source, commitHash } = context;
@@ -86,19 +86,13 @@ export function FileViewerDiff({ context, refreshTrigger, onRepoChanged, onNavig
     source === 'commit' || !onRepoChanged || !data.diffText
       ? null
       : data.isTooLarge
-        ? tr(
-            'Zeilenauswahl ist bei gekürzten Diffs nicht verfügbar. Bitte die Dateiaktionen verwenden.',
-            'Line selection is unavailable for truncated diffs. Use the file actions.',
-          )
+        ? t('ui.fileViewerDiff.lineSelectionIsUnavailableForTruncatedDiffs')
         : !data.canRenderText || selectionBlocked === 'binary'
-          ? tr('Binärdateien lassen sich nur als ganze Datei stagen.', 'Binary files can only be staged as a whole file.')
+          ? t('ui.fileViewerDiff.binaryFilesCanOnlyBeStagedAs')
           : selectionBlocked === 'conflict'
-            ? tr('Konfliktdateien müssen vor dem zeilenweisen Stagen aufgelöst werden.', 'Resolve file conflicts before staging individual lines.')
+            ? t('ui.fileViewerDiff.resolveFileConflictsBeforeStagingIndividualLines')
             : selectionBlocked
-              ? tr(
-                  'Für diesen Diff ist keine sichere Zeilenauswahl verfügbar. Bitte die Dateiaktionen verwenden.',
-                  'Safe line selection is unavailable for this diff. Use the file actions.',
-                )
+              ? t('ui.fileViewerDiff.safeLineSelectionIsUnavailableForThis')
               : null;
   useEffect(() => {
     if (!pendingStage || scopeRef.current !== currentScope) return;
@@ -157,14 +151,11 @@ export function FileViewerDiff({ context, refreshTrigger, onRepoChanged, onNavig
       }
       setConfirmDialog({
         variant: 'danger',
-        title: tr('Änderungen in diesem Hunk verwerfen?', 'Discard changes in this hunk?'),
-        message: tr(
-          'Die ausgewählten ungestagten Zeilen werden aus der Arbeitsdatei entfernt.',
-          'The selected unstaged lines will be removed from the working file.',
-        ),
+        title: t('ui.fileViewerDiff.discardChangesInThisHunk'),
+        message: t('ui.fileViewerDiff.theSelectedUnstagedLinesWillBeRemoved'),
         contextItems: [
-          { label: tr('Datei', 'File'), value: path },
-          { label: 'Hunk', value: hunk.header },
+          { label: t('ui.fileViewerDiff.file'), value: path },
+          { label: t('ui.fileViewerDiff.hunk'), value: hunk.header },
         ],
         irreversible: true,
         consequences: t('generated.components.staging_area.usefileoperations.discarded_lines_cannot_be_restored_from_git_d40dd8f1'),
@@ -174,7 +165,7 @@ export function FileViewerDiff({ context, refreshTrigger, onRepoChanged, onNavig
         },
       });
     },
-    [source, setConfirmDialog, tr, path, t, applyHunk, currentScope, lineSelection.isRunning],
+    [source, setConfirmDialog, path, t, applyHunk, currentScope, lineSelection.isRunning],
   );
   return (
     <div className="diff-viewer-root file-viewer-diff" ref={diffRoot}>

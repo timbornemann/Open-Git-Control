@@ -44,7 +44,7 @@ const copyMessage = async (message: string) => {
 };
 
 export const ActionToastViewport: React.FC<ActionToastViewportProps> = ({ toasts, onDismiss }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const feedback = useOptionalFeedbackReport();
   const handleCopy = useCallback((message: string) => {
     void copyMessage(message);
@@ -55,7 +55,7 @@ export const ActionToastViewport: React.FC<ActionToastViewportProps> = ({ toasts
   return (
     <div className="toast-container" aria-live="polite" aria-atomic="false">
       {toasts.map((entry) => {
-        const toast = { ...entry, ...explainGitNotification(entry, tr) };
+        const toast = { ...entry, ...explainGitNotification(entry, t) };
         const kind = toast.kind ?? (toast.isError ? 'error' : 'success');
         const Icon = kind === 'progress' ? Loader2 : kind === 'info' ? Info : kind === 'warning' ? AlertCircle : toast.isError ? X : Check;
         const progress =

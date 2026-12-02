@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { useResourceState } from '@/data/resourceHooks';
 import { gitClient } from '@/services/gitClient';
@@ -6,6 +7,7 @@ import type { GitFileHistoryEntryDto } from '@/types/git';
 import { fileViewerIdentity } from './fileViewerRequest';
 
 export function useFileHistory(context: RepositoryFileContextDto, active: boolean, refreshTrigger = 0) {
+  const { t } = useI18n();
   const { repoPath, path, source, commitHash } = context;
   const commit = source === 'commit' ? commitHash : undefined;
   const identity = fileViewerIdentity(context);
@@ -24,10 +26,10 @@ export function useFileHistory(context: RepositoryFileContextDto, active: boolea
         .then((result) => {
           if (!current) return;
           if (result.success) setEntries(result.data || []);
-          else setError(result.error || 'Could not load file history.');
+          else setError(result.error || t('ui.useFileHistory.couldNotLoadFileHistory'));
         })
         .catch((error) => {
-          if (current) setError(error instanceof Error ? error.message : 'Could not load file history.');
+          if (current) setError(error instanceof Error ? error.message : t('ui.useFileHistory.couldNotLoadFileHistory'));
         })
         .finally(() => {
           if (current) setLoading(false);
@@ -35,6 +37,6 @@ export function useFileHistory(context: RepositoryFileContextDto, active: boolea
     return () => {
       current = false;
     };
-  }, [active, identity, path, commit, repoPath, refreshTrigger, setEntries]);
+  }, [active, identity, path, commit, repoPath, refreshTrigger, setEntries, t]);
   return { entries, loading, error };
 }

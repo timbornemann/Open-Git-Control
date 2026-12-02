@@ -1,3 +1,4 @@
+import { createLanguageTranslations } from '@/i18nCore';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GitPushBatchDto, GitPushPlanDto, GitRemoteSnapshotDto, PullStrategy, RemotePreferences } from '@/types/remoteTransfers';
 import type { SecretScanResultDto } from '@/types/gitDtos';
@@ -80,7 +81,7 @@ beforeEach(() => {
   mocked.cancelScan.mockResolvedValue({ success: true });
   mocked.command.mockResolvedValue({ success: true, data: '' });
   mocked.addAllowlist.mockResolvedValue(undefined);
-  coordinator = new RemoteTransferCoordinator({ getContext: () => context, toast, refresh, openConfiguration, tr: (_de, en) => en });
+  coordinator = new RemoteTransferCoordinator({ getContext: () => context, toast, refresh, openConfiguration, t: createLanguageTranslations('en').t });
 });
 
 describe('shared remote transfer coordinator', () => {

@@ -36,7 +36,7 @@ const suggestedName = (remotes: GitRemoteDto[]) => {
 
 export function RemoteEndpointEditor(props: Props) {
   const { snapshot, task, request, repoPath, reload, addRequest, preferences } = props;
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [selection, setSelection] = useState<string | null>(() => snapshot.remotes[0]?.name ?? null);
   const [newName, setNewName] = useState(() => suggestedName(snapshot.remotes));
   const [newUrl, setNewUrl] = useState('');
@@ -64,13 +64,13 @@ export function RemoteEndpointEditor(props: Props) {
   }, [selection, addRequest]);
   return (
     <div className="remote-configuration__remote-workspace">
-      <nav className="remote-configuration__remote-list" aria-label={tr('Remotes dieses Repositorys', 'Remotes in this repository')}>
-        {!snapshot.remotes.length && <p>{tr('Noch kein Remote eingerichtet.', 'No remotes configured yet.')}</p>}
+      <nav className="remote-configuration__remote-list" aria-label={t('ui.remoteEndpointEditor.remotesInThisRepository')}>
+        {!snapshot.remotes.length && <p>{t('ui.remoteEndpointEditor.noRemotesConfiguredYet')}</p>}
         {snapshot.remotes.map((remote) => (
           <button
             key={remote.name}
             className="ui-button remote-configuration__remote-choice"
-            aria-label={tr(`Remote ${remote.name} bearbeiten`, `Edit remote ${remote.name}`)}
+            aria-label={t('ui.remoteEndpointEditor.editRemoteName', { name: remote.name })}
             aria-pressed={selected?.name === remote.name}
             disabled={task.busy}
             onClick={() => {
@@ -92,15 +92,15 @@ export function RemoteEndpointEditor(props: Props) {
                 preferences.hostingRemote === remote.name && 'Hosting',
               ]
                 .filter(Boolean)
-                .join(' · ') || tr('Weitere Verbindung', 'Additional connection')}
+                .join(' · ') || t('ui.remoteEndpointEditor.additionalConnection')}
             </span>
           </button>
         ))}
       </nav>
       <div className="remote-configuration__remote-detail">
         <div hidden={selected !== null}>
-          <h3>{tr('Remote hinzufügen', 'Add remote')}</h3>
-          <p>{tr('Verwende die HTTPS- oder SSH-Clone-URL eines vorhandenen Repositorys.', 'Use the HTTPS or SSH clone URL of an existing repository.')}</p>
+          <h3>{t('ui.remoteEndpointEditor.addRemote')}</h3>
+          <p>{t('ui.remoteEndpointEditor.useTheHttpsOrSshCloneUrl')}</p>
           <form
             className="remote-configuration__form"
             onSubmit={(event) => {
@@ -116,27 +116,23 @@ export function RemoteEndpointEditor(props: Props) {
           >
             <div className="remote-configuration__fields">
               <label>
-                {tr('Remote-Name', 'Remote name')}
+                {t('ui.remoteEndpointEditor.remoteName')}
                 <TextField
                   ref={nameField}
-                  aria-label={tr('Name des neuen Remotes', 'New remote name')}
+                  aria-label={t('ui.remoteEndpointEditor.newRemoteName')}
                   required
                   value={newName}
                   disabled={task.busy}
                   onChange={(event) => setNewName(event.target.value)}
                   placeholder="origin"
                 />
-                <small>
-                  {duplicate
-                    ? tr('Dieser Name wird bereits verwendet.', 'This name is already in use.')
-                    : tr('Ein Name für diese Verbindung, z. B. origin oder backup.', 'A name for this connection, e.g. origin or backup.')}
-                </small>
+                <small>{duplicate ? t('ui.remoteEndpointEditor.thisNameIsAlreadyInUse') : t('ui.remoteEndpointEditor.aNameForThisConnectionEG')}</small>
               </label>
               <label>
-                {tr('Git-URL', 'Git URL')}
+                {t('ui.remoteEndpointEditor.gitUrl')}
                 <TextField
                   required
-                  aria-label={tr('Adresse des neuen Remotes', 'New remote URL')}
+                  aria-label={t('ui.remoteEndpointEditor.newRemoteUrl')}
                   value={newUrl}
                   disabled={task.busy}
                   onChange={(event) => setNewUrl(event.target.value)}
@@ -146,20 +142,15 @@ export function RemoteEndpointEditor(props: Props) {
             </div>
             <div className="hosting-actions">
               <Button type="submit" variant="primary" icon={<Plus size={14} />} disabled={task.busy || duplicate || !newName.trim() || !newUrl.trim()}>
-                {tr('Remote hinzufügen', 'Add remote')}
+                {t('ui.remoteEndpointEditor.addRemote')}
               </Button>
               {snapshot.remotes.length > 0 && (
                 <Button disabled={task.busy} onClick={() => setSelection(snapshot.remotes[0].name)}>
-                  {tr('Abbrechen', 'Cancel')}
+                  {t('ui.common.cancel')}
                 </Button>
               )}
             </div>
-            <small>
-              {tr(
-                'Die Verbindung wird sofort angelegt. Dabei werden keine Dateien übertragen.',
-                'The connection is added immediately. No files are transferred.',
-              )}
-            </small>
+            <small>{t('ui.remoteEndpointEditor.theConnectionIsAddedImmediatelyNoFiles')}</small>
           </form>
         </div>
         {snapshot.remotes.map((remote) => (
@@ -187,22 +178,17 @@ export function RemoteEndpointEditor(props: Props) {
                     );
                   }}
                 >
-                  {checked === checkKey(remote) ? tr('Erreichbar', 'Reachable') : tr('Verbindung prüfen', 'Check connection')}
+                  {checked === checkKey(remote) ? t('ui.remoteEndpointEditor.reachable') : t('ui.remoteEndpointEditor.checkConnection')}
                 </Button>
                 <Button variant="ghost" icon={<Trash2 size={14} />} disabled={task.busy} onClick={() => setRemoval(remote.name)}>
-                  {tr('Verbindung entfernen', 'Remove connection')}
+                  {t('ui.remoteEndpointEditor.removeConnection')}
                 </Button>
               </div>
             </header>
             {removal === remote.name && (
-              <div className="remote-configuration__confirmation" role="group" aria-label={tr('Entfernen bestätigen', 'Confirm removal')}>
-                <strong>{tr(`Remote „${remote.name}“ entfernen?`, `Remove remote “${remote.name}”?`)}</strong>
-                <p>
-                  {tr(
-                    'Nur diese lokale Verbindung und ihre Tracking-Verweise werden entfernt. Deine Dateien und das Repository auf dem Server bleiben erhalten.',
-                    'Only this local connection and its tracking references are removed. Your files and the repository on the server are retained.',
-                  )}
-                </p>
+              <div className="remote-configuration__confirmation" role="group" aria-label={t('ui.remoteEndpointEditor.confirmRemoval')}>
+                <strong>{t('ui.remoteEndpointEditor.removeRemoteName', { name: remote.name })}</strong>
+                <p>{t('ui.remoteEndpointEditor.onlyThisLocalConnectionAndItsTracking')}</p>
                 <div className="hosting-actions">
                   <Button
                     variant="danger"
@@ -213,10 +199,10 @@ export function RemoteEndpointEditor(props: Props) {
                       });
                     }}
                   >
-                    {tr('Remote jetzt entfernen', 'Remove remote now')}
+                    {t('ui.remoteEndpointEditor.removeRemoteNow')}
                   </Button>
                   <Button disabled={task.busy} onClick={() => setRemoval(null)}>
-                    {tr('Abbrechen', 'Cancel')}
+                    {t('ui.common.cancel')}
                   </Button>
                 </div>
               </div>

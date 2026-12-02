@@ -6,8 +6,6 @@ import type { ComponentProps } from 'react';
 import { PushTransferReview } from './PushTransferReview';
 import type { SecretScanFindingDto } from '@/types/gitDtos';
 
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en }) }));
-
 let root: Root;
 let container: HTMLDivElement;
 let props: ComponentProps<typeof PushTransferReview>;

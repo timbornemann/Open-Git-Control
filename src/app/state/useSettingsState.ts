@@ -3,7 +3,7 @@ import { resourceKey } from '@/data/clientCache';
 import { updateResource } from '@/data/queryClient';
 import { useCallback, useEffect } from 'react';
 import type { AppSettingsDto } from '@/types/appDtos';
-import { translateFromCatalog, trByLanguage, type TranslationVariables } from '@/i18nCore';
+import { translateFromCatalog, type TranslationVariables } from '@/i18nCore';
 import { appClient } from '@/services/appClient';
 import { DEFAULT_SETTINGS } from './defaultSettings';
 import type { SettingsUpdateResult } from './contracts';
@@ -18,13 +18,6 @@ export const useSettingsState = ({ setGitActionToast }: UseSettingsStateParams) 
   const cached = useCachedResult<AppSettingsDto>(resourceKey('app', 'getSettings'));
   const settings = cached.data || DEFAULT_SETTINGS;
   const setSettings = useCallback((value: AppSettingsDto) => updateResource(resourceKey('app', 'getSettings'), value), []);
-
-  const tr = useCallback(
-    (deText: string, enText: string) => {
-      return trByLanguage(settings.language, deText, enText);
-    },
-    [settings.language],
-  );
 
   const t = useCallback((key: string, variables?: TranslationVariables) => translateFromCatalog(settings.language, key, variables), [settings.language]);
 
@@ -75,11 +68,14 @@ export const useSettingsState = ({ setGitActionToast }: UseSettingsStateParams) 
     document.body.setAttribute('data-theme', settings.theme);
   }, [settings.theme]);
 
+  useEffect(() => {
+    document.documentElement.lang = settings.language;
+  }, [settings.language]);
+
   return {
     settings,
     handleUpdateSettings,
     updateSettingsWithResult,
     t,
-    tr,
   };
 };

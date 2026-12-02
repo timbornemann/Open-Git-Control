@@ -7,10 +7,10 @@ import { TechnicalDetails } from './TechnicalDetails';
 
 /** The same explanation/remedies as notifications, for retained operation results. */
 export function GitFailureMessage({ message, context, detailsOnly = false }: { message: string; context?: GitErrorContext; detailsOnly?: boolean }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const notifications = useOptionalNotifications();
   const input = { msg: message, isError: true, gitContext: context };
-  const presentation = explainGitNotification(notifications?.prepare?.(input) ?? input, tr);
+  const presentation = explainGitNotification(notifications?.prepare?.(input) ?? input, t);
   if (detailsOnly) return <TechnicalDetails>{presentation.technicalDetails || presentation.msg}</TechnicalDetails>;
   return (
     <div className="git-failure-message">

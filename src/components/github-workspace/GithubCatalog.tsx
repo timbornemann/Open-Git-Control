@@ -37,7 +37,7 @@ export const GithubCatalog: React.FC<Props> = ({
   onClone,
   onCreate,
 }) => {
-  const { tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const intent = usePreloadIntent();
   const [search, setSearch] = useState('');
@@ -61,13 +61,13 @@ export const GithubCatalog: React.FC<Props> = ({
     <div className="github-workspace__inner github-workspace__inner--catalog">
       <div className="github-workspace__hero">
         <div>
-          <span className="github-workspace__eyebrow">GITHUB WORKSPACE</span>
-          <h1>{tr('Repositories', 'Repositories')}</h1>
-          <p>{tr('Deine Repositories, Pull Requests und Actions an einem Ort.', 'Your repositories, pull requests and Actions in one place.')}</p>
+          <span className="github-workspace__eyebrow">{t('ui.githubCatalog.githubWorkspace')}</span>
+          <h1>{t('ui.githubCatalog.repositories')}</h1>
+          <p>{t('ui.githubCatalog.yourRepositoriesPullRequestsAndActionsIn')}</p>
         </div>
         {online && (
           <button className="github-workspace__primary" onClick={onCreate}>
-            <Plus size={16} /> {tr('Neues Repo', 'New repository')}
+            <Plus size={16} /> {t('ui.githubCatalog.newRepository')}
           </button>
         )}
       </div>
@@ -75,37 +75,37 @@ export const GithubCatalog: React.FC<Props> = ({
         <label className="github-workspace__search">
           <Search size={16} />
           <input
-            aria-label={tr('Repositories durchsuchen', 'Search repositories')}
+            aria-label={t('ui.githubCatalog.searchRepositories')}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder={tr('Repos durchsuchen …', 'Search repositories …')}
+            placeholder={t('ui.githubCatalog.searchRepositories2')}
           />
         </label>
-        <select aria-label={tr('Lokaler Status', 'Local status')} value={location} onChange={(event) => setLocation(event.target.value as typeof location)}>
-          <option value="all">{tr('Lokal & Remote', 'Local & remote')}</option>
-          <option value="local">{tr('Lokal vorhanden', 'Available locally')}</option>
-          <option value="remote">{tr('Nur Remote', 'Remote only')}</option>
+        <select aria-label={t('ui.githubCatalog.localStatus')} value={location} onChange={(event) => setLocation(event.target.value as typeof location)}>
+          <option value="all">{t('ui.githubCatalog.localRemote')}</option>
+          <option value="local">{t('ui.githubCatalog.availableLocally')}</option>
+          <option value="remote">{t('ui.githubCatalog.remoteOnly')}</option>
         </select>
-        <select aria-label={tr('Sichtbarkeit', 'Visibility')} value={visibility} onChange={(event) => setVisibility(event.target.value as typeof visibility)}>
-          <option value="all">{tr('Alle Sichtbarkeiten', 'All visibility')}</option>
-          <option value="public">{tr('Öffentlich', 'Public')}</option>
-          <option value="private">{tr('Privat', 'Private')}</option>
+        <select aria-label={t('ui.githubCatalog.visibility')} value={visibility} onChange={(event) => setVisibility(event.target.value as typeof visibility)}>
+          <option value="all">{t('ui.githubCatalog.allVisibility')}</option>
+          <option value="public">{t('ui.githubCatalog.public')}</option>
+          <option value="private">{t('ui.githubCatalog.private')}</option>
         </select>
-        <select aria-label={tr('Sortierung', 'Sort order')} value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}>
-          <option value="updated">{tr('Zuletzt aktualisiert', 'Recently updated')}</option>
-          <option value="name">{tr('Name A–Z', 'Name A–Z')}</option>
+        <select aria-label={t('ui.githubCatalog.sortOrder')} value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}>
+          <option value="updated">{t('ui.githubCatalog.recentlyUpdated')}</option>
+          <option value="name">{t('ui.githubCatalog.nameAZ')}</option>
         </select>
       </div>
       <div className="github-workspace__results" role="status">
-        {visible.length} {tr('von', 'of')} {repos.length} {tr('Repositories', 'repositories')}
-        {loading && hasData ? ` · ${tr('Aktualisiere im Hintergrund …', 'Updating in background …')}` : ''}
+        {visible.length} {t('ui.githubCatalog.of')} {repos.length} {t('ui.githubCatalog.repositories2')}
+        {loading && hasData ? t('ui.githubCatalog.updatingInBackground2') : ''}
       </div>
-      <div className="github-workspace__repo-scroll" role="region" aria-label={tr('Repository-Liste', 'Repository list')} tabIndex={0}>
+      <div className="github-workspace__repo-scroll" role="region" aria-label={t('ui.githubCatalog.repositoryList')} tabIndex={0}>
         {visible.length === 0 ? (
           !hasData && loading ? (
             <DataPlaceholder />
           ) : (
-            <div className="github-workspace__empty">{tr('Keine passenden Repositories gefunden.', 'No matching repositories found.')}</div>
+            <div className="github-workspace__empty">{t('ui.githubCatalog.noMatchingRepositoriesFound')}</div>
           )
         ) : (
           <div className="github-workspace__grid">
@@ -147,17 +147,16 @@ export const GithubCatalog: React.FC<Props> = ({
                       <span className="github-repo-card__owner">{repo.fullName.split('/')[0]}</span>
                       <strong>{repo.name}</strong>
                     </span>
-                    <span className="github-repo-card__description">
-                      {repo.description || tr('Keine Beschreibung vorhanden.', 'No description available.')}
-                    </span>
+                    <span className="github-repo-card__description">{repo.description || t('ui.githubCatalog.noDescriptionAvailable')}</span>
                   </button>
                   <div className="github-repo-card__meta">
                     <span>
                       {repo.private ? <LockKeyhole size={13} /> : <span className="github-repo-card__public-dot" />}{' '}
-                      {repo.private ? tr('Privat', 'Private') : tr('Öffentlich', 'Public')}
+                      {repo.private ? t('ui.githubCatalog.private') : t('ui.githubCatalog.public')}
                     </span>
                     <span>
-                      <FolderGit2 size={13} /> {paths.length ? `${paths.length} ${tr('lokal', 'local')}` : tr('Nur Remote', 'Remote only')}
+                      <FolderGit2 size={13} />{' '}
+                      {paths.length ? t('ui.githubCatalog.pathsCountLocal', { pathsCount: paths.length }) : t('ui.githubCatalog.remoteOnly')}
                     </span>
                   </div>
                   <span className="github-repo-card__updated">
@@ -168,19 +167,23 @@ export const GithubCatalog: React.FC<Props> = ({
                       className={`github-repo-card__pin${pinnedIds.has(repo.id) ? ' is-pinned' : ''}`}
                       disabled={!online}
                       onClick={() => onTogglePin(repo)}
-                      aria-label={pinnedIds.has(repo.id) ? tr('Pin entfernen', 'Remove pin') : tr('Repo anheften', 'Pin repository')}
+                      aria-label={pinnedIds.has(repo.id) ? t('ui.githubCatalog.removePin') : t('ui.githubCatalog.pinRepository')}
                       aria-pressed={pinnedIds.has(repo.id)}
                     >
                       <Star size={16} fill={pinnedIds.has(repo.id) ? 'currentColor' : 'none'} />
                     </button>
                     {online && !paths.length && (
-                      <button aria-label={tr(`${repo.name} klonen`, `Clone ${repo.name}`)} title={tr('Klonen', 'Clone')} onClick={() => onClone(repo)}>
+                      <button
+                        aria-label={t('ui.githubCatalog.cloneName', { name: repo.name })}
+                        title={t('ui.githubCatalog.clone')}
+                        onClick={() => onClone(repo)}
+                      >
                         <Download size={15} />
                       </button>
                     )}
                     <button
-                      aria-label={tr(`${repo.name} auf GitHub öffnen`, `Open ${repo.name} on GitHub`)}
-                      title={tr('Auf GitHub öffnen', 'Open on GitHub')}
+                      aria-label={t('ui.githubCatalog.openNameOnGitHub', { name: repo.name })}
+                      title={t('ui.githubCatalog.openOnGitHub')}
                       onClick={() => void openExternalUrl(repo.htmlUrl)}
                     >
                       <ArrowUpRight size={16} />

@@ -1,3 +1,4 @@
+import type { CatalogTranslateFn } from '@/i18n';
 import { addSecretScanFindingPaths } from '@/services/repositorySecretScanAllowlistClient';
 import { transferClient } from '@/services/hostingClient';
 import { gitClient } from '@/services/gitClient';
@@ -21,7 +22,7 @@ export interface RemoteTransferEnvironment {
   toast: (message: string, error: boolean) => void;
   refresh: () => void;
   openConfiguration: (repoPath: string) => void;
-  tr: (de: string, en: string) => string;
+  t: CatalogTranslateFn;
 }
 export const remoteTransferContextKey = ({ repoPath, branch, accounts }: RemoteTransferContext) =>
   JSON.stringify([repoPath ? normalizeRepoPathKey(repoPath) : null, branch, accounts]);
@@ -42,8 +43,8 @@ export class RemoteTransferCoordinator {
   }
   private assertContext(generation: number) {
     if (generation !== this.generation || this.context !== remoteTransferContextKey(this.environment.getContext()))
-      throw new Error('Transfer context changed.');
-    if (this.cancelled) throw new Error(this.environment.tr('Übertragung abgebrochen.', 'Transfer cancelled.'));
+      throw new Error(this.environment.t('ui.transferErrors.contextChanged'));
+    if (this.cancelled) throw new Error(this.environment.t('ui.remoteTransferCoordinator.transferCancelled'));
   }
   private async scoped<T>(operation: () => Promise<T>, generation = this.generation) {
     this.assertContext(generation);
@@ -58,7 +59,7 @@ export class RemoteTransferCoordinator {
     } catch (reason) {
       if (generation !== this.generation || this.context !== remoteTransferContextKey(this.environment.getContext())) return;
       const error = this.cancelled
-        ? this.environment.tr('Übertragung abgebrochen.', 'Transfer cancelled.')
+        ? this.environment.t('ui.remoteTransferCoordinator.transferCancelled')
         : reason instanceof Error
           ? reason.message
           : String(reason);
@@ -84,12 +85,7 @@ export class RemoteTransferCoordinator {
     this.set({ ...initialRemoteTransferState(), phase: 'preparing', busy: true, intent });
     await this.run(async () => {
       if (normalizeRepoPathKey(intent.repoPath) !== normalizeRepoPathKey(this.environment.getContext().repoPath || ''))
-        throw new Error(
-          this.environment.tr(
-            'Übertragung nicht gestartet: Inzwischen ist ein anderes Repository ausgewählt. Öffne das gewünschte Repository und versuche es erneut.',
-            'Transfer not started: a different repository is now selected. Open the intended repository and try again.',
-          ),
-        );
+        throw new Error(this.environment.t('ui.remoteTransferCoordinator.transferNotStartedADifferentRepositoryIs'));
       const [snapshot, preferences] = await this.scoped(() =>
         Promise.all([
           transferClient.request('getRemotes', { repoPath: intent.repoPath }),
@@ -97,11 +93,11 @@ export class RemoteTransferCoordinator {
         ]),
       );
       if (intent.expectedBranch && snapshot.branch !== intent.expectedBranch)
-        throw new Error(this.environment.tr('Zuerst den gewünschten Quellbranch auschecken.', 'Check out the requested source branch first.'));
+        throw new Error(this.environment.t('ui.remoteTransferCoordinator.checkOutTheRequestedSourceBranchFirst'));
       const resolved = resolveRemoteTransferSelection(intent.mode as RemoteTransferAction, snapshot, preferences);
       const selectedRemoteNames = intent.constrainedRemoteNames ?? resolved.selectedRemoteNames;
       if (intent.constrainedRemoteNames?.some((name) => !snapshot.remotes.some((remote) => remote.name === name)))
-        throw new Error(this.environment.tr('Das ausdrücklich gewählte Remote ist nicht mehr vorhanden.', 'The explicitly selected remote no longer exists.'));
+        throw new Error(this.environment.t('ui.remoteTransferCoordinator.theExplicitlySelectedRemoteNoLongerExists'));
       const selection = {
         selectedRemoteNames,
         branch: intent.destinationBranch ?? resolved.branch,
@@ -132,8 +128,8 @@ export class RemoteTransferCoordinator {
       const { intent, snapshot, preferences } = this.state;
       if (!intent || !snapshot) return;
       if (!selection.selectedRemoteNames.length || (intent.mode !== 'fetch' && !selection.branch))
-        throw new Error(this.environment.tr('Quelle beziehungsweise Ziele und Branch auswählen.', 'Select a source or targets and a branch.'));
-      if (intent.selectTags && !selection.tagNames.length) throw new Error(this.environment.tr('Tags ausdrücklich auswählen.', 'Explicitly select tags.'));
+        throw new Error(this.environment.t('ui.remoteTransferCoordinator.selectASourceOrTargetsAndA'));
+      if (intent.selectTags && !selection.tagNames.length) throw new Error(this.environment.t('ui.remoteTransferCoordinator.explicitlySelectTags'));
       this.endpointContext = JSON.stringify(
         createRemoteSelectionSnapshot(intent.mode as RemoteTransferAction, snapshot, preferences, selection.selectedRemoteNames),
       );
@@ -157,7 +153,7 @@ export class RemoteTransferCoordinator {
   }
   private async verifyTargets() {
     const { intent, snapshot, selection } = this.state;
-    if (!intent || !snapshot) throw new Error('No transfer context.');
+    if (!intent || !snapshot) throw new Error(this.environment.t('ui.transferErrors.noContext'));
     const [fresh, preferences] = await this.scoped(() =>
       Promise.all([
         transferClient.request('getRemotes', { repoPath: intent.repoPath }),
@@ -166,12 +162,7 @@ export class RemoteTransferCoordinator {
     );
     const endpoints = JSON.stringify(createRemoteSelectionSnapshot(intent.mode as RemoteTransferAction, fresh, preferences, selection.selectedRemoteNames));
     if (fresh.branch !== snapshot.branch || endpoints !== this.endpointContext)
-      throw new Error(
-        this.environment.tr(
-          'Branch, Remote oder Kontozuordnung wurde geändert. Auswahl erneut öffnen.',
-          'The branch, remote, or account binding changed. Open the selection again.',
-        ),
-      );
+      throw new Error(this.environment.t('ui.remoteTransferCoordinator.theBranchRemoteOrAccountBindingChanged'));
   }
   private async perform(selection: RemoteTransferSelection) {
     const intent = this.state.intent;
@@ -188,7 +179,7 @@ export class RemoteTransferCoordinator {
       await this.scoped(() => transferClient.request('fetch', { repoPath: intent.repoPath, remote }));
       await this.verifyTargets();
       await syncRemoteTags(intent.repoPath, remote, (operation) => this.scoped(operation));
-      this.finish(this.environment.tr(`Fetch von ${remote} abgeschlossen.`, `Fetch from ${remote} completed.`));
+      this.finish(this.environment.t('ui.remoteTransferCoordinator.fetchFromRemoteCompleted', { remote }));
       return;
     }
     const input = {
@@ -199,7 +190,7 @@ export class RemoteTransferCoordinator {
       ...(intent.autostash ? { autostash: true } : {}),
     };
     await this.executePull(input);
-    this.finish(this.environment.tr(`Pull von ${remote}/${input.branch} abgeschlossen.`, `Pull from ${remote}/${input.branch} completed.`));
+    this.finish(this.environment.t('ui.remoteTransferCoordinator.pullFromRemoteBranchCompleted', { remote, branch: input.branch }));
   }
   private async inspectFailedPull() {
     const input = this.state.failedPull;
@@ -266,16 +257,9 @@ export class RemoteTransferCoordinator {
       (intent.branchTargets && JSON.stringify(plan.branchRefs) !== JSON.stringify(intent.branchTargets)) ||
       (intent.expectedTagRefs && JSON.stringify(plan.tagRefs ?? []) !== JSON.stringify(intent.expectedTagRefs))
     )
-      throw new Error(
-        this.environment.tr(
-          'Die ausgewählten Branches oder Tags wurden geändert. Veröffentlichung erneut prüfen.',
-          'Selected branches or tags changed. Review publication again.',
-        ),
-      );
+      throw new Error(this.environment.t('ui.remoteTransferCoordinator.selectedBranchesOrTagsChangedReviewPublication'));
     if (intent.expectedSourceOid && plan.sourceOid !== intent.expectedSourceOid)
-      throw new Error(
-        this.environment.tr('Der Quell-Commit wurde geändert. Veröffentlichung erneut prüfen.', 'The source commit changed. Inspect the publication again.'),
-      );
+      throw new Error(this.environment.t('ui.remoteTransferCoordinator.theSourceCommitChangedInspectThePublication'));
     this.set({ plan, scan: null });
     await this.scanPlan();
     await this.executeOrReview();
@@ -297,7 +281,7 @@ export class RemoteTransferCoordinator {
       await this.verifyTargets();
       if (scan?.findings.length) {
         const approval = await this.scoped(() => gitClient.approveSecretScanPush(plan.secretScanArgs, intent.repoPath));
-        if (!approval.success) throw new Error(this.environment.tr('Freigabe abgelaufen. Erneut prüfen.', 'Approval expired. Check again.'));
+        if (!approval.success) throw new Error(this.environment.t('ui.remoteTransferCoordinator.approvalExpiredCheckAgain'));
       }
       await this.execute();
     });
@@ -350,16 +334,13 @@ export class RemoteTransferCoordinator {
     const message =
       next.state === 'success'
         ? next.targets.length > 0 && next.targets.every((target) => target.status === 'up-to-date')
-          ? this.environment.tr('Alle ausgewählten Push-Ziele sind bereits aktuell.', 'All selected push targets are already up to date.')
-          : this.environment.tr('Push abgeschlossen.', 'Push completed.')
+          ? this.environment.t('ui.remoteTransferCoordinator.allSelectedPushTargetsAreAlreadyUp')
+          : this.environment.t('ui.remoteTransferCoordinator.pushCompleted')
         : next.state === 'cancelled'
-          ? this.environment.tr('Push abgebrochen.', 'Push cancelled.')
+          ? this.environment.t('ui.remoteTransferCoordinator.pushCancelled')
           : next.state === 'partial'
-            ? this.environment.tr(
-                'Push teilweise abgeschlossen. Einige Ziele wurden nicht übertragen.',
-                'Push partially completed. Some targets were not published.',
-              )
-            : this.environment.tr('Push fehlgeschlagen.', 'Push failed.');
+            ? this.environment.t('ui.remoteTransferCoordinator.pushPartiallyCompletedSomeTargetsWereNot')
+            : this.environment.t('ui.remoteTransferCoordinator.pushFailed');
     this.environment.toast(message, next.state === 'failed' || next.state === 'partial');
   }
   async retryPush() {
@@ -380,7 +361,7 @@ export class RemoteTransferCoordinator {
     await this.run(async () => {
       await this.verifyTargets();
       await this.executePull(input);
-      this.finish(this.environment.tr(`Pull von ${input.remote}/${input.branch} abgeschlossen.`, `Pull from ${input.remote}/${input.branch} completed.`));
+      this.finish(this.environment.t('ui.remoteTransferCoordinator.pullFromRemoteBranchCompleted', { remote: input.remote, branch: input.branch }));
     });
   }
   async switchPullToDefault(changeBranch: (repoPath: string, remote: string, branch: NonNullable<GitPullRecoveryDto['defaultBranch']>) => Promise<boolean>) {
@@ -402,7 +383,7 @@ export class RemoteTransferCoordinator {
         throw error;
       }
       await this.verifyTargets();
-      if (!recovery.defaultBranch || recovery.defaultBranch.name !== target.name) throw new Error('The remote default branch changed. Review recovery again.');
+      if (!recovery.defaultBranch || recovery.defaultBranch.name !== target.name) throw new Error(this.environment.t('ui.transferErrors.defaultBranchChanged'));
       this.environment.refresh();
       // The guarded branch workflow takes over and may ask how to handle local changes.
       this.set({ busy: false, phase: 'result', resultVisible: false });

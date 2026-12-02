@@ -16,7 +16,7 @@ type Props = {
 };
 
 export function TutorialLessonRow({ chapter, completed, expanded, disabled, onToggle, onStart }: Props) {
-  const { language, tr } = useI18n();
+  const { language, t } = useI18n();
   const id = useId();
   const Status = completed ? CheckCircle2 : BookOpen;
   return (
@@ -27,8 +27,8 @@ export function TutorialLessonRow({ chapter, completed, expanded, disabled, onTo
           <span className="tutorial-lesson-title">
             <strong id={`${id}-title`}>{tutorialText(chapter.title, language)}</strong>
             <span className="tutorial-lesson-meta">
-              <span>{tr(`${chapter.steps.length} Schritte`, `${chapter.steps.length} steps`)}</span>
-              {completed && <span className="tutorial-lesson-completed">{tr('Abgeschlossen', 'Completed')}</span>}
+              <span>{t('ui.tutorialLessonRow.stepsCountSteps', { stepsCount: chapter.steps.length })}</span>
+              {completed && <span className="tutorial-lesson-completed">{t('ui.tutorialLessonRow.completed')}</span>}
             </span>
           </span>
           <ChevronDown size={14} aria-hidden="true" className="tutorial-lesson-chevron" />
@@ -39,12 +39,13 @@ export function TutorialLessonRow({ chapter, completed, expanded, disabled, onTo
           disabled={disabled}
           icon={completed ? <RotateCcw size={13} /> : <Play size={13} />}
           onClick={() => onStart(chapter.id)}
-          aria-label={tr(
-            `${completed ? 'Erneut üben' : 'Lektion starten'}: ${chapter.title[0]}`,
-            `${completed ? 'Practice again' : 'Start lesson'}: ${chapter.title[1]}`,
-          )}
+          aria-label={
+            completed
+              ? t('ui.tutorialLessonRow.practiceAgainTitle', { title: tutorialText(chapter.title, language) })
+              : t('ui.tutorialLessonRow.startLessonTitle', { title: tutorialText(chapter.title, language) })
+          }
         >
-          {completed ? tr('Erneut üben', 'Practice again') : tr('Starten', 'Start')}
+          {completed ? t('ui.tutorialLessonRow.practiceAgain') : t('ui.tutorialLessonRow.start')}
         </Button>
       </div>
       <div id={`${id}-details`} className="tutorial-lesson-details" hidden={!expanded} aria-labelledby={`${id}-title`}>
@@ -61,7 +62,7 @@ export function TutorialLessonRow({ chapter, completed, expanded, disabled, onTo
               {tutorialText(chapter.question, language)}
             </button>
             <div className="tutorial-lesson-steps">
-              <h5>{tr('Einzelnen Schritt starten', 'Start an individual step')}</h5>
+              <h5>{t('ui.tutorialLessonRow.startAnIndividualStep')}</h5>
               <ol>
                 {chapter.steps.map((step, index) => (
                   <li key={step.id}>

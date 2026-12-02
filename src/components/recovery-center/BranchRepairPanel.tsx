@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { useI18n, type TranslateFn } from '@/i18n';
+import { useI18n, type CatalogTranslateFn } from '@/i18n';
 import { branchRecoveryClient } from '@/services/branchRecoveryClient';
 import type { BranchHeadProblem, BranchRecoveryInspection, BranchRecoverySource } from '@/shared/ipc/branchRecovery';
 import { BranchHeadNotice } from './BranchHeadNotice';
 
-const sourceLabel = (source: BranchRecoverySource, tr: TranslateFn) => {
+const sourceLabel = (source: BranchRecoverySource, t: CatalogTranslateFn) => {
   switch (source) {
     case 'branch-reflog':
-      return tr('Branch-Reflog', 'Branch reflog');
+      return t('ui.branchRepairPanel.branchReflog');
     case 'head-reflog':
-      return tr('HEAD-Reflog', 'HEAD reflog');
+      return t('ui.branchRepairPanel.headReflog');
     case 'last-seen':
-      return tr('Zuletzt bestätigter Branchstand', 'Last verified branch tip');
+      return t('ui.branchRepairPanel.lastVerifiedBranchTip');
     case 'bundle':
-      return tr('Git-Bundle', 'Git bundle');
+      return t('ui.branchRepairPanel.gitBundle');
   }
 };
 
@@ -29,7 +29,7 @@ export function BranchRepairPanel({
   observedProblem?: BranchHeadProblem | null;
   onRepaired?: () => void;
 }) {
-  const { tr, language } = useI18n();
+  const { t, locale } = useI18n();
   const [inspection, setInspection] = useState<BranchRecoveryInspection | null>(null);
   const [selected, setSelected] = useState('');
   const [busy, setBusy] = useState(false);
@@ -93,33 +93,30 @@ export function BranchRepairPanel({
   const problem = inspection?.problem ?? (restored ? null : observedProblem);
   if (!problem && !error && !restored) return null;
   return (
-    <section className="branch-repair-panel" aria-label={tr('Branch-Wiederherstellung', 'Branch recovery')} aria-busy={busy}>
+    <section className="branch-repair-panel" aria-label={t('ui.branchRepairPanel.branchRecovery')} aria-busy={busy}>
       {restored && (
         <p role="status">
-          {tr('Branch-Verweis wiederhergestellt', 'Branch reference restored')} <code>{restored.slice(0, 12)}</code>
+          {t('ui.branchRepairPanel.branchReferenceRestored')} <code>{restored.slice(0, 12)}</code>
         </p>
       )}
       {problem && <BranchHeadNotice problem={problem} />}
-      {busy && !inspection && <p role="status">{tr('Wiederherstellungskandidaten werden geprüft …', 'Checking recovery candidates …')}</p>}
+      {busy && !inspection && <p role="status">{t('ui.branchRepairPanel.checkingRecoveryCandidates')}</p>}
       {inspection?.candidates.length ? (
         <fieldset disabled={busy}>
-          <legend>{tr('Commit für die Wiederherstellung auswählen', 'Choose a commit to restore')}</legend>
+          <legend>{t('ui.branchRepairPanel.chooseACommitToRestore')}</legend>
           {inspection.candidates.map((candidate) => (
             <label className="branch-repair-candidate" key={candidate.oid}>
               <input type="radio" name="branch-recovery-candidate" checked={selected === candidate.oid} onChange={() => setSelected(candidate.oid)} />
               <span>
                 <strong>{candidate.subject}</strong>
                 <code>{candidate.oid}</code>
-                {candidate.committedAt && <small>{new Date(candidate.committedAt).toLocaleString(language === 'de' ? 'de-DE' : 'en-US')}</small>}
-                <small>{candidate.sources.map((source) => sourceLabel(source, tr)).join(' · ')}</small>
+                {candidate.committedAt && <small>{new Date(candidate.committedAt).toLocaleString(locale)}</small>}
+                <small>{candidate.sources.map((source) => sourceLabel(source, t)).join(' · ')}</small>
                 {candidate.indexMatch && (
                   <small>
                     {candidate.indexMatch.matches
-                      ? tr(
-                          `${candidate.indexMatch.entries} Indexeinträge stimmen mit diesem Commit überein.`,
-                          `${candidate.indexMatch.entries} index entries match this commit.`,
-                        )
-                      : tr('Der Index enthält Änderungen gegenüber diesem Commit.', 'The index differs from this commit.')}
+                      ? t('ui.branchRepairPanel.entriesIndexEntriesMatchThisCommit', { entries: candidate.indexMatch.entries })
+                      : t('ui.branchRepairPanel.theIndexDiffersFromThisCommit')}
                   </small>
                 )}
               </span>
@@ -127,11 +124,7 @@ export function BranchRepairPanel({
           ))}
         </fieldset>
       ) : (
-        inspection && (
-          <p>
-            {tr('Für diesen Branch ist kein geprüfter Wiederherstellungskandidat verfügbar.', 'No verified recovery candidate is available for this branch.')}
-          </p>
-        )
+        inspection && <p>{t('ui.branchRepairPanel.noVerifiedRecoveryCandidateIsAvailableFor')}</p>
       )}
       {error && (
         <p role="alert" className="storage-error">
@@ -140,12 +133,12 @@ export function BranchRepairPanel({
       )}
       {inspection?.confirmationId ? (
         <Button disabled={busy || !selected} onClick={() => void repair()}>
-          {busy ? tr('Wiederherstellung wird geprüft …', 'Validating recovery …') : tr('Branch-Verweis wiederherstellen …', 'Restore branch reference …')}
+          {busy ? t('ui.branchRepairPanel.validatingRecovery') : t('ui.branchRepairPanel.restoreBranchReference')}
         </Button>
       ) : (
         (error || inspection) && (
           <Button disabled={busy} onClick={() => void inspect()}>
-            {tr('Erneut prüfen', 'Check again')}
+            {t('ui.branchRepairPanel.checkAgain')}
           </Button>
         )
       )}

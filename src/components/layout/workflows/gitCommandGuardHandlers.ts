@@ -1,3 +1,4 @@
+import type { CatalogTranslateFn } from '@/i18n';
 import { requestSecretScanAllowlistEditor } from '@/components/repository-security/secretScanAllowlistNavigation';
 import { freshRead } from '@/data/clientCache';
 import { gitClient } from '@/services/gitClient';
@@ -6,8 +7,7 @@ import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
 import type { RunGitCommandOptions } from '@/components/layout/state/appStateShared';
 
 type Toast = { msg: string; isError: boolean };
-type Translate = (key: string) => string;
-type TranslatePair = (deText: string, enText: string) => string;
+
 type SetConfirmDialog = (dialog: ConfirmDialogState | null | ((prev: ConfirmDialogState | null) => ConfirmDialogState | null)) => void;
 
 export type GitCommandGuardRequest = {
@@ -26,8 +26,7 @@ export type GitCommandGuardRuntime = {
   setConfirmDialog: SetConfirmDialog;
   setGitActionToast: (toast: Toast) => void;
   addSecretScanFindingsToAllowlist: (findings: { filePath: string }[], repoPath: string) => Promise<boolean>;
-  t: Translate;
-  tr: TranslatePair;
+  t: CatalogTranslateFn;
 };
 
 const commandLabel = (args: string[]) => `git ${args.join(' ')}`;
@@ -67,7 +66,7 @@ export const openForcePushGuard = (request: GitCommandGuardRequest, runtime: Git
 
 export const openRemoteAheadDirtyStateGuard = async (request: GitCommandGuardRequest, runtime: GitCommandGuardRuntime): Promise<boolean> => {
   const { args, command, successMsg, actionLabel } = request;
-  const { runRemoteAheadQuickFix, runWithOptions, setConfirmDialog, t, tr } = runtime;
+  const { runRemoteAheadQuickFix, runWithOptions, setConfirmDialog, t } = runtime;
 
   try {
     if (!request.repoPath) return false;
@@ -84,29 +83,21 @@ export const openRemoteAheadDirtyStateGuard = async (request: GitCommandGuardReq
     const behindCount = remoteSyncState.behind;
     setConfirmDialog({
       variant: 'danger',
-      title: tr(
-        isPushGuard ? 'Push jetzt wahrscheinlich blockiert' : 'Pull in diesem Zustand riskant',
-        isPushGuard ? 'Push is likely blocked in this state' : 'Pull is risky in this state',
-      ),
-      message: tr(
-        isPushGuard
-          ? `Remote ist ${behindCount} Commit${behindCount === 1 ? '' : 's'} voraus und es gibt lokale uncommitted Aenderungen. Ein normaler Push wird so oft mit "non-fast-forward" abgelehnt.`
-          : `Remote ist ${behindCount} Commit${behindCount === 1 ? '' : 's'} voraus und es gibt lokale uncommitted Aenderungen. Pull kann so fehlschlagen oder Konflikte erzeugen.`,
-        isPushGuard
-          ? `Remote is ahead by ${behindCount} commit${behindCount === 1 ? '' : 's'} and local changes are still uncommitted. A regular push is often rejected with a non-fast-forward error.`
-          : `Remote is ahead by ${behindCount} commit${behindCount === 1 ? '' : 's'} and local changes are still uncommitted. Pull may fail or create conflicts in this state.`,
-      ),
+      title: isPushGuard ? t('ui.gitCommandGuardHandlers.pushIsLikelyBlockedInThisState') : t('ui.gitCommandGuardHandlers.pullIsRiskyInThisState'),
+      message: isPushGuard
+        ? t('ui.gitCommandGuardHandlers.pushBehindWarning', { count: behindCount })
+        : t('ui.gitCommandGuardHandlers.pullBehindWarning', { count: behindCount }),
       contextItems: [
         { label: t('generated.components.commit_graph.commitgraph.command_26cfbea8'), value: commandLabel(args) },
         { label: t('generated.components.layout.workflows.usegitcommandguardworkflow.remote_ahead_040a92ca'), value: String(behindCount) },
         {
           label: t('generated.components.layout.workflows.usegitcommandguardworkflow.local_changes_fc4435ff'),
-          value: tr(`${changedFiles} Datei${changedFiles === 1 ? '' : 'en'} uncommitted`, `${changedFiles} file${changedFiles === 1 ? '' : 's'} uncommitted`),
+          value: t('ui.gitCommandGuardHandlers.uncommittedFiles', { count: changedFiles }),
         },
       ],
       irreversible: false,
       consequences: t('generated.components.layout.workflows.usegitcommandguardworkflow.recommended_commit_or_stash_first_then_pull_optionally_r_53cb75a1'),
-      confirmLabel: tr(isPushGuard ? 'Trotzdem pushen' : 'Trotzdem pullen', isPushGuard ? 'Push anyway' : 'Pull anyway'),
+      confirmLabel: isPushGuard ? t('ui.gitCommandGuardHandlers.pushAnyway') : t('ui.gitCommandGuardHandlers.pullAnyway'),
       secondaryActionLabel: t('generated.components.layout.workflows.usegitcommandguardworkflow.run_quick_fix_3c2a62d8'),
       secondaryActionVariant: 'default',
       onSecondaryAction: async () => {
@@ -127,7 +118,7 @@ export const openRemoteAheadDirtyStateGuard = async (request: GitCommandGuardReq
 
 export const openDirtyWorktreeGuard = async (request: GitCommandGuardRequest, runtime: GitCommandGuardRuntime): Promise<boolean> => {
   const { args, successMsg, actionLabel } = request;
-  const { runWithOptions, setConfirmDialog, t, tr } = runtime;
+  const { runWithOptions, setConfirmDialog, t } = runtime;
 
   try {
     if (!request.repoPath) return false;
@@ -139,7 +130,7 @@ export const openDirtyWorktreeGuard = async (request: GitCommandGuardRequest, ru
     setConfirmDialog({
       variant: 'danger',
       title: t('generated.components.layout.workflows.usegitcommandguardworkflow.uncommitted_changes_detected_833713ea'),
-      message: tr(`Vor "git ${args.join(' ')}" wurden lokale Aenderungen gefunden.`, `Local changes were found before "git ${args.join(' ')}".`),
+      message: t('ui.gitCommandGuardHandlers.localChangesWereFoundBeforeGitArgs', { args: args.join(' ') }),
       contextItems: [
         { label: t('generated.components.commit_graph.commitgraph.command_26cfbea8'), value: commandLabel(args) },
         {
@@ -163,7 +154,7 @@ export const openDirtyWorktreeGuard = async (request: GitCommandGuardRequest, ru
 
 export const runSecretScanGuard = async (request: GitCommandGuardRequest, runtime: GitCommandGuardRuntime, includeTags: boolean): Promise<boolean> => {
   const { args, successMsg, actionLabel } = request;
-  const { runWithOptions, setConfirmDialog, setGitActionToast, t, tr } = runtime;
+  const { runWithOptions, setConfirmDialog, setGitActionToast, t } = runtime;
 
   if (!request.repoPath || !runtime.isRepoCurrent(request.repoPath)) return true;
   const repoPath = request.repoPath;
@@ -181,17 +172,14 @@ export const runSecretScanGuard = async (request: GitCommandGuardRequest, runtim
     const findings = scanResult.data.findings || [];
     if (scanResult.data.historyScanIncomplete) {
       setGitActionToast({
-        msg: tr(
-          'Die angeforderte Push-Quelle konnte nicht vollstaendig gelesen werden. Gestagte Aenderungen und die lokale HEAD-Historie wurden trotzdem auf Secrets geprueft.',
-          'The requested push source could not be fully read. Staged changes and the local HEAD history were still scanned for secrets.',
-        ),
+        msg: t('ui.gitCommandGuardHandlers.theRequestedPushSourceCouldNotBe'),
         isError: true,
       });
     }
     if (findings.length === 0) return false;
 
     const contextItems = findings.slice(0, 8).map((finding, index) => ({
-      label: tr(`Treffer ${index + 1}`, `Finding ${index + 1}`),
+      label: t('ui.gitCommandGuardHandlers.findingValue', { value: index + 1 }),
       value: `${finding.filePath}:${finding.lineNumber}  ${finding.contextLine}`,
     }));
 
@@ -201,10 +189,7 @@ export const runSecretScanGuard = async (request: GitCommandGuardRequest, runtim
       if (!approval.success || !runtime.isRepoCurrent(request.repoPath)) {
         if (runtime.isRepoCurrent(request.repoPath)) {
           setGitActionToast({
-            msg: tr(
-              'Der Repository-Zustand hat sich geaendert. Bitte fuehre den Secret-Scan erneut aus.',
-              'The repository state changed. Run the secret scan again before pushing.',
-            ),
+            msg: t('ui.gitCommandGuardHandlers.theRepositoryStateChangedRunTheSecret'),
             isError: true,
           });
         }
@@ -216,21 +201,18 @@ export const runSecretScanGuard = async (request: GitCommandGuardRequest, runtim
     setConfirmDialog({
       variant: 'danger',
       title: t('generated.components.layout.workflows.usegitcommandguardworkflow.potential_secrets_detected_before_push_deeb3751'),
-      message: tr(
-        `${findings.length} moegliche Secret-Treffer wurden in den zu veroeffentlichenden Aenderungen gefunden.`,
-        `${findings.length} potential secret hit(s) were found in changes that would be published.`,
-      ),
+      message: t('ui.gitCommandGuardHandlers.findingsCountPotentialSecretHitSWereFound', { findingsCount: findings.length }),
       contextItems,
       irreversible: true,
       consequences: t('generated.components.layout.workflows.usegitcommandguardworkflow.please_review_these_findings_pushing_can_irreversibly_pu_fb7def03'),
       confirmLabel: t('generated.components.layout.workflows.usegitcommandguardworkflow.push_anyway_46f5aba1'),
       contextAction: {
-        label: tr('Allowlist bearbeiten', 'Edit allowlist'),
+        label: t('ui.gitCommandGuardHandlers.editAllowlist'),
         onClick: () => {
           if (runtime.isRepoCurrent(repoPath)) requestSecretScanAllowlistEditor(repoPath);
         },
       },
-      secondaryActionLabel: tr('Dateien allowlisten und pushen', 'Allowlist files and push'),
+      secondaryActionLabel: t('ui.gitCommandGuardHandlers.allowlistFilesAndPush'),
       secondaryActionVariant: 'default',
       onSecondaryAction: async () => {
         if (!runtime.isRepoCurrent(repoPath) || !(await runtime.addSecretScanFindingsToAllowlist(findings, repoPath)) || !runtime.isRepoCurrent(repoPath))
@@ -280,24 +262,18 @@ const scanPushSecretsWithTimeout = async (
 
 const openSecretScanTimeoutDialog = (request: GitCommandGuardRequest, runtime: GitCommandGuardRuntime): boolean => {
   const { args, successMsg, actionLabel } = request;
-  const { runWithOptions, setConfirmDialog, t, tr } = runtime;
+  const { runWithOptions, setConfirmDialog, t } = runtime;
 
   if (!request.repoPath || !runtime.isRepoCurrent(request.repoPath)) return true;
   const repoPath = request.repoPath;
   setConfirmDialog({
     variant: 'danger',
     title: t('generated.components.layout.workflows.usegitcommandguardworkflow.secret_scan_timed_out_307b8b8c'),
-    message: tr(
-      'Der Secret-Scan hat zu lange gedauert und wurde abgebrochen. Soll ein neuer Scan gestartet werden?',
-      'The secret scan timed out and was cancelled. Start a fresh scan?',
-    ),
+    message: t('ui.gitCommandGuardHandlers.theSecretScanTimedOutAndWas'),
     contextItems: [],
     irreversible: false,
-    consequences: tr(
-      'Der Push wird erst nach einem neuen, vollstaendigen Secret-Scan fortgesetzt.',
-      'The push will continue only after a new secret scan completes.',
-    ),
-    confirmLabel: tr('Secret-Scan erneut starten', 'Retry secret scan'),
+    consequences: t('ui.gitCommandGuardHandlers.thePushWillContinueOnlyAfterA'),
+    confirmLabel: t('ui.gitCommandGuardHandlers.retrySecretScan'),
     onConfirm: async () => {
       if (!runtime.isRepoCurrent(repoPath)) return;
       await runWithOptions(args, successMsg, actionLabel, boundOptions(request, { skipSecretScan: false }));

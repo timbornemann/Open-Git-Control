@@ -20,17 +20,17 @@ const stateColor = (entry: GitSubmoduleInfo): string => {
   return 'var(--status-success)';
 };
 
-const stateLabels: Record<GitSubmoduleInfo['stateCode'], readonly [string, string]> = {
-  clean: ['Zielcommit ausgecheckt', 'Recorded commit checked out'],
-  uninitialized: ['Nicht initialisiert', 'Not initialized'],
-  dirty: ['Anderer Commit ausgecheckt', 'Different commit checked out'],
-  conflicted: ['Konflikt', 'Conflict'],
-  unknown: ['Status unbekannt', 'Unknown status'],
+const stateLabels: Record<GitSubmoduleInfo['stateCode'], string> = {
+  clean: 'ui.submodulePanel.recordedCommitCheckedOut',
+  uninitialized: 'ui.submodulePanel.notInitialized',
+  dirty: 'ui.submodulePanel.differentCommitCheckedOut',
+  conflicted: 'ui.submodulePanel.conflict',
+  unknown: 'ui.submodulePanel.unknownStatus',
 };
 
 export const SubmodulePanel: React.FC<Props> = ({ submodules, onInitUpdate, onSync, onOpenSubmodule, collapsed, onToggleCollapsed }) => {
-  const { t, tr } = useI18n();
-  const openFolderLabel = tr('Submodulordner im Dateimanager öffnen', 'Open submodule folder in file manager');
+  const { t } = useI18n();
+  const openFolderLabel = t('ui.submodulePanel.openSubmoduleFolderInFileManager');
 
   return (
     <RepoCard tutorialTarget="submodules">
@@ -100,12 +100,9 @@ export const SubmodulePanel: React.FC<Props> = ({ submodules, onInitUpdate, onSy
                   <div
                     data-submodule-field="state"
                     style={{ fontSize: '0.72rem', color: stateColor(entry) }}
-                    title={tr(
-                      'Vergleicht den ausgecheckten Submodul-Commit mit dem Zielcommit im Index des übergeordneten Repositorys.',
-                      'Compares the checked-out submodule commit with the target commit in the parent repository’s index.',
-                    )}
+                    title={t('ui.submodulePanel.comparesTheCheckedOutSubmoduleCommitWith')}
                   >
-                    {tr(...stateLabels[entry.stateCode])}
+                    {t(stateLabels[entry.stateCode])}
                     {entry.summary ? ` | ${entry.summary}` : ''}
                   </div>
                 </div>

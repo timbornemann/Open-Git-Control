@@ -23,7 +23,7 @@ export const SettingsUpdatesSection = ({
   ai,
   locale,
 }: SettingsSectionProps & { ai: SettingsAiUpdaterState; locale: string }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const [recoveryMessage, setRecoveryMessage] = useState('');
   const [openingRecovery, setOpeningRecovery] = useState(false);
   const openRecovery = async () => {
@@ -32,8 +32,8 @@ export const SettingsUpdatesSection = ({
       const result = await appClient.openRecoveryUpdater();
       setRecoveryMessage(
         result.success
-          ? tr('Der unabhängige Notfall-Updater wurde geöffnet.', 'The independent recovery updater has opened.')
-          : result.error || tr('Start fehlgeschlagen.', 'Could not open the recovery updater.'),
+          ? t('ui.settingsSystemSections.theIndependentRecoveryUpdaterHasOpened')
+          : result.error || t('ui.settingsSystemSections.couldNotOpenTheRecoveryUpdater'),
       );
     } catch (error) {
       setRecoveryMessage(error instanceof Error ? error.message : String(error));
@@ -104,19 +104,16 @@ export const SettingsUpdatesSection = ({
         variant={variant}
         compact={variant === 'sidebar'}
         checked={settings.autoUpdateCheckEnabled !== false}
-        label={tr('Automatisch nach App-Updates suchen', 'Automatically check for app updates')}
-        description={tr(
-          'Beim Ausschalten werden keine automatischen Update-Abfragen an GitHub gesendet.',
-          'When disabled, no automatic update checks are sent to GitHub.',
-        )}
+        label={t('ui.settingsSystemSections.automaticallyCheckForAppUpdates')}
+        description={t('ui.settingsSystemSections.whenDisabledNoAutomaticUpdateChecksAre')}
         onChange={(checked) => void onUpdateSettings({ autoUpdateCheckEnabled: checked })}
       />
       <SettingsSwitch
         variant={variant}
         compact={variant === 'sidebar'}
         checked={settings.autoUpdateEnabled}
-        label={tr('Gefundene Updates automatisch herunterladen', 'Automatically download available updates')}
-        description={tr('Gilt bei aktivierter automatischer Update-Suche.', 'Applies while automatic update checks are enabled.')}
+        label={t('ui.settingsSystemSections.automaticallyDownloadAvailableUpdates')}
+        description={t('ui.settingsSystemSections.appliesWhileAutomaticUpdateChecksAreEnabled')}
         onChange={(checked) => void onUpdateSettings({ autoUpdateEnabled: checked })}
       />
       <div className={actionRowClass(variant)}>
@@ -124,21 +121,13 @@ export const SettingsUpdatesSection = ({
           {ai.oneClickUpdateLabel}
         </Button>
         <Button variant="secondary" onClick={() => void openRecovery()} disabled={openingRecovery}>
-          {tr('Notfall-Updater öffnen', 'Open recovery updater')}
+          {t('ui.settingsSystemSections.openRecoveryUpdater')}
         </Button>
       </div>
-      <p className={hintClass(variant)}>
-        {tr(
-          'Eigenständiges Hilfsprogramm zum Aktualisieren, Reparieren oder Wiederherstellen einer älteren Version. Auch über den Programmeintrag erreichbar, wenn die App nicht startet.',
-          'Independent helper to update, repair or restore an older version. Also available from its program shortcut when the app cannot start.',
-        )}
-      </p>
+      <p className={hintClass(variant)}>{t('ui.settingsSystemSections.independentHelperToUpdateRepairOrRestore')}</p>
       {ai.updaterStatus?.recoveryActive && (
         <p className={hintClass(variant)} role="status">
-          {tr(
-            'Der Notfall-Updater ist aktiv. Updates in dieser App sind vorübergehend gesperrt.',
-            'The recovery updater is active. Updates here are temporarily blocked.',
-          )}
+          {t('ui.settingsSystemSections.theRecoveryUpdaterIsActiveUpdatesHere')}
         </p>
       )}
       {recoveryMessage && (
@@ -177,13 +166,13 @@ export const SettingsJobsSection = ({
   variant: SettingsLayoutVariant;
   locale: string;
 }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const statusLabels = {
-    start: tr('Gestartet', 'Started'),
-    progress: tr('Läuft', 'Running'),
-    done: tr('Abgeschlossen', 'Completed'),
-    failed: tr('Fehlgeschlagen', 'Failed'),
-    cancelled: tr('Abgebrochen', 'Cancelled'),
+    start: t('ui.settingsSystemSections.started'),
+    progress: t('ui.settingsSystemSections.running'),
+    done: t('ui.settingsSystemSections.completed'),
+    failed: t('ui.common.failed'),
+    cancelled: t('ui.settingsSystemSections.cancelled'),
   };
   const content = (
     <>

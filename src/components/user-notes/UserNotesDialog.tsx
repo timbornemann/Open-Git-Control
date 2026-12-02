@@ -13,7 +13,7 @@ import './userNotes.css';
 type Props = { open: boolean; pages: UserNoteSummaryDto[]; initialId?: string; onClose: () => void };
 
 export function UserNotesDialog({ open, pages, initialId, onClose }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const handleMarkdownPreviewClick = useMarkdownPreviewNavigation();
   const [index, setIndex] = useState(0);
   const [html, setHtml] = useState('');
@@ -44,12 +44,10 @@ export function UserNotesDialog({ open, pages, initialId, onClose }: Props) {
       .then((result) => {
         if (!active) return;
         if (!result.success) throw new Error(result.error);
-        setHtml(
-          renderMarkdownToSanitizedHtml(result.data.markdown, { dataUrls: result.data.images, missingLabel: tr('Bild nicht verfügbar', 'Image unavailable') }),
-        );
+        setHtml(renderMarkdownToSanitizedHtml(result.data.markdown, { dataUrls: result.data.images, missingLabel: t('ui.userNotesDialog.imageUnavailable') }));
       })
       .catch((failure: unknown) => {
-        if (active) setError(failure instanceof Error ? failure.message : tr('Hinweis konnte nicht geladen werden.', 'Could not load this notice.'));
+        if (active) setError(failure instanceof Error ? failure.message : t('ui.userNotesDialog.couldNotLoadThisNotice'));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -57,7 +55,7 @@ export function UserNotesDialog({ open, pages, initialId, onClose }: Props) {
     return () => {
       active = false;
     };
-  }, [open, pageId, pageRevision, tr]);
+  }, [open, pageId, pageRevision, t]);
   useEffect(() => {
     article.current?.closest('.dialog-content')?.scrollTo?.({ top: 0 });
   }, [html]);
@@ -71,7 +69,7 @@ export function UserNotesDialog({ open, pages, initialId, onClose }: Props) {
       if (!result.success) throw new Error(result.error);
       onClose();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : tr('Bestätigung konnte nicht gespeichert werden.', 'Could not save the acknowledgement.'));
+      setError(failure instanceof Error ? failure.message : t('ui.userNotesDialog.couldNotSaveTheAcknowledgement'));
     } finally {
       setWorking(false);
     }
@@ -81,29 +79,29 @@ export function UserNotesDialog({ open, pages, initialId, onClose }: Props) {
   return (
     <DialogFrame
       open={open}
-      title={page ? `${tr('Nutzerhinweise', 'User notices')} · ${page.title}` : tr('Nutzerhinweise', 'User notices')}
+      title={page ? t('ui.userNotesDialog.userNoticesTitle', { title: page.title }) : t('ui.userNotesDialog.userNotices')}
       onClose={() => {
         if (!working) onClose();
       }}
       closeOnBackdrop={false}
       onConfirm={hasUnread ? () => void acknowledge() : undefined}
       confirmDisabled={working}
-      confirmLabel={working ? tr('Wird gespeichert …', 'Saving …') : tr('Alle bestätigen', 'Acknowledge all')}
-      cancelLabel={hasUnread ? tr('Später', 'Later') : tr('Schließen', 'Close')}
+      confirmLabel={working ? t('ui.userNotesDialog.saving') : t('ui.userNotesDialog.acknowledgeAll')}
+      cancelLabel={hasUnread ? t('ui.userNotesDialog.later') : t('ui.common.close')}
     >
       <div className="user-notes-reader">
-        <nav className="user-notes-pagination" aria-label={tr('Hinweisseiten', 'Notice pages')}>
+        <nav className="user-notes-pagination" aria-label={t('ui.userNotesDialog.noticePages')}>
           <Button variant="secondary" icon={<ChevronLeft size={16} />} disabled={index === 0} onClick={() => setIndex((current) => current - 1)}>
-            {tr('Zurück', 'Previous')}
+            {t('ui.userNotesDialog.previous')}
           </Button>
           <span aria-live="polite">
             {Math.min(index + 1, pages.length)} / {pages.length}
           </span>
           <Button variant="secondary" icon={<ChevronRight size={16} />} disabled={index >= pages.length - 1} onClick={() => setIndex((current) => current + 1)}>
-            {tr('Weiter', 'Next')}
+            {t('ui.common.next')}
           </Button>
         </nav>
-        {loading && <p role="status">{tr('Hinweis wird geladen …', 'Loading notice …')}</p>}
+        {loading && <p role="status">{t('ui.userNotesDialog.loadingNotice')}</p>}
         {error && (
           <p className="user-notes-error" role="alert">
             {error}

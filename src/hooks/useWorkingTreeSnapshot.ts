@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useCachedResult } from '@/data/resourceHooks';
 import { resourceKey, peekResource, invalidateResources, freshRead, withReadPriority } from '@/data/clientCache';
@@ -38,6 +39,7 @@ export type WorkingTreeState = {
 };
 
 export const useWorkingTreeSnapshot = (repoPath: string | null, refreshTrigger?: number, detailed = true): WorkingTreeState => {
+  const { t } = useI18n();
   const cached = useCachedResult<IpcResult<WorkingTreeSnapshotDto>>(resourceKey('git', 'getWorkingTreeSnapshot', [repoPath]), detailed);
   const cachedSnapshot = cached.data?.success ? cached.data.data : null;
   const [snapshot, setSnapshot] = useState<WorkingTreeSnapshotDto | null>(null);
@@ -209,7 +211,7 @@ export const useWorkingTreeSnapshot = (repoPath: string | null, refreshTrigger?:
               publishRepositoryActivity(repoPath, result.data.changeCount, result.data.checkedAt);
             } else if (result.success || !applyHeadProblem(result)) {
               versionRef.current = undefined;
-              markRepositoryActivityError(repoPath, result.success ? 'Repository status belongs to another repository.' : result.error);
+              markRepositoryActivityError(repoPath, result.success ? t('ui.useWorkingTreeSnapshot.repositoryStatusBelongsToAnotherRepository') : result.error);
             }
           } else {
             const result = await cancellableRead(controller.signal, 'visible', (readRequest) =>
@@ -218,7 +220,7 @@ export const useWorkingTreeSnapshot = (repoPath: string | null, refreshTrigger?:
             if (generation !== generationRef.current) return;
             if (!result.success && applyHeadProblem(result)) return;
             if (!result.success || normalizeRepoPathKey(result.data.repoPath) !== normalizeRepoPathKey(repoPath))
-              throw new Error(result.success ? 'Repository status belongs to another repository.' : result.error);
+              throw new Error(result.success ? t('ui.useWorkingTreeSnapshot.repositoryStatusBelongsToAnotherRepository') : result.error);
             applyStatus(result.data);
           }
         } catch (error) {
@@ -247,7 +249,7 @@ export const useWorkingTreeSnapshot = (repoPath: string | null, refreshTrigger?:
       });
     inFlightRef.current = { generation, promise: request, controller };
     return request;
-  }, [applyHeadProblem, applyStatus, cancelDetails, repoPath, scheduleDetails]);
+  }, [applyHeadProblem, applyStatus, cancelDetails, repoPath, scheduleDetails, t]);
 
   useLayoutEffect(() => {
     generationRef.current += 1;

@@ -15,7 +15,7 @@ type Props = {
 };
 
 export function ReleaseNotesEditor({ body, disabled, onChange }: Props) {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const handleMarkdownPreviewClick = useMarkdownPreviewNavigation();
   const editorId = useId();
   const [preview, setPreview] = useState(false);
@@ -30,7 +30,7 @@ export function ReleaseNotesEditor({ body, disabled, onChange }: Props) {
         </label>
         <SegmentedControl<'edit' | 'preview'>
           className="release-notes-view-switch"
-          ariaLabel={tr('Notes-Ansicht', 'Notes view')}
+          ariaLabel={t('ui.releaseNotesEditor.notesView')}
           size="xs"
           value={preview ? 'preview' : 'edit'}
           onChange={(view) => setPreview(view === 'preview')}
@@ -40,7 +40,7 @@ export function ReleaseNotesEditor({ body, disabled, onChange }: Props) {
               label: (
                 <>
                   <FileText size={13} aria-hidden="true" />
-                  {tr('Bearbeiten', 'Edit')}
+                  {t('ui.releaseNotesEditor.edit')}
                 </>
               ),
             },
@@ -49,7 +49,7 @@ export function ReleaseNotesEditor({ body, disabled, onChange }: Props) {
               label: (
                 <>
                   <Eye size={13} aria-hidden="true" />
-                  {tr('Vorschau', 'Preview')}
+                  {t('ui.releaseNotesEditor.preview')}
                 </>
               ),
             },
@@ -58,14 +58,11 @@ export function ReleaseNotesEditor({ body, disabled, onChange }: Props) {
       </div>
 
       {preview ? (
-        <div className="release-notes-preview" role="region" aria-label={tr('Release-Notes-Vorschau', 'Release notes preview')} tabIndex={0}>
+        <div className="release-notes-preview" role="region" aria-label={t('ui.releaseNotesEditor.releaseNotesPreview')} tabIndex={0}>
           <MarkdownPreviewPane
             markdownPreview={{ loading: false, error: null, html }}
             onPreviewClick={handleMarkdownPreviewClick}
-            emptyMessage={tr(
-              'Noch keine Release Notes. Zum Bearbeiten wechseln oder Notes erstellen.',
-              'No release notes yet. Switch to Edit or generate notes.',
-            )}
+            emptyMessage={t('ui.releaseNotesEditor.noReleaseNotesYetSwitchToEdit')}
           />
         </div>
       ) : (

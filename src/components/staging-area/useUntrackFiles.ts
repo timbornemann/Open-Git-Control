@@ -7,7 +7,7 @@ type Session = { repo: string; path: string; scope: UntrackScope };
 type Params = { repoPath: string | null; canExecute: boolean; onChanged: () => Promise<void> };
 
 export function useUntrackFiles({ repoPath, canExecute, onChanged }: Params) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [session, setSession] = useState<Session | null>(null);
   const [inspection, setInspection] = useState<UntrackFilesInspection | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -108,20 +108,14 @@ export function useUntrackFiles({ repoPath, canExecute, onChanged }: Params) {
       if (response.data.status === 'stale') {
         setInspection(null);
         setSelected(new Set());
-        setError(
-          tr(
-            'Die Vorschau ist nicht mehr aktuell. Bitte erneut prüfen und auswählen.',
-            'The preview is out of date. Inspect again and select the files again.',
-          ),
-        );
+        setError(t('ui.useUntrackFiles.thePreviewIsOutOfDateInspect'));
       } else {
         setResult(response.data.paths);
         // Refresh failures must not disguise an already published index change.
         try {
           await onChanged();
         } catch {
-          if (generation === epoch.current)
-            setError(tr('Dateien entfernt. Die Ansicht konnte nicht aktualisiert werden.', 'Files untracked. The view could not be refreshed.'));
+          if (generation === epoch.current) setError(t('ui.useUntrackFiles.filesUntrackedTheViewCouldNotBe'));
         }
       }
     } catch (reason) {

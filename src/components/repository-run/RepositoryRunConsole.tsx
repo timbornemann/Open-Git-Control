@@ -19,7 +19,7 @@ type Props = { run: RepositoryRunStateDto; onStop: () => void; onBack: () => voi
 type ConsoleTab = 'output' | 'problems' | 'summary';
 
 export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onOpenFile }) => {
-  const { tr, locale, language } = useI18n();
+  const { t, locale, language } = useI18n();
   const { onToast } = useRepositoryContext();
   const tabId = useId();
   const [tab, setTab] = useState<ConsoleTab>('output');
@@ -37,12 +37,12 @@ export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onO
   const isRunning = run.status === 'running';
   const statusLabel =
     run.status === 'running'
-      ? tr('Läuft', 'Running')
+      ? t('ui.repositoryRunConsole.running')
       : run.status === 'succeeded'
-        ? tr('Erfolgreich', 'Succeeded')
+        ? t('ui.repositoryRunConsole.succeeded')
         : run.status === 'cancelled'
-          ? tr('Gestoppt', 'Stopped')
-          : tr('Fehlgeschlagen', 'Failed');
+          ? t('ui.repositoryRunConsole.stopped')
+          : t('ui.common.failed');
   const outputText = useMemo(() => lines.map((line) => line.text).join('\n'), [lines]);
   const problemsText = useMemo(
     () =>
@@ -56,13 +56,13 @@ export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onO
   );
   const copy = async (text: string, copiedMessage: string) => {
     const copied = await copyTextToClipboard(text);
-    onToast(copied ? copiedMessage : tr('Kopieren in die Zwischenablage fehlgeschlagen.', 'Could not copy to the clipboard.'), !copied);
+    onToast(copied ? copiedMessage : t('ui.repositoryRunConsole.couldNotCopyToTheClipboard'), !copied);
   };
   const copyAction =
     tab === 'output'
-      ? { text: outputText, label: tr('Ausgabe kopieren', 'Copy output'), message: tr('Konsolenausgabe kopiert.', 'Console output copied.') }
+      ? { text: outputText, label: t('ui.repositoryRunConsole.copyOutput'), message: t('ui.repositoryRunConsole.consoleOutputCopied') }
       : tab === 'problems'
-        ? { text: problemsText, label: tr('Probleme kopieren', 'Copy problems'), message: tr('Probleme kopiert.', 'Problems copied.') }
+        ? { text: problemsText, label: t('ui.repositoryRunConsole.copyProblems'), message: t('ui.repositoryRunConsole.problemsCopied') }
         : null;
   const showOutput = (sequence: number) => {
     setFocusSequence(sequence);
@@ -71,7 +71,7 @@ export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onO
   const createBug = (problem: RepositoryRunProblem) =>
     requestRepositoryTodoDraft({ repoPath: run.repoPath, input: buildRepositoryRunBugDraft(run, problem, language) });
   const copyBugInfo = (problem: RepositoryRunProblem) =>
-    void copy(buildRepositoryRunBugInfo(run, problem, language), tr('Bug-Infos kopiert.', 'Bug info copied.'));
+    void copy(buildRepositoryRunBugInfo(run, problem, language), t('ui.repositoryRunConsole.bugInfoCopied'));
   return (
     <section className="repository-run-console">
       <header className="repository-run-console__header">
@@ -95,11 +95,11 @@ export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onO
           {isRunning && (
             <button className="staging-tool-btn danger" onClick={onStop}>
               <Square size={13} />
-              {tr('Stoppen', 'Stop')}
+              {t('ui.repositoryRunConsole.stop')}
             </button>
           )}
           <button className="staging-tool-btn" onClick={onBack}>
-            {tr('Zum Repository', 'Back to repository')}
+            {t('ui.repositoryRunConsole.backToRepository')}
           </button>
         </div>
       </header>
@@ -120,11 +120,11 @@ export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onO
             <RepositoryRunProblemHint problem={cause} />
           </div>
           <button className="staging-tool-btn" onClick={() => setTab('problems')}>
-            {tr('Probleme öffnen', 'Open problems')}
+            {t('ui.repositoryRunConsole.openProblems')}
           </button>
         </div>
       )}
-      <div className="repository-run-console__tabs" role="tablist" aria-label={tr('Laufergebnis', 'Run result')}>
+      <div className="repository-run-console__tabs" role="tablist" aria-label={t('ui.repositoryRunConsole.runResult')}>
         {(['output', 'problems', 'summary'] as const).map((value) => (
           <button
             key={value}
@@ -136,23 +136,23 @@ export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onO
             onClick={() => setTab(value)}
           >
             {value === 'output' ? (
-              tr('Konsole', 'Console')
+              t('ui.repositoryRunConsole.console')
             ) : value === 'problems' ? (
               <>
                 <FileWarning size={13} />
-                {tr('Probleme', 'Problems')} ({problems.length})
+                {t('ui.repositoryRunConsole.problems')} ({problems.length})
               </>
             ) : (
-              tr('Zusammenfassung', 'Summary')
+              t('ui.repositoryRunConsole.summary')
             )}
           </button>
         ))}
         <span className="repository-run-console__counts">
           <span className="is-error">
-            {errors.length} {errors.length === 1 ? tr('Fehler', 'error') : tr('Fehler', 'errors')}
+            {errors.length} {t('ui.repositoryRunConsole.errorCount', { count: errors.length })}
           </span>
           <span className="is-warning">
-            {warnings.length} {warnings.length === 1 ? tr('Warnung', 'warning') : tr('Warnungen', 'warnings')}
+            {warnings.length} {t('ui.repositoryRunConsole.warningCount', { count: warnings.length })}
           </span>
         </span>
       </div>
@@ -181,36 +181,39 @@ export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onO
           <div className="repository-run-console__summary">
             <dl>
               <div>
-                <dt>{tr('Aktion', 'Action')}</dt>
+                <dt>{t('ui.repositoryRunConsole.action')}</dt>
                 <dd>{run.action}</dd>
               </div>
               <div>
-                <dt>{tr('Status', 'Status')}</dt>
+                <dt>{t('ui.repositoryRunConsole.status')}</dt>
                 <dd>{statusLabel}</dd>
               </div>
               <div>
-                <dt>{tr('Schritte', 'Steps')}</dt>
+                <dt>{t('ui.repositoryRunConsole.steps')}</dt>
                 <dd>{run.stepCount}</dd>
               </div>
               <div>
-                <dt>{tr('Start', 'Started')}</dt>
+                <dt>{t('ui.repositoryRunConsole.started')}</dt>
                 <dd>{new Date(run.startedAt).toLocaleString(locale)}</dd>
               </div>
               {run.finishedAt && (
                 <div>
-                  <dt>{tr('Dauer', 'Duration')}</dt>
-                  <dd>{((run.finishedAt - run.startedAt) / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} s</dd>
+                  <dt>{t('ui.repositoryRunConsole.duration')}</dt>
+                  <dd>
+                    {((run.finishedAt - run.startedAt) / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })}
+                    {t('ui.repositoryRunConsole.s')}
+                  </dd>
                 </div>
               )}
               {run.exitCode !== undefined && (
                 <div>
-                  <dt>{tr('Exit-Code', 'Exit code')}</dt>
+                  <dt>{t('ui.repositoryRunConsole.exitCode')}</dt>
                   <dd>{run.exitCode ?? '—'}</dd>
                 </div>
               )}
             </dl>
             {run.message && <p>{run.message}</p>}
-            <h3>{tr('Erkannte Probleme', 'Detected problems')}</h3>
+            <h3>{t('ui.repositoryRunConsole.detectedProblems')}</h3>
             <RepositoryRunProblems
               problems={problems}
               onShowOutput={showOutput}

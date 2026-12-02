@@ -11,7 +11,7 @@ import { HostingActiveRepositoryMark, HostingRepositoryIcon, hostingLocalReposit
 import type { HostingProvider } from '@/types/hostingDtos';
 
 export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHostingCatalog> }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const state = useHostingState();
   const { activeRepo, repositories, connections, clones, task, pins, togglePin, activateLocal, clone, loadMore } = catalog;
   return (
@@ -20,18 +20,18 @@ export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHost
         <label className="hosting-search">
           <Search size={16} aria-hidden="true" />
           <TextField
-            aria-label={tr('Repositories suchen', 'Search repositories')}
-            placeholder={tr('Repositories suchen …', 'Search repositories …')}
+            aria-label={t('ui.hostingCatalog.searchRepositories')}
+            placeholder={t('ui.hostingCatalog.searchRepositories2')}
             value={catalog.search}
             onChange={(event) => catalog.setSearch(event.target.value)}
           />
         </label>
         <select
-          aria-label={tr('Anbieter filtern', 'Filter provider')}
+          aria-label={t('ui.hostingCatalog.filterProvider')}
           value={catalog.providerFilter}
           onChange={(event) => catalog.setProviderFilter(event.target.value as HostingProvider | '')}
         >
-          <option value="">{tr('Alle Anbieter', 'All providers')}</option>
+          <option value="">{t('ui.hostingCatalog.allProviders')}</option>
           {Object.entries(providerLabels).map(([id, label]) => (
             <option key={id} value={id}>
               {label}
@@ -39,11 +39,11 @@ export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHost
           ))}
         </select>
         <select
-          aria-label={tr('Server und Konto filtern', 'Filter server and account')}
+          aria-label={t('ui.hostingCatalog.filterServerAndAccount')}
           value={state.connectionFilter}
           onChange={(event) => state.setConnectionFilter(event.target.value)}
         >
-          <option value="">{tr('Alle Konten & Server', 'All accounts & servers')}</option>
+          <option value="">{t('ui.hostingCatalog.allAccountsServers')}</option>
           {connections.map((connection) => (
             <option key={connection.id} value={connection.id}>
               {connection.label} · {connection.username ?? connection.baseUrl}
@@ -52,8 +52,8 @@ export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHost
         </select>
       </div>
       <div className="hosting-results" role="status">
-        {repositories.length} {tr('Repositories', 'repositories')}
-        {catalog.refreshing && ` · ${tr('Wird aktualisiert …', 'Updating …')}`}
+        {repositories.length} {t('ui.hostingCatalog.repositories')}
+        {catalog.refreshing && t('ui.hostingCatalog.updating2')}
       </div>
       <div className="hosting-catalog">
         {repositories.map((repo) => {
@@ -82,25 +82,25 @@ export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHost
                 </Button>
                 <IconButton
                   icon={<Star size={15} fill={pinned ? 'currentColor' : 'none'} />}
-                  aria-label={pinned ? tr('Pin entfernen', 'Unpin repository') : tr('Repository anpinnen', 'Pin repository')}
+                  aria-label={pinned ? t('ui.hostingCatalog.unpinRepository') : t('ui.hostingCatalog.pinRepository')}
                   aria-pressed={pinned}
                   onClick={() => togglePin(repo)}
                 />
               </div>
               <div className="hosting-repo-card__meta">
                 <StatusBadge icon={repo.private ? <Lock size={12} /> : <Globe size={12} />}>
-                  {repo.private ? tr('Privat', 'Private') : tr('Öffentlich', 'Public')}
+                  {repo.private ? t('ui.hostingCatalog.private') : t('ui.hostingCatalog.public')}
                 </StatusBadge>
-                <StatusBadge tone="accent">{connection ? providerLabels[connection.provider] : 'Hosting'}</StatusBadge>
+                <StatusBadge tone="accent">{connection ? providerLabels[connection.provider] : t('ui.hostingCatalog.hosting')}</StatusBadge>
                 <span className="hosting-repo-card__account" title={connection?.baseUrl}>
                   {connection?.label}
                 </span>
               </div>
-              <p className="hosting-repo-card__description">{repo.description || tr('Keine Beschreibung vorhanden.', 'No description available.')}</p>
+              <p className="hosting-repo-card__description">{repo.description || t('ui.hostingCatalog.noDescriptionAvailable')}</p>
               <div className="hosting-repo-card__branch">
                 <GitBranch size={12} aria-hidden="true" />
                 {repo.defaultBranch}
-                <span>{paths.length ? tr('Lokal vorhanden', 'Available locally') : tr('Nur Remote', 'Remote only')}</span>
+                <span>{paths.length ? t('ui.hostingCatalog.availableLocally') : t('ui.hostingCatalog.remoteOnly')}</span>
               </div>
               {paths.length > 0 && (
                 <div className="hosting-local-clones">
@@ -108,7 +108,7 @@ export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHost
                     <Button
                       variant="ghost"
                       className={`hosting-local-clone${isActiveHostingClone(path, activeRepo) ? ' is-active' : ''}`}
-                      aria-label={`${tr('Lokalen Klon öffnen', 'Open local clone')} · ${path}`}
+                      aria-label={t('ui.hostingCatalog.openLocalClonePath', { path })}
                       aria-current={isActiveHostingClone(path, activeRepo) ? 'true' : undefined}
                       key={path}
                       disabled={task.busy}
@@ -117,16 +117,16 @@ export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHost
                       onClick={() => activateLocal(path)}
                     >
                       <span className="hosting-local-clone__path">
-                        {tr('Lokalen Klon öffnen', 'Open local clone')} · {path}
+                        {t('ui.hostingCatalog.openLocalClone')} · {path}
                       </span>
                     </Button>
                   ))}
                 </div>
               )}
               <div className="hosting-repo-card__actions">
-                <Button onClick={() => state.select(repo)}>{tr('Öffnen', 'Open')}</Button>
+                <Button onClick={() => state.select(repo)}>{t('ui.common.open')}</Button>
                 <Button variant="ghost" icon={<Download size={14} />} disabled={task.busy} onClick={() => clone(repo)}>
-                  {tr('Klonen', 'Clone')}
+                  {t('ui.hostingCatalog.clone')}
                 </Button>
                 {repo.sshUrl && (
                   <Button variant="ghost" disabled={task.busy} onClick={() => clone(repo, true)}>
@@ -141,9 +141,9 @@ export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHost
       {!repositories.length && !catalog.refreshing && !task.busy && (
         <div className="hosting-empty">
           <FolderGit2 size={30} aria-hidden="true" />
-          <h3>{tr('Keine passenden Repositories', 'No matching repositories')}</h3>
-          <p>{tr('Verbinde ein Konto oder passe die Filter an.', 'Connect an account or adjust the filters.')}</p>
-          <Button onClick={() => state.navigate('connections')}>{tr('Konten & Server', 'Accounts & servers')}</Button>
+          <h3>{t('ui.hostingCatalog.noMatchingRepositories')}</h3>
+          <p>{t('ui.hostingCatalog.connectAnAccountOrAdjustTheFilters')}</p>
+          <Button onClick={() => state.navigate('connections')}>{t('ui.hostingCatalog.accountsServers')}</Button>
         </div>
       )}
       <div className="hosting-actions">
@@ -151,7 +151,7 @@ export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHost
           .filter(([, page]) => page.nextCursor)
           .map(([id, page]) => (
             <Button key={id} disabled={task.busy || catalog.refreshing} onClick={() => loadMore(id, page.nextCursor!)}>
-              {tr('Weitere laden', 'Load more')} · {connections.find((c) => c.id === id)?.label}
+              {t('ui.hostingCatalog.loadMore')} · {connections.find((c) => c.id === id)?.label}
             </Button>
           ))}
       </div>

@@ -1,3 +1,4 @@
+import type { CatalogTranslateFn } from '@/i18n';
 import { Button } from '@/components/ui/Button';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { AppSettingsDto } from '@/types/appDtos';
@@ -29,6 +30,7 @@ type BaseUrlInputProps = {
 };
 
 const BaseUrlInput = ({ label, value, placeholder, className, variant, onCommit, validate }: BaseUrlInputProps) => {
+  const { t } = useI18n();
   const [draft, setDraft] = useState(value);
   const [validationError, setValidationError] = useState<string | null>(null);
   const inFlightValueRef = useRef<string | null>(null);
@@ -62,11 +64,11 @@ const BaseUrlInput = ({ label, value, placeholder, className, variant, onCommit,
       }
     } catch (error: unknown) {
       setDraft(value);
-      setValidationError(error instanceof Error ? error.message : 'Could not save the URL.');
+      setValidationError(error instanceof Error ? error.message : t('ui.settingsAiSection.couldNotSaveTheUrl'));
     } finally {
       if (inFlightValueRef.current === nextValue) inFlightValueRef.current = null;
     }
-  }, [draft, onCommit, validate, value]);
+  }, [draft, onCommit, t, validate, value]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== 'Enter') return;
@@ -97,22 +99,22 @@ const BaseUrlInput = ({ label, value, placeholder, className, variant, onCommit,
   );
 };
 
-const validateBaseUrl = (value: string, requireHttps: boolean): string | null => {
-  if (!value) return 'Enter a complete URL.';
+const validateBaseUrl = (value: string, requireHttps: boolean, t: CatalogTranslateFn): string | null => {
+  if (!value) return t('ui.settingsAiSection.enterACompleteUrl');
   try {
     const parsed = new URL(value);
-    if (parsed.username || parsed.password) return 'Credentials are not allowed in the URL.';
+    if (parsed.username || parsed.password) return t('ui.settingsAiSection.credentialsAreNotAllowedInTheUrl');
     if (requireHttps ? parsed.protocol !== 'https:' : parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return requireHttps ? 'The OpenAI URL must use HTTPS.' : 'The URL must use HTTP or HTTPS.';
+      return requireHttps ? t('ui.settingsAiSection.theOpenAiUrlMustUseHttps') : t('ui.settingsAiSection.theUrlMustUseHttpOrHttps');
     }
     return null;
   } catch {
-    return 'Enter a complete, valid URL.';
+    return t('ui.settingsAiSection.enterACompleteValidUrl');
   }
 };
 
 export const SettingsAiSection = ({ settings, onUpdateSettings, variant, ai }: SettingsSectionProps & { ai: SettingsAiUpdaterState }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const modelListId = variant === 'sidebar' ? 'ai-model-list-sc' : 'ai-model-list-settings';
   const connection = (
     <>
@@ -130,19 +132,19 @@ export const SettingsAiSection = ({ settings, onUpdateSettings, variant, ai }: S
 
       {settings.aiProvider === 'ollama' && (
         <BaseUrlInput
-          label="Ollama URL"
+          label={t('ui.settingsAiSection.ollamaUrl')}
           value={settings.ollamaBaseUrl || 'http://127.0.0.1:11434'}
           placeholder="http://127.0.0.1:11434"
           className={inputClass(variant)}
           variant={variant}
           onCommit={(ollamaBaseUrl) => onUpdateSettings({ ollamaBaseUrl })}
-          validate={(value) => validateBaseUrl(value, false)}
+          validate={(value) => validateBaseUrl(value, false, t)}
         />
       )}
 
       {settings.aiProvider === 'gemini' && (
         <>
-          <SettingsField variant={variant} label="Gemini API Key">
+          <SettingsField variant={variant} label={t('ui.settingsAiSection.geminiApiKey')}>
             <input
               className={inputClass(variant)}
               type="password"
@@ -186,7 +188,7 @@ export const SettingsAiSection = ({ settings, onUpdateSettings, variant, ai }: S
                   ai.setGeminiApiKeyInput('');
                   await onUpdateSettings({});
                 } catch (error: unknown) {
-                  ai.showToast(error instanceof Error ? error.message : 'The Gemini API key could not be removed.', true);
+                  ai.showToast(error instanceof Error ? error.message : t('ui.settingsAiSection.theGeminiApiKeyCouldNotBe'), true);
                 }
               }}
               disabled={!settings.hasGeminiApiKey}
@@ -208,15 +210,15 @@ export const SettingsAiSection = ({ settings, onUpdateSettings, variant, ai }: S
       {settings.aiProvider === 'openai' && (
         <>
           <BaseUrlInput
-            label="OpenAI Base URL"
+            label={t('ui.settingsAiSection.openAiBaseUrl')}
             value={settings.openAiBaseUrl || 'https://api.openai.com/v1'}
             placeholder="https://api.openai.com/v1"
             className={inputClass(variant)}
             variant={variant}
             onCommit={(openAiBaseUrl) => onUpdateSettings({ openAiBaseUrl })}
-            validate={(value) => validateBaseUrl(value, true)}
+            validate={(value) => validateBaseUrl(value, true, t)}
           />
-          <SettingsField variant={variant} label="OpenAI API Key">
+          <SettingsField variant={variant} label={t('ui.settingsAiSection.openAiApiKey')}>
             <input
               className={inputClass(variant)}
               type="password"
@@ -260,7 +262,7 @@ export const SettingsAiSection = ({ settings, onUpdateSettings, variant, ai }: S
                   ai.setOpenAiApiKeyInput('');
                   await onUpdateSettings({});
                 } catch (error: unknown) {
-                  ai.showToast(error instanceof Error ? error.message : 'The OpenAI API key could not be removed.', true);
+                  ai.showToast(error instanceof Error ? error.message : t('ui.settingsAiSection.theOpenAiApiKeyCouldNotBe'), true);
                 }
               }}
               disabled={!settings.hasOpenAiApiKey}
@@ -354,7 +356,7 @@ export const SettingsAiSection = ({ settings, onUpdateSettings, variant, ai }: S
         </select>
       </SettingsField>
 
-      <SettingsField variant={variant} label={tr('KI-Ausgabesprache', 'AI output language')}>
+      <SettingsField variant={variant} label={t('ui.settingsAiSection.aiOutputLanguage')}>
         <select
           className={inputClass(variant)}
           value={settings.aiCommitMessageLanguage}

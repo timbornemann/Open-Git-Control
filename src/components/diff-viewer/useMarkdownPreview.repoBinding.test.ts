@@ -1,3 +1,4 @@
+import { createLanguageTranslations } from '@/i18nCore';
 import { JSDOM } from 'jsdom';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -25,7 +26,7 @@ describe('useMarkdownPreview repository binding', () => {
     const getAsset = vi.spyOn(gitClient, 'getRepoFileDataUrl');
     const request = { source: 'unstaged' as const, path: 'docs/readme.md', title: 'README' };
     const markdownText = Array.from({ length: 257 }, (_, index) => `![image](${index}.png)`).join('\n');
-    const t = ((key: string) => key) as any;
+    const t = createLanguageTranslations('en').t;
     let state: ReturnType<typeof useMarkdownPreview> | null = null;
     const Harness = () => {
       state = useMarkdownPreview({ repoPath: 'C:/repo-a', request, isActive: true, t, markdownText });
@@ -48,7 +49,7 @@ describe('useMarkdownPreview repository binding', () => {
       .mockResolvedValueOnce({ success: false, error: 'not in index' })
       .mockResolvedValueOnce({ success: true, data: { dataUrl: 'data:image/png;base64,AA==', mimeType: 'image/png', bytes: 1 } });
     const request = { source: 'staged' as const, path: 'docs/readme.md', title: 'README' };
-    const t = ((key: string) => key) as any;
+    const t = createLanguageTranslations('en').t;
     let state: ReturnType<typeof useMarkdownPreview> | null = null;
     const Harness = () => {
       state = useMarkdownPreview({
@@ -74,7 +75,7 @@ describe('useMarkdownPreview repository binding', () => {
   it('renders supplied working-directory text without reloading the saved file', async () => {
     const getMarkdown = vi.spyOn(gitClient, 'getMarkdownPreviewFile');
     const request = { source: 'unstaged' as const, path: 'docs/readme.md', title: 'README' };
-    const t = ((key: string) => key) as any;
+    const t = createLanguageTranslations('en').t;
     let state: ReturnType<typeof useMarkdownPreview> | null = null;
     const Harness = () => {
       state = useMarkdownPreview({ repoPath: 'C:/repo-a', request, isActive: true, t, markdownText: '# Unsaved heading' });

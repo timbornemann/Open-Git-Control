@@ -19,27 +19,27 @@ export function PlannerItemWorkPanel({
   onNavigate(): void;
   onMaterialize(): void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const branch = activePlannerBranch(item);
   return (
     <>
       {item.updatedAt !== original.updatedAt && (
         <p role="status">
-          {tr('Die gespeicherte Aufgabe wurde aktualisiert. Dein Entwurf bleibt erhalten.', 'The saved task was updated. Your draft is preserved.')}{' '}
+          {t('ui.plannerItemWorkPanel.theSavedTaskWasUpdatedYourDraft')}{' '}
           <button type="button" onClick={onReload}>
-            {tr('Entwurf verwerfen und neu laden', 'Discard draft and reload')}
+            {t('ui.plannerItemWorkPanel.discardDraftAndReload')}
           </button>
         </p>
       )}
       {repoPath ? (
         <button type="button" className="planner-btn planner-btn-secondary planner-work-entry" onClick={() => requestPlannerWork(repoPath, item, onNavigate)}>
           <GitBranch size={15} />
-          {branch ? tr('Aufgaben-Workflow öffnen', 'Open task workflow') : tr('Bearbeitung starten …', 'Start work …')}
+          {branch ? t('ui.plannerItemWorkPanel.openTaskWorkflow') : t('ui.plannerItemWorkPanel.startWork')}
           <ArrowUpRight size={14} />
         </button>
       ) : (
         <button type="button" onClick={onMaterialize}>
-          {tr('Repository für die Bearbeitung anlegen …', 'Create a repository to start work …')}
+          {t('ui.plannerItemWorkPanel.createARepositoryToStartWork')}
         </button>
       )}
     </>

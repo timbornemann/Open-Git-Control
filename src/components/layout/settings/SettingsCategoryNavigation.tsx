@@ -15,10 +15,10 @@ const categoryIcons = {
 };
 
 export function SettingsCategoryNavigation({ activeTab, onSelectTab }: { activeTab: SettingsTabId; onSelectTab: (tab: SettingsTabId) => void }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   return (
-    <nav className="settings-sidebar-nav" aria-label={tr('Einstellungskategorien', 'Settings categories')}>
-      {getSettingsCategories(tr).map((category) => {
+    <nav className="settings-sidebar-nav" aria-label={t('ui.settingsCategoryNavigation.settingsCategories')}>
+      {getSettingsCategories(t).map((category) => {
         const Icon = categoryIcons[category.id];
         return (
           <button
@@ -37,7 +37,7 @@ export function SettingsCategoryNavigation({ activeTab, onSelectTab }: { activeT
           </button>
         );
       })}
-      <p className="settings-sidebar-hint">{tr('Diese Einstellungen gelten für die gesamte App.', 'These settings apply to the entire app.')}</p>
+      <p className="settings-sidebar-hint">{t('ui.settingsCategoryNavigation.theseSettingsApplyToTheEntireApp')}</p>
     </nav>
   );
 }

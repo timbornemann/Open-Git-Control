@@ -10,7 +10,6 @@ const mocks = vi.hoisted(() => ({ request: vi.fn<(operation: string, input?: unk
 vi.mock('@/services/hostingClient', () => ({ hostingClient: { request: mocks.request } }));
 vi.mock('@/services/appClient', () => ({ appClient: { openExternalUrl: mocks.openBrowser } }));
 vi.mock('@/hooks/useAppToast', () => ({ useAppToast: () => mocks.toast }));
-vi.mock('@/i18n', () => ({ useI18n: () => ({ tr: (_de: string, en: string) => en }) }));
 
 const account: HostingConnection = {
   id: 'enterprise-account',

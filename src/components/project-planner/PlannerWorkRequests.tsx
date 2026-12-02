@@ -17,13 +17,13 @@ export function PlannerWorkRequests({
   onAttach(reference: PlannerChangeRequestReference): void;
   onDetach(id: string): void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const candidates = details?.requests.filter((entry) => !references.some((ref) => plannerWorkReferenceKey(ref) === plannerWorkReferenceKey(entry))) || [];
-  const labels = { open: tr('offen', 'open'), closed: tr('geschlossen', 'closed'), merged: tr('zusammengeführt', 'merged') };
+  const labels = { open: t('ui.plannerWorkRequests.open'), closed: t('ui.plannerWorkRequests.closed'), merged: t('ui.plannerWorkRequests.merged') };
   return (
     <>
-      <h4>Pull / Merge Requests</h4>
+      <h4>{t('ui.plannerWorkRequests.pullMergeRequests')}</h4>
       <ul>
         {references.map((reference) => {
           const checked = details?.requests.find((entry) => plannerWorkReferenceKey(entry) === plannerWorkReferenceKey(reference));
@@ -32,9 +32,9 @@ export function PlannerWorkRequests({
               <button type="button" onClick={() => void openExternalUrl(reference.url)}>
                 #{reference.number} {checked?.title || reference.fullPath}
               </button>{' '}
-              · {checked ? labels[checked.state] : tr('gespeicherter Link', 'saved link')}{' '}
+              · {checked ? labels[checked.state] : t('ui.plannerWorkRequests.savedLink')}{' '}
               <button type="button" disabled={busy} onClick={() => onDetach(plannerWorkReferenceKey(reference))}>
-                {tr('Verknüpfung lösen', 'Unlink')}
+                {t('ui.plannerWorkRequests.unlink')}
               </button>
             </li>
           );
@@ -42,7 +42,7 @@ export function PlannerWorkRequests({
       </ul>
       {candidates.length > 0 && (
         <label>
-          {tr('Geprüften PR ausdrücklich zuordnen', 'Explicitly link a verified PR')}
+          {t('ui.plannerWorkRequests.explicitlyLinkAVerifiedPr')}
           <select
             value=""
             disabled={busy}
@@ -51,7 +51,7 @@ export function PlannerWorkRequests({
               if (reference) onAttach(reference);
             }}
           >
-            <option value="">{tr('PR auswählen …', 'Choose PR …')}</option>
+            <option value="">{t('ui.plannerWorkRequests.choosePr')}</option>
             {candidates.map((entry) => (
               <option key={plannerWorkReferenceKey(entry)} value={plannerWorkReferenceKey(entry)}>
                 #{entry.number} {entry.title} · {entry.headSha.slice(0, 10)}
@@ -62,7 +62,7 @@ export function PlannerWorkRequests({
       )}
       {details?.remoteCheckedAt && (
         <small>
-          {tr('Letzte Serverprüfung:', 'Last server check:')} {new Date(details.remoteCheckedAt).toLocaleString()}
+          {t('ui.plannerWorkRequests.lastServerCheck')} {new Date(details.remoteCheckedAt).toLocaleString()}
         </small>
       )}
     </>

@@ -39,7 +39,7 @@ export function FileDetailsView({
   onSelectCommit,
   onClose,
 }: Props) {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const showToast = useAppToast();
   const scrollRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -48,37 +48,37 @@ export function FileDetailsView({
 
   const lastSlash = selectedFile.path.lastIndexOf('/');
   const fileName = selectedFile.path.slice(lastSlash + 1);
-  const directory = lastSlash >= 0 ? selectedFile.path.slice(0, lastSlash) : tr('Repository-Stamm', 'Repository root');
+  const directory = lastSlash >= 0 ? selectedFile.path.slice(0, lastSlash) : t('ui.fileDetailsView.repositoryRoot');
   const status = selectedFile.status[0];
   const statusLabels: Record<string, string> = {
-    A: tr('Hinzugefügt', 'Added'),
-    M: tr('Geändert', 'Modified'),
-    D: tr('Gelöscht', 'Deleted'),
-    R: tr('Umbenannt', 'Renamed'),
-    C: tr('Kopiert', 'Copied'),
-    T: tr('Dateityp geändert', 'File type changed'),
-    '?': tr('Unversioniert', 'Untracked'),
+    A: t('ui.fileDetailsView.added'),
+    M: t('ui.fileDetailsView.modified'),
+    D: t('ui.fileDetailsView.deleted'),
+    R: t('ui.fileDetailsView.renamed'),
+    C: t('ui.fileDetailsView.copied'),
+    T: t('ui.fileDetailsView.fileTypeChanged'),
+    '?': t('ui.fileDetailsView.untracked'),
   };
   const statusColor = status === 'A' ? 'success' : status === 'D' ? 'danger' : status === 'M' ? 'warning' : 'untracked';
   const historyLabel = t('generated.components.commitdetails.history_83156612');
 
   const copyPath = async () => {
     const copied = await copyTextToClipboard(selectedFile.path);
-    showToast(copied ? tr('Dateipfad kopiert.', 'File path copied.') : tr('Dateipfad konnte nicht kopiert werden.', 'Could not copy the file path.'), !copied);
+    showToast(copied ? t('ui.fileDetailsView.filePathCopied') : t('ui.fileDetailsView.couldNotCopyTheFilePath'), !copied);
   };
 
   const handleRepositoryPathAction = async (action: RepositoryPathOpenActionDto) => {
     if (!repoPath || !gitClient.isAvailable()) return;
     try {
       const result = await gitClient.openRepositoryPath({ path: selectedFile.path, action, repoPath });
-      if (!result.success) showToast(result.error || tr('Der Dateipfad konnte nicht geöffnet werden.', 'The file path could not be opened.'), true);
+      if (!result.success) showToast(result.error || t('ui.fileDetailsView.theFilePathCouldNotBeOpened'), true);
     } catch (error) {
-      showToast(error instanceof Error ? error.message : tr('Der Dateipfad konnte nicht geöffnet werden.', 'The file path could not be opened.'), true);
+      showToast(error instanceof Error ? error.message : t('ui.fileDetailsView.theFilePathCouldNotBeOpened'), true);
     }
   };
 
   return (
-    <section className="commit-file-details" data-path={selectedFile.path} data-tab={activeTab} aria-label={tr('Dateidetails', 'File details')}>
+    <section className="commit-file-details" data-path={selectedFile.path} data-tab={activeTab} aria-label={t('ui.fileDetailsView.fileDetails')}>
       <div className="commit-file-details__summary">
         <div className="commit-file-details__header">
           <div className="commit-file-details__identity" title={selectedFile.path}>
@@ -92,8 +92,8 @@ export function FileDetailsView({
             type="button"
             className="icon-btn"
             onClick={() => void copyPath()}
-            title={tr('Dateipfad kopieren', 'Copy file path')}
-            aria-label={tr('Dateipfad kopieren', 'Copy file path')}
+            title={t('ui.fileDetailsView.copyFilePath')}
+            aria-label={t('ui.fileDetailsView.copyFilePath')}
           >
             <Copy size={13} aria-hidden="true" />
           </button>
@@ -102,8 +102,8 @@ export function FileDetailsView({
               type="button"
               className="icon-btn"
               onClick={onClose}
-              title={tr('Dateidetails schließen', 'Close file details')}
-              aria-label={tr('Dateidetails schließen', 'Close file details')}
+              title={t('ui.fileDetailsView.closeFileDetails')}
+              aria-label={t('ui.fileDetailsView.closeFileDetails')}
             >
               <X size={14} aria-hidden="true" />
             </button>
@@ -111,7 +111,7 @@ export function FileDetailsView({
         </div>
         <div className="commit-file-details__metadata">
           <span className="commit-file-details__status" style={{ color: `var(--status-${statusColor})` }}>
-            {statusLabels[status] || tr('Geändert', 'Modified')}
+            {statusLabels[status] || t('ui.fileDetailsView.modified')}
           </span>
           <span className="commit-file-details__revision" title={revisionTitle}>
             {revision}
@@ -119,38 +119,38 @@ export function FileDetailsView({
         </div>
         {selectedFile.oldPath && (
           <div className="commit-file-details__previous-path">
-            <span>{tr('Zuvor:', 'Previously:')}</span> <code title={selectedFile.oldPath}>{selectedFile.oldPath}</code>
+            <span>{t('ui.fileDetailsView.previously')}</span> <code title={selectedFile.oldPath}>{selectedFile.oldPath}</code>
           </div>
         )}
-        <div className="commit-file-details__actions" role="group" aria-label={tr('Dateiaktionen', 'File actions')}>
+        <div className="commit-file-details__actions" role="group" aria-label={t('ui.fileDetailsView.fileActions')}>
           <button
             type="button"
             className="staging-tool-btn"
             onClick={() => void handleRepositoryPathAction('reveal')}
-            title={tr('Aktuelle Datei im Dateimanager anzeigen', 'Show the current file in the file manager')}
+            title={t('ui.fileDetailsView.showTheCurrentFileInTheFile')}
           >
             <FolderOpen size={13} aria-hidden="true" />
-            {tr('Im Ordner anzeigen', 'Show in folder')}
+            {t('ui.fileDetailsView.showInFolder')}
           </button>
           <button
             type="button"
             className="staging-tool-btn"
             onClick={() => void handleRepositoryPathAction('open')}
-            title={tr('Aktuelle Datei mit der Standardanwendung öffnen', 'Open the current file in the default application')}
+            title={t('ui.fileDetailsView.openTheCurrentFileInTheDefault')}
           >
             <ExternalLink size={13} aria-hidden="true" />
-            {tr('Öffnen', 'Open')}
+            {t('ui.common.open')}
           </button>
           <button
             type="button"
             className="staging-tool-btn"
             onClick={() => void handleRepositoryPathAction('openWith')}
-            title={tr('Anwendung zum Öffnen der aktuellen Datei auswählen', 'Choose an application to open the current file')}
+            title={t('ui.fileDetailsView.chooseAnApplicationToOpenTheCurrent')}
           >
-            {tr('Öffnen mit …', 'Open with…')}
+            {t('ui.fileDetailsView.openWith')}
           </button>
         </div>
-        <div className="commit-file-details__tabs" role="group" aria-label={tr('Ansicht der Dateidetails', 'File details view')}>
+        <div className="commit-file-details__tabs" role="group" aria-label={t('ui.fileDetailsView.fileDetailsView')}>
           <button
             type="button"
             className={`commit-file-details__tab${activeTab === 'history' ? ' is-active' : ''}`}
@@ -169,11 +169,17 @@ export function FileDetailsView({
             onClick={() => setActiveTab('blame')}
           >
             <List size={14} aria-hidden="true" />
-            Blame
+            {t('ui.fileDetailsView.blame')}
           </button>
         </div>
       </div>
-      <div ref={scrollRef} className="commit-file-details__content" role="region" aria-label={activeTab === 'history' ? historyLabel : 'Blame'} tabIndex={0}>
+      <div
+        ref={scrollRef}
+        className="commit-file-details__content"
+        role="region"
+        aria-label={activeTab === 'history' ? historyLabel : t('ui.fileDetailsView.blame2')}
+        tabIndex={0}
+      >
         {activeTab === 'history' && <FileHistoryPanel {...history} onSelectCommit={onSelectCommit} />}
         {activeTab === 'blame' && <BlamePanel {...blame} onSelectCommit={onSelectCommit} />}
       </div>

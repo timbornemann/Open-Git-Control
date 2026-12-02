@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '@/i18n';
 import { loadRepositoryIconPreview } from '@/services/repositoryIconPreview';
 export function RepositoryIconCandidate({ repoPath, path, selected, onSelect }: { repoPath: string; path: string; selected: boolean; onSelect: () => void }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const ref = useRef<HTMLButtonElement>(null);
   const [visible, setVisible] = useState(typeof IntersectionObserver === 'undefined');
   const [image, setImage] = useState<string | null>(null);
@@ -42,7 +42,7 @@ export function RepositoryIconCandidate({ repoPath, path, selected, onSelect }: 
       title={path}
     >
       <span className="repository-icon-candidate__image">
-        {image ? <img src={image} alt="" /> : <span>{failed ? tr('Keine Vorschau', 'No preview') : '…'}</span>}
+        {image ? <img src={image} alt="" /> : <span>{failed ? t('ui.repositoryIconCandidate.noPreview') : '…'}</span>}
       </span>
       <span className="repository-icon-candidate__path">{path}</span>
     </button>

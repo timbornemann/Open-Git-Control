@@ -24,6 +24,6 @@ export function HostingRepositoryIcon({ path, name, size = 26 }: { path: string 
 }
 
 export function HostingActiveRepositoryMark() {
-  const { tr } = useI18n();
-  return <small className="hosting-repository-active">{tr('AKTIV', 'ACTIVE')}</small>;
+  const { t } = useI18n();
+  return <small className="hosting-repository-active">{t('ui.hostingRepositoryIdentity.active')}</small>;
 }

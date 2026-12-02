@@ -22,7 +22,7 @@ import {
 import { loadRecoveryPoints } from './loadRecoveryPoints';
 
 export function useRecoveryCenter({ repoPath, refreshTrigger, onRepoChanged, settings }: RecoveryCenterProps) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const setToast = useAppToastSetter();
   const loadSequence = useRef(0);
   const context = useRef({ repoPath, mounted: true });
@@ -78,7 +78,7 @@ export function useRecoveryCenter({ repoPath, refreshTrigger, onRepoChanged, set
     }
     setIsLoading(true);
     try {
-      const result = await loadRecoveryPoints(repoPath, tr);
+      const result = await loadRecoveryPoints(repoPath, t);
       if (requestId !== loadSequence.current || !context.current.mounted || context.current.repoPath !== repoPath) return;
       setLoadIssue(result.issue);
       if (result.historyAvailable || result.backupsAvailable) {
@@ -93,13 +93,13 @@ export function useRecoveryCenter({ repoPath, refreshTrigger, onRepoChanged, set
     } catch (error: unknown) {
       if (requestId !== loadSequence.current || !context.current.mounted || context.current.repoPath !== repoPath) return;
       setLoadIssue({
-        message: tr('Wiederherstellungspunkte konnten nicht geladen werden.', 'Recovery points could not be loaded.'),
+        message: t('ui.useRecoveryCenter.recoveryPointsCouldNotBeLoaded'),
         details: error instanceof Error ? error.message : String(error),
       });
     } finally {
       if (requestId === loadSequence.current && context.current.mounted) setIsLoading(false);
     }
-  }, [repoPath, tr]);
+  }, [repoPath, t]);
 
   useEffect(() => {
     void loadReflog();
@@ -129,10 +129,10 @@ export function useRecoveryCenter({ repoPath, refreshTrigger, onRepoChanged, set
       setSuccessMessage(null);
       const isCurrent = () => context.current.mounted && context.current.repoPath === repoPath && activeAction.current === action;
       try {
-        if (!(await confirmWorkingDirectoryNavigation({ kind: 'view', label: tr('Wiederherstellung', 'Recovery') })) || !isCurrent()) return;
+        if (!(await confirmWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useRecoveryCenter.recovery') })) || !isCurrent()) return;
         const result = await gitClient.runGitCommandForRepo(repoPath, args[0] as GitCommandNameDto, ...args.slice(1));
         if (!isCurrent()) return;
-        if (!result.success) throw new Error(result.error || tr('Git konnte die Aktion nicht abschließen.', 'Git could not complete the action.'));
+        if (!result.success) throw new Error(result.error || t('ui.useRecoveryCenter.gitCouldNotCompleteTheAction'));
         setSuccessMessage(message);
         setToast({ msg: message, isError: false });
         onRepoChanged();
@@ -141,10 +141,7 @@ export function useRecoveryCenter({ repoPath, refreshTrigger, onRepoChanged, set
       } catch (error: unknown) {
         if (!isCurrent()) return;
         const details = error instanceof Error ? error.message : String(error);
-        const message = tr(
-          'Wiederherstellung nicht abgeschlossen. Prüfe die Git-Meldung, bevor du es erneut versuchst.',
-          'Recovery did not complete. Check the Git message before trying again.',
-        );
+        const message = t('ui.useRecoveryCenter.recoveryDidNotCompleteCheckTheGit');
         setActionIssue({ message, details });
         setToast({ msg: details, isError: true });
       } finally {
@@ -154,7 +151,7 @@ export function useRecoveryCenter({ repoPath, refreshTrigger, onRepoChanged, set
         }
       }
     },
-    [loadReflog, onRepoChanged, repoPath, setToast, tr],
+    [loadReflog, onRepoChanged, repoPath, setToast, t],
   );
 
   const runDangerAware = (payload: Exclude<RecoveryDangerAction, null>) => {
@@ -168,11 +165,7 @@ export function useRecoveryCenter({ repoPath, refreshTrigger, onRepoChanged, set
     setBranchNameTouched(true);
     if (!selected || branchNameError) return;
     const name = branchName.trim();
-    void runAction(
-      'branch',
-      ['checkout', '-b', name, selected.hash],
-      tr(`Recovery-Branch "${name}" wurde erstellt.`, `Recovery branch "${name}" was created.`),
-    );
+    void runAction('branch', ['checkout', '-b', name, selected.hash], t('ui.useRecoveryCenter.recoveryBranchNameWasCreated', { name }));
   };
 
   return {

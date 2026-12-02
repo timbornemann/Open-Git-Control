@@ -70,7 +70,7 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
   setConfirmDialog,
   children,
 }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const cached = useCachedResult<IpcResult<ProjectPlannerData>>(resourceKey('planner', 'getData'));
   const data = cached.data?.success ? cached.data.data : EMPTY_DATA;
   const [selection, setSelection] = useState<{ repo: string | null; id: string | null } | null>(null);
@@ -104,7 +104,7 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
     const requestGeneration = refreshRequestGenerationRef.current + 1;
     refreshRequestGenerationRef.current = requestGeneration;
     if (!plannerClient.isAvailable()) {
-      throw new Error('Die Projektplanung ist im laufenden App-Prozess noch nicht verfuegbar. Bitte Open-Git-Control neu starten.');
+      throw new Error(t('ui.projectPlannerContext.dieProjektplanungIstImLaufendenAppProzess'));
     }
     try {
       const result = await plannerClient.getData();
@@ -121,7 +121,7 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
       setError(message);
       throw refreshError;
     }
-  }, []);
+  }, [t]);
 
   const refresh = useCallback(async (): Promise<void> => {
     invalidateResources('planner');
@@ -190,10 +190,7 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
           const message = refreshError instanceof Error ? refreshError.message : String(refreshError);
           // The write succeeded. Report the refresh problem without turning
           // the mutation into a false failure that users may retry.
-          hostCallbacksRef.current.onToast(
-            tr(`Aenderung gespeichert, Aktualisierung fehlgeschlagen: ${message}`, `Change saved, but refresh failed: ${message}`),
-            true,
-          );
+          hostCallbacksRef.current.onToast(t('ui.projectPlannerContext.changeSavedButRefreshFailedMessage', { message }), true);
         }
         return result.data;
       } catch (mutationError) {
@@ -205,20 +202,20 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
         setBusy(false);
       }
     },
-    [refresh, tr],
+    [refresh, t],
   );
 
   const createRepositoryProject = useCallback(
     async (repoPath: string): Promise<PlannerProject | null> => {
       if (!plannerClient.isAvailable()) {
-        const message = 'Die Projektplanung ist im laufenden App-Prozess noch nicht verfuegbar. Bitte Open-Git-Control neu starten.';
+        const message = t('ui.projectPlannerContext.dieProjektplanungIstImLaufendenAppProzess');
         setError(message);
         hostCallbacksRef.current.onToast(message, true);
         return null;
       }
       return runMutation(() => plannerClient.ensureRepositoryProject(repoPath));
     },
-    [runMutation],
+    [runMutation, t],
   );
   const confirmRepositoryProject = useCallback(
     async (repoPath: string) => {
@@ -241,13 +238,13 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
     loading: loading || !initialLoadFinished,
     error,
     setConfirmDialog: hostCallbacksRef.current.setConfirmDialog,
-    tr,
+    t,
     onConfirmRepositoryProject: confirmRepositoryProject,
   });
   const createProject = useCallback(
     async (input: PlannerProjectInput) => {
       if (!plannerClient.isAvailable()) {
-        const message = 'Die Projektplanung ist im laufenden App-Prozess noch nicht verfuegbar. Bitte Open-Git-Control neu starten.';
+        const message = t('ui.projectPlannerContext.dieProjektplanungIstImLaufendenAppProzess');
         setError(message);
         hostCallbacksRef.current.onToast(message, true);
         return null;
@@ -256,7 +253,7 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
       if (project) setSelectedProjectId(project.id);
       return project;
     },
-    [runMutation, setSelectedProjectId],
+    [runMutation, setSelectedProjectId, t],
   );
 
   const updateProject = useCallback(
@@ -371,14 +368,11 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
         // follow-up workspace activation failure as a partial success so a
         // retry cannot create a duplicate repository or report the write as
         // failed.
-        hostCallbacksRef.current.onToast(
-          tr(`Repository erstellt, aber nicht aktiviert: ${message}`, `Repository was created, but could not be activated: ${message}`),
-          true,
-        );
+        hostCallbacksRef.current.onToast(t('ui.projectPlannerContext.repositoryWasCreatedButCouldNotBe', { message }), true);
       }
       return true;
     },
-    [runMutation, tr, setSelectedProjectId],
+    [runMutation, t, setSelectedProjectId],
   );
 
   const selectedProject = useMemo(() => data.projects.find((project) => project.id === selectedProjectId) || null, [data.projects, selectedProjectId]);

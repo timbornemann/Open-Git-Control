@@ -22,7 +22,7 @@ const MENU_WIDTH = 232;
 const MENU_MARGIN = 8;
 
 export const PlannerProjectContextMenu: React.FC<PlannerProjectContextMenuProps> = ({ contextMenu, busy, onClose, onCreateItem, onEdit, onDelete }) => {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const menuRef = React.useRef<HTMLDivElement>(null);
   const [placement, setPlacement] = React.useState({ left: 0, top: 0 });
 
@@ -52,7 +52,7 @@ export const PlannerProjectContextMenu: React.FC<PlannerProjectContextMenuProps>
   if (!contextMenu) return null;
 
   const { project } = contextMenu;
-  const deleteLabel = project.kind === 'planned' ? tr('Projektidee loeschen', 'Delete project idea') : tr('Planungsdaten loeschen', 'Delete planning data');
+  const deleteLabel = project.kind === 'planned' ? t('ui.plannerProjectContextMenu.deleteProjectIdea') : t('ui.plannerProjectContextMenu.deletePlanningData');
   const runAction = (action: () => void) => {
     onClose();
     action();
@@ -71,7 +71,7 @@ export const PlannerProjectContextMenu: React.FC<PlannerProjectContextMenuProps>
         ref={menuRef}
         className="planner-project-context-menu"
         role="menu"
-        aria-label={tr('Projektaktionen', 'Project actions')}
+        aria-label={t('ui.plannerProjectContextMenu.projectActions')}
         style={{ left: placement.left, top: placement.top }}
         onMouseDown={(event) => event.stopPropagation()}
         onContextMenu={(event) => event.preventDefault()}
@@ -87,11 +87,11 @@ export const PlannerProjectContextMenu: React.FC<PlannerProjectContextMenuProps>
           onClick={() => runAction(() => onCreateItem(project.id))}
         >
           <Plus size={14} />
-          {tr('Todo erstellen', 'Create todo')}
+          {t('ui.plannerProjectContextMenu.createTodo')}
         </button>
         <button type="button" role="menuitem" className="planner-project-context-action" disabled={busy} onClick={() => runAction(() => onEdit(project.id))}>
           <Pencil size={14} />
-          {tr('Projekt bearbeiten', 'Edit project')}
+          {t('ui.plannerProjectContextMenu.editProject')}
         </button>
         <div className="planner-project-context-separator" />
         <button

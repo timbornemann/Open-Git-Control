@@ -1,3 +1,4 @@
+import type { CatalogTranslateFn } from '@/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { ActionRequirement } from '@/components/ui/ActionRequirement';
 import { useI18n } from '@/i18n';
@@ -16,13 +17,13 @@ type Props = {
   disabled: boolean;
   setUpstream: (remote: string, branch: string) => void;
 };
-function profileRequirement(selected: string[], name: string, tr: (de: string, en: string) => string) {
-  if (!selected.length) return tr('Wähle mindestens ein Push-Ziel für das Profil.', 'Choose at least one push target for the profile.');
-  if (!name.trim()) return tr('Gib dem Push-Profil einen Namen.', 'Enter a name for the push profile.');
+function profileRequirement(selected: string[], name: string, t: CatalogTranslateFn) {
+  if (!selected.length) return t('ui.remoteConfigurationSelection.chooseAtLeastOnePushTargetFor');
+  if (!name.trim()) return t('ui.remoteConfigurationSelection.enterANameForThePushProfile');
   return null;
 }
 export function RemoteConfigurationSelection({ snapshot, preferences, pullConfiguration, update, disabled, setUpstream }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [profileName, setProfileName] = useState(preferences.profiles?.find((profile) => profile.id === preferences.activeProfileId)?.name ?? '');
   const activeProfile = preferences.profiles?.find((profile) => profile.id === preferences.activeProfileId);
   useEffect(() => {
@@ -49,25 +50,15 @@ export function RemoteConfigurationSelection({ snapshot, preferences, pullConfig
         />
       </section>
       <section id="remote-branches" className="remote-configuration__section">
-        <h2>{tr('Branch-Zuordnungen und Tracking', 'Branch mappings and tracking')}</h2>
-        <p>
-          {tr(
-            'Optional: Nur ändern, wenn ein Remote einen anderen Branchnamen verwenden soll.',
-            'Optional: change these only when a remote should use a different branch name.',
-          )}
-        </p>
-        <p>
-          {tr(
-            'Leere Felder verwenden den Git-Standard: Pull nutzt den Tracking-Branch der gewählten Quelle, sonst den lokalen Branchnamen. Push nutzt den lokalen Branchnamen. Deine Zuordnungen gelten nach „Speichern“.',
-            'Empty fields use Git defaults: pull uses the tracking branch for the selected source, otherwise the local branch name. Push uses the local branch name. Mappings apply after Save.',
-          )}
-        </p>
+        <h2>{t('ui.remoteConfigurationSelection.branchMappingsAndTracking')}</h2>
+        <p>{t('ui.remoteConfigurationSelection.optionalChangeTheseOnlyWhenARemote')}</p>
+        <p>{t('ui.remoteConfigurationSelection.emptyFieldsUseGitDefaultsPullUses')}</p>
         <div className="remote-configuration__fields">
           <label>
-            {tr('Lokaler Branch', 'Local branch')}
+            {t('ui.remoteConfigurationSelection.localBranch')}
             <input
               className="ui-field ui-field--sm"
-              aria-label={tr('Lokaler Branch', 'Local branch')}
+              aria-label={t('ui.remoteConfigurationSelection.localBranch')}
               value={mappingBranch}
               disabled={disabled}
               onChange={(event) => setMappingBranch(event.target.value)}
@@ -82,7 +73,7 @@ export function RemoteConfigurationSelection({ snapshot, preferences, pullConfig
               ))}
           </datalist>
           <label>
-            {tr('Pull-Branch auf der gewählten Quelle', 'Pull branch on the selected source')}
+            {t('ui.remoteConfigurationSelection.pullBranchOnTheSelectedSource')}
             <input
               className="ui-field ui-field--sm"
               disabled={disabled || !mappingBranch}
@@ -98,7 +89,7 @@ export function RemoteConfigurationSelection({ snapshot, preferences, pullConfig
           </label>
           {selected.map((name) => (
             <label key={name}>
-              {tr(`Push-Branch auf ${name}`, `Push branch on ${name}`)}
+              {t('ui.remoteConfigurationSelection.pushBranchOnName', { name })}
               <input
                 className="ui-field ui-field--sm"
                 disabled={disabled || !mappingBranch}
@@ -118,17 +109,12 @@ export function RemoteConfigurationSelection({ snapshot, preferences, pullConfig
       </section>
       <section id="remote-profiles" className="remote-configuration__section">
         <h2>
-          {tr('Push-Profile', 'Push profiles')}
+          {t('ui.remoteConfigurationSelection.pushProfiles')}
           {preferences.profiles?.length ? ` (${preferences.profiles.length})` : ''}
         </h2>
-        <p>
-          {tr(
-            'Profile speichern Ziele und Branch-Zuordnungen. Tags und Force-Push werden pro Übertragung ausgewählt.',
-            'Profiles save targets and branch mappings. Tags and force push are selected for each transfer.',
-          )}
-        </p>
+        <p>{t('ui.remoteConfigurationSelection.profilesSaveTargetsAndBranchMappingsTags')}</p>
         <label>
-          {tr('Aktives Profil', 'Active profile')}
+          {t('ui.remoteConfigurationSelection.activeProfile')}
           <select
             disabled={disabled}
             value={preferences.activeProfileId ?? ''}
@@ -151,7 +137,7 @@ export function RemoteConfigurationSelection({ snapshot, preferences, pullConfig
               });
             }}
           >
-            <option value="">{tr('Kein Profil', 'No profile')}</option>
+            <option value="">{t('ui.remoteConfigurationSelection.noProfile')}</option>
             {preferences.profiles?.map((profile) => (
               <option key={profile.id} value={profile.id}>
                 {profile.name}
@@ -163,15 +149,15 @@ export function RemoteConfigurationSelection({ snapshot, preferences, pullConfig
           <input
             className="ui-field ui-field--sm"
             ref={profileField}
-            aria-label={tr('Profilname', 'Profile name')}
-            placeholder={tr('Profilname', 'Profile name')}
+            aria-label={t('ui.remoteConfigurationSelection.profileName')}
+            placeholder={t('ui.remoteConfigurationSelection.profileName')}
             value={profileName}
             onChange={(event) => setProfileName(event.target.value)}
             disabled={disabled}
           />
           <ActionRequirement
-            reason={disabled ? null : profileRequirement(selected, profileName, tr)}
-            remedy={!profileName.trim() ? { label: tr('Profil benennen', 'Name profile'), onClick: () => profileField.current?.focus() } : undefined}
+            reason={disabled ? null : profileRequirement(selected, profileName, t)}
+            remedy={!profileName.trim() ? { label: t('ui.remoteConfigurationSelection.nameProfile'), onClick: () => profileField.current?.focus() } : undefined}
           >
             <Button
               type="button"
@@ -187,7 +173,7 @@ export function RemoteConfigurationSelection({ snapshot, preferences, pullConfig
                 setProfileName('');
               }}
             >
-              {tr('Auswahl als Profil hinzufügen', 'Add selection as profile')}
+              {t('ui.remoteConfigurationSelection.addSelectionAsProfile')}
             </Button>
           </ActionRequirement>
           <Button
@@ -209,7 +195,7 @@ export function RemoteConfigurationSelection({ snapshot, preferences, pullConfig
               })
             }
           >
-            {tr('Profil aktualisieren', 'Update profile')}
+            {t('ui.remoteConfigurationSelection.updateProfile')}
           </Button>
           <Button
             type="button"
@@ -222,7 +208,7 @@ export function RemoteConfigurationSelection({ snapshot, preferences, pullConfig
               })
             }
           >
-            {tr('Profil entfernen', 'Remove profile')}
+            {t('ui.remoteConfigurationSelection.removeProfile')}
           </Button>
         </div>
       </section>

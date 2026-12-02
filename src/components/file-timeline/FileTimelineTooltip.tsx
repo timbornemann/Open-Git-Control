@@ -100,7 +100,7 @@ export const FileTimelineTooltip: React.FC<Props> = ({ activeCommit, hoveredNode
 
       {hoveredNode.type === 'folder' && (
         <div style={{ fontSize: '0.65rem', color: 'var(--text-secondary)', marginTop: '4px', fontStyle: 'italic' }}>
-          {hoveredNode.isCollapsed ? 'Klicken zum Ausklappen' : 'Klicken zum Einklappen'}
+          {hoveredNode.isCollapsed ? t('ui.fileTimelineTooltip.klickenZumAusklappen') : t('ui.fileTimelineTooltip.klickenZumEinklappen')}
         </div>
       )}
     </div>

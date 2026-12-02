@@ -10,7 +10,7 @@ import './analyticsTimeline.css';
 type Props = { repoPath: string; snapshot: RepositoryAnalyticsSnapshot | null; filters: AnalyticsFilters; running: boolean };
 const FileTimelineView = viewModules.timeline.View;
 export function AnalyticsTimeline({ repoPath, snapshot, filters, running }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const context = timelineContextKey(repoPath, filters);
   const [report, setReport] = useState<{ context: string; data: TimelineReport } | null>(() => {
     const data = snapshot && readAnalyticsTimeline(snapshot, filters);
@@ -51,35 +51,26 @@ export function AnalyticsTimeline({ repoPath, snapshot, filters, running }: Prop
     <section className="analytics-timeline">
       <div className="analytics-timeline-heading">
         <div>
-          <h3>Timeline</h3>
-          <p>
-            {tr(
-              'Dateibaum entlang der ersten Elternlinie des Projektstands. Filter bestimmen die angezeigten Commits.',
-              'File tree along the project tree’s first-parent history. Filters determine the displayed commits.',
-            )}
-          </p>
+          <h3>{t('ui.analyticsTimeline.timeline')}</h3>
+          <p>{t('ui.analyticsTimeline.fileTreeAlongTheProjectTreeS')}</p>
         </div>
         {source && <code title={source}>{source.slice(0, 8)}</code>}
       </div>
       {error && (
         <div className="analytics-timeline-error" role="alert">
-          <span>{tr('Die Timeline konnte nicht geladen werden.', 'The timeline could not be loaded.')}</span>
+          <span>{t('ui.analyticsTimeline.theTimelineCouldNotBeLoaded')}</span>
           <Button size="xs" onClick={() => setRetry((value) => value + 1)}>
-            {tr('Erneut versuchen', 'Retry')}
+            {t('ui.common.retry')}
           </Button>
           <details>
-            <summary>{tr('Technische Details', 'Technical details')}</summary>
+            <summary>{t('ui.analyticsTimeline.technicalDetails')}</summary>
             <pre>{error}</pre>
           </details>
         </div>
       )}
       {data ? (
         <>
-          {data.commits.length === TIMELINE_LIMIT && (
-            <p className="analytics-timeline-limit">
-              {tr('Die Timeline zeigt die letzten 5.000 Commits dieser Elternlinie.', 'The timeline shows the latest 5,000 commits on this parent line.')}
-            </p>
-          )}
+          {data.commits.length === TIMELINE_LIMIT && <p className="analytics-timeline-limit">{t('ui.analyticsTimeline.theTimelineShowsTheLatest5000')}</p>}
           <FileTimelineView
             key={context}
             commits={data.commits}
@@ -89,9 +80,7 @@ export function AnalyticsTimeline({ repoPath, snapshot, filters, running }: Prop
           />
         </>
       ) : (
-        <AnalyticsEmpty>
-          {loading || running ? tr('Timeline wird geladen…', 'Loading timeline…') : tr('Noch keine Timeline verfügbar.', 'No timeline available yet.')}
-        </AnalyticsEmpty>
+        <AnalyticsEmpty>{loading || running ? t('ui.analyticsTimeline.loadingTimeline') : t('ui.analyticsTimeline.noTimelineAvailableYet')}</AnalyticsEmpty>
       )}
     </section>
   );

@@ -5,14 +5,14 @@ import { AnalyticsContributors } from './AnalyticsContributors';
 
 type Props = { snapshot: RepositoryAnalyticsSnapshot; onPerson: (id: string) => void; onPeriod: (date: string) => void; onDay?: (date: string) => void };
 export function AnalyticsContributions({ snapshot, onPerson, onPeriod, onDay = onPeriod }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   return (
     <>
       <section className="analytics-section">
         <ActivityCalendar periods={snapshot.calendar} onSelect={onDay} />
       </section>
       <section className="analytics-section">
-        <h3>{tr('Beiträge über Zeit', 'Contributions over time')}</h3>
+        <h3>{t('ui.analyticsActivity.contributionsOverTime')}</h3>
         <PeriodChart periods={snapshot.periods} interval={periodInterval(snapshot)} onSelect={onPeriod} />
       </section>
       <AnalyticsContributors snapshot={snapshot} onPerson={onPerson} />

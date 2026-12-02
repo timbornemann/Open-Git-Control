@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CaseSensitive, File, FileSearch, Replace, ReplaceAll, Search } from 'lucide-react';
 import { useUIContext } from '@/contexts/AppStateContext';
@@ -38,6 +39,7 @@ const HighlightedPreview: React.FC<{ match: WorkingDirectorySearchMatchDto }> = 
 };
 
 export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenFile, onFilesChanged, activeFilePath = null }) => {
+  const { t } = useI18n();
   const { setConfirmDialog } = useUIContext();
   const setToast = useAppToastSetter();
   const [mode, setMode] = useState<WorkingDirectorySearchModeDto>('filename');
@@ -69,14 +71,14 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
         if (sequence !== requestSequence.current) return;
         if (!response.success) {
           setResult(EMPTY_RESULT);
-          setError(response.error || 'Could not search the working directory.');
+          setError(response.error || t('ui.workingDirectorySearchPanel.couldNotSearchTheWorkingDirectory'));
           return;
         }
         setResult(response.data || EMPTY_RESULT);
       } catch (searchError: unknown) {
         if (sequence !== requestSequence.current) return;
         setResult(EMPTY_RESULT);
-        setError(searchError instanceof Error ? searchError.message : 'Could not search the working directory.');
+        setError(searchError instanceof Error ? searchError.message : t('ui.workingDirectorySearchPanel.couldNotSearchTheWorkingDirectory'));
       } finally {
         if (sequence === requestSequence.current) {
           setFinishedSearch(JSON.stringify([searchQuery, searchMode, matchCase]));
@@ -84,7 +86,7 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
         }
       }
     },
-    [repoPath],
+    [repoPath, t],
   );
 
   useEffect(() => {
@@ -109,7 +111,9 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
           (!target || target.path === activeFilePath) &&
           !(await confirmWorkingDirectoryNavigation({
             kind: 'view',
-            label: target ? `replace a result in "${target.path}"` : 'replace all search results',
+            label: target
+              ? t('ui.workingDirectorySearchPanel.replaceAResultInPath', { path: target.path })
+              : t('ui.workingDirectorySearchPanel.replaceAllSearchResults'),
           }))
         ) {
           return;
@@ -124,41 +128,51 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
           repoPath,
         );
         if (!response.success || !response.data) {
-          setToast({ msg: response.error || 'Could not replace the search results.', isError: true });
+          setToast({ msg: response.error || t('ui.workingDirectorySearchPanel.couldNotReplaceTheSearchResults'), isError: true });
           return;
         }
         if (response.data.paths.length > 0) await onFilesChanged(response.data.paths);
-        const label = response.data.replacements === 1 ? '1 occurrence replaced.' : `${response.data.replacements} occurrences replaced.`;
+        const label = t('ui.workingDirectorySearchPanel.replacements', { count: response.data.replacements });
         setToast({ msg: label, isError: false });
         await executeSearch(query, mode, caseSensitive);
       } catch (replaceError: unknown) {
         setToast({
-          msg: replaceError instanceof Error ? replaceError.message : 'Could not replace the search results.',
+          msg: replaceError instanceof Error ? replaceError.message : t('ui.workingDirectorySearchPanel.couldNotReplaceTheSearchResults'),
           isError: true,
         });
       } finally {
         setReplacing(false);
       }
     },
-    [activeFilePath, caseSensitive, executeSearch, mode, onFilesChanged, query, replacement, replacing, repoPath, searchIsCurrent, setToast],
+    [activeFilePath, caseSensitive, executeSearch, mode, onFilesChanged, query, replacement, replacing, repoPath, searchIsCurrent, setToast, t],
   );
 
   const confirmReplaceAll = () => {
     if (!query || result.totalMatches === 0 || replacing || !searchIsCurrent) return;
     setConfirmDialog({
       variant: 'danger',
-      title: 'Replace all occurrences?',
-      message: `Replace every occurrence of "${query}" in the working directory?`,
+      title: t('ui.workingDirectorySearchPanel.replaceAllOccurrences'),
+      message: t('ui.workingDirectorySearchPanel.replaceEveryOccurrenceOfQueryInThe', { query }),
       contextItems: [
-        { label: 'Occurrences', value: String(result.totalMatches) },
-        { label: 'Files shown', value: String(result.files.length) },
+        { label: t('ui.workingDirectorySearchPanel.occurrences'), value: String(result.totalMatches) },
+        { label: t('ui.workingDirectorySearchPanel.filesShown'), value: String(result.files.length) },
       ],
       irreversible: false,
-      consequences: 'Matching files will be changed on disk. Git can be used to review or restore tracked changes.',
-      confirmLabel: 'Replace all',
+      consequences: t('ui.workingDirectorySearchPanel.matchingFilesWillBeChangedOnDisk'),
+      confirmLabel: t('ui.workingDirectorySearchPanel.replaceAll'),
       onConfirm: () => replace(),
     });
   };
+
+  const summary = loading
+    ? t('ui.workingDirectorySearchPanel.searching')
+    : !query
+      ? mode === 'filename'
+        ? t('ui.workingDirectorySearchPanel.enterAFileName')
+        : t('ui.workingDirectorySearchPanel.enterTextToSearchInRepositoryFiles')
+      : mode === 'filename'
+        ? t('ui.workingDirectorySearchPanel.fileCount', { count: result.totalMatches })
+        : t('ui.workingDirectorySearchPanel.contentCount', { matches: result.totalMatches, files: result.files.length });
 
   const renderFileNameResult = (fileResult: WorkingDirectorySearchFileDto) => (
     <button
@@ -195,8 +209,8 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
           <button
             type="button"
             className="working-search-match__replace"
-            aria-label={`Replace match in ${fileResult.path} at line ${match.line}`}
-            title="Replace this occurrence"
+            aria-label={t('ui.workingDirectorySearchPanel.replaceMatchInPathAtLineLine', { path: fileResult.path, line: match.line })}
+            title={t('ui.workingDirectorySearchPanel.replaceThisOccurrence')}
             disabled={replacing || !searchIsCurrent}
             onClick={() => void replace({ path: fileResult.path, line: match.line, column: match.column })}
           >
@@ -209,7 +223,7 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
 
   return (
     <div className="working-search" data-search-settled={searchIsCurrent} data-search-count={result.totalMatches} data-search-files={result.files.length}>
-      <div className="working-search__modes" role="tablist" aria-label="Search mode">
+      <div className="working-search__modes" role="tablist" aria-label={t('ui.workingDirectorySearchPanel.searchMode')}>
         <button
           type="button"
           role="tab"
@@ -219,7 +233,7 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
           onClick={() => setMode('filename')}
         >
           <Search size={14} />
-          File names
+          {t('ui.workingDirectorySearchPanel.fileNames')}
         </button>
         <button
           type="button"
@@ -230,7 +244,7 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
           onClick={() => setMode('content')}
         >
           <FileSearch size={14} />
-          File contents
+          {t('ui.workingDirectorySearchPanel.fileContents')}
         </button>
       </div>
       <div className="working-search__query-row">
@@ -241,17 +255,17 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
           data-tutorial="file-search-query"
           value={query}
           maxLength={1_000}
-          placeholder={mode === 'filename' ? 'Search file names…' : 'Search file contents…'}
-          aria-label={mode === 'filename' ? 'Search file names' : 'Search file contents'}
+          placeholder={mode === 'filename' ? t('ui.workingDirectorySearchPanel.searchFileNames') : t('ui.workingDirectorySearchPanel.searchFileContents')}
+          aria-label={mode === 'filename' ? t('ui.workingDirectorySearchPanel.searchFileNames2') : t('ui.workingDirectorySearchPanel.searchFileContents2')}
           onChange={(event) => setQuery(event.target.value.replace(/[\r\n]/g, ''))}
         />
         <button
           type="button"
           className={caseSensitive ? 'working-search__case working-search__case--active' : 'working-search__case'}
           aria-pressed={caseSensitive}
-          aria-label="Match case"
+          aria-label={t('ui.workingDirectorySearchPanel.matchCase')}
           data-tutorial="file-search-case"
-          title="Match case"
+          title={t('ui.workingDirectorySearchPanel.matchCase')}
           onClick={() => setCaseSensitive((current) => !current)}
         >
           <CaseSensitive size={15} />
@@ -265,8 +279,8 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
             data-tutorial="file-search-replacement"
             value={replacement}
             maxLength={100_000}
-            placeholder="Replace with…"
-            aria-label="Replacement text"
+            placeholder={t('ui.workingDirectorySearchPanel.replaceWith')}
+            aria-label={t('ui.workingDirectorySearchPanel.replacementText')}
             onChange={(event) => setReplacement(event.target.value)}
           />
           <button
@@ -275,28 +289,21 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
             data-tutorial="file-search-all"
             disabled={!query || result.totalMatches === 0 || replacing || !searchIsCurrent}
             onClick={confirmReplaceAll}
-            title="Replace all occurrences"
+            title={t('ui.workingDirectorySearchPanel.replaceAllOccurrences2')}
           >
             <ReplaceAll size={14} />
-            <span>All</span>
+            <span>{t('ui.workingDirectorySearchPanel.all')}</span>
           </button>
         </div>
       )}
       <div className="working-search__summary" data-tutorial="file-search-summary" aria-live="polite">
-        {loading
-          ? 'Searching…'
-          : query
-            ? `${result.totalMatches} ${mode === 'filename' ? (result.totalMatches === 1 ? 'file' : 'files') : result.totalMatches === 1 ? 'match' : 'matches'}`
-            : mode === 'filename'
-              ? 'Enter a file name.'
-              : 'Enter text to search in repository files.'}
-        {!loading && query && mode === 'content' && ` in ${result.files.length} ${result.files.length === 1 ? 'file' : 'files'}`}
+        {summary}
       </div>
       {error && <div className="working-search__error">{error}</div>}
-      {!error && result.truncated && (
-        <div className="working-search__notice">Only the first matching result lines are shown. Replace all still scans the complete file list.</div>
+      {!error && result.truncated && <div className="working-search__notice">{t('ui.workingDirectorySearchPanel.onlyTheFirstMatchingResultLinesAre')}</div>}
+      {!loading && !error && query && result.totalMatches === 0 && (
+        <div className="working-search__empty">{t('ui.workingDirectorySearchPanel.noMatchesFound')}</div>
       )}
-      {!loading && !error && query && result.totalMatches === 0 && <div className="working-search__empty">No matches found.</div>}
       <div className="working-search__results">{mode === 'filename' ? result.files.map(renderFileNameResult) : result.files.map(renderContentResult)}</div>
     </div>
   );

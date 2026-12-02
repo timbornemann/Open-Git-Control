@@ -2,12 +2,12 @@ import type { AiAutoCommitGroupDto } from '@/types/aiDtos';
 import { useI18n } from '@/i18n';
 
 export function AiCommitPlan({ groups }: { groups: AiAutoCommitGroupDto[] }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   if (!groups.length) return null;
   return (
     <details className="ai-commit-plan">
       <summary>
-        {tr('Commit-Plan', 'Commit plan')} · {groups.filter((group) => group.status === 'committed').length}/{groups.length}
+        {t('ui.aiCommitPlan.commitPlan')} · {groups.filter((group) => group.status === 'committed').length}/{groups.length}
       </summary>
       <ol>
         {groups.map((group) => (
@@ -19,13 +19,13 @@ export function AiCommitPlan({ groups }: { groups: AiAutoCommitGroupDto[] }) {
                   {group.title}
                 </span>
                 <span className="ai-commit-plan-meta">
-                  {group.source === 'staged' ? tr('Gestagter Stand', 'Staged snapshot') : tr('Arbeitsstand', 'Working changes')}
+                  {group.source === 'staged' ? t('ui.aiCommitPlan.stagedSnapshot') : t('ui.aiCommitPlan.workingChanges')}
                   {' · '}
-                  {group.paths.length} {group.paths.length === 1 ? tr('Datei', 'file') : tr('Dateien', 'files')}
+                  {group.paths.length} {t('ui.aiCommitPlan.fileCount', { count: group.paths.length })}
                   {group.messageSource === 'fallback' && (
                     <strong>
                       {' · '}
-                      {tr('Ersatz-Commit', 'Fallback commit')}
+                      {t('ui.aiCommitPlan.fallbackCommit')}
                     </strong>
                   )}
                 </span>

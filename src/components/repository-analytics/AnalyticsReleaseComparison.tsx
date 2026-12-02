@@ -17,7 +17,7 @@ type Props = {
   onChange: (value: AnalyticsFilters) => void;
 };
 export function AnalyticsReleaseComparison({ repoPath, snapshot, filters, loading, onChange }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const saved = useAnalyticsWorkspace((state) => state.snapshots[normalizeRepoPathKey(repoPath)]);
   const source = snapshot ?? saved ?? null;
   const comparison = snapshot?.comparison;
@@ -26,11 +26,11 @@ export function AnalyticsReleaseComparison({ repoPath, snapshot, filters, loadin
   const from = filters.compareFrom || (automaticTag ? `refs/tags/${automaticTag.name}` : source?.comparison?.from) || '';
   const metrics = comparison
     ? [
-        { label: tr('Neue Commits', 'New commits'), value: count(comparison.commits), className: '' },
-        { label: tr('Mitwirkende', 'Contributors'), value: count(comparison.contributors), className: '' },
-        { label: tr('Geänderte Dateien', 'Changed files'), value: count(comparison.files), className: '' },
+        { label: t('ui.analyticsReleaseComparison.newCommits'), value: count(comparison.commits), className: '' },
+        { label: t('ui.analyticsReleaseComparison.contributors'), value: count(comparison.contributors), className: '' },
+        { label: t('ui.analyticsReleaseComparison.changedFiles'), value: count(comparison.files), className: '' },
         {
-          label: tr('Nettozeilen', 'Net lines'),
+          label: t('ui.analyticsReleaseComparison.netLines'),
           value: `${net ? (net > 0 ? '+' : '−') : ''}${count(Math.abs(net))}`,
           className: net > 0 ? 'analytics-added' : net < 0 ? 'analytics-deleted' : '',
         },
@@ -39,12 +39,12 @@ export function AnalyticsReleaseComparison({ repoPath, snapshot, filters, loadin
   return (
     <section className="analytics-section analytics-release-comparison">
       <div className="analytics-comparison-heading">
-        <h3>{tr('Release-Vergleich', 'Release comparison')}</h3>
-        <p>{tr('Neue Commits und Nettoänderungen zwischen zwei versionierten Ständen.', 'New commits and net changes between two committed versions.')}</p>
+        <h3>{t('ui.analyticsReleaseComparison.releaseComparison')}</h3>
+        <p>{t('ui.analyticsReleaseComparison.newCommitsAndNetChangesBetweenTwo')}</p>
       </div>
       <div className="analytics-comparison-picker">
         <AnalyticsVersionSelect
-          label={tr('Von Version', 'From version')}
+          label={t('ui.analyticsReleaseComparison.fromVersion')}
           automatic
           value={filters.compareFrom}
           source={source}
@@ -53,12 +53,12 @@ export function AnalyticsReleaseComparison({ repoPath, snapshot, filters, loadin
         <IconButton
           className="analytics-comparison-swap"
           icon={<ArrowLeftRight size={17} />}
-          aria-label={tr('Versionen tauschen', 'Swap versions')}
+          aria-label={t('ui.analyticsReleaseComparison.swapVersions')}
           disabled={!comparison || !from}
           onClick={() => onChange({ ...filters, compareFrom: filters.compareTo || 'HEAD', compareTo: from })}
         />
         <AnalyticsVersionSelect
-          label={tr('Bis Version', 'To version')}
+          label={t('ui.analyticsReleaseComparison.toVersion')}
           value={filters.compareTo || 'HEAD'}
           source={source}
           onChange={(compareTo) => onChange({ ...filters, compareTo })}
@@ -69,10 +69,7 @@ export function AnalyticsReleaseComparison({ repoPath, snapshot, filters, loadin
           {!comparison.ancestor && (
             <p className="analytics-comparison-warning" role="note">
               <AlertTriangle size={15} aria-hidden="true" />
-              {tr(
-                'Die Zielversion baut nicht auf der Ausgangsversion auf. Neue Commits und Nettoänderungen beschreiben unterschiedliche Teile der Historie.',
-                'The target version does not build on the base version. New commits and net changes describe different parts of the history.',
-              )}
+              {t('ui.analyticsReleaseComparison.theTargetVersionDoesNotBuildOn')}
             </p>
           )}
           <dl className="analytics-comparison-metrics">
@@ -92,9 +89,7 @@ export function AnalyticsReleaseComparison({ repoPath, snapshot, filters, loadin
       ) : (
         <div className="analytics-comparison-placeholder" role="status" aria-busy={loading}>
           <AnalyticsEmpty>
-            {loading
-              ? tr('Versionen werden verglichen…', 'Comparing versions…')
-              : tr('Wähle zwei lokale Tags, Branches oder Commit-IDs für den Vergleich.', 'Choose two local tags, branches or commit IDs to compare.')}
+            {loading ? t('ui.analyticsReleaseComparison.comparingVersions') : t('ui.analyticsReleaseComparison.chooseTwoLocalTagsBranchesOrCommit')}
           </AnalyticsEmpty>
         </div>
       )}

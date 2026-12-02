@@ -11,14 +11,14 @@ import { HostingReleaseNotes } from './HostingReleaseNotes';
 import './hosting-releases.css';
 
 function ReleaseAttachments({ repository, releaseId }: { repository: HostedRepositoryRef; releaseId: string }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   return (
     <details className="hosting-release-attachments" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>
         <ChevronRight size={13} className="hosting-release-attachments__chevron" aria-hidden="true" />
         <Paperclip size={13} aria-hidden="true" />
-        {tr('Dateianhänge', 'Attachments')}
+        {t('ui.hostingReleaseList.attachments')}
       </summary>
       {open && <HostingReleaseFiles repository={repository} releaseId={releaseId} embedded />}
     </details>
@@ -26,7 +26,7 @@ function ReleaseAttachments({ repository, releaseId }: { repository: HostedRepos
 }
 
 function ReleaseEntry({ repository, release, showAssets }: { repository: HostedRepositoryRef; release: HostingRelease; showAssets: boolean }) {
-  const { tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const titleId = useId();
   const hasDate = Boolean(release.publishedAt && Number.isFinite(new Date(release.publishedAt).getTime()) && !release.draft);
@@ -43,15 +43,15 @@ function ReleaseEntry({ repository, release, showAssets }: { repository: HostedR
           </time>
         )}
         <div className="hosting-release__states">
-          {release.draft && <StatusBadge tone="warning">{tr('Entwurf', 'Draft')}</StatusBadge>}
-          {release.prerelease && <StatusBadge tone="info">{tr('Vorabversion', 'Prerelease')}</StatusBadge>}
+          {release.draft && <StatusBadge tone="warning">{t('ui.hostingReleaseList.draft')}</StatusBadge>}
+          {release.prerelease && <StatusBadge tone="info">{t('ui.hostingReleaseList.prerelease')}</StatusBadge>}
         </div>
       </div>
       <div className="hosting-release__content">
         <header className="hosting-release__header">
           <h3 id={titleId}>{release.name || release.tagName}</h3>
           <Button size="xs" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(release.htmlUrl)}>
-            {tr('Im Browser öffnen', 'Open in browser')}
+            {t('ui.hostingReleaseList.openInBrowser')}
           </Button>
         </header>
         <HostingReleaseNotes body={release.body} />
@@ -62,9 +62,9 @@ function ReleaseEntry({ repository, release, showAssets }: { repository: HostedR
 }
 
 export function HostingReleaseList({ repository, releases, showAssets }: { repository: HostedRepositoryRef; releases: HostingRelease[]; showAssets: boolean }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   return (
-    <div className="hosting-release-history" role="list" aria-label={tr('Release-Verlauf', 'Release history')}>
+    <div className="hosting-release-history" role="list" aria-label={t('ui.hostingReleaseList.releaseHistory')}>
       {releases.map((release) => (
         <ReleaseEntry
           key={`${repository.connectionId}:${repository.repositoryId}:${repository.fullPath}:${release.id}`}

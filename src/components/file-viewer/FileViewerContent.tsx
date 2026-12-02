@@ -45,7 +45,7 @@ export function FileViewerContent({
   onNavigateToCommit,
   onOpenStagedDiff,
 }: Props) {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const openRepositoryPath = useOpenRepositoryPath();
   const { path, repoPath } = context;
   const { preview, text, update, save, loading } = document;
@@ -88,7 +88,7 @@ export function FileViewerContent({
         />
       </div>
     );
-  if (loading && !preview) return <div className="working-file-viewer__code-editor-loading">{tr('Datei wird geladen…', 'Loading file…')}</div>;
+  if (loading && !preview) return <div className="working-file-viewer__code-editor-loading">{t('ui.fileViewerContent.loadingFile')}</div>;
   if (!preview) return null;
   if (preview.kind === 'missing') return <div className="working-file-viewer__empty">{preview.reason}</div>;
   if (preview.kind === 'image')
@@ -100,29 +100,30 @@ export function FileViewerContent({
   if (preview.kind === 'binary')
     return (
       <div className="working-file-viewer__empty">
-        <h3>{preview.reason === 'tooLarge' ? tr('Datei zu groß', 'File too large') : tr('Binärdatei', 'Binary file')}</h3>
+        <h3>{preview.reason === 'tooLarge' ? t('ui.fileViewerContent.fileTooLarge') : t('ui.fileViewerContent.binaryFile')}</h3>
         <p>
-          {preview.reason === 'tooLarge'
-            ? tr('Diese Datei überschreitet die Vorschaugrenze.', 'This file exceeds the preview limit.')
-            : tr('Diese Datei lässt sich nicht als Text anzeigen.', 'This file cannot be displayed as text.')}
+          {preview.reason === 'tooLarge' ? t('ui.fileViewerContent.thisFileExceedsThePreviewLimit') : t('ui.fileViewerContent.thisFileCannotBeDisplayedAsText')}
         </p>
-        <p>{preview.bytes.toLocaleString()} bytes</p>
+        <p>
+          {preview.bytes.toLocaleString()}
+          {t('ui.fileViewerContent.bytes')}
+        </p>
         {preview.canLoadImage && (
           <button className="working-file-viewer__button" disabled={loading} onClick={() => void document.reload(true)}>
-            {tr('Bild trotzdem anzeigen', 'Show image anyway')}
+            {t('ui.fileViewerContent.showImageAnyway')}
           </button>
         )}
         {context.source === 'unstaged' && (
           <div className="working-file-viewer__binary-actions">
             <button className="working-file-viewer__button" onClick={() => void openRepositoryPath({ repoPath, path, action: 'reveal' })}>
-              {tr('Im Dateisystem anzeigen', 'Show in file system')}
+              {t('ui.fileViewerContent.showInFileSystem')}
             </button>
             <button className="working-file-viewer__button" onClick={() => void openRepositoryPath({ repoPath, path, action: 'open' })}>
               <ExternalLink size={15} />
-              {tr('Extern öffnen', 'Open externally')}
+              {t('ui.fileViewerContent.openExternally')}
             </button>
             <button className="working-file-viewer__button" onClick={() => void openRepositoryPath({ repoPath, path, action: 'openWith' })}>
-              {tr('Öffnen mit', 'Open with')}
+              {t('ui.fileViewerContent.openWith')}
             </button>
           </div>
         )}
@@ -137,7 +138,7 @@ export function FileViewerContent({
     );
   const Editor = viewModules.editor.View;
   return (
-    <React.Suspense fallback={<div className="working-file-viewer__code-editor-loading">{tr('Editor wird geladen…', 'Loading editor…')}</div>}>
+    <React.Suspense fallback={<div className="working-file-viewer__code-editor-loading">{t('ui.fileViewerContent.loadingEditor')}</div>}>
       <Editor
         path={path}
         value={text}

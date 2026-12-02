@@ -78,7 +78,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
   workingTreeStatus: externalWorkingTreeStatus,
   onRefreshWorkingTree,
 }) => {
-  const { t, locale, tr } = useI18n();
+  const { t, locale } = useI18n();
   const conflictingTagNames = useMemo(() => new Set(conflictingTags), [conflictingTags]);
   const setToast = useAppToastSetter();
   const { setConfirmDialog, setInputDialog } = useCommitGraphDialogs();
@@ -286,7 +286,6 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
         refreshWorkingTreeStatus,
         onEditCommitMessage,
         t,
-        tr,
       }),
     [
       branches,
@@ -302,7 +301,6 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
       setInputDialog,
       setToast,
       t,
-      tr,
     ],
   );
 
@@ -349,10 +347,10 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
   const workingTreeLabel = !workingTreeStatus
     ? ''
     : workingTreeSummary.conflicts > 0
-      ? 'Unresolved Conflicts'
+      ? t('ui.commitGraph.unresolvedConflicts')
       : workingTreeSummary.unstaged > 0 || workingTreeSummary.untracked > 0
-        ? 'Uncommitted Changes'
-        : 'Staged Changes';
+        ? t('ui.commitGraph.uncommittedChanges')
+        : t('ui.commitGraph.stagedChanges');
   const workingTreeCount = workingTreeSummary.total;
   const localBranchNames = new Set(branches.filter((branch) => branch.scope === 'local').map((branch) => branch.name));
   const isWorkingTreeSelected = hasWorkingTreeChanges && selectedHash === null;
@@ -491,7 +489,6 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
         setConfirmDialog={setConfirmDialog}
         onMergeBranch={onMergeBranch}
         t={t}
-        tr={tr}
       />
     </>
   );

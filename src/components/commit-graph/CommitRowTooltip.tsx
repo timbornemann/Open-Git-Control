@@ -16,7 +16,7 @@ type Props = {
 };
 
 export function CommitRowTooltip({ id, anchor, commit, refs, onMouseEnter, onMouseLeave }: Props) {
-  const { tr, t, locale } = useI18n();
+  const { t, locale } = useI18n();
   const tooltip = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ left: 0, top: 0 });
   useLayoutEffect(() => {
@@ -42,20 +42,20 @@ export function CommitRowTooltip({ id, anchor, commit, refs, onMouseEnter, onMou
       <strong className="commit-row-tooltip-title">{commit.subject}</strong>
       <dl>
         <div>
-          <dt>{tr('Autor', 'Author')}</dt>
+          <dt>{t('ui.commitRowTooltip.author')}</dt>
           <dd>{commit.author}</dd>
         </div>
         <div>
-          <dt>{tr('Datum', 'Date')}</dt>
+          <dt>{t('ui.commitRowTooltip.date')}</dt>
           <dd>{formatDateTime(commit.date, locale, { dateStyle: 'medium', timeStyle: 'short' })}</dd>
         </div>
         <div>
-          <dt>Commit</dt>
+          <dt>{t('ui.commitRowTooltip.commit')}</dt>
           <dd className="commit-row-tooltip-hash">{commit.hash}</dd>
         </div>
         {refs.length > 0 && (
           <div>
-            <dt>{tr('Branches / Tags', 'Branches / tags')}</dt>
+            <dt>{t('ui.commitRowTooltip.branchesTags')}</dt>
             <dd>{refs.join(' · ')}</dd>
           </div>
         )}
@@ -64,7 +64,7 @@ export function CommitRowTooltip({ id, anchor, commit, refs, onMouseEnter, onMou
         <div className="commit-row-tooltip-stats" role="img" aria-label={t('generated.components.commit_graph.commitgraph.change_summary', commit.stats)}>
           <span aria-hidden="true">
             <Files size={14} />
-            {commit.stats.files} {tr('Dateien', 'files')}
+            {commit.stats.files} {t('ui.commitRowTooltip.files')}
           </span>
           <span className="commit-stats-additions" aria-hidden="true">
             +{commit.stats.additions}

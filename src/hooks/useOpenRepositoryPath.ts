@@ -6,14 +6,14 @@ import { ipcActionError } from '@/utils/ipcActionError';
 import { useAppToast } from './useAppToast';
 
 export function useOpenRepositoryPath() {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const showToast = useAppToast();
 
   return useCallback(
     async (request: OpenRepositoryPathParamsDto) => {
-      const error = await ipcActionError(() => gitClient.openRepositoryPath(request), tr('Der Pfad konnte nicht geöffnet werden.', 'Could not open the path.'));
+      const error = await ipcActionError(() => gitClient.openRepositoryPath(request), t('ui.useOpenRepositoryPath.couldNotOpenThePath'));
       if (error) showToast(error, true);
     },
-    [showToast, tr],
+    [showToast, t],
   );
 }

@@ -2,7 +2,7 @@ import type { AppSettingsDto } from '@/types/appDtos';
 import type { GitReflogEntryDto } from '@/types/git';
 import { formatDateTime } from '@/utils/dateTime';
 import type { CommitMessageEditBackup } from '@/shared/ipc/commitMessageEdit';
-import type { TranslateFn } from '@/i18n';
+import type { CatalogTranslateFn } from '@/i18n';
 
 export const messageBackupEntries = (backups: CommitMessageEditBackup[], label: string): GitReflogEntryDto[] =>
   backups.map((backup) => ({
@@ -75,33 +75,33 @@ export const getRecoveryEntryKind = (entry: GitReflogEntryDto): RecoveryEntryKin
   return 'other';
 };
 
-export const getRecoveryActionLabel = (entry: GitReflogEntryDto, tr: TranslateFn): string => {
+export const getRecoveryActionLabel = (entry: GitReflogEntryDto, t: CatalogTranslateFn): string => {
   switch (getRecoveryEntryKind(entry)) {
     case 'backup':
-      return tr('Nachrichten-Sicherung', 'Message backup');
+      return t('ui.recoveryCenterUtils.messageBackup');
     case 'commit':
-      return tr('Commit gespeichert', 'Commit saved');
+      return t('ui.recoveryCenterUtils.commitSaved');
     case 'checkout':
-      return tr('Branch oder Commit gewechselt', 'Branch or commit switched');
+      return t('ui.recoveryCenterUtils.branchOrCommitSwitched');
     case 'reset':
-      return tr('Branch zurückgesetzt', 'Branch reset');
+      return t('ui.recoveryCenterUtils.branchReset');
     case 'merge':
-      return tr('Änderungen zusammengeführt', 'Changes merged');
+      return t('ui.recoveryCenterUtils.changesMerged');
     case 'rebase':
-      return tr('Historie neu angeordnet', 'History reorganized');
+      return t('ui.recoveryCenterUtils.historyReorganized');
     default:
-      return tr('Gespeicherter Git-Zustand', 'Recorded Git state');
+      return t('ui.recoveryCenterUtils.recordedGitState');
   }
 };
 
-export const getRecoveryDescription = (entry: GitReflogEntryDto, tr: TranslateFn): string => {
+export const getRecoveryDescription = (entry: GitReflogEntryDto, t: CatalogTranslateFn): string => {
   const description = getRecoverySubjectParts(entry.subject).description;
   const kind = getRecoveryEntryKind(entry);
-  if (kind === 'backup') return tr(`Originaler Commit auf ${description}`, `Original commit on ${description}`);
+  if (kind === 'backup') return t('ui.recoveryCenterUtils.originalCommitOnDescription', { description });
   const checkout = kind === 'checkout' && /^moving from (.+) to (.+)$/.exec(description);
-  if (checkout) return tr(`Von ${checkout[1]} zu ${checkout[2]}`, `From ${checkout[1]} to ${checkout[2]}`);
+  if (checkout) return t('ui.recoveryCenterUtils.fromValueToValue2', { value: checkout[1], value2: checkout[2] });
   const reset = kind === 'reset' && /^moving to (.+)$/.exec(description);
-  if (reset) return tr(`Zurückgesetzt auf ${reset[1]}`, `Reset to ${reset[1]}`);
+  if (reset) return t('ui.recoveryCenterUtils.resetToValue', { value: reset[1] });
   return description;
 };
 

@@ -59,7 +59,7 @@ const clearRunConfigDraft = (repoPath: string): void => {
 export const RepositoryRunConfigView: React.FC = () => {
   const { activeRepo: selectedRepo, onToast } = useRepositoryContext();
   const workflow = useWorkflowContext();
-  const { language, tr } = useI18n();
+  const { language, t } = useI18n();
   const [config, setConfig] = useState<RepositoryRunConfigDto | null>(null);
   const [persistedConfig, setPersistedConfig] = useState<RepositoryRunConfigDto | null>(null);
   const [configRepositoryPath, setConfigRepositoryPath] = useState<string | null>(null);
@@ -167,7 +167,7 @@ export const RepositoryRunConfigView: React.FC = () => {
         clearRunConfigDraft(repoPath);
         setConfigRepositoryPath(repoPath);
         setLoadError(null);
-        onToast(tr('Run-Konfiguration gespeichert.', 'Run configuration saved.'), false);
+        onToast(t('ui.repositoryRunConfigView.runConfigurationSaved'), false);
       }
       if (result.success) await workflow.onRefreshRunConfig();
     } catch (saveError: unknown) {
@@ -182,14 +182,9 @@ export const RepositoryRunConfigView: React.FC = () => {
     setCopyingAgentPrompt(true);
     try {
       const copied = await copyTextToClipboard(buildRepositoryRunAgentPrompt({ language, repositoryPath: selectedRepo }));
-      onToast(
-        copied
-          ? tr('KI-Agent-Prompt kopiert.', 'AI agent prompt copied.')
-          : tr('KI-Agent-Prompt konnte nicht kopiert werden.', 'Could not copy AI agent prompt.'),
-        !copied,
-      );
+      onToast(copied ? t('ui.repositoryRunConfigView.aiAgentPromptCopied') : t('ui.repositoryRunConfigView.couldNotCopyAiAgentPrompt'), !copied);
     } catch (copyError: unknown) {
-      onToast(copyError instanceof Error ? copyError.message : tr('KI-Agent-Prompt konnte nicht kopiert werden.', 'Could not copy AI agent prompt.'), true);
+      onToast(copyError instanceof Error ? copyError.message : t('ui.repositoryRunConfigView.couldNotCopyAiAgentPrompt'), true);
     } finally {
       setCopyingAgentPrompt(false);
     }
@@ -198,7 +193,7 @@ export const RepositoryRunConfigView: React.FC = () => {
   if (!selectedRepo)
     return (
       <section className="repository-run-config-view repository-run-config-view--empty">
-        <p>{tr('Öffne zuerst ein lokales Repository.', 'Open a local repository first.')}</p>
+        <p>{t('ui.repositoryRunConfigView.openALocalRepositoryFirst')}</p>
       </section>
     );
 
@@ -206,23 +201,23 @@ export const RepositoryRunConfigView: React.FC = () => {
     <section className="settings-card settings-card-full repository-run-settings repository-run-config-view">
       <div className="settings-card-header-row">
         <div>
-          <span className="repository-run-config-view__eyebrow">REPOSITORY / RUN</span>
+          <span className="repository-run-config-view__eyebrow">{t('ui.repositoryRunConfigView.repositoryRun')}</span>
           <h3 title={selectedRepo}>{selectedRepo.split(/[\\/]/).pop()}</h3>
-          <p className="settings-hint">{tr('Versionierte Befehle in .Open-Git-Control/run.json', 'Versioned commands in .Open-Git-Control/run.json')}</p>
+          <p className="settings-hint">{t('ui.repositoryRunConfigView.versionedCommandsInOpenGitControlRun')}</p>
         </div>
         <div className="settings-inline-actions">
           <button className="staging-tool-btn" onClick={() => void copyAgentPrompt()} disabled={!selectedRepo || copyingAgentPrompt}>
-            <Copy size={13} /> {copyingAgentPrompt ? tr('Kopiere...', 'Copying...') : tr('KI-Agent-Prompt kopieren', 'Copy AI agent prompt')}
+            <Copy size={13} /> {copyingAgentPrompt ? t('ui.repositoryRunConfigView.copying') : t('ui.repositoryRunConfigView.copyAiAgentPrompt')}
           </button>
           <button className="staging-tool-btn" onClick={() => void save()} disabled={!config || configRepositoryPath !== selectedRepo || loading || saving}>
-            <Save size={13} /> {saving ? tr('Speichern…', 'Saving…') : tr('Speichern', 'Save')}
+            <Save size={13} /> {saving ? t('ui.repositoryRunConfigView.saving') : t('ui.common.save')}
           </button>
         </div>
       </div>
       <p className="repository-run-config-view__repo-path" title={selectedRepo}>
         {selectedRepo}
       </p>
-      {configIsDirty && <p className="settings-hint repository-run-settings__dirty">{tr('Ungespeicherte Aenderungen', 'Unsaved changes')}</p>}
+      {configIsDirty && <p className="settings-hint repository-run-settings__dirty">{t('ui.repositoryRunConfigView.unsavedChanges')}</p>}
       {configPath && <p className="settings-hint repository-run-settings__path">{configPath}</p>}
       {loadError && <div className="settings-danger repository-run-settings__error">{loadError}</div>}
       {!config && !loading && (
@@ -235,7 +230,7 @@ export const RepositoryRunConfigView: React.FC = () => {
             setLoadError(null);
           }}
         >
-          {tr('Neue Konfiguration erstellen', 'Create new configuration')}
+          {t('ui.repositoryRunConfigView.createNewConfiguration')}
         </button>
       )}
       {config && <RunPrerequisites {...prerequisites} onRecheck={prerequisites.recheck} />}
@@ -248,7 +243,7 @@ export const RepositoryRunConfigView: React.FC = () => {
             config={config}
             templates={templates}
             updateSteps={updateSteps}
-            tr={tr}
+            t={t}
           />
         ))}
     </section>

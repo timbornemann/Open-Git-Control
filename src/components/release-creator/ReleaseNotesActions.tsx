@@ -3,7 +3,7 @@ import { useI18n } from '@/i18n';
 import { useAppToast } from '@/hooks/useAppToast';
 
 export function ReleaseNotesActions({ body, tagName }: { body: string; tagName: string }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const toast = useAppToast();
   return (
     <div className="release-notes-actions">
@@ -12,10 +12,10 @@ export function ReleaseNotesActions({ body, tagName }: { body: string; tagName: 
         size="xs"
         disabled={!body}
         onClick={() => {
-          void navigator.clipboard.writeText(body).catch(() => toast(tr('Notes konnten nicht kopiert werden.', 'Could not copy notes.'), true));
+          void navigator.clipboard.writeText(body).catch(() => toast(t('ui.releaseNotesActions.couldNotCopyNotes'), true));
         }}
       >
-        {tr('Notes kopieren', 'Copy notes')}
+        {t('ui.releaseNotesActions.copyNotes')}
       </Button>
       <Button
         variant="ghost"
@@ -30,7 +30,7 @@ export function ReleaseNotesActions({ body, tagName }: { body: string; tagName: 
           URL.revokeObjectURL(url);
         }}
       >
-        {tr('Notes als Datei speichern', 'Save notes as file')}
+        {t('ui.releaseNotesActions.saveNotesAsFile')}
       </Button>
     </div>
   );

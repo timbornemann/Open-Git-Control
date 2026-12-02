@@ -45,7 +45,7 @@ function useTargets(connectionId: string, parent: string | undefined, enabled: b
 }
 
 export function RepositoryCreationTarget({ connection, creation, onChange, disabled }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [manual, setManual] = useState(false);
   const targets = useTargets(connection?.id || '', undefined, Boolean(connection));
   const cloud = connection?.provider === 'bitbucket-cloud';
@@ -53,8 +53,8 @@ export function RepositoryCreationTarget({ connection, creation, onChange, disab
   const namespaceLabel = cloud
     ? 'Workspace'
     : connection?.provider === 'bitbucket-data-center'
-      ? tr('Projekt', 'Project')
-      : tr('Konto, Organisation oder Namespace', 'Account, organization or namespace');
+      ? t('ui.repositoryCreationTarget.project')
+      : t('ui.repositoryCreationTarget.accountOrganizationOrNamespace');
   return (
     <div className="publication-target-fields">
       <label>
@@ -75,7 +75,7 @@ export function RepositoryCreationTarget({ connection, creation, onChange, disab
             disabled={disabled || targets.busy}
             onChange={(event) => onChange({ ...creation, namespace: event.target.value, projectKey: undefined })}
           >
-            <option value="">{targets.busy ? tr('Ziele werden geladen …', 'Loading targets …') : tr('Ziel auswählen', 'Choose target')}</option>
+            <option value="">{targets.busy ? t('ui.repositoryCreationTarget.loadingTargets') : t('ui.repositoryCreationTarget.chooseTarget')}</option>
             {creation.namespace && !targets.items.some((t) => (connection?.provider === 'gitlab' ? t.id : t.namespace) === creation.namespace) && (
               <option value={creation.namespace}>{creation.namespace}</option>
             )}
@@ -89,7 +89,7 @@ export function RepositoryCreationTarget({ connection, creation, onChange, disab
       </label>
       {cloud && (
         <label>
-          {tr('Projekt (erforderlich)', 'Project (required)')}
+          {t('ui.repositoryCreationTarget.projectRequired')}
           {manual ? (
             <Input
               data-creation-field="project"
@@ -100,12 +100,12 @@ export function RepositoryCreationTarget({ connection, creation, onChange, disab
           ) : (
             <select
               data-creation-field="project"
-              aria-label={tr('Projekt', 'Project')}
+              aria-label={t('ui.repositoryCreationTarget.project')}
               value={creation.projectKey || ''}
               disabled={disabled || projects.busy || !creation.namespace}
               onChange={(event) => onChange({ ...creation, projectKey: event.target.value })}
             >
-              <option value="">{tr('Projekt ausdrücklich auswählen', 'Select a project explicitly')}</option>
+              <option value="">{t('ui.repositoryCreationTarget.selectAProjectExplicitly')}</option>
               {creation.projectKey && !projects.items.some((p) => p.projectKey === creation.projectKey) && (
                 <option value={creation.projectKey}>{creation.projectKey}</option>
               )}
@@ -121,26 +121,19 @@ export function RepositoryCreationTarget({ connection, creation, onChange, disab
       <div className="publication-target-actions">
         {targets.cursor && (
           <Button size="xs" disabled={disabled || targets.busy} onClick={targets.more}>
-            {tr('Weitere Ziele', 'More targets')}
+            {t('ui.repositoryCreationTarget.moreTargets')}
           </Button>
         )}
         {cloud && projects.cursor && (
           <Button size="xs" disabled={disabled || projects.busy} onClick={projects.more}>
-            {tr('Weitere Projekte', 'More projects')}
+            {t('ui.repositoryCreationTarget.moreProjects')}
           </Button>
         )}
         <Button size="xs" variant="ghost" disabled={disabled} onClick={() => setManual((value) => !value)}>
-          {manual ? tr('Aus Liste wählen', 'Choose from list') : tr('Zielkennung eingeben', 'Enter target identifier')}
+          {manual ? t('ui.repositoryCreationTarget.chooseFromList') : t('ui.repositoryCreationTarget.enterTargetIdentifier')}
         </Button>
       </div>
-      {manual && (
-        <small>
-          {tr(
-            'Die Zielkennung und deine Berechtigung werden vor der Erstellung beim Anbieter geprüft.',
-            'The provider will verify the target identifier and your permissions before creation.',
-          )}
-        </small>
-      )}
+      {manual && <small>{t('ui.repositoryCreationTarget.theProviderWillVerifyTheTargetIdentifier')}</small>}
     </div>
   );
 }

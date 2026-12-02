@@ -17,7 +17,7 @@ const CTX_MENU_HEIGHT = 260;
 const CTX_MENU_MARGIN = 8;
 
 export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextMenu, fileOps, onUntrackFiles }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const menuRef = useRef<HTMLDivElement>(null);
   const [placement, setPlacement] = useState({ left: 0, top: 0 });
 
@@ -103,12 +103,12 @@ export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextM
             >
               <span className="ctx-menu-icon">LFS</span>
               {lfs.loading
-                ? tr('Git LFS wird geprüft…', 'Checking Git LFS…')
+                ? t('ui.stagingContextMenu.checkingGitLfs')
                 : lfsState?.needsRestage
-                  ? tr('Git-LFS-Optionen…', 'Git LFS options…')
+                  ? t('ui.stagingContextMenu.gitLfsOptions')
                   : lfsState?.configured && lfsState.pointer
-                    ? tr('Git LFS bereits eingerichtet', 'Git LFS already configured')
-                    : tr('Mit Git LFS verwalten…', 'Manage with Git LFS…')}
+                    ? t('ui.stagingContextMenu.gitLfsAlreadyConfigured')
+                    : t('ui.stagingContextMenu.manageWithGitLfs')}
             </button>
             {lfsState?.extension && (
               <button
@@ -120,7 +120,7 @@ export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextM
                 }}
               >
                 <span className="ctx-menu-icon">LFS</span>
-                {tr(`Dateityp mit Git LFS verwalten (*${lfsState.extension})`, `Manage file type with Git LFS (*${lfsState.extension})`)}
+                {t('ui.stagingContextMenu.manageFileTypeWithGitLfsExtension', { extension: lfsState.extension })}
               </button>
             )}
             {lfs.error && <div className="ctx-menu-header">{lfs.error}</div>}
@@ -132,7 +132,7 @@ export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextM
                   openSystemTools('git-lfs');
                 }}
               >
-                {tr('Git LFS installieren…', 'Install Git LFS…')}
+                {t('ui.stagingContextMenu.installGitLfs')}
               </button>
             )}
             <div className="ctx-menu-sep" />
@@ -147,7 +147,7 @@ export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextM
           }}
         >
           <span className="ctx-menu-icon">FM</span>
-          {tr('Im Dateimanager anzeigen', 'Show in file manager')}
+          {t('ui.stagingContextMenu.showInFileManager')}
         </button>
         <button
           className="ctx-menu-item"
@@ -158,7 +158,7 @@ export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextM
           }}
         >
           <span className="ctx-menu-icon">OP</span>
-          {tr('Datei oeffnen', 'Open file')}
+          {t('ui.stagingContextMenu.openFile')}
         </button>
         <button
           className="ctx-menu-item"
@@ -169,7 +169,7 @@ export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextM
           }}
         >
           <span className="ctx-menu-icon">OW</span>
-          {tr('Oeffnen mit...', 'Open with...')}
+          {t('ui.stagingContextMenu.openWith')}
         </button>
         <div className="ctx-menu-sep" />
         <button
@@ -218,7 +218,7 @@ export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextM
             }}
           >
             <span className="ctx-menu-icon">−</span>
-            {tr('Aus Versionierung entfernen …', 'Stop tracking files …')}
+            {t('ui.stagingContextMenu.stopTrackingFiles')}
           </button>
         )}
         {contextDir && (
@@ -231,7 +231,7 @@ export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextM
             data-tutorial="ignore-folder"
           >
             <span className="ctx-menu-icon">DIR</span>
-            {tr(`Ordner ignorieren (${contextDir}/)`, `Ignore folder (${contextDir}/)`)}
+            {t('ui.stagingContextMenu.ignoreFolderContextDir', { contextDir })}
           </button>
         )}
         {contextTopDir && contextTopDir !== contextDir && (
@@ -244,7 +244,7 @@ export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextM
             data-tutorial="ignore-parent"
           >
             <span className="ctx-menu-icon">TOP</span>
-            {tr(`Oberordner ignorieren (${contextTopDir}/)`, `Ignore top-level folder (${contextTopDir}/)`)}
+            {t('ui.stagingContextMenu.ignoreTopLevelFolderContextTopDir', { contextTopDir })}
           </button>
         )}
         {contextExtPattern && (
@@ -257,7 +257,7 @@ export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextM
             data-tutorial="ignore-type"
           >
             <span className="ctx-menu-icon">EXT</span>
-            {tr(`Dateityp ignorieren (${contextExtPattern})`, `Ignore file type (${contextExtPattern})`)}
+            {t('ui.stagingContextMenu.ignoreFileTypeContextExtPattern', { contextExtPattern })}
           </button>
         )}
       </div>

@@ -105,7 +105,11 @@ export const useMarkdownPreview = ({ repoPath, request, isActive, t, markdownTex
         const html = applyMarkdownPreviewImageDataUrls(initialHtml, content.images, true);
         if (isCurrentRequest()) {
           const missingPaths = missing.map((source) => resolveMarkdownPreviewAssetPath(request.path, source));
-          setMarkdownPreview({ loading: false, error: missing.length ? `Assets unavailable in this version: ${missingPaths.join(', ')}` : null, html });
+          setMarkdownPreview({
+            loading: false,
+            error: missing.length ? t('ui.useMarkdownPreview.assetsUnavailableInThisVersionMissingPaths', { missingPaths: missingPaths.join(', ') }) : null,
+            html,
+          });
         }
       } catch (previewError: unknown) {
         if (isCurrentRequest()) {

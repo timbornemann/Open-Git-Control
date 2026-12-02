@@ -26,7 +26,7 @@ export const BlamePanel: React.FC<BlamePanelProps> = ({
   onLoadMore,
   onSelectCommit,
 }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
   const isDetailed = variant === 'detailed';
 
   return (
@@ -50,7 +50,7 @@ export const BlamePanel: React.FC<BlamePanelProps> = ({
           <div className="file-blame-panel__lines">
             {lines.map((line) => {
               const uncommitted = /^0{40}(?:0{24})?$/.test(line.commitHash);
-              const label = uncommitted ? tr('Noch nicht committet', 'Not committed yet') : line.abbrevHash;
+              const label = uncommitted ? t('ui.blamePanel.notCommittedYet') : line.abbrevHash;
               return (
                 <div
                   key={`${line.lineNumber}-${line.commitHash}`}
@@ -59,7 +59,7 @@ export const BlamePanel: React.FC<BlamePanelProps> = ({
                   data-blame-hash={line.commitHash}
                   title={isDetailed ? `${line.author} - ${line.summary}` : undefined}
                 >
-                  <span className="file-blame-line__number" aria-label={tr(`Zeile ${line.lineNumber}`, `Line ${line.lineNumber}`)}>
+                  <span className="file-blame-line__number" aria-label={t('ui.blamePanel.lineLineNumber', { lineNumber: line.lineNumber })}>
                     {line.lineNumber}
                   </span>
                   <span className="file-blame-line__metadata">
@@ -70,8 +70,8 @@ export const BlamePanel: React.FC<BlamePanelProps> = ({
                         if (!uncommitted) onSelectCommit?.(line.commitHash);
                       }}
                       disabled={!onSelectCommit || uncommitted}
-                      title={uncommitted ? label : tr(`Commit ${line.abbrevHash} öffnen`, `Open commit ${line.abbrevHash}`)}
-                      aria-label={uncommitted ? label : tr(`Commit ${line.abbrevHash} öffnen`, `Open commit ${line.abbrevHash}`)}
+                      title={uncommitted ? label : t('ui.blamePanel.openCommitAbbrevHash', { abbrevHash: line.abbrevHash })}
+                      aria-label={uncommitted ? label : t('ui.blamePanel.openCommitAbbrevHash', { abbrevHash: line.abbrevHash })}
                     >
                       {label}
                     </button>

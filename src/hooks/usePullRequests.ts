@@ -1,6 +1,6 @@
-﻿import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CiBadgeStateDto, GithubStatusChecksDto, GithubWorkflowRunDto, PullRequestCiDto, PullRequestDto } from '@/types/githubDtos';
-import { createLanguageTranslations, type AppLanguage } from '@/i18nCore';
+import { translateFromCatalog, createLanguageTranslations, type AppLanguage } from '@/i18nCore';
 import { gitClient } from '@/services/gitClient';
 import { githubClient } from '@/legacy/github/githubClient';
 import type { RepoOwnerRef } from '@/types/git';
@@ -398,19 +398,19 @@ export const loadPullRequests = async (
   language: AppLanguage = 'de',
 ): Promise<{ ok: true; data: PullRequestDto[] } | { ok: false; error: string } | null> => {
   const { github } = getPullRequestClients(deps);
-  const { tr } = createLanguageTranslations(language);
+  const { t } = createLanguageTranslations(language);
   if (!prOwnerRepo || !github.isAvailable() || !isAuthenticated) return null;
 
   try {
     const result = await github.getPullRequests(prOwnerRepo.owner, prOwnerRepo.repo, prFilter);
     if (!result.success) {
-      return { ok: false, error: result.error || tr('Pull Requests konnten nicht geladen werden.', 'Pull requests could not be loaded.') };
+      return { ok: false, error: result.error || t('ui.usePullRequests.pullRequestsCouldNotBeLoaded') };
     }
     return { ok: true, data: result.data || [] };
   } catch (error: unknown) {
     return {
       ok: false,
-      error: error instanceof Error ? error.message : tr('Pull Requests konnten nicht geladen werden.', 'Pull requests could not be loaded.'),
+      error: error instanceof Error ? error.message : t('ui.usePullRequests.pullRequestsCouldNotBeLoaded'),
     };
   }
 };
@@ -436,9 +436,7 @@ export const loadPullRequestCi = async (
     const incomplete = !workflowResult.success || !checksResult.success;
     const badge = incomplete && partialBadge !== 'failure' ? 'unknown' : partialBadge;
     const summary = incomplete
-      ? language === 'de'
-        ? 'CI-Status unvollstaendig: Mindestens eine GitHub-Abfrage ist fehlgeschlagen.'
-        : 'CI status incomplete: at least one GitHub query failed.'
+      ? translateFromCatalog(language, 'ui.usePullRequests.ciStatusIncompleteAtLeastOneGitHub')
       : buildCiSummary(badge, workflowRuns, statusChecks, language);
 
     return {
@@ -483,17 +481,12 @@ export function computeCiBadge(workflows: GithubWorkflowRunDto[], checks: Github
 function buildCiSummary(badge: CiBadgeStateDto, workflows: GithubWorkflowRunDto[], checks: GithubStatusChecksDto | null, language: AppLanguage): string {
   const checkCount = checks?.checkRuns.length || 0;
   const statusCount = checks?.statusContexts.length || 0;
-  const counts = `(${workflows.length} Workflows, ${checkCount + statusCount} Checks)`;
-  if (language === 'de') {
-    if (badge === 'success') return `CI erfolgreich ${counts}`;
-    if (badge === 'failure') return `CI fehlgeschlagen ${counts}`;
-    if (badge === 'pending') return `CI ausstehend ${counts}`;
-    return `CI-Status ${counts}`;
-  }
-  if (badge === 'success') return `CI passed ${counts}`;
-  if (badge === 'failure') return `CI failed ${counts}`;
-  if (badge === 'pending') return `CI pending ${counts}`;
-  return `CI status ${counts}`;
+  const { t } = createLanguageTranslations(language);
+  const counts = t('ui.usePullRequests.workflowsCountWorkflowsValueChecks', { workflowsCount: workflows.length, value: checkCount + statusCount });
+  if (badge === 'success') return t('ui.usePullRequests.ciPassedCounts', { counts });
+  if (badge === 'failure') return t('ui.usePullRequests.ciFailedCounts', { counts });
+  if (badge === 'pending') return t('ui.usePullRequests.ciPendingCounts', { counts });
+  return t('ui.usePullRequests.ciStatusCounts', { counts });
 }
 
 export const submitPullRequest = async (

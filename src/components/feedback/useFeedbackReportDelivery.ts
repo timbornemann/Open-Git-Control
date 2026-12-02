@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { appClient } from '@/services/appClient';
 import type { FeedbackReportInputDto, FeedbackReportPreviewDto } from '@/types/feedbackDtos';
@@ -6,6 +7,7 @@ type Issue = { issueNumber: number; htmlUrl: string };
 type Review = { input: FeedbackReportInputDto; preview: FeedbackReportPreviewDto };
 
 export function useFeedbackReportDelivery(onReported: (issue: Issue) => void) {
+  const { t } = useI18n();
   const lifecycle = useRef({ generation: 0, busy: false }).current;
   const [busy, setBusy] = useState(false);
   const [review, setReview] = useState<Review | null>(null);
@@ -51,7 +53,7 @@ export function useFeedbackReportDelivery(onReported: (issue: Issue) => void) {
     run(async (current) => {
       if (!review) return;
       if (review.preview.delivery === 'browser') {
-        if (!review.preview.fallbackUrl) throw new Error('The browser form is unavailable.');
+        if (!review.preview.fallbackUrl) throw new Error(t('ui.useFeedbackReportDelivery.theBrowserFormIsUnavailable'));
         const opened = await appClient.openExternalUrl(review.preview.fallbackUrl);
         if (!current()) return;
         if (!opened.success) throw new Error(opened.error);

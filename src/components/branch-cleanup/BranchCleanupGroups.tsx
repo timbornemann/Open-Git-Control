@@ -12,7 +12,7 @@ type Props = {
   onSelectMerged: (kind: 'local' | 'server') => void;
 };
 export function BranchCleanupGroups({ inspection, selected, disabled, onToggle, onSelectMerged }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const kept = inspection.candidates.filter((candidate) => candidate.blocks.length);
   const manual = inspection.candidates.filter((candidate) => candidate.kind === 'local' && candidate.classification === 'other' && !candidate.blocks.length);
   const choices = { targets: inspection.targets, selected, disabled, onToggle };
@@ -26,16 +26,16 @@ export function BranchCleanupGroups({ inspection, selected, disabled, onToggle, 
           <section key={kind} className="branch-cleanup-group">
             <div className="branch-cleanup-group-header">
               <h3>
-                {kind === 'local' ? tr('Lokale Vorschläge', 'Local suggestions') : tr('Server-Vorschläge', 'Server suggestions')} ({candidates.length})
+                {kind === 'local' ? t('ui.branchCleanupGroups.localSuggestions') : t('ui.branchCleanupGroups.serverSuggestions')} ({candidates.length})
               </h3>
               {candidates.some((candidate) => candidate.classification === 'merged') && (
                 <Button variant="ghost" size="sm" data-cleanup-select-merged={kind} disabled={disabled} onClick={() => onSelectMerged(kind)}>
-                  {tr('Zusammengeführte auswählen', 'Select merged')}
+                  {t('ui.branchCleanupGroups.selectMerged')}
                 </Button>
               )}
             </div>
             {!candidates.length ? (
-              <p>{tr('Keine löschbaren Vorschläge.', 'No deletable suggestions.')}</p>
+              <p>{t('ui.branchCleanupGroups.noDeletableSuggestions')}</p>
             ) : (
               <BranchCleanupCandidates {...choices} candidates={candidates} />
             )}
@@ -46,15 +46,10 @@ export function BranchCleanupGroups({ inspection, selected, disabled, onToggle, 
         <section className="branch-cleanup-group">
           <div className="branch-cleanup-group-header">
             <h3>
-              {tr('Weitere lokale Branches – manuell prüfen', 'Other local branches – manual review')} ({manual.length})
+              {t('ui.branchCleanupGroups.otherLocalBranchesManualReview')} ({manual.length})
             </h3>
           </div>
-          <p>
-            {tr(
-              'Diese Branches sind keine automatischen Vorschläge. Du kannst sie einzeln auswählen; vor dem Löschen ist eine Zusatzbestätigung erforderlich.',
-              'These branches are not automatic suggestions. You can select them individually; deletion requires additional confirmation.',
-            )}
-          </p>
+          <p>{t('ui.branchCleanupGroups.theseBranchesAreNotAutomaticSuggestionsYou')}</p>
           <BranchCleanupCandidates {...choices} candidates={manual} />
         </section>
       )}
@@ -62,7 +57,7 @@ export function BranchCleanupGroups({ inspection, selected, disabled, onToggle, 
         <details className="branch-cleanup-kept">
           <summary>
             <Shield size={15} />
-            {tr('Beibehalten / gesperrt', 'Keep / blocked')} ({kept.length})
+            {t('ui.branchCleanupGroups.keepBlocked')} ({kept.length})
           </summary>
           <BranchCleanupCandidates {...choices} candidates={kept} disabled />
         </details>

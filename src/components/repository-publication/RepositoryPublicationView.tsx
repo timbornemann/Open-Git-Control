@@ -18,7 +18,7 @@ import './repository-publication.css';
 
 export function RepositoryPublicationView({ repoPath, requestedConnectionId }: { repoPath: string | null; requestedConnectionId?: string }) {
   useHostingConnections();
-  const { tr } = useI18n(),
+  const { t } = useI18n(),
     toast = useAppToast();
   const connections = useHostingState((state) => state.connections);
   const gitReady = useGitAvailable();
@@ -49,19 +49,16 @@ export function RepositoryPublicationView({ repoPath, requestedConnectionId }: {
     if (requestedConnectionId) setConnectionId(requestedConnectionId);
   }, [requestedConnectionId]);
   const connection = connections.find((c) => c.id === connectionId && c.authenticated);
-  if (!repoPath)
-    return (
-      <div className="publication-empty">{tr('Öffne zuerst ein bestehendes lokales Git-Repository.', 'Open an existing local Git repository first.')}</div>
-    );
+  if (!repoPath) return <div className="publication-empty">{t('ui.repositoryPublicationView.openAnExistingLocalGitRepositoryFirst')}</div>;
   if (!gitReady)
     return (
       <div className="publication-empty">
-        <p>{tr('Git muss verfügbar sein, um das lokale Repository zu veröffentlichen.', 'Git must be available to publish the local repository.')}</p>
-        <Button onClick={() => openSystemTools('git')}>{tr('Werkzeuge öffnen', 'Open tools')}</Button>
+        <p>{t('ui.repositoryPublicationView.gitMustBeAvailableToPublishThe')}</p>
+        <Button onClick={() => openSystemTools('git')}>{t('ui.repositoryPublicationView.openTools')}</Button>
       </div>
     );
   return (
-    <div className="repository-publication" aria-label={tr('Repository veröffentlichen', 'Publish repository')}>
+    <div className="repository-publication" aria-label={t('ui.repositoryPublicationView.publishRepository')}>
       {context ? (
         <PublicationSession
           key={publicationDraftKey(repoPath, connection)}
@@ -74,9 +71,9 @@ export function RepositoryPublicationView({ repoPath, requestedConnectionId }: {
         />
       ) : (
         <div className="publication-empty" role="status">
-          {tr('Lokales Repository wird geprüft …', 'Checking local repository …')}
+          {t('ui.repositoryPublicationView.checkingLocalRepository')}
           <Button onClick={() => void refresh()} icon={<RefreshCw size={14} />}>
-            {tr('Erneut prüfen', 'Check again')}
+            {t('ui.repositoryPublicationView.checkAgain')}
           </Button>
         </div>
       )}
@@ -99,7 +96,7 @@ function PublicationSession({
   context: PublicationContext;
   refresh: () => Promise<void>;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const key = publicationDraftKey(repoPath, connection);
   const [initial] = useState(() => newPublicationSelection(repoPath, connection, context));
@@ -143,16 +140,20 @@ function PublicationSession({
   const edit = (patch: Partial<PublicationSelection>) => {
     update({ ...selection, ...patch });
   };
-  const steps = [tr('Hosting-Ziel', 'Hosting target'), tr('Verbindung & Stand', 'Connection & content'), tr('Veröffentlichen', 'Publish')];
+  const steps = [
+    t('ui.repositoryPublicationView.hostingTarget'),
+    t('ui.repositoryPublicationView.connectionContent'),
+    t('ui.repositoryPublicationView.publish'),
+  ];
   return (
     <>
       <div className="publication-toolbar">
         <span title={repoPath}>{repoPath}</span>
         <Button size="xs" icon={<RefreshCw size={13} />} disabled={workflow.busy} onClick={() => void refresh()}>
-          {tr('Aktualisieren', 'Refresh')}
+          {t('ui.common.refresh')}
         </Button>
       </div>
-      <nav className="publication-steps" aria-label={tr('Veröffentlichungsschritte', 'Publication steps')}>
+      <nav className="publication-steps" aria-label={t('ui.repositoryPublicationView.publicationSteps')}>
         {steps.map((label, index) => (
           <button
             key={label}
@@ -169,7 +170,7 @@ function PublicationSession({
       <div className="publication-body">
         {!record && context.publications.some((p) => p.stage !== 'complete' && p.selection.creation.connectionId === connection?.id) && (
           <section className="publication-pending">
-            <h2>{tr('Einrichtung fortsetzen', 'Resume setup')}</h2>
+            <h2>{t('ui.repositoryPublicationView.resumeSetup')}</h2>
             {context.publications
               .filter((p) => p.stage !== 'complete' && p.selection.creation.connectionId === connection?.id)
               .map((p) => (
@@ -177,12 +178,12 @@ function PublicationSession({
                   <span>
                     <strong>{p.repository?.fullName || p.selection.creation.name}</strong>
                     <small>
-                      {p.repository ? tr('Repository bereits erstellt', 'Repository already created') : tr('Vorbereiteter Vorgang', 'Prepared operation')} ·{' '}
+                      {p.repository ? t('ui.repositoryPublicationView.repositoryAlreadyCreated') : t('ui.repositoryPublicationView.preparedOperation')} ·{' '}
                       {p.selection.remoteName}
                     </small>
                   </span>
                   <Button disabled={workflow.busy} onClick={() => resume(p)}>
-                    {tr('Fortsetzen', 'Resume')}
+                    {t('ui.repositoryPublicationView.resume')}
                   </Button>
                 </div>
               ))}
@@ -191,18 +192,13 @@ function PublicationSession({
         {complete && record?.repository ? (
           <section className="publication-complete">
             <Check size={24} />
-            <h2>{tr('Repository veröffentlicht', 'Repository published')}</h2>
+            <h2>{t('ui.repositoryPublicationView.repositoryPublished')}</h2>
             <p>{record.repository.fullName}</p>
-            <p>
-              {tr(
-                'Der ausgewählte Stand ist am neuen Ziel geprüft. Vorhandene weitere Verbindungen bleiben erhalten.',
-                'The selected revisions are verified at the new endpoint. Other existing connections are preserved.',
-              )}
-            </p>
+            <p>{t('ui.repositoryPublicationView.theSelectedRevisionsAreVerifiedAtThe')}</p>
             <Button icon={<ExternalLink size={14} />} onClick={() => void openExternalUrl(record.repository!.htmlUrl)}>
-              {tr('Repository öffnen', 'Open repository')}
+              {t('ui.repositoryPublicationView.openRepository')}
             </Button>
-            <Button onClick={newPublication}>{tr('Weiteres Repository veröffentlichen', 'Publish another repository')}</Button>
+            <Button onClick={newPublication}>{t('ui.repositoryPublicationView.publishAnotherRepository')}</Button>
           </section>
         ) : (
           <>
@@ -226,16 +222,13 @@ function PublicationSession({
       </div>
       {!complete && (
         <footer className="publication-footer">
-          <span role="status">
-            {workflow.phase ||
-              (step === 3 ? tr('Secret-Scan und LFS laufen über den sicheren Transfer-Ablauf.', 'Secret scan and LFS use the secure transfer workflow.') : '')}
-          </span>
+          <span role="status">{workflow.phase || (step === 3 ? t('ui.repositoryPublicationView.secretScanAndLfsUseTheSecure') : '')}</span>
           <div>
             {workflow.busy ? (
-              <Button onClick={workflow.cancel}>{tr('Abbrechen', 'Cancel')}</Button>
+              <Button onClick={workflow.cancel}>{t('ui.common.cancel')}</Button>
             ) : (
               <>
-                {step > 1 && <Button onClick={() => setStep(step - 1)}>{tr('Zurück', 'Back')}</Button>}
+                {step > 1 && <Button onClick={() => setStep(step - 1)}>{t('ui.repositoryPublicationView.back')}</Button>}
                 {step === 1 ? (
                   <Button
                     variant="primary"
@@ -247,7 +240,7 @@ function PublicationSession({
                     }
                     onClick={() => setStep(2)}
                   >
-                    {tr('Weiter', 'Next')}
+                    {t('ui.common.next')}
                   </Button>
                 ) : step === 2 ? (
                   <Button
@@ -255,15 +248,15 @@ function PublicationSession({
                     disabled={!connection || (!selection.branches.length && (context.branches.length > 0 || !context.snapshot.branch))}
                     onClick={() => void review()}
                   >
-                    {tr('Auswahl prüfen', 'Review selection')}
+                    {t('ui.repositoryPublicationView.reviewSelection')}
                   </Button>
                 ) : (
                   <Button variant="primary" icon={<UploadCloud size={14} />} disabled={!record} onClick={() => void workflow.publish()}>
                     {created
-                      ? tr('Veröffentlichung fortsetzen', 'Resume publication')
+                      ? t('ui.repositoryPublicationView.resumePublication')
                       : record?.branches.length
-                        ? tr('Erstellen und veröffentlichen', 'Create and publish')
-                        : tr('Erstellen und verbinden', 'Create and connect')}
+                        ? t('ui.repositoryPublicationView.createAndPublish')
+                        : t('ui.repositoryPublicationView.createAndConnect')}
                   </Button>
                 )}
               </>

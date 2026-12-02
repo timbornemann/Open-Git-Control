@@ -11,7 +11,6 @@ export type RepositoryRemote = {
 
 export type RepositoryTranslator = {
   t: CatalogTranslateFn;
-  tr: (deText: string, enText: string) => string;
 };
 
 export type RepositoryDomainParams = {

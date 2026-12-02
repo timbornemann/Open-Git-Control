@@ -14,7 +14,7 @@ type Props = { owner: string; repo: string };
 const POLL_INTERVAL_MS = 45_000;
 
 export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
-  const { tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const ui = useUIContext();
   const [branches, setBranches] = useResourceState<string[]>('github', 'getBranches', [owner, repo], []);
@@ -143,7 +143,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
     setActionError(null);
     const result = action === 'rerun' ? await githubClient.rerunFailedJobs(owner, repo, run.id) : await githubClient.cancelWorkflowRun(owner, repo, run.id);
     if (!result.success) {
-      setActionError(result.error || tr('Aktion fehlgeschlagen. Prüfe die Actions-Schreibrechte.', 'Action failed. Check Actions write permission.'));
+      setActionError(result.error || t('ui.githubActions.actionFailedCheckActionsWritePermission'));
       return;
     }
     void loadRuns(true);
@@ -152,15 +152,15 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
   const confirmCancel = (run: GithubWorkflowRunDto) => {
     ui.setConfirmDialog({
       variant: 'danger',
-      title: tr('Workflow-Lauf abbrechen?', 'Cancel workflow run?'),
-      message: tr(`Der laufende Actions-Lauf #${run.id} wird abgebrochen.`, `The running Actions run #${run.id} will be cancelled.`),
+      title: t('ui.githubActions.cancelWorkflowRun'),
+      message: t('ui.githubActions.theRunningActionsRunIdWillBe', { id: run.id }),
       contextItems: [
-        { label: 'Workflow', value: run.workflowName },
-        { label: 'Branch', value: run.branch },
+        { label: t('ui.githubActions.workflow'), value: run.workflowName },
+        { label: t('ui.githubActions.branch'), value: run.branch },
       ],
       irreversible: true,
-      consequences: tr('Laufende Jobs werden gestoppt.', 'Running jobs will be stopped.'),
-      confirmLabel: tr('Lauf abbrechen', 'Cancel run'),
+      consequences: t('ui.githubActions.runningJobsWillBeStopped'),
+      confirmLabel: t('ui.githubActions.cancelRun'),
       onConfirm: () => controlRun(run, 'cancel'),
     });
   };
@@ -170,15 +170,15 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
       <div className="github-detail-panel__toolbar">
         <div>
           <h2>GitHub Actions</h2>
-          <p>{tr('Workflow-Läufe aller Branches', 'Workflow runs across all branches')}</p>
+          <p>{t('ui.githubActions.workflowRunsAcrossAllBranches')}</p>
         </div>
-        <button onClick={() => void loadRuns(true, true)} aria-label={tr('Actions aktualisieren', 'Refresh Actions')}>
+        <button onClick={() => void loadRuns(true, true)} aria-label={t('ui.githubActions.refreshActions')}>
           <RefreshCw size={15} />
         </button>
       </div>
       <div className="github-detail-panel__filters">
         <select
-          aria-label={tr('Branch filtern', 'Filter branch')}
+          aria-label={t('ui.githubActions.filterBranch')}
           value={branch}
           onChange={(event) => {
             setBranch(event.target.value);
@@ -186,7 +186,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
             setSelectedRun(null);
           }}
         >
-          <option value="">{tr('Alle Branches', 'All branches')}</option>
+          <option value="">{t('ui.githubActions.allBranches')}</option>
           {branches.map((value) => (
             <option key={value} value={value}>
               {value}
@@ -194,7 +194,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
           ))}
         </select>
         <select
-          aria-label={tr('Status filtern', 'Filter status')}
+          aria-label={t('ui.githubActions.filterStatus')}
           value={status}
           onChange={(event) => {
             setStatus(event.target.value);
@@ -202,18 +202,18 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
             setSelectedRun(null);
           }}
         >
-          <option value="">{tr('Alle Status', 'All statuses')}</option>
-          <option value="queued">Queued</option>
-          <option value="in_progress">In progress</option>
-          <option value="completed">Completed</option>
-          <option value="success">Success</option>
-          <option value="failure">Failure</option>
-          <option value="cancelled">Cancelled</option>
+          <option value="">{t('ui.githubActions.allStatuses')}</option>
+          <option value="queued">{t('ui.githubActions.queued')}</option>
+          <option value="in_progress">{t('ui.githubActions.inProgress')}</option>
+          <option value="completed">{t('ui.githubActions.completed')}</option>
+          <option value="success">{t('ui.githubActions.success')}</option>
+          <option value="failure">{t('ui.githubActions.failure')}</option>
+          <option value="cancelled">{t('ui.githubActions.cancelled')}</option>
         </select>
       </div>
       {error && (
         <div className="github-workspace__error" role="alert">
-          {error} · {tr('Automatische Aktualisierung wartet bei Fehlern länger.', 'Automatic refresh backs off after errors.')}
+          {error} · {t('ui.githubActions.automaticRefreshBacksOffAfterErrors')}
         </div>
       )}
       {actionError && (
@@ -224,7 +224,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
       {!hasRunPage && !error ? (
         <DataPlaceholder />
       ) : runs.length === 0 ? (
-        <div className="github-workspace__empty">{tr('Keine passenden Läufe gefunden.', 'No matching runs found.')}</div>
+        <div className="github-workspace__empty">{t('ui.githubActions.noMatchingRunsFound')}</div>
       ) : (
         <div className="github-detail-panel__list">
           {runs.map((run) => (
@@ -250,19 +250,19 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
               <span className={`github-run-row__status github-run-row__status--${run.conclusion || run.status}`}>{run.conclusion || run.status}</span>
               <div className="github-pr-row__actions">
                 <button
-                  aria-label={tr('Auf GitHub öffnen', 'Open on GitHub')}
-                  title={tr('Logs auf GitHub', 'Logs on GitHub')}
+                  aria-label={t('ui.githubActions.openOnGitHub')}
+                  title={t('ui.githubActions.logsOnGitHub')}
                   onClick={() => void openExternalUrl(run.htmlUrl)}
                 >
                   <ArrowUpRight size={15} />
                 </button>
                 {run.conclusion === 'failure' && (
-                  <button title={tr('Fehlgeschlagene Jobs neu starten', 'Rerun failed jobs')} onClick={() => void controlRun(run, 'rerun')}>
+                  <button title={t('ui.githubActions.rerunFailedJobs')} onClick={() => void controlRun(run, 'rerun')}>
                     <RotateCcw size={14} />
                   </button>
                 )}
                 {run.status !== 'completed' && (
-                  <button title={tr('Lauf abbrechen', 'Cancel run')} onClick={() => confirmCancel(run)}>
+                  <button title={t('ui.githubActions.cancelRun')} onClick={() => confirmCancel(run)}>
                     <Ban size={14} />
                   </button>
                 )}
@@ -270,16 +270,16 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
               {selectedRun?.id === run.id && (
                 <div className="github-run-row__jobs">
                   {jobsLoading && !jobResult
-                    ? tr('Jobs werden geladen …', 'Loading jobs …')
+                    ? t('ui.githubActions.loadingJobs')
                     : jobs.length === 0
-                      ? tr('Keine Jobs vorhanden.', 'No jobs available.')
+                      ? t('ui.githubActions.noJobsAvailable')
                       : jobs.map((job) => (
                           <div className="github-job" key={job.id}>
                             <div className="github-job__head">
                               <strong>{job.name}</strong>
                               <span>{job.conclusion || job.status}</span>
                               <button onClick={() => void openExternalUrl(job.htmlUrl || run.htmlUrl)}>
-                                <ArrowUpRight size={14} /> {tr('Logs auf GitHub', 'Logs on GitHub')}
+                                <ArrowUpRight size={14} /> {t('ui.githubActions.logsOnGitHub')}
                               </button>
                             </div>
                             <ol>
@@ -298,7 +298,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
                         ←
                       </button>
                       <span>
-                        {tr('Jobs-Seite', 'Jobs page')} {jobsPage}
+                        {t('ui.githubActions.jobsPage')} {jobsPage}
                       </span>
                       <button disabled={!jobsHasMore} onClick={() => setJobsPage((value) => value + 1)}>
                         →
@@ -313,7 +313,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
       )}
       <div className="github-detail-panel__pagination">
         <span>
-          {totalCount} {tr('Läufe', 'runs')}
+          {totalCount} {t('ui.githubActions.runs')}
           {loading ? ' · …' : ''}
         </span>
         <div>

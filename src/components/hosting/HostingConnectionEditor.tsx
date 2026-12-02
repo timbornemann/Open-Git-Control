@@ -26,7 +26,7 @@ const defaultServerUrls: Record<HostingProvider, string> = {
 };
 
 export function HostingConnectionEditor({ connection, onClose }: { connection: HostingConnection | null; onClose: () => void }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const { setConnections, refresh } = useHostingState();
   const [editing, setEditing] = useState<string | undefined>(connection?.id);
   const [provider, setProvider] = useState<HostingProvider>(connection?.provider ?? 'github');
@@ -48,7 +48,7 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
   const loopbackField = useRef<HTMLInputElement>(null);
   const browserRequirement = browserSignInRequirement(
     { provider, clientId, serverUrl: baseUrl || defaultServerUrls[provider], redirectUri, allowHttpLoopback },
-    tr,
+    t,
   );
   const configureBrowser = () => {
     if (!browserRequirement) return;
@@ -59,10 +59,7 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
   const [device, setDevice] = useState<{ connectionId: string; code: string; userCode: string; url: string; interval: number; expires: number } | null>(null);
   const [cliPreview, setCliPreview] = useState<{ connectionId: string; username: string; host: string } | null>(null);
   const showToast = useAppToast();
-  const reportError = useCallback(
-    (message: string) => showToast(`${tr('Hosting-Anmeldung fehlgeschlagen', 'Hosting sign-in failed')}: ${message}`, true),
-    [showToast, tr],
-  );
+  const reportError = useCallback((message: string) => showToast(`${t('ui.hostingConnectionEditor.hostingSignInFailed')}: ${message}`, true), [showToast, t]);
   const task = useHostingTask('connections', reportError);
   const auth = useRef({ generation: 0, connectionId: undefined as string | undefined });
   const { setError } = task;
@@ -192,7 +189,7 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
         });
         const browserError = await ipcActionError(
           () => appClient.openExternalUrl(flow.verificationUri),
-          tr('Die Anmeldeseite konnte nicht geöffnet werden.', 'Could not open the sign-in page.'),
+          t('ui.hostingConnectionEditor.couldNotOpenTheSignInPage'),
         );
         if (browserError && generation === auth.current.generation) showToast(browserError, true);
       }
@@ -204,9 +201,9 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
   return (
     <HostingDialog
       open
-      title={editing ? tr('Verbindung bearbeiten', 'Edit connection') : tr('Verbindung hinzufügen', 'Add connection')}
+      title={editing ? t('ui.hostingConnectionEditor.editConnection') : t('ui.hostingConnectionEditor.addConnection')}
       onClose={close}
-      cancelLabel={tr('Abbrechen', 'Cancel')}
+      cancelLabel={t('ui.common.cancel')}
     >
       <form
         className="hosting-form"
@@ -219,15 +216,10 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
         }}
       >
         <div className="hosting-form hosting-connection-fields">
-          <p className="hosting-help">
-            {tr(
-              'Wähle Anbieter und Server. Melde dich mit einem Token oder über den Browser an.',
-              'Choose a provider and server. Sign in with a token or through your browser.',
-            )}
-          </p>
+          <p className="hosting-help">{t('ui.hostingConnectionEditor.chooseAProviderAndServerSignIn')}</p>
           <div className="hosting-form-grid">
             <label>
-              {tr('Anbieter', 'Provider')}
+              {t('ui.hostingConnectionEditor.provider')}
               <select
                 value={provider}
                 disabled={Boolean(editing)}
@@ -251,12 +243,12 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
               </select>
             </label>
             <label>
-              {tr('Name', 'Name')}
+              {t('ui.common.name')}
               <TextField value={label} onChange={(event) => setLabel(event.target.value)} placeholder={providerLabels[provider]} />
             </label>
           </div>
           <label>
-            {tr('Server-URL', 'Server URL')}
+            {t('ui.hostingConnectionEditor.serverUrl')}
             <TextField
               ref={serverField}
               value={baseUrl}
@@ -265,25 +257,25 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
             />
           </label>
           <details>
-            <summary>{tr('Erweiterte Servereinstellungen', 'Advanced server settings')}</summary>
+            <summary>{t('ui.hostingConnectionEditor.advancedServerSettings')}</summary>
             <div className="hosting-form hosting-form--nested">
               <label>
-                API URL
+                {t('ui.hostingConnectionEditor.apiUrl')}
                 <TextField
                   value={apiBaseUrl}
                   onChange={(event) => setApiBaseUrl(event.target.value)}
-                  placeholder={tr('Automatisch vom Anbieter', 'Provider default')}
+                  placeholder={t('ui.hostingConnectionEditor.providerDefault')}
                 />
               </label>
             </div>
           </details>
           <SegmentedControl
-            ariaLabel={tr('Anmeldemethode', 'Sign-in method')}
+            ariaLabel={t('ui.hostingConnectionEditor.signInMethod')}
             value={signInMethod}
             disabled={task.busy}
             options={[
-              { value: 'token', label: tr('Token', 'Token') },
-              { value: 'browser', label: tr('Browser (OAuth)', 'Browser (OAuth)') },
+              { value: 'token', label: t('ui.hostingConnectionEditor.token') },
+              { value: 'browser', label: t('ui.hostingConnectionEditor.browserOauth') },
             ]}
             onChange={(next) => {
               if (next === signInMethod) return;
@@ -296,27 +288,22 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
           />
           <section
             className="hosting-form hosting-auth-fields"
-            aria-label={signInMethod === 'token' ? tr('Token-Anmeldung', 'Token sign-in') : tr('Browser-Anmeldung', 'Browser sign-in')}
+            aria-label={signInMethod === 'token' ? t('ui.hostingConnectionEditor.tokenSignIn') : t('ui.hostingConnectionEditor.browserSignIn')}
           >
             {signInMethod === 'token' ? (
               <>
-                <p className="hosting-help">
-                  {tr(
-                    'Füge einen persönlichen Zugriffstoken dieses Servers ein. OAuth-Zugangsdaten werden für diesen Weg nicht benötigt.',
-                    'Enter a personal access token from this server. OAuth application credentials are not needed for this method.',
-                  )}
-                </p>
+                <p className="hosting-help">{t('ui.hostingConnectionEditor.enterAPersonalAccessTokenFromThis')}</p>
                 <label>
-                  {tr('Token', 'Token')}
+                  {t('ui.hostingConnectionEditor.token')}
                   <TextField type="password" value={token} autoComplete="off" onChange={(event) => setToken(event.target.value)} />
                 </label>
                 <label>
-                  {tr('Benutzername (optional, für Git/CLI)', 'Username (optional, for Git/CLI)')}
+                  {t('ui.hostingConnectionEditor.usernameOptionalForGitCli')}
                   <TextField value={username} onChange={(event) => setUsername(event.target.value)} />
                 </label>
                 {provider === 'bitbucket-cloud' && (
                   <label>
-                    {tr('Atlassian-E-Mail (optional)', 'Atlassian email (optional)')}
+                    {t('ui.hostingConnectionEditor.atlassianEmailOptional')}
                     <TextField type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
                   </label>
                 )}
@@ -353,10 +340,10 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
       {device && (
         <div className="hosting-form">
           <p>
-            {tr('Code im Browser eingeben:', 'Enter this code in the browser:')} <strong>{device.userCode}</strong>
+            {t('ui.hostingConnectionEditor.enterThisCodeInTheBrowser')} <strong>{device.userCode}</strong>
           </p>
           <label>
-            {tr('Adresse der Anmeldeseite', 'Sign-in page address')}
+            {t('ui.hostingConnectionEditor.signInPageAddress')}
             <input type="url" readOnly value={device.url} onFocus={(event) => event.currentTarget.select()} />
           </label>
         </div>
@@ -364,7 +351,7 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
       {cliPreview && (
         <div className="hosting-card">
           <p>
-            {tr('GitHub-CLI-Konto übernehmen:', 'Use this GitHub CLI account:')} <strong>{cliPreview.username}</strong> · {cliPreview.host}
+            {t('ui.hostingConnectionEditor.useThisGitHubCliAccount')} <strong>{cliPreview.username}</strong> · {cliPreview.host}
           </p>
           <Button
             disabled={task.busy}
@@ -380,11 +367,11 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
               })
             }
           >
-            {tr('Dieses Konto verbinden', 'Connect this account')}
+            {t('ui.hostingConnectionEditor.connectThisAccount')}
           </Button>
         </div>
       )}
-      {task.busy && <p role="status">{tr('Verbindung wird vorbereitet …', 'Preparing connection …')}</p>}
+      {task.busy && <p role="status">{t('ui.hostingConnectionEditor.preparingConnection')}</p>}
     </HostingDialog>
   );
 }

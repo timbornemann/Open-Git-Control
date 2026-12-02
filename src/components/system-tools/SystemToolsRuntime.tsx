@@ -7,7 +7,7 @@ import { toolName, toolPhaseLabel } from './toolLabels';
 import type { NotificationMessage } from '@/types/notifications';
 
 export function SystemToolsRuntime({ suspendAutomaticPrompt = false }: { suspendAutomaticPrompt?: boolean }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const notifications = useNotifications();
   const state = useSystemTools();
   const notice = useRef<{ operation: string; id: number } | null>(null);
@@ -29,31 +29,31 @@ export function SystemToolsRuntime({ suspendAutomaticPrompt = false }: { suspend
     previousEvent.current = key;
     const running = toolInstallationRunning(event);
     const message: NotificationMessage = {
-      title: `${toolName(event.toolId)} · ${tr('Installation', 'Installation')}`,
+      title: t('ui.systemToolsRuntime.toolIdInstallation', { toolId: toolName(event.toolId) }),
       msg: running
-        ? toolPhaseLabel(event.phase, tr)
+        ? toolPhaseLabel(event.phase, t)
         : event.phase === 'done'
-          ? tr('Installiert und erfolgreich geprüft.', 'Installed and verified.')
+          ? t('ui.systemToolsRuntime.installedAndVerified')
           : event.phase === 'cancelled'
-            ? tr('Installation abgebrochen.', 'Installation cancelled.')
+            ? t('ui.systemToolsRuntime.installationCancelled')
             : event.phase === 'agreements-required'
-              ? tr('Paketvereinbarungen müssen bestätigt werden.', 'Package agreements require confirmation.')
-              : tr('Installation fehlgeschlagen.', 'Installation failed.'),
+              ? t('ui.systemToolsRuntime.packageAgreementsRequireConfirmation')
+              : t('ui.systemToolsRuntime.installationFailed'),
       isError: event.phase === 'failed',
       kind: running ? 'progress' : event.phase === 'done' ? 'success' : event.phase === 'failed' ? 'error' : 'info',
       detail: event.detail,
       autoHideMs: running ? null : event.phase === 'failed' ? 12000 : 6000,
       dismissible: !running,
-      ...(running ? { progress: { value: null, label: toolPhaseLabel(event.phase, tr) } } : {}),
-      actions: [{ label: tr('Werkzeuge öffnen', 'Open system tools'), onClick: () => openSystemTools(event.toolId) }],
+      ...(running ? { progress: { value: null, label: toolPhaseLabel(event.phase, t) } } : {}),
+      actions: [{ label: t('ui.systemToolsRuntime.openSystemTools'), onClick: () => openSystemTools(event.toolId) }],
     };
     if (notice.current?.operation === event.operationId && notifications.update(notice.current.id, message)) return;
     notice.current = { operation: event.operationId, id: notifications.publish(message) };
-  }, [event, notifications, tr]);
+  }, [event, notifications, t]);
   useEffect(() => {
     if (state.error && state.error !== previousError.current)
-      notifications.publish({ msg: state.error, isError: true, title: tr('Werkzeuge', 'System tools') });
+      notifications.publish({ msg: state.error, isError: true, title: t('ui.systemToolsRuntime.systemTools') });
     previousError.current = state.error;
-  }, [state.error, notifications, tr]);
+  }, [state.error, notifications, t]);
   return <SystemToolsDialog />;
 }

@@ -15,7 +15,7 @@ type Props = {
   publish: (options?: { confirmCandidate?: boolean; retryCreation?: boolean }) => Promise<void>;
 };
 export function PublicationSummary({ record, selection, connection, busy, publish }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const onOpenRemoteConfig = useUIStore((s) => s.onOpenRemoteConfig);
   const created = Boolean(record.repository);
@@ -23,7 +23,7 @@ export function PublicationSummary({ record, selection, connection, busy, publis
     <section className="publication-section">
       <dl className="publication-summary">
         <div>
-          <dt>{tr('Hosting-Ziel', 'Hosting target')}</dt>
+          <dt>{t('ui.publicationSummary.hostingTarget')}</dt>
           <dd>
             {connection && providerLabels[connection.provider]} · {connection?.baseUrl}
             <br />
@@ -31,15 +31,20 @@ export function PublicationSummary({ record, selection, connection, busy, publis
           </dd>
         </div>
         <div>
-          <dt>{tr('Verbindung', 'Connection')}</dt>
+          <dt>{t('ui.publicationSummary.connection')}</dt>
           <dd>
-            {selection.remoteName} · {selection.transport.toUpperCase()} · {selection.creation.private ? tr('Privat', 'Private') : tr('Öffentlich', 'Public')}
+            {selection.remoteName} · {selection.transport.toUpperCase()} ·{' '}
+            {selection.creation.private ? t('ui.publicationSummary.private') : t('ui.publicationSummary.public')}
           </dd>
         </div>
         <div>
-          <dt>{tr('Zu übertragender Stand', 'Content to upload')}</dt>
+          <dt>{t('ui.publicationSummary.contentToUpload')}</dt>
           <dd>
-            {record.commitCount ?? '—'} Commits · {record.branches.length} Branches · {record.tags.length} Tags
+            {t('ui.publicationSummary.contentCounts', {
+              commitCount: record.commitCount ?? '—',
+              branchCount: record.branches.length,
+              tagCount: record.tags.length,
+            })}
           </dd>
         </div>
       </dl>
@@ -52,10 +57,10 @@ export function PublicationSummary({ record, selection, connection, busy, publis
             <code>{b.sourceOid.slice(0, 12)}</code>
           </li>
         ))}
-        {record.tags.map((t) => (
-          <li key={`tag-${t.name}`}>
-            <span>Tag {t.name}</span>
-            <code>{t.oid.slice(0, 12)}</code>
+        {record.tags.map((tag) => (
+          <li key={`tag-${tag.name}`}>
+            <span>{t('ui.publicationSummary.tagName', { name: tag.name })}</span>
+            <code>{tag.oid.slice(0, 12)}</code>
           </li>
         ))}
       </ul>
@@ -63,54 +68,49 @@ export function PublicationSummary({ record, selection, connection, busy, publis
         <div className="publication-status">
           <Check size={15} />
           <span>
-            {tr('Repository erstellt', 'Repository created')}: {record.repository!.fullName} ·{' '}
+            {t('ui.publicationSummary.repositoryCreated')}: {record.repository!.fullName} ·{' '}
             {record.stage === 'setup-pending'
-              ? tr('Upload bestätigt · Einrichtung ausstehend', 'Upload verified · Setup pending')
+              ? t('ui.publicationSummary.uploadVerifiedSetupPending')
               : record.stage === 'uploaded'
-                ? tr('Upload bestätigt', 'Upload verified')
+                ? t('ui.publicationSummary.uploadVerified')
                 : record.stage === 'connected'
-                  ? tr('verbunden', 'connected')
-                  : tr('Verbindung ausstehend', 'Connection pending')}
+                  ? t('ui.publicationSummary.connected')
+                  : t('ui.publicationSummary.connectionPending')}
           </span>
         </div>
       )}
       {record.stage === 'uncertain' && (
         <div className="publication-prerequisite">
-          <p>
-            {tr(
-              'Die Erstellung wurde unterbrochen. Der Serverstand wird vor einer Fortsetzung geprüft; es wird kein zweites Repository angelegt.',
-              'Creation was interrupted. The server state is checked before resuming; no second repository is created.',
-            )}
-          </p>
+          <p>{t('ui.publicationSummary.creationWasInterruptedTheServerStateIs')}</p>
           {record.candidate && (
             <>
               <p>
                 {record.candidate.fullName} · {record.candidate.htmlUrl}
               </p>
               <Button disabled={busy} onClick={() => void publish({ confirmCandidate: true })}>
-                {tr('Dieses geprüfte Repository ausdrücklich übernehmen', 'Explicitly use this verified repository')}
+                {t('ui.publicationSummary.explicitlyUseThisVerifiedRepository')}
               </Button>
             </>
           )}
           {!record.candidate && record.message && (
             <Button disabled={busy} onClick={() => void publish({ retryCreation: true })}>
-              {tr('Server erneut prüfen und Erstellung wiederholen', 'Check server again and retry creation')}
+              {t('ui.publicationSummary.checkServerAgainAndRetryCreation')}
             </Button>
           )}
         </div>
       )}
       {!record.branches.length && created && (
         <Button disabled={busy} onClick={() => window.dispatchEvent(new Event(APPLICATION_OPEN_STAGING_COMMIT_EVENT))}>
-          {tr('Ersten Commit im Staging erstellen', 'Make first commit in Staging')}
+          {t('ui.publicationSummary.makeFirstCommitInStaging')}
         </Button>
       )}
       {created && (
         <Button variant="ghost" icon={<ExternalLink size={14} />} onClick={() => void openExternalUrl(record.repository!.htmlUrl)}>
-          {tr('Repository beim Anbieter öffnen', 'Open hosted repository')}
+          {t('ui.publicationSummary.openHostedRepository')}
         </Button>
       )}
       <Button variant="ghost" disabled={busy} onClick={onOpenRemoteConfig}>
-        {tr('Remote-Konfiguration', 'Remote configuration')}
+        {t('ui.publicationSummary.remoteConfiguration')}
       </Button>
     </section>
   );

@@ -21,22 +21,22 @@ const colorFor = (language: string) => languageColors[language] ?? 'var(--status
 type LanguageEntry = { language: string; key: string; files: number; lines: number | null; share: number | null; color: string; members?: string[] };
 
 export function AnalyticsLanguages({ snapshot, compact = false }: { snapshot: Pick<RepositoryAnalyticsSnapshot, 'project' | 'sections'>; compact?: boolean }) {
-  const { tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   const [showAll, setShowAll] = useState(false);
   const { ref, width, height } = useAnalyticsSize(430, 250);
   const project = snapshot.project;
   const ready = snapshot.sections.includes('project');
-  const languages = groupAnalyticsLanguages(project.languages, project.lines, tr('Sonstige', 'Other')).map((language) => ({
+  const languages = groupAnalyticsLanguages(project.languages, project.lines, t('ui.analyticsLanguages.other')).map((language) => ({
     ...language,
     key: language.members ? 'text:other' : `text:${language.language}`,
     share: project.lines ? language.lines / project.lines : 0,
     color: colorFor(language.language),
   }));
   const fileKinds = [
-    ['binary', tr('Binärdateien', 'Binary files'), project.binaryFiles],
+    ['binary', t('ui.analyticsLanguages.binaryFiles'), project.binaryFiles],
     ['lfs', 'LFS', project.lfsFiles],
-    ['symlinks', tr('Symlinks', 'Symlinks'), project.symlinks],
-    ['submodules', tr('Submodule', 'Submodules'), project.submodules],
+    ['symlinks', t('ui.analyticsLanguages.symlinks'), project.symlinks],
+    ['submodules', t('ui.analyticsLanguages.submodules'), project.submodules],
   ] as const;
   const files: LanguageEntry[] = fileKinds
     .filter(([, , count]) => count > 0)
@@ -53,7 +53,7 @@ export function AnalyticsLanguages({ snapshot, compact = false }: { snapshot: Pi
   const languageList = (items: typeof rows, displayColumns = columns) => (
     <ul
       className={`analytics-language-list${compact && displayColumns === 2 ? ' analytics-language-list--columns' : ''}`}
-      aria-label={tr('Sprachen & Dateitypen', 'Languages & file types')}
+      aria-label={t('ui.analyticsLanguages.languagesFileTypes')}
     >
       {items.map((row) => (
         <li
@@ -69,8 +69,8 @@ export function AnalyticsLanguages({ snapshot, compact = false }: { snapshot: Pi
             </span>
             {row.lines !== null && (
               <span className="analytics-language-details">
-                {row.files.toLocaleString(locale)} {row.files === 1 ? tr('Datei', 'file') : tr('Dateien', 'files')} · {row.lines.toLocaleString(locale)}{' '}
-                {row.lines === 1 ? tr('Zeile', 'line') : tr('Zeilen', 'lines')}
+                {row.files.toLocaleString(locale)} {t('ui.analyticsLanguages.fileCount', { count: row.files })} · {row.lines.toLocaleString(locale)}{' '}
+                {t('ui.analyticsLanguages.lineCount', { count: row.lines })}
               </span>
             )}
           </div>
@@ -83,7 +83,7 @@ export function AnalyticsLanguages({ snapshot, compact = false }: { snapshot: Pi
             </>
           ) : (
             <span className="analytics-language-count">
-              {row.files.toLocaleString(locale)} {row.files === 1 ? tr('Datei', 'file') : tr('Dateien', 'files')}
+              {row.files.toLocaleString(locale)} {t('ui.analyticsLanguages.fileCount', { count: row.files })}
             </span>
           )}
         </li>
@@ -92,20 +92,9 @@ export function AnalyticsLanguages({ snapshot, compact = false }: { snapshot: Pi
   );
   return (
     <section className={`analytics-section analytics-languages${compact ? ' analytics-languages--compact' : ''}`}>
-      <h3>{tr('Sprachen & Dateitypen', 'Languages & file types')}</h3>
-      <p
-        className="analytics-description"
-        title={tr(
-          'Anteile an den versionierten Textzeilen des Projektstands, einschließlich Leerzeilen und Kommentaren.',
-          'Share of committed text lines in the project tree, including blank lines and comments.',
-        )}
-      >
-        {compact
-          ? tr('Anteile an versionierten Textzeilen', 'Share of committed text lines')
-          : tr(
-              'Anteile an den versionierten Textzeilen des Projektstands, einschließlich Leerzeilen und Kommentaren.',
-              'Share of committed text lines in the project tree, including blank lines and comments.',
-            )}
+      <h3>{t('ui.analyticsLanguages.languagesFileTypes')}</h3>
+      <p className="analytics-description" title={t('ui.analyticsLanguages.shareOfCommittedTextLinesInThe')}>
+        {compact ? t('ui.analyticsLanguages.shareOfCommittedTextLines') : t('ui.analyticsLanguages.shareOfCommittedTextLinesInThe')}
       </p>
       {ready && !!project.lines && (
         <div className="analytics-language-distribution" aria-hidden="true">
@@ -118,21 +107,16 @@ export function AnalyticsLanguages({ snapshot, compact = false }: { snapshot: Pi
         {languageList(visible)}
         {limited && (
           <Button size="xs" variant="ghost" onClick={() => setShowAll(true)}>
-            {tr('Alle Typen anzeigen', 'Show all types')} ({rows.length})
+            {t('ui.analyticsLanguages.showAllTypes')} ({rows.length})
           </Button>
         )}
       </div>
       {!ready ? (
-        <AnalyticsEmpty>{tr('Sprachen und Dateitypen werden noch ermittelt…', 'Languages and file types are still being calculated…')}</AnalyticsEmpty>
+        <AnalyticsEmpty>{t('ui.analyticsLanguages.languagesAndFileTypesAreStillBeing')}</AnalyticsEmpty>
       ) : !rows.length ? (
-        <AnalyticsEmpty>{tr('Keine Dateien im gewählten Projektstand.', 'No files in the selected project tree.')}</AnalyticsEmpty>
+        <AnalyticsEmpty>{t('ui.analyticsLanguages.noFilesInTheSelectedProjectTree')}</AnalyticsEmpty>
       ) : null}
-      <DialogFrame
-        open={showAll}
-        title={tr('Sprachen & Dateitypen', 'Languages & file types')}
-        onClose={() => setShowAll(false)}
-        cancelLabel={tr('Schließen', 'Close')}
-      >
+      <DialogFrame open={showAll} title={t('ui.analyticsLanguages.languagesFileTypes')} onClose={() => setShowAll(false)} cancelLabel={t('ui.common.close')}>
         <div className="analytics-languages-expanded">{languageList(rows, 1)}</div>
       </DialogFrame>
     </section>

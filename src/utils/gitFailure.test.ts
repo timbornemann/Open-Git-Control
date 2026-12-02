@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { createLanguageTranslations } from '@/i18nCore';
 import { describeGitFailure, explainGitNotification, notificationCopyText } from './gitFailure';
 
-const en = (_de: string, text: string) => text;
+const { t: en } = createLanguageTranslations('en');
 describe('Git failure explanations', () => {
   it.each([
     ['spawn git ENOENT', 'git-missing'],
@@ -27,7 +28,7 @@ describe('Git failure explanations', () => {
     ["Your configuration specifies to merge with the ref 'refs/heads/test-branch'\nfrom the remote, but no such ref was fetched.", 'remote-branch-missing'],
   ])('explains %s', (raw, kind) => {
     expect(describeGitFailure(raw, en, true)?.kind).toBe(kind);
-    expect(describeGitFailure(raw, (de) => de, true)?.explanation).not.toBe(raw);
+    expect(describeGitFailure(raw, createLanguageTranslations('de').t, true)?.explanation).not.toBe(raw);
   });
 
   it('does not confuse local permissions or command filenames with remote authentication', () => {
@@ -43,7 +44,7 @@ describe('Git failure explanations', () => {
 
   it.each(['de', 'en'] as const)('explains a refused fast-forward without prescribing a server or push in %s', (language) => {
     const raw = 'fatal: Not possible to fast-forward, aborting.';
-    const tr = (de: string, text: string) => (language === 'de' ? de : text);
+    const { t: tr } = createLanguageTranslations(language);
     expect(describeGitFailure(raw, tr)?.kind).toBe('fast-forward');
     const output = explainGitNotification({ msg: raw, isError: true }, tr);
     expect(output.msg).toContain(language === 'de' ? 'nicht nur vorziehen' : 'advancing alone');

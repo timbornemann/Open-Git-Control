@@ -16,34 +16,29 @@ export function RemoteBranchTracking({
   disabled: boolean;
   setUpstream: (remote: string, branch: string) => void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const reason = !remote
-    ? tr('Wähle zuerst eine Pull-Quelle.', 'Choose a pull source first.')
+    ? t('ui.remoteBranchTracking.chooseAPullSourceFirst')
     : !snapshot.branch
-      ? tr('Wechsle zuerst auf einen lokalen Branch; Detached HEAD hat keinen Upstream.', 'Switch to a local branch first; detached HEAD has no upstream.')
+      ? t('ui.remoteBranchTracking.switchToALocalBranchFirstDetached')
       : null;
   return (
     <div className="remote-configuration__upstream">
-      <strong>{tr('Branch-Tracking (Upstream)', 'Branch tracking (upstream)')}</strong>
-      <p>
-        {tr(
-          `Git merkt sich damit die Standardverbindung für ${snapshot.branch || 'HEAD'}. Diese separate Aktion gilt sofort und überträgt keine Commits.`,
-          `Git remembers the default connection for ${snapshot.branch || 'HEAD'}. This separate action applies immediately and transfers no commits.`,
-        )}
-      </p>
+      <strong>{t('ui.remoteBranchTracking.branchTrackingUpstream')}</strong>
+      <p>{t('ui.remoteBranchTracking.gitRemembersTheDefaultConnectionForBranch', { branch: snapshot.branch || 'HEAD' })}</p>
       <small>
-        {tr('Aktuell', 'Current')}:{' '}
-        {snapshot.upstream ? `${snapshot.branch} → ${snapshot.upstream.remote}/${snapshot.upstream.branch}` : tr('Kein Upstream gesetzt', 'No upstream set')}
+        {t('ui.remoteBranchTracking.current')}:{' '}
+        {snapshot.upstream ? `${snapshot.branch} → ${snapshot.upstream.remote}/${snapshot.upstream.branch}` : t('ui.remoteBranchTracking.noUpstreamSet')}
       </small>
       <div className="hosting-actions">
         <ActionRequirement reason={disabled ? null : reason}>
           <Button disabled={disabled || Boolean(reason)} onClick={() => remote && setUpstream(remote, targetBranch)}>
-            {tr('Als Upstream setzen', 'Set as upstream')}
+            {t('ui.remoteBranchTracking.setAsUpstream')}
           </Button>
         </ActionRequirement>
         {remote && (
           <small>
-            {tr('Neues Tracking', 'New tracking')}: {snapshot.branch} → {remote}/{targetBranch}
+            {t('ui.remoteBranchTracking.newTracking')}: {snapshot.branch} → {remote}/{targetBranch}
           </small>
         )}
       </div>

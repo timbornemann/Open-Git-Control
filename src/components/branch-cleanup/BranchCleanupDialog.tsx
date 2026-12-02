@@ -10,7 +10,7 @@ import './branchCleanup.css';
 
 type Props = { repoPath: string; onClose: () => void; onChanged: () => void };
 export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const model = useBranchCleanup(repoPath, onChanged);
   const { inspection, selected, result, busy } = model;
   const [forceReview, setForceReview] = useState(false);
@@ -49,7 +49,7 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
   return (
     <DialogFrame
       open
-      title={tr('Branches aufräumen', 'Clean up branches')}
+      title={t('ui.branchCleanupDialog.cleanUpBranches')}
       onClose={close}
       onConfirm={submit}
       confirmDisabled={disabled}
@@ -57,19 +57,15 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
       closeOnBackdrop={!busy}
       confirmLabel={
         result
-          ? tr('Fertig', 'Done')
+          ? t('ui.branchCleanupDialog.done')
           : forced.length && !forceReview
-            ? tr('Auswahl prüfen …', 'Review selection …')
-            : tr(`${localCount} lokal und ${serverCount} auf Servern löschen`, `Delete ${localCount} local and ${serverCount} server branches`)
+            ? t('ui.branchCleanupDialog.reviewSelection')
+            : t('ui.branchCleanupDialog.deleteLocalCountLocalAndServerCountServerBranches', { localCount, serverCount })
       }
       cancelLabel={
-        model.cancelling
-          ? tr('Wird abgebrochen …', 'Cancelling …')
-          : busy === 'execute'
-            ? tr('Weitere Löschungen stoppen', 'Stop further deletions')
-            : undefined
+        model.cancelling ? t('ui.branchCleanupDialog.cancelling') : busy === 'execute' ? t('ui.branchCleanupDialog.stopFurtherDeletions') : undefined
       }
-      secondaryActionLabel={forceReview && !result ? tr('Zur Auswahl', 'Back to selection') : tr('Erneut prüfen', 'Inspect again')}
+      secondaryActionLabel={forceReview && !result ? t('ui.branchCleanupDialog.backToSelection') : t('ui.branchCleanupDialog.inspectAgain')}
       onSecondaryAction={
         busy
           ? undefined
@@ -88,45 +84,36 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
         {busy && (
           <p className="branch-cleanup-progress" role="status" aria-live="polite">
             <Loader2 size={16} className="branch-cleanup-spin" />
-            {model.cancelling
-              ? tr('Laufende Aktion abschließen und Ergebnis prüfen …', 'Finishing the active operation and verifying its outcome …')
-              : branchCleanupPhase(model.phase, tr)}
+            {model.cancelling ? t('ui.branchCleanupDialog.finishingTheActiveOperationAndVerifyingIts') : branchCleanupPhase(model.phase, t)}
           </p>
         )}
         {model.error && (
           <p role="alert" className="branch-cleanup-error">
-            {branchCleanupMessage(model.error, tr)}
+            {branchCleanupMessage(model.error, t)}
           </p>
         )}
-        {protectionDirty && !result && (
-          <p role="status">
-            {tr('Schutzänderungen vor dem Löschen speichern und erneut prüfen.', 'Save protection changes and inspect again before deleting.')}
-          </p>
-        )}
+        {protectionDirty && !result && <p role="status">{t('ui.branchCleanupDialog.saveProtectionChangesAndInspectAgainBefore')}</p>}
         {result ? (
           <>
             <p role="status" className="branch-cleanup-summary">
               <CheckCircle2 size={18} />
-              {tr(
-                `${result.outcomes.filter((outcome) => outcome.status === 'deleted').length} Branches gelöscht.`,
-                `${result.outcomes.filter((outcome) => outcome.status === 'deleted').length} branches deleted.`,
-              )}
-              {result.cancelled && ` ${branchCleanupMessage('cancelled', tr)}`}
+              {t('ui.branchCleanupDialog.statusBranchesDeleted', { status: result.outcomes.filter((outcome) => outcome.status === 'deleted').length })}
+              {result.cancelled && ` ${branchCleanupMessage('cancelled', t)}`}
             </p>
             <ul className="branch-cleanup-results">
               {result.outcomes.map((outcome) => (
                 <li key={outcome.id}>
-                  <strong>{outcome.name}</strong> · {outcome.kind === 'local' ? tr('Lokal', 'Local') : outcome.endpoint}
+                  <strong>{outcome.name}</strong> · {outcome.kind === 'local' ? t('ui.branchCleanupDialog.local') : outcome.endpoint}
                   <span className={`branch-cleanup-outcome ${outcome.status}`}>
                     {outcome.status === 'deleted'
-                      ? tr('Gelöscht', 'Deleted')
+                      ? t('ui.branchCleanupDialog.deleted')
                       : outcome.status === 'skipped'
-                        ? tr('Übersprungen', 'Skipped')
+                        ? t('ui.branchCleanupDialog.skipped')
                         : outcome.status === 'unknown'
-                          ? tr('Ergebnis ungeklärt – erneut prüfen', 'Outcome unknown – inspect again')
-                          : tr('Fehlgeschlagen', 'Failed')}
+                          ? t('ui.branchCleanupDialog.outcomeUnknownInspectAgain')
+                          : t('ui.common.failed')}
                   </span>
-                  <small>{branchCleanupMessage(outcome.message, tr)}</small>
+                  <small>{branchCleanupMessage(outcome.message, t)}</small>
                 </li>
               ))}
             </ul>
@@ -135,28 +122,20 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
           <>
             <div className="branch-cleanup-force-warning">
               <AlertTriangle size={20} />
-              <p>
-                {tr(
-                  'Diese Branches enthalten Commits außerhalb des Vergleichsziels. Eine Übernahme ihrer Änderungen konnte nicht nachgewiesen werden. Beim Löschen kann Arbeit verloren gehen.',
-                  'These branches contain commits outside the comparison target. Integration of their changes could not be verified. Deletion may lose work.',
-                )}
-              </p>
+              <p>{t('ui.branchCleanupDialog.theseBranchesContainCommitsOutsideTheComparison')}</p>
             </div>
             <ul>
               {forced.map((candidate) => (
                 <li key={candidate.id}>
-                  <strong>{candidate.name}</strong> · {candidate.kind === 'local' ? tr('Lokal', 'Local') : candidate.endpoint}
+                  <strong>{candidate.name}</strong> · {candidate.kind === 'local' ? t('ui.branchCleanupDialog.local') : candidate.endpoint}
                   {' · '}
-                  {tr(`${candidate.unmergedCommitCount ?? '?'} nicht übernommene Commits`, `${candidate.unmergedCommitCount ?? '?'} unmerged commits`)}
+                  {t('ui.branchCleanupDialog.unmergedCommitCountUnmergedCommits', { unmergedCommitCount: candidate.unmergedCommitCount ?? '?' })}
                 </li>
               ))}
             </ul>
             <label className="branch-cleanup-force-confirm">
               <input type="checkbox" checked={forceConfirmed} disabled={Boolean(busy)} onChange={(event) => setForceConfirmed(event.target.checked)} />
-              {tr(
-                'Ich bestätige ausdrücklich das Löschen dieser Branches mit nicht übernommenen Commits.',
-                'I explicitly confirm deleting these branches with unmerged commits.',
-              )}
+              {t('ui.branchCleanupDialog.iExplicitlyConfirmDeletingTheseBranchesWith')}
             </label>
           </>
         ) : (
@@ -165,7 +144,7 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
               <div className="branch-cleanup-targets">
                 {inspection.comparisons.map((comparison) => (
                   <label key={comparison.id}>
-                    <span>{comparison.id === 'local' ? tr('Vergleich für lokale Branches', 'Comparison for local branches') : comparison.label}</span>
+                    <span>{comparison.id === 'local' ? t('ui.branchCleanupDialog.comparisonForLocalBranches') : comparison.label}</span>
                     <select
                       data-cleanup-comparison={comparison.id}
                       value={comparison.targetId ?? ''}
@@ -173,7 +152,7 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
                       onChange={(event) => void model.setTarget(comparison.id, event.target.value)}
                     >
                       <option value="" disabled>
-                        {tr('Vergleichsziel wählen …', 'Choose comparison target …')}
+                        {t('ui.branchCleanupDialog.chooseComparisonTarget')}
                       </option>
                       {inspection.targets
                         .filter((target) => target.comparisonId === comparison.id)
@@ -190,14 +169,9 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
                 <details className="branch-cleanup-warnings">
                   <summary>
                     <AlertTriangle size={14} />
-                    {tr('Prüfung teilweise eingeschränkt', 'Inspection partially limited')}
+                    {t('ui.branchCleanupDialog.inspectionPartiallyLimited')}
                   </summary>
-                  <p>
-                    {tr(
-                      'Lokale Ergebnisse können auf einem älteren Stand beruhen. Nicht verifizierte Server-Branches bleiben gesperrt.',
-                      'Local results may use an older state. Unverified server branches remain blocked.',
-                    )}
-                  </p>
+                  <p>{t('ui.branchCleanupDialog.localResultsMayUseAnOlderState')}</p>
                   <ul>
                     {inspection.warnings.map((warning, index) => (
                       <li key={index}>{warning}</li>
@@ -206,7 +180,7 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
                 </details>
               )}
               <p className="branch-cleanup-summary">
-                {tr(`${localCount} lokale und ${serverCount} Server-Branches ausgewählt.`, `${localCount} local and ${serverCount} server branches selected.`)}
+                {t('ui.branchCleanupDialog.localCountLocalAndServerCountServerBranchesSelected', { localCount, serverCount })}
               </p>
               <BranchCleanupGroups
                 inspection={inspection}
@@ -218,18 +192,13 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
               <details className="branch-cleanup-protection">
                 <summary>
                   <Shield size={15} />
-                  {tr('Zusätzlicher Branch-Schutz', 'Additional branch protection')}
+                  {t('ui.branchCleanupDialog.additionalBranchProtection')}
                 </summary>
                 <label>
-                  {tr('Geschützte Namen und Muster, ein Eintrag pro Zeile', 'Protected names and patterns, one entry per line')}
+                  {t('ui.branchCleanupDialog.protectedNamesAndPatternsOneEntryPer')}
                   <textarea rows={5} value={model.patterns} disabled={Boolean(busy)} onChange={(event) => model.setPatterns(event.target.value)} />
                 </label>
-                <p>
-                  {tr(
-                    '„*“ steht für beliebige Zeichen. main, master, develop und development bleiben immer geschützt. Die Muster gelten für alle Worktrees dieses Repositorys.',
-                    '“*” matches any characters. main, master, develop and development always remain protected. Patterns apply to every worktree of this repository.',
-                  )}
-                </p>
+                <p>{t('ui.branchCleanupDialog.matchesAnyCharactersMainMasterDevelopAnd')}</p>
                 <Button
                   variant="secondary"
                   size="sm"
@@ -238,7 +207,7 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
                   data-tutorial="cleanup-save-protection"
                   onClick={() => void model.savePatterns()}
                 >
-                  {tr('Schutz speichern und neu prüfen', 'Save protection and inspect again')}
+                  {t('ui.branchCleanupDialog.saveProtectionAndInspectAgain')}
                 </Button>
               </details>
             </>

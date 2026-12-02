@@ -37,7 +37,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
   onClose,
   embedded = false,
 }) => {
-  const { t, tr } = useI18n();
+  const { t } = useI18n();
 
   return (
     <div className="diff-viewer-toolbar">
@@ -45,7 +45,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
         <div className="diff-title-wrap">
           <div className="diff-title">{request.title || request.path}</div>
           <div className="diff-subtitle">
-            {readableSourceLabel(request, t, tr)} | {request.path}
+            {readableSourceLabel(request, t)} | {request.path}
           </div>
         </div>
       )}
@@ -100,7 +100,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
               className="diff-nav-btn"
               onClick={() => scrollToHunk(activeHunkIndex - 1)}
               disabled={hunkCount === 0}
-              aria-label={tr('Vorheriger Hunk', 'Previous hunk')}
+              aria-label={t('ui.diffToolbar.previousHunk')}
             >
               <ChevronLeft size={14} />
             </button>
@@ -112,7 +112,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
               className="diff-nav-btn"
               onClick={() => scrollToHunk(activeHunkIndex + 1)}
               disabled={hunkCount === 0}
-              aria-label={tr('Nächster Hunk', 'Next hunk')}
+              aria-label={t('ui.diffToolbar.nextHunk')}
             >
               <ChevronRight size={14} />
             </button>

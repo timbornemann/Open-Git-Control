@@ -17,23 +17,23 @@ type Params = {
 };
 
 export const useBranchTrackingWorkflow = ({ activeRepo, currentBranch, runGitCommand, setGitActionToast, language }: Params) => {
-  const { t, tr } = useLanguageTranslations(language);
+  const { t } = useLanguageTranslations(language);
 
   const handleSetUpstreamForCurrentBranch = useCallback(async () => {
     if (!activeRepo || !currentBranch) return;
 
     const setTracking = await runGitCommand(
       gitWorkflowCommands.setUpstreamForBranch(currentBranch),
-      tr(`Tracking gesetzt: ${currentBranch} -> origin/${currentBranch}`, `Tracking set: ${currentBranch} -> origin/${currentBranch}`),
+      t('ui.useBranchTrackingWorkflow.trackingSetCurrentBranchOriginCurrentBranch', { currentBranch }),
     );
 
     if (!setTracking) {
       await runGitCommand(
         gitWorkflowCommands.pushBranchWithUpstream(currentBranch),
-        tr(`Branch ${currentBranch} mit Upstream gepusht.`, `Pushed branch ${currentBranch} with upstream.`),
+        t('ui.useBranchTrackingWorkflow.pushedBranchCurrentBranchWithUpstream', { currentBranch }),
       );
     }
-  }, [activeRepo, currentBranch, runGitCommand, tr]);
+  }, [activeRepo, currentBranch, runGitCommand, t]);
 
   const handleCheckoutRemoteBranch = useCallback(
     async (remoteBranchName: string) => {
@@ -52,17 +52,17 @@ export const useBranchTrackingWorkflow = ({ activeRepo, currentBranch, runGitCom
       const { remoteRef, localBranchName } = parsed;
       const createdTrackingBranch = await runGitCommand(
         gitWorkflowCommands.checkoutRemoteTrackingBranch(remoteRef),
-        tr(`Branch ${localBranchName} aus ${remoteRef} ausgecheckt.`, `Checked out branch ${localBranchName} from ${remoteRef}.`),
+        t('ui.useBranchTrackingWorkflow.checkedOutBranchLocalBranchNameFromRemoteRef', { localBranchName, remoteRef }),
       );
 
       if (createdTrackingBranch) return;
 
       await runGitCommand(
         gitWorkflowCommands.checkoutBranch(localBranchName),
-        tr(`Branch ${localBranchName} ausgecheckt.`, `Checked out branch ${localBranchName}.`),
+        t('ui.useBranchTrackingWorkflow.checkedOutBranchLocalBranchName', { localBranchName }),
       );
     },
-    [runGitCommand, setGitActionToast, t, tr],
+    [runGitCommand, setGitActionToast, t],
   );
 
   return {

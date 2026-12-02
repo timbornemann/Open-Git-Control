@@ -48,7 +48,7 @@ export const RepoList: React.FC<Props> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [contextMenu, setContextMenu] = useState<RepositoryContextMenu | null>(null);
-  const { t, tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   const showToast = useAppToast();
   const sortOptions: Array<{ value: RepoSortByDto; label: string }> = [
     { value: 'lastOpenedDesc', label: t('generated.components.sidebar.repolist.last_opened_6ece1ffe') },
@@ -77,10 +77,10 @@ export const RepoList: React.FC<Props> = ({
         return;
       }
       setContextMenu(null);
-      showToast(result.error || tr('Der Ordner konnte nicht geoeffnet werden.', 'Could not open the folder.'), true);
+      showToast(result.error || t('ui.repoList.couldNotOpenTheFolder'), true);
     } catch (openError: unknown) {
       setContextMenu(null);
-      showToast(openError instanceof Error ? openError.message : tr('Der Ordner konnte nicht geoeffnet werden.', 'Could not open the folder.'), true);
+      showToast(openError instanceof Error ? openError.message : t('ui.repoList.couldNotOpenTheFolder'), true);
     }
   };
 
@@ -166,7 +166,7 @@ export const RepoList: React.FC<Props> = ({
                 style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px', color: 'var(--text-secondary)', fontSize: '0.78rem' }}
               >
                 <Loader2 size={14} className="spin" aria-hidden="true" />
-                {tr('Gespeicherte Repositories werden überprüft …', 'Checking saved repositories …')}
+                {t('ui.repoList.checkingSavedRepositories')}
               </div>
             )}
             {filteredRepos.map((repoPath) => {
@@ -256,7 +256,7 @@ export const RepoList: React.FC<Props> = ({
 
             {openRepos.length > 0 && filteredRepos.length === 0 && (
               <div style={{ padding: '10px 8px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.78rem' }}>
-                {tr(`Keine Treffer f\u00fcr "${query}".`, `No matches for "${query}".`)}
+                {t('ui.repoList.noMatchesForQuery', { query })}
               </div>
             )}
 
@@ -314,7 +314,7 @@ export const RepoList: React.FC<Props> = ({
             </div>
             <button className="repo-list-context-action" onClick={() => void openRepositoryFolder()}>
               <FolderOpen size={14} />
-              {tr('Ordner oeffnen', 'Open folder')}
+              {t('ui.repoList.openFolder')}
             </button>
             <div className="repo-list-context-separator" />
             <button

@@ -1,3 +1,4 @@
+import type { AppLanguage } from '@/shared/languages';
 /** Retired GitHub renderer client, retained for internal regression coverage only. */
 import type { ReleaseCommitDto } from '@/types/releaseNotes';
 import type { ReadRequest } from '@/shared/cache/resource';
@@ -170,7 +171,7 @@ export const githubClient = cachedClient('github', {
     lastReleaseTag?: string | null;
     commits: ReleaseCommitDto[];
     repositoryHtmlUrl?: string | null;
-    language: 'de' | 'en';
+    language: AppLanguage;
     versionBump: 'major' | 'minor' | 'patch';
     hints?: string[];
   }): Promise<IpcResult<{ markdown: string; source: 'ai' | 'fallback'; warning?: string }>> {

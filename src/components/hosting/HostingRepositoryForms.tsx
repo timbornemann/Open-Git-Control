@@ -13,7 +13,7 @@ import { RepositoryCreationTarget } from '@/components/repository-publication/Re
 
 export type HostingRepositoryFormMode = 'url' | 'create' | null;
 export function HostingRepositoryForms({ mode, onClose }: { mode: HostingRepositoryFormMode; onClose: () => void }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const state = useHostingState();
   const activeRepo = useGitStore((s) => s.activeRepo);
   const onPublish = useUIStore((s) => s.onOpenRepositoryPublication);
@@ -48,22 +48,19 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
   const requirement =
     missingField === 'account'
       ? hasAccounts
-        ? tr('Wähle zuerst ein angemeldetes Konto.', 'Choose a signed-in account first.')
-        : tr('Verbinde zuerst ein Hosting-Konto.', 'Connect a hosting account first.')
+        ? t('ui.hostingRepositoryForms.chooseASignedInAccountFirst')
+        : t('ui.hostingRepositoryForms.connectAHostingAccountFirst')
       : missingField === 'url'
-        ? tr('Gib die Repository-URL ein.', 'Enter the repository URL.')
+        ? t('ui.hostingRepositoryForms.enterTheRepositoryUrl')
         : missingField === 'name'
-          ? tr('Gib einen Repository-Namen ein.', 'Enter a repository name.')
+          ? t('ui.hostingRepositoryForms.enterARepositoryName')
           : missingField === 'namespace'
-            ? tr(
-                'Wähle das Konto, die Organisation, den Namespace oder Workspace für die Erstellung.',
-                'Choose the account, organization, namespace or workspace for creation.',
-              )
+            ? t('ui.hostingRepositoryForms.chooseTheAccountOrganizationNamespaceOrWorkspace')
             : missingField === 'project'
-              ? tr('Wähle ausdrücklich ein Bitbucket-Projekt.', 'Select a Bitbucket project explicitly.')
+              ? t('ui.hostingRepositoryForms.selectABitbucketProjectExplicitly')
               : null;
   const remedy = {
-    label: missingField === 'account' && !hasAccounts ? tr('Konto verbinden', 'Connect account') : tr('Angabe ergänzen', 'Complete field'),
+    label: missingField === 'account' && !hasAccounts ? t('ui.hostingRepositoryForms.connectAccount') : t('ui.hostingRepositoryForms.completeField'),
     onClick: () => {
       if (missingField === 'account' && !hasAccounts) {
         onClose();
@@ -77,7 +74,7 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
   const create = () =>
     void task.run(
       async () => {
-        if (!connection) throw new Error(tr('Zuerst ein Konto auswählen.', 'Select an account first.'));
+        if (!connection) throw new Error(t('ui.hostingRepositoryForms.selectAnAccountFirst'));
         await hostingClient.request('verifyCreationTarget', {
           connectionId: connection.id,
           namespace: namespace || undefined,
@@ -105,9 +102,9 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
   const open = () =>
     void task.run(
       async () => {
-        if (!connection) throw new Error(tr('Zuerst ein Konto auswählen.', 'Select an account first.'));
+        if (!connection) throw new Error(t('ui.hostingRepositoryForms.selectAnAccountFirst'));
         const repo = await hostingClient.request('resolveRepository', { connectionId: connection.id, url: repositoryUrl });
-        if (!repo) throw new Error(tr('Die Repository-URL gehört nicht zum gewählten Server.', 'The repository URL does not belong to the selected server.'));
+        if (!repo) throw new Error(t('ui.hostingRepositoryForms.theRepositoryUrlDoesNotBelongTo'));
         return repo;
       },
       (repo) => {
@@ -118,7 +115,7 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
   return (
     <HostingDialog
       open={mode !== null}
-      title={mode === 'url' ? tr('Repository per URL öffnen', 'Open repository by URL') : tr('Neues Repository', 'New repository')}
+      title={mode === 'url' ? t('ui.hostingRepositoryForms.openRepositoryByUrl') : t('ui.hostingRepositoryForms.newRepository')}
       onClose={() => {
         if (!task.busy) onClose();
       }}
@@ -134,9 +131,9 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
         }}
       >
         <label>
-          {tr('Server und Konto', 'Server and account')}
+          {t('ui.hostingRepositoryForms.serverAndAccount')}
           <select ref={accountField} required value={connectionId} onChange={(event) => setConnectionId(event.target.value)} disabled={task.busy}>
-            <option value="">{tr('Konto auswählen', 'Select account')}</option>
+            <option value="">{t('ui.hostingRepositoryForms.selectAccount')}</option>
             {state.connections
               .filter((c) => c.authenticated)
               .map((c) => (
@@ -148,14 +145,9 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
         </label>
         {mode === 'url' ? (
           <>
-            <p className="hosting-help">
-              {tr(
-                'Öffne auch Repositories außerhalb deines Katalogs. Klonen und Forken sind anschließend auf der Detailseite verfügbar.',
-                'Open repositories outside your catalog too. Clone and fork actions are available on the detail page.',
-              )}
-            </p>
+            <p className="hosting-help">{t('ui.hostingRepositoryForms.openRepositoriesOutsideYourCatalogTooClone')}</p>
             <label>
-              {tr('Repository-URL', 'Repository URL')}
+              {t('ui.hostingRepositoryForms.repositoryUrl')}
               <TextField
                 ref={urlField}
                 required
@@ -166,14 +158,14 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
             </label>
             <ActionRequirement reason={!task.busy ? requirement : null} remedy={remedy}>
               <Button type="submit" variant="primary" disabled={task.busy || Boolean(missingField)}>
-                {tr('Repository öffnen', 'Open repository')}
+                {t('ui.hostingRepositoryForms.openRepository')}
               </Button>
             </ActionRequirement>
           </>
         ) : (
           <>
             <label>
-              {tr('Name', 'Name')}
+              {t('ui.common.name')}
               <TextField ref={nameField} required value={name} onChange={(event) => setName(event.target.value)} placeholder="my-project" />
             </label>
             <div ref={targetFields}>
@@ -188,13 +180,13 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
               />
             </div>
             <label>
-              {tr('Beschreibung', 'Description')}
+              {t('ui.common.description')}
               <TextField as="textarea" rows={3} value={description} onChange={(event) => setDescription(event.target.value)} />
             </label>
             <div className="hosting-form-options">
               <label className="hosting-checkbox">
                 <input type="checkbox" checked={isPrivate} onChange={(event) => setPrivate(event.target.checked)} />
-                {tr('Privat', 'Private')}
+                {t('ui.hostingRepositoryForms.private')}
               </label>
               {connection?.provider !== 'bitbucket-data-center' && (
                 <label className="hosting-checkbox">
@@ -211,19 +203,19 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
                   onPublish?.(connectionId || undefined);
                 }}
               >
-                {tr('Lokales Repository veröffentlichen …', 'Publish local repository …')}
+                {t('ui.hostingRepositoryForms.publishLocalRepository')}
               </Button>
             )}
             <ActionRequirement reason={!task.busy ? requirement : null} remedy={remedy}>
               <Button type="submit" variant="primary" icon={<Plus size={14} />} disabled={task.busy || Boolean(missingField)}>
-                {tr('Repository erstellen', 'Create repository')}
+                {t('ui.hostingRepositoryForms.createRepository')}
               </Button>
             </ActionRequirement>
           </>
         )}
         {task.busy && (
           <p className="hosting-notice" role="status">
-            {tr('Wird vorbereitet …', 'Preparing …')}
+            {t('ui.hostingRepositoryForms.preparing')}
           </p>
         )}
         {task.error && (

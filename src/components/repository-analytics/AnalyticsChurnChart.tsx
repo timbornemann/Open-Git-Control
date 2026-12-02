@@ -27,20 +27,20 @@ function placeValueLabels(periods: AnalyticsPeriod[], positions: number[], colum
 }
 
 export function AnalyticsChurnChart(props: ChartProps) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const { periods } = props;
   const maximum = periods.reduce((max, period) => Math.max(max, period.additions, period.deletions), 0);
   if (!maximum)
     return (
       <div className="analytics-churn-empty">
-        <AnalyticsEmpty>{tr('Keine Textzeilenänderungen für diese Auswahl.', 'No text line changes for this selection.')}</AnalyticsEmpty>
+        <AnalyticsEmpty>{t('ui.analyticsChurnChart.noTextLineChangesForThisSelection')}</AnalyticsEmpty>
       </div>
     );
   return <ChurnPlot {...props} maximum={maximum} />;
 }
 
 function ChurnPlot({ periods, interval, onSelect, maximum }: ChartProps & { maximum: number }) {
-  const { tr, locale } = useI18n();
+  const { t, locale } = useI18n();
   const { ref, width } = useAnalyticsSize(0, 0);
   const format = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const magnitude = 10 ** Math.floor(Math.log10(maximum));
@@ -53,14 +53,14 @@ function ChurnPlot({ periods, interval, onSelect, maximum }: ChartProps & { maxi
   const positions = useMemo(() => periods.map((period) => Math.round(periodOrdinal(period.date, interval) - first) + 1), [periods, interval, first]);
   const labels = useMemo(() => placeValueLabels(periods, positions, columns, width, format), [periods, positions, columns, width, format]);
   const label = {
-    day: tr('Zeilenänderungen pro Tag', 'Line changes per day'),
-    week: tr('Zeilenänderungen pro Woche', 'Line changes per week'),
-    month: tr('Zeilenänderungen pro Monat', 'Line changes per month'),
+    day: t('ui.analyticsChurnChart.lineChangesPerDay'),
+    week: t('ui.analyticsChurnChart.lineChangesPerWeek'),
+    month: t('ui.analyticsChurnChart.lineChangesPerMonth'),
   }[interval];
   return (
     <div className="analytics-churn-chart">
       <h4>{label}</h4>
-      <div className="analytics-churn-viewport" role="region" aria-label={tr('Code Churn über Zeit', 'Code churn over time')} tabIndex={0}>
+      <div className="analytics-churn-viewport" role="region" aria-label={t('ui.analyticsChurnChart.codeChurnOverTime')} tabIndex={0}>
         <div className="analytics-churn-plot" style={{ gridTemplateColumns: `${scaleWidth}px minmax(0, 1fr)` }}>
           <div className="analytics-churn-scale" aria-hidden="true">
             {ticks.map((value, index) => (
@@ -83,8 +83,18 @@ function ChurnPlot({ periods, interval, onSelect, maximum }: ChartProps & { maxi
                   style={{ gridColumn: positions[index], '--label-shift': `${labels[index].shift}px` } as React.CSSProperties}
                   onClick={() => onSelect(period.date)}
                   onKeyDown={moveChartFocus}
-                  title={`${period.date} · +${format.format(period.additions)} ${tr('hinzugefügt', 'added')} · −${format.format(period.deletions)} ${tr('gelöscht', 'deleted')} · ${format.format(period.commits)} commits`}
-                  aria-label={`${period.date}: +${format.format(period.additions)} ${tr('hinzugefügt', 'added')}, −${format.format(period.deletions)} ${tr('gelöscht', 'deleted')}, ${format.format(period.commits)} commits`}
+                  title={t('ui.analyticsChurnChart.dateAdditionsAddedDeletionsDeletedCommitsCommits', {
+                    date: period.date,
+                    additions: format.format(period.additions),
+                    deletions: format.format(period.deletions),
+                    commits: format.format(period.commits),
+                  })}
+                  aria-label={t('ui.analyticsChurnChart.dateAdditionsAddedDeletionsDeletedCommitsCommits2', {
+                    date: period.date,
+                    additions: format.format(period.additions),
+                    deletions: format.format(period.deletions),
+                    commits: format.format(period.commits),
+                  })}
                 >
                   {period.additions > 0 && (
                     <span className="analytics-churn-added" style={{ height: `${(period.additions / extent) * 50}%` }}>

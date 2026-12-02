@@ -1,3 +1,4 @@
+import { createLanguageTranslations } from '@/i18nCore';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { subscribeRemoteSyncSuccess } from '@/data/remoteSyncEvents';
 import { queryClient } from '@/data/queryClient';
@@ -32,7 +33,7 @@ beforeEach(() => {
     toast,
     refresh: vi.fn(),
     openConfiguration: vi.fn(),
-    tr: (_de, en) => en,
+    t: createLanguageTranslations('en').t,
   });
   queryClient.setQueryData(statusKey, { success: true, data: 'old status' });
   queryClient.setQueryData(workingTreeKey, { success: true, data: 'old working tree' });

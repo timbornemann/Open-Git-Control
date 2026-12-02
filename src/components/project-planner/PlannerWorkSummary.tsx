@@ -18,7 +18,7 @@ type SummaryProps = {
 };
 
 function WorkActions({ item, details, currentBranch, busy, loading, onSetup, onPublish, onCreatePr }: SummaryProps) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const branch = activePlannerBranch(item);
   const refs = item.references?.pullRequests.filter((entry) => entry.workflowId === branch?.id) || [];
@@ -31,13 +31,13 @@ function WorkActions({ item, details, currentBranch, busy, loading, onSetup, onP
   if (!branch || branch.completedBy)
     return (
       <button type="button" className="planner-btn planner-btn-primary" disabled={busy} onClick={onSetup}>
-        {branch ? tr('Neue Bearbeitung starten …', 'Start new work …') : tr('Bearbeitung starten …', 'Start work …')}
+        {branch ? t('ui.plannerWorkSummary.startNewWork') : t('ui.plannerWorkSummary.startWork')}
       </button>
     );
   if (!openPr && mergedPr && details?.completion !== 'new-work')
     return (
       <button type="button" className="planner-btn planner-btn-secondary" onClick={() => void openExternalUrl(mergedPr.url)}>
-        {tr('Zusammengeführten PR öffnen', 'Open merged PR')}
+        {t('ui.plannerWorkSummary.openMergedPr')}
       </button>
     );
   if (details?.branchMissing) return null;
@@ -45,7 +45,7 @@ function WorkActions({ item, details, currentBranch, busy, loading, onSetup, onP
     <>
       {currentBranch !== branch.name && (
         <button type="button" className="planner-btn planner-btn-primary" disabled={busy || loading} onClick={onSetup}>
-          {tr('Zum Aufgabenbranch wechseln …', 'Switch to task branch …')}
+          {t('ui.plannerWorkSummary.switchToTaskBranch')}
         </button>
       )}
       <button
@@ -55,20 +55,20 @@ function WorkActions({ item, details, currentBranch, busy, loading, onSetup, onP
         onClick={onPublish}
       >
         <Upload size={14} />
-        {tr('Branch veröffentlichen …', 'Publish branch …')}
+        {t('ui.plannerWorkSummary.publishBranch')}
       </button>
       {mergedPr && !openPr && (
         <button type="button" className="planner-btn planner-btn-secondary" onClick={() => void openExternalUrl(mergedPr.url)}>
-          {tr('Zusammengeführten PR öffnen', 'Open merged PR')}
+          {t('ui.plannerWorkSummary.openMergedPr')}
         </button>
       )}
       {openPr ? (
         <button type="button" className="planner-btn planner-btn-primary" onClick={() => void openExternalUrl(openPr.url)}>
-          {tr('PR öffnen', 'Open PR')}
+          {t('ui.plannerWorkSummary.openPr')}
         </button>
       ) : (
         <button type="button" className="planner-btn planner-btn-secondary" disabled={busy || !details?.hostingRepository} onClick={onCreatePr}>
-          {tr('PR erstellen …', 'Create PR …')}
+          {t('ui.plannerWorkSummary.createPr')}
         </button>
       )}
     </>
@@ -77,7 +77,7 @@ function WorkActions({ item, details, currentBranch, busy, loading, onSetup, onP
 
 export function PlannerWorkSummary(props: SummaryProps) {
   const { item, details, currentBranch } = props;
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const branch = activePlannerBranch(item);
   const linked = item.references?.pullRequests.some((entry) => entry.workflowId === branch?.id);
   const active = Boolean(branch && !details?.branchMissing && currentBranch === branch.name);
@@ -94,33 +94,25 @@ export function PlannerWorkSummary(props: SummaryProps) {
             {active && (
               <span className="planner-work-active">
                 <CheckCircle2 size={13} />
-                {tr('Hier aktiv', 'Active here')}
+                {t('ui.plannerWorkSummary.activeHere')}
               </span>
             )}
           </div>
           <p className="planner-work-muted">
-            {tr('Zielbranch:', 'Target branch:')} <code>{branch.baseRef.replace(/^refs\/(heads|remotes)\//, '')}</code>
+            {t('ui.plannerWorkSummary.targetBranch')} <code>{branch.baseRef.replace(/^refs\/(heads|remotes)\//, '')}</code>
           </p>
           {!active && !details?.branchMissing && (
             <p>
-              {tr('Aktuell ausgecheckt:', 'Currently checked out:')} <code>{currentBranch || tr('kein Branch', 'no branch')}</code>
+              {t('ui.plannerWorkSummary.currentlyCheckedOut')} <code>{currentBranch || t('ui.plannerWorkSummary.noBranch')}</code>
             </p>
           )}
         </>
       ) : (
-        <p>{tr('Lege einen eigenen Branch für diese Aufgabe an.', 'Create a dedicated branch for this task.')}</p>
+        <p>{t('ui.plannerWorkSummary.createADedicatedBranchForThisTask')}</p>
       )}
       {branch && !branch.completedBy && (
         <p className="planner-work-next">
-          {linked
-            ? tr(
-                'Nächster Schritt: PR-Zustand prüfen. Ein automatischer Abschluss benötigt einen bestätigten Merge aller Änderungen und eine aktive Statusautomatik.',
-                'Next: check the PR state. Automatic completion requires a confirmed merge of all changes and enabled status automation.',
-              )
-            : tr(
-                'Änderungen auf dem Aufgabenbranch committen, veröffentlichen und anschließend einen PR erstellen.',
-                'Commit changes on the task branch, publish it, then create a PR.',
-              )}
+          {linked ? t('ui.plannerWorkSummary.nextCheckThePrStateAutomaticCompletion') : t('ui.plannerWorkSummary.commitChangesOnTheTaskBranchPublish')}
         </p>
       )}
       <div className="planner-work-actions">

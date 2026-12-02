@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createLanguageTranslations } from '@/i18nCore';
 import { COMMON_REPOSITORY_RUN_TEMPLATES } from '../repositoryRunTemplates';
 import { describeRunPrerequisiteError, getRepositoryRunPrerequisiteIssues, getRepositoryRunPrograms } from '@/shared/repositoryRunPrerequisites';
 
@@ -26,7 +27,7 @@ describe('known Run command prerequisites', () => {
     expect(getRepositoryRunPrerequisiteIssues([step], { platform: 'windows', checks, checkedAt: 1 })).toEqual({ missing: [], unknown: ['cargo'] });
   });
   it('presents localized missing and failed checks with a next action', () => {
-    const tr = (de: string, _en: string) => de;
+    const { t: tr } = createLanguageTranslations('de');
     expect(describeRunPrerequisiteError('RUN_PREREQUISITES:{"missing":["npm"],"unknown":[]}', tr)).toContain('Benötigte Programme fehlen: npm');
     expect(describeRunPrerequisiteError('RUN_PREREQUISITES:{"missing":[],"unknown":["cargo"]}', tr)).toContain('konnte nicht geprüft werden');
     expect(describeRunPrerequisiteError('ordinary run error', tr)).toBeNull();

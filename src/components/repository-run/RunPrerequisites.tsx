@@ -14,26 +14,21 @@ export function RunPrerequisites({
   failed: boolean;
   onRecheck: () => void;
 }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   if (!checking && !failed && !report?.checks.length) return null;
   const checks = report?.checks.filter((check, index, entries) => entries.findIndex((entry) => entry.program === check.program) === index) ?? [];
   return (
-    <section className="repository-run-prerequisites" aria-label={tr('Benötigte Programme', 'Required programs')} aria-busy={checking}>
+    <section className="repository-run-prerequisites" aria-label={t('ui.runPrerequisites.requiredPrograms')} aria-busy={checking}>
       <div className="repository-run-prerequisites__header">
-        <strong>{tr('Benötigte Programme', 'Required programs')}</strong>
+        <strong>{t('ui.runPrerequisites.requiredPrograms')}</strong>
         <button className="staging-tool-btn" onClick={onRecheck} disabled={checking}>
           <RefreshCw size={13} className={checking ? 'spin' : ''} />
-          {checking ? tr('Prüfe…', 'Checking…') : tr('Erneut prüfen', 'Check again')}
+          {checking ? t('ui.runPrerequisites.checking') : t('ui.runPrerequisites.checkAgain')}
         </button>
       </div>
-      <p>
-        {tr(
-          'Für bekannte Vorlagen auf diesem Betriebssystem. Fehlende Programme installieren oder den Befehl anpassen; vor jedem Start wird erneut geprüft.',
-          'For known templates on this operating system. Install missing programs or adjust the command; availability is checked again before every start.',
-        )}
-      </p>
+      <p>{t('ui.runPrerequisites.forKnownTemplatesOnThisOperatingSystem')}</p>
       {failed ? (
-        <p role="status">{tr('Programme konnten nicht geprüft werden. Bitte erneut prüfen.', 'Programs could not be checked. Please check again.')}</p>
+        <p role="status">{t('ui.runPrerequisites.programsCouldNotBeCheckedPleaseCheck')}</p>
       ) : (
         <ul>
           {checks.map((check) => {
@@ -49,10 +44,10 @@ export function RunPrerequisites({
                 <span>{RUN_PROGRAM_LABELS[check.program]}</span>
                 <small>
                   {state === 'available'
-                    ? tr('Verfügbar', 'Available')
+                    ? t('ui.runPrerequisites.available')
                     : state === 'missing'
-                      ? tr('Nicht gefunden', 'Not found')
-                      : tr('Nicht geprüft', 'Not checked')}
+                      ? t('ui.runPrerequisites.notFound')
+                      : t('ui.runPrerequisites.notChecked')}
                 </small>
               </li>
             );
@@ -64,7 +59,7 @@ export function RunPrerequisites({
 }
 
 export function RunPrerequisiteHint({ steps, report }: { steps: Array<Omit<RepositoryRunStepDto, 'id'>>; report?: RepositoryRunPrerequisitesDto }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const { missing, unknown } = getRepositoryRunPrerequisiteIssues(steps, report);
   const labels = (programs: typeof missing) => programs.map((program) => RUN_PROGRAM_LABELS[program]).join(', ');
   if (!missing.length && !unknown.length) return null;
@@ -72,8 +67,8 @@ export function RunPrerequisiteHint({ steps, report }: { steps: Array<Omit<Repos
     <span className="repository-run-prerequisite-hint" role="status">
       <AlertCircle size={12} />
       {missing.length
-        ? tr(`Benötigt: ${labels(missing)} · nicht gefunden`, `Required: ${labels(missing)} · not found`)
-        : tr(`Noch zu prüfen: ${labels(unknown)}`, `Still to check: ${labels(unknown)}`)}
+        ? t('ui.runPrerequisites.requiredLabelsNotFound', { labels: labels(missing) })
+        : t('ui.runPrerequisites.stillToCheckLabels', { labels: labels(unknown) })}
     </span>
   );
 }

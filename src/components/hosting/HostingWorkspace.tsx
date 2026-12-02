@@ -16,7 +16,7 @@ import './hosting.css';
 
 export function HostingWorkspace() {
   useHostingConnections();
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const state = useHostingState();
   const activeRepo = useGitStore((s) => s.activeRepo);
   const onOpenRemoteConfig = useUIStore((s) => s.onOpenRemoteConfig);
@@ -54,34 +54,30 @@ export function HostingWorkspace() {
           <>
             <header className="hosting-page-header">
               <div>
-                <span className="hosting-eyebrow">Hosting</span>
-                <h1>{accounts ? tr('Konten & Server', 'Accounts & servers') : tr('Repositories', 'Repositories')}</h1>
+                <span className="hosting-eyebrow">{t('ui.hostingWorkspace.hosting')}</span>
+                <h1>{accounts ? t('ui.hostingWorkspace.accountsServers') : t('ui.hostingWorkspace.repositories')}</h1>
                 <p>
                   {accounts
-                    ? tr('Deine Verbindungen zu GitHub, Forgejo, GitLab und Bitbucket.', 'Your connections to GitHub, Forgejo, GitLab and Bitbucket.')
-                    : tr('Deine Repositories über alle Anbieter, Konten und Server.', 'Your repositories across providers, accounts and servers.')}
+                    ? t('ui.hostingWorkspace.yourConnectionsToGitHubForgejoGitLabAnd')
+                    : t('ui.hostingWorkspace.yourRepositoriesAcrossProvidersAccountsAndServers')}
                 </p>
               </div>
               <div className="hosting-header-actions">
                 {activeRepo && (
                   <Button onClick={() => onPublish?.()} icon={<Plus size={14} />}>
-                    {tr('Repository veröffentlichen', 'Publish repository')}
+                    {t('ui.hostingWorkspace.publishRepository')}
                   </Button>
                 )}
                 <Button icon={<RefreshCw size={14} />} onClick={state.refresh} disabled={catalog.task.busy || catalog.refreshing}>
-                  {tr('Aktualisieren', 'Refresh')}
+                  {t('ui.common.refresh')}
                 </Button>
                 {!accounts && (
                   <ActionRequirement
-                    reason={
-                      !hasAccount
-                        ? tr('Für die Erstellung fehlt ein angemeldetes Hosting-Konto.', 'Creating a repository requires a signed-in hosting account.')
-                        : null
-                    }
-                    remedy={{ label: tr('Konto verbinden', 'Connect account'), onClick: () => state.navigate('connections') }}
+                    reason={!hasAccount ? t('ui.hostingWorkspace.creatingARepositoryRequiresASignedIn') : null}
+                    remedy={{ label: t('ui.hostingWorkspace.connectAccount'), onClick: () => state.navigate('connections') }}
                   >
                     <Button variant="primary" icon={<Plus size={14} />} onClick={() => setFormMode('create')} disabled={!hasAccount}>
-                      {tr('Neues Repository', 'New repository')}
+                      {t('ui.hostingWorkspace.newRepository')}
                     </Button>
                   </ActionRequirement>
                 )}
@@ -89,7 +85,7 @@ export function HostingWorkspace() {
             </header>
             <div className="hosting-navigation">
               <SegmentedControl
-                ariaLabel={tr('Hosting-Bereiche', 'Hosting sections')}
+                ariaLabel={t('ui.hostingWorkspace.hostingSections')}
                 value={accounts ? 'connections' : 'repositories'}
                 onChange={state.navigate}
                 options={[
@@ -98,7 +94,7 @@ export function HostingWorkspace() {
                     label: (
                       <>
                         <BookOpen size={14} />
-                        {tr('Repositories', 'Repositories')}
+                        {t('ui.hostingWorkspace.repositories')}
                       </>
                     ),
                   },
@@ -107,7 +103,7 @@ export function HostingWorkspace() {
                     label: (
                       <>
                         <Server size={14} />
-                        {tr('Konten & Server', 'Accounts & servers')}
+                        {t('ui.hostingWorkspace.accountsServers')}
                       </>
                     ),
                   },
@@ -116,12 +112,12 @@ export function HostingWorkspace() {
               <div className="hosting-header-actions">
                 {!accounts && (
                   <Button variant="ghost" icon={<Link size={14} />} onClick={() => setFormMode('url')}>
-                    {tr('Repository per URL öffnen', 'Open repository by URL')}
+                    {t('ui.hostingWorkspace.openRepositoryByUrl')}
                   </Button>
                 )}
                 {activeRepo && (
                   <Button variant="ghost" icon={<Settings2 size={14} />} onClick={onOpenRemoteConfig}>
-                    {tr('Remote-Konfiguration', 'Remote configuration')}
+                    {t('ui.hostingWorkspace.remoteConfiguration')}
                   </Button>
                 )}
               </div>
@@ -131,8 +127,8 @@ export function HostingWorkspace() {
             ) : state.section === 'remotes' && activeRepo ? (
               <section className="hosting-empty">
                 <Settings2 size={28} />
-                <p>{tr('Remote-Einstellungen gehören zum lokalen Repository.', 'Remote settings belong to the local repository.')}</p>
-                <Button onClick={onOpenRemoteConfig}>{tr('Remote-Konfiguration öffnen', 'Open remote configuration')}</Button>
+                <p>{t('ui.hostingWorkspace.remoteSettingsBelongToTheLocalRepository')}</p>
+                <Button onClick={onOpenRemoteConfig}>{t('ui.hostingWorkspace.openRemoteConfiguration')}</Button>
               </section>
             ) : (
               <HostingCatalog catalog={catalog} />
@@ -146,7 +142,7 @@ export function HostingWorkspace() {
         )}
         {showDetail && catalog.task.busy && (
           <p className="hosting-notice" role="status">
-            {tr('Repository wird geladen …', 'Loading repository …')}
+            {t('ui.hostingWorkspace.loadingRepository')}
           </p>
         )}
       </div>

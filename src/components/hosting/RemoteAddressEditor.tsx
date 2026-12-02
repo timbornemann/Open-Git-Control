@@ -18,7 +18,7 @@ type Props = {
 };
 
 export function RemoteAddressEditor({ remote, snapshot, task, edit, request, repoPath, reload, onRenamed }: Props) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [name, setName] = useState(remote.name);
   const originalUrl = remote.fetchUrls[0] ?? '';
   const originalPush = remote.pushUrls.length === 1 && remote.pushUrls[0] === originalUrl ? '' : remote.pushUrls.join('\n');
@@ -39,23 +39,23 @@ export function RemoteAddressEditor({ remote, snapshot, task, edit, request, rep
         }}
       >
         <label>
-          {tr('Remote-Name', 'Remote name')}
+          {t('ui.remoteAddressEditor.remoteName')}
           <TextField
             required
-            aria-label={tr('Name für ', 'Name for ') + remote.name}
+            aria-label={t('ui.remoteAddressEditor.nameFor') + remote.name}
             value={name}
             disabled={task.busy}
             onChange={(event) => setName(event.target.value)}
           />
         </label>
         <Button type="submit" disabled={task.busy || duplicate || !name.trim() || name.trim() === remote.name}>
-          {tr('Umbenennen', 'Rename')}
+          {t('ui.remoteAddressEditor.rename')}
         </Button>
-        {duplicate && <small>{tr('Dieser Name wird bereits verwendet.', 'This name is already in use.')}</small>}
+        {duplicate && <small>{t('ui.remoteAddressEditor.thisNameIsAlreadyInUse')}</small>}
       </form>
       <form
         className="remote-configuration__form"
-        aria-label={tr('Adressen für ', 'Addresses for ') + remote.name}
+        aria-label={t('ui.remoteAddressEditor.addressesFor') + remote.name}
         onSubmit={(event) => {
           event.preventDefault();
           if (task.busy || !changed) return;
@@ -77,48 +77,39 @@ export function RemoteAddressEditor({ remote, snapshot, task, edit, request, rep
         }}
       >
         <label>
-          {tr('Repository-Adresse', 'Repository address')}
+          {t('ui.remoteAddressEditor.repositoryAddress')}
           <TextField
             required
-            aria-label={tr('Fetch-URL für ', 'Fetch URL for ') + remote.name}
+            aria-label={t('ui.remoteAddressEditor.fetchUrlFor') + remote.name}
             value={url}
             disabled={task.busy}
             onChange={(event) => setUrl(event.target.value)}
           />
-          <small>
-            {tr('HTTPS- oder SSH-Clone-URL für Fetch, Pull und standardmäßig auch Push.', 'HTTPS or SSH clone URL for fetch, pull and, by default, push.')}
-          </small>
+          <small>{t('ui.remoteAddressEditor.httpsOrSshCloneUrlForFetch')}</small>
         </label>
         {remote.fetchUrls.length > 1 && (
           <p className="remote-configuration__endpoint-url">
-            {tr('Weitere Fetch-Adressen', 'Additional fetch addresses')}: {remote.fetchUrls.slice(1).join(' · ')}
+            {t('ui.remoteAddressEditor.additionalFetchAddresses')}: {remote.fetchUrls.slice(1).join(' · ')}
           </p>
         )}
         <label>
-          {tr('Abweichende Push-Adressen (optional)', 'Different push addresses (optional)')}
+          {t('ui.remoteAddressEditor.differentPushAddressesOptional')}
           <TextField
             as="textarea"
-            aria-label={tr('Push-URLs für ', 'Push URLs for ') + remote.name}
+            aria-label={t('ui.remoteAddressEditor.pushUrlsFor') + remote.name}
             value={push}
             rows={2}
             disabled={task.busy}
             placeholder={url}
             onChange={(event) => setPush(event.target.value)}
           />
-          <small>
-            {tr(
-              'Leer lassen, um die Repository-Adresse zu verwenden. Mehrere Adressen: eine pro Zeile.',
-              'Leave empty to use the repository address. For multiple addresses, enter one per line.',
-            )}
-          </small>
+          <small>{t('ui.remoteAddressEditor.leaveEmptyToUseTheRepositoryAddress')}</small>
         </label>
         <div className="hosting-actions">
           <Button type="submit" disabled={task.busy || !changed}>
-            {tr('Adressen übernehmen', 'Apply addresses')}
+            {t('ui.remoteAddressEditor.applyAddresses')}
           </Button>
-          <small>
-            {tr('Gilt sofort für dieses Repository. Startet keine Übertragung.', 'Applies immediately to this repository. Does not start a transfer.')}
-          </small>
+          <small>{t('ui.remoteAddressEditor.appliesImmediatelyToThisRepositoryDoesNot')}</small>
         </div>
       </form>
     </>

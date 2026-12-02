@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { I18nProvider } from '@/i18n';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -27,13 +28,16 @@ describe('compact local repository sidebar', () => {
     const onCloneByUrl = vi.fn();
     await act(async () =>
       root.render(
-        createElement(LocalReposSidebarContent, {
-          activeRepo: 'C:/Work/example',
-          count: 3,
-          isRestoringRepos: false,
-          onOpenRepoTab,
-          onOpenFolder,
-          onCloneByUrl,
+        createElement(I18nProvider, {
+          language: 'de',
+          children: createElement(LocalReposSidebarContent, {
+            activeRepo: 'C:/Work/example',
+            count: 3,
+            isRestoringRepos: false,
+            onOpenRepoTab,
+            onOpenFolder,
+            onCloneByUrl,
+          }),
         }),
       ),
     );
@@ -55,13 +59,16 @@ describe('compact local repository sidebar', () => {
   it('does not show an empty repository message during restoration', async () => {
     await act(async () =>
       root.render(
-        createElement(LocalReposSidebarContent, {
-          activeRepo: null,
-          count: 0,
-          isRestoringRepos: true,
-          onOpenRepoTab: vi.fn(),
-          onOpenFolder: vi.fn(),
-          onCloneByUrl: vi.fn(),
+        createElement(I18nProvider, {
+          language: 'de',
+          children: createElement(LocalReposSidebarContent, {
+            activeRepo: null,
+            count: 0,
+            isRestoringRepos: true,
+            onOpenRepoTab: vi.fn(),
+            onOpenFolder: vi.fn(),
+            onCloneByUrl: vi.fn(),
+          }),
         }),
       ),
     );

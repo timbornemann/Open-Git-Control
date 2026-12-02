@@ -85,7 +85,7 @@ export const useCommitGraphGitActions = ({
           });
           return;
         }
-        setToast({ msg: result.error || 'Unbekannter Fehler', isError: true });
+        setToast({ msg: result.error || t('ui.useCommitGraphGitActions.unbekannterFehler'), isError: true });
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : String(error || '');
         const mergeInProgress = isMergeInProgressError(message);

@@ -9,7 +9,7 @@ import { untrackBlockText, untrackErrorText, untrackPhaseText, untrackScopeText 
 import './untrackFiles.css';
 
 export function UntrackFilesDialog({ model }: { model: ReturnType<typeof useUntrackFiles> }) {
-  const { tr } = useI18n();
+  const { t } = useI18n();
   const [focusRequest, setFocusRequest] = useState<{ index: number; id: number; planId: string }>();
   const { inspection, selected, busy, result } = model;
   const candidates = inspection?.candidates ?? [];
@@ -19,51 +19,37 @@ export function UntrackFilesDialog({ model }: { model: ReturnType<typeof useUntr
   return (
     <DialogFrame
       open={model.visible}
-      title={tr('Aus Versionierung entfernen', 'Stop tracking files')}
+      title={t('ui.untrackFilesDialog.stopTrackingFiles')}
       onClose={model.close}
       onConfirm={result ? undefined : () => void model.execute()}
       confirmDisabled={Boolean(busy) || !inspection || !selected.size}
-      confirmLabel={tr(`${selected.size} Dateien aus Versionierung entfernen`, `Stop tracking ${selected.size} files`)}
-      secondaryActionLabel={tr('Erneut prüfen', 'Inspect again')}
+      confirmLabel={t('ui.untrackFilesDialog.stopTrackingSelectedCountFiles', { selectedCount: selected.size })}
+      secondaryActionLabel={t('ui.untrackFilesDialog.inspectAgain')}
       onSecondaryAction={!busy && !result ? model.refresh : undefined}
-      cancelLabel={model.cancelling ? tr('Wird abgebrochen …', 'Cancelling …') : busy === 'execute' ? tr('Abbrechen', 'Cancel') : tr('Schließen', 'Close')}
+      cancelLabel={model.cancelling ? t('ui.untrackFilesDialog.cancelling') : busy === 'execute' ? t('ui.common.cancel') : t('ui.common.close')}
       closeOnBackdrop={!busy}
     >
-      <p className="dialog-message">
-        {tr('Lokale Dateien bleiben erhalten. .gitignore wird nicht verändert.', 'Local files are kept. .gitignore is not changed.')}
-      </p>
+      <p className="dialog-message">{t('ui.untrackFilesDialog.localFilesAreKeptGitignoreIsNot')}</p>
       {busy && (
         <p className="untrack-progress" role="status">
           <Loader2 size={16} className="untrack-spinner" />
-          {model.cancelling
-            ? tr('Abbruch und tatsächlichen Zustand prüfen …', 'Cancelling and checking the actual outcome …')
-            : untrackPhaseText(model.phase, tr)}
+          {model.cancelling ? t('ui.untrackFilesDialog.cancellingAndCheckingTheActualOutcome') : untrackPhaseText(model.phase, t)}
         </p>
       )}
       {model.error && (
         <p role="alert" className="untrack-error">
-          {untrackErrorText(model.error, tr)}
+          {untrackErrorText(model.error, t)}
         </p>
       )}
       {result ? (
         <div role="status">
-          <p>
-            {tr(
-              `${result.length} Dateien aus der Versionierung entfernt. Lokale Inhalte wurden beibehalten.`,
-              `Stopped tracking ${result.length} files. Local contents were kept.`,
-            )}
-          </p>
-          <p className="dialog-impact">
-            {tr(
-              'Bei bereits committeten Dateien ist die Entfernung jetzt gestagt. Erst ein Commit übernimmt sie in die Historie.',
-              'For previously committed files, the removal is now staged. Commit it to record it in history.',
-            )}
-          </p>
+          <p>{t('ui.untrackFilesDialog.stoppedTrackingResultCountFilesLocalContentsWere', { resultCount: result.length })}</p>
+          <p className="dialog-impact">{t('ui.untrackFilesDialog.forPreviouslyCommittedFilesTheRemovalIs')}</p>
         </div>
       ) : inspection ? (
         <>
           <label className="dialog-field">
-            <span>{tr('Umfang', 'Scope')}</span>
+            <span>{t('ui.untrackFilesDialog.scope')}</span>
             <select
               value={model.scope}
               disabled={Boolean(busy)}
@@ -74,23 +60,16 @@ export function UntrackFilesDialog({ model }: { model: ReturnType<typeof useUntr
             >
               {inspection.scopes.map((option) => (
                 <option key={option.kind} value={option.kind}>
-                  {untrackScopeText(option, tr)}
+                  {untrackScopeText(option, t)}
                 </option>
               ))}
             </select>
           </label>
-          {model.scope !== 'file' && (
-            <p className="dialog-impact">
-              {tr(
-                'Nur bereits ignorierte Dateien sind vorausgewählt. Weitere Dateien können einzeln ausgewählt werden.',
-                'Only files already ignored are preselected. You can select other files individually.',
-              )}
-            </p>
-          )}
+          {model.scope !== 'file' && <p className="dialog-impact">{t('ui.untrackFilesDialog.onlyFilesAlreadyIgnoredArePreselectedYou')}</p>}
           <div
             className="untrack-files"
             role="group"
-            aria-label={tr('Versionierte Dateien', 'Tracked files')}
+            aria-label={t('ui.untrackFilesDialog.trackedFiles')}
             onKeyDown={(event) => {
               const input = (event.target as HTMLElement).closest<HTMLInputElement>('input[data-untrack-index]');
               if (!input || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
@@ -116,10 +95,10 @@ export function UntrackFilesDialog({ model }: { model: ReturnType<typeof useUntr
               getKey={(candidate) => candidate.id}
               renderItem={(candidate, index) => {
                 const description = candidate.blocked
-                  ? untrackBlockText(candidate.blocked, tr)
+                  ? untrackBlockText(candidate.blocked, t)
                   : candidate.ignored
-                    ? tr('Ignoriert', 'Ignored')
-                    : tr('Nicht ignoriert · erscheint danach als unversioniert', 'Not ignored · will appear as untracked');
+                    ? t('ui.untrackFilesDialog.ignored')
+                    : t('ui.untrackFilesDialog.notIgnoredWillAppearAsUntracked');
                 return (
                   <label className={`untrack-file${candidate.blocked ? ' untrack-file--blocked' : ''}`} title={`${candidate.path}\n${description}`}>
                     <input
@@ -142,28 +121,16 @@ export function UntrackFilesDialog({ model }: { model: ReturnType<typeof useUntr
               }}
             />
           </div>
-          {!candidates.length && <p>{tr('Keine versionierten Dateien in diesem Umfang.', 'No tracked files in this scope.')}</p>}
+          {!candidates.length && <p>{t('ui.untrackFilesDialog.noTrackedFilesInThisScope')}</p>}
           <div className="dialog-impact" aria-live="polite">
-            <strong>{tr(`${selected.size} von ${candidates.length} Dateien ausgewählt`, `${selected.size} of ${candidates.length} files selected`)}</strong>
+            <strong>
+              {t('ui.untrackFilesDialog.selectedCountOfCandidatesCountFilesSelected', { selectedCount: selected.size, candidatesCount: candidates.length })}
+            </strong>
             {chosen.length > added && (
-              <span>
-                {tr(
-                  `${chosen.length - added} bereits committete Dateien: Entfernung wird gestagt.`,
-                  `${chosen.length - added} previously committed files: removal will be staged.`,
-                )}
-              </span>
+              <span>{t('ui.untrackFilesDialog.chosenCountPreviouslyCommittedFilesRemovalWillBe', { chosenCount: chosen.length - added })}</span>
             )}
-            {added > 0 && (
-              <span>{tr(`${added} neu gestagte Dateien: werden aus dem Index genommen.`, `${added} newly staged files: will be removed from the index.`)}</span>
-            )}
-            {nonIgnored > 0 && (
-              <span className="untrack-warning">
-                {tr(
-                  `${nonIgnored} Dateien sind nicht ignoriert und können danach erneut gestagt werden.`,
-                  `${nonIgnored} files are not ignored and can be staged again afterwards.`,
-                )}
-              </span>
-            )}
+            {added > 0 && <span>{t('ui.untrackFilesDialog.addedNewlyStagedFilesWillBeRemoved', { added })}</span>}
+            {nonIgnored > 0 && <span className="untrack-warning">{t('ui.untrackFilesDialog.nonIgnoredFilesAreNotIgnoredAndCan', { nonIgnored })}</span>}
           </div>
         </>
       ) : null}

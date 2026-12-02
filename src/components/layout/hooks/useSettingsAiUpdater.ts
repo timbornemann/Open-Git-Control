@@ -6,18 +6,16 @@ import { aiClient } from '@/services/aiClient';
 import { appClient } from '@/services/appClient';
 import type { SettingsUpdateHandler } from '../settings/SettingsSectionPrimitives';
 
-type TranslateFn = (deText: string, enText: string) => string;
 type CatalogTranslateFn = (key: string, variables?: TranslationVariables) => string;
 
 type Params = {
   settings: AppSettingsDto;
   onUpdateSettings: SettingsUpdateHandler;
   t: CatalogTranslateFn;
-  tr: TranslateFn;
   onToast: (message: string, isError: boolean) => void;
 };
 
-export const useSettingsAiUpdater = ({ settings, onUpdateSettings, t, tr, onToast }: Params) => {
+export const useSettingsAiUpdater = ({ settings, onUpdateSettings, t, onToast }: Params) => {
   const [isTestingAi, setIsTestingAi] = useState(false);
   const [isLoadingModels, setIsLoadingModels] = useState(false);
   const [modelOptions, setModelOptions] = useState<string[]>([]);
@@ -115,14 +113,11 @@ export const useSettingsAiUpdater = ({ settings, onUpdateSettings, t, tr, onToas
     try {
       const result = await aiClient.testConnection();
       if (!result.success) {
-        onToast(tr(`Verbindung fehlgeschlagen: ${result.error}`, `Connection failed: ${result.error}`), true);
+        onToast(t('ui.useSettingsAiUpdater.connectionFailedError', { error: result.error }), true);
         return;
       }
       onToast(
-        tr(
-          `Verbunden: ${result.data.provider} / ${result.data.model} (${result.data.detail})`,
-          `Connected: ${result.data.provider} / ${result.data.model} (${result.data.detail})`,
-        ),
+        t('ui.useSettingsAiUpdater.connectedProviderModelDetail', { provider: result.data.provider, model: result.data.model, detail: result.data.detail }),
         false,
       );
     } catch (error: unknown) {
@@ -141,14 +136,14 @@ export const useSettingsAiUpdater = ({ settings, onUpdateSettings, t, tr, onToas
       const result = await aiClient.listModels();
       if (!isCurrent()) return;
       if (!result.success) {
-        onToast(tr(`Modelle konnten nicht geladen werden: ${result.error}`, `Could not load models: ${result.error}`), true);
+        onToast(t('ui.useSettingsAiUpdater.couldNotLoadModelsError', { error: result.error }), true);
         return;
       }
       setModelOptions(result.data);
       if (!selectedModel && result.data.length > 0) {
         await setSelectedModel(result.data[0]);
       }
-      onToast(tr(`${result.data.length} Modell(e) geladen.`, `${result.data.length} model(s) loaded.`), false);
+      onToast(t('ui.useSettingsAiUpdater.dataCountModelSLoaded', { dataCount: result.data.length }), false);
     } catch (error: unknown) {
       if (!isCurrent()) return;
       onToast(error instanceof Error ? error.message : t('generated.components.layout.hooks.usesettingsaiupdater.could_not_load_models_c6582ed1'), true);
@@ -242,7 +237,7 @@ export const useSettingsAiUpdater = ({ settings, onUpdateSettings, t, tr, onToas
       active = false;
       unsubscribe();
     };
-  }, [onToast, t, tr]);
+  }, [onToast, t]);
 
   return {
     isTestingAi,

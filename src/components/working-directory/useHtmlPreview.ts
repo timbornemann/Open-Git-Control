@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gitClient } from '@/services/gitClient';
 import { buildHtmlPreviewUrl } from '@/shared/htmlPreviewSecurity';
@@ -17,6 +18,7 @@ export const useHtmlPreview = ({
   source = 'unstaged',
   commitHash,
 }: { html: string; isActive: boolean } & RepositoryFileContextDto) => {
+  const { t } = useI18n();
   const [htmlPreview, setHtmlPreview] = useState<HtmlPreviewState>(EMPTY_HTML_PREVIEW);
   const requestGenerationRef = useRef(0);
 
@@ -56,13 +58,17 @@ export const useHtmlPreview = ({
         if (isCurrentRequest()) {
           setHtmlPreview({
             loading: false,
-            error: missing.length ? `Assets unavailable in this version: ${missing.join(', ')}` : null,
+            error: missing.length ? t('ui.useHtmlPreview.assetsUnavailableInThisVersionMissing', { missing: missing.join(', ') }) : null,
             url: buildHtmlPreviewUrl(buildSandboxedHtmlPreviewDocument(html, path, assetContent)),
           });
         }
       } catch (previewError: unknown) {
         if (isCurrentRequest()) {
-          setHtmlPreview({ loading: false, error: previewError instanceof Error ? previewError.message : 'Could not prepare HTML preview.', url: '' });
+          setHtmlPreview({
+            loading: false,
+            error: previewError instanceof Error ? previewError.message : t('ui.useHtmlPreview.couldNotPrepareHtmlPreview'),
+            url: '',
+          });
         }
       }
     };
@@ -71,7 +77,7 @@ export const useHtmlPreview = ({
     return () => {
       if (requestGenerationRef.current === requestGeneration) requestGenerationRef.current += 1;
     };
-  }, [html, isActive, path, repoPath, source, commitHash]);
+  }, [html, isActive, path, repoPath, source, commitHash, t]);
 
   return htmlPreview;
 };

@@ -1,11 +1,9 @@
+import type { CatalogTranslateFn } from '@/i18n';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
 import { gitClient } from '@/services/gitClient';
 import type { GitMergeMode } from '@/types/git';
 import type { GraphNode } from '@/utils/graphLayout';
 import { CommitContextMenu, type ContextMenuPlacement, type ContextMenuState, type MenuAction, type MergeContextPayload } from './CommitContextMenu';
-
-type TranslateFn = (key: string) => string;
-type TranslateFallbackFn = (deText: string, enText: string) => string;
 
 type CommitGraphContextMenuLayerProps = {
   contextMenu: ContextMenuState | null;
@@ -20,8 +18,7 @@ type CommitGraphContextMenuLayerProps = {
   runGitAction: (args: string[], successMsg: string) => Promise<void> | void;
   setConfirmDialog: (value: ConfirmDialogState | null) => void;
   onMergeBranch?: (branchName: string, mode: GitMergeMode) => void;
-  t: TranslateFn;
-  tr: TranslateFallbackFn;
+  t: CatalogTranslateFn;
 };
 
 export const CommitGraphContextMenuLayer = ({
@@ -38,7 +35,6 @@ export const CommitGraphContextMenuLayer = ({
   setConfirmDialog,
   onMergeBranch,
   t,
-  tr,
 }: CommitGraphContextMenuLayerProps) => {
   if (!contextMenu) return null;
 
@@ -71,7 +67,7 @@ export const CommitGraphContextMenuLayer = ({
           consequences: t('generated.components.commit_graph.commitgraph.if_conflicts_occur_resolve_them_in_the_working_tree_and_54357bae'),
           confirmLabel: t('generated.components.commit_graph.commitgraph.start_merge_516b5e37'),
           onConfirm: async () => {
-            await runGitAction(gitClient.buildMergeBranchArgs(hash), tr(`Merge von ${shortHash} abgeschlossen.`, `Merge of ${shortHash} completed.`));
+            await runGitAction(gitClient.buildMergeBranchArgs(hash), t('ui.commitGraphContextMenuLayer.mergeOfShortHashCompleted', { shortHash }));
           },
         });
       }}
@@ -80,7 +76,6 @@ export const CommitGraphContextMenuLayer = ({
         onMergeBranch?.(branchRef, 'default');
       }}
       t={t}
-      tr={tr}
     />
   );
 };

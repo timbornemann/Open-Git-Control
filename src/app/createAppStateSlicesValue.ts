@@ -1,3 +1,4 @@
+import type { CatalogTranslateFn } from '@/i18n';
 import type { Dispatch, SetStateAction } from 'react';
 import type { SettingsTabId } from '@/app/state/contracts';
 import type { useAppState } from '@/components/layout/useAppState';
@@ -9,22 +10,19 @@ import type {
   UIContextValue,
   WorkflowContextValue,
 } from '@/contexts/AppStateContext';
-import type { TranslationVariables } from '@/i18n';
 import { buildCherryPickAbortDialog, buildMergeAbortDialog, buildRebaseAbortDialog } from '@/components/staging-area/conflictAbortDialogs';
 import { gitClient } from '@/services/gitClient';
 import { requestRemoteTransfer } from '@/components/hosting/remoteTransferDialogState';
 import { requestWorkingDirectoryNavigation } from '@/components/working-directory/workingDirectoryNavigationGuard';
 
 type AppState = ReturnType<typeof useAppState>;
-type Translate = (key: string, variables?: TranslationVariables) => string;
 
 type CreateAppStateSlicesValueParams = {
   state: AppState;
   settingsTab: SettingsTabId;
   setSettingsTab: Dispatch<SetStateAction<SettingsTabId>>;
   resetLayout: () => void;
-  t: Translate;
-  tr: (deText: string, enText: string) => string;
+  t: CatalogTranslateFn;
   uiState: AppStateUIState;
 };
 
@@ -35,7 +33,7 @@ const createSettingsSlice = (state: AppState, settingsTab: SettingsTabId, setSet
   onSelectSettingsTab: setSettingsTab,
 });
 
-const createRepositorySlice = (state: AppState, tr: (deText: string, enText: string) => string): RepositoryContextValue => ({
+const createRepositorySlice = (state: AppState, t: CatalogTranslateFn): RepositoryContextValue => ({
   activeRepo: state.activeRepo,
   openRepos: state.openRepos,
   isRestoringRepos: state.isRestoringRepos,
@@ -56,7 +54,7 @@ const createRepositorySlice = (state: AppState, tr: (deText: string, enText: str
   isCreatingBranch: state.isCreatingBranch,
   onSetCreatingBranch: state.setIsCreatingBranch,
   onCreateBranch: state.handleCreateBranch,
-  onCheckoutBranch: (name) => state.runGitCommand(gitClient.buildCheckoutBranchArgs(name), tr(`Ausgecheckt: ${name}`, `Checked out: ${name}`)),
+  onCheckoutBranch: (name) => state.runGitCommand(gitClient.buildCheckoutBranchArgs(name), t('ui.createAppStateSlicesValue.checkedOutName', { name })),
   onSetBranchContextMenu: state.setBranchContextMenu,
   tags: state.tags,
   tagConflicts: state.tagConflicts,
@@ -97,7 +95,7 @@ const createRepositorySlice = (state: AppState, tr: (deText: string, enText: str
   },
 });
 
-const createWorkflowSlice = (state: AppState, t: Translate, tr: (deText: string, enText: string) => string): WorkflowContextValue => ({
+const createWorkflowSlice = (state: AppState, t: CatalogTranslateFn): WorkflowContextValue => ({
   isGitActionRunning: state.isGitActionRunning,
   activeGitActionLabel: state.activeGitActionLabel,
   runGitCommand: state.runGitCommand,
@@ -128,7 +126,7 @@ const createWorkflowSlice = (state: AppState, t: Translate, tr: (deText: string,
     if (!branch) return;
     void state.runGitCommand(
       gitClient.buildPushCurrentBranchArgs({ remote: 'origin', ref: branch, setUpstream: true }),
-      tr(`Branch "${branch}" gepusht & Upstream gesetzt.`, `Pushed "${branch}" & set upstream.`),
+      t('ui.createAppStateSlicesValue.pushedBranchSetUpstream', { branch }),
       'Push -u...',
     );
   },
@@ -251,12 +249,11 @@ export const createAppStateSlicesValue = ({
   setSettingsTab,
   resetLayout,
   t,
-  tr,
   uiState,
 }: CreateAppStateSlicesValueParams): AppStateSlicesValue => ({
   settings: createSettingsSlice(state, settingsTab, setSettingsTab),
-  repository: createRepositorySlice(state, tr),
-  workflow: createWorkflowSlice(state, t, tr),
+  repository: createRepositorySlice(state, t),
+  workflow: createWorkflowSlice(state, t),
   ui: createUiSlice({
     state,
     resetLayout,

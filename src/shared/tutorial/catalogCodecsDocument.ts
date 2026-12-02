@@ -1,3 +1,4 @@
+import { nativeText } from '../nativeTranslation';
 import { withTextViewSteps } from './fileTextViewSteps';
 import type { TutorialChapter, TutorialText, ToolExample } from './types';
 import { BASE64_DECODE_ERROR, URL_DECODE_ERROR } from '../fileCodecMessages';
@@ -213,8 +214,8 @@ export const TUTORIAL_CODECS_DOCUMENT: TutorialChapter = {
       { prepare: p() },
     ),
     ...operations.flatMap(operationSteps),
-    ...errorSteps('bad-base64', 'invalid-base64', 'base64-decode', BASE64_DECODE_ERROR),
-    ...errorSteps('bad-url', 'invalid-url', 'url-decode', URL_DECODE_ERROR),
+    ...errorSteps('bad-base64', 'invalid-base64', 'base64-decode', [nativeText('de', BASE64_DECODE_ERROR), nativeText('en', BASE64_DECODE_ERROR)]),
+    ...errorSteps('bad-url', 'invalid-url', 'url-decode', [nativeText('de', URL_DECODE_ERROR), nativeText('en', URL_DECODE_ERROR)]),
     s(
       'close',
       ['Schließe die Textdatei', 'Close the text file'],
