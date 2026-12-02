@@ -552,7 +552,7 @@
       "description": "Local API for repository todos, project planning, and agent tools."
     },
     "help": {
-      "language": "en",
+      "exampleToken": "<TOKEN>",
       "title": "Open-Git-Control Planning API",
       "rest": "REST endpoints",
       "method": "Method",

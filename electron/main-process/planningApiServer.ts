@@ -1,4 +1,4 @@
-import { nativeMessage } from './nativeMessage';
+import { nativeMessage, readNativeLanguage } from './nativeMessage';
 import { PLANNER_PRIORITIES, PLANNER_STATUSES } from './projectPlannerStore';
 import { AUTH_HEADER_NAME, ApiError, SERVER_NAME } from './planningApiTypes';
 import type { PlanningApiServerHandle, JsonObject, PlanningApiServerOptions, RequestContext } from './planningApiTypes';
@@ -143,8 +143,10 @@ const helpText = (key: string, code: Record<string, string> = {}): string =>
     Object.hasOwn(code, name) ? `<code>${escapeHtml(code[name])}</code>` : placeholder,
   );
 
-const apiIndex = (baseUrl: string): string => `<!doctype html>
-<html lang="${helpText('language')}">
+const apiIndex = (baseUrl: string): string => {
+  const exampleToken = nativeMessage('planner.help.exampleToken');
+  return `<!doctype html>
+<html lang="${readNativeLanguage()}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -167,7 +169,7 @@ const apiIndex = (baseUrl: string): string => `<!doctype html>
 <main>
   <h1>${helpText('title')}</h1>
   <p>${helpText('intro', { apiUrl: `${baseUrl}/api/`, mcpUrl: `${baseUrl}/mcp` })}</p>
-  <p>${helpText('auth', { header: `${AUTH_HEADER_NAME}: <TOKEN>`, bearer: 'Authorization: Bearer <TOKEN>' })}</p>
+  <p>${helpText('auth', { header: `${AUTH_HEADER_NAME}: ${exampleToken}`, bearer: `Authorization: Bearer ${exampleToken}` })}</p>
 
   <h2>${helpText('rest')}</h2>
   <table>
@@ -190,10 +192,11 @@ const apiIndex = (baseUrl: string): string => `<!doctype html>
 
   <h2>${helpText('rpc')}</h2>
   <p>${helpText('rpcHelp', { endpoint: '/mcp', initialize: 'initialize', list: 'tools/list', call: 'tools/call' })}</p>
-  <pre>curl -X POST "${baseUrl}/mcp" -H "${AUTH_HEADER_NAME}: &lt;TOKEN&gt;" -H "content-type: application/json" -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"</pre>
+  <pre>curl -X POST "${baseUrl}/mcp" -H "${AUTH_HEADER_NAME}: ${escapeHtml(exampleToken)}" -H "content-type: application/json" -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"</pre>
 </main>
 </body>
 </html>`;
+};
 
 const openApiSpec = (baseUrl: string): JsonObject => ({
   openapi: '3.1.0',

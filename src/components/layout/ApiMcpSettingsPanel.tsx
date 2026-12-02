@@ -144,7 +144,7 @@ export const ApiMcpSettingsPanel: React.FC<ApiMcpSettingsPanelProps> = ({ aiSett
   const apiPort = String(apiInfo?.port || apiInfo?.preferredPort || 2990);
   const authHeaderName = apiInfo?.authHeaderName || 'x-open-git-control-token';
   const authToken = apiInfo?.authToken || null;
-  const authHeader = `-H "${authHeaderName}: ${authToken || '<TOKEN>'}"`;
+  const authHeader = `-H "${authHeaderName}: ${authToken || t('native.planner.help.exampleToken')}"`;
   const authTokenSource = apiInfo?.authTokenSource || 'session';
   const authTokenSourceLabel =
     authTokenSource === 'environment'

@@ -551,7 +551,7 @@
       "description": "Lokale API für Repository-Aufgaben, Projektplanung und Agentenwerkzeuge."
     },
     "help": {
-      "language": "de",
+      "exampleToken": "<TOKEN>",
       "title": "Planungs-API von Open-Git-Control",
       "rest": "REST-Endpunkte",
       "method": "Methode",

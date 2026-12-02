@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { readNativeLanguage, rememberNativeLanguage } from '../settingsFile';
 import { createPlannerItem } from '../projectPlannerStore';
 
 const { getPathMock } = vi.hoisted(() => ({
@@ -51,7 +52,7 @@ describe('planningApiServer', () => {
     fs.rmSync(tempDirectory, { recursive: true, force: true });
   });
 
-  it('serves API metadata and documentation endpoints', async () => {
+  it('serves API health and OpenAPI metadata', async () => {
     const health = await requestJson('/api/health');
     expect(health).toMatchObject({
       success: true,
@@ -63,16 +64,26 @@ describe('planningApiServer', () => {
     expect(health.data.statuses).toContain('bug');
     expect(health.data.priorities).toEqual(['low', 'medium', 'high', 'urgent']);
 
-    const docsResponse = await fetch(`${server!.url}/api/`);
-    expect(docsResponse.headers.get('content-type')).toContain('text/html');
-    const docsHtml = await docsResponse.text();
-    expect(docsHtml).toContain('Open-Git-Control Planning API');
-    expect(docsHtml).not.toContain('/api/git/');
-
     const openApi = await requestJson('/api/openapi.json');
     expect(openApi.data.paths['/todos/{todoId}/move']).toBeTruthy();
     expect(openApi.data.paths['/git/status']).toBeUndefined();
     expect(openApi.data.components.securitySchemes.openGitControlToken.name).toBe(server!.authHeaderName);
+  });
+
+  it.each(['de', 'en'] as const)('serves the API help document in %s', async (language) => {
+    const originalLanguage = readNativeLanguage();
+    try {
+      rememberNativeLanguage(language);
+      const response = await fetch(`${server!.url}/api/`);
+      expect(response.headers.get('content-type')).toContain('text/html');
+      const html = await response.text();
+      expect(html).toContain(`<html lang="${language}">`);
+      expect(html).toContain(language === 'de' ? 'Lokale API' : 'Open-Git-Control Planning API');
+      expect(html).toContain('Authorization: Bearer &lt;TOKEN&gt;');
+      expect(html).not.toContain('/api/git/');
+    } finally {
+      rememberNativeLanguage(originalLanguage);
+    }
   });
 
   it('requires a token for protected API and MCP routes', async () => {
