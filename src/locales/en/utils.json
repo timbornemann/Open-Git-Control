@@ -65,7 +65,11 @@
     "exampleTitle": "Shape of one step (adapt commands and optional platform fields to the inspected project)",
     "templateTitle": "Empty, complete template for the target file",
     "exampleTag": "step_example",
-    "templateTag": "empty_template"
+    "templateTag": "empty_template",
+    "stepLabel": "Readable step label",
+    "windowsCommand": "project command for Windows",
+    "macosCommand": "project command for macOS",
+    "linuxCommand": "project command for Linux"
   },
   "gitFailure": {
     "protected-branch": "This primary branch is protected from local deletion. You can still switch to it and update it.",
@@ -83,7 +87,8 @@
     "diverged": "The local branch and server history differ. Fetch the changes and review a merge or rebase before pushing again.",
     "locked": "A Git lock blocks the operation. Wait for running Git processes or close them, then retry; locks owned by other processes are preserved.",
     "repository": "The local repository is unavailable. Check its location in the repository list.",
-    "unknown": "Git could not complete the operation. The technical details contain the reported reason."
+    "unknown": "Git could not complete the operation. The technical details contain the reported reason.",
+    "unavailableDiagnostic": "Repository is no longer available (moved, deleted, or not a Git repo)."
   },
   "mergeMode": {
     "noFf": {
@@ -140,7 +145,9 @@
     "finished": "Finished:",
     "exitCode": "Exit code:",
     "runMessage": "Run message:",
-    "availableStepOutput": "Available step output:"
+    "availableStepOutput": "Available step output:",
+    "shell": "Shell: {shell}",
+    "parser": "Parser: {parser}"
   },
   "releaseHints": {
     "grouped": "Group changes into clear sections like Added, Changed, Fixed.",
@@ -161,5 +168,88 @@
       "title": "feat(git): show transfer progress phases",
       "description": "Shows Receiving and Resolving as separate progress phases."
     }
+  },
+  "errors": {
+    "queryRequired": "Search text is required.",
+    "queryLong": "Search text cannot exceed {limit} characters.",
+    "queryLines": "Search text must be a single line.",
+    "replacementLong": "Replacement text cannot exceed {limit} characters.",
+    "replacementCharacter": "Replacement text contains an invalid character.",
+    "invalidSearchResult": "The selected search result is invalid.",
+    "missingSearchResult": "The selected search result is no longer available. Search again.",
+    "changedSearchResult": "The file changed and the selected result is no longer available. Search again.",
+    "allowlistNul": "Secret-scan allowlist cannot contain NUL characters.",
+    "allowlistPath": "Empty path rule on allowlist line {lineNumber}.",
+    "allowlistRegex": "Empty regex rule on allowlist line {lineNumber}.",
+    "allowlistInvalidRegex": "Invalid regex rule on allowlist line {lineNumber}.",
+    "branchPatterns": "Invalid branch protection patterns.",
+    "branchPattern": "Invalid branch protection pattern.",
+    "rebaseEmpty": "Rebase todo list is empty.",
+    "rebaseLimit": "Rebase todo list must not contain more than {limit} lines.",
+    "rebaseLine": "Invalid rebase todo line {line}.",
+    "rebaseUnsupported": "Unsupported rebase todo instruction on line {line}.",
+    "rebaseReword": "Reword instruction on line {line} requires a replacement subject.",
+    "releaseInstructions": "Release-note instructions must be text with at most {limit} characters.",
+    "diffSelection": "Invalid diff line selection.",
+    "remoteSelection": "A transfer needs a complete remote selection.",
+    "remoteMissing": "The selected remote no longer exists.",
+    "remoteUrl": "The selected remote has no transfer URL.",
+    "imageInvalid": "Invalid repository image.",
+    "imageDimensions": "Repository image dimensions are too large.",
+    "imagePreview": "Image preview could not be generated.",
+    "jsonComment": "Invalid JSON/JSONC: unterminated block comment.",
+    "jsonInvalid": "Invalid JSON/JSONC: {detail}",
+    "markdownSize": "Markdown preview exceeds the 16 MiB size limit.",
+    "htmlSize": "HTML preview exceeds the 16 MiB size limit.",
+    "htmlAssets": "HTML preview exceeds the {limit} asset limit.",
+    "markdownAssets": "Markdown preview exceeds the {limit} asset limit.",
+    "unknownLicense": "Unknown license template.",
+    "apacheNotice": "The Apache application notice could not be found in the bundled license text.",
+    "gnuNotice": "The GNU application notice could not be found in the bundled license text."
+  },
+  "preview": {
+    "missingImage": "Asset unavailable in this version: {source}"
+  },
+  "license": {
+    "readme": "# {title}\n\nWelcome to **{title}**.\n\nThis repository was initialized with [Open Git Control](https://github.com/timbornemann/Open-Git-Control), a desktop app for organizing and controlling Git repositories.\n\n## Getting started\n\n- Describe the goal of this project.\n- Add installation and development instructions.\n- Document important decisions and contribution guidelines.\n\n## License\n\nAdd a license that fits this project before publishing it.\n",
+    "defaultTitle": "My Project",
+    "none": "No license",
+    "copyrightHolder": "A copyright holder is required for the selected license.",
+    "programName": "A program name is required for the selected license.",
+    "programDescription": "A program description is required for the selected license."
+  },
+  "programLabels": {
+    "py": "Python launcher (py)",
+    "gradlew": "Gradle wrapper"
+  },
+  "jsonSchemaIssue": {
+    "type": "must be {type}",
+    "additionalProperties": "must NOT have additional properties",
+    "unevaluatedProperties": "must NOT have unevaluated properties",
+    "required": "must have required property '{missingProperty}'",
+    "comparison": "must be {comparison} {limit}",
+    "multipleOf": "must be multiple of {multipleOf}",
+    "enum": "must be equal to one of the allowed values",
+    "const": "must be equal to constant",
+    "pattern": "must match pattern \"{pattern}\"",
+    "format": "must match format \"{format}\"",
+    "minLength": "must NOT have fewer than {limit} characters",
+    "maxLength": "must NOT have more than {limit} characters",
+    "minItems": "must NOT have fewer than {limit} items",
+    "maxItems": "must NOT have more than {limit} items",
+    "minProperties": "must NOT have fewer than {limit} properties",
+    "maxProperties": "must NOT have more than {limit} properties",
+    "uniqueItems": "must NOT have duplicate items (items ## {j} and {i} are identical)",
+    "oneOf": "must match exactly one schema in oneOf",
+    "anyOf": "must match a schema in anyOf",
+    "not": "must NOT be valid",
+    "if": "must match \"{failingKeyword}\" schema",
+    "propertyNames": "property name must be valid",
+    "contains": "the number of valid items must be at least {minContains}",
+    "containsRange": "the number of valid items must be between {minContains} and {maxContains}",
+    "dependency": "must have property {deps} when property {property} is present",
+    "dependencies": "must have properties {deps} when property {property} is present",
+    "falseSchema": "boolean schema is false",
+    "location": "{path}: {detail}"
   }
 }

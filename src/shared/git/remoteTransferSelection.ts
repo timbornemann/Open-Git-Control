@@ -1,3 +1,4 @@
+import { UtilityError } from '../utilityMessages';
 import type { RepositoryEndpoint } from '../../types/hostingDtos';
 import type { GitRemoteSnapshotDto, RemotePreferences, RemoteSelectionMode, RemoteSelectionSnapshot, RemoteTransferAction } from '../../types/remoteTransfers';
 
@@ -78,16 +79,15 @@ export function createRemoteSelectionSnapshot(
   preferences: RemotePreferences,
   names: string[],
 ): RemoteSelectionSnapshot {
-  if (!names.length || new Set(names).size !== names.length || (action !== 'push' && names.length !== 1))
-    throw new Error('A transfer needs a complete remote selection.');
+  if (!names.length || new Set(names).size !== names.length || (action !== 'push' && names.length !== 1)) throw new UtilityError('errors.remoteSelection');
   return {
     remotes: [...names]
       .sort((a, b) => a.localeCompare(b))
       .map((name) => {
         const remote = snapshot.remotes.find((candidate) => candidate.name === name);
-        if (!remote) throw new Error('The selected remote no longer exists.');
+        if (!remote) throw new UtilityError('errors.remoteMissing');
         const urls = action === 'push' ? remote.pushUrls : remote.fetchUrls;
-        if (!urls.length) throw new Error('The selected remote has no transfer URL.');
+        if (!urls.length) throw new UtilityError('errors.remoteUrl');
         const bindings = (preferences.bindings ?? [])
           .filter((binding) => binding.remoteName === name && urls.includes(binding.url))
           .map(bindingIdentity)

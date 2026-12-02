@@ -1,3 +1,5 @@
+import { DEFAULT_LANGUAGE, type AppLanguage } from './languages';
+import { utilityText, UtilityError } from './utilityMessages';
 import { BUNDLED_LICENSES, type BundledLicenseId } from './generated/bundledLicenseTexts';
 
 export const LICENSE_TEMPLATE_IDS = ['none', ...BUNDLED_LICENSES.map((license) => license.id)] as const;
@@ -44,7 +46,7 @@ export const getLicenseTemplateRequirements = (license: LicenseTemplateId): Lice
 export const licenseTemplateRequiresCopyrightHolder = (license: LicenseTemplateId): boolean => getLicenseTemplateRequirements(license).requiresCopyrightHolder;
 
 export const LICENSE_TEMPLATE_OPTIONS: Array<{ value: LicenseTemplateId; label: string }> = [
-  { value: 'none', label: 'No license' },
+  { value: 'none', label: utilityText(DEFAULT_LANGUAGE, 'license.none') },
   ...BUNDLED_LICENSES.map(({ id, label }) => ({ value: id, label })),
 ];
 
@@ -59,19 +61,19 @@ const fillOfficialCopyrightPlaceholders = (text: string, year: number, holder: s
 
 const getTemplate = (license: Exclude<LicenseTemplateId, 'none'>) => {
   const template = BUNDLED_LICENSES.find((candidate) => candidate.id === license);
-  if (!template) throw new Error('Unknown license template.');
+  if (!template) throw new UtilityError('errors.unknownLicense');
   return template;
 };
 
-const requireValue = (value: string | undefined, field: 'copyright holder' | 'program name' | 'program description'): string => {
+const requireValue = (value: string | undefined, field: 'copyrightHolder' | 'programName' | 'programDescription'): string => {
   const trimmed = value?.trim() || '';
-  if (!trimmed) throw new Error(`A ${field} is required for the selected license.`);
+  if (!trimmed) throw new UtilityError('license.' + field);
   return trimmed;
 };
 
 const buildApacheApplicationNotice = (text: string, year: number, holder: string): string => {
   const noticeStart = text.indexOf('Copyright [yyyy] [name of copyright owner]');
-  if (noticeStart < 0) throw new Error('The Apache application notice could not be found in the bundled license text.');
+  if (noticeStart < 0) throw new UtilityError('errors.apacheNotice');
   return text.slice(noticeStart).replaceAll('[yyyy]', String(year)).replaceAll('[name of copyright owner]', holder);
 };
 
@@ -86,7 +88,7 @@ const buildGnuApplicationNotice = (
   const noticeStart = text.indexOf('     This program');
   const noticeEndMarker = license === 'GPL-2.0-only' ? ' Also add information on how to contact you' : '\n\nAlso add information on how to contact you';
   const noticeEnd = text.indexOf(noticeEndMarker, noticeStart);
-  if (noticeStart < 0 || noticeEnd < 0) throw new Error('The GNU application notice could not be found in the bundled license text.');
+  if (noticeStart < 0 || noticeEnd < 0) throw new UtilityError('errors.gnuNotice');
 
   const officialNotice = text.slice(noticeStart, noticeEnd).replace(/^ {5}/gm, '').trim();
   return `${programName} — ${programDescription}\nCopyright (C) ${year} ${holder}\n\n${officialNotice}\n`;
@@ -98,7 +100,7 @@ const buildApplicationNotice = (license: Exclude<LicenseTemplateId, 'none'>, val
 
   const template = getTemplate(license);
   const year = values.year ?? new Date().getFullYear();
-  const holder = requireValue(values.copyrightHolder, 'copyright holder');
+  const holder = requireValue(values.copyrightHolder, 'copyrightHolder');
   if (license === 'Apache-2.0') return buildApacheApplicationNotice(template.text, year, holder);
 
   return buildGnuApplicationNotice(
@@ -106,15 +108,15 @@ const buildApplicationNotice = (license: Exclude<LicenseTemplateId, 'none'>, val
     template.text,
     year,
     holder,
-    requireValue(values.programName, 'program name'),
-    requireValue(values.programDescription, 'program description'),
+    requireValue(values.programName, 'programName'),
+    requireValue(values.programDescription, 'programDescription'),
   );
 };
 
 export const buildLicenseTemplate = (license: Exclude<LicenseTemplateId, 'none'>, copyrightHolder = '', year = new Date().getFullYear()): string => {
   const template = getTemplate(license);
   const requirements = getLicenseTemplateRequirements(license);
-  const holder = requirements.requiresCopyrightHolder ? requireValue(copyrightHolder, 'copyright holder') : copyrightHolder.trim();
+  const holder = requirements.requiresCopyrightHolder ? requireValue(copyrightHolder, 'copyrightHolder') : copyrightHolder.trim();
 
   return INLINE_COPYRIGHT_TEMPLATE_IDS.has(license) ? fillOfficialCopyrightPlaceholders(template.text, year, holder) : template.text;
 };
@@ -127,22 +129,7 @@ export const buildLicenseDocuments = (license: Exclude<LicenseTemplateId, 'none'
   return documents;
 };
 
-export const buildOpenGitControlReadme = (repositoryName: string): string => {
-  const title = repositoryName.replace(/[\r\n]+/g, ' ').trim() || 'My Project';
-  return `# ${title}
-
-Welcome to **${title}**.
-
-This repository was initialized with [Open Git Control](https://github.com/timbornemann/Open-Git-Control), a desktop app for organizing and controlling Git repositories.
-
-## Getting started
-
-- Describe the goal of this project.
-- Add installation and development instructions.
-- Document important decisions and contribution guidelines.
-
-## License
-
-Add a license that fits this project before publishing it.
-`;
+export const buildOpenGitControlReadme = (repositoryName: string, language: AppLanguage = DEFAULT_LANGUAGE): string => {
+  const title = repositoryName.replace(/[\r\n]+/g, ' ').trim() || utilityText(language, 'license.defaultTitle');
+  return utilityText(language, 'license.readme', { title });
 };

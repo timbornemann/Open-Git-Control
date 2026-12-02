@@ -1,3 +1,4 @@
+import { UtilityError } from '../shared/utilityMessages';
 import { resolveMarkdownPreviewAssetPath } from './markdownPreview';
 import { HTML_PREVIEW_CSP, MAX_HTML_PREVIEW_BYTES } from '@/shared/htmlPreviewSecurity';
 
@@ -117,7 +118,7 @@ export const buildSandboxedHtmlPreviewDocument = (html: string, htmlPath: string
   let bytes = new TextEncoder().encode(html).byteLength;
   const reserve = (source: string) => {
     bytes += new TextEncoder().encode(source).byteLength;
-    if (bytes > MAX_HTML_PREVIEW_BYTES) throw new Error('HTML preview exceeds the 16 MiB size limit.');
+    if (bytes > MAX_HTML_PREVIEW_BYTES) throw new UtilityError('errors.htmlSize');
   };
   reserve('');
 

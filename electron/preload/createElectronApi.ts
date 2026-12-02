@@ -29,7 +29,7 @@ import type {
   StoredRepoData,
 } from '../../src/types/preloadDtos';
 import type { PlannerItemInput, PlannerProjectInput } from '../../src/types/projectPlanner';
-import { isRepoUnavailableError, type RepoUnavailablePayload } from '../../src/shared/git/errors';
+import { isRepoUnavailableError, type RepoUnavailablePayload } from '../../src/shared/git/repoUnavailable';
 import type {
   RepositoryInitializationOptionsDto,
   TextFileEncodingDto,

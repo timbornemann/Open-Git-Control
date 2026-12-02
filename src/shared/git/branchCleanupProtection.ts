@@ -1,9 +1,10 @@
+import { UtilityError } from '../utilityMessages';
 import type { BranchCleanupPreferences } from '../ipc/branchCleanup';
 
 export const DEFAULT_CLEANUP_PROTECTION = ['main', 'master', 'develop', 'development'];
 
 export function normalizeCleanupPreferences(input: BranchCleanupPreferences): BranchCleanupPreferences {
-  if (!input || !Array.isArray(input.protectedPatterns) || input.protectedPatterns.length > 128) throw new Error('Invalid branch protection patterns.');
+  if (!input || !Array.isArray(input.protectedPatterns) || input.protectedPatterns.length > 128) throw new UtilityError('errors.branchPatterns');
   const patterns = input.protectedPatterns.map((value) => {
     if (
       typeof value !== 'string' ||
@@ -12,7 +13,7 @@ export function normalizeCleanupPreferences(input: BranchCleanupPreferences): Br
       /\s/.test(value) ||
       [...value].some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
     )
-      throw new Error('Invalid branch protection pattern.');
+      throw new UtilityError('errors.branchPattern');
     return value;
   });
   return { protectedPatterns: [...new Set([...DEFAULT_CLEANUP_PROTECTION, ...patterns])] };

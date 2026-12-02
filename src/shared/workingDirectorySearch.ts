@@ -1,3 +1,4 @@
+import { UtilityError } from './utilityMessages';
 import type { WorkingDirectorySearchMatchDto, WorkingDirectorySearchResultDto } from './ipc/contracts/git';
 
 const MAX_QUERY_LENGTH = 1_000;
@@ -7,15 +8,15 @@ const PREVIEW_CONTEXT = 70;
 
 /** Pure matching rules shared by native IO and the isolated practice provider. */
 export const asSearchQuery = (value: unknown): string => {
-  if (typeof value !== 'string' || value.length === 0) throw new Error('Search text is required.');
-  if (value.length > MAX_QUERY_LENGTH) throw new Error(`Search text cannot exceed ${MAX_QUERY_LENGTH} characters.`);
-  if (/[\r\n\0]/.test(value)) throw new Error('Search text must be a single line.');
+  if (typeof value !== 'string' || value.length === 0) throw new UtilityError('errors.queryRequired');
+  if (value.length > MAX_QUERY_LENGTH) throw new UtilityError('errors.queryLong', { limit: MAX_QUERY_LENGTH });
+  if (/[\r\n\0]/.test(value)) throw new UtilityError('errors.queryLines');
   return value;
 };
 export const asReplacement = (value: unknown): string => {
   const replacement = typeof value === 'string' ? value : String(value ?? '');
-  if (replacement.length > MAX_REPLACEMENT_LENGTH) throw new Error(`Replacement text cannot exceed ${MAX_REPLACEMENT_LENGTH} characters.`);
-  if (replacement.includes('\0')) throw new Error('Replacement text contains an invalid character.');
+  if (replacement.length > MAX_REPLACEMENT_LENGTH) throw new UtilityError('errors.replacementLong', { limit: MAX_REPLACEMENT_LENGTH });
+  if (replacement.includes('\0')) throw new UtilityError('errors.replacementCharacter');
   return replacement;
 };
 const compareText = (value: string, caseSensitive: boolean): string => (caseSensitive ? value : value.toLowerCase());
@@ -92,12 +93,12 @@ export const replaceTarget = (
   line: number,
   column: number,
 ): { text: string; count: number } => {
-  if (!Number.isSafeInteger(line) || line < 1 || !Number.isSafeInteger(column) || column < 1) throw new Error('The selected search result is invalid.');
+  if (!Number.isSafeInteger(line) || line < 1 || !Number.isSafeInteger(column) || column < 1) throw new UtilityError('errors.invalidSearchResult');
   const lineOffsets = [0];
   for (let index = 0; index < text.length; index++) if (text[index] === '\n') lineOffsets.push(index + 1);
-  if (line > lineOffsets.length) throw new Error('The selected search result is no longer available. Search again.');
+  if (line > lineOffsets.length) throw new UtilityError('errors.missingSearchResult');
   const offset = lineOffsets[line - 1] + column - 1;
   if (offset < 0 || offset + query.length > text.length || !isLiteralMatch(text.slice(offset, offset + query.length), query, caseSensitive))
-    throw new Error('The file changed and the selected result is no longer available. Search again.');
+    throw new UtilityError('errors.changedSearchResult');
   return { text: `${text.slice(0, offset)}${replacement}${text.slice(offset + query.length)}`, count: 1 };
 };

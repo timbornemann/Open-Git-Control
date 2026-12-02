@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { translateCatalog } from './catalogTranslation';
+import { localizeError, localizeUtilityError, UtilityError, utilityText } from './utilityMessages';
+import { validateSecretScanAllowlist } from './secretScanAllowlistValidation';
 import { APP_LANGUAGES, getLocale, isAppLanguage, mapLanguages, normalizeAppLanguage } from './languages';
 
 const english = {
@@ -30,5 +32,20 @@ describe('language catalogs', () => {
     expect(translateCatalog(catalogs, 'de', 'files', { files: 1 })).toBe('1 file');
     expect(translateCatalog(catalogs, 'en', 'files', { files: 0 })).toBe('0 files');
     expect(translateCatalog(catalogs, 'de', 'files', { files: 7 })).toBe('7 files');
+  });
+
+  it('can present the same validation failure in each language without changing its diagnostic', () => {
+    let failure: unknown;
+    try {
+      validateSecretScanAllowlist('# header\npath:');
+    } catch (error) {
+      failure = error;
+    }
+    expect(failure).toBeInstanceOf(UtilityError);
+    expect((failure as Error).message).toBe('Empty path rule on allowlist line 2.');
+    expect(localizeUtilityError(failure, 'de')).toBe('Leere Pfadregel in Zeile 2 der Ausnahmeliste.');
+    expect(localizeError(failure, (key, vars) => utilityText('en', key.slice('utils.'.length), vars))).toBe('Empty path rule on allowlist line 2.');
+    const external = new Error('Empty path rule on allowlist line 2.');
+    expect(localizeUtilityError(external, 'de')).toBe(external.message);
   });
 });

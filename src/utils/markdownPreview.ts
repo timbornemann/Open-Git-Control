@@ -1,3 +1,5 @@
+import { DEFAULT_LANGUAGE, type AppLanguage } from '@/shared/languages';
+import { UtilityError, utilityText } from '../shared/utilityMessages';
 import createDOMPurify from 'dompurify';
 import { Marked } from 'marked';
 import { MAX_HTML_PREVIEW_BYTES } from '@/shared/htmlPreviewSecurity';
@@ -174,11 +176,16 @@ export const collectMarkdownPreviewImageSources = (html: string): string[] => {
   return [...sources];
 };
 
-export const applyMarkdownPreviewImageDataUrls = (html: string, dataUrlsBySource: Record<string, string>, strictLocalAssets = false): string => {
+export const applyMarkdownPreviewImageDataUrls = (
+  html: string,
+  dataUrlsBySource: Record<string, string>,
+  strictLocalAssets = false,
+  language: AppLanguage = DEFAULT_LANGUAGE,
+): string => {
   if (typeof DOMParser === 'undefined') return html;
 
   let bytes = new TextEncoder().encode(html).byteLength;
-  if (bytes > MAX_HTML_PREVIEW_BYTES) throw new Error('Markdown preview exceeds the 16 MiB size limit.');
+  if (bytes > MAX_HTML_PREVIEW_BYTES) throw new UtilityError('errors.markdownSize');
 
   const document = new DOMParser().parseFromString(html, 'text/html');
   for (const image of Array.from(document.body.querySelectorAll('img[src]'))) {
@@ -186,12 +193,12 @@ export const applyMarkdownPreviewImageDataUrls = (html: string, dataUrlsBySource
     const dataUrl = dataUrlsBySource[source];
     if (typeof dataUrl === 'string' && dataUrl) {
       bytes += new TextEncoder().encode(dataUrl).byteLength;
-      if (bytes > MAX_HTML_PREVIEW_BYTES) throw new Error('Markdown preview exceeds the 16 MiB size limit.');
+      if (bytes > MAX_HTML_PREVIEW_BYTES) throw new UtilityError('errors.markdownSize');
       image.setAttribute('src', dataUrl);
       image.setAttribute('loading', 'lazy');
     } else if (strictLocalAssets && !isExternalMarkdownUrl(source)) {
       image.removeAttribute('src');
-      image.setAttribute('title', `Asset unavailable in this version: ${source}`);
+      image.setAttribute('title', utilityText(language, 'preview.missingImage', { source }));
       image.setAttribute('alt', image.getAttribute('alt') || source);
     }
     if (strictLocalAssets) image.removeAttribute('srcset');

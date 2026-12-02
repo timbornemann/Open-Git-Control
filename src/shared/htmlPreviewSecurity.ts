@@ -1,3 +1,4 @@
+import { UtilityError } from './utilityMessages';
 export const HTML_PREVIEW_SCHEME = 'ogc-html-preview';
 export const HTML_PREVIEW_BASE_URL = `${HTML_PREVIEW_SCHEME}://document/`;
 export const MAX_HTML_PREVIEW_BYTES = 16 * 1024 * 1024;
@@ -22,7 +23,7 @@ export const HTML_PREVIEW_RESPONSE_CSP = `${HTML_PREVIEW_CSP}; sandbox allow-scr
 
 export function buildHtmlPreviewUrl(document: string): string {
   if (new TextEncoder().encode(document).byteLength > MAX_HTML_PREVIEW_BYTES) {
-    throw new Error('HTML preview exceeds the 16 MiB size limit.');
+    throw new UtilityError('errors.htmlSize');
   }
   return `${HTML_PREVIEW_BASE_URL}?${new URLSearchParams({ document })}`;
 }

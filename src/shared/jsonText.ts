@@ -1,3 +1,4 @@
+import { UtilityError } from './utilityMessages';
 export const stripJsonComments = (source: string): string => {
   let result = '';
   let inString = false;
@@ -40,7 +41,7 @@ export const stripJsonComments = (source: string): string => {
         result += source[index] === '\r' || source[index] === '\n' ? source[index] : ' ';
         index += 1;
       }
-      if (!closed) throw new Error('Invalid JSON/JSONC: unterminated block comment.');
+      if (!closed) throw new UtilityError('errors.jsonComment');
       continue;
     }
     result += character;
@@ -80,9 +81,9 @@ export const normalizeAndValidateJsonc = (source: string): string => {
     JSON.parse(normalized);
     return normalized;
   } catch (error: unknown) {
-    if (error instanceof Error && error.message.startsWith('Invalid JSON/JSONC:')) throw error;
+    if (error instanceof UtilityError) throw error;
     const detail = error instanceof Error ? error.message : String(error);
-    throw new Error(`Invalid JSON/JSONC: ${detail}`);
+    throw new UtilityError('errors.jsonInvalid', { detail });
   }
 };
 

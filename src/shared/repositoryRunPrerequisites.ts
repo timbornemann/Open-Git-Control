@@ -11,7 +11,7 @@ export const RUN_PROGRAM_LABELS = {
   bunx: 'bunx',
   python: 'Python (python)',
   python3: 'Python (python3)',
-  py: 'Python launcher (py)',
+  py: 'py',
   pytest: 'pytest',
   black: 'Black',
   ruff: 'Ruff',
@@ -24,9 +24,13 @@ export const RUN_PROGRAM_LABELS = {
   dart: 'Dart',
   cmake: 'CMake',
   ctest: 'CTest',
-  gradlew: 'Gradle wrapper',
+  gradlew: 'gradlew',
 } as const;
 export type RepositoryRunProgram = keyof typeof RUN_PROGRAM_LABELS;
+export function runProgramLabel(program: RepositoryRunProgram, t: CatalogTranslateFn): string {
+  return program === 'py' || program === 'gradlew' ? t('utils.programLabels.' + program) : RUN_PROGRAM_LABELS[program];
+}
+
 export type RepositoryRunPrerequisiteCheckDto = {
   program: RepositoryRunProgram;
   shell: RepositoryRunShell;
@@ -75,7 +79,7 @@ export function describeRunPrerequisiteError(error: string, t: CatalogTranslateF
       missing: RepositoryRunProgram[];
       unknown: RepositoryRunProgram[];
     };
-    const labels = (programs: RepositoryRunProgram[]) => programs.map((program) => RUN_PROGRAM_LABELS[program]).join(', ');
+    const labels = (programs: RepositoryRunProgram[]) => programs.map((program) => runProgramLabel(program, t)).join(', ');
     return missing.length
       ? t('native.runPrerequisites.missing', { programs: labels(missing) })
       : t('native.runPrerequisites.unknown', { programs: labels(unknown) });

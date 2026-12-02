@@ -82,10 +82,10 @@ describe('releaseNotes utilities', () => {
     it('builds grouped technical/breaking hints in german', () => {
       const hints = buildReleaseNotesPromptHints(DEFAULT_OPTIONS, 'de');
       expect(hints).toHaveLength(3);
-      expect(hints[0]).toContain('Gruppiere Aenderungen');
+      expect(hints[0]).toContain('Gruppiere Änderungen');
       expect(hints[1]).toContain('technische Details');
       expect(hints[2]).toContain('Breaking Changes');
-      expect(hints[2]).toContain('entfaellt der Abschnitt komplett');
+      expect(hints[2]).toContain('entfällt der Abschnitt komplett');
     });
 
     it('builds reduced high-level hints in english when options are disabled', () => {

@@ -1,3 +1,4 @@
+import { UtilityError } from '../utilityMessages';
 import { diffSelectionUnits, hunkSelectionUnits } from './lineSelection';
 import { parseHunkRange, type ParsedDiff, type ParsedHunk, type ParsedLineType } from './parser';
 
@@ -52,7 +53,7 @@ export function buildSelectedDiffPatch(
   const allUnits = diffSelectionUnits(parsed);
   const selected = new Set(selectedIds);
   if (!selected.size || selected.size !== selectedIds.length || selectedIds.some((id) => !allUnits.some((unit) => unit.id === id)))
-    throw new Error('Invalid diff line selection.');
+    throw new UtilityError('errors.diffSelection');
   const reverse = source === 'staged';
   const fullRemoval = selected.size === allUnits.length && parsed.fileHeader.some((line) => line.startsWith(reverse ? 'new file mode ' : 'deleted file mode '));
   const existsAfter = !fullRemoval;

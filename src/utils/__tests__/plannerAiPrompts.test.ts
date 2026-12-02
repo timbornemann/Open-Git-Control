@@ -39,8 +39,8 @@ describe('planner AI prompts', () => {
   it('uses German status guidance when configured', () => {
     const prompt = buildPlannerAgentPrompt({ project, items: [{ ...item, status: 'done' }], language: 'de' });
 
-    expect(prompt).toContain('Du bist ein eigenstaendig handelnder Senior-Coding-Agent.');
-    expect(prompt).toContain('Pruefe die bestehende Umsetzung gegen den Arbeitsauftrag');
+    expect(prompt).toContain('Du bist ein eigenständig handelnder Senior-Coding-Agent.');
+    expect(prompt).toContain('Prüfe die bestehende Umsetzung gegen den Arbeitsauftrag');
   });
 
   it.each([

@@ -23,11 +23,11 @@ export const buildRepositoryRunAgentPrompt = ({ language, repositoryPath }: Repo
   const configPath = getConfigPath(repositoryPath);
   const stepExample = {
     id: 'unique-step-id',
-    label: 'Readable step label',
+    label: copy.stepLabel,
     parser: 'none',
-    windows: { shell: 'powershell', command: 'project command for Windows' },
-    macos: { shell: 'zsh', command: 'project command for macOS' },
-    linux: { shell: 'bash', command: 'project command for Linux' },
+    windows: { shell: 'powershell', command: copy.windowsCommand },
+    macos: { shell: 'zsh', command: copy.macosCommand },
+    linux: { shell: 'bash', command: copy.linuxCommand },
   };
   const { exampleTag, templateTag } = copy;
 

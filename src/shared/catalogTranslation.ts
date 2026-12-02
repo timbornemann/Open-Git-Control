@@ -41,3 +41,14 @@ export function translateCatalog(catalogs: Record<AppLanguage, Catalog>, languag
     return value == null ? match : String(value);
   });
 }
+
+/** Retain the message identity while errors travel from a service to its presentation boundary. */
+export class CatalogError extends Error {
+  constructor(
+    readonly key: string,
+    diagnostic: string,
+    readonly variables?: TranslationVariables,
+  ) {
+    super(diagnostic);
+  }
+}

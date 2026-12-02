@@ -1,4 +1,4 @@
-import { translateCatalog, type CatalogTranslateFn, type TranslationVariables } from './shared/catalogTranslation';
+import { CatalogError, translateCatalog, type CatalogTranslateFn, type TranslationVariables } from './shared/catalogTranslation';
 import { DEFAULT_LANGUAGE, getLocale, mapLanguages, type AppLanguage } from './shared/languages';
 import { commonCatalogs } from './shared/localization/commonCatalogs';
 import { nativeCatalogs } from './shared/localization/nativeCatalogs';
@@ -29,3 +29,6 @@ export const createLanguageTranslations = (language: AppLanguage = DEFAULT_LANGU
   locale: getLocale(language),
   t: (key, variables) => translateFromCatalog(language, key, variables),
 });
+
+export const createMessageError = (key: string, variables?: TranslationVariables): CatalogError =>
+  new CatalogError(key, translateFromCatalog(DEFAULT_LANGUAGE, key, variables), variables);
