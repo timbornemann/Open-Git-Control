@@ -29,6 +29,11 @@ test('checks visible JSX, including conditional fallbacks, and parameters of loc
   assert.throws(() => check('node.title = "Retry"'), /visible text.*Retry/);
   assert.throws(() => check('setToast({ msg: "Done" })'), /visible text.*Done/);
   assert.throws(() => check('setError("retry")'), /visible text.*retry/);
+  assert.throws(() => check('<span>{`${busy ? "Wait" : t("ui.ready")}`}</span>'), /visible text.*Wait/);
+  assert.throws(() => check('t(busy ? "ui.missing" : "ui.ready")'), /Unknown translation key ui.missing/);
+  assert.throws(() => check('state.runGitCommand(args, t("ui.ready"), "Pushing")'), /visible text.*Pushing/);
+  assert.throws(() => check('gitClient.buildStashPushArgs("Quick stash")'), /visible text.*Quick stash/);
+  assert.doesNotThrow(() => check('gitClient.runGitCommand("status", "--branch")'));
   assert.doesNotThrow(() => check('node.setAttribute("role", "dialog")'));
   assert.doesNotThrow(() => check('<RichMessage messageKey="ui.account" values={{ user: <strong>{name}</strong>, host }} />'));
   assert.doesNotThrow(() => check('<button title={t("ui.ready")}>GitHub</button>'));

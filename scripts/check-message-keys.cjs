@@ -9,8 +9,6 @@ const technicalLabels = new Set([
   'GITHUB',
   'GitHub Actions',
   'GitHub CLI',
-  'Git LFS ·',
-  'MiB',
   'Ollama',
   'Google Gemini',
   'OpenAI',
@@ -19,8 +17,6 @@ const technicalLabels = new Set([
   'branch.',
   '.mergeOptions =',
   'origin',
-  'dummy-example',
-  'path:docs/example.env',
   '.Open-Git-Control/run.json',
   'SHA-256',
   'SHA-1',
@@ -84,9 +80,10 @@ const visibleAttributes = new Set([
 function visibleLiterals(node) {
   if (!node) return [];
   if (ts.isStringLiteralLike(node) || ts.isJsxText(node)) return [node];
-  if (ts.isParenthesizedExpression(node) || ts.isJsxExpression(node)) return visibleLiterals(node.expression);
+  if (ts.isParenthesizedExpression(node) || ts.isJsxExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node))
+    return visibleLiterals(node.expression);
   if (ts.isArrayLiteralExpression(node)) return node.elements.flatMap(visibleLiterals);
-  if (ts.isTemplateExpression(node)) return [node.head, ...node.templateSpans.map((span) => span.literal)];
+  if (ts.isTemplateExpression(node)) return [node.head, ...node.templateSpans.flatMap((span) => [...visibleLiterals(span.expression), span.literal])];
   if (ts.isConditionalExpression(node)) return [...visibleLiterals(node.whenTrue), ...visibleLiterals(node.whenFalse)];
   if (ts.isBinaryExpression(node)) {
     if (node.operatorToken.kind === ts.SyntaxKind.PlusToken) return [...visibleLiterals(node.left), ...visibleLiterals(node.right)];
@@ -98,6 +95,7 @@ function visibleLiterals(node) {
 
 function checkVisibleText(node, report) {
   let value;
+  let secondaryValue;
   if (ts.isJsxText(node)) value = node;
   else if (ts.isJsxAttribute(node) && visibleAttributes.has(node.name.getText())) value = node.initializer;
   else if (ts.isJsxExpression(node) && (ts.isJsxElement(node.parent) || ts.isJsxFragment(node.parent))) value = node.expression;
@@ -121,13 +119,19 @@ function checkVisibleText(node, report) {
     if (name === 'setAttribute' && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0]) && textAttributes.has(node.arguments[0].text))
       value = node.arguments[1];
     if (['setError', 'showToast', 'onToast', 'onError'].includes(name)) value = node.arguments[0];
+    if (name === 'buildStashPushArgs') value = node.arguments[0];
+    // The workflow accepts success and progress text. The low-level Git client takes command arguments.
+    if (name === 'runGitCommand' && ts.isPropertyAccessExpression(node.expression) && ['state', 'workflow'].includes(node.expression.expression.getText())) {
+      value = node.arguments[1];
+      secondaryValue = node.arguments[2];
+    }
   } else if (ts.isNewExpression(node) && node.expression.getText() === 'Error') {
     const argument = node.arguments?.[0];
     if (argument && ts.isBinaryExpression(argument) && [ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(argument.operatorToken.kind))
       value = argument.right;
   }
 
-  for (const literal of visibleLiterals(value)) {
+  for (const literal of [value, secondaryValue].flatMap(visibleLiterals)) {
     let text = literal.text;
     if ((ts.isJsxText(literal) || ts.isJsxAttribute(literal.parent)) && /&(?:#\d+|#x[0-9a-f]+|[a-z]+);/i.test(text)) {
       // JSX decodes entities in text and quoted attributes before displaying them.
@@ -148,6 +152,14 @@ function requiredVariables(value, names = new Set()) {
     for (const [form, text] of Object.entries(value)) if (form !== '$plural') requiredVariables(text, names);
   }
   return names;
+}
+
+function literalKeys(node) {
+  if (!node) return [];
+  if (ts.isStringLiteralLike(node)) return [node];
+  if (ts.isConditionalExpression(node)) return [...literalKeys(node.whenTrue), ...literalKeys(node.whenFalse)];
+  if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) return literalKeys(node.expression);
+  return [];
 }
 
 // Computed keys are exercised by their feature tests. Report literal key typos
@@ -192,15 +204,15 @@ function checkMessageKeys(root, catalog) {
             'UtilityError',
             'utilityText',
             'NativeMessageError',
-          ].includes(name) &&
-          keyArg &&
-          ts.isStringLiteralLike(keyArg)
+          ].includes(name)
         ) {
           const native = ['nativeText', 'nativeMessage', 'NativeMessageError'].includes(name);
           const utility = ['utilityText', 'UtilityError'].includes(name);
           const tutorialUi = name === 'expectedUiText' && node.arguments[0]?.text === 'ui';
-          const key = (native ? 'native.' : utility ? 'utils.' : tutorialUi ? 'ui.' : '') + keyArg.text;
-          checkKey(node, key, node.arguments[keyIndex + 1]);
+          for (const literal of literalKeys(keyArg)) {
+            const key = (native ? 'native.' : utility ? 'utils.' : tutorialUi ? 'ui.' : '') + literal.text;
+            checkKey(literal, key, node.arguments[keyIndex + 1]);
+          }
         }
       }
       ts.forEachChild(node, visit);
