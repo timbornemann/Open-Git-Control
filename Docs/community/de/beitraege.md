@@ -51,6 +51,26 @@ Nuetzliche Scripts:
 - `.github/workflows/` enthaelt CI- und Release-Automation.
 - `Docs/` enthaelt Screenshots fuer die READMEs.
 
+## Die Anwendung übersetzen
+
+Jede Sprache hat einen eigenen Ordner unter `src/locales/`. Um eine vorhandene Übersetzung zu ändern, suche den angezeigten Text im Sprachordner und bearbeite den JSON-Wert. Derselbe Schlüssel im englischen Ordner liefert den Kontext.
+
+| Datei           | Inhalt                                                            |
+| --------------- | ----------------------------------------------------------------- |
+| `common.json`   | Gemeinsame Beschriftungen, Einstellungen und bestehende Meldungen |
+| `ui.json`       | Ansichten, Dialoge, Tooltips und zugängliche Beschriftungen       |
+| `utils.json`    | Berichte, Erklärungen und generierte Prompts                      |
+| `native.json`   | Desktop-Dialoge, Tastenkürzel und Anwendungsmeldungen             |
+| `tutorial.json` | Lektionen, Schritte, Suchbegriffe und lokalisierte Übungsdaten    |
+| `practice.json` | Meldungen des simulierten Tutorial-Arbeitsbereichs                |
+| `recovery.json` | Das eigenständige Wiederherstellungsprogramm                      |
+
+1. Kopiere für eine neue Sprache `src/locales/en/` in einen benachbarten Ordner mit dem gewünschten Sprachcode. Trage Code, Eigenname und Formatierungs-Locale in `src/locales/languages.json` ein.
+2. Übersetze die Werte. Benannte Platzhalter wie `{branch}` und `{count}` kannst du im Satz verschieben. `$plural` benennt die Zahl, die über die Wortform entscheidet. Hinterlege `other` sowie die Formen deiner Sprache, beispielsweise `one`, `few` oder `many`. Stimme in Tutorials die Übungseingaben, erwarteten Ergebnisse und Anweisungen aufeinander ab. Auch Leerzeichen und Zeilenumbrüche können dort wichtig sein.
+3. Führe nach der Registrierung `npm run i18n:generate` aus und übernimm die erzeugten Importe. `npm run i18n:check` prüft Katalogstruktur, Platzhalter und direkt im Code verwendete Schlüssel. Mit `npm run build` und `npm test` prüfst du die Anwendung.
+
+Ergänze für einen neuen Oberflächentext denselben Schlüssel in der `ui.json` jeder installierten Sprache. Der Aufruf kann beispielsweise `t('ui.repository.openBranch', { branch })` lauten. Kennungen, Befehle, Nutzereingaben und technische Originalausgaben behalten ihren Wortlaut.
+
 ## Pull-Request-Ablauf
 
 1. Erstelle einen Branch vom Default Branch.

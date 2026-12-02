@@ -51,6 +51,26 @@ Useful scripts:
 - `.github/workflows/` contains CI and release automation.
 - `Docs/` contains screenshots used by the READMEs.
 
+## Translating the app
+
+Each language has its own folder under `src/locales/`. To change an existing translation, search that folder for the displayed text and edit the JSON value. The same key in the English folder gives its context.
+
+| File            | Contents                                                     |
+| --------------- | ------------------------------------------------------------ |
+| `common.json`   | Shared labels, settings, notifications and existing messages |
+| `ui.json`       | Screens, dialogs, tooltips and accessibility labels          |
+| `utils.json`    | Reports, explanations and generated prompt text              |
+| `native.json`   | Desktop dialogs, shortcuts and application messages          |
+| `tutorial.json` | Lessons, steps, search terms and localized exercise data     |
+| `practice.json` | Messages from the simulated tutorial workspace               |
+| `recovery.json` | The standalone recovery updater                              |
+
+1. To add a language, copy `src/locales/en/` into a sibling folder named for its language code. Add the code, native display name and formatting locale to `src/locales/languages.json`.
+2. Translate the values. Keep named placeholders such as `{branch}` and `{count}`. They can move within a sentence. A `$plural` entry names the numeric variable used to select a form. Supply `other` and the forms your language needs, such as `one`, `few` or `many`. Keep tutorial exercise inputs, expected results and instructions consistent, including significant whitespace.
+3. Run `npm run i18n:generate` after registering a language and include the generated imports. Run `npm run i18n:check` to check the catalog structure, placeholders and literal keys used in the code. Use `npm run build` and `npm test` to verify the app.
+
+For a new screen message, add the same key to each installed language's `ui.json` and call, for example, `t('ui.repository.openBranch', { branch })`. Keep identifiers, commands, user content and diagnostic output in their original form.
+
 ## Pull Request Workflow
 
 1. Create a branch from the default branch.
