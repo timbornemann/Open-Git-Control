@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const english = require('../src/locales/en/recovery.json');
 
 function prepare(root) {
   const metadata = JSON.parse(
@@ -10,17 +11,13 @@ function prepare(root) {
       maxBuffer: 32 * 1024 * 1024,
     }).toString('utf8'),
   );
-  const sections = [
-    'Open-Git-Control Recovery – Third-party notices',
-    'GPL-3.0-only. Source: https://github.com/timbornemann/Open-Git-Control',
-    '',
-    'Generated from the pinned Cargo.lock. Optional, build and platform dependencies are included.',
-  ];
+  const sections = [{ key: 'licenseNoticesTitle' }, { key: 'licenseNoticesIntro', variables: { url: 'https://github.com/timbornemann/Open-Git-Control' } }];
   for (const pkg of metadata.packages
     .filter((p) => p.name !== 'ogc-recovery')
     .sort((a, b) => `${a.name}@${a.version}`.localeCompare(`${b.name}@${b.version}`))) {
     const directory = path.dirname(pkg.manifest_path);
-    sections.push('', '='.repeat(80), `${pkg.name}@${pkg.version}`, `License: ${pkg.license || 'See included license text'}`, pkg.repository || '');
+    const license = pkg.license ? { key: 'dependencyLicense', variables: { license: pkg.license } } : { key: 'dependencyLicenseIncluded' };
+    sections.push('', '='.repeat(80), `${pkg.name}@${pkg.version}`, license, pkg.repository || '');
     const licenses = fs.readdirSync(directory, { withFileTypes: true }).filter((e) => e.isFile() && /^(license|licence|copying|notice)([._-]|$)/i.test(e.name));
     if (!licenses.length && !pkg.license) throw new Error(`Recovery dependency has no license information: ${pkg.name}`);
     for (const entry of licenses) {
@@ -29,7 +26,11 @@ function prepare(root) {
     }
   }
   const destination = path.join(root, 'recovery/THIRD_PARTY_NOTICES.txt');
-  fs.writeFileSync(destination, `${sections.join('\n')}\n`);
+  // Keep the downloadable document readable. The helper embeds the same sections
+  // once and translates only the entries explicitly marked as our own text.
+  fs.writeFileSync(path.join(root, 'recovery/THIRD_PARTY_NOTICES.json'), JSON.stringify(sections));
+  const plain = sections.map((entry) => (typeof entry === 'string' ? entry : english[entry.key].replace(/\{(\w+)\}/g, (_, key) => entry.variables[key])));
+  fs.writeFileSync(destination, `${plain.join('\n')}\n`);
   return destination;
 }
 module.exports = { prepare };

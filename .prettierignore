@@ -13,3 +13,4 @@ build/
 src/shared/generated/
 recovery/target/
 recovery/THIRD_PARTY_NOTICES.txt
+recovery/THIRD_PARTY_NOTICES.json

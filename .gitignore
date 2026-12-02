@@ -36,3 +36,4 @@ release/
 recovery/target/
 recovery/.cargo-home/
 recovery/THIRD_PARTY_NOTICES.txt
+recovery/THIRD_PARTY_NOTICES.json

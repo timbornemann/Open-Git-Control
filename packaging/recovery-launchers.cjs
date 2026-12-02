@@ -7,7 +7,7 @@ const resourceString = (text) => '"' + text.replaceAll('\\', '\\\\').replaceAll(
 // Keeping the .lnk filenames stable preserves upgrades, pinned links and uninstall.
 function recoveryLaunchers(registry, catalogs) {
   const desktop = ['[Desktop Entry]', 'Type=Application'];
-  const windows = ['// Generated from src/locales. Windows shell display names for the existing shortcuts.', '#pragma code_page(65001)'];
+  const windows = ['// Generated from src/locales. Windows shortcut and executable display names.', '#pragma code_page(65001)'];
   for (const [field, key] of [
     ['Name', 'appTitle'],
     ['Comment', 'shortcutDescription'],
@@ -35,6 +35,31 @@ function recoveryLaunchers(registry, catalogs) {
       'BEGIN',
       '  601 ' + resourceString(messages.appTitle),
       '  602 ' + resourceString(messages.installedShortcut),
+      'END',
+      '',
+      '1 VERSIONINFO',
+      'FILEVERSION OGC_VERSION_NUMBERS',
+      'PRODUCTVERSION OGC_VERSION_NUMBERS',
+      'FILEFLAGSMASK 0x3f',
+      'FILEFLAGS 0',
+      'FILEOS 0x40004',
+      'FILETYPE 1',
+      'FILESUBTYPE 0',
+      'BEGIN',
+      '  BLOCK "StringFileInfo"',
+      '  BEGIN',
+      '    BLOCK "' + id.toString(16).padStart(4, '0') + '04b0"',
+      '    BEGIN',
+      '      VALUE "FileDescription", ' + resourceString(messages.appTitle),
+      '      VALUE "ProductName", ' + resourceString(messages.appTitle),
+      '      VALUE "FileVersion", OGC_VERSION_TEXT',
+      '      VALUE "ProductVersion", OGC_VERSION_TEXT',
+      '    END',
+      '  END',
+      '  BLOCK "VarFileInfo"',
+      '  BEGIN',
+      '    VALUE "Translation", ' + id + ', 1200',
+      '  END',
       'END',
       '',
     );

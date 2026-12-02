@@ -36,26 +36,32 @@ fn embed_languages(out_dir: &Path) {
 }
 fn main() {
     embed_languages(Path::new(&std::env::var("OUT_DIR").unwrap()));
-    let notices = std::path::Path::new("THIRD_PARTY_NOTICES.txt");
+    let notices = std::path::Path::new("THIRD_PARTY_NOTICES.json");
     if std::env::var("PROFILE").as_deref() == Ok("release") && !notices.is_file() {
         panic!("Generate the pinned Rust dependency notices using scripts/build-recovery.js before a release build");
     }
     let text = std::fs::read_to_string(notices).unwrap_or_default();
     std::fs::write(
-        std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("RECOVERY_NOTICES.txt"),
+        std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("RECOVERY_NOTICES.json"),
         text,
     )
     .unwrap();
-    println!("cargo:rerun-if-changed=THIRD_PARTY_NOTICES.txt");
+    println!("cargo:rerun-if-changed=THIRD_PARTY_NOTICES.json");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
-        let mut resource = winresource::WindowsResource::new();
-        resource.set_icon("../logo.ico");
-        resource.append_rc_content(include_str!("../packaging/recovery-names.rc"));
-        resource.set("FileDescription", "Open-Git-Control Recovery");
-        resource.set("ProductName", "Open-Git-Control Recovery");
-        resource
+        let rc =
+            std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("localized-recovery.rc");
+        let resources = format!(
+            "#define OGC_VERSION_NUMBERS {},{},{},0\n#define OGC_VERSION_TEXT \"{}\"\n1 ICON \"../logo.ico\"\n{}",
+            env!("CARGO_PKG_VERSION_MAJOR"), env!("CARGO_PKG_VERSION_MINOR"),
+            env!("CARGO_PKG_VERSION_PATCH"), env!("CARGO_PKG_VERSION"),
+            include_str!("../packaging/recovery-names.rc")
+        );
+        fs::write(&rc, resources).unwrap();
+        winresource::WindowsResource::new()
+            .set_resource_file(rc.to_str().unwrap())
             .compile()
             .expect("Embed the Windows app icon and version");
+        println!("cargo:rerun-if-changed=../logo.ico");
     }
     println!("cargo:rerun-if-changed=../src/shared/updateSource.json");
     println!("cargo:rerun-if-changed=ui/recovery.slint");
