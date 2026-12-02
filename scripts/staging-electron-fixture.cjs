@@ -18,6 +18,8 @@ dialog.showMessageBox = (...args) => {
       return showMessageBox(...args);
   }
 };
+// Keep reloads of this inactive test window visible to Chromium's working-tree refresh loop.
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 app.disableHardwareAcceleration();
 app.setPath('userData', profile);
 app.setPath('sessionData', path.join(profile, 'session'));
