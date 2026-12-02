@@ -3303,6 +3303,8 @@ dependencies = [
  "fs2",
  "hex",
  "http",
+ "icu_decimal",
+ "icu_locale_core",
  "libc",
  "objc2-app-kit 0.3.2",
  "plist",

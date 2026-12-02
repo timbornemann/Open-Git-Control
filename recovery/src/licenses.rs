@@ -3,14 +3,33 @@ use crate::safe_io;
 use anyhow::ensure;
 use anyhow::Result;
 use std::{io::Write, path::Path};
-pub const TEXT: &str = include_str!(concat!(env!("OUT_DIR"), "/RECOVERY_NOTICES.txt"));
+const THIRD_PARTY_NOTICES: &str = include_str!(concat!(env!("OUT_DIR"), "/RECOVERY_NOTICES.txt"));
+const LICENSE: &str = include_str!("../../LICENSE");
+
+pub fn license_text(language: &str) -> String {
+    use crate::localization::{format_message, text};
+    let header = format_message(
+        text(language, "licenseHeader"),
+        &[
+            ("name", text(language, "appTitle")),
+            ("url", "https://github.com/timbornemann/Open-Git-Control"),
+        ],
+    );
+    let notices = if THIRD_PARTY_NOTICES.is_empty() {
+        text(language, "licenseDevelopment")
+    } else {
+        THIRD_PARTY_NOTICES
+    };
+    format!("{header}\n\n{LICENSE}\n\n{notices}")
+}
+
 pub fn show(root: &Path) -> Result<()> {
     let directory = root.join("licenses").join(env!("CARGO_PKG_VERSION"));
     safe_io::private_dir(&directory)?;
     let file = directory.join("Recovery-Licenses.txt");
     safe_io::within(root, &file)?;
     let mut temporary = tempfile::NamedTempFile::new_in(&directory)?;
-    temporary.write_all(TEXT.as_bytes())?;
+    temporary.write_all(license_text(crate::localization::selected_language()).as_bytes())?;
     temporary.as_file().sync_all()?;
     temporary.persist(&file).map_err(|e| e.error)?;
     #[cfg(windows)]

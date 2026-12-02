@@ -1,6 +1,7 @@
 pub struct Language {
     pub code: &'static str,
     pub name: &'static str,
+    pub locale: &'static str,
 }
 
 include!(concat!(env!("OUT_DIR"), "/recovery_languages.rs"));
@@ -18,15 +19,50 @@ pub fn select_language(code: &str) {
     ACTIVE_LANGUAGE.store(index, Ordering::Relaxed);
 }
 
-pub fn message(key: &'static str) -> &'static str {
-    let code = LANGUAGES
+pub fn selected_language() -> &'static str {
+    LANGUAGES
         .get(ACTIVE_LANGUAGE.load(Ordering::Relaxed))
-        .map_or("en", |language| language.code);
-    text(code, key)
+        .map_or("en", |language| language.code)
 }
 
-pub fn format_selected(key: &'static str, variables: &[(&str, &str)]) -> String {
-    format_message(message(key), variables)
+/// Keep the key and its values until an error is displayed. An open recovery
+/// window can change languages while a request or its diagnostic is still visible.
+#[derive(Debug)]
+pub struct LocalizedMessage {
+    key: &'static str,
+    variables: Vec<(&'static str, String)>,
+}
+
+pub fn message(key: &'static str) -> LocalizedMessage {
+    LocalizedMessage {
+        key,
+        variables: Vec::new(),
+    }
+}
+
+pub fn format_selected(key: &'static str, variables: &[(&'static str, &str)]) -> LocalizedMessage {
+    LocalizedMessage {
+        key,
+        variables: variables
+            .iter()
+            .map(|(name, value)| (*name, (*value).to_owned()))
+            .collect(),
+    }
+}
+
+impl std::fmt::Display for LocalizedMessage {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let template = text(selected_language(), self.key);
+        if self.variables.is_empty() {
+            return formatter.write_str(template);
+        }
+        let variables: Vec<_> = self
+            .variables
+            .iter()
+            .map(|(name, value)| (*name, value.as_str()))
+            .collect();
+        formatter.write_str(&format_message(template, &variables))
+    }
 }
 
 pub fn supports_language(code: &str) -> bool {

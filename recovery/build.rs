@@ -14,9 +14,10 @@ fn embed_languages(out_dir: &Path) {
     );
     for (code, data) in metadata {
         let name = data["name"].as_str().expect("Language name");
+        let locale = data["locale"].as_str().expect("Formatting locale");
         writeln!(
             &mut languages,
-            "Language {{ code: {code:?}, name: {name:?} }},"
+            "Language {{ code: {code:?}, name: {name:?}, locale: {locale:?} }},"
         )
         .unwrap();
         let path = root.join(&code).join("recovery.json");
@@ -39,8 +40,7 @@ fn main() {
     if std::env::var("PROFILE").as_deref() == Ok("release") && !notices.is_file() {
         panic!("Generate the pinned Rust dependency notices using scripts/build-recovery.js before a release build");
     }
-    let text = std::fs::read_to_string(notices).unwrap_or_else(|_| "Development build. Generate dependency notices with scripts/build-recovery.js. Slint: GPL-3.0-only. Open-Git-Control Recovery: GPL-3.0-only.".into());
-    let text = format!("Open-Git-Control Recovery · GPL-3.0-only\nSource: https://github.com/timbornemann/Open-Git-Control\n\n{}\n\n{}", std::fs::read_to_string("../LICENSE").expect("Project license"), text);
+    let text = std::fs::read_to_string(notices).unwrap_or_default();
     std::fs::write(
         std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("RECOVERY_NOTICES.txt"),
         text,

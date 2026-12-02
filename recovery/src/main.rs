@@ -34,7 +34,10 @@ fn main() {
             });
             if !silent {
                 let _ = rfd::MessageDialog::new()
-                    .set_title(localization::message("appTitle"))
+                    .set_title(localization::text(
+                        localization::selected_language(),
+                        "appTitle",
+                    ))
                     .set_description(format!(
                         "{}\n\n{error:#}",
                         localization::message("startupFailure")
@@ -49,7 +52,10 @@ fn main() {
 fn run() -> Result<()> {
     let options = cli::Options::parse(std::env::args_os().skip(1))?;
     if options.licenses {
-        println!("{}", ogc_recovery::licenses::TEXT);
+        println!(
+            "{}",
+            ogc_recovery::licenses::license_text(localization::selected_language())
+        );
         return Ok(());
     }
     if options.inspect_only {

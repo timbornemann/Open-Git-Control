@@ -98,7 +98,7 @@ pub struct Cancelled;
 
 impl std::fmt::Display for Cancelled {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(crate::localization::message("errorCancelled"))
+        crate::localization::message("errorCancelled").fmt(formatter)
     }
 }
 impl std::error::Error for Cancelled {}

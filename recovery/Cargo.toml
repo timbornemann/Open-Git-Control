@@ -9,9 +9,11 @@ build = "build.rs"
 
 [features]
 default = ["gui"]
-gui = ["dep:slint", "dep:rfd"]
+gui = ["dep:slint", "dep:rfd", "dep:icu_decimal", "dep:icu_locale_core"]
 
 [dependencies]
+icu_decimal = { version = "2.3", optional = true }
+icu_locale_core = { version = "2.3", optional = true }
 anyhow = "1.0"
 base64 = "0.22"
 directories = "6.0"

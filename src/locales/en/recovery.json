@@ -22,7 +22,7 @@
   "verified": "Installation verified",
   "hideDetails": "Hide details",
   "showDetails": "Show details",
-  "logPath": "Logs and backups: ",
+  "logPath": "Logs and backups: {path}",
   "licenses": "Licenses and source",
   "back": "Back",
   "cancel": "Cancel",
@@ -243,5 +243,13 @@
   "appTitle": "Open-Git-Control Recovery",
   "shortcutDescription": "Update, repair or restore Open-Git-Control independently",
   "installedShortcut": "Open-Git-Control Recovery (installed)",
-  "appImage": "AppImage…"
+  "appImage": "AppImage…",
+  "previewStatus": "Preview · No installation or network actions",
+  "previewSummary": "Preview only\n\nInstalled: {installed}\nTarget version: {version}\nDownload: {size} MB\n\nApp data will be backed up before installation.",
+  "phasePercent": "{phase} · {percent}%",
+  "licenseHeader": "{name} · GPL-3.0-only\nSource: {url}",
+  "licenseDevelopment": "Development build. Generate dependency notices with scripts/build-recovery.js. Slint: GPL-3.0-only. Open-Git-Control Recovery: GPL-3.0-only.",
+  "versionPath": "{version} · {path}",
+  "unknownVersionMark": "?",
+  "noVersionMark": "—"
 }

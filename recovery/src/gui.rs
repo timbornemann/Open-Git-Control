@@ -27,6 +27,9 @@ fn select_language(window: &RecoveryWindow, code: &str) {
 
 fn bind_language(window: &RecoveryWindow, code: &str) {
     window.on_translate(|language, key| crate::localization::text(&language, &key).into());
+    window.on_format_path(|language, key, path, version| {
+        state::format_path(&language, &key, &path, &version)
+    });
     select_language(window, code);
 }
 fn backend() -> Result<()> {
@@ -39,7 +42,7 @@ fn backend() -> Result<()> {
 pub fn smoke() -> Result<()> {
     backend()?;
     let window = RecoveryWindow::new()?;
-    bind_language(&window, "de");
+    bind_language(&window, crate::localization::selected_language());
     window.set_linux(cfg!(target_os = "linux"));
     let (send, _receive) = mpsc::channel();
     let root = std::env::temp_dir().join(format!("ogc-recovery-preview-{}", uuid::Uuid::new_v4()));
@@ -69,11 +72,23 @@ pub fn smoke() -> Result<()> {
     bind_selection(&window, &data);
     state::refresh(&window, &mut data.borrow_mut());
     let first = window.get_language_code();
+    let failure = anyhow::Error::msg("external {flag}").context(
+        crate::localization::format_selected("errorUnknownOption", &[("flag", "--sample")]),
+    );
+    state::error(&window, &mut data.borrow_mut(), failure);
     for _ in 0..crate::localization::LANGUAGES.len() {
         let next = crate::localization::next_language(&window.get_language_code());
         assert_eq!(window.get_next_language_name().as_str(), next.name);
         window.invoke_language();
         assert_eq!(window.get_language_code().as_str(), next.code);
+        let context = crate::localization::format_message(
+            crate::localization::text(next.code, "errorUnknownOption"),
+            &[("flag", "--sample")],
+        );
+        assert_eq!(
+            window.get_detail().as_str(),
+            format!("{context}: external {{flag}}")
+        );
         assert_eq!(
             window
                 .invoke_translate(next.code.into(), "cancel".into())
@@ -82,6 +97,8 @@ pub fn smoke() -> Result<()> {
         );
     }
     assert_eq!(window.get_language_code(), first);
+    window.set_detail("".into());
+    window.set_show_details(false);
     window.invoke_choose_action(1);
     assert_eq!(window.get_target_version().as_str(), "3.0.5");
     window.invoke_choose_action(2);
@@ -90,10 +107,24 @@ pub fn smoke() -> Result<()> {
     window.invoke_choose_version(0);
     assert!(window.get_can_review());
     window.invoke_choose_action(0);
-    window.set_status_key("".into());
-    window.set_status("Preview · No installation or network actions".into());
+    window.set_status_key("previewStatus".into());
     let weak = window.as_weak();
-    window.on_review(move || { if let Some(w)=weak.upgrade() { w.set_summary("Preview only\n\nInstalled: 3.0.5\nTarget version: 3.0.6\nDownload: 150 MB\n\nApp data will be backed up before installation.".into());w.set_confirm(true); } });
+    window.on_review(move || {
+        if let Some(w) = weak.upgrade() {
+            w.set_summary(
+                crate::localization::format_message(
+                    &state::tr(&w, "previewSummary"),
+                    &[
+                        ("installed", "3.0.5"),
+                        ("version", "3.0.6"),
+                        ("size", "150"),
+                    ],
+                )
+                .into(),
+            );
+            w.set_confirm(true);
+        }
+    });
     let weak = window.as_weak();
     window.on_back(move || {
         if let Some(w) = weak.upgrade() {
@@ -382,7 +413,7 @@ fn review(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
         return;
     };
     if let Err(e) = action.validate(app.version.as_ref(), &version) {
-        state::error(window, &e);
+        state::error(window, &mut d, e);
         return;
     }
     d.control = Control::default();

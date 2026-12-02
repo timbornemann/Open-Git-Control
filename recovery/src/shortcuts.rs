@@ -95,7 +95,8 @@ fn windows_shortcut(helper: &Path) -> Result<()> {
         let result = (|| -> Result<()> {
             let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
             link.SetPath(&HSTRING::from(helper.as_os_str()))?;
-            link.SetDescription(&HSTRING::from(crate::localization::message(
+            link.SetDescription(&HSTRING::from(crate::localization::text(
+                crate::localization::selected_language(),
                 "shortcutDescription",
             )))?;
             let persist: IPersistFile = link.cast()?;

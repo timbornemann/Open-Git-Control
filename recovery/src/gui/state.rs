@@ -36,6 +36,7 @@ pub struct Data {
     pub send: Sender<Event>,
     pub control: Control,
     pub catalog_control: Control,
+    last_error: Option<anyhow::Error>,
     prior_context: Option<(PathBuf, PathBuf)>,
     prior_request: u64,
 }
@@ -53,6 +54,7 @@ impl Data {
             send,
             control: Control::default(),
             catalog_control: Control::default(),
+            last_error: None,
             prior_context: None,
             prior_request: 0,
         }
@@ -63,6 +65,13 @@ impl Data {
 }
 pub fn tr(w: &RecoveryWindow, key: &str) -> SharedString {
     crate::localization::text(&w.get_language_code(), key).into()
+}
+pub fn format_path(language: &str, key: &str, path: &str, version: &str) -> SharedString {
+    crate::localization::format_message(
+        crate::localization::text(language, key),
+        &[("path", path), ("version", version)],
+    )
+    .into()
 }
 pub fn action(index: i32) -> Action {
     match index {
@@ -80,31 +89,41 @@ pub fn target(w: &RecoveryWindow, d: &Data) -> Option<Version> {
             .and_then(|i| d.older.get(i).cloned()),
     }
 }
-pub fn error(w: &RecoveryWindow, detail: &anyhow::Error) {
+pub fn error(w: &RecoveryWindow, d: &mut Data, detail: anyhow::Error) {
     if detail.is::<ogc_recovery::model::Cancelled>() {
         w.set_error(false);
         w.set_status_key("cancelled".into());
+        d.last_error = None;
         w.set_detail("".into());
         return;
     }
     w.set_error(true);
     w.set_status_key("incomplete".into());
     w.set_detail(format!("{detail:#}").into());
+    d.last_error = Some(detail);
     w.set_show_details(true);
 }
 pub fn refresh(w: &RecoveryWindow, d: &mut Data) {
+    if w.get_error() {
+        if let Some(detail) = &d.last_error {
+            w.set_detail(format!("{detail:#}").into());
+        }
+    }
     let entries = d
         .apps
         .iter()
         .map(|a| {
-            SharedString::from(format!(
-                "{} · {}",
-                a.version
-                    .as_ref()
-                    .map(ToString::to_string)
-                    .unwrap_or_else(|| "?".into()),
-                a.target.display()
-            ))
+            let version = a
+                .version
+                .as_ref()
+                .map(ToString::to_string)
+                .unwrap_or_else(|| tr(w, "unknownVersionMark").to_string());
+            format_path(
+                &w.get_language_code(),
+                "versionPath",
+                &a.target.display().to_string(),
+                &version,
+            )
         })
         .collect::<Vec<_>>();
     w.set_installations(ModelRc::new(VecModel::from(entries)));
@@ -167,7 +186,7 @@ pub fn refresh(w: &RecoveryWindow, d: &mut Data) {
             version
                 .as_ref()
                 .map(ToString::to_string)
-                .unwrap_or_else(|| "—".into())
+                .unwrap_or_else(|| tr(w, "noVersionMark").to_string())
                 .into(),
         );
         w.set_can_review(version.is_some_and(|v| {
@@ -175,7 +194,8 @@ pub fn refresh(w: &RecoveryWindow, d: &mut Data) {
                 .validate(app.version.as_ref(), &v)
                 .is_ok()
         }));
-        if !w.get_busy()
+        if !w.get_error()
+            && !w.get_busy()
             && !w.get_confirm()
             && !w.get_complete()
             && w.get_action() == 0
@@ -188,12 +208,32 @@ pub fn refresh(w: &RecoveryWindow, d: &mut Data) {
             w.set_status_key("upToDate".into());
         }
     } else {
-        w.set_installed_version("—".into());
-        w.set_target_version("—".into());
+        w.set_installed_version(tr(w, "noVersionMark"));
+        w.set_target_version(tr(w, "noVersionMark"));
         w.set_can_review(false);
         w.set_notice_key("chooseInstallation".into());
     }
 }
+fn localized_number(code: &str, number: icu_decimal::input::Decimal) -> String {
+    let locale = crate::localization::LANGUAGES
+        .iter()
+        .find(|lang| lang.code == code)
+        .and_then(|lang| lang.locale.parse::<icu_locale_core::Locale>().ok())
+        .map(Into::into)
+        .unwrap_or_default();
+    match icu_decimal::DecimalFormatter::try_new(locale, Default::default()) {
+        Ok(formatter) => formatter.format(&number).to_string(),
+        Err(_) => number.to_string(),
+    }
+}
+
+fn download_megabytes(code: &str, bytes: u64) -> String {
+    let tenths = bytes / 100_000 + u64::from(bytes % 100_000 >= 50_000);
+    let mut amount = icu_decimal::input::Decimal::from(tenths);
+    amount.multiply_pow10(-1);
+    localized_number(code, amount)
+}
+
 pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
     match event {
         Event::Discovered(apps, explicit) => {
@@ -235,7 +275,7 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
                 }
                 Err(e) => {
                     if !w.get_busy() {
-                        error(w, &e);
+                        error(w, d, e);
                     }
                 }
             }
@@ -258,7 +298,7 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
                     refresh(w, d);
                 }
                 Ok(None) => {}
-                Err(e) => error(w, &e),
+                Err(e) => error(w, d, e),
             }
         }
         Event::Prepared(result) => {
@@ -278,7 +318,7 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
                             ("installation", &p.app.target.display().to_string()),
                             ("installed", &installed),
                             ("version", &p.version.to_string()),
-                            ("size", &format!("{:.1}", p.size as f64 / 1_000_000.0)),
+                            ("size", &download_megabytes(&w.get_language_code(), p.size)),
                             ("profile", &p.app.profile.display().to_string()),
                         ],
                     );
@@ -299,7 +339,7 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
                     w.set_error(false);
                     d.prepared = Some(p);
                 }
-                Err(e) => error(w, &e),
+                Err(e) => error(w, d, e),
             }
         }
         Event::Progress(p) => {
@@ -316,10 +356,18 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
             };
             let mut status = tr(w, phase).to_string();
             if p.total > 0 {
-                status.push_str(&format!(
-                    " · {:.0}%",
-                    p.completed.min(p.total) as f64 / p.total as f64 * 100.0
-                ));
+                let percent =
+                    (p.completed.min(p.total) as f64 / p.total as f64 * 100.0).round() as u8;
+                status = crate::localization::format_message(
+                    &tr(w, "phasePercent"),
+                    &[
+                        ("phase", &status),
+                        (
+                            "percent",
+                            &localized_number(&w.get_language_code(), percent.into()),
+                        ),
+                    ],
+                );
             }
             w.set_status_key("".into());
             w.set_status(status.into());
@@ -359,10 +407,10 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
                     w.set_complete(true);
                     w.set_status_key("verifiedStatus".into());
                 }
-                Err(e) => error(w, &e),
+                Err(e) => error(w, d, e),
             }
         }
-        Event::Error(e) => error(w, &e),
+        Event::Error(e) => error(w, d, e),
         Event::Prior(request, interrupted) => {
             if request == d.prior_request {
                 w.set_notice_key(
@@ -375,5 +423,16 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
                 );
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn download_sizes_use_the_registered_locale_and_one_decimal_place() {
+        assert_eq!(download_megabytes("de", 1_500_000), "1,5");
+        assert_eq!(download_megabytes("en", 1_500_000), "1.5");
+        assert_eq!(download_megabytes("en", 2_000_000), "2.0");
     }
 }

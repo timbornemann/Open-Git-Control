@@ -16,6 +16,7 @@ export component RecoveryWindow inherits Window {
     in property <string> language-code;
     in property <string> next-language-name;
     pure callback translate(string, string) -> string;
+    pure callback format-path(string, string, string, string) -> string;
     in property <bool> linux: false;
     in property <[string]> installations;
     in-out property <int> installation-index: -1;
@@ -153,13 +154,13 @@ export component RecoveryWindow inherits Window {
                 }
                 if root.complete: VerticalLayout {
                     Heading { text: root.translate(root.language-code, "verified"); }
-                    Text { text: root.target-version + " · " + root.installation-path; color: #91bcaa; wrap: word-wrap; }
+                    Text { text: root.format-path(root.language-code, "versionPath", root.installation-path, root.target-version); color: #91bcaa; wrap: word-wrap; }
                 }
                 Rule { }
                 if !root.busy: Text { text: root.display-status; color: root.error ? #f39189 : #d9ddd2; wrap: word-wrap; font-weight: 600; }
                 if root.detail != "": Button { text: root.show-details ? (root.translate(root.language-code, "hideDetails")) : (root.translate(root.language-code, "showDetails")); clicked => { root.show-details = !root.show-details; } }
                 if root.show-details: Text { text: root.detail; color: #a7aba6; wrap: word-wrap; font-size: 12px; }
-                Caption { text: (root.translate(root.language-code, "logPath")) + root.log-path; wrap: word-wrap; }
+                Caption { text: root.format-path(root.language-code, "logPath", root.log-path, ""); wrap: word-wrap; }
                 Button { text: root.translate(root.language-code, "licenses"); clicked => { root.licenses(); } }
                 Rectangle { vertical-stretch: 1; }
             }

@@ -22,7 +22,7 @@
   "verified": "Installation geprüft",
   "hideDetails": "Details ausblenden",
   "showDetails": "Details anzeigen",
-  "logPath": "Protokolle und Sicherungen: ",
+  "logPath": "Protokolle und Sicherungen: {path}",
   "licenses": "Lizenzen und Quellcode",
   "back": "Zurück",
   "cancel": "Abbrechen",
@@ -243,5 +243,13 @@
   "appTitle": "Open-Git-Control Notfall-Updater",
   "shortcutDescription": "Open-Git-Control unabhängig aktualisieren, reparieren oder wiederherstellen",
   "installedShortcut": "Open-Git-Control Notfall-Updater (installiert)",
-  "appImage": "AppImage…"
+  "appImage": "AppImage…",
+  "previewStatus": "Vorschau · Keine Installation oder Netzwerkzugriffe",
+  "previewSummary": "Nur Vorschau\n\nInstalliert: {installed}\nZielversion: {version}\nDownload: {size} MB\n\nVor der Installation werden die Anwendungsdaten gesichert.",
+  "phasePercent": "{phase} · {percent} %",
+  "licenseHeader": "{name} · GPL-3.0-only\nQuelle: {url}",
+  "licenseDevelopment": "Entwicklungsversion. Lizenzhinweise für Abhängigkeiten lassen sich mit scripts/build-recovery.js erzeugen. Slint: GPL-3.0-only. Open-Git-Control Notfall-Updater: GPL-3.0-only.",
+  "versionPath": "{version} · {path}",
+  "unknownVersionMark": "?",
+  "noVersionMark": "—"
 }
