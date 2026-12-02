@@ -119,10 +119,7 @@ fn perform(
     operation: &Path,
     journal: &mut Journal,
 ) -> Result<Installation> {
-    report(Progress::phase(
-        "prepare",
-        "Checking the official release and installation.",
-    ));
+    report(Progress::phase("prepare", "progressCheck"));
     let current = installation::resolve(root, &app.target, Some(&app.profile), Some(app.kind))?;
     crate::destination::protect(app)?;
     crate::processes::assert_installer_scope(app)?;
@@ -149,10 +146,7 @@ fn perform(
     // A complete, checked package exists before any running app or profile is changed.
     crate::processes::close(app, control, report)?;
     journal.save(operation, "backup")?;
-    report(Progress::phase(
-        "backup",
-        "Backing up app data; repositories are not modified.",
-    ));
+    report(Progress::phase("backup", "progressBackup"));
     journal.backup = profile::backup(
         &app.profile,
         &operation.join("profile-backup"),
@@ -166,16 +160,10 @@ fn perform(
     control.check()?;
     download::verify(&file, artifact, control)?;
     journal.save(operation, "install")?;
-    report(Progress::phase(
-        "install",
-        "Installing the verified package. Complete the operating-system prompts.",
-    ));
+    report(Progress::phase("install", "progressInstall"));
     platform::install(app, &file, version, operation, control, report)?;
     journal.save(operation, "verify-installation")?;
-    report(Progress::phase(
-        "verify-installation",
-        "Verifying the installed version and program files.",
-    ));
+    report(Progress::phase("verify-installation", "progressVerify"));
     let mut installed = if app.kind == Kind::Appimage {
         download::verify(&app.target, artifact, &Control::default())?;
         installation::inspect(&app.target, Some(&app.profile), Some(app.kind))?
@@ -193,18 +181,14 @@ fn perform(
     // Retain this helper even when the selected old version does not contain one.
     let helper = shortcuts::stage(root)?;
     if let Err(error) = shortcuts::register(root, &installed, &helper) {
-        report(Progress::phase(
+        report(Progress::with_detail(
             "shortcut-warning",
-            format!(
-                "The app was installed, but its recovery shortcut could not be refreshed: {error}"
-            ),
+            "progressShortcutWarning",
+            Some(error.to_string()),
         ));
     }
     journal.save(operation, "complete")?;
-    report(Progress::phase(
-        "complete",
-        "Installation completed and verified.",
-    ));
+    report(Progress::phase("complete", "progressComplete"));
     Ok(installed)
 }
 pub fn verify_runtime(app: &Installation) -> Result<()> {

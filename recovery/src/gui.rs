@@ -18,6 +18,16 @@ use std::{
 };
 slint::include_modules!();
 
+fn select_language(window: &RecoveryWindow, code: &str) {
+    let next = crate::localization::next_language(code);
+    window.set_language_code(code.into());
+    window.set_next_language_name(next.name.into());
+}
+
+fn bind_language(window: &RecoveryWindow, code: &str) {
+    window.on_translate(|language, key| crate::localization::text(&language, &key).into());
+    select_language(window, code);
+}
 fn backend() -> Result<()> {
     slint::BackendSelector::new()
         .backend_name("winit".into())
@@ -28,6 +38,7 @@ fn backend() -> Result<()> {
 pub fn smoke() -> Result<()> {
     backend()?;
     let window = RecoveryWindow::new()?;
+    bind_language(&window, "de");
     window.set_linux(cfg!(target_os = "linux"));
     let (send, _receive) = mpsc::channel();
     let root = std::env::temp_dir().join(format!("ogc-recovery-preview-{}", uuid::Uuid::new_v4()));
@@ -56,6 +67,20 @@ pub fn smoke() -> Result<()> {
     let data = Rc::new(RefCell::new(preview));
     bind_selection(&window, &data);
     state::refresh(&window, &mut data.borrow_mut());
+    let first = window.get_language_code();
+    for _ in 0..crate::localization::LANGUAGES.len() {
+        let next = crate::localization::next_language(&window.get_language_code());
+        assert_eq!(window.get_next_language_name().as_str(), next.name);
+        window.invoke_language();
+        assert_eq!(window.get_language_code().as_str(), next.code);
+        assert_eq!(
+            window
+                .invoke_translate(next.code.into(), "cancel".into())
+                .as_str(),
+            crate::localization::text(next.code, "cancel")
+        );
+    }
+    assert_eq!(window.get_language_code(), first);
     window.invoke_choose_action(1);
     assert_eq!(window.get_target_version().as_str(), "3.0.5");
     window.invoke_choose_action(2);
@@ -64,6 +89,7 @@ pub fn smoke() -> Result<()> {
     window.invoke_choose_version(0);
     assert!(window.get_can_review());
     window.invoke_choose_action(0);
+    window.set_status_key("".into());
     window.set_status("Preview · No installation or network actions".into());
     let weak = window.as_weak();
     window.on_review(move || { if let Some(w)=weak.upgrade() { w.set_summary("Preview only\n\nInstalled: 3.0.5\nTarget version: 3.0.6\nDownload: 150 MB\n\nApp data will be backed up before installation.".into());w.set_confirm(true); } });
@@ -90,23 +116,21 @@ pub fn smoke() -> Result<()> {
 pub fn run(options: Options, root: PathBuf) -> Result<()> {
     backend()?;
     let window = RecoveryWindow::new()?;
-    window.set_de(
-        options
-            .language
-            .as_deref()
-            .map(|s| s == "de")
-            .unwrap_or_else(|| sys_locale::get_locale().is_some_and(|s| s.starts_with("de"))),
+    let language = options
+        .language
+        .as_deref()
+        .map(str::to_owned)
+        .or_else(sys_locale::get_locale);
+    bind_language(
+        &window,
+        crate::localization::resolve_language(language.as_deref()),
     );
     window.set_linux(cfg!(target_os = "linux"));
     window.set_log_path(root.display().to_string().into());
     let (send, receive) = mpsc::channel();
     let data = Rc::new(RefCell::new(Data::new(root, send.clone())));
     bind(&window, &data);
-    window.set_status(state::tr(
-        &window,
-        "Installationen und Veröffentlichungen werden gesucht…",
-        "Looking for installations and releases…",
-    ));
+    window.set_status_key("discovering".into());
     let discovery_send = send.clone();
     let discovery_root = data.borrow().root.clone();
     thread::spawn(move || {
@@ -187,11 +211,7 @@ fn bind_selection(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
         if let Some(w) = weak.upgrade() {
             w.set_action(index);
             w.set_error(false);
-            w.set_status(state::tr(
-                &w,
-                "Version und Aktion auswählen.",
-                "Choose a version and action.",
-            ));
+            w.set_status_key("chooseVersion".into());
             state::refresh(&w, &mut d.borrow_mut());
         }
     });
@@ -206,7 +226,10 @@ fn bind_selection(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
     let d = data.clone();
     window.on_language(move || {
         if let Some(w) = weak.upgrade() {
-            w.set_de(!w.get_de());
+            select_language(
+                &w,
+                crate::localization::next_language(&w.get_language_code()).code,
+            );
             state::refresh(&w, &mut d.borrow_mut());
         }
     });
@@ -319,12 +342,17 @@ fn browse(window: &RecoveryWindow, data: &Rc<RefCell<Data>>, image: bool, profil
     window.set_busy(true);
     window.set_can_cancel(false);
     let tx = data.borrow().send.clone();
-    thread::spawn(move || {
-        let dialog = rfd::FileDialog::new().set_title(if profile {
-            "Open-Git-Control data folder"
+    let title = state::tr(
+        window,
+        if profile {
+            "chooseDataFolder"
         } else {
-            "Open-Git-Control installation"
-        });
+            "chooseInstallationFolder"
+        },
+    )
+    .to_string();
+    thread::spawn(move || {
+        let dialog = rfd::FileDialog::new().set_title(title);
         let path = if image {
             dialog.add_filter("AppImage", &["AppImage"]).pick_file()
         } else {
@@ -362,11 +390,7 @@ fn review(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
     window.set_busy(true);
     window.set_can_cancel(true);
     window.set_error(false);
-    window.set_status(state::tr(
-        window,
-        "Veröffentlichung wird geprüft…",
-        "Checking release…",
-    ));
+    window.set_status_key("checking".into());
     thread::spawn(move || {
         let result = (|| -> Result<_> {
             let network = catalog::client()?;

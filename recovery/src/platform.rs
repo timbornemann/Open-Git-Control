@@ -40,7 +40,11 @@ pub fn command(executable: impl AsRef<std::ffi::OsStr>) -> Command {
 pub fn wait(command: &mut Command, report: &Report) -> Result<()> {
     let mut child = command.spawn()?;
     if let Err(error) = crate::lease::track_installer(child.id()) {
-        report(Progress::phase("install",format!("The system installer is running, but its process record could not be updated: {error}")));
+        report(Progress::with_detail(
+            "install",
+            "progressInstallerWarning",
+            Some(error.to_string()),
+        ));
     }
     let began = Instant::now();
     let mut warned = false;
@@ -50,7 +54,7 @@ pub fn wait(command: &mut Command, report: &Report) -> Result<()> {
             return Ok(());
         }
         if began.elapsed() >= Duration::from_secs(20 * 60) && !warned {
-            report(Progress::phase("install-wait", "The system installer is still running. Complete any operating-system prompts. Do not interrupt an installation already in progress."));
+            report(Progress::phase("install-wait", "progressInstallerWait"));
             warned = true;
         }
         thread::sleep(Duration::from_millis(300));

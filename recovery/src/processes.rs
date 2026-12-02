@@ -136,10 +136,7 @@ pub fn close(installation: &Installation, control: &Control, report: &Report) ->
     if selected.is_empty() {
         return Ok(());
     }
-    report(Progress::phase(
-        "close",
-        "Closing the application. Save any open editor changes.",
-    ));
+    report(Progress::phase("close", "progressClose"));
     #[cfg(windows)]
     graceful_windows(&selected);
     #[cfg(target_os = "macos")]
@@ -184,7 +181,7 @@ pub fn close(installation: &Installation, control: &Control, report: &Report) ->
             return Ok(());
         }
         if waiting.elapsed() >= Duration::from_secs(10) && !prompted {
-            report(Progress::phase("waiting-for-app", "The app is still running. Save your changes, close it, or explicitly choose Force close. Unsaved editor changes and running jobs may be lost."));
+            report(Progress::phase("waiting-for-app", "progressWaitingForApp"));
             prompted = true;
         }
         if control.force_close.load(Ordering::SeqCst) {

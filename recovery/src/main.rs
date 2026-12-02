@@ -4,7 +4,7 @@ mod cli;
 #[cfg(feature = "gui")]
 mod gui;
 use anyhow::Result;
-use ogc_recovery::{installation, safe_io, shortcuts};
+use ogc_recovery::{installation, localization, safe_io, shortcuts};
 
 fn main() {
     if let Err(error) = run() {
@@ -22,7 +22,17 @@ fn main() {
                 .any(|flag| arg == *flag)
             });
             if !silent {
-                let _ = rfd::MessageDialog::new().set_title("Open-Git-Control Recovery").set_description(format!("Recovery could not start / Wiederherstellung konnte nicht starten.\n\n{error:#}")).set_level(rfd::MessageLevel::Error).show();
+                let _ = rfd::MessageDialog::new()
+                    .set_title("Open-Git-Control Recovery")
+                    .set_description(format!(
+                        "{}\n\n{error:#}",
+                        localization::text(
+                            localization::resolve_language(sys_locale::get_locale().as_deref()),
+                            "startupFailure"
+                        )
+                    ))
+                    .set_level(rfd::MessageLevel::Error)
+                    .show();
             }
         }
         std::process::exit(1);

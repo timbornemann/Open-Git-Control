@@ -46,10 +46,7 @@ pub fn install(
         &operation.join("bundle-exchange.json"),
         &serde_json::json!({"schema": 1, "incoming": incoming, "previous": prior, "target": target.target, "version": version}),
     )?;
-    report(Progress::phase(
-        "install",
-        "Replacing the application bundle. macOS may request your permission.",
-    ));
+    report(Progress::phase("install", "progressReplaceBundle"));
     // User-owned bundles can be exchanged without an elevation prompt. A
     // system-owned destination uses the fixed administrator script below.
     use std::os::unix::ffi::OsStrExt;

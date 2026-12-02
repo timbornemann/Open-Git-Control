@@ -119,7 +119,10 @@ pub fn backup(
             phase: "backup",
             completed: done,
             total: bytes,
-            message: "App data backup".into(),
+            message: crate::model::ProgressMessage::Catalog {
+                key: "progressProfile",
+                error: None,
+            },
         });
     }
     safe_io::atomic_json(

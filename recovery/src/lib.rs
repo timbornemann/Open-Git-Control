@@ -7,6 +7,7 @@ pub mod installation;
 pub mod job;
 pub mod lease;
 pub mod licenses;
+pub mod localization;
 pub mod model;
 pub mod platform;
 pub mod policy;

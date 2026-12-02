@@ -55,7 +55,7 @@ pub fn fetch(
                 phase: "download",
                 completed: bytes,
                 total: file.size,
-                message: file.url.clone(),
+                message: crate::model::ProgressMessage::Text(file.url.clone()),
             });
             last = Instant::now();
         }
@@ -71,7 +71,7 @@ pub fn fetch(
         phase: "verify",
         completed: bytes,
         total: file.size,
-        message: file.url.clone(),
+        message: crate::model::ProgressMessage::Text(file.url.clone()),
     });
     verify(&destination, file, control)?;
     Ok(destination)

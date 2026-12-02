@@ -61,12 +61,8 @@ impl Data {
         self.selected.and_then(|i| self.apps.get(i))
     }
 }
-pub fn tr(w: &RecoveryWindow, de: &str, en: &str) -> SharedString {
-    if w.get_de() {
-        de.into()
-    } else {
-        en.into()
-    }
+pub fn tr(w: &RecoveryWindow, key: &str) -> SharedString {
+    crate::localization::text(&w.get_language_code(), key).into()
 }
 pub fn action(index: i32) -> Action {
     match index {
@@ -87,20 +83,12 @@ pub fn target(w: &RecoveryWindow, d: &Data) -> Option<Version> {
 pub fn error(w: &RecoveryWindow, detail: &str) {
     if detail.contains("Operation cancelled.") {
         w.set_error(false);
-        w.set_status(tr(
-            w,
-            "Vorgang abgebrochen. Protokolle und fertige Sicherungen bleiben erhalten.",
-            "Operation cancelled. Logs and completed backups are retained.",
-        ));
+        w.set_status_key("cancelled".into());
         w.set_detail("".into());
         return;
     }
     w.set_error(true);
-    w.set_status(tr(
-        w,
-        "Vorgang nicht abgeschlossen. Details prüfen und erneut versuchen.",
-        "The operation did not complete. Check the details and retry.",
-    ));
+    w.set_status_key("incomplete".into());
     w.set_detail(detail.into());
     w.set_show_details(true);
 }
@@ -156,14 +144,14 @@ pub fn refresh(w: &RecoveryWindow, d: &mut Data) {
             app.version
                 .as_ref()
                 .map(ToString::to_string)
-                .unwrap_or_else(|| tr(w, "Unbekannt", "Unknown").to_string())
+                .unwrap_or_else(|| tr(w, "unknown").to_string())
                 .into(),
         );
         let context = (app.target.clone(), app.profile.clone());
         if d.prior_context.as_ref() != Some(&context) {
             d.prior_context = Some(context);
             d.prior_request += 1;
-            w.set_notice("".into());
+            w.set_notice_key("".into());
             let request = d.prior_request;
             let root = d.root.clone();
             let tx = d.send.clone();
@@ -197,13 +185,13 @@ pub fn refresh(w: &RecoveryWindow, d: &mut Data) {
                 .zip(d.latest.as_ref())
                 .is_some_and(|(current, latest)| current >= latest)
         {
-            w.set_status(tr(w,"Keine neuere stabile Version verfügbar. Bei Problemen „Installation reparieren“ wählen.","No newer stable version is available. Choose Repair installation if the app has problems."));
+            w.set_status_key("upToDate".into());
         }
     } else {
         w.set_installed_version("—".into());
         w.set_target_version("—".into());
         w.set_can_review(false);
-        w.set_notice(tr(w, "Bitte eine Installation auswählen. Wenn mehrere gefunden wurden, wird keine automatisch verändert.", "Choose an installation. When several are found, none is selected automatically."));
+        w.set_notice_key("chooseInstallation".into());
     }
 }
 pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
@@ -225,11 +213,7 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
             refresh(w, d);
             if !w.get_error() && (w.get_can_review() || d.latest.is_none() || d.selected.is_none())
             {
-                w.set_status(tr(
-                    w,
-                    "Version und Aktion auswählen.",
-                    "Choose a version and action.",
-                ));
+                w.set_status_key("chooseVersion".into());
             }
         }
         Event::Catalog(page, result) => {
@@ -287,20 +271,30 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
                         .version
                         .as_ref()
                         .map(ToString::to_string)
-                        .unwrap_or_else(|| tr(w, "Unbekannt", "Unknown").to_string());
-                    let text = if w.get_de() {
-                        format!("Installation: {}\n\nInstalliert: {}\nZielversion: {}\nDownload: {:.1} MB\n\nDatenordner: {}{}", p.app.target.display(), installed, p.version, p.size as f64 / 1_000_000.0, p.app.profile.display(), if p.action == Action::Downgrade { "\n\nAutomatische Downloads werden pausiert, bis du sie in den App-Einstellungen wieder aktivierst." } else { "" })
-                    } else {
-                        format!("Installation: {}\n\nInstalled: {}\nTarget version: {}\nDownload: {:.1} MB\n\nData folder: {}{}", p.app.target.display(), installed, p.version, p.size as f64 / 1_000_000.0, p.app.profile.display(), if p.action == Action::Downgrade { "\n\nAutomatic downloads will be paused until you enable them again in app settings." } else { "" })
-                    };
-                    let unknown = if p.app.version.is_none() {
-                        tr(w,"\n\nDie installierte Version ist nicht lesbar. Du bestätigst ausdrücklich die angezeigte Zielversion; automatische Downloads werden vorsichtshalber pausiert.","\n\nThe installed version cannot be read. You explicitly confirm the displayed target version; automatic downloads will be paused as a precaution.")
+                        .unwrap_or_else(|| tr(w, "unknown").to_string());
+                    let text = crate::localization::format_message(
+                        &tr(w, "installationSummary"),
+                        &[
+                            ("installation", &p.app.target.display().to_string()),
+                            ("installed", &installed),
+                            ("version", &p.version.to_string()),
+                            ("size", &format!("{:.1}", p.size as f64 / 1_000_000.0)),
+                            ("profile", &p.app.profile.display().to_string()),
+                        ],
+                    );
+                    let downgrade = if p.action == Action::Downgrade {
+                        tr(w, "downgradeWarning")
                     } else {
                         "".into()
                     };
-                    w.set_summary(format!("{text}{unknown}").into());
+                    let unknown = if p.app.version.is_none() {
+                        tr(w, "unreadableVersion")
+                    } else {
+                        "".into()
+                    };
+                    w.set_summary(format!("{text}{downgrade}{unknown}").into());
                     w.set_confirm(true);
-                    w.set_status(tr(w, "Bereit zur Installation.", "Ready to install."));
+                    w.set_status_key("ready".into());
                     w.set_detail("".into());
                     w.set_error(false);
                     d.prepared = Some(p);
@@ -309,35 +303,27 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
             }
         }
         Event::Progress(p) => {
-            let (de, en) = match p.phase {
-                "prepare" => ("Veröffentlichung prüfen", "Checking release"),
-                "download" => (
-                    "Paket herunterladen und prüfen",
-                    "Downloading and verifying package",
-                ),
-                "verify" => ("Prüfsumme prüfen", "Verifying checksum"),
-                "close" | "waiting-for-app" => ("App schließen", "Closing app"),
-                "backup" => ("Nutzerdaten sichern", "Backing up user data"),
-                "install" | "install-wait" => (
-                    "Installieren – Betriebssystemdialoge beachten",
-                    "Installing – check operating-system prompts",
-                ),
-                "verify-installation" => ("Installation prüfen", "Verifying installation"),
-                "complete" => (
-                    "Installation abgeschlossen und geprüft",
-                    "Installation completed and verified",
-                ),
-                _ => ("Wiederherstellung läuft", "Recovery in progress"),
+            let phase = match p.phase {
+                "prepare" => "phasePrepare",
+                "download" => "phaseDownload",
+                "verify" => "phaseVerify",
+                "close" | "waiting-for-app" => "phaseClose",
+                "backup" => "phaseBackup",
+                "install" | "install-wait" => "phaseInstall",
+                "verify-installation" => "phaseVerifyInstallation",
+                "complete" => "phaseComplete",
+                _ => "phaseRecovery",
             };
-            let mut status = tr(w, de, en).to_string();
+            let mut status = tr(w, phase).to_string();
             if p.total > 0 {
                 status.push_str(&format!(
                     " · {:.0}%",
                     p.completed.min(p.total) as f64 / p.total as f64 * 100.0
                 ));
             }
+            w.set_status_key("".into());
             w.set_status(status.into());
-            w.set_detail(p.message.into());
+            w.set_detail(p.message.render(&w.get_language_code()).into());
             w.set_indeterminate(p.total == 0);
             w.set_progress(if p.total == 0 {
                 0.0
@@ -371,7 +357,7 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
                     refresh(w, d);
                     w.set_target_version(actual_version.into());
                     w.set_complete(true);
-                    w.set_status(tr(w, "Die Zielversion und ihre Programmdateien wurden geprüft. Sicherungen bleiben erhalten.", "The target version and its program files were verified. Backups are retained."));
+                    w.set_status_key("verifiedStatus".into());
                 }
                 Err(e) => error(w, &e),
             }
@@ -379,7 +365,14 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
         Event::Error(e) => error(w, &e),
         Event::Prior(request, interrupted) => {
             if request == d.prior_request {
-                w.set_notice(if interrupted { tr(w, "Ein vorheriger Vorgang wurde nicht abgeschlossen. Protokolle und Sicherungen bleiben erhalten. Die Installation kann erneut ausgeführt werden.", "A previous operation did not complete. Logs and backups are retained. You can run the installation again.") } else { "".into() });
+                w.set_notice_key(
+                    if interrupted {
+                        "previousIncomplete"
+                    } else {
+                        ""
+                    }
+                    .into(),
+                );
             }
         }
     }

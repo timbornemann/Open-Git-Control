@@ -33,7 +33,15 @@ impl Options {
                 "--language" => {
                     let value = args.next().context("Missing language.")?;
                     let value = value.to_str().context("Invalid language.")?;
-                    ensure!(matches!(value, "de" | "en"), "Choose de or en.");
+                    ensure!(
+                        crate::localization::supports_language(value),
+                        "Choose {}.",
+                        crate::localization::LANGUAGES
+                            .iter()
+                            .map(|language| language.code)
+                            .collect::<Vec<_>>()
+                            .join(" or ")
+                    );
                     options.language = Some(value.into());
                 }
                 "--register-only" => options.register_only = true,

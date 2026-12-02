@@ -97,19 +97,55 @@ impl Control {
 }
 
 #[derive(Clone, Debug)]
+pub enum ProgressMessage {
+    Text(String),
+    Catalog {
+        key: &'static str,
+        error: Option<String>,
+    },
+}
+
+impl ProgressMessage {
+    pub fn render(&self, language: &str) -> String {
+        match self {
+            Self::Text(value) => value.clone(),
+            Self::Catalog { key, error } => {
+                let template = crate::localization::text(language, key);
+                match error {
+                    Some(error) => {
+                        crate::localization::format_message(template, &[("error", error)])
+                    }
+                    None => template.to_owned(),
+                }
+            }
+        }
+    }
+}
+
+impl std::fmt::Display for ProgressMessage {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&self.render("en"))
+    }
+}
+
+#[derive(Clone, Debug)]
 pub struct Progress {
     pub phase: &'static str,
     pub completed: u64,
     pub total: u64,
-    pub message: String,
+    pub message: ProgressMessage,
 }
 impl Progress {
-    pub fn phase(phase: &'static str, message: impl Into<String>) -> Self {
+    pub fn phase(phase: &'static str, key: &'static str) -> Self {
+        Self::with_detail(phase, key, None)
+    }
+
+    pub fn with_detail(phase: &'static str, key: &'static str, error: Option<String>) -> Self {
         Self {
             phase,
             completed: 0,
             total: 0,
-            message: message.into(),
+            message: ProgressMessage::Catalog { key, error },
         }
     }
 }

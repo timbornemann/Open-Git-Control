@@ -17,10 +17,7 @@ pub fn install(
 ) -> Result<()> {
     if target.kind == Kind::Appimage {
         replace_appimage(&target.target, artifact, operation, control)?;
-        report(Progress::phase(
-            "installed",
-            "The verified AppImage was installed.",
-        ));
+        report(Progress::phase("installed", "progressInstalledAppImage"));
         return Ok(());
     }
     ensure!(target.kind == Kind::Deb, "Unsupported Linux installation.");
@@ -45,10 +42,7 @@ pub fn install(
     );
     let root_user = unsafe { libc::geteuid() } == 0;
     ensure!((root_user || Path::new("/usr/bin/pkexec").is_file()) && Path::new("/usr/bin/apt-get").is_file(), "The system package installer (pkexec and apt-get) is unavailable. Install the verified .deb with your distribution's package manager; its location is recorded in the operation log.");
-    report(Progress::phase(
-        "install",
-        "Approve the system package installation. Other applications are not removed.",
-    ));
+    report(Progress::phase("install", "progressApprovePackage"));
     let mut installer = platform::command(if root_user {
         "/usr/bin/apt-get"
     } else {

@@ -75,7 +75,7 @@ pub fn restore_interrupted(
     }
     let previous = previous_bundle(root, app)?;
     control.check()?;
-    report(Progress::phase("install", "Restoring the preserved app bundle after an interrupted installation. Complete the macOS permission prompt."));
+    report(Progress::phase("install", "progressRestoreBundle"));
     let script = "on run argv\nset c to \"/bin/test ! -e \" & quoted form of (item 2 of argv) & \" && /bin/mv \" & quoted form of (item 1 of argv) & \" \" & quoted form of (item 2 of argv)\ndo shell script c with administrator privileges\nend run";
     platform::wait(
         platform::command("/usr/bin/osascript")
