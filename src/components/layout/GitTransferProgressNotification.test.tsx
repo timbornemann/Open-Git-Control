@@ -40,7 +40,7 @@ describe('Git recovery transfer notifications', () => {
       await render(true);
       const id = queue.toast!.id;
       expect(container.querySelector('.toast-container .action-toast.progress')).not.toBeNull();
-      expect(container.querySelector('.git-transfer-backdrop')).toBeNull();
+      expect(container.querySelector('[role="dialog"]')).toBeNull();
       await act(async () => {
         vi.advanceTimersByTime(20_000);
       });

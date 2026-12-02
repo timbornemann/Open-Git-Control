@@ -318,9 +318,9 @@ describe('multi-provider hosting acceptance', () => {
     await click(buttons('New repository')[0]);
     expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('New repository');
     expect(buttons('Create repository')[0].disabled).toBe(true);
-    await click(buttons('Close')[0]);
+    await click(buttons('Cancel')[0]);
     await click(buttons('Open repository by URL')[0]);
-    await click(buttons('Close')[0]);
+    await click(buttons('Cancel')[0]);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(useHostingState.getState().selected).toBeNull();
     await click(buttons('Publish repository')[0]);
@@ -426,9 +426,9 @@ describe('multi-provider hosting acceptance', () => {
     await click(buttons('Open repository by URL')[0]);
     const openButton = buttons('Open repository')[0];
     expect(openButton.disabled).toBe(true);
-    const openForm = openButton.closest('form')!;
+    const openForm = openButton.form!;
     await change(openForm.querySelector('input')!, external.htmlUrl);
-    await act(async () => openForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+    await click(openButton);
     expect(mocks.request).toHaveBeenCalledWith('resolveRepository', { connectionId: accounts[0].id, url: external.htmlUrl });
     expect(useHostingState.getState().selected?.ref).toEqual(external.ref);
     expect(host.querySelector('.hosting-detail h1')?.textContent).toBe(external.fullName);
@@ -438,11 +438,11 @@ describe('multi-provider hosting acceptance', () => {
     expect(mocks.request).toHaveBeenCalledWith('clone', { repository: external.ref, targetDir: 'C:/Clones', targetName: 'tools', useSsh: false });
     expect(mocks.addRepo).toHaveBeenCalledWith('C:/Clones/tools');
     await click(buttons('Fork')[0]);
-    const forkForm = buttons('Create fork')[0].closest('form')!;
-    const forkInputs = forkForm.querySelectorAll('input');
+    const forkButton = buttons('Create fork')[0];
+    const forkInputs = forkButton.form!.querySelectorAll('input');
     await change(forkInputs[0], 'my-group');
     await change(forkInputs[1], 'my-tools');
-    await act(async () => forkForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+    await click(forkButton);
     expect(mocks.request).toHaveBeenCalledWith('fork', { repository: external.ref, namespace: 'my-group', name: 'my-tools', defaultBranchOnly: false });
     expect(useHostingState.getState().selected?.ref).toEqual(forked.ref);
   });

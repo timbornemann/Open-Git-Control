@@ -1419,14 +1419,11 @@
   },
   "pushTransferResults": {
     "pushResult": "Push result",
-    "checkDetails": "Check details",
     "useSeparateRemotesForUnsuccessfulGroupedEndpoints": "Use separate remotes for unsuccessful grouped endpoints or review a new normal group push. Targeted retry and force are unavailable with this Git version.",
-    "retryUnsuccessfulTargetsOnly": "Retry unsuccessful targets only",
-    "resultState": "Push result: {state}"
+    "retryUnsuccessfulTargetsOnly": "Retry unsuccessful targets only"
   },
   "forcePushReview": {
     "title": "Force push with lease",
-    "repository": "Repository",
     "target": "Push target",
     "tags": "Tags",
     "leaseCheck": "Git updates a target only if it still matches the expected revision.",
@@ -1436,14 +1433,14 @@
     "run": "Run force push"
   },
   "pushTransferReview": {
+    "checkIncomplete": "Push check incomplete",
     "reviewedRetry": "Reviewed retry",
     "reviewedPushPlan": "Reviewed push plan",
     "sourceBranch": "Source branch",
     "thisGitCannotAddressIndividualPushUrls": "This Git cannot address individual push URLs: all endpoints of the same remote are pushed as a group. Force and targeted retry require separate remotes or a Git update.",
     "pushTargets": "Push targets",
     "editAllowlist": "Edit allowlist",
-    "thePushHistoryCouldNotBeFully": "The push history could not be fully checked for secrets. Nothing has been pushed yet. Retry the check; if it fails again, see Check details.",
-    "checkDetails": "Check details",
+    "thePushHistoryCouldNotBeFully": "The push history could not be fully checked for secrets. Nothing has been pushed yet. Retry the check to continue.",
     "retryCheck": "Retry check",
     "pushToTheseTargets": "Push to these targets",
     "targetBranches": "Push targets · {branch} → {remotes}"
@@ -1643,6 +1640,7 @@
     "effectiveConfiguration": "Effective Git configuration: {behavior}"
   },
   "remoteTransferHost": {
+    "transferResult": "Transfer result",
     "secretScanPushPaused": "Secret scan · Push paused",
     "reviewPull": "Review pull",
     "pushTargets": "Push targets",
@@ -1659,7 +1657,8 @@
   "remoteTransferSelectionForm": {
     "noRemotesConfiguredAddAConnectionOn": "No remotes configured. Add a connection on the configuration page.",
     "checkOutALocalBranchBeforePushing": "Check out a local branch before pushing or pulling. The current checkout has no branch.",
-    "currentBranch": "Current branch:",
+    "currentBranch": "Current branch",
+    "destinationRemotes": "Destination remotes",
     "aRemoteOrAccountChangeInvalidatedThe": "A remote or account change invalidated the saved selection. Select the targets again.",
     "pushProfile": "Push profile",
     "oneTimeSelection": "One-time selection",
@@ -1671,8 +1670,10 @@
     "destinationBranchForName": "Destination branch for {name}",
     "explicitlySelectTags": "Explicitly select tags",
     "execute": "Execute",
+    "executeOnce": "Execute once",
     "saveAndExecute": "Save and execute",
-    "askEveryTime": "Ask every time"
+    "continueToReview": "Continue to confirmation",
+    "saveAndContinue": "Save selection and continue"
   },
   "hostingConnectionRequirements": {
     "browserSignInRequiresAnOauthClient": "Browser sign-in requires an OAuth client ID / consumer key.",
@@ -4782,6 +4783,7 @@
     "unbekannterFehler": "Unknown error"
   },
   "common": {
+    "repository": "Repository",
     "labelValue": "{label}: {value}",
     "labelCount": "{label} ({count})",
     "refresh": "Refresh",

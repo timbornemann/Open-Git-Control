@@ -1,9 +1,6 @@
 import { useI18n } from '@/i18n';
-import type { RemoteSelectionMode } from '@/types/remoteTransfers';
-import type { RemoteTransferSelection, RemoteTransferState } from './remoteTransferState';
-import { RemoteTransferSelectionForm } from './RemoteTransferSelectionForm';
+import type { RemoteTransferState } from './remoteTransferState';
 import { PushTransferReview } from './PushTransferReview';
-import { PushTransferResults } from './PushTransferResults';
 import { PullTransferRecovery } from './PullTransferRecovery';
 import { GitFailureMessage } from '@/components/ui/GitFailureMessage';
 import { transferFailureContext } from './transferFailureContext';
@@ -13,26 +10,20 @@ import { Settings2 } from 'lucide-react';
 export type TransferMode = 'remotes' | 'push' | 'pull' | 'fetch';
 export function RemoteTransferPanel({
   state,
-  tags,
-  choose,
   approve,
   retryScan,
   allowlistAndRescan,
   openAllowlist,
-  retryPush,
   retryPull,
   switchPullToDefault,
   openWorkspace,
   openConfiguration,
 }: {
   state: RemoteTransferState;
-  tags: string[];
-  choose: (selection: RemoteTransferSelection, mode: RemoteSelectionMode) => void;
   approve: () => void;
   retryScan: () => void;
   allowlistAndRescan?: () => void;
   openAllowlist?: () => void;
-  retryPush: () => void;
   retryPull: () => void;
   switchPullToDefault: () => void;
   openWorkspace: () => void;
@@ -43,9 +34,7 @@ export function RemoteTransferPanel({
   return (
     <section className="hosting-transfers">
       <small>{state.intent?.repoPath}</small>
-      {state.phase === 'selection' && <RemoteTransferSelectionForm state={state} tags={tags} choose={choose} />}
-      {state.phase === 'selection' && state.reason === 'no-branch' && <button onClick={openWorkspace}>{t('ui.remoteTransferPanel.openWorkspace')}</button>}
-      {state.phase === 'review' && state.plan && (
+      {state.phase === 'review' && state.plan && state.scan && (
         <PushTransferReview
           plan={state.plan}
           batch={state.batch}
@@ -59,16 +48,6 @@ export function RemoteTransferPanel({
           openAllowlist={openAllowlist}
         />
       )}
-      {state.phase === 'result' && state.batch && (
-        <PushTransferResults
-          batch={state.batch}
-          busy={state.busy}
-          canRetry={Boolean(state.plan)}
-          reviewRetry={retryPush}
-          scan={state.scan}
-          preferences={state.preferences}
-        />
-      )}
       {state.phase === 'result' && state.failedPull && (
         <PullTransferRecovery
           failedPull={state.failedPull}
@@ -80,13 +59,9 @@ export function RemoteTransferPanel({
         />
       )}
       {state.error && <GitFailureMessage message={state.error} context={transferFailureContext(state)} detailsOnly={reviewingPull} />}
-      {(state.phase === 'review' && state.scan?.findings.length) || reviewingPull ? (
-        <Button className="transfer-configuration" variant="ghost" icon={<Settings2 size={13} aria-hidden="true" />} onClick={openConfiguration}>
-          {t('ui.remoteTransferPanel.openRemoteConfiguration')}
-        </Button>
-      ) : (
-        <button onClick={openConfiguration}>{t('ui.remoteTransferPanel.openRemoteConfiguration')}</button>
-      )}
+      <Button className="transfer-configuration" variant="ghost" icon={<Settings2 size={13} aria-hidden="true" />} onClick={openConfiguration}>
+        {t('ui.remoteTransferPanel.openRemoteConfiguration')}
+      </Button>
     </section>
   );
 }

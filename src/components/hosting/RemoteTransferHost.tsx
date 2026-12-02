@@ -8,9 +8,12 @@ import { useRemoteTransferDialogState } from './remoteTransferDialogState';
 import { useRemoteTransferState } from './remoteTransferState';
 import { RemoteTransferCoordinator, remoteTransferContextKey, type RemoteTransferContext } from './remoteTransferCoordinator';
 import { RemoteTransferPanel } from './RemoteTransferPanel';
-import { ForcePushTransferDialog } from './PushTransferReview';
+import { PushTransferReviewDialog } from './PushTransferReview';
+import { RemoteTransferSelectionForm } from './RemoteTransferSelectionForm';
+import { PushTransferResults } from './PushTransferResults';
 import { useRemoteTransferNotifications } from './useRemoteTransferNotifications';
 import './hosting.css';
+import './remoteTransferDialogs.css';
 import { gitWorkflowCommands } from '@/components/layout/workflows/gitWorkflowCommands';
 
 /** Mounted once regardless of the selected repository subpage. */
@@ -64,28 +67,58 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
   const state = useRemoteTransferState();
   const reviewingSecrets = state.phase === 'review' && Boolean(state.scan?.findings.length);
   const reviewingPull = state.phase === 'result' && Boolean(state.failedPull);
+  const close = () => coordinator.close();
+  const openWorkspace = () => {
+    close();
+    setActiveTab('repo');
+  };
   const approve = () => void coordinator.approve();
   const retryScan = () => void coordinator.retryScan();
   const openAllowlist = () => {
     const path = state.intent?.repoPath;
-    coordinator.close();
+    close();
     if (path) requestSecretScanAllowlistEditor(path);
   };
   const openConfiguration = () => {
     const path = state.intent?.repoPath;
-    coordinator.close();
+    close();
     if (path) onOpenConfiguration(path);
   };
 
-  if (state.phase === 'review' && state.intent?.force && state.plan && !reviewingSecrets) {
+  if (state.phase === 'selection') {
+    const title =
+      state.intent?.mode === 'push'
+        ? t('ui.remoteTransferHost.pushTargets')
+        : state.intent?.mode === 'pull'
+          ? t('ui.remoteTransferHost.pullSource')
+          : t('ui.remoteTransferHost.fetchSource');
     return (
-      <ForcePushTransferDialog
+      <RemoteTransferSelectionForm
+        state={state}
+        tags={tags}
+        title={title}
+        onClose={close}
+        choose={(selection, mode) => void coordinator.choose(selection, mode)}
+        openWorkspace={openWorkspace}
+        openConfiguration={openConfiguration}
+      />
+    );
+  }
+
+  if (state.phase === 'result' && state.batch && state.resultVisible) {
+    return <PushTransferResults state={state} onClose={close} reviewRetry={() => void coordinator.retryPush()} openConfiguration={openConfiguration} />;
+  }
+
+  if (state.phase === 'review' && state.plan && !reviewingSecrets) {
+    return (
+      <PushTransferReviewDialog
         plan={state.plan}
+        force={Boolean(state.intent?.force)}
         batch={state.batch}
         scan={state.scan}
         reviewingRetry={state.retrying}
         busy={state.busy}
-        onClose={() => coordinator.close()}
+        onClose={close}
         executePush={approve}
         retryScan={retryScan}
         openAllowlist={openAllowlist}
@@ -98,12 +131,8 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
     ? t('ui.remoteTransferHost.secretScanPushPaused')
     : reviewingPull
       ? t('ui.remoteTransferHost.reviewPull')
-      : state.intent?.mode === 'push'
-        ? t('ui.remoteTransferHost.pushTargets')
-        : state.intent?.mode === 'pull'
-          ? t('ui.remoteTransferHost.pullSource')
-          : t('ui.remoteTransferHost.fetchSource');
-  const modal = ['selection', 'review'].includes(state.phase) || (state.phase === 'result' && state.resultVisible);
+      : t('ui.remoteTransferHost.transferResult');
+  const modal = reviewingSecrets || (state.phase === 'result' && state.resultVisible);
   return (
     <>
       <DialogFrame
@@ -113,20 +142,17 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
         focusCancel={reviewingSecrets}
         closeOnBackdrop={false}
         onClose={() => {
-          coordinator.close();
+          close();
           if (reviewingSecrets) setActiveTab('repo');
         }}
         cancelLabel={reviewingSecrets ? t('ui.remoteTransferHost.cancelAndFix') : t('ui.common.close')}
       >
         <RemoteTransferPanel
           state={state}
-          tags={tags}
-          choose={(selection, mode) => void coordinator.choose(selection, mode)}
           approve={approve}
           retryScan={retryScan}
           allowlistAndRescan={() => void coordinator.allowlistAndRescan()}
           openAllowlist={openAllowlist}
-          retryPush={() => void coordinator.retryPush()}
           retryPull={() => void coordinator.retryPull()}
           switchPullToDefault={() =>
             void coordinator.switchPullToDefault((path, remote, target) =>
@@ -140,10 +166,7 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
               ),
             )
           }
-          openWorkspace={() => {
-            coordinator.close();
-            setActiveTab('repo');
-          }}
+          openWorkspace={openWorkspace}
           openConfiguration={openConfiguration}
         />
       </DialogFrame>

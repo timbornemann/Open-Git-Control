@@ -54,13 +54,14 @@ const formatPhaseMeta = (phase: GitTransferPhaseProgress, t: CatalogTranslateFn,
 export const GitTransferProgressPanel: React.FC<Props> = ({ lines, isRunning, isComplete = false, error = null, emptyText }) => {
   const { t, locale } = useI18n();
   const summary = useMemo(() => summarizeGitTransferProgress(lines), [lines]);
+  const phases = isComplete ? summary.phases.filter((phase) => phase.done) : summary.phases;
   const statusText =
     error || (isComplete ? t('generated.components.layout.gittransferprogresspanel.repository_is_ready_c46ad14f') : summary.latestLine || emptyText);
 
   return (
     <div className="git-transfer-panel">
       <div className="git-transfer-phase-list">
-        {summary.phases.map((phase) => {
+        {phases.map((phase) => {
           const isIndeterminate = isRunning && phase.state === 'active' && phase.percent === null;
           const fillWidth = phase.percent === null ? 0 : phase.percent;
 
@@ -81,7 +82,7 @@ export const GitTransferProgressPanel: React.FC<Props> = ({ lines, isRunning, is
         })}
       </div>
 
-      <div className={`git-transfer-status${error ? ' error' : isComplete ? ' complete' : ''}`}>
+      <div className={`git-transfer-status${error ? ' error' : isComplete ? ' complete' : ''}`} role={error ? 'alert' : 'status'}>
         <span className="git-transfer-status-dot" />
         <span>{statusText}</span>
       </div>

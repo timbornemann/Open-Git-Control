@@ -12,6 +12,8 @@ interface DialogFrameProps {
   onSecondaryAction?: () => void;
   onEnter?: () => void;
   confirmLabel?: string;
+  confirmForm?: string;
+  confirmDescriptionId?: string;
   secondaryActionLabel?: string;
   cancelLabel?: string;
   cancelDisabled?: boolean;
@@ -27,11 +29,11 @@ interface DialogFrameProps {
 }
 
 const FOCUSABLE_SELECTOR = [
-  'button:not([disabled])',
+  'button:not(:disabled)',
   '[href]',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
+  'input:not(:disabled)',
+  'select:not(:disabled)',
+  'textarea:not(:disabled)',
   '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
@@ -47,6 +49,8 @@ export const DialogFrame: React.FC<DialogFrameProps> = ({
   onSecondaryAction,
   onEnter,
   confirmLabel,
+  confirmForm,
+  confirmDescriptionId,
   secondaryActionLabel,
   cancelLabel,
   cancelDisabled = false,
@@ -86,13 +90,13 @@ export const DialogFrame: React.FC<DialogFrameProps> = ({
 
     const focusDialog = window.setTimeout(() => {
       const preferred = initialFocusRef?.current ?? (focusCancel ? cancelRef.current : focusConfirm ? confirmRef.current : null);
-      if (preferred) {
+      if (preferred && !preferred.matches(':disabled')) {
         preferred.focus();
         return;
       }
 
-      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
-      focusable?.[0]?.focus();
+      const first = dialogRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      (first ?? dialogRef.current)?.focus();
     }, 0);
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -118,11 +122,20 @@ export const DialogFrame: React.FC<DialogFrameProps> = ({
       if (event.key !== 'Tab') return;
 
       const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
-      if (focusable.length === 0) return;
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
 
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       const active = document.activeElement as HTMLElement | null;
+
+      if (!dialogRef.current.contains(active) || active === dialogRef.current) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
 
       if (!event.shiftKey && active === last) {
         event.preventDefault();
@@ -162,6 +175,7 @@ export const DialogFrame: React.FC<DialogFrameProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        tabIndex={-1}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="dialog-header">
@@ -169,11 +183,19 @@ export const DialogFrame: React.FC<DialogFrameProps> = ({
         </div>
         <div className="dialog-content">{children}</div>
         <div className="dialog-footer">
-          <button ref={cancelRef} className="dialog-btn dialog-btn-secondary" data-dialog-action="cancel" onClick={onClose} disabled={cancelDisabled}>
+          <button
+            type="button"
+            ref={cancelRef}
+            className="dialog-btn dialog-btn-secondary"
+            data-dialog-action="cancel"
+            onClick={onClose}
+            disabled={cancelDisabled}
+          >
             {cancelLabel ?? t('generated.components.confirm.cancel_035b7526')}
           </button>
           {onSecondaryAction && (
             <button
+              type="button"
               data-dialog-action="secondary"
               className={`dialog-btn ${secondaryActionVariant === 'danger' ? 'dialog-btn-danger' : 'dialog-btn-secondary'}`}
               onClick={onSecondaryAction}
@@ -182,10 +204,13 @@ export const DialogFrame: React.FC<DialogFrameProps> = ({
               {secondaryActionLabel ?? t('generated.components.dialogframe.run_alternative_fd1645c6')}
             </button>
           )}
-          {onConfirm && (
+          {(onConfirm || confirmForm) && (
             <button
+              type={confirmForm ? 'submit' : 'button'}
+              form={confirmForm}
               ref={confirmRef}
               data-dialog-action="confirm"
+              aria-describedby={confirmDescriptionId}
               className={`dialog-btn ${confirmVariant === 'danger' ? 'dialog-btn-danger' : 'dialog-btn-primary'}`}
               onClick={onConfirm}
               disabled={confirmDisabled}

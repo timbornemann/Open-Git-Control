@@ -82,3 +82,39 @@ it('can focus the safe cancel action before any actions in the body', () => {
   expect(closed).toHaveBeenCalledOnce();
   expect(entered).not.toHaveBeenCalled();
 });
+
+it('keeps focus in a progress dialog while its close action is disabled', () => {
+  act(() =>
+    root.render(
+      createElement(DialogFrame, {
+        key: 'clone-progress',
+        open: true,
+        title: 'Clone repository',
+        cancelDisabled: true,
+        onClose: closed,
+        children: createElement('p', { role: 'status' }, 'Cloning'),
+      }),
+    ),
+  );
+  act(() => vi.runOnlyPendingTimers());
+  const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!;
+  expect(document.activeElement).toBe(dialog);
+  expect(key(dialog, { key: 'Tab' }).defaultPrevented).toBe(true);
+});
+
+it('submits the associated form from the footer', () => {
+  const submitted = vi.fn((event: React.FormEvent) => event.preventDefault());
+  act(() =>
+    root.render(
+      createElement(DialogFrame, {
+        open: true,
+        title: 'Add connection',
+        confirmForm: 'connection',
+        onClose: closed,
+        children: createElement('form', { id: 'connection', onSubmit: submitted }),
+      }),
+    ),
+  );
+  act(() => host.querySelector<HTMLButtonElement>('[data-dialog-action="confirm"]')!.click());
+  expect(submitted).toHaveBeenCalledOnce();
+});

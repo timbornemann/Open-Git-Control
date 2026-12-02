@@ -26,7 +26,7 @@ export const REPOSITORY_APPEARANCE_LESSON: TutorialChapter = {
       'cancel',
       lessonText('repositoryAppearance', 'cancelTitle'),
       lessonText('repositoryAppearance', 'cancelDescription'),
-      `${dialog} footer button:first-child`,
+      `${dialog} [data-dialog-action="cancel"]`,
       { prepare: logoRecipe(), completion: { kind: 'absent', selector: dialog } },
     ),
     s('reopen', lessonText('repositoryAppearance', 'reopenTitle'), lessonText('repositoryAppearance', 'reopenDescription'), repoMenu, {
@@ -55,10 +55,16 @@ export const REPOSITORY_APPEARANCE_LESSON: TutorialChapter = {
       prepare: logoRecipe(candidate),
       action: 'repo-icon-scanned',
     }),
-    s('save', lessonText('repositoryAppearance', 'saveTitle'), lessonText('repositoryAppearance', 'saveDescription'), control('save'), {
-      prepare: logoRecipe(candidate),
-      action: 'repo-icon-saved',
-    }),
+    s(
+      'save',
+      lessonText('repositoryAppearance', 'saveTitle'),
+      lessonText('repositoryAppearance', 'saveDescription'),
+      `${dialog} [data-dialog-action="confirm"]`,
+      {
+        prepare: logoRecipe(candidate),
+        action: 'repo-icon-saved',
+      },
+    ),
     s('finish', lessonText('repositoryAppearance', 'finishTitle'), lessonText('repositoryAppearance', 'finishDescription'), repoRow(), {
       prepare: recipe({ iconMode: 'manual' }),
     }),

@@ -25,8 +25,9 @@ function reviewedPushTargets(plan: GitPushPlanDto, batch: GitPushBatchDto | null
   );
 }
 
-export function ForcePushTransferDialog({
+export function PushTransferReviewDialog({
   plan,
+  force,
   batch,
   scan,
   reviewingRetry,
@@ -37,6 +38,7 @@ export function ForcePushTransferDialog({
   openAllowlist,
   openConfiguration,
 }: PushReviewState & {
+  force: boolean;
   onClose: () => void;
   executePush: () => void;
   retryScan: () => void;
@@ -47,7 +49,7 @@ export function ForcePushTransferDialog({
   const targets = reviewedPushTargets(plan, batch, reviewingRetry);
   const incomplete = scan?.historyScanIncomplete === true;
   const contextItems = [
-    { label: t('ui.forcePushReview.repository'), value: plan.repoPath },
+    { label: t('ui.common.repository'), value: plan.repoPath },
     { label: t('ui.pushTransferReview.sourceBranch'), value: `${plan.sourceBranch ?? plan.branch} · ${plan.sourceOid.slice(0, 12)}` },
     ...targets.map((target) => ({
       label: t('ui.forcePushReview.target'),
@@ -68,27 +70,29 @@ export function ForcePushTransferDialog({
   return (
     <DialogFrame
       open
-      title={t('ui.forcePushReview.title')}
+      title={force ? t('ui.forcePushReview.title') : t('ui.pushTransferReview.checkIncomplete')}
       className="dialog-decision"
       focusCancel
       closeOnBackdrop={false}
       onClose={onClose}
       onConfirm={executePush}
-      confirmLabel={t('ui.forcePushReview.run')}
-      confirmVariant="danger"
+      confirmLabel={force ? t('ui.forcePushReview.run') : t('ui.pushTransferReview.pushToTheseTargets')}
+      confirmVariant={force ? 'danger' : 'default'}
       confirmDisabled={busy || incomplete}
       onSecondaryAction={incomplete ? retryScan : undefined}
       secondaryActionLabel={t('ui.pushTransferReview.retryCheck')}
       secondaryActionDisabled={busy}
     >
-      <DialogMessage danger>{t('ui.forcePushReview.leaseCheck')}</DialogMessage>
-      <DialogContext items={contextItems} />
-      <DialogImpact irreversible consequences={t('ui.forcePushReview.historyCanBeRewritten')} />
+      {force && <DialogMessage danger>{t('ui.forcePushReview.leaseCheck')}</DialogMessage>}
       {incomplete && (
-        <p className="hosting-error" role="alert">
-          {t('ui.pushSecretScanReview.theFullPushHistoryMustBeChecked')}
-        </p>
+        <div role="alert">
+          <DialogMessage danger>
+            {force || reviewingRetry ? t('ui.pushSecretScanReview.theFullPushHistoryMustBeChecked') : t('ui.pushTransferReview.thePushHistoryCouldNotBeFully')}
+          </DialogMessage>
+        </div>
       )}
+      <DialogContext items={contextItems} />
+      {force && <DialogImpact irreversible consequences={t('ui.forcePushReview.historyCanBeRewritten')} />}
       <TechnicalDetails>{[...leases, ...(scan?.notes ?? [])].join('\n\n')}</TechnicalDetails>
       <div className="hosting-header-actions">
         <Button variant="ghost" icon={<ListFilter size={13} aria-hidden="true" />} disabled={busy} onClick={openAllowlist}>
@@ -121,6 +125,7 @@ export function PushTransferReview({
   openAllowlist?: () => void;
 }) {
   const { t } = useI18n();
+  if (!scan?.findings.length) return null;
   const reviewedTargets = reviewedPushTargets(plan, batch, reviewingRetry);
   const planDetails = (
     <>
@@ -138,59 +143,26 @@ export function PushTransferReview({
       {plan.targets.some((target) => target.grouped) && <p>{t('ui.pushTransferReview.thisGitCannotAddressIndividualPushUrls')}</p>}
     </>
   );
-  if (scan?.findings.length) {
-    return (
-      <PushSecretScanReview
-        scan={scan}
-        force={force}
-        busy={busy}
-        reviewingRetry={reviewingRetry}
-        executePush={executePush}
-        retryScan={retryScan}
-        allowlistAndRescan={allowlistAndRescan}
-        openAllowlist={openAllowlist}
-      >
-        <details className="push-secret-review__plan">
-          <summary tabIndex={0}>
-            {t('ui.pushTransferReview.targetBranches', {
-              branch: plan.branch,
-              remotes: [...new Set(reviewedTargets.map((target) => target.remoteName))].join(', '),
-            })}
-          </summary>
-          <div className="hosting-card">{planDetails}</div>
-        </details>
-      </PushSecretScanReview>
-    );
-  }
   return (
-    <div className="hosting-card">
-      {planDetails}
-      {openAllowlist && (
-        <button disabled={busy} onClick={openAllowlist}>
-          {t('ui.pushTransferReview.editAllowlist')}
-        </button>
-      )}
-      {scan?.historyScanIncomplete && (
-        <p className="hosting-error" role="alert">
-          {t('ui.pushTransferReview.thePushHistoryCouldNotBeFully')}
-        </p>
-      )}
-      {scan?.notes.length ? (
-        <details>
-          <summary>{t('ui.pushTransferReview.checkDetails')}</summary>
-          {scan.notes.map((note) => (
-            <p key={note}>{note}</p>
-          ))}
-        </details>
-      ) : null}
-      {scan?.historyScanIncomplete && (
-        <button disabled={busy} onClick={retryScan}>
-          {t('ui.pushTransferReview.retryCheck')}
-        </button>
-      )}
-      <button disabled={busy || scan?.historyScanIncomplete === true} onClick={() => executePush(Boolean(scan?.findings.length))}>
-        {t('ui.pushTransferReview.pushToTheseTargets')}
-      </button>
-    </div>
+    <PushSecretScanReview
+      scan={scan}
+      force={force}
+      busy={busy}
+      reviewingRetry={reviewingRetry}
+      executePush={executePush}
+      retryScan={retryScan}
+      allowlistAndRescan={allowlistAndRescan}
+      openAllowlist={openAllowlist}
+    >
+      <details className="push-secret-review__plan">
+        <summary tabIndex={0}>
+          {t('ui.pushTransferReview.targetBranches', {
+            branch: plan.branch,
+            remotes: [...new Set(reviewedTargets.map((target) => target.remoteName))].join(', '),
+          })}
+        </summary>
+        <div className="hosting-card">{planDetails}</div>
+      </details>
+    </PushSecretScanReview>
   );
 }

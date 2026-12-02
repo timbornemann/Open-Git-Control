@@ -15,7 +15,15 @@ export function DialogMessage({ children, danger = false }: { children: ReactNod
   );
 }
 
-export function DialogContext({ items, action }: { items: DialogContextItem[]; action?: { label: string; onClick: () => void } }) {
+export function DialogContext({
+  items,
+  action,
+  tutorialTarget,
+}: {
+  items: Array<DialogContextItem & { tutorialTarget?: string }>;
+  action?: { label: string; onClick: () => void };
+  tutorialTarget?: string;
+}) {
   const { t } = useI18n();
   if (!items.length && !action) return null;
   return (
@@ -29,11 +37,13 @@ export function DialogContext({ items, action }: { items: DialogContextItem[]; a
         )}
       </div>
       {items.length > 0 && (
-        <dl className="dialog-context-list">
+        <dl className="dialog-context-list" data-tutorial={tutorialTarget}>
           {items.map((item, index) => (
             <Fragment key={`${item.label}-${index}`}>
               <dt>{item.label}</dt>
-              <dd data-dialog-context-value={item.value}>{item.value}</dd>
+              <dd data-dialog-context-value={item.value} data-tutorial={item.tutorialTarget}>
+                {item.value}
+              </dd>
             </Fragment>
           ))}
         </dl>

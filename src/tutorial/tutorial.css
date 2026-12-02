@@ -1,16 +1,12 @@
 @import '../components/onboarding/tutorialEntry.css';
 .tutorial-renderer .dialog-overlay,
-.tutorial-renderer .repository-icon-overlay,
 .tutorial-renderer .repo-list-context-backdrop,
-.tutorial-renderer .ctx-menu-backdrop,
-.tutorial-renderer .git-transfer-backdrop {
+.tutorial-renderer .ctx-menu-backdrop {
   top: var(--tutorial-overlay-top, 44px);
   bottom: var(--tutorial-overlay-bottom, 160px);
   box-sizing: border-box;
 }
-.tutorial-renderer .dialog-modal,
-.tutorial-renderer .repository-icon-dialog,
-.tutorial-renderer .git-transfer-modal {
+.tutorial-renderer .dialog-modal {
   max-height: calc(var(--tutorial-overlay-height, 60vh) - 32px);
 }
 .tutorial-renderer [role='menu'] {

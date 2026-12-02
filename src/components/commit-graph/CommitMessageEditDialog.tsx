@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { DialogFrame } from '@/components/DialogFrame';
+import { DialogContext, DialogImpact, DialogMessage } from '@/components/DialogSections';
 import { useI18n } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
 import type { CommitMessageEditInspection, CommitMessageEditPhase, CommitMessageEditResult } from '@/shared/ipc/commitMessageEdit';
@@ -118,6 +119,7 @@ export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved
     <DialogFrame
       open
       title={t('ui.commitMessageEditDialog.editCommitMessage')}
+      className="dialog-decision"
       onClose={cancel}
       onConfirm={() => void submit()}
       onEnter={() => void submit()}
@@ -134,14 +136,28 @@ export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved
       )}
       {inspection && (
         <>
-          <dl className="dialog-context-list" data-tutorial="reword-context">
-            <dt>{t('ui.commitMessageEditDialog.branch')}</dt>
-            <dd data-tutorial="reword-branch">{inspection.expectedBranch.replace(/^refs\/heads\//, '') || t('utils.display.noValue')}</dd>
-            <dt>{t('ui.commitMessageEditDialog.commit')}</dt>
-            <dd data-tutorial="reword-commit">{commitHash.slice(0, 12)}</dd>
-            <dt>{t('ui.commitMessageEditDialog.followingCommits')}</dt>
-            <dd data-tutorial="reword-following">{inspection.commitCount ? inspection.commitCount - 1 : t('utils.display.noValue')}</dd>
-          </dl>
+          <DialogContext
+            tutorialTarget="reword-context"
+            items={[
+              {
+                label: t('ui.commitMessageEditDialog.branch'),
+                value: inspection.expectedBranch.replace(/^refs\/heads\//, '') || t('utils.display.noValue'),
+                tutorialTarget: 'reword-branch',
+              },
+              { label: t('ui.commitMessageEditDialog.commit'), value: commitHash.slice(0, 12), tutorialTarget: 'reword-commit' },
+              {
+                label: t('ui.commitMessageEditDialog.followingCommits'),
+                value: inspection.commitCount ? String(inspection.commitCount - 1) : t('utils.display.noValue'),
+                tutorialTarget: 'reword-following',
+              },
+            ]}
+          />
+          <div data-tutorial="reword-impact">
+            <DialogImpact irreversible={false} consequences={t('ui.commitMessageEditDialog.thisCommitAndItsDescendantsReceiveNew')} />
+          </div>
+          {inspection.signedCommitCount > 0 && (
+            <DialogMessage danger>{t('ui.commitMessageEditDialog.signedCommitsWarning', { count: inspection.signedCommitCount })}</DialogMessage>
+          )}
           <div className="dialog-inputs">
             <label className="dialog-field">
               <span>{t('ui.commitMessageEditDialog.title')}</span>
@@ -166,14 +182,6 @@ export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved
               />
             </label>
           </div>
-          <p className="dialog-message" data-tutorial="reword-impact">
-            {t('ui.commitMessageEditDialog.thisCommitAndItsDescendantsReceiveNew')}
-          </p>
-          {inspection.signedCommitCount > 0 && (
-            <p className="dialog-impact" style={{ color: 'var(--status-warning)' }}>
-              {t('ui.commitMessageEditDialog.signedCommitsWarning', { count: inspection.signedCommitCount })}
-            </p>
-          )}
           {inspection.blockReason && (
             <div role="alert" className="dialog-validation" data-tutorial="reword-block" data-block-reason={inspection.blockReason}>
               {commitEditBlockText(inspection.blockReason, t)}

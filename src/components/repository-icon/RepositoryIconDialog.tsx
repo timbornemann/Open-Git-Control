@@ -1,11 +1,13 @@
 import { localizeError } from '@/shared/utilityMessages';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Image, RefreshCw, X } from 'lucide-react';
+import { Image, RefreshCw } from 'lucide-react';
 import { useI18n } from '@/i18n';
+import { DialogFrame } from '@/components/DialogFrame';
+import { DialogContext } from '@/components/DialogSections';
+import { Button } from '@/components/ui/Button';
 import { useRepositoryIcon } from './useRepositoryIcon';
 import { RepositoryIconCandidate } from './RepositoryIconCandidate';
-import { repoName } from '@/components/local-repositories/localRepositorySelectors';
 import { repositoryIconsClient } from '@/services/repositoryIconsClient';
 import { loadRepositoryIconPreview } from '@/services/repositoryIconPreview';
 import { publishRepositoryIcon, refreshRepositoryIcon } from '@/data/repositoryIcons';
@@ -38,7 +40,6 @@ export function RepositoryIconDialog({ repoPath, onClose }: { repoPath: string; 
   const [error, setError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const baseVersion = useRef<string | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
   const active = useRef(true);
   const running = useRef(false);
   const closeRef = useRef(onClose);
@@ -53,12 +54,9 @@ export function RepositoryIconDialog({ repoPath, onClose }: { repoPath: string; 
     if (state) setLoadError(null);
   }, [state]);
   useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
     active.current = true;
-    ref.current?.querySelector<HTMLButtonElement>('button')?.focus();
     return () => {
       active.current = false;
-      previous?.focus();
     };
   }, []);
   useEffect(() => {
@@ -123,124 +121,84 @@ export function RepositoryIconDialog({ repoPath, onClose }: { repoPath: string; 
     });
   const candidates = [...new Set([...(selected ? [selected] : []), ...extra, ...(state?.candidates || [])])];
   return createPortal(
-    <div
-      className="repository-icon-overlay"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) close();
-      }}
+    <DialogFrame
+      open
+      title={t('ui.repositoryIconDialog.repositoryLogo')}
+      className="dialog-decision repository-icon-dialog"
+      onClose={close}
+      onConfirm={() => void save()}
+      confirmLabel={t('ui.common.save')}
+      confirmDisabled={busy || !state}
     >
-      <div
-        ref={ref}
-        className="repository-icon-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-busy={busy}
-        aria-labelledby="repository-icon-dialog-title"
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            event.stopPropagation();
-            close();
+      <DialogContext items={[{ label: t('ui.common.repository'), value: repoPath }]} />
+      <fieldset disabled={busy} className="repository-icon-modes">
+        <legend>{t('ui.repositoryIconDialog.display')}</legend>
+        <label data-tutorial="repo-icon-auto">
+          <input type="radio" name="repository-icon-mode" checked={mode === 'auto'} onChange={() => setMode('auto')} />{' '}
+          {t('ui.repositoryIconDialog.chooseAutomatically')}
+        </label>
+        <label data-tutorial="repo-icon-manual">
+          <input type="radio" name="repository-icon-mode" checked={mode === 'manual'} onChange={() => setMode('manual')} />{' '}
+          {t('ui.repositoryIconDialog.chooseImage')}
+        </label>
+        <label data-tutorial="repo-icon-initials">
+          <input type="radio" name="repository-icon-mode" checked={mode === 'initials'} onChange={() => setMode('initials')} />{' '}
+          {t('ui.repositoryIconDialog.useInitials')}
+        </label>
+      </fieldset>
+      <div className="repository-icon-dialog__actions">
+        <Button icon={<Image size={14} aria-hidden="true" />} data-tutorial="repo-icon-browse" disabled={busy} onClick={() => void browse()}>
+          {t('ui.repositoryIconDialog.chooseAnotherImageInTheRepository')}
+        </Button>
+        <Button
+          variant="ghost"
+          icon={<RefreshCw size={14} aria-hidden="true" />}
+          data-tutorial="repo-icon-rescan"
+          disabled={busy}
+          onClick={() =>
+            void run(async () => {
+              await refreshRepositoryIcon(repoPath, true);
+            })
           }
-          if (event.key === 'Tab') {
-            const controls = [...(ref.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)') || [])];
-            const first = controls[0],
-              last = controls.at(-1);
-            if (event.shiftKey && document.activeElement === first) {
-              event.preventDefault();
-              last?.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-              event.preventDefault();
-              first?.focus();
-            }
-          }
-        }}
-      >
-        <header>
-          <div>
-            <h2 id="repository-icon-dialog-title">{t('ui.repositoryIconDialog.repositoryLogo')}</h2>
-            <strong>{repoName(repoPath)}</strong>
-            <small>{repoPath}</small>
-          </div>
-          <button type="button" aria-label={t('ui.common.close')} onClick={close}>
-            <X size={18} />
-          </button>
-        </header>
-        <fieldset disabled={busy} className="repository-icon-modes">
-          <legend>{t('ui.repositoryIconDialog.display')}</legend>
-          <label data-tutorial="repo-icon-auto">
-            <input type="radio" name="repository-icon-mode" checked={mode === 'auto'} onChange={() => setMode('auto')} />{' '}
-            {t('ui.repositoryIconDialog.chooseAutomatically')}
-          </label>
-          <label data-tutorial="repo-icon-manual">
-            <input type="radio" name="repository-icon-mode" checked={mode === 'manual'} onChange={() => setMode('manual')} />{' '}
-            {t('ui.repositoryIconDialog.chooseImage')}
-          </label>
-          <label data-tutorial="repo-icon-initials">
-            <input type="radio" name="repository-icon-mode" checked={mode === 'initials'} onChange={() => setMode('initials')} />{' '}
-            {t('ui.repositoryIconDialog.useInitials')}
-          </label>
-        </fieldset>
-        <div className="repository-icon-dialog__actions">
-          <button type="button" data-tutorial="repo-icon-browse" disabled={busy} onClick={() => void browse()}>
-            <Image size={15} /> {t('ui.repositoryIconDialog.chooseAnotherImageInTheRepository')}
-          </button>
-          <button
-            type="button"
-            data-tutorial="repo-icon-rescan"
-            disabled={busy}
-            onClick={() =>
-              void run(async () => {
-                await refreshRepositoryIcon(repoPath, true);
-              })
-            }
-          >
-            <RefreshCw size={15} /> {t('ui.repositoryIconDialog.searchAgain')}
-          </button>
-        </div>
-        {(error || loadError || state?.error) && (
-          <p role="alert" className="repository-icon-dialog__error">
-            {error || loadError || state?.error}
+        >
+          {t('ui.repositoryIconDialog.searchAgain')}
+        </Button>
+      </div>
+      {(error || loadError || state?.error) && (
+        <p role="alert" className="repository-icon-dialog__error">
+          {error || loadError || state?.error}
+        </p>
+      )}
+      {state?.limited && <p>{t('ui.repositoryIconDialog.theAutomaticSearchWasLimitedUseThe')}</p>}
+      <div className="repository-icon-candidates" aria-busy={busy || state?.status === 'scanning'}>
+        {candidates.slice(0, limit).map((path) => (
+          <RepositoryIconCandidate
+            key={path}
+            repoPath={repoPath}
+            path={path}
+            selected={mode === 'manual' && selected === path}
+            onSelect={() => {
+              if (!busy) {
+                setSelected(path);
+                setMode('manual');
+              }
+            }}
+          />
+        ))}
+        {!candidates.length && (
+          <p>
+            {!error && !loadError && (state?.status === 'scanning' || !state)
+              ? t('ui.repositoryIconDialog.searchingForImages')
+              : t('ui.repositoryIconDialog.noMatchingLogoFoundYouCanChoose')}
           </p>
         )}
-        {state?.limited && <p>{t('ui.repositoryIconDialog.theAutomaticSearchWasLimitedUseThe')}</p>}
-        <div className="repository-icon-candidates" aria-busy={busy || state?.status === 'scanning'}>
-          {candidates.slice(0, limit).map((path) => (
-            <RepositoryIconCandidate
-              key={path}
-              repoPath={repoPath}
-              path={path}
-              selected={mode === 'manual' && selected === path}
-              onSelect={() => {
-                if (!busy) {
-                  setSelected(path);
-                  setMode('manual');
-                }
-              }}
-            />
-          ))}
-          {!candidates.length && (
-            <p>
-              {!error && !loadError && (state?.status === 'scanning' || !state)
-                ? t('ui.repositoryIconDialog.searchingForImages')
-                : t('ui.repositoryIconDialog.noMatchingLogoFoundYouCanChoose')}
-            </p>
-          )}
-        </div>
-        {candidates.length > limit && (
-          <button type="button" onClick={() => setLimit((previous) => previous + 50)}>
-            {t('ui.repositoryIconDialog.showMoreImages')}
-          </button>
-        )}
-        <footer>
-          <button type="button" onClick={close}>
-            {t('ui.common.cancel')}
-          </button>
-          <button type="button" data-tutorial="repo-icon-save" className="is-primary" disabled={busy || !state} onClick={() => void save()}>
-            {t('ui.common.save')}
-          </button>
-        </footer>
       </div>
-    </div>,
+      {candidates.length > limit && (
+        <Button variant="ghost" onClick={() => setLimit((previous) => previous + 50)}>
+          {t('ui.repositoryIconDialog.showMoreImages')}
+        </Button>
+      )}
+    </DialogFrame>,
     document.body,
   );
 }

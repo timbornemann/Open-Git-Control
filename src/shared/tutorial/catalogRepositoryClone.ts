@@ -6,7 +6,7 @@ const url = 'https://git.example.invalid/lernen/OGC-Kopie.git';
 const picker = '.tutorial-directory-picker';
 const choice = `${picker} .tutorial-directory-choice`;
 const confirm = `${picker} .dialog-btn-primary`;
-const progress = '.git-transfer-modal';
+const progress = '.clone-progress-dialog';
 const cloneRecipe = (stage = 0): TutorialStep['prepare'] => ({
   ...recipe(
     {},
@@ -64,7 +64,7 @@ export const REPOSITORY_CLONE_LESSON: TutorialChapter = {
       action: 'repo-cloned',
     }),
     s('progress', lessonText('repositoryClone', 'progressTitle'), lessonText('repositoryClone', 'progressDescription'), progress, { prepare: cloneRecipe(4) }),
-    s('close', lessonText('repositoryClone', 'closeTitle'), lessonText('repositoryClone', 'closeDescription'), '.git-transfer-close-button', {
+    s('close', lessonText('repositoryClone', 'closeTitle'), lessonText('repositoryClone', 'closeDescription'), `${progress} [data-dialog-action="cancel"]`, {
       prepare: cloneRecipe(4),
       completion: { kind: 'absent', selector: progress },
     }),

@@ -116,6 +116,8 @@
   }
   .dialog-decision-context .dialog-context-list > dd {
     padding-top: 0;
+  }
+  .dialog-decision-context .dialog-context-list > dd:not(:first-of-type) {
     border-top: 0;
   }
 }

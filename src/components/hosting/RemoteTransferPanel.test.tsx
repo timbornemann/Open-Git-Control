@@ -212,7 +212,7 @@ describe('remote transfer host and selection UI', () => {
     await render();
     await start('fetch');
     expect(container.textContent).toContain('Save and execute');
-    expect(container.textContent).toContain('Ask every time');
+    expect(container.querySelector('.dialog-footer [data-dialog-action="confirm"]')?.textContent).toBe('Execute once');
     await select('Fetch remote', 'backup');
     await click('Save and execute');
     expect(preferences.selectionModes).toEqual({ fetch: 'remember' });
@@ -229,11 +229,11 @@ describe('remote transfer host and selection UI', () => {
     expect(container.querySelector('input')?.value).toBe('tracking-main');
     await select('Pull remote', 'backup');
     expect(container.querySelector('input')?.value).toBe('main');
-    await click('Ask every time');
+    await click('Execute once');
     expect(mocked.request).toHaveBeenCalledWith('pull', { repoPath: '/repo', remote: 'backup', branch: 'main', mode: 'default' });
     expect(preferences.selectionModes).toEqual({ pull: 'ask' });
     await start('pull');
-    expect(container.textContent).toContain('Ask every time');
+    expect(container.textContent).toContain('Execute once');
   });
   it('opens configuration without initiating a transfer from its link', async () => {
     await render();
@@ -272,7 +272,8 @@ describe('remote transfer host and selection UI', () => {
     expect(queue.toast!.id).toBe(id);
     expect(container.querySelector('.remote-transfer-progress')).toBeNull();
     await click('Open transfer result');
-    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('Push result: cancelled');
+    expect(container.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Push result');
+    expect(container.querySelector('.remote-transfer-result-summary .ui-status-badge')?.textContent).toBe('cancelled');
     await click('Close');
     await act(async () => {
       vi.advanceTimersByTime(6000);
@@ -307,7 +308,7 @@ describe('remote transfer host and selection UI', () => {
     await render();
     await start('push');
     expect(container.textContent).not.toContain('Explicitly select tags');
-    await click('Close');
+    await click('Cancel');
     snapshot.remotes = [snapshot.remotes[0]];
     await start('push', { selectTags: true, tagNames: ['v1'] });
     expect(container.textContent).toContain('Explicitly select tags');
@@ -452,7 +453,7 @@ describe('remote transfer host and selection UI', () => {
       vi.advanceTimersByTime(30_000);
     });
     await click('Open transfer result');
-    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('forgejo: unknown');
+    expect(container.querySelector('.remote-transfer-result-heading .ui-status-badge')?.textContent).toBe('unknown');
     await click('Retry unsuccessful targets only');
     expect(mocked.request).toHaveBeenCalledWith('retryPush', { repoPath: '/repo', batchId: 'batch', targetIds: ['t'] });
     expect(container.querySelectorAll('.action-toast')).toHaveLength(1);

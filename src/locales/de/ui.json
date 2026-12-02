@@ -1419,14 +1419,11 @@
   },
   "pushTransferResults": {
     "pushResult": "Push-Ergebnis",
-    "checkDetails": "Prüfdetails",
     "useSeparateRemotesForUnsuccessfulGroupedEndpoints": "Für erfolglose Gruppen-Endpunkte getrennte Remotes einrichten oder einen neuen normalen Gruppen-Push prüfen. Gezielte Wiederholung und Force sind mit dieser Git-Version nicht verfügbar.",
-    "retryUnsuccessfulTargetsOnly": "Nur fehlgeschlagene Ziele wiederholen",
-    "resultState": "Push-Ergebnis: {state}"
+    "retryUnsuccessfulTargetsOnly": "Nur fehlgeschlagene Ziele wiederholen"
   },
   "forcePushReview": {
     "title": "Force-Push mit Lease",
-    "repository": "Repository",
     "target": "Push-Ziel",
     "tags": "Tags",
     "leaseCheck": "Git aktualisiert ein Ziel nur, wenn es noch auf dem erwarteten Stand ist.",
@@ -1436,14 +1433,14 @@
     "run": "Force-Push ausführen"
   },
   "pushTransferReview": {
+    "checkIncomplete": "Push-Prüfung unvollständig",
     "reviewedRetry": "Geprüfte Wiederholung",
     "reviewedPushPlan": "Geprüfter Push-Plan",
     "sourceBranch": "Quellbranch",
     "thisGitCannotAddressIndividualPushUrls": "Dieses Git unterstützt keine einzelnen Push-URLs: alle Endpunkte desselben Remote werden als Gruppe gepusht. Force und gezielte Wiederholung erfordern getrennte Remotes oder ein Git-Update.",
     "pushTargets": "Push-Ziele",
     "editAllowlist": "Allowlist bearbeiten",
-    "thePushHistoryCouldNotBeFully": "Die Push-Historie konnte nicht vollständig auf Secrets geprüft werden. Der Push wurde noch nicht ausgeführt. Starte die Prüfung erneut; bei einem weiteren Fehler stehen die Einzelheiten unter „Prüfdetails“.",
-    "checkDetails": "Prüfdetails",
+    "thePushHistoryCouldNotBeFully": "Die Push-Historie konnte nicht vollständig auf Secrets geprüft werden. Der Push wurde noch nicht ausgeführt. Wiederhole die Prüfung, um fortzufahren.",
     "retryCheck": "Erneut prüfen",
     "pushToTheseTargets": "Auf diese Ziele pushen",
     "targetBranches": "Push-Ziele · {branch} → {remotes}"
@@ -1643,6 +1640,7 @@
     "effectiveConfiguration": "Wirksame Git-Konfiguration: {behavior}"
   },
   "remoteTransferHost": {
+    "transferResult": "Übertragungsergebnis",
     "secretScanPushPaused": "Secret-Scan · Push angehalten",
     "reviewPull": "Pull prüfen",
     "pushTargets": "Push-Ziele",
@@ -1659,7 +1657,8 @@
   "remoteTransferSelectionForm": {
     "noRemotesConfiguredAddAConnectionOn": "Noch keine Remotes eingerichtet. Eine Verbindung auf der Konfigurationsseite ergänzen.",
     "checkOutALocalBranchBeforePushing": "Für Push oder Pull zuerst einen lokalen Branch auschecken. Der aktuelle Stand ist keinem Branch zugeordnet.",
-    "currentBranch": "Aktueller Branch:",
+    "currentBranch": "Aktueller Branch",
+    "destinationRemotes": "Ziel-Remotes",
     "aRemoteOrAccountChangeInvalidatedThe": "Die gespeicherte Auswahl wurde durch eine Remote- oder Kontoänderung ungültig. Ziele erneut auswählen.",
     "pushProfile": "Push-Profil",
     "oneTimeSelection": "Einmalige Auswahl",
@@ -1671,8 +1670,10 @@
     "destinationBranchForName": "Zielbranch für {name}",
     "explicitlySelectTags": "Tags ausdrücklich auswählen",
     "execute": "Ausführen",
+    "executeOnce": "Einmal ausführen",
     "saveAndExecute": "Speichern und ausführen",
-    "askEveryTime": "Jedes Mal fragen"
+    "continueToReview": "Weiter zur Bestätigung",
+    "saveAndContinue": "Auswahl speichern und weiter"
   },
   "hostingConnectionRequirements": {
     "browserSignInRequiresAnOauthClient": "Für die Browser-Anmeldung fehlt die OAuth-Client-ID / der Consumer Key.",
@@ -4782,6 +4783,7 @@
     "unbekannterFehler": "Unbekannter Fehler"
   },
   "common": {
+    "repository": "Repository",
     "labelValue": "{label}: {value}",
     "labelCount": "{label} ({count})",
     "refresh": "Aktualisieren",

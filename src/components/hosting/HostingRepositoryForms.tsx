@@ -1,7 +1,6 @@
-import { useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { ActionRequirement } from '@/components/ui/ActionRequirement';
+import { ActionRequirementHelp } from '@/components/ui/ActionRequirement';
 import { TextField } from '@/components/ui/TextField';
 import { useGitStore, useUIStore } from '@/contexts/AppStateContext';
 import { hostingClient } from '@/services/hostingClient';
@@ -14,6 +13,8 @@ import { RepositoryCreationTarget } from '@/components/repository-publication/Re
 export type HostingRepositoryFormMode = 'url' | 'create' | null;
 export function HostingRepositoryForms({ mode, onClose }: { mode: HostingRepositoryFormMode; onClose: () => void }) {
   const { t } = useI18n();
+  const formId = useId();
+  const requirementId = `${formId}-requirement`;
   const state = useHostingState();
   const activeRepo = useGitStore((s) => s.activeRepo);
   const onPublish = useUIStore((s) => s.onOpenRepositoryPublication);
@@ -119,15 +120,20 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
       onClose={() => {
         if (!task.busy) onClose();
       }}
+      cancelDisabled={task.busy}
+      confirmForm={formId}
+      confirmLabel={mode === 'url' ? t('ui.hostingRepositoryForms.openRepository') : t('ui.hostingRepositoryForms.createRepository')}
+      confirmDisabled={task.busy || Boolean(missingField)}
+      confirmDescriptionId={requirement && !task.busy ? requirementId : undefined}
     >
       <form
+        id={formId}
         className="hosting-form"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!task.busy) {
-            if (mode === 'url') open();
-            else create();
-          }
+          if (task.busy || missingField) return;
+          if (mode === 'url') open();
+          else create();
         }}
       >
         <label>
@@ -156,11 +162,6 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
                 placeholder={t('ui.inputExamples.hostedProjectUrl')}
               />
             </label>
-            <ActionRequirement reason={!task.busy ? requirement : null} remedy={remedy}>
-              <Button type="submit" variant="primary" disabled={task.busy || Boolean(missingField)}>
-                {t('ui.hostingRepositoryForms.openRepository')}
-              </Button>
-            </ActionRequirement>
           </>
         ) : (
           <>
@@ -203,6 +204,7 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
             </div>
             {activeRepo && (
               <Button
+                variant="ghost"
                 disabled={task.busy}
                 onClick={() => {
                   onClose();
@@ -212,11 +214,6 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
                 {t('ui.hostingRepositoryForms.publishLocalRepository')}
               </Button>
             )}
-            <ActionRequirement reason={!task.busy ? requirement : null} remedy={remedy}>
-              <Button type="submit" variant="primary" icon={<Plus size={14} />} disabled={task.busy || Boolean(missingField)}>
-                {t('ui.hostingRepositoryForms.createRepository')}
-              </Button>
-            </ActionRequirement>
           </>
         )}
         {task.busy && (
@@ -230,6 +227,7 @@ export function HostingRepositoryForms({ mode, onClose }: { mode: HostingReposit
           </p>
         )}
       </form>
+      <ActionRequirementHelp id={requirementId} reason={!task.busy ? requirement : null} remedy={remedy} />
     </HostingDialog>
   );
 }

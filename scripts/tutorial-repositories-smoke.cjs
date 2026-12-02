@@ -57,7 +57,7 @@ module.exports = async function verifyRepositories({ getTutorial, launch, close,
         if (chapterId === 'repository-clone' && step.id === 'progress') {
           await waitFor(
             getTutorial(),
-            'document.querySelector(".git-transfer-header-state.complete") && document.querySelector(".git-transfer-modal .git-transfer-phase-done .git-transfer-bar-fill")?.style.width === "100%"',
+            'document.querySelector(".clone-progress-dialog .git-transfer-status.complete") && document.querySelector(".clone-progress-dialog .git-transfer-phase-done .git-transfer-bar-fill")?.style.width === "100%"',
           );
         }
         await next();
@@ -101,7 +101,7 @@ module.exports = async function verifyRepositories({ getTutorial, launch, close,
         else if (step.id === 'destination') await click('.dialog-btn-primary:not(:disabled)');
         else if (step.id === 'choose-parent') await click(choice);
         else if (step.id === 'clone') await click(`${confirm}:not(:disabled)`);
-        else if (step.id === 'close') await click('.git-transfer-close-button');
+        else if (step.id === 'close') await click('.clone-progress-dialog [data-dialog-action="cancel"]:not(:disabled)');
         else throw new Error(step.id);
       } else if (chapterId === 'repository-manage') {
         if (step.id === 'open') await click(menu());
@@ -113,9 +113,10 @@ module.exports = async function verifyRepositories({ getTutorial, launch, close,
         if (['open', 'reopen'].includes(step.id)) {
           await click(menu());
           await click(c('action-icon'));
-        } else if (step.id === 'cancel') await click(`${icon} footer button:first-child`);
+        } else if (step.id === 'cancel') await click(`${icon} [data-dialog-action="cancel"]`);
         else if (['auto', 'initials'].includes(step.id)) await click(`${c(`icon-${step.id}`)} input`);
         else if (step.id === 'candidate') await click('.repository-icon-candidate[title="assets/ogc.svg"]');
+        else if (step.id === 'save') await click(`${icon} [data-dialog-action="confirm"]`);
         else await click(c(`icon-${step.id}`));
       }
       const nextStep = chapter.steps[chapter.steps.indexOf(step) + 1];
@@ -137,7 +138,7 @@ module.exports = async function verifyRepositories({ getTutorial, launch, close,
       getTutorial(),
       'document.querySelector(".tutorial-coach .primary:not(:disabled)") || document.querySelector(".tutorial-coach .tutorial-status:not(.completed)")',
     );
-    const selector = request.chapterId === 'repository-init' ? '.dialog-modal' : request.chapterId === 'repository-clone' ? '.git-transfer-modal' : icon;
+    const selector = request.chapterId === 'repository-init' ? '.dialog-modal' : request.chapterId === 'repository-clone' ? '.clone-progress-dialog' : icon;
     await waitFor(
       getTutorial(),
       `(() => {const dialog=document.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect(); const area=document.querySelector('.tutorial-workspace').getBoundingClientRect();return dialog&&dialog.top>=area.top&&dialog.bottom<=area.bottom;})()`,

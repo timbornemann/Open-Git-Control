@@ -1,6 +1,5 @@
-import { useState } from 'react';
-import { GitFork } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { useId, useState } from 'react';
+import { DialogContext } from '@/components/DialogSections';
 import { TextField } from '@/components/ui/TextField';
 import { hostingClient } from '@/services/hostingClient';
 import { useI18n } from '@/i18n';
@@ -21,6 +20,7 @@ export function HostingForkDialog({
   onClose: () => void;
 }) {
   const { t } = useI18n();
+  const formId = useId();
   const [namespace, setNamespace] = useState('');
   const [name, setName] = useState('');
   const [defaultBranchOnly, setDefaultBranchOnly] = useState(false);
@@ -33,8 +33,14 @@ export function HostingForkDialog({
       onClose={() => {
         if (!task.busy) onClose();
       }}
+      cancelDisabled={task.busy}
+      confirmForm={formId}
+      confirmLabel={t('ui.hostingForkDialog.createFork')}
+      confirmDisabled={task.busy}
     >
+      <DialogContext items={[{ label: t('ui.common.repository'), value: repository.fullName }]} />
       <form
+        id={formId}
         className="hosting-form"
         onSubmit={(event) => {
           event.preventDefault();
@@ -50,7 +56,6 @@ export function HostingForkDialog({
             );
         }}
       >
-        <p className="hosting-help">{repository.fullName}</p>
         <label>
           {t('ui.hostingForkDialog.destinationNamespace')}
           <TextField value={namespace} onChange={(event) => setNamespace(event.target.value)} />
@@ -65,9 +70,6 @@ export function HostingForkDialog({
             {t('ui.hostingForkDialog.defaultBranchOnly')}
           </label>
         )}
-        <Button type="submit" variant="primary" icon={<GitFork size={14} />} disabled={task.busy}>
-          {t('ui.hostingForkDialog.createFork')}
-        </Button>
         {task.error && (
           <p className="hosting-error" role="alert">
             {task.error}

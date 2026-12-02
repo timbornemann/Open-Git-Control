@@ -301,20 +301,19 @@ describe('shared repository logos and selection', () => {
     expect(closed).not.toHaveBeenCalled();
     expect(queryClient.getQueryData(repositoryIconKey(repo))).toBeUndefined();
   });
-  it.each(['Cancel', 'Close', 'Escape', 'backdrop'])('can dismiss with %s while image decoding is pending, without saving a late draft', async (method) => {
+  it.each(['Cancel', 'Escape', 'backdrop'])('can dismiss with %s while image decoding is pending, without saving a late draft', async (method) => {
     state = cached();
     const preview = deferred<string>();
     vi.mocked(createRepositoryIconThumbnail).mockImplementation(() => preview.promise);
     await render(dialog());
     await act(async () => document.querySelector<HTMLButtonElement>('[title="assets/icon.svg"]')!.click());
     await click('Save');
-    expect(document.querySelector<HTMLButtonElement>('button.is-primary')?.disabled).toBe(true);
+    expect(document.querySelector<HTMLButtonElement>('[data-dialog-action="confirm"]')?.disabled).toBe(true);
     try {
       if (method === 'Cancel') await click('Cancel');
-      else if (method === 'Close') await act(async () => document.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!.click());
       else if (method === 'Escape')
         await act(async () => document.querySelector('[role="dialog"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
-      else await act(async () => document.querySelector('.repository-icon-overlay')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })));
+      else await act(async () => document.querySelector('.dialog-overlay')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })));
       expect(closed).toHaveBeenCalledOnce();
     } finally {
       await act(async () => preview.resolve(png));
@@ -364,7 +363,7 @@ describe('shared repository logos and selection', () => {
     state = committed;
     await act(async () => listener!(committed));
     expect(host.querySelector('img')?.getAttribute('src')).toBe(nextPng);
-    await act(async () => document.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!.click());
+    await click('Cancel');
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     await act(async () => openRepositoryIconDialog(repo));
     await act(async () => {
@@ -372,7 +371,7 @@ describe('shared repository logos and selection', () => {
       else saving.reject(new Error('CancellationError'));
     });
     expect(document.querySelector('[role="dialog"]')).toBeTruthy();
-    expect(document.querySelector<HTMLButtonElement>('button.is-primary')?.disabled).toBe(false);
+    expect(document.querySelector<HTMLButtonElement>('[data-dialog-action="confirm"]')?.disabled).toBe(false);
     expect(document.querySelector('[role="alert"]')).toBeNull();
   });
   it('does not submit the same choice twice before the busy state is rendered', async () => {
@@ -380,7 +379,7 @@ describe('shared repository logos and selection', () => {
     const saving = deferred<{ success: true; data: RepositoryIconStateDto }>();
     choose.mockReturnValueOnce(saving.promise);
     await render(dialog());
-    const button = document.querySelector<HTMLButtonElement>('button.is-primary')!;
+    const button = document.querySelector<HTMLButtonElement>('[data-dialog-action="confirm"]')!;
     await act(async () => {
       button.click();
       button.click();
@@ -409,7 +408,7 @@ describe('shared repository logos and selection', () => {
     expect(document.querySelector('[role="alert"]')?.textContent).toContain('saved repositories');
     await act(async () => vi.advanceTimersByTimeAsync(750));
     expect(document.querySelector('[role="alert"]')).toBeNull();
-    expect(document.querySelector('[role="dialog"] button.is-primary')?.hasAttribute('disabled')).toBe(false);
+    expect(document.querySelector('[role="dialog"] [data-dialog-action="confirm"]')?.hasAttribute('disabled')).toBe(false);
     expect(get).toHaveBeenCalledTimes(2);
   });
   it('bounds failed initial retries and cancels them when the repository is no longer displayed', async () => {

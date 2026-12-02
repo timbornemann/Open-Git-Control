@@ -12,77 +12,25 @@
   height: 100%;
   object-fit: contain;
 }
-.repository-icon-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1600;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-.repository-icon-dialog {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: min(680px, 100%);
-  max-height: calc(100vh - 40px);
-  padding: 20px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--bg-panel);
-  color: var(--text-primary);
-  box-shadow: 0 16px 60px rgba(0, 0, 0, 0.4);
-}
-.repository-icon-dialog header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-.repository-icon-dialog h2 {
-  margin: 0 0 8px;
-  font-size: 1.1rem;
-}
-.repository-icon-dialog header strong,
-.repository-icon-dialog header small {
-  display: block;
-}
-.repository-icon-dialog header small {
-  margin-top: 4px;
-  color: var(--text-secondary);
-  overflow-wrap: anywhere;
-}
-.repository-icon-dialog button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  padding: 7px 10px;
-  background: var(--bg-darker);
-  color: var(--text-primary);
-  font: inherit;
-  cursor: pointer;
-}
-.repository-icon-dialog button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.repository-icon-dialog button:focus-visible,
-.repository-icon-dialog input:focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 2px;
-}
 .repository-icon-modes {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   padding: 12px;
+  min-width: 0;
   border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-dark);
   font-size: 0.8rem;
+}
+.repository-icon-modes legend {
+  padding: 0 5px;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.repository-icon-modes input {
+  accent-color: var(--accent-primary);
 }
 .repository-icon-modes label {
   display: flex;
@@ -97,7 +45,6 @@
 }
 .repository-icon-candidates {
   min-height: 80px;
-  overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
   gap: 8px;
@@ -113,7 +60,18 @@
   flex-direction: column;
   min-width: 0;
   justify-content: flex-start;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  cursor: pointer;
   padding: 10px 6px;
+}
+.repository-icon-dialog .repository-icon-candidate:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
 }
 .repository-icon-dialog .repository-icon-candidate.is-selected {
   border-color: var(--accent-primary);
@@ -146,26 +104,10 @@
   font-size: 0.8rem;
   margin: 0;
 }
-.repository-icon-dialog footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.repository-icon-dialog button.is-primary {
-  background: var(--accent-primary);
-  color: var(--text-on-accent, var(--bg-darker));
-}
 .repository-icon-menu {
   z-index: 1500;
 }
 @media (max-width: 500px) {
-  .repository-icon-overlay {
-    padding: 10px;
-  }
-  .repository-icon-dialog {
-    padding: 14px;
-    max-height: calc(100vh - 20px);
-  }
   .repository-icon-modes {
     flex-direction: column;
   }

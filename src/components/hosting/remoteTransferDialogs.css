@@ -1,0 +1,89 @@
+.remote-transfer-options {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  padding: 2px 12px 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-dark);
+}
+
+.remote-transfer-options legend {
+  padding: 0 5px;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.remote-transfer-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+
+.remote-transfer-option + .remote-transfer-option {
+  border-top: 1px solid var(--border-color);
+}
+
+.remote-transfer-option input {
+  flex: none;
+  margin-top: 2px;
+  accent-color: var(--accent-primary);
+}
+
+.remote-transfer-option small,
+.remote-transfer-result > code {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-secondary);
+  font: 0.72rem/1.5 var(--font-mono, monospace);
+  overflow-wrap: anywhere;
+}
+
+.remote-transfer-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 10px 12px;
+}
+
+.remote-transfer-fields .dialog-field {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.remote-transfer-result-summary,
+.remote-transfer-result-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.remote-transfer-results {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.remote-transfer-result {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-dark);
+  font-size: 0.8rem;
+}
+
+.remote-transfer-result-heading {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.remote-transfer-result .git-failure-message {
+  margin-top: 8px;
+}

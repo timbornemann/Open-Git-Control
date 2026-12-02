@@ -2,17 +2,18 @@ import { RichMessage } from '@/components/ui/RichMessage';
 import { openSystemTools } from '@/app/state/systemToolsStore';
 import { isSystemToolAvailable } from '@/services/systemToolsAvailability';
 import { Button } from '@/components/ui/Button';
-import { HostingAuthenticationActions } from './HostingAuthenticationActions';
+import { ActionRequirementHelp } from '@/components/ui/ActionRequirement';
+import { HostingCliSignIn } from './HostingCliSignIn';
 import { HostingBrowserLoginFields } from './HostingBrowserLoginFields';
-import { browserSignInRequirement } from './hostingConnectionRequirements';
+import { browserSignInRequirement, type BrowserRequirement } from './hostingConnectionRequirements';
 import { TextField } from '@/components/ui/TextField';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { HostingDialog } from './HostingDialog';
 import { hostingClient } from '@/services/hostingClient';
 import { appClient } from '@/services/appClient';
 import { ipcActionError } from '@/utils/ipcActionError';
-import { useI18n } from '@/i18n';
+import { useI18n, type CatalogTranslateFn } from '@/i18n';
 import type { HostingConnection, HostingProvider } from '@/types/hostingDtos';
 import { providerLabels, useHostingState } from './hostingState';
 import { useHostingTask } from './useHostingTask';
@@ -26,8 +27,34 @@ const defaultServerUrls: Record<HostingProvider, string> = {
   'bitbucket-data-center': '',
 };
 
+function signInDialogState({
+  browserMode,
+  busy,
+  token,
+  browserRequirement,
+  requirementId,
+  t,
+}: {
+  browserMode: boolean;
+  busy: boolean;
+  token: string;
+  browserRequirement: BrowserRequirement | null;
+  requirementId: string;
+  t: CatalogTranslateFn;
+}) {
+  const requirement = browserMode && !busy ? browserRequirement : null;
+  return {
+    reason: requirement?.reason,
+    confirmLabel: t(browserMode ? 'ui.hostingAuthenticationActions.signInInBrowser' : 'ui.hostingAuthenticationActions.signInWithToken'),
+    confirmDisabled: busy || (browserMode ? Boolean(browserRequirement) : !token.trim()),
+    confirmDescriptionId: requirement ? requirementId : undefined,
+  };
+}
+
 export function HostingConnectionEditor({ connection, onClose }: { connection: HostingConnection | null; onClose: () => void }) {
   const { t } = useI18n();
+  const formId = useId();
+  const requirementId = `${formId}-requirement`;
   const { setConnections, refresh } = useHostingState();
   const [editing, setEditing] = useState<string | undefined>(connection?.id);
   const [provider, setProvider] = useState<HostingProvider>(connection?.provider ?? 'github');
@@ -65,6 +92,8 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
     [showToast, t],
   );
   const task = useHostingTask('connections', reportError);
+  const browserMode = signInMethod === 'browser';
+  const { reason, ...confirmAction } = signInDialogState({ browserMode, busy: task.busy, token, browserRequirement, requirementId, t });
   const auth = useRef({ generation: 0, connectionId: undefined as string | undefined });
   const { setError } = task;
   const cancelAuth = useCallback(() => {
@@ -207,9 +236,14 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
       open
       title={editing ? t('ui.hostingConnectionEditor.editConnection') : t('ui.hostingConnectionEditor.addConnection')}
       onClose={close}
-      cancelLabel={t('ui.common.cancel')}
+      confirmForm={formId}
+      {...confirmAction}
+      onSecondaryAction={() => authenticate('save')}
+      secondaryActionLabel={t('ui.hostingAuthenticationActions.saveWithoutSigningIn')}
+      secondaryActionDisabled={task.busy}
     >
       <form
+        id={formId}
         className="hosting-form"
         onSubmit={(event) => {
           event.preventDefault();
@@ -219,127 +253,122 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
           authenticate(signInMethod === 'browser' ? (provider === 'github' ? 'device' : 'browser') : 'token');
         }}
       >
-        <div className="hosting-form hosting-connection-fields">
-          <p className="hosting-help">{t('ui.hostingConnectionEditor.chooseAProviderAndServerSignIn')}</p>
-          <div className="hosting-form-grid">
+        <p className="hosting-help">{t('ui.hostingConnectionEditor.chooseAProviderAndServerSignIn')}</p>
+        <div className="hosting-form-grid">
+          <label>
+            {t('ui.hostingConnectionEditor.provider')}
+            <select
+              value={provider}
+              disabled={Boolean(editing)}
+              onChange={(event) => {
+                setProvider(event.target.value as HostingProvider);
+                setBaseUrl('');
+                setApiBaseUrl('');
+                setClientId('');
+                setClientSecret('');
+                setToken('');
+                setUsername('');
+                setEmail('');
+                setAllowHttpLoopback(false);
+              }}
+            >
+              {Object.entries(providerLabels).map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t('ui.common.name')}
+            <TextField value={label} onChange={(event) => setLabel(event.target.value)} placeholder={providerLabels[provider]} />
+          </label>
+        </div>
+        <label>
+          {t('ui.hostingConnectionEditor.serverUrl')}
+          <TextField
+            ref={serverField}
+            value={baseUrl}
+            onChange={(event) => setBaseUrl(event.target.value)}
+            placeholder={defaultServerUrls[provider] || 'https://git.example.com'}
+          />
+        </label>
+        <details>
+          <summary tabIndex={0}>{t('ui.hostingConnectionEditor.advancedServerSettings')}</summary>
+          <div className="hosting-form hosting-form--nested">
             <label>
-              {t('ui.hostingConnectionEditor.provider')}
-              <select
-                value={provider}
-                disabled={Boolean(editing)}
-                onChange={(event) => {
-                  setProvider(event.target.value as HostingProvider);
-                  setBaseUrl('');
-                  setApiBaseUrl('');
-                  setClientId('');
-                  setClientSecret('');
-                  setToken('');
-                  setUsername('');
-                  setEmail('');
-                  setAllowHttpLoopback(false);
-                }}
-              >
-                {Object.entries(providerLabels).map(([id, name]) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              {t('ui.common.name')}
-              <TextField value={label} onChange={(event) => setLabel(event.target.value)} placeholder={providerLabels[provider]} />
+              {t('ui.hostingConnectionEditor.apiUrl')}
+              <TextField
+                value={apiBaseUrl}
+                onChange={(event) => setApiBaseUrl(event.target.value)}
+                placeholder={t('ui.hostingConnectionEditor.providerDefault')}
+              />
             </label>
           </div>
-          <label>
-            {t('ui.hostingConnectionEditor.serverUrl')}
-            <TextField
-              ref={serverField}
-              value={baseUrl}
-              onChange={(event) => setBaseUrl(event.target.value)}
-              placeholder={defaultServerUrls[provider] || 'https://git.example.com'}
-            />
-          </label>
-          <details>
-            <summary>{t('ui.hostingConnectionEditor.advancedServerSettings')}</summary>
-            <div className="hosting-form hosting-form--nested">
+        </details>
+        <SegmentedControl
+          ariaLabel={t('ui.hostingConnectionEditor.signInMethod')}
+          value={signInMethod}
+          disabled={task.busy}
+          options={[
+            { value: 'token', label: t('ui.hostingConnectionEditor.token') },
+            { value: 'browser', label: t('ui.hostingConnectionEditor.browserOauth') },
+          ]}
+          onChange={(next) => {
+            if (next === signInMethod) return;
+            cancelAuth();
+            task.cancel();
+            setDevice(null);
+            setCliPreview(null);
+            setSignInMethod(next);
+          }}
+        />
+        <section
+          className="hosting-form hosting-auth-fields"
+          aria-label={signInMethod === 'token' ? t('ui.hostingConnectionEditor.tokenSignIn') : t('ui.hostingConnectionEditor.browserSignIn')}
+        >
+          {signInMethod === 'token' ? (
+            <>
+              <p className="hosting-help">{t('ui.hostingConnectionEditor.enterAPersonalAccessTokenFromThis')}</p>
               <label>
-                {t('ui.hostingConnectionEditor.apiUrl')}
-                <TextField
-                  value={apiBaseUrl}
-                  onChange={(event) => setApiBaseUrl(event.target.value)}
-                  placeholder={t('ui.hostingConnectionEditor.providerDefault')}
-                />
+                {t('ui.hostingConnectionEditor.token')}
+                <TextField type="password" value={token} autoComplete="off" onChange={(event) => setToken(event.target.value)} />
               </label>
-            </div>
-          </details>
-          <SegmentedControl
-            ariaLabel={t('ui.hostingConnectionEditor.signInMethod')}
-            value={signInMethod}
-            disabled={task.busy}
-            options={[
-              { value: 'token', label: t('ui.hostingConnectionEditor.token') },
-              { value: 'browser', label: t('ui.hostingConnectionEditor.browserOauth') },
-            ]}
-            onChange={(next) => {
-              if (next === signInMethod) return;
-              cancelAuth();
-              task.cancel();
-              setDevice(null);
-              setCliPreview(null);
-              setSignInMethod(next);
-            }}
-          />
-          <section
-            className="hosting-form hosting-auth-fields"
-            aria-label={signInMethod === 'token' ? t('ui.hostingConnectionEditor.tokenSignIn') : t('ui.hostingConnectionEditor.browserSignIn')}
-          >
-            {signInMethod === 'token' ? (
-              <>
-                <p className="hosting-help">{t('ui.hostingConnectionEditor.enterAPersonalAccessTokenFromThis')}</p>
+              <label>
+                {t('ui.hostingConnectionEditor.usernameOptionalForGitCli')}
+                <TextField value={username} onChange={(event) => setUsername(event.target.value)} />
+              </label>
+              {provider === 'bitbucket-cloud' && (
                 <label>
-                  {t('ui.hostingConnectionEditor.token')}
-                  <TextField type="password" value={token} autoComplete="off" onChange={(event) => setToken(event.target.value)} />
+                  {t('ui.hostingConnectionEditor.atlassianEmailOptional')}
+                  <TextField type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
                 </label>
-                <label>
-                  {t('ui.hostingConnectionEditor.usernameOptionalForGitCli')}
-                  <TextField value={username} onChange={(event) => setUsername(event.target.value)} />
-                </label>
-                {provider === 'bitbucket-cloud' && (
-                  <label>
-                    {t('ui.hostingConnectionEditor.atlassianEmailOptional')}
-                    <TextField type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
-                  </label>
-                )}
-              </>
-            ) : (
-              <HostingBrowserLoginFields
-                provider={provider}
-                editing={Boolean(editing)}
-                clientId={clientId}
-                setClientId={setClientId}
-                clientIdRef={clientIdField}
-                clientSecret={clientSecret}
-                setClientSecret={setClientSecret}
-                redirectUri={redirectUri}
-                setRedirectUri={setRedirectUri}
-                callbackRef={callbackField}
-                allowHttpLoopback={allowHttpLoopback}
-                setAllowHttpLoopback={setAllowHttpLoopback}
-                loopbackRef={loopbackField}
-              />
-            )}
-          </section>
-          <HostingAuthenticationActions
-            busy={task.busy}
-            method={signInMethod}
-            token={Boolean(token.trim())}
-            requirement={browserRequirement}
-            configure={configureBrowser}
-            save={() => authenticate('save')}
-            signInWithCli={provider === 'github' ? () => authenticate('cli') : undefined}
-          />
-        </div>
+              )}
+            </>
+          ) : (
+            <HostingBrowserLoginFields
+              provider={provider}
+              editing={Boolean(editing)}
+              clientId={clientId}
+              setClientId={setClientId}
+              clientIdRef={clientIdField}
+              clientSecret={clientSecret}
+              setClientSecret={setClientSecret}
+              redirectUri={redirectUri}
+              setRedirectUri={setRedirectUri}
+              callbackRef={callbackField}
+              allowHttpLoopback={allowHttpLoopback}
+              setAllowHttpLoopback={setAllowHttpLoopback}
+              loopbackRef={loopbackField}
+            />
+          )}
+        </section>
+        <ActionRequirementHelp
+          id={requirementId}
+          reason={reason}
+          remedy={{ label: t('ui.hostingAuthenticationActions.configureOauth'), onClick: configureBrowser }}
+        />
+        {browserMode && provider === 'github' && <HostingCliSignIn busy={task.busy} signIn={() => authenticate('cli')} />}
       </form>
       {device && (
         <div className="hosting-form">
