@@ -2,6 +2,7 @@ import { AlertCircle, AlertTriangle, Bug, Copy } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import type { RepositoryRunProblem } from '@/utils/repositoryRunOutput';
 import { getRepositoryRunProblemHint } from '@/utils/repositoryRunBugInfo';
+import { repositoryRunToolLabel } from '@/utils/repositoryRunPresentation';
 import { resolveRepositoryRunFile } from '@/utils/repositoryRunFileLinks';
 import { RepositoryRunFileLink, RepositoryRunLinkedText, type RepositoryRunFileLinkProps } from './RepositoryRunLinkedText';
 
@@ -24,7 +25,7 @@ export function RepositoryRunProblems({
   onCreateBug: (problem: RepositoryRunProblem) => void;
   onCopyBugInfo: (problem: RepositoryRunProblem) => void;
 } & RepositoryRunFileLinkProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   if (!problems.length) return <p className="repository-run-console__empty">{t('ui.repositoryRunProblems.noParseableProblemsFound')}</p>;
   return (
     <div className="repository-run-console__problems">
@@ -37,8 +38,8 @@ export function RepositoryRunProblems({
             <div>
               <div className="repository-run-console__problem-meta">
                 <strong>{problem.severity === 'warning' ? t('ui.repositoryRunProblems.warning') : t('ui.repositoryRunProblems.error')}</strong>
-                {problem.tool && <span>{problem.tool}</span>}
-                {!!problem.count && problem.count > 1 && <span>×{problem.count}</span>}
+                {problem.tool && <span>{repositoryRunToolLabel(problem.tool, t)}</span>}
+                {!!problem.count && problem.count > 1 && <span>×{problem.count.toLocaleString(locale)}</span>}
                 {problem.file && (
                   <code>
                     {target ? (

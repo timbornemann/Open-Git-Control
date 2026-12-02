@@ -1,6 +1,7 @@
 import { createLanguageTranslations, type AppLanguage } from '@/i18nCore';
 import type { RepositoryRunStateDto } from '@/types/repositoryRun';
 import { normalizeTerminalText } from '@/shared/terminalText';
+import { repositoryRunParserLabel, repositoryRunToolLabel } from './repositoryRunPresentation';
 import { cleanRepositoryRunLines } from './repositoryRunMessages';
 import type { RepositoryRunProblem } from './repositoryRunOutput';
 
@@ -48,7 +49,7 @@ export function buildRepositoryRunBugInfo(run: RepositoryRunStateDto, problem: R
   return [
     section(t('utils.runReport.message'), problem.message),
     t('utils.runReport.severity', { severity }),
-    ...(problem.tool ? [t('utils.runReport.tool', { tool: normalizeTerminalText(problem.tool) })] : []),
+    ...(problem.tool ? [t('utils.runReport.tool', { tool: normalizeTerminalText(repositoryRunToolLabel(problem.tool, t)) })] : []),
     t('utils.runReport.occurrences', { count: (problem.count ?? 1).toLocaleString(locale) }),
     section(t('utils.runReport.fileLocation'), location),
     ...(hint ? [section(t('utils.runReport.hint'), hint)] : []),
@@ -57,7 +58,7 @@ export function buildRepositoryRunBugInfo(run: RepositoryRunStateDto, problem: R
     section(t('utils.runReport.actionStep'), t('utils.runReport.actionStepValue', { action: t('ui.runActions.' + run.action), step: stepName })),
     section(t('utils.runReport.executedCommand'), step?.command || t('utils.runReport.unavailable')),
     ...(step?.shell ? [t('utils.runReport.shell', { shell: step.shell })] : []),
-    ...(step ? [t('utils.runReport.parser', { parser: step.parser })] : []),
+    ...(step ? [t('utils.runReport.parser', { parser: repositoryRunParserLabel(step.parser, t) })] : []),
     t('utils.runReport.runId', { id: normalizeTerminalText(run.runId) }),
     t('utils.runReport.status', { status }),
     t('utils.runReport.started', { time: new Date(run.startedAt).toISOString() }),

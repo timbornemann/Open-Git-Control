@@ -3,7 +3,7 @@ import { AlertCircle, AlertTriangle, Check, ChevronsDown, Info, Terminal } from 
 import { useI18n } from '@/i18n';
 import type { RepositoryRunOutputLineDto } from '@/types/repositoryRun';
 import { classifyRunMessage } from '@/utils/repositoryRunMessages';
-import type { RunConsoleEntry } from '@/utils/repositoryRunPresentation';
+import { repositoryRunToolLabel, type RunConsoleEntry } from '@/utils/repositoryRunPresentation';
 import { RepositoryRunLinkedText, type RepositoryRunFileLinkProps } from './RepositoryRunLinkedText';
 
 type Props = { lines: RepositoryRunOutputLineDto[]; entries: RunConsoleEntry[]; focusSequence?: number } & RepositoryRunFileLinkProps;
@@ -128,7 +128,7 @@ export function RepositoryRunOutputPane({ lines, entries, focusSequence, repoPat
               </span>
               <div className="repository-run-console__entry-content">
                 <div className="repository-run-console__entry-line">
-                  {entry.tool && <span className="repository-run-console__tool">{entry.tool}</span>}
+                  {entry.tool && <span className="repository-run-console__tool">{repositoryRunToolLabel(entry.tool, t)}</span>}
                   <code>
                     {entry.group === 'watch' ? (
                       t('ui.repositoryRunOutputPane.watchingCountPathsForChanges', { count: entry.count })
@@ -136,7 +136,7 @@ export function RepositoryRunOutputPane({ lines, entries, focusSequence, repoPat
                       <RepositoryRunLinkedText text={entry.text} repoPath={repoPath} onOpenFile={onOpenFile} />
                     )}
                   </code>
-                  {entry.count > 1 && entry.group !== 'watch' && <span className="repository-run-console__repeat">×{entry.count}</span>}
+                  {entry.count > 1 && entry.group !== 'watch' && <span className="repository-run-console__repeat">×{entry.count.toLocaleString(locale)}</span>}
                 </div>
                 {!!entry.details.length && (
                   <details>

@@ -12,6 +12,7 @@ import type {
 } from '@/types/repositoryRun';
 import { COMMON_REPOSITORY_RUN_TEMPLATES, applyRepositoryRunTemplate, type RepositoryRunCommandTemplate } from '@/utils/repositoryRunTemplates';
 import type { RepositoryRunPrerequisitesDto } from '@/shared/repositoryRunPrerequisites';
+import { repositoryRunParserLabel } from '@/utils/repositoryRunPresentation';
 import { RunPrerequisiteHint } from './RunPrerequisites';
 
 const ACTION_LABELS: Record<RepositoryRunActionId, string> = {
@@ -26,14 +27,7 @@ const PLATFORMS: Array<{ id: RepositoryRunPlatform; label: string; shells: Repos
   { id: 'macos', label: 'macOS', shells: ['zsh'] },
   { id: 'linux', label: 'Linux', shells: ['bash'] },
 ];
-const PARSERS: Array<{ value: RepositoryRunParser; label: string }> = [
-  { value: 'none', label: 'ui.repositoryRunActionEditor.rawoutput' },
-  { value: 'vitest-jest', label: 'Vitest / Jest' },
-  { value: 'eslint', label: 'ESLint' },
-  { value: 'typescript', label: 'TypeScript' },
-  { value: 'prettier', label: 'Prettier' },
-  { value: 'diagnostic', label: 'ui.repositoryRunActionEditor.filelinecolumn' },
-];
+const PARSERS: readonly RepositoryRunParser[] = ['none', 'vitest-jest', 'eslint', 'typescript', 'prettier', 'diagnostic'];
 type TemplateOption = RepositoryRunTemplateDto | RepositoryRunCommandTemplate;
 
 const createStep = (label: string): RepositoryRunStepDto => ({
@@ -163,8 +157,8 @@ const StepEditor: React.FC<{
         <span>{t('ui.repositoryRunActionEditor.outputParser')}</span>
         <select value={step.parser} onChange={(event) => onChange({ ...step, parser: event.target.value as RepositoryRunParser })}>
           {PARSERS.map((parser) => (
-            <option key={parser.value} value={parser.value}>
-              {parser.value === 'none' || parser.value === 'diagnostic' ? t(parser.label) : parser.label}
+            <option key={parser} value={parser}>
+              {repositoryRunParserLabel(parser, t)}
             </option>
           ))}
         </select>

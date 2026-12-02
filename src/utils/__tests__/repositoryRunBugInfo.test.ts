@@ -34,7 +34,7 @@ describe('repository run bug info for copying', () => {
       'npm run check -- --pretty false',
       language === 'de' ? 'Ausführen / 1. Check types' : 'run / 1. Check types',
       'Shell: powershell',
-      'Parser: typescript',
+      'Parser: TypeScript',
       run.repoPath,
       'sample',
       '1970-01-01T00:00:01.000Z',
@@ -53,6 +53,19 @@ describe('repository run bug info for copying', () => {
     expect(report).not.toContain('undefined');
     expect(run).toEqual(originalRun);
     expect(problem).toEqual(originalProblem);
+  });
+
+  it.each([
+    ['de', 'none', 'Rohausgabe'],
+    ['en', 'none', 'Raw output'],
+    ['de', 'diagnostic', 'Datei : Zeile : Spalte'],
+    ['en', 'diagnostic', 'File : line : column'],
+  ] as const)('uses the %s parser label for %s', (language, parser, label) => {
+    const run = sampleRun();
+    run.steps[0].parser = parser;
+    const report = buildRepositoryRunBugInfo(run, { ...problem, tool: 'tests' }, language);
+    expect(report).toContain('Parser: ' + label);
+    expect(report).toContain(language === 'de' ? 'Werkzeug: Tests' : 'Tool: Tests');
   });
 
   it('copies full messages, details, commands and step logs beyond planner draft limits', () => {

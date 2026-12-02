@@ -115,6 +115,7 @@
     }
   },
   "runReport": {
+    "testTools": "Tests",
     "actionStepValue": "{action} / {step}",
     "actionStepWithShell": "{action} / {step} ({shell})",
     "numberedStep": "{number}. {label}",

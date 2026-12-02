@@ -1,5 +1,25 @@
-import type { RepositoryRunOutputLineDto } from '@/types/repositoryRun';
+import type { CatalogTranslateFn } from '@/shared/catalogTranslation';
+import type { RepositoryRunOutputLineDto, RepositoryRunParser } from '@/types/repositoryRun';
 import { interpretRunMessages, type RunMessage } from './repositoryRunMessages';
+
+export const repositoryRunParserLabel = (parser: RepositoryRunParser, t: CatalogTranslateFn): string => {
+  switch (parser) {
+    case 'none':
+      return t('ui.repositoryRunActionEditor.rawoutput');
+    case 'diagnostic':
+      return t('ui.repositoryRunActionEditor.filelinecolumn');
+    case 'vitest-jest':
+      return 'Vitest / Jest';
+    case 'eslint':
+      return 'ESLint';
+    case 'typescript':
+      return 'TypeScript';
+    case 'prettier':
+      return 'Prettier';
+  }
+};
+
+export const repositoryRunToolLabel = (tool: string, t: CatalogTranslateFn): string => (tool === 'tests' ? t('utils.runReport.testTools') : tool);
 
 export type RunConsoleEntry = RunMessage & {
   sequence: number;

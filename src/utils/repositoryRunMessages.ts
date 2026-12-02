@@ -41,7 +41,7 @@ export function classifyRunMessage(line: RepositoryRunOutputLineDto): RunMessage
                 : /\bTS\d{4}\b/.test(text)
                   ? 'TypeScript'
                   : /\b(?:vitest|jest)\b/i.test(text)
-                    ? 'Tests'
+                    ? 'tests'
                     : undefined;
   let hint: RunMessageHint | undefined;
   if (/\b(?:port\s+\d+.*(?:already in use|occupied)|EADDRINUSE)\b/i.test(text)) hint = 'port-in-use';
