@@ -3523,7 +3523,7 @@
     "clearSearchTitle": "Clear the message search",
     "clearSearchDescription": "Remove the search text using the cross in the search field. All five history entries become visible again.",
     "missingTitle": "Try a search with no matches",
-    "missingDescription": "Enter kein-passender-lernstand. An empty result list deletes no saved points.",
+    "missingDescription": "Enter {query}. An empty result list deletes no saved points.",
     "emptyTitle": "No matches means the filter is too narrow",
     "emptyDescription": "Saved objects remain intact. Enter a different query or use Show all entries to reset the filters.",
     "showAllTitle": "Show the existing entries again",
@@ -3568,7 +3568,8 @@
     "closeFileTitle": "Close the file check",
     "closeFileDescription": "Close the diff and return to the recovered branch.",
     "finishTitle": "The earlier commit is preserved on its own branch",
-    "finishDescription": "You checked search, Git details, name validation, the new reference and saved files. Next finishes this lesson."
+    "finishDescription": "You checked search, Git details, name validation, the new reference and saved files. Next finishes this lesson.",
+    "missingQuery": "no-matching-checkpoint"
   },
   "recoveryInspect": {
     "recoveryInspectTitle": "Inspect an earlier revision without a branch",
@@ -3656,7 +3657,7 @@
     "originalHeadTitle": "The original fourth HEAD was backed up",
     "originalHeadDescription": "The backup points to the old fourth commit, not just the edited third one. This also preserves its original parents and the old following-commit chain.",
     "missingTitle": "Search within the selected source",
-    "missingDescription": "Enter keine-beispielsicherung. Text search and the source filter work together; no matches does not remove the backup.",
+    "missingDescription": "Enter {query}. Text search and the source filter work together; no matches does not remove the backup.",
     "showAllTitle": "Reset both filters together",
     "showAllDescription": "Click Show all entries. This clears the search and changes the source back to All recovery points.",
     "allAgainTitle": "Both the original and corrected revisions remain available",
@@ -3708,7 +3709,8 @@
     "oldMessageTitle": "The backup preserved the original message",
     "oldMessageDescription": "The title and description match the version before the edit. Both versions have identical file contents, so the difference is in their messages and hashes.",
     "finishTitle": "Original and corrected history are separately reachable",
-    "finishDescription": "You checked the source filter, backup reference, cancellation and recovery on an additional branch. No server was changed. Next finishes this lesson."
+    "finishDescription": "You checked the source filter, backup reference, cancellation and recovery on an additional branch. No server was changed. Next finishes this lesson.",
+    "missingQuery": "no-sample-backup"
   },
   "recoveryReset": {
     "recoveryResetTitle": "Deliberately reset the current branch to a saved revision",
@@ -3905,7 +3907,7 @@
     "holderDescription": "Enter Alex Beispiel as Copyright holder. Required fields depend on the selected template. Missing required information keeps confirmation disabled.",
     "inputValue": "Alex Beispiel",
     "programTitle": "Set the program name",
-    "programDescription": "GNU templates also use an application notice. Change the suggested Program name to OGC-Testprogramm. This does not rename the project folder.",
+    "programDescription": "GNU templates also use an application notice. Change the suggested Program name to {name}. This does not rename the project folder.",
     "descriptionTitle": "Describe the sample program",
     "descriptionDescription": "Enter A learning project in Short program description. This information belongs to the selected template’s application notice. Other templates may hide the field.",
     "inputValueALearningProject": "A learning project",
@@ -3914,7 +3916,8 @@
     "initializeTitle": "Initialize the sample project now",
     "initializeDescription": "Click Initialize repository below. The new workspace then opens. Generated files start untracked and must be staged before the first commit.",
     "finishTitleNewFilesAreNotAcommit": "New files are not a commit",
-    "finishDescriptionTheNewProjectListsReadmeMdLicense": "The new project lists README.md, LICENSE and NOTICE as untracked files. History is still empty. The staging and commit lessons show how to create the first saved snapshot."
+    "finishDescriptionTheNewProjectListsReadmeMdLicense": "The new project lists README.md, LICENSE and NOTICE as untracked files. History is still empty. The staging and commit lessons show how to create the first saved snapshot.",
+    "sampleProgramName": "OGC-Sample-Program"
   },
   "repositoryManage": {
     "repositoryManageTitle": "Repository actions: paths, links and entries",
@@ -5021,7 +5024,7 @@
     "matchTitle": "The filter only hides entries",
     "matchDescription": "Searching neither renames anything nor changes a reference. v1.0.0 is still the same local tag.",
     "missingTitle": "Try a name without a match",
-    "missingDescription": "Enter keine-version. The card should show no matching tag.",
+    "missingDescription": "Enter {query}. The card should show no matching tag.",
     "emptyTitle": "No match does not mean deletion",
     "emptyDescription": "The message concerns the search filter. The tag still exists in the repository.",
     "clearTitle": "Clear the search again",
@@ -5047,7 +5050,8 @@
     "publishingTitle": "Marking locally and publishing are separate actions",
     "publishingDescription": "The arrow in the tag card opens tag publishing. Reading a tag alone transfers nothing. The synchronization lessons cover transfers.",
     "finishTitle": "An old tag can be inspected without switching the working revision",
-    "finishDescription": "You opened the card, filtered it and inspected its commit and file. main, the index and working files are preserved. Next finishes the lesson."
+    "finishDescription": "You opened the card, filtered it and inspected its commit and file. main, the index and working files are preserved. Next finishes the lesson.",
+    "missingQuery": "no-such-version"
   },
   "textAffixes": {
     "textAffixesTitle": "Add prefixes, suffixes and compact text",
@@ -6031,9 +6035,13 @@
     "closeChooser": "Close chapter selection",
     "continueIntroduction": "The overview only introduced the areas. The next lessons explain each action separately. You can also return to the app now and continue here later.",
     "continueLesson": "Continue with the next lesson or choose another topic below.",
-    "keepLearning": "Keep learning",
+    "keepLearning": "Keep learning: {chapter}",
     "continueLater": "Return to the app – continue later",
-    "steps": "steps",
+    "steps": {
+      "$plural": "count",
+      "one": "{count} step",
+      "other": "{count} steps"
+    },
     "completed": "Completed",
     "returnToApp": "Return to the app",
     "chooseSampleDirectory": "Choose a folder – sample data",
@@ -6043,7 +6051,8 @@
     "desktopRequired": "The tutorial is available in the desktop application.",
     "openFailed": "The tutorial could not be opened.",
     "invalidRequest": "Invalid tutorial request.",
-    "unknownStep": "Unknown tutorial chapter or step."
+    "unknownStep": "Unknown tutorial chapter or step.",
+    "stepProgress": "{chapter} · {step} / {total}"
   },
   "demoHistory": {
     "initializeProject": "chore: initialize project",

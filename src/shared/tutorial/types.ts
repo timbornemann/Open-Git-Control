@@ -194,6 +194,7 @@ export interface TutorialHostApi {
 
 // The first two slots are part of the existing lesson/fixture format.
 const tutorialLanguages: readonly AppLanguage[] = ['de', 'en', ...APP_LANGUAGES.filter((language) => language !== 'de' && language !== 'en')];
+export const asTutorialText = (value: string | TutorialText): TutorialText => (typeof value === 'string' ? [value, value] : value);
 export const tutorialText = (value: TutorialText, language: AppLanguage) => value[tutorialLanguages.indexOf(language)] ?? value[1];
 
 export function forTutorialLanguages(resolve: (language: AppLanguage) => string): TutorialText {

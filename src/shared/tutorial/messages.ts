@@ -16,13 +16,13 @@ export function lessonText<Section extends keyof TutorialCatalog>(
   key: keyof TutorialCatalog[Section],
   variables?: LessonVariables,
 ): TutorialText {
-  return forTutorialLanguages((language) => {
-    if (!variables) return tutorialCatalogs[language][section][key] as string;
-    return translateCatalog(tutorialCatalogs, language, section + '.' + String(key), lessonVariables(language, variables));
-  });
+  return forTutorialLanguages((language) =>
+    translateCatalog(tutorialCatalogs, language, section + '.' + String(key), variables && lessonVariables(language, variables)),
+  );
 }
 
 // Search includes every installed language, including the original bilingual keyword lists.
 export const tutorialKeywords = (terms: TutorialText) => [...new Set(terms)].join(' ');
 
-export const tutorialUiText = (language: AppLanguage, key: keyof TutorialCatalog['interface']): string => tutorialCatalogs[language].interface[key];
+export const tutorialUiText = (language: AppLanguage, key: keyof TutorialCatalog['interface'], variables?: TranslationVariables): string =>
+  translateCatalog(tutorialCatalogs, language, 'interface.' + key, variables);

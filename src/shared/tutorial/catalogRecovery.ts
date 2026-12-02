@@ -15,6 +15,7 @@ import { graphRow, commitPanel, commitFile, historyViewer, hash } from './histor
 import { branchControl } from './branchLessonHelpers';
 import { fileControl } from './fileLessonHelpers';
 import { mergeHead, element } from './mergeLessonHelpers';
+const missingQuery = lessonText('recovery', 'missingQuery');
 const opened = { open: true };
 const selected = { open: true, selected: true };
 const named = { ...selected, name: recoveryName };
@@ -83,18 +84,18 @@ export const TUTORIAL_RECOVERY: TutorialChapter = {
       prepare: recipe({ ...selected, query: 'feat:' }),
       completion: { kind: 'all', conditions: [{ kind: 'value', selector: c('search'), value: ['', ''] }, element(recoveryList(5))] },
     }),
-    s('missing', lessonText('recovery', 'missingTitle'), lessonText('recovery', 'missingDescription'), c('search'), {
+    s('missing', lessonText('recovery', 'missingTitle'), lessonText('recovery', 'missingDescription', { query: missingQuery }), c('search'), {
       prepare: recipe(selected),
       completion: {
         kind: 'all',
-        conditions: [{ kind: 'value', selector: c('search'), value: ['kein-passender-lernstand', 'kein-passender-lernstand'] }, element(recoveryList(0))],
+        conditions: [{ kind: 'value', selector: c('search'), value: missingQuery }, element(recoveryList(0))],
       },
     }),
     s('empty', lessonText('recovery', 'emptyTitle'), lessonText('recovery', 'emptyDescription'), '.recovery-center__history-list .recovery-center__empty', {
-      prepare: recipe({ ...opened, query: 'kein-passender-lernstand' }),
+      prepare: recipe({ ...opened, query: missingQuery }),
     }),
     s('show-all', lessonText('recovery', 'showAllTitle'), lessonText('recovery', 'showAllDescription'), c('show-all'), {
-      prepare: recipe({ ...opened, query: 'kein-passender-lernstand' }),
+      prepare: recipe({ ...opened, query: missingQuery }),
       completion: element(recoveryList(5)),
     }),
     s('hash-search', lessonText('recovery', 'hashSearchTitle'), lessonText('recovery', 'hashSearchDescription', { hash: hash(4).slice(0, 7) }), c('search'), {

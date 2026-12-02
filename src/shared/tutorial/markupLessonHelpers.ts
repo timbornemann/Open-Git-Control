@@ -48,7 +48,7 @@ export const markupFailure = (kind: MarkupKind, id: 'markup-format' | 'markup-mi
     {
       kind: 'feedback',
       trigger: tool(id),
-      message: kind === 'xml' ? parserFeedback.invalidXml : id === 'markup-format' ? parserFeedback.unexpectedCharacter : parserFeedback.parseError,
+      message: kind === 'xml' ? parserFeedback.invalidXml : parserFeedback.invalidHtml,
       error: true,
     },
   ],

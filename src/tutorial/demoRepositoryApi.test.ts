@@ -1,3 +1,4 @@
+import { summarizeGitTransferProgress } from '@/utils/gitTransferProgress';
 import { describe, expect, it } from 'vitest';
 import type { TutorialLaunchContext, TutorialRepositoriesSetup, TutorialStep } from '@/shared/tutorial/types';
 import { createDemoApi } from './demoApi';
@@ -65,6 +66,7 @@ describe('practice repository management', () => {
     expect((await api.git.gitClone(PRACTICE_CLONE_URL, '/tutorial', 'OGC-Kopie')).success).toBe(true);
     stop();
     expect(lines.join('\n')).toContain('Objekte empfangen: 100 %');
+    expect(summarizeGitTransferProgress(lines).phases).toContainEqual(expect.objectContaining({ key: 'receiving', state: 'done', percent: 100 }));
     await api.git.setRepoPath(DEMO_CLONE_REPO);
     expect(repo.commits).toHaveLength(1);
     expect(await api.git.getRepoOriginUrl(DEMO_CLONE_REPO)).toMatchObject({ data: PRACTICE_CLONE_URL });

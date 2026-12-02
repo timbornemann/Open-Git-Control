@@ -1,3 +1,4 @@
+import { tutorialCatalogs } from '@/shared/localization/tutorialCatalogs';
 import { practiceCatalogs } from '@/shared/localization/practiceCatalogs';
 import { localizeUtilityError } from '@/shared/utilityMessages';
 import { practiceText } from './practiceText';
@@ -27,7 +28,7 @@ export function createDemoRepositoryApi(repo: DemoRepository, step: TutorialStep
         ...Object.fromEntries(
           buildLicenseDocuments('GPL-3.0-only', {
             copyrightHolder: 'Alex Beispiel',
-            programName: 'OGC-Testprogramm',
+            programName: tutorialCatalogs[repo.language].repositoryCreate.sampleProgramName,
             programDescription: practiceText('aLearningProject', repo.language),
             year: 2026,
           }).map((document) => [document.path, document.content]),
@@ -120,6 +121,8 @@ export function createDemoRepositoryApi(repo: DemoRepository, step: TutorialStep
         return { success: false, repoPath: '', error: practiceText('useTheSampleUrlAndPracticeFolderShown', repo.language) };
       repo.emitChannel('clone', practiceText('cloneStarted', repo.language));
       repo.registerProject(DEMO_CLONE_REPO, { 'README.md': samples.cloneReadme }, true);
+      // Git emits this progress record for the shared phase parser. The sample log below is user-facing.
+      repo.emitChannel('clone', 'Receiving objects: 100%');
       repo.emitChannel('clone', practiceText('cloneReceived', repo.language));
       repo.mark('repo-cloned');
       return { success: true, repoPath: DEMO_CLONE_REPO };

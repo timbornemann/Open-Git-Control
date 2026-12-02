@@ -4,6 +4,7 @@ import { tagStep as s, tagRecipe as seed, tagPanel as panel, tagToggle as toggle
 import { branchControl } from './branchLessonHelpers';
 import { graphRow, commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
 import { fileControl, fileTab } from './fileLessonHelpers';
+const missingQuery = lessonText('tagsNavigation', 'missingQuery');
 export const TUTORIAL_TAGS_NAVIGATION: TutorialChapter = {
   id: 'tags-navigation',
   section: 'repo',
@@ -32,15 +33,15 @@ export const TUTORIAL_TAGS_NAVIGATION: TutorialChapter = {
     s('match', lessonText('tagsNavigation', 'matchTitle'), lessonText('tagsNavigation', 'matchDescription'), row('v1.0.0'), {
       prepare: seed({ query: 'V1.0' }),
     }),
-    s('missing', lessonText('tagsNavigation', 'missingTitle'), lessonText('tagsNavigation', 'missingDescription'), c('filter'), {
+    s('missing', lessonText('tagsNavigation', 'missingTitle'), lessonText('tagsNavigation', 'missingDescription', { query: missingQuery }), c('filter'), {
       prepare: seed({ query: 'V1.0' }),
-      completion: { kind: 'all', conditions: [value(c('filter'), 'keine-version'), { kind: 'absent', selector: row('v1.0.0') }] },
+      completion: { kind: 'all', conditions: [value(c('filter'), missingQuery), { kind: 'absent', selector: row('v1.0.0') }] },
     }),
     s('empty', lessonText('tagsNavigation', 'emptyTitle'), lessonText('tagsNavigation', 'emptyDescription'), panel + ' .repo-state-text', {
-      prepare: seed({ query: 'keine-version' }),
+      prepare: seed({ query: missingQuery }),
     }),
     s('clear', lessonText('tagsNavigation', 'clearTitle'), lessonText('tagsNavigation', 'clearDescription'), c('filter'), {
-      prepare: seed({ query: 'keine-version' }),
+      prepare: seed({ query: missingQuery }),
       completion: { kind: 'all', conditions: [value(c('filter'), ''), element(row('v1.0.0'))] },
     }),
     s('select', lessonText('tagsNavigation', 'selectTitle'), lessonText('tagsNavigation', 'selectDescription'), row('v1.0.0'), {

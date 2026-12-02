@@ -1,3 +1,5 @@
+import { expectedUiText } from './expectedUiText';
+import { lessonText } from './messages';
 import type { TutorialStep } from './types';
 import { rewordRecipe } from './rewordLessonHelpers';
 import { branchControl } from './branchLessonHelpers';
@@ -5,10 +7,8 @@ import { recoveryControl as c, recoveryList, recoveryDetail } from './recoveryLe
 import { mergeHead } from './mergeLessonHelpers';
 import { graphRow, commitPanel, commitFile, hash } from './historyLessonHelpers';
 export const messageRecoveryName = 'recovery/vor-nachricht';
-export const messageRecoverySuccess = [
-  'Recovery-Branch "' + messageRecoveryName + '" wurde erstellt.',
-  'Recovery branch "' + messageRecoveryName + '" was created.',
-] as const;
+export const messageRecoverySuccess = expectedUiText('ui', 'useRecoveryCenter.recoveryBranchNameWasCreated', { name: messageRecoveryName });
+export const missingBackupQuery = lessonText('recoveryMessage', 'missingQuery');
 type Stage = 'start' | 'center' | 'history' | 'backup' | 'empty' | 'details' | 'named' | 'cancelled' | 'created' | 'result' | 'new-commit' | 'old-commit';
 export function messageRecoveryRecipe(stage: Stage = 'start'): NonNullable<TutorialStep['prepare']> {
   const base = rewordRecipe('result');
@@ -35,7 +35,7 @@ export function messageRecoveryRecipe(stage: Stage = 'start'): NonNullable<Tutor
       );
   }
   if (stage === 'empty') {
-    actions.push({ fill: { selector: c('search'), value: ['keine-beispielsicherung', 'keine-beispielsicherung'] } }, { waitFor: recoveryList(0) });
+    actions.push({ fill: { selector: c('search'), value: missingBackupQuery } }, { waitFor: recoveryList(0) });
     ready = recoveryList(0);
   }
   if (stage === 'details') {

@@ -1,4 +1,8 @@
 // @vitest-environment jsdom
+import { createLanguageTranslations } from '@/i18nCore';
+import { localizeError } from '@/shared/utilityMessages';
+import { parserFeedback } from '@/shared/tutorial/parserFeedback';
+import { tutorialText } from '@/shared/tutorial/types';
 import { describe, expect, it } from 'vitest';
 import { formatHtmlText, minifyHtmlText, formatXmlText, minifyXmlText } from '@/components/working-directory/structuredContentTransforms';
 import { markupText } from './demoMarkupExamples';
@@ -43,11 +47,16 @@ describe.each(['de', 'en'] as const)('markup examples in %s', (language) => {
       expect(source.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
     }
   });
-  it('rejects both incomplete HTML and mismatched XML with the lesson feedback', async () => {
-    await expect(formatHtmlText(markupText('html-invalid', language))).rejects.toThrow('Unexpected character');
-    await expect(minifyHtmlText(markupText('html-invalid', language))).rejects.toThrow('Parse Error:');
-    await expect(formatXmlText(markupText('xml-invalid', language))).rejects.toThrow('Failed to parse XML');
-    await expect(minifyXmlText(markupText('xml-invalid', language))).rejects.toThrow('Failed to parse XML');
+  it.each([
+    [formatHtmlText, 'html-invalid', parserFeedback.invalidHtml],
+    [minifyHtmlText, 'html-invalid', parserFeedback.invalidHtml],
+    [formatXmlText, 'xml-invalid', parserFeedback.invalidXml],
+    [minifyXmlText, 'xml-invalid', parserFeedback.invalidXml],
+  ] as const)('reports the localized lesson feedback for %s and %s', async (transform, sample, feedback) => {
+    const failure = transform(markupText(sample, language)).catch((error: unknown) => {
+      throw new Error(localizeError(error, createLanguageTranslations(language).t));
+    });
+    await expect(failure).rejects.toThrow(tutorialText(feedback, language));
   });
   it.each(['markup-html', 'markup-xml'])('starts %s clean and keeps saved/index bytes separate from invalid drafts', (id) => {
     const context: TutorialLaunchContext = {

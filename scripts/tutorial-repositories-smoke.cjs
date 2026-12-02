@@ -57,7 +57,7 @@ module.exports = async function verifyRepositories({ getTutorial, launch, close,
         if (chapterId === 'repository-clone' && step.id === 'progress') {
           await waitFor(
             getTutorial(),
-            'document.querySelector(".git-transfer-header-state.complete") && document.querySelector(".git-transfer-modal")?.innerText.includes("100%")',
+            'document.querySelector(".git-transfer-header-state.complete") && document.querySelector(".git-transfer-modal .git-transfer-phase-done .git-transfer-bar-fill")?.style.width === "100%"',
           );
         }
         await next();

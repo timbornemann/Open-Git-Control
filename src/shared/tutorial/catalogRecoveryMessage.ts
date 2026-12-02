@@ -1,7 +1,7 @@
 import { lessonText, tutorialKeywords } from './messages';
 import type { TutorialChapter } from './types';
 import { recoveryStep as s, recoveryControl as c, recoveryList, recoveryNavigation, recoveryEntry } from './recoveryLessonHelpers';
-import { messageRecoveryRecipe as recipe, messageRecoveryName as name, messageRecoverySuccess } from './messageRecoveryLessonHelpers';
+import { messageRecoveryRecipe as recipe, messageRecoveryName as name, messageRecoverySuccess, missingBackupQuery } from './messageRecoveryLessonHelpers';
 import { mergeHead, element } from './mergeLessonHelpers';
 import { graphRow, commitPanel } from './historyLessonHelpers';
 import { branchControl } from './branchLessonHelpers';
@@ -44,13 +44,19 @@ export const TUTORIAL_RECOVERY_MESSAGE: TutorialChapter = {
       recoveryEntry(4, 'backup'),
       { prepare: recipe('backup') },
     ),
-    s('missing', lessonText('recoveryMessage', 'missingTitle'), lessonText('recoveryMessage', 'missingDescription'), c('search'), {
-      prepare: recipe('backup'),
-      completion: {
-        kind: 'all',
-        conditions: [{ kind: 'value', selector: c('search'), value: ['keine-beispielsicherung', 'keine-beispielsicherung'] }, element(recoveryList(0))],
+    s(
+      'missing',
+      lessonText('recoveryMessage', 'missingTitle'),
+      lessonText('recoveryMessage', 'missingDescription', { query: missingBackupQuery }),
+      c('search'),
+      {
+        prepare: recipe('backup'),
+        completion: {
+          kind: 'all',
+          conditions: [{ kind: 'value', selector: c('search'), value: missingBackupQuery }, element(recoveryList(0))],
+        },
       },
-    }),
+    ),
     s('show-all', lessonText('recoveryMessage', 'showAllTitle'), lessonText('recoveryMessage', 'showAllDescription'), c('show-all'), {
       prepare: recipe('empty'),
       completion: sourceValue('all', 6),

@@ -1,3 +1,5 @@
+import { conflictAbortDraftMessage } from '@/shared/tutorial/mergeExamples';
+import { tutorialText } from '@/shared/tutorial/types';
 import { expect, it } from 'vitest';
 import { createDemoApi } from './demoApi';
 import { TUTORIAL_CHAPTERS } from '@/shared/tutorial/catalog';
@@ -6,9 +8,9 @@ import { writeDemoFile } from './demoFiles';
 import { demoRepositoryFingerprint } from './demoRepositoryFingerprint';
 
 const source = 'feature/begruessung';
-const fixture = () =>
+const fixture = (language: 'en' | 'de' = 'en') =>
   createDemoApi(
-    { request: { chapterId: 'conflicts' }, language: 'en', theme: 'copper-night', progress: { version: 1, welcomeSeen: true, completedChapters: [] } },
+    { request: { chapterId: 'conflicts' }, language, theme: 'copper-night', progress: { version: 1, welcomeSeen: true, completedChapters: [] } },
     TUTORIAL_CHAPTERS.find((chapter) => chapter.id === 'conflicts')!.steps[0],
   );
 it('resets an unrelated tracked file staged after starting the merge', () => {
@@ -46,8 +48,11 @@ it('preserves a later unstaged draft after resolving with the unchanged current 
   expect(repo.files['README.md']).toBe('A new unstaged draft\n');
   expect(repo.status()).toBe(' M README.md\n');
 });
-it.each(['README.md', 'package.json'])('refuses an abort atomically when %s has both staged content and a later working draft', (path) => {
-  const { repo } = fixture();
+it.each([
+  ['README.md', 'de'],
+  ['package.json', 'en'],
+] as const)('refuses an unsafe abort for %s in %s without changing either draft', (path, language) => {
+  const { repo } = fixture(language);
   if (path === 'README.md') {
     expect(repo.command('conflictTakeTheirs', path).success).toBe(true);
     expect(repo.command('conflictMarkResolved', path).success).toBe(true);
@@ -57,7 +62,7 @@ it.each(['README.md', 'package.json'])('refuses an abort atomically when %s has 
   }
   writeDemoFile(repo, path, 'A later unstaged draft\n');
   const before = demoRepositoryFingerprint(repo);
-  expect(repo.command('mergeAbort')).toMatchObject({ success: false });
+  expect(repo.command('mergeAbort')).toEqual({ success: false, error: tutorialText(conflictAbortDraftMessage, language) });
   expect(demoRepositoryFingerprint(repo)).toBe(before);
 });
 it('protects a recreated working file after resolving a conflict by deletion', () => {

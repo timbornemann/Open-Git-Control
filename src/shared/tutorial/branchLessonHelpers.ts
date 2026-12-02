@@ -1,4 +1,4 @@
-import type { TutorialCompletion, TutorialPreparationAction, TutorialStep, TutorialText } from './types';
+import { asTutorialText, type TutorialCompletion, type TutorialPreparationAction, type TutorialStep, type TutorialText } from './types';
 import { step } from './catalogSteps';
 export const branchControl = (name: string) => (name === 'dialog-cancel' ? '[data-dialog-action="cancel"]' : `[data-tutorial="${name}"]`);
 export const branchPanel = branchControl('branches');
@@ -6,7 +6,7 @@ export const branchRow = (name: string, current?: boolean) =>
   `${branchPanel} [data-branch-name=${JSON.stringify(name)}]${current === undefined ? '' : `[data-branch-head="${current}"]`}`;
 export const branchName = 'feature/lernen';
 export const branchElement = (selector: string): TutorialCompletion => ({ kind: 'element', selector });
-export const branchValue = (selector: string, value: string): TutorialCompletion => ({ kind: 'value', selector, value: [value, value] });
+export const branchValue = (selector: string, value: string | TutorialText): TutorialCompletion => ({ kind: 'value', selector, value: asTutorialText(value) });
 export const branchStep = (id: string, title: TutorialText, description: TutorialText, target: string, extra: Partial<TutorialStep> = {}) =>
   step(id, title, description, 'repo', target, { scenario: 'history', continue: true, ...extra });
 type Options = {

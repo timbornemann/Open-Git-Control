@@ -65,7 +65,7 @@ export function createDemoRunApi(repo: DemoRepository): Partial<ElectronReposito
         finishedAt: DEMO_TIME + 1000,
         activeStepIndex: 0,
         stepCount: 1,
-        steps: [{ label: 'Tests', parser: 'vitest-jest', command: 'npm test', shell: 'powershell' }],
+        steps: [{ label: practiceText('testRunStep', repo.language), parser: 'vitest-jest', command: 'npm test', shell: 'powershell' }],
         exitCode: 0,
         output: [
           {

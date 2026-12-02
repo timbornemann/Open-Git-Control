@@ -270,11 +270,11 @@
     "uncommitted": "Not Committed Yet",
     "stagedHistory": "Staged changes",
     "worktreeHistory": "Working tree changes",
-    "editBlocked": "Commit message edit blocked ({reason}).",
-    "editBlockedDetail": "Commit message edit blocked ({reason}): {detail}",
     "upToDate": "Already up to date.",
     "everythingUpToDate": "Everything up-to-date.",
-    "isolatedWindow": "An isolated tutorial renderer is required."
+    "isolatedWindow": "An isolated tutorial renderer is required.",
+    "tutorialVersion": "{version} · Tutorial",
+    "testRunStep": "Tests"
   },
   "files": {
     "editor-readme": {

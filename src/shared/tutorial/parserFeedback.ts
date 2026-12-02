@@ -4,14 +4,13 @@ import { uiCatalogs } from '../localization/uiCatalogs';
 import { forTutorialLanguages } from './types';
 import type { TutorialText } from './types';
 
-// Git, the HTML parser and the XML parser supply their own technical diagnostics.
+// Git supplies this raw diagnostic for fast-forward failures.
 const diagnostic = (text: string): TutorialText => [text, text];
 export const FAST_FORWARD_FAILURE = 'Not possible to fast-forward';
 export const parserFeedback = {
   fastForward: diagnostic(FAST_FORWARD_FAILURE),
   invalidJson: forTutorialLanguages((language) => utilityText(language, 'errors.jsonInvalid', { detail: '' }).trim()),
   invalidYaml: forTutorialLanguages((language) => translateCatalog(uiCatalogs, language, 'workingDirectoryFileTools.invalidYaml', { details: '' }).trim()),
-  invalidXml: diagnostic('Failed to parse XML'),
-  unexpectedCharacter: diagnostic('Unexpected character'),
-  parseError: diagnostic('Parse Error:'),
+  invalidXml: forTutorialLanguages((language) => translateCatalog(uiCatalogs, language, 'structuredContentTransforms.invalidXml', { detail: '' }).trim()),
+  invalidHtml: forTutorialLanguages((language) => translateCatalog(uiCatalogs, language, 'structuredContentTransforms.invalidHtml', { detail: '' }).trim()),
 };

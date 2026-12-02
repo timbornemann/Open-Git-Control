@@ -66,7 +66,7 @@ export function ChapterChooser({
             <p>{overviewDone ? tutorialUiText(language, 'continueIntroduction') : tutorialUiText(language, 'continueLesson')}</p>
             <div className="tutorial-entry-actions">
               <button type="button" className="tutorial-button primary" data-tutorial="continue-learning" onClick={() => onSelect(recommended)}>
-                {tutorialUiText(language, 'keepLearning')}: {tutorialText(TUTORIAL_CHAPTERS[recommended].title, language)}
+                {tutorialUiText(language, 'keepLearning', { chapter: tutorialText(TUTORIAL_CHAPTERS[recommended].title, language) })}
               </button>
               <button type="button" className="tutorial-button" data-tutorial="finish-learning" onClick={() => void window.tutorialHost!.close()}>
                 {tutorialUiText(language, 'continueLater')}
@@ -86,9 +86,7 @@ export function ChapterChooser({
                       <span>
                         <strong>{tutorialText(chapter.title, language)}</strong>
                         <small>{tutorialText(chapter.description, language)}</small>
-                        <small>
-                          {chapter.steps.length} {tutorialUiText(language, 'steps')}
-                        </small>
+                        <small>{tutorialUiText(language, 'steps', { count: chapter.steps.length })}</small>
                       </span>
                       {completed.includes(chapter.id) ? (
                         <CheckCircle2 size={18} aria-label={tutorialUiText(language, 'completed')} />

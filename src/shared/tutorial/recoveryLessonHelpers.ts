@@ -1,5 +1,5 @@
 import { expectedUiText } from './expectedUiText';
-import type { TutorialStep, TutorialText } from './types';
+import { asTutorialText, type TutorialStep, type TutorialText } from './types';
 import { branchRecipe, branchRow, branchControl, branchStep } from './branchLessonHelpers';
 import { graphRow, commitPanel, commitFile, historyViewer, hash } from './historyLessonHelpers';
 import { fileTab } from './fileLessonHelpers';
@@ -15,7 +15,7 @@ export const recoveryStep = (id: string, title: TutorialText, text: TutorialText
   branchStep(id, title, text, target, { inspector: undefined, ...extra });
 type Options = {
   open?: boolean;
-  query?: string;
+  query?: string | TutorialText;
   selected?: boolean | 2 | 4;
   details?: boolean;
   name?: string;
@@ -45,7 +45,7 @@ export function recoveryRecipe(options: Options = {}): NonNullable<TutorialStep[
   }
   if (options.query !== undefined) {
     const count = !options.query ? 5 : options.query === 'feat:' ? 2 : options.query === hash(4).slice(0, 7) ? 1 : 0;
-    actions.push({ fill: { selector: recoveryControl('search'), value: [options.query, options.query] } }, { waitFor: recoveryList(count) });
+    actions.push({ fill: { selector: recoveryControl('search'), value: asTutorialText(options.query) } }, { waitFor: recoveryList(count) });
     ready = recoveryList(count);
   }
   if (options.selected || options.created) {

@@ -270,11 +270,11 @@
     "uncommitted": "Noch nicht committet",
     "stagedHistory": "Vorgemerkte Änderungen",
     "worktreeHistory": "Änderungen im Arbeitsverzeichnis",
-    "editBlocked": "Bearbeitung der Commit-Nachricht blockiert ({reason}).",
-    "editBlockedDetail": "Bearbeitung der Commit-Nachricht blockiert ({reason}): {detail}",
     "upToDate": "Bereits aktuell.",
     "everythingUpToDate": "Alles aktuell.",
-    "isolatedWindow": "Für die Einführung wird ein eigenes geschütztes Fenster benötigt."
+    "isolatedWindow": "Für die Einführung wird ein eigenes geschütztes Fenster benötigt.",
+    "tutorialVersion": "{version} · Einführung",
+    "testRunStep": "Tests"
   },
   "files": {
     "editor-readme": {

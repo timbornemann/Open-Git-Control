@@ -3523,7 +3523,7 @@
     "clearSearchTitle": "Leere die Nachrichtensuche",
     "clearSearchDescription": "Entferne den Suchtext mit dem Kreuz am Suchfeld. Alle fünf Verlaufseinträge werden wieder sichtbar.",
     "missingTitle": "Probiere eine Suche ohne Treffer",
-    "missingDescription": "Schreibe kein-passender-lernstand. Die leere Trefferliste löscht keine gespeicherten Punkte.",
+    "missingDescription": "Schreibe {query}. Die leere Trefferliste löscht keine gespeicherten Punkte.",
     "emptyTitle": "Ohne Treffer ist nur der Filter zu eng",
     "emptyDescription": "Die gespeicherten Objekte bleiben erhalten. Du kannst einen anderen Begriff eingeben oder mit Alle Einträge anzeigen die Filter zurücksetzen.",
     "showAllTitle": "Zeige die vorhandenen Einträge wieder an",
@@ -3568,7 +3568,8 @@
     "closeFileTitle": "Schließe die Dateiprüfung",
     "closeFileDescription": "Schließe den Diff und kehre zum wiederhergestellten Branch zurück.",
     "finishTitle": "Der frühere Commit ist auf einem eigenen Branch gesichert",
-    "finishDescription": "Du hast Suche, Git-Details, Namensprüfung, neue Referenz und gespeicherte Dateien geprüft. Weiter beendet diese Lektion."
+    "finishDescription": "Du hast Suche, Git-Details, Namensprüfung, neue Referenz und gespeicherte Dateien geprüft. Weiter beendet diese Lektion.",
+    "missingQuery": "kein-passender-lernstand"
   },
   "recoveryInspect": {
     "recoveryInspectTitle": "Einen früheren Stand ohne Branch ansehen",
@@ -3656,7 +3657,7 @@
     "originalHeadTitle": "Gesichert wurde der ursprüngliche vierte HEAD",
     "originalHeadDescription": "Die Sicherung zeigt auf den alten vierten Commit, nicht nur auf den bearbeiteten dritten. Dadurch bleiben auch dessen ursprüngliche Vorgänger und die alte Folgecommit-Kette erreichbar.",
     "missingTitle": "Suche innerhalb der gewählten Quelle",
-    "missingDescription": "Schreibe keine-beispielsicherung. Textsuche und Quellenfilter wirken zusammen; ohne Treffer ist die Sicherung weiterhin vorhanden.",
+    "missingDescription": "Schreibe {query}. Textsuche und Quellenfilter wirken zusammen; ohne Treffer ist die Sicherung weiterhin vorhanden.",
     "showAllTitle": "Setze beide Filter gemeinsam zurück",
     "showAllDescription": "Klicke Alle Einträge anzeigen. Das leert die Suche und setzt die Quelle wieder auf Alle Wiederherstellungspunkte.",
     "allAgainTitle": "Der ursprüngliche und der korrigierte Stand bleiben erhalten",
@@ -3708,7 +3709,8 @@
     "oldMessageTitle": "Die Sicherung hat die ursprüngliche Nachricht bewahrt",
     "oldMessageDescription": "Titel und Beschreibung entsprechen der Fassung vor der Korrektur. Die Dateiinhalte beider Fassungen sind gleich; deshalb ist der Unterschied an Nachricht und Hash zu erkennen.",
     "finishTitle": "Ursprüngliche und korrigierte Historie sind getrennt erreichbar",
-    "finishDescription": "Du hast Quellenfilter, Sicherungsreferenz, Abbrechen und Wiederherstellen auf einem zusätzlichen Branch geprüft. Es wurde kein Server verändert. Weiter beendet die Lektion."
+    "finishDescription": "Du hast Quellenfilter, Sicherungsreferenz, Abbrechen und Wiederherstellen auf einem zusätzlichen Branch geprüft. Es wurde kein Server verändert. Weiter beendet die Lektion.",
+    "missingQuery": "keine-beispielsicherung"
   },
   "recoveryReset": {
     "recoveryResetTitle": "Den aktuellen Branch bewusst auf einen gespeicherten Stand setzen",
@@ -3905,7 +3907,7 @@
     "holderDescription": "Trage Alex Beispiel als Urheberrechtsinhaber ein. Welche Angaben erforderlich sind, hängt von der gewählten Vorlage ab. Fehlende Pflichtangaben halten die Bestätigung gesperrt.",
     "inputValue": "Alex Beispiel",
     "programTitle": "Passe den Programmnamen an",
-    "programDescription": "GNU-Vorlagen verwenden zusätzlich einen Anwendungsnachweis. Ändere den vorgeschlagenen Programmnamen in OGC-Testprogramm. Das benennt nicht den Projektordner um.",
+    "programDescription": "GNU-Vorlagen verwenden zusätzlich einen Anwendungsnachweis. Ändere den vorgeschlagenen Programmnamen in {name}. Das benennt nicht den Projektordner um.",
     "descriptionTitle": "Beschreibe das Beispielprogramm",
     "descriptionDescription": "Trage Ein Lernprojekt in Kurze Programmbeschreibung ein. Diese Angabe gehört zum Anwendungshinweis der ausgewählten Vorlage. Andere Lizenzvorlagen können dieses Feld ausblenden.",
     "inputValueALearningProject": "Ein Lernprojekt",
@@ -3914,7 +3916,8 @@
     "initializeTitle": "Initialisiere jetzt das Beispielprojekt",
     "initializeDescription": "Klicke unten Repository initialisieren. Danach öffnet sich der neue Arbeitsbereich. Die erzeugten Dateien liegen zunächst unversioniert im Arbeitsordner und müssen für einen ersten Commit vorgemerkt werden.",
     "finishTitleNewFilesAreNotAcommit": "Neue Dateien sind noch kein Commit",
-    "finishDescriptionTheNewProjectListsReadmeMdLicense": "Im neuen Projekt siehst du README.md, LICENSE und NOTICE als neue Dateien. Der Verlauf ist noch leer. Die Staging- und Commit-Lektionen zeigen, wie daraus der erste gespeicherte Stand entsteht."
+    "finishDescriptionTheNewProjectListsReadmeMdLicense": "Im neuen Projekt siehst du README.md, LICENSE und NOTICE als neue Dateien. Der Verlauf ist noch leer. Die Staging- und Commit-Lektionen zeigen, wie daraus der erste gespeicherte Stand entsteht.",
+    "sampleProgramName": "OGC-Testprogramm"
   },
   "repositoryManage": {
     "repositoryManageTitle": "Repository-Aktionen: Pfade, Links und Listeneinträge",
@@ -5021,7 +5024,7 @@
     "matchTitle": "Der Filter blendet nur Einträge aus",
     "matchDescription": "Suchen benennt nichts um und verändert keine Referenz. v1.0.0 ist weiterhin derselbe lokale Tag.",
     "missingTitle": "Probiere einen Namen ohne Treffer",
-    "missingDescription": "Schreibe keine-version. Die Karte soll keinen passenden Tag mehr anzeigen.",
+    "missingDescription": "Schreibe {query}. Die Karte soll keinen passenden Tag mehr anzeigen.",
     "emptyTitle": "Kein Treffer bedeutet keine Löschung",
     "emptyDescription": "Der Hinweis betrifft den Suchfilter. Der Tag ist weiterhin im Repository vorhanden.",
     "clearTitle": "Leere die Suche wieder",
@@ -5047,7 +5050,8 @@
     "publishingTitle": "Lokal markieren und veröffentlichen sind getrennte Aktionen",
     "publishingDescription": "Der Pfeil in der Tag-Karte öffnet die Tag-Veröffentlichung. Das bloße Lesen eines Tags überträgt nichts. Übertragungen behandeln die Synchronisierungslektionen.",
     "finishTitle": "Ein alter Tag lässt sich untersuchen, ohne den Arbeitsstand zu wechseln",
-    "finishDescription": "Du hast die Karte geöffnet, gefiltert und den zugehörigen Commit samt Datei geprüft. main, Index und Arbeitsdateien sind erhalten. Weiter beendet die Lektion."
+    "finishDescription": "Du hast die Karte geöffnet, gefiltert und den zugehörigen Commit samt Datei geprüft. main, Index und Arbeitsdateien sind erhalten. Weiter beendet die Lektion.",
+    "missingQuery": "keine-version"
   },
   "textAffixes": {
     "textAffixesTitle": "Präfix, Suffix und einzeiligen Text erstellen",
@@ -6031,9 +6035,13 @@
     "closeChooser": "Kapitelwahl schließen",
     "continueIntroduction": "Die Übersicht hat nur die Bereiche gezeigt. Die nächsten Lektionen erklären jede Handlung einzeln. Du kannst auch jetzt zur App wechseln und später hier weitermachen.",
     "continueLesson": "Lerne mit der nächsten Lektion weiter oder wähle unten ein anderes Thema.",
-    "keepLearning": "Weiterlernen",
+    "keepLearning": "Weiterlernen: {chapter}",
     "continueLater": "Zur App – später weiterlernen",
-    "steps": "Schritte",
+    "steps": {
+      "$plural": "count",
+      "one": "{count} Schritt",
+      "other": "{count} Schritte"
+    },
     "completed": "Abgeschlossen",
     "returnToApp": "Zur App zurückkehren",
     "chooseSampleDirectory": "Ordner auswählen – Beispieldaten",
@@ -6043,7 +6051,8 @@
     "desktopRequired": "Die Einführung ist in der Desktop-Anwendung verfügbar.",
     "openFailed": "Die Einführung konnte nicht geöffnet werden.",
     "invalidRequest": "Ungültige Anfrage für die Einführung.",
-    "unknownStep": "Unbekanntes Kapitel oder unbekannter Schritt der Einführung."
+    "unknownStep": "Unbekanntes Kapitel oder unbekannter Schritt der Einführung.",
+    "stepProgress": "{chapter} · {step} / {total}"
   },
   "demoHistory": {
     "initializeProject": "chore: Projekt initialisieren",

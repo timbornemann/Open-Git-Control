@@ -2,6 +2,7 @@ import { practiceText } from './practiceText';
 import type { GitCommandName } from '@/shared/ipc/gitCommands';
 import type { IpcResult } from '@/types/ipc';
 import type { DemoRepository } from './demoRepository';
+import { tutorialText } from '@/shared/tutorial/types';
 import { conflictAbortDraftMessage } from '@/shared/tutorial/mergeExamples';
 import { getDemoBlob, sameDemoBlob, setDemoBlob, type DemoFiles } from './demoBlob';
 import { resolveDemoCommit, demoTreeChanges } from './demoHistory';
@@ -39,7 +40,7 @@ export function demoSequencerCommand(repo: DemoRepository, name: GitCommandName,
     if (!sameDemoBlob(getDemoBlob(repo.indexFiles, path), getDemoBlob(state.originalIndex, path))) resetPaths.add(path);
   for (const path of resetPaths)
     if (!state.conflicts.has(path) && !sameDemoBlob(getDemoBlob(repo.files, path), getDemoBlob(repo.indexFiles, path)))
-      return fail(conflictAbortDraftMessage.join(' / '));
+      return fail(tutorialText(conflictAbortDraftMessage, repo.language));
   for (const path of resetPaths) {
     copyPath(repo.files, state.originalIndex, path);
     copyPath(repo.indexFiles, state.originalIndex, path);

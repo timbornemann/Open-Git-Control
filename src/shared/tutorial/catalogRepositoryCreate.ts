@@ -1,6 +1,7 @@
 import { lessonText, tutorialKeywords } from './messages';
 import type { TutorialChapter, TutorialStep, TutorialText } from './types';
 import { repoStep as s, repoControl as c, dialogField as f, recipe, lessonValue as value, lessonElement as element } from './repositoryLessonHelpers';
+const sampleProgramName = lessonText('repositoryCreate', 'sampleProgramName');
 const picker = '.tutorial-directory-picker';
 const choice = `${picker} .tutorial-directory-choice`;
 const choose = `${picker} .dialog-btn-primary`;
@@ -15,7 +16,7 @@ const initRecipe = (stage = 0) =>
           { selector: `${f('createReadme')} input`, value: ['true', 'true'] },
           ...(stage >= 2 ? [{ selector: `${f('license')} select`, value: ['GPL-3.0-only', 'GPL-3.0-only'] as TutorialText }] : []),
           ...(stage >= 3 ? [{ selector: `${f('copyrightHolder')} input`, value: lessonText('repositoryCreate', 'value') }] : []),
-          ...(stage >= 4 ? [{ selector: `${f('programName')} input`, value: ['OGC-Testprogramm', 'OGC-Testprogramm'] as TutorialText }] : []),
+          ...(stage >= 4 ? [{ selector: `${f('programName')} input`, value: sampleProgramName }] : []),
           ...(stage >= 5 ? [{ selector: `${f('programDescription')} input`, value: lessonText('repositoryCreate', 'valueALearningProject') }] : []),
         ] as { selector: string; value: TutorialText }[]),
   );
@@ -85,9 +86,16 @@ export const REPOSITORY_INIT_LESSON: TutorialChapter = {
     init('holder', lessonText('repositoryCreate', 'holderTitle'), lessonText('repositoryCreate', 'holderDescription'), f('copyrightHolder'), 2, {
       completion: value(`${f('copyrightHolder')} input`, lessonText('repositoryCreate', 'inputValue')),
     }),
-    init('program', lessonText('repositoryCreate', 'programTitle'), lessonText('repositoryCreate', 'programDescription'), f('programName'), 3, {
-      completion: value(`${f('programName')} input`, ['OGC-Testprogramm', 'OGC-Testprogramm']),
-    }),
+    init(
+      'program',
+      lessonText('repositoryCreate', 'programTitle'),
+      lessonText('repositoryCreate', 'programDescription', { name: sampleProgramName }),
+      f('programName'),
+      3,
+      {
+        completion: value(`${f('programName')} input`, sampleProgramName),
+      },
+    ),
     init(
       'description',
       lessonText('repositoryCreate', 'descriptionTitle'),

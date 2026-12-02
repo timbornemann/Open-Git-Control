@@ -78,7 +78,7 @@ export function createDemoSystemApi(
     getRepositorySecretScanAllowlist: async (repoPath) =>
       ok({ repoPath, relativePath: '.Open-Git-Control/secret-scan-allowlist.txt', exists: false, text: '', version: 'demo' }),
     watchRepositorySecretScanAllowlist: async () => ok(true),
-    getAppVersion: async () => '3.2.3 · Tutorial',
+    getAppVersion: async () => practiceText('tutorialVersion', repo.language, { version: '3.2.3' }),
     getUpdaterStatus: async () => ({
       isSupported: false,
       state: 'idle',

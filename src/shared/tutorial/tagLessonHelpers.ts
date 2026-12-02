@@ -1,5 +1,5 @@
 import { lessonText } from './messages';
-import type { TutorialStep, TutorialText } from './types';
+import { asTutorialText, type TutorialStep, type TutorialText } from './types';
 import { branchRecipe, branchPanel, branchControl, branchStep, branchRow } from './branchLessonHelpers';
 import { commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
 import { fileTab } from './fileLessonHelpers';
@@ -20,7 +20,7 @@ export const tagStep = (id: string, title: TutorialText, description: TutorialTe
 type Options = {
   sidebarCollapsed?: boolean;
   collapsed?: boolean;
-  query?: string;
+  query?: string | TutorialText;
   dialog?: boolean;
   name?: string;
   message?: boolean;
@@ -48,7 +48,7 @@ export function tagRecipe(options: Options = {}): NonNullable<TutorialStep['prep
     ready = tagRow(options.name || tagName);
   }
   if (options.query !== undefined) {
-    actions.push({ fill: { selector: tagControl('filter'), value: [options.query, options.query] } });
+    actions.push({ fill: { selector: tagControl('filter'), value: asTutorialText(options.query) } });
     ready = tagControl('filter');
   }
   if (options.selected) {

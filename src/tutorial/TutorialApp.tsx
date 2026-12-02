@@ -284,9 +284,7 @@ function TutorialCoach({
             onPointerDown={(event) => event.stopPropagation()}
           >
             <div className="tutorial-coach-copy">
-              <p className="tutorial-coach-progress">
-                {chapterTitle} · {index + 1} / {total}
-              </p>
+              <p className="tutorial-coach-progress">{tutorialUiText(language, 'stepProgress', { chapter: chapterTitle, step: index + 1, total })}</p>
               <h2 ref={heading} tabIndex={-1} id="tutorial-step-title">
                 {tutorialText(step.title, language)}
               </h2>

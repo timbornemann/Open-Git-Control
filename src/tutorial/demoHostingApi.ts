@@ -129,14 +129,22 @@ export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
     status: () => ({
       sha: hashFor(4),
       state: 'success',
-      checks: [{ id: 'tests', name: 'Tests', status: 'success', htmlUrl: null, description: practiceText('testsPassed', repo.language) }],
+      checks: [
+        {
+          id: 'tests',
+          name: practiceText('testRunStep', repo.language),
+          status: 'success',
+          htmlUrl: null,
+          description: practiceText('testsPassed', repo.language),
+        },
+      ],
     }),
     runs: () =>
       page([
         {
           id: 'run-1',
           number: '12',
-          name: 'Tests',
+          name: practiceText('testRunStep', repo.language),
           status: 'completed',
           conclusion: 'success',
           branch: 'main',
@@ -218,7 +226,7 @@ export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
     }),
     localWorkflows: () => ({
       provider: 'github',
-      workflows: [{ id: 'tests', name: 'Tests', filePath: '.github/workflows/test.yml' }],
+      workflows: [{ id: 'tests', name: practiceText('testRunStep', repo.language), filePath: '.github/workflows/test.yml' }],
       files: ['.github/workflows/test.yml'],
       issues: [],
     }),
