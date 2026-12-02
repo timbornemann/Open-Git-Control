@@ -1,3 +1,5 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import React, { useEffect, useState } from 'react';
 import { DialogFrame } from '@/components/DialogFrame';
 import { gitClient } from '@/services/gitClient';
@@ -11,8 +13,8 @@ type Props = {
   onClose: () => void;
 };
 
-const formatBytes = (bytes: number): string => {
-  if (bytes < 1024) return `${bytes.toLocaleString()} bytes`;
+const formatBytes = (bytes: number, locale: string, uiText: (text: string, ...values: unknown[]) => string): string => {
+  if (bytes < 1024) return uiText('{0} bytes', bytes.toLocaleString(locale));
   const units = ['KB', 'MB', 'GB', 'TB'];
   let value = bytes;
   let unitIndex = -1;
@@ -20,13 +22,13 @@ const formatBytes = (bytes: number): string => {
     value /= 1024;
     unitIndex += 1;
   } while (value >= 1024 && unitIndex < units.length - 1);
-  return `${value.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${units[unitIndex]}`;
+  return `${value.toLocaleString(locale, { maximumFractionDigits: 1 })} ${units[unitIndex]}`;
 };
 
-const formatDate = (value: string): string => {
+const formatDate = (value: string, locale: string): string => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' }).format(date);
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'medium' }).format(date);
 };
 
 const getGitStatusLabel = (info: WorkingDirectoryFileInfoDto['git']): string => {
@@ -39,18 +41,24 @@ const getGitStatusLabel = (info: WorkingDirectoryFileInfoDto['git']): string => 
   return 'Tracked and clean';
 };
 
-const CommitSummary: React.FC<{ label: string; commit: GitFileHistoryEntryDto }> = ({ label, commit }) => (
-  <div className="working-file-info__commit">
-    <span className="working-file-info__commit-label">{label}</span>
-    <strong title={commit.hash}>{commit.abbrevHash}</strong>
-    <span>{commit.subject || '(no commit message)'}</span>
-    <small>
-      {commit.author} · {formatDate(commit.date)}
-    </small>
-  </div>
-);
+const CommitSummary: React.FC<{ label: string; commit: GitFileHistoryEntryDto }> = ({ label, commit }) => {
+  const uiText = useSourceText();
+  const { locale } = useI18n();
+  return (
+    <div className="working-file-info__commit">
+      <span className="working-file-info__commit-label">{label}</span>
+      <strong title={commit.hash}>{commit.abbrevHash}</strong>
+      <span>{commit.subject || uiText('(no commit message)')}</span>
+      <small>
+        {commit.author} · {formatDate(commit.date, locale)}
+      </small>
+    </div>
+  );
+};
 
 export const WorkingDirectoryFileInfoDialog: React.FC<Props> = ({ repoPath, path, onClose }) => {
+  const uiText = useSourceText();
+  const { locale } = useI18n();
   const [info, setInfo] = useState<WorkingDirectoryFileInfoDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -68,10 +76,10 @@ export const WorkingDirectoryFileInfoDialog: React.FC<Props> = ({ repoPath, path
           setInfo(result.data);
           return;
         }
-        setError(result.error || 'Could not load file information.');
+        setError(result.error || uiText('Could not load file information.'));
       })
       .catch((loadError: unknown) => {
-        if (active) setError(loadError instanceof Error ? loadError.message : 'Could not load file information.');
+        if (active) setError(loadError instanceof Error ? loadError.message : uiText('Could not load file information.'));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -79,31 +87,31 @@ export const WorkingDirectoryFileInfoDialog: React.FC<Props> = ({ repoPath, path
     return () => {
       active = false;
     };
-  }, [path, repoPath]);
+  }, [path, repoPath, uiText]);
 
   return (
-    <DialogFrame open={true} title="File information" onClose={onClose} cancelLabel="Close">
-      {loading && <p className="working-file-info__loading">Loading file information…</p>}
+    <DialogFrame open={true} title={uiText('File information')} onClose={onClose} cancelLabel={uiText('Close')}>
+      {loading && <p className="working-file-info__loading">{uiText('Loading file information…')}</p>}
       {error && <p className="working-file-info__error">{error}</p>}
       {info && (
         <>
           <section className="working-file-info__section" aria-labelledby="working-file-info-file">
-            <h4 id="working-file-info-file">File</h4>
+            <h4 id="working-file-info-file">{uiText('File')}</h4>
             <dl className="working-file-info__list">
-              <dt>Path</dt>
+              <dt>{uiText('Path')}</dt>
               <dd>{info.path}</dd>
-              <dt>Type</dt>
-              <dd>{info.extension ? `.${info.extension} file` : 'File without extension'}</dd>
-              <dt>Size</dt>
-              <dd>{formatBytes(info.bytes)}</dd>
-              <dt>Created</dt>
-              <dd>{formatDate(info.createdAt)}</dd>
-              <dt>Modified</dt>
-              <dd>{formatDate(info.modifiedAt)}</dd>
-              <dt>Last accessed</dt>
-              <dd>{formatDate(info.accessedAt)}</dd>
-              <dt>Writable</dt>
-              <dd>{info.readOnly ? 'No' : 'Yes'}</dd>
+              <dt>{uiText('Type')}</dt>
+              <dd>{info.extension ? uiText('.{0} file', info.extension) : uiText('File without extension')}</dd>
+              <dt>{uiText('Size')}</dt>
+              <dd>{formatBytes(info.bytes, locale, uiText)}</dd>
+              <dt>{uiText('Created')}</dt>
+              <dd>{formatDate(info.createdAt, locale)}</dd>
+              <dt>{uiText('Modified')}</dt>
+              <dd>{formatDate(info.modifiedAt, locale)}</dd>
+              <dt>{uiText('Last accessed')}</dt>
+              <dd>{formatDate(info.accessedAt, locale)}</dd>
+              <dt>{uiText('Writable')}</dt>
+              <dd>{info.readOnly ? uiText('No') : uiText('Yes')}</dd>
             </dl>
             {info.hashes && (
               <dl className="working-file-info__list">
@@ -115,24 +123,32 @@ export const WorkingDirectoryFileInfoDialog: React.FC<Props> = ({ repoPath, path
                 <dd>{info.hashes.md5}</dd>
               </dl>
             )}
-            {info.hashError && <p className="working-file-info__error">Hashes could not be calculated: {info.hashError}</p>}
+            {info.hashError && (
+              <p className="working-file-info__error">
+                {uiText('Hashes could not be calculated:')} {info.hashError}
+              </p>
+            )}
           </section>
 
           <section className="working-file-info__section" aria-labelledby="working-file-info-git">
             <h4 id="working-file-info-git">Git</h4>
             <dl className="working-file-info__list">
-              <dt>Status</dt>
-              <dd>{getGitStatusLabel(info.git)}</dd>
-              <dt>Changes in history</dt>
-              <dd>{info.git.historyCount.toLocaleString()}</dd>
+              <dt>{uiText('Status')}</dt>
+              <dd>{uiText(getGitStatusLabel(info.git))}</dd>
+              <dt>{uiText('Changes in history')}</dt>
+              <dd>{info.git.historyCount.toLocaleString(locale)}</dd>
             </dl>
             {info.git.firstCommit ? (
-              <CommitSummary label="First added to Git" commit={info.git.firstCommit} />
+              <CommitSummary label={uiText('First added to Git')} commit={info.git.firstCommit} />
             ) : (
-              <p className="working-file-info__empty">No Git history is available for this file.</p>
+              <p className="working-file-info__empty">{uiText('No Git history is available for this file.')}</p>
             )}
-            {info.git.latestCommit && <CommitSummary label="Latest change" commit={info.git.latestCommit} />}
-            {info.git.error && <p className="working-file-info__error">Git information could not be fully loaded: {info.git.error}</p>}
+            {info.git.latestCommit && <CommitSummary label={uiText('Latest change')} commit={info.git.latestCommit} />}
+            {info.git.error && (
+              <p className="working-file-info__error">
+                {uiText('Git information could not be fully loaded:')} {info.git.error}
+              </p>
+            )}
           </section>
         </>
       )}

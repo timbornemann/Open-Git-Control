@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowUpRight, Copy, Download, FolderGit2, FolderOpen, Info, Star } from 'lucide-react';
@@ -91,7 +92,7 @@ export const GithubRepoContextMenu: React.FC<Props> = ({ menu, localPaths, onlin
         ref={menuRef}
         className="repo-list-context-menu github-repo-context-menu"
         role="menu"
-        aria-label={tr(`Aktionen für ${repo.fullName}`, `Actions for ${repo.fullName}`)}
+        aria-label={formatTranslated(tr, 'Aktionen für {0}', 'Actions for {0}', repo.fullName)}
         style={{ left: placement?.left ?? menu.x, top: placement?.top ?? menu.y, visibility: placement ? 'visible' : 'hidden' }}
         onMouseDown={(event) => event.stopPropagation()}
         onContextMenu={(event) => event.preventDefault()}

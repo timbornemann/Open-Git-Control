@@ -1,3 +1,5 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import { Button } from '@/components/ui/Button';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { GitPullRequest, RefreshCw } from 'lucide-react';
@@ -6,7 +8,6 @@ import { hostingClient } from '@/services/hostingClient';
 import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { checkoutHostedChange } from './checkoutHostedChange';
 import { useGitStore } from '@/contexts/AppStateContext';
-import { useI18n } from '@/i18n';
 import type { HostedRepository, HostingCapabilities, HostingChangeRequest, HostingPage } from '@/types/hostingDtos';
 import { hostedRepositoryKey, useHostingState } from './hostingState';
 import { useHostingTask } from './useHostingTask';
@@ -23,6 +24,7 @@ export function HostingChangeRequests({
   capabilities: HostingCapabilities;
   repoPath: string | null;
 }) {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const revision = useHostingState((s) => s.revision);
@@ -100,12 +102,12 @@ export function HostingChangeRequests({
                   )
                 }
               >
-                Checkout
+                {uiText('Checkout')}
               </Button>
             )}
             {change.state === 'open' && !change.draft && (
               <Button disabled={task.busy} onClick={() => inspectMergeOptions(change)}>
-                Merge
+                {uiText('Merge')}
               </Button>
             )}
           </div>

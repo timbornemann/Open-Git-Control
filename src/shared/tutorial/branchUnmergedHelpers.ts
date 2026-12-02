@@ -2,8 +2,8 @@ import type { TutorialPreparationAction, TutorialStep } from './types';
 import { branchRecipe, branchControl, branchRow } from './branchLessonHelpers';
 import { branchMenu, branchAction } from './branchManageHelpers';
 export const unmergedBranch = 'feature/offene-arbeit';
-export const ordinaryDeleteDialog = '[role="dialog"]:is([aria-label="Branch löschen?"],[aria-label="Delete branch?"])';
-export const forceDeleteDialog = '[role="dialog"]:is([aria-label="Branch force-löschen?"],[aria-label="Force-delete branch?"])';
+export const ordinaryDeleteDialog = '[role="dialog"]:is([aria-label="Branch löschen?"],[aria-label="Delete branch?"],[aria-label="删除分支？"])';
+export const forceDeleteDialog = '[role="dialog"]:is([aria-label="Branch force-löschen?"],[aria-label="Force-delete branch?"],[aria-label="强制删除分支？"])';
 export const deleteConfirm = ordinaryDeleteDialog + ' [data-dialog-action="confirm"]';
 export const forceConfirm = forceDeleteDialog + ' [data-dialog-action="confirm"]';
 

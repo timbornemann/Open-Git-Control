@@ -1,3 +1,4 @@
+import type { AppLanguage } from '../appLanguage';
 import type { AppSettingsDto } from '../../types/appDtos';
 import type { TextFileEncodingDto } from '../ipc/contracts/git';
 
@@ -190,6 +191,9 @@ export interface TutorialHostApi {
   close: (failed?: boolean) => Promise<void>;
   ready: () => Promise<void>;
 }
+
+// Sample files, search terms and expected edits must all use the same fixture language.
+export const tutorialFixtureLanguage = (language: AppLanguage) => (language === 'de' ? 'de' : 'en');
 
 export const tutorialText = (value: TutorialText, language: 'de' | 'en') => value[language === 'de' ? 0 : 1];
 

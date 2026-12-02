@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useI18n } from '@/i18n';
@@ -45,7 +46,7 @@ export function BranchChangeProgressView({ activity, cancelling = false }: { act
       {counted ? (
         <>
           <progress aria-label={tr('Dateiinhalte prüfen', 'Checking file contents')} value={completed} max={total} />
-          <span>{tr(`Datei ${completed} von ${total} geprüft`, `Checked ${completed} of ${total} files`)}</span>
+          <span>{formatTranslated(tr, 'Datei {0} von {1} geprüft', 'Checked {0} of {1} files', completed, total)}</span>
         </>
       ) : (
         <progress aria-label={message} />

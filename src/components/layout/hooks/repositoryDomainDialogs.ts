@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import type { ConfirmDialogState, InputDialogState } from '@/components/layout/layoutTypes';
 import { validateBranchName } from '@/utils/gitRefValidation';
 import type { RepositoryTranslator } from './repositoryDomainTypes';
@@ -72,13 +73,19 @@ export const buildMergeBranchDialog = ({
   variant: 'confirm',
   title: tr('Branches zusammenführen?', 'Merge branches?'),
   message: switchTarget
-    ? tr(
-        `Die App wechselt zu „${targetBranch}“ und übernimmt dort die Änderungen aus „${sourceBranch}“.`,
-        `The app switches to "${targetBranch}" and takes the changes from "${sourceBranch}" there.`,
+    ? formatTranslated(
+        tr,
+        'Die App wechselt zu „{0}“ und übernimmt dort die Änderungen aus „{1}“.',
+        'The app switches to "{0}" and takes the changes from "{1}" there.',
+        targetBranch,
+        sourceBranch,
       )
-    : tr(
-        `Die Änderungen aus „${sourceBranch}“ werden in „${targetBranch}“ übernommen. Du bleibst auf dem aktuellen Branch.`,
-        `Take the changes from "${sourceBranch}" into "${targetBranch}". You stay on the current branch.`,
+    : formatTranslated(
+        tr,
+        'Die Änderungen aus „{0}“ werden in „{1}“ übernommen. Du bleibst auf dem aktuellen Branch.',
+        'Take the changes from "{0}" into "{1}". You stay on the current branch.',
+        sourceBranch,
+        targetBranch,
       ),
   contextItems: [
     { label: tr('Von (bleibt unverändert)', 'From (unchanged)'), value: sourceBranch },
@@ -89,9 +96,11 @@ export const buildMergeBranchDialog = ({
   consequences: [
     mergeModePresentation(mode, tr).description,
     switchTarget
-      ? tr(
-          `Offene Änderungen müssen vorher committed oder gestasht werden. „${targetBranch}“ bleibt danach aktiv, auch bei Konflikten.`,
-          `Commit or stash open changes first. "${targetBranch}" stays active afterwards, including when there are conflicts.`,
+      ? formatTranslated(
+          tr,
+          'Offene Änderungen müssen vorher committed oder gestasht werden. „{0}“ bleibt danach aktiv, auch bei Konflikten.',
+          'Commit or stash open changes first. "{0}" stays active afterwards, including when there are conflicts.',
+          targetBranch,
         )
       : tr('Bei Konflikten öffnet sich die Konfliktlösung.', 'If there are conflicts, the conflict resolver opens.'),
     tr('Es wird nichts hochgeladen. Der Quellbranch bleibt erhalten.', 'Nothing is uploaded. The source branch is kept.'),

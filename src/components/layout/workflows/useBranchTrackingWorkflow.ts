@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback } from 'react';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { parseRemoteBranchRef } from '@/utils/gitParsing';
@@ -24,13 +25,13 @@ export const useBranchTrackingWorkflow = ({ activeRepo, currentBranch, runGitCom
 
     const setTracking = await runGitCommand(
       gitWorkflowCommands.setUpstreamForBranch(currentBranch),
-      tr(`Tracking gesetzt: ${currentBranch} -> origin/${currentBranch}`, `Tracking set: ${currentBranch} -> origin/${currentBranch}`),
+      formatTranslated(tr, 'Tracking gesetzt: {0} -> origin/{0}', 'Tracking set: {0} -> origin/{0}', currentBranch),
     );
 
     if (!setTracking) {
       await runGitCommand(
         gitWorkflowCommands.pushBranchWithUpstream(currentBranch),
-        tr(`Branch ${currentBranch} mit Upstream gepusht.`, `Pushed branch ${currentBranch} with upstream.`),
+        formatTranslated(tr, 'Branch {0} mit Upstream gepusht.', 'Pushed branch {0} with upstream.', currentBranch),
       );
     }
   }, [activeRepo, currentBranch, runGitCommand, tr]);
@@ -52,14 +53,14 @@ export const useBranchTrackingWorkflow = ({ activeRepo, currentBranch, runGitCom
       const { remoteRef, localBranchName } = parsed;
       const createdTrackingBranch = await runGitCommand(
         gitWorkflowCommands.checkoutRemoteTrackingBranch(remoteRef),
-        tr(`Branch ${localBranchName} aus ${remoteRef} ausgecheckt.`, `Checked out branch ${localBranchName} from ${remoteRef}.`),
+        formatTranslated(tr, 'Branch {0} aus {1} ausgecheckt.', 'Checked out branch {0} from {1}.', localBranchName, remoteRef),
       );
 
       if (createdTrackingBranch) return;
 
       await runGitCommand(
         gitWorkflowCommands.checkoutBranch(localBranchName),
-        tr(`Branch ${localBranchName} ausgecheckt.`, `Checked out branch ${localBranchName}.`),
+        formatTranslated(tr, 'Branch {0} ausgecheckt.', 'Checked out branch {0}.', localBranchName),
       );
     },
     [runGitCommand, setGitActionToast, t, tr],

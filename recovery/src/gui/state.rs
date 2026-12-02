@@ -61,8 +61,10 @@ impl Data {
         self.selected.and_then(|i| self.apps.get(i))
     }
 }
-pub fn tr(w: &RecoveryWindow, de: &str, en: &str) -> SharedString {
-    if w.get_de() {
+pub fn tr(w: &RecoveryWindow, de: &str, en: &str, zh: &str) -> SharedString {
+    if w.get_language_code() == "zh-CN" {
+        zh.into()
+    } else if w.get_language_code() == "de" {
         de.into()
     } else {
         en.into()
@@ -91,6 +93,7 @@ pub fn error(w: &RecoveryWindow, detail: &str) {
             w,
             "Vorgang abgebrochen. Protokolle und fertige Sicherungen bleiben erhalten.",
             "Operation cancelled. Logs and completed backups are retained.",
+            "操作已取消。日志和已完成的备份均已保留。",
         ));
         w.set_detail("".into());
         return;
@@ -100,6 +103,7 @@ pub fn error(w: &RecoveryWindow, detail: &str) {
         w,
         "Vorgang nicht abgeschlossen. Details prüfen und erneut versuchen.",
         "The operation did not complete. Check the details and retry.",
+        "操作未完成。请查看详情后重试。",
     ));
     w.set_detail(detail.into());
     w.set_show_details(true);
@@ -156,7 +160,7 @@ pub fn refresh(w: &RecoveryWindow, d: &mut Data) {
             app.version
                 .as_ref()
                 .map(ToString::to_string)
-                .unwrap_or_else(|| tr(w, "Unbekannt", "Unknown").to_string())
+                .unwrap_or_else(|| tr(w, "Unbekannt", "Unknown", "未知").to_string())
                 .into(),
         );
         let context = (app.target.clone(), app.profile.clone());
@@ -197,13 +201,13 @@ pub fn refresh(w: &RecoveryWindow, d: &mut Data) {
                 .zip(d.latest.as_ref())
                 .is_some_and(|(current, latest)| current >= latest)
         {
-            w.set_status(tr(w,"Keine neuere stabile Version verfügbar. Bei Problemen „Installation reparieren“ wählen.","No newer stable version is available. Choose Repair installation if the app has problems."));
+            w.set_status(tr(w,"Keine neuere stabile Version verfügbar. Bei Problemen „Installation reparieren“ wählen.","No newer stable version is available. Choose Repair installation if the app has problems.", "当前已是最新稳定版。如果应用出现问题，请选择“修复安装”。"));
         }
     } else {
         w.set_installed_version("—".into());
         w.set_target_version("—".into());
         w.set_can_review(false);
-        w.set_notice(tr(w, "Bitte eine Installation auswählen. Wenn mehrere gefunden wurden, wird keine automatisch verändert.", "Choose an installation. When several are found, none is selected automatically."));
+        w.set_notice(tr(w, "Bitte eine Installation auswählen. Wenn mehrere gefunden wurden, wird keine automatisch verändert.", "Choose an installation. When several are found, none is selected automatically.", "请选择要操作的安装位置。找到多个安装位置时，需要手动选择。"));
     }
 }
 pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
@@ -229,6 +233,7 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
                     w,
                     "Version und Aktion auswählen.",
                     "Choose a version and action.",
+                    "请选择版本和操作。",
                 ));
             }
         }
@@ -287,20 +292,27 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
                         .version
                         .as_ref()
                         .map(ToString::to_string)
-                        .unwrap_or_else(|| tr(w, "Unbekannt", "Unknown").to_string());
-                    let text = if w.get_de() {
+                        .unwrap_or_else(|| tr(w, "Unbekannt", "Unknown", "未知").to_string());
+                    let text = if w.get_language_code() == "zh-CN" {
+                        format!("安装位置：{}\n\n已安装版本：{}\n目标版本：{}\n下载大小：{:.1} MB\n\n数据文件夹：{}{}", p.app.target.display(), installed, p.version, p.size as f64 / 1_000_000.0, p.app.profile.display(), if p.action == Action::Downgrade { "\n\n自动下载将暂停，你可以在应用设置中重新启用。" } else { "" })
+                    } else if w.get_language_code() == "de" {
                         format!("Installation: {}\n\nInstalliert: {}\nZielversion: {}\nDownload: {:.1} MB\n\nDatenordner: {}{}", p.app.target.display(), installed, p.version, p.size as f64 / 1_000_000.0, p.app.profile.display(), if p.action == Action::Downgrade { "\n\nAutomatische Downloads werden pausiert, bis du sie in den App-Einstellungen wieder aktivierst." } else { "" })
                     } else {
                         format!("Installation: {}\n\nInstalled: {}\nTarget version: {}\nDownload: {:.1} MB\n\nData folder: {}{}", p.app.target.display(), installed, p.version, p.size as f64 / 1_000_000.0, p.app.profile.display(), if p.action == Action::Downgrade { "\n\nAutomatic downloads will be paused until you enable them again in app settings." } else { "" })
                     };
                     let unknown = if p.app.version.is_none() {
-                        tr(w,"\n\nDie installierte Version ist nicht lesbar. Du bestätigst ausdrücklich die angezeigte Zielversion; automatische Downloads werden vorsichtshalber pausiert.","\n\nThe installed version cannot be read. You explicitly confirm the displayed target version; automatic downloads will be paused as a precaution.")
+                        tr(w,"\n\nDie installierte Version ist nicht lesbar. Du bestätigst ausdrücklich die angezeigte Zielversion; automatische Downloads werden vorsichtshalber pausiert.","\n\nThe installed version cannot be read. You explicitly confirm the displayed target version; automatic downloads will be paused as a precaution.", "\n\n无法读取已安装的版本。请确认显示的目标版本，自动下载将暂停。")
                     } else {
                         "".into()
                     };
                     w.set_summary(format!("{text}{unknown}").into());
                     w.set_confirm(true);
-                    w.set_status(tr(w, "Bereit zur Installation.", "Ready to install."));
+                    w.set_status(tr(
+                        w,
+                        "Bereit zur Installation.",
+                        "Ready to install.",
+                        "可以开始安装。",
+                    ));
                     w.set_detail("".into());
                     w.set_error(false);
                     d.prepared = Some(p);
@@ -309,27 +321,46 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
             }
         }
         Event::Progress(p) => {
-            let (de, en) = match p.phase {
-                "prepare" => ("Veröffentlichung prüfen", "Checking release"),
+            let (de, en, zh) = match p.phase {
+                "prepare" => (
+                    "Veröffentlichung prüfen",
+                    "Checking release",
+                    "正在检查发行版",
+                ),
                 "download" => (
                     "Paket herunterladen und prüfen",
                     "Downloading and verifying package",
+                    "正在下载并验证安装包",
                 ),
-                "verify" => ("Prüfsumme prüfen", "Verifying checksum"),
-                "close" | "waiting-for-app" => ("App schließen", "Closing app"),
-                "backup" => ("Nutzerdaten sichern", "Backing up user data"),
+                "verify" => ("Prüfsumme prüfen", "Verifying checksum", "正在验证校验和"),
+                "close" | "waiting-for-app" => ("App schließen", "Closing app", "正在关闭应用"),
+                "backup" => (
+                    "Nutzerdaten sichern",
+                    "Backing up user data",
+                    "正在备份用户数据",
+                ),
                 "install" | "install-wait" => (
                     "Installieren – Betriebssystemdialoge beachten",
                     "Installing – check operating-system prompts",
+                    "正在安装，请留意系统提示",
                 ),
-                "verify-installation" => ("Installation prüfen", "Verifying installation"),
+                "verify-installation" => (
+                    "Installation prüfen",
+                    "Verifying installation",
+                    "正在验证安装",
+                ),
                 "complete" => (
                     "Installation abgeschlossen und geprüft",
                     "Installation completed and verified",
+                    "安装已完成并通过验证",
                 ),
-                _ => ("Wiederherstellung läuft", "Recovery in progress"),
+                _ => (
+                    "Wiederherstellung läuft",
+                    "Recovery in progress",
+                    "正在恢复",
+                ),
             };
-            let mut status = tr(w, de, en).to_string();
+            let mut status = tr(w, de, en, zh).to_string();
             if p.total > 0 {
                 status.push_str(&format!(
                     " · {:.0}%",
@@ -371,7 +402,7 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
                     refresh(w, d);
                     w.set_target_version(actual_version.into());
                     w.set_complete(true);
-                    w.set_status(tr(w, "Die Zielversion und ihre Programmdateien wurden geprüft. Sicherungen bleiben erhalten.", "The target version and its program files were verified. Backups are retained."));
+                    w.set_status(tr(w, "Die Zielversion und ihre Programmdateien wurden geprüft. Sicherungen bleiben erhalten.", "The target version and its program files were verified. Backups are retained.", "目标版本及其程序文件已验证。备份已保留。"));
                 }
                 Err(e) => error(w, &e),
             }
@@ -379,7 +410,7 @@ pub fn apply(w: &RecoveryWindow, d: &mut Data, event: Event) {
         Event::Error(e) => error(w, &e),
         Event::Prior(request, interrupted) => {
             if request == d.prior_request {
-                w.set_notice(if interrupted { tr(w, "Ein vorheriger Vorgang wurde nicht abgeschlossen. Protokolle und Sicherungen bleiben erhalten. Die Installation kann erneut ausgeführt werden.", "A previous operation did not complete. Logs and backups are retained. You can run the installation again.") } else { "".into() });
+                w.set_notice(if interrupted { tr(w, "Ein vorheriger Vorgang wurde nicht abgeschlossen. Protokolle und Sicherungen bleiben erhalten. Die Installation kann erneut ausgeführt werden.", "A previous operation did not complete. Logs and backups are retained. You can run the installation again.", "上一次操作未完成。日志和备份已保留，你可以重新运行安装。") } else { "".into() });
             }
         }
     }

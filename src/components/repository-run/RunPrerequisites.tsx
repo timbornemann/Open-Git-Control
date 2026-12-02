@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { AlertCircle, Check, RefreshCw } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { RUN_PROGRAM_LABELS, getRepositoryRunPrerequisiteIssues, type RepositoryRunPrerequisitesDto } from '@/shared/repositoryRunPrerequisites';
@@ -72,8 +73,8 @@ export function RunPrerequisiteHint({ steps, report }: { steps: Array<Omit<Repos
     <span className="repository-run-prerequisite-hint" role="status">
       <AlertCircle size={12} />
       {missing.length
-        ? tr(`Benötigt: ${labels(missing)} · nicht gefunden`, `Required: ${labels(missing)} · not found`)
-        : tr(`Noch zu prüfen: ${labels(unknown)}`, `Still to check: ${labels(unknown)}`)}
+        ? formatTranslated(tr, 'Benötigt: {0} · nicht gefunden', 'Required: {0} · not found', labels(missing))
+        : formatTranslated(tr, 'Noch zu prüfen: {0}', 'Still to check: {0}', labels(unknown))}
     </span>
   );
 }

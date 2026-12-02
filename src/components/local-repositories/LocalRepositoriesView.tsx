@@ -1,16 +1,19 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
+import { formatTranslated } from '@/shared/formatTranslated';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Download, FolderGit2, FolderPlus, Loader2, MoreHorizontal, Pin, Search } from 'lucide-react';
 import type { RepoSortByDto } from '@/types/appDtos';
 import { useRepositoryContext, useUIContext } from '@/contexts/AppStateContext';
 import { useCachedRepoOrigins } from '@/hooks/useRepoOrigins';
 import { useAppToast } from '@/hooks/useAppToast';
-import { useI18n } from '@/i18n';
 import { LocalRepositoryContextMenu, type LocalRepositoryMenuState } from './LocalRepositoryContextMenu';
 import { repoName, selectLocalRepositories } from './localRepositorySelectors';
 import { RepositoryIcon } from '@/components/repository-icon/RepositoryIcon';
 import { useRepositoryActivityVisibility } from '@/hooks/useRepositoryActivityVisibility';
 
 export const LocalRepositoriesView: React.FC = () => {
+  const uiText = useSourceText();
   const repository = useRepositoryContext();
   const ui = useUIContext();
   const { t, tr, locale } = useI18n();
@@ -65,7 +68,7 @@ export const LocalRepositoriesView: React.FC = () => {
     <main className="local-repositories-view" ref={visibilityRef}>
       <header className="local-repositories-view__hero">
         <div>
-          <span className="local-repositories-view__eyebrow">LOCAL WORKSPACE</span>
+          <span className="local-repositories-view__eyebrow">{uiText('LOCAL WORKSPACE')}</span>
           <h1>{t('sidebar.localRepos')}</h1>
           <p>{tr('Deine gespeicherten Arbeitsverzeichnisse an einem Ort.', 'Your saved working directories in one place.')}</p>
         </div>
@@ -168,7 +171,9 @@ export const LocalRepositoriesView: React.FC = () => {
                     type="button"
                     className={`local-repositories-view__row-action${pinned ? ' is-pinned' : ''}`}
                     data-tutorial="repo-pin"
-                    aria-label={pinned ? tr(`${name}: Pin entfernen`, `${name}: remove pin`) : tr(`${name}: anheften`, `${name}: pin`)}
+                    aria-label={
+                      pinned ? formatTranslated(tr, '{0}: Pin entfernen', '{0}: remove pin', name) : formatTranslated(tr, '{0}: anheften', '{0}: pin', name)
+                    }
                     aria-pressed={pinned}
                     onClick={() => repository.onToggleRepoPin(path)}
                   >
@@ -178,7 +183,7 @@ export const LocalRepositoriesView: React.FC = () => {
                     type="button"
                     className="local-repositories-view__row-action"
                     data-tutorial="repo-menu"
-                    aria-label={tr(`Aktionen für ${name}`, `Actions for ${name}`)}
+                    aria-label={formatTranslated(tr, 'Aktionen für {0}', 'Actions for {0}', name)}
                     onClick={(event) => {
                       const rect = event.currentTarget.getBoundingClientRect();
                       setMenu({ x: rect.right, y: rect.bottom, path });

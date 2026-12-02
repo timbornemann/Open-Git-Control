@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCachedResult } from '@/data/resourceHooks';
 import { resourceKey, invalidateResources, withReadPriority } from '@/data/clientCache';
 import { updateResource } from '@/data/queryClient';
@@ -191,7 +192,7 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
           // The write succeeded. Report the refresh problem without turning
           // the mutation into a false failure that users may retry.
           hostCallbacksRef.current.onToast(
-            tr(`Aenderung gespeichert, Aktualisierung fehlgeschlagen: ${message}`, `Change saved, but refresh failed: ${message}`),
+            formatTranslated(tr, 'Aenderung gespeichert, Aktualisierung fehlgeschlagen: {0}', 'Change saved, but refresh failed: {0}', message),
             true,
           );
         }
@@ -372,7 +373,7 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
         // retry cannot create a duplicate repository or report the write as
         // failed.
         hostCallbacksRef.current.onToast(
-          tr(`Repository erstellt, aber nicht aktiviert: ${message}`, `Repository was created, but could not be activated: ${message}`),
+          formatTranslated(tr, 'Repository erstellt, aber nicht aktiviert: {0}', 'Repository was created, but could not be activated: {0}', message),
           true,
         );
       }

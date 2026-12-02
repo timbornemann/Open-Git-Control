@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import React, { useMemo, useState } from 'react';
 import { Columns, Minus, Plus, Rows, Trash2 } from 'lucide-react';
 import { useI18n } from '@/i18n';
@@ -112,9 +113,12 @@ export const CsvTableEditor: React.FC<Props> = ({ value, onChange, readOnly = fa
       </div>
       {(rowsTruncated || columnsTruncated) && (
         <div className="working-csv-editor__notice">
-          {tr(
-            `Zur sicheren Darstellung werden nur die ersten ${visibleRowCount.toLocaleString()} Zeilen und ${visibleColumnCount.toLocaleString()} Spalten angezeigt. Weitere Daten bleiben erhalten und können in der Textansicht bearbeitet werden.`,
-            `For responsive rendering, only the first ${visibleRowCount.toLocaleString()} rows and ${visibleColumnCount.toLocaleString()} columns are shown. Remaining data is preserved and can be edited in the text view.`,
+          {formatTranslated(
+            tr,
+            'Zur sicheren Darstellung werden nur die ersten {0} Zeilen und {1} Spalten angezeigt. Weitere Daten bleiben erhalten und können in der Textansicht bearbeitet werden.',
+            'For responsive rendering, only the first {0} rows and {1} columns are shown. Remaining data is preserved and can be edited in the text view.',
+            visibleRowCount.toLocaleString(),
+            visibleColumnCount.toLocaleString(),
           )}
         </div>
       )}

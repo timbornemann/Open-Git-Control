@@ -1,3 +1,4 @@
+import { useSourceText } from '@/hooks/useSourceText';
 import { useI18n } from '@/i18n';
 import type { RepositoryAnalyticsSnapshot } from '@/shared/ipc/repositoryAnalytics';
 import { percent, percentWidth, periodInterval } from './AnalyticsCharts';
@@ -6,6 +7,7 @@ import './analyticsChurn.css';
 
 type ChurnSnapshot = Pick<RepositoryAnalyticsSnapshot, 'additions' | 'deletions' | 'filteredCommits' | 'periods' | 'filters' | 'totals'>;
 export function AnalyticsChurn({ snapshot, onPeriod }: { snapshot: ChurnSnapshot; onPeriod: (date: string) => void }) {
+  const uiText = useSourceText();
   const { tr, locale } = useI18n();
   const format = new Intl.NumberFormat(locale);
   const total = snapshot.additions + snapshot.deletions;
@@ -25,7 +27,7 @@ export function AnalyticsChurn({ snapshot, onPeriod }: { snapshot: ChurnSnapshot
   return (
     <section className="analytics-section analytics-churn">
       <div className="analytics-churn-heading">
-        <h3>Code Churn</h3>
+        <h3>{uiText('Code Churn')}</h3>
         <span>
           {format.format(snapshot.filteredCommits)} {tr('Commits im Filter', 'commits in filter')}
         </span>

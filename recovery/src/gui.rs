@@ -25,9 +25,21 @@ fn backend() -> Result<()> {
         .select()?;
     Ok(())
 }
-pub fn smoke() -> Result<()> {
+pub fn language_code(language: Option<String>) -> &'static str {
+    let locale = language.or_else(sys_locale::get_locale).unwrap_or_default();
+    if locale.starts_with("zh") {
+        "zh-CN"
+    } else if locale.starts_with("de") {
+        "de"
+    } else {
+        "en"
+    }
+}
+
+pub fn smoke(language: Option<String>) -> Result<()> {
     backend()?;
     let window = RecoveryWindow::new()?;
+    window.set_language_code(language_code(language).into());
     window.set_linux(cfg!(target_os = "linux"));
     let (send, _receive) = mpsc::channel();
     let root = std::env::temp_dir().join(format!("ogc-recovery-preview-{}", uuid::Uuid::new_v4()));
@@ -64,9 +76,24 @@ pub fn smoke() -> Result<()> {
     window.invoke_choose_version(0);
     assert!(window.get_can_review());
     window.invoke_choose_action(0);
-    window.set_status("Preview · No installation or network actions".into());
+    window.set_status(state::tr(
+        &window,
+        "Vorschau · Keine Installation oder Netzwerkzugriffe",
+        "Preview · No installation or network actions",
+        "预览 · 不执行安装或网络操作",
+    ));
     let weak = window.as_weak();
-    window.on_review(move || { if let Some(w)=weak.upgrade() { w.set_summary("Preview only\n\nInstalled: 3.0.5\nTarget version: 3.0.6\nDownload: 150 MB\n\nApp data will be backed up before installation.".into());w.set_confirm(true); } });
+    window.on_review(move || {
+        if let Some(w) = weak.upgrade() {
+            w.set_summary(state::tr(
+                &w,
+                "Nur Vorschau\n\nInstalliert: 3.0.5\nZielversion: 3.0.6\nDownload: 150 MB\n\nApp-Daten werden vor der Installation gesichert.",
+                "Preview only\n\nInstalled: 3.0.5\nTarget version: 3.0.6\nDownload: 150 MB\n\nApp data will be backed up before installation.",
+                "仅供预览\n\n已安装版本：3.0.5\n目标版本：3.0.6\n下载大小：150 MB\n\n安装前会备份应用数据。",
+            ));
+            w.set_confirm(true);
+        }
+    });
     let weak = window.as_weak();
     window.on_back(move || {
         if let Some(w) = weak.upgrade() {
@@ -90,13 +117,7 @@ pub fn smoke() -> Result<()> {
 pub fn run(options: Options, root: PathBuf) -> Result<()> {
     backend()?;
     let window = RecoveryWindow::new()?;
-    window.set_de(
-        options
-            .language
-            .as_deref()
-            .map(|s| s == "de")
-            .unwrap_or_else(|| sys_locale::get_locale().is_some_and(|s| s.starts_with("de"))),
-    );
+    window.set_language_code(language_code(options.language).into());
     window.set_linux(cfg!(target_os = "linux"));
     window.set_log_path(root.display().to_string().into());
     let (send, receive) = mpsc::channel();
@@ -106,6 +127,7 @@ pub fn run(options: Options, root: PathBuf) -> Result<()> {
         &window,
         "Installationen und Veröffentlichungen werden gesucht…",
         "Looking for installations and releases…",
+        "正在查找已安装的应用和可用版本…",
     ));
     let discovery_send = send.clone();
     let discovery_root = data.borrow().root.clone();
@@ -191,6 +213,7 @@ fn bind_selection(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
                 &w,
                 "Version und Aktion auswählen.",
                 "Choose a version and action.",
+                "请选择版本和操作。",
             ));
             state::refresh(&w, &mut d.borrow_mut());
         }
@@ -204,9 +227,15 @@ fn bind_selection(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
     });
     let weak = window.as_weak();
     let d = data.clone();
-    window.on_language(move || {
+    window.on_select_language(move |language| {
         if let Some(w) = weak.upgrade() {
-            w.set_de(!w.get_de());
+            w.set_language_code(language);
+            w.set_status(state::tr(
+                &w,
+                "Version und Aktion auswählen.",
+                "Choose a version and action.",
+                "请选择版本和操作。",
+            ));
             state::refresh(&w, &mut d.borrow_mut());
         }
     });
@@ -366,6 +395,7 @@ fn review(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
         window,
         "Veröffentlichung wird geprüft…",
         "Checking release…",
+        "正在检查发行版…",
     ));
     thread::spawn(move || {
         let result = (|| -> Result<_> {

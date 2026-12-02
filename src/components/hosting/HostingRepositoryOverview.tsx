@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { Copy, GitBranch, Globe, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
@@ -92,7 +93,7 @@ export function HostingRepositoryOverview({
             <TextField value={url} readOnly aria-label={`${name} clone URL`} />
             <IconButton
               icon={<Copy size={14} />}
-              aria-label={tr(`${name}-Adresse kopieren`, `Copy ${name} URL`)}
+              aria-label={formatTranslated(tr, '{0}-Adresse kopieren', 'Copy {0} URL', name)}
               onClick={() => void navigator.clipboard.writeText(url)}
             />
           </label>

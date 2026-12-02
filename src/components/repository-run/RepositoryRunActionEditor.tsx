@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 import type {
@@ -56,7 +57,7 @@ export const RepositoryRunActionEditor: React.FC<{
         <span>
           <strong>{ACTION_LABELS[action]}</strong>
           <RunPrerequisiteHint steps={steps} report={report} />
-          <small>{steps.length ? tr(`${steps.length} Schritt(e)`, `${steps.length} step(s)`) : tr('Nicht konfiguriert', 'Not configured')}</small>
+          <small>{steps.length ? formatTranslated(tr, '{0} Schritt(e)', '{0} step(s)', steps.length) : tr('Nicht konfiguriert', 'Not configured')}</small>
         </span>
         {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
       </button>

@@ -1,3 +1,4 @@
+import { LANGUAGE_OPTIONS, isAppLanguage } from '@/shared/appLanguage';
 import { Button } from '@/components/ui/Button';
 import { RotateCcw } from 'lucide-react';
 import type { AppSettingsDto } from '@/types/appDtos';
@@ -17,7 +18,7 @@ const ThemeField = ({ settings, onUpdateSettings, variant }: SettingsSectionProp
       >
         {THEME_OPTIONS.map((themeOption) => (
           <option key={themeOption.value} value={themeOption.value}>
-            {themeOption.label}
+            {tr(themeOption.label, themeOption.label)}
           </option>
         ))}
       </select>
@@ -32,10 +33,15 @@ const LanguageField = ({ settings, onUpdateSettings, variant }: SettingsSectionP
       <select
         className={inputClass(variant)}
         value={settings.language}
-        onChange={(event) => void onUpdateSettings({ language: event.target.value as 'de' | 'en' })}
+        onChange={(event) => {
+          if (isAppLanguage(event.target.value)) void onUpdateSettings({ language: event.target.value });
+        }}
       >
-        <option value="de">Deutsch</option>
-        <option value="en">English</option>
+        {LANGUAGE_OPTIONS.map(({ value, label }) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
       </select>
     </SettingsField>
   );

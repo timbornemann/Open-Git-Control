@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -27,7 +28,12 @@ export function HostingRepositoryPicker({
       <label>
         {label}
         <span className="hosting-source-ref">{selected.fullPath}</span>
-        <TextField disabled={busy} value={url} onChange={(event) => setUrl(event.target.value)} aria-label={tr(`${label}: Web-URL`, `${label}: web URL`)} />
+        <TextField
+          disabled={busy}
+          value={url}
+          onChange={(event) => setUrl(event.target.value)}
+          aria-label={formatTranslated(tr, '{0}: Web-URL', '{0}: web URL', label)}
+        />
       </label>
       <div className="hosting-actions">
         <Button disabled={busy || !url.trim()} onClick={() => onResolve(url.trim())}>

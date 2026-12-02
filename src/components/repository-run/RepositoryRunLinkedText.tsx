@@ -16,7 +16,7 @@ export function RepositoryRunFileLink({
   const { tr } = useI18n();
   if (!onOpenFile) return <>{children}</>;
   const location = target.path + (target.line ? ':' + target.line + (target.column ? ':' + target.column : '') : '');
-  const label = tr('Im App-Editor öffnen: ' + location, 'Open in app editor: ' + location);
+  const label = `${tr('Im App-Editor öffnen:', 'Open in app editor:')} ${location}`;
   return (
     <button type="button" className="repository-run-console__file-link" title={label} aria-label={label} onClick={() => onOpenFile(target)}>
       {children}

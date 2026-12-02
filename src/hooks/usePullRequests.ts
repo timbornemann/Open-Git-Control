@@ -436,9 +436,11 @@ export const loadPullRequestCi = async (
     const incomplete = !workflowResult.success || !checksResult.success;
     const badge = incomplete && partialBadge !== 'failure' ? 'unknown' : partialBadge;
     const summary = incomplete
-      ? language === 'de'
-        ? 'CI-Status unvollstaendig: Mindestens eine GitHub-Abfrage ist fehlgeschlagen.'
-        : 'CI status incomplete: at least one GitHub query failed.'
+      ? language === 'zh-CN'
+        ? 'CI 状态不完整：至少有一次 GitHub 查询失败。'
+        : language === 'de'
+          ? 'CI-Status unvollstaendig: Mindestens eine GitHub-Abfrage ist fehlgeschlagen.'
+          : 'CI status incomplete: at least one GitHub query failed.'
       : buildCiSummary(badge, workflowRuns, statusChecks, language);
 
     return {
@@ -483,6 +485,10 @@ export function computeCiBadge(workflows: GithubWorkflowRunDto[], checks: Github
 function buildCiSummary(badge: CiBadgeStateDto, workflows: GithubWorkflowRunDto[], checks: GithubStatusChecksDto | null, language: AppLanguage): string {
   const checkCount = checks?.checkRuns.length || 0;
   const statusCount = checks?.statusContexts.length || 0;
+  if (language === 'zh-CN') {
+    const label = { success: 'CI 已通过', failure: 'CI 失败', pending: 'CI 等待中', neutral: 'CI 状态', unknown: 'CI 状态' }[badge];
+    return `${label}（${workflows.length} 个工作流，${checkCount + statusCount} 项检查）`;
+  }
   const counts = `(${workflows.length} Workflows, ${checkCount + statusCount} Checks)`;
   if (language === 'de') {
     if (badge === 'success') return `CI erfolgreich ${counts}`;

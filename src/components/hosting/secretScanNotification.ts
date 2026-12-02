@@ -1,10 +1,11 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import type { SecretScanProgressDto, SecretScanPushScopeDto } from '@/types/secretScan';
 import type { NotificationMessage } from '@/types/notifications';
 
 export function secretScanFallbackDetail(scope: SecretScanPushScopeDto | undefined, tr: (de: string, en: string) => string): string | undefined {
   if (!scope?.fallbackReasons.length) return undefined;
   const remaining = scope.fallbackReasons.length - 1;
-  return `${tr('Vollständige Historienprüfung', 'Full history scan')}: ${scope.fallbackReasons[0]}${remaining ? tr(` · ${remaining} weitere Hinweise in den Prüfdetails`, ` · ${remaining} more explanations in Check details`) : ''}`;
+  return `${tr('Vollständige Historienprüfung', 'Full history scan')}: ${scope.fallbackReasons[0]}${remaining ? formatTranslated(tr, ' · {0} weitere Hinweise in den Prüfdetails', ' · {0} more explanations in Check details', remaining) : ''}`;
 }
 
 /** Percentage describes the known commit pass; setup and validation stay indeterminate. */
@@ -23,7 +24,7 @@ export function secretScanNotification(
     complete: tr('Secret-Scan abgeschlossen', 'Secret scan completed'),
   };
   const count = (value: number) => tr(value.toLocaleString('de-DE'), value.toLocaleString('en-US'));
-  const lines = scan ? tr(`${count(scan.checkedLines)} Zeilen geprüft`, `${count(scan.checkedLines)} lines checked`) : undefined;
+  const lines = scan ? formatTranslated(tr, '{0} Zeilen geprüft', '{0} lines checked', count(scan.checkedLines)) : undefined;
   const total = scan?.totalCommits ?? 0;
   const knownTotal = (phase === 'history' || phase === 'tags') && total > 0;
   const completed = Math.min(total, Math.max(0, scan?.processedCommits ?? 0));
@@ -32,14 +33,15 @@ export function secretScanNotification(
     scope?.totalCommits === 0
       ? tr('Keine neuen Commits · Historienprüfung übersprungen', 'No new commits · History scan skipped')
       : scope
-        ? tr(
-            `${count(scope.totalCommits)} Commits an ${count(scope.endpointCount)} Push-Zielen prüfen`,
-            `${count(scope.totalCommits)} commits to check across ${count(scope.endpointCount)} push endpoints`,
+        ? formatTranslated(
+            tr,
+            '{0} Commits an {1} Push-Zielen prüfen',
+            '{0} commits to check across {1} push endpoints',
+            count(scope.totalCommits),
+            count(scope.endpointCount),
           )
         : undefined;
-  const counts = knownTotal
-    ? tr(`${count(completed)} / ${count(total)} Commits · ${lines}`, `${count(completed)} / ${count(total)} commits · ${lines}`)
-    : lines;
+  const counts = knownTotal ? formatTranslated(tr, '{0} / {1} Commits · {2}', '{0} / {1} commits · {2}', count(completed), count(total), lines) : lines;
   const fallback = secretScanFallbackDetail(scope, tr);
   return {
     msg: messages[phase],
@@ -47,7 +49,7 @@ export function secretScanNotification(
       [
         counts,
         scan?.reusedCommits
-          ? tr(`${count(scan.reusedCommits)} vorbereitete Commit-Prüfungen wiederverwendet`, `${count(scan.reusedCommits)} prepared commit checks reused`)
+          ? formatTranslated(tr, '{0} vorbereitete Commit-Prüfungen wiederverwendet', '{0} prepared commit checks reused', count(scan.reusedCommits))
           : undefined,
         scopeDetail,
         fallback,

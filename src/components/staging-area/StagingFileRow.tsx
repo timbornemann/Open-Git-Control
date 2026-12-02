@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useId, type CSSProperties } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { useI18n } from '@/i18n';
@@ -36,7 +37,7 @@ export function StagingFileRow({ entry, section, index, style, fileOps, isSelect
   const statusLabel = statusLabels[statusCode] ?? tr('Geändert', 'Changed');
   const partial = !untracked && entry.x !== ' ' && entry.y !== ' ';
   const otherChanges = staged ? tr('Auch ungestagte Änderungen', 'Also has unstaged changes') : tr('Auch gestagte Änderungen', 'Also has staged changes');
-  const previousPath = entry.originalPath ? tr(`Zuvor ${entry.originalPath}`, `Previously ${entry.originalPath}`) : '';
+  const previousPath = entry.originalPath ? formatTranslated(tr, 'Zuvor {0}', 'Previously {0}', entry.originalPath) : '';
   const pathTitle = previousPath ? `${entry.path}\n${previousPath}` : entry.path;
 
   // Git paths use slashes, including on Windows. A backslash can be part of a filename.

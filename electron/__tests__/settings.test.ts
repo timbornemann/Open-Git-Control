@@ -23,6 +23,7 @@ describe('normalizeSettings', () => {
   });
 
   it('normalizes theme and language with safe fallbacks', () => {
+    expect(normalizeSettings({ language: 'zh-CN', aiCommitMessageLanguage: 'zh-CN' })).toMatchObject({ language: 'zh-CN', aiCommitMessageLanguage: 'zh-CN' });
     expect(normalizeSettings({ theme: 'light', language: 'en' })).toMatchObject({
       theme: 'porcelain-light',
       language: 'en',

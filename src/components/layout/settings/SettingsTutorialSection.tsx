@@ -1,10 +1,10 @@
+import { formatTranslated } from '@/shared/formatTranslated';
+import { tutorialDisplayText, TUTORIAL_SECTIONS, tutorialSection, tutorialSearchText } from '@/shared/tutorial/curriculum';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, BookOpen, Cloud, FolderOpen, GitBranch, Layers, ListTodo, Search, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n';
 import { TUTORIAL_CHAPTERS } from '@/shared/tutorial/catalog';
-import { TUTORIAL_SECTIONS, tutorialSection, tutorialSearchText } from '@/shared/tutorial/curriculum';
-import { tutorialText } from '@/shared/tutorial/types';
 import { launchTutorial, tutorialProgress, tutorialAvailable } from '@/tutorial/entryApi';
 import { getElectronApi } from '@/services/electronApi';
 import { TutorialLessonRow } from './TutorialLessonRow';
@@ -77,7 +77,7 @@ export function SettingsTutorialSection({ query = '', onClearSearch }: Props) {
         ? tr('Git & Dateien', 'Git & files')
         : id === 'settings'
           ? tr('KI & Einstellungen', 'AI & settings')
-          : tutorialText(TUTORIAL_SECTIONS.find((section) => section.id === id)!.title, language);
+          : tutorialDisplayText(TUTORIAL_SECTIONS.find((section) => section.id === id)!.title, language);
   const selectTopic = (value: Topic) => {
     setTopic(value);
     setExpanded(null);
@@ -99,7 +99,7 @@ export function SettingsTutorialSection({ query = '', onClearSearch }: Props) {
           </p>
         </div>
         <div className="tutorial-catalog-progress">
-          <span>{tr(`${completedCount} von ${TUTORIAL_CHAPTERS.length} abgeschlossen`, `${completedCount} of ${TUTORIAL_CHAPTERS.length} completed`)}</span>
+          <span>{formatTranslated(tr, '{0} von {1} abgeschlossen', '{0} of {1} completed', completedCount, TUTORIAL_CHAPTERS.length)}</span>
           <div
             role="progressbar"
             aria-label={tr('Lernfortschritt', 'Learning progress')}
@@ -147,18 +147,18 @@ export function SettingsTutorialSection({ query = '', onClearSearch }: Props) {
             <h3>{topicLabel(topic)}</h3>
             <span role="status">
               {terms.length
-                ? tr(`${chapters.length} Treffer`, chapters.length === 1 ? '1 result' : `${chapters.length} results`)
+                ? formatTranslated(tr, '{0} Treffer', chapters.length === 1 ? '1 result' : '{0} results', chapters.length)
                 : chapters.length === 1
                   ? tr('1 Lektion', '1 lesson')
-                  : tr(`${chapters.length} Lektionen`, `${chapters.length} lessons`)}
+                  : formatTranslated(tr, '{0} Lektionen', '{0} lessons', chapters.length)}
             </span>
           </div>
           {TUTORIAL_SECTIONS.map((section) => {
             const lessons = chapters.filter((chapter) => tutorialSection(chapter) === section.id);
             return (
               lessons.length > 0 && (
-                <section className="tutorial-catalog-group" key={section.id} aria-label={tutorialText(section.title, language)}>
-                  {topic === 'all' && <h4 className="tutorial-catalog-group-title">{tutorialText(section.title, language)}</h4>}
+                <section className="tutorial-catalog-group" key={section.id} aria-label={tutorialDisplayText(section.title, language)}>
+                  {topic === 'all' && <h4 className="tutorial-catalog-group-title">{tutorialDisplayText(section.title, language)}</h4>}
                   <div className="tutorial-lesson-list">
                     {lessons.map((chapter) => (
                       <TutorialLessonRow

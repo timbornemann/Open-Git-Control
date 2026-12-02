@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { Archive, GitBranch, GitCommitHorizontal, GitMerge, History, Search, X } from 'lucide-react';
 import { Button, TextField } from '@/components/ui';
 import { useI18n } from '@/i18n';
@@ -30,7 +31,7 @@ export function RecoveryHistory({ state }: { state: RecoveryCenterState }) {
             <span className="recovery-center__step">1</span>
             {tr('Stand auswählen', 'Choose a restore point')}
           </h2>
-          <span>{tr(`${filtered.length} Einträge`, `${filtered.length} entries`)}</span>
+          <span>{formatTranslated(tr, '{0} Einträge', '{0} entries', filtered.length)}</span>
         </div>
         <div className="recovery-center__search">
           <Search size={14} aria-hidden="true" />

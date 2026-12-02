@@ -1,3 +1,4 @@
+import { useSourceText } from '@/hooks/useSourceText';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Folder, FolderOpen, Loader2 } from 'lucide-react';
 import type { InputDialogOption } from '@/app/state/contracts';
@@ -12,6 +13,7 @@ type Props = {
 const parentPath = (value: string): string => (value.includes('/') ? value.slice(0, value.lastIndexOf('/')) : '');
 
 export const FolderTreeSelect: React.FC<Props> = ({ value, options, loadChildren, onChange }) => {
+  const uiText = useSourceText();
   const [allOptions, setAllOptions] = useState(options);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(['']));
   const [loadedParents, setLoadedParents] = useState<Set<string>>(() => new Set(['']));
@@ -139,11 +141,13 @@ export const FolderTreeSelect: React.FC<Props> = ({ value, options, loadChildren
 
   return (
     <>
-      <div className="dialog-folder-tree" role="tree" aria-label="Destination folder">
+      <div className="dialog-folder-tree" role="tree" aria-label={uiText('Destination folder')}>
         {renderNode(rootOption, 0)}
       </div>
       {selectedOption && !selectedOption.disabled && (
-        <small className="dialog-folder-tree__selection">Selected: {selectedOption.value || selectedOption.label}</small>
+        <small className="dialog-folder-tree__selection">
+          {uiText('Selected:')} {selectedOption.value || selectedOption.label}
+        </small>
       )}
     </>
   );

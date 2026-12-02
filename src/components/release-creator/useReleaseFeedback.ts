@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useEffect, useRef } from 'react';
 import { useAppToast } from '@/hooks/useAppToast';
 import { useI18n } from '@/i18n';
@@ -59,12 +60,16 @@ export function useReleaseFeedback(feedback: Feedback) {
       const release = feedback.created;
       const tag =
         release.localTag && ['created', 'existing'].includes(release.localTag.status)
-          ? tr(` Lokaler Tag ${release.localTag.name} ist verfügbar.`, ` Local tag ${release.localTag.name} is available.`)
+          ? formatTranslated(tr, ' Lokaler Tag {0} ist verfügbar.', ' Local tag {0} is available.', release.localTag.name)
           : '';
       toast(
-        tr(
-          `${release.draft ? 'Release-Entwurf gespeichert' : 'Release veröffentlicht'}: ${release.name}.${tag} Ein neuer Entwurf ist bereit.`,
-          `${release.draft ? 'Release draft saved' : 'Release published'}: ${release.name}.${tag} A new draft is ready.`,
+        formatTranslated(
+          tr,
+          '{0}: {1}.{2} Ein neuer Entwurf ist bereit.',
+          '{0}: {1}.{2} A new draft is ready.',
+          release.draft ? tr('Release-Entwurf gespeichert', 'Release draft saved') : tr('Release veröffentlicht', 'Release published'),
+          release.name,
+          tag,
         ),
         false,
       );

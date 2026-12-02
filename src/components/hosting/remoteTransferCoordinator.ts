@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { addSecretScanFindingPaths } from '@/services/repositorySecretScanAllowlistClient';
 import { transferClient } from '@/services/hostingClient';
 import { gitClient } from '@/services/gitClient';
@@ -188,7 +189,7 @@ export class RemoteTransferCoordinator {
       await this.scoped(() => transferClient.request('fetch', { repoPath: intent.repoPath, remote }));
       await this.verifyTargets();
       await syncRemoteTags(intent.repoPath, remote, (operation) => this.scoped(operation));
-      this.finish(this.environment.tr(`Fetch von ${remote} abgeschlossen.`, `Fetch from ${remote} completed.`));
+      this.finish(formatTranslated(this.environment.tr, 'Fetch von {0} abgeschlossen.', 'Fetch from {0} completed.', remote));
       return;
     }
     const input = {
@@ -199,7 +200,7 @@ export class RemoteTransferCoordinator {
       ...(intent.autostash ? { autostash: true } : {}),
     };
     await this.executePull(input);
-    this.finish(this.environment.tr(`Pull von ${remote}/${input.branch} abgeschlossen.`, `Pull from ${remote}/${input.branch} completed.`));
+    this.finish(formatTranslated(this.environment.tr, 'Pull von {0}/{1} abgeschlossen.', 'Pull from {0}/{1} completed.', remote, input.branch));
   }
   private async inspectFailedPull() {
     const input = this.state.failedPull;
@@ -380,7 +381,7 @@ export class RemoteTransferCoordinator {
     await this.run(async () => {
       await this.verifyTargets();
       await this.executePull(input);
-      this.finish(this.environment.tr(`Pull von ${input.remote}/${input.branch} abgeschlossen.`, `Pull from ${input.remote}/${input.branch} completed.`));
+      this.finish(formatTranslated(this.environment.tr, 'Pull von {0}/{1} abgeschlossen.', 'Pull from {0}/{1} completed.', input.remote, input.branch));
     });
   }
   async switchPullToDefault(changeBranch: (repoPath: string, remote: string, branch: NonNullable<GitPullRecoveryDto['defaultBranch']>) => Promise<boolean>) {

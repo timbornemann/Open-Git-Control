@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { Archive, ArrowRight, ArrowRightLeft, Check, GitBranch, ShieldCheck } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import type { BranchChangeInspection } from '@/shared/ipc/branchChange';
@@ -83,7 +84,7 @@ export function BranchChangeChoices() {
 }
 
 export function BranchChangeGuide({ inspection, step, finished }: { inspection: BranchChangeInspection; step: number; finished: boolean }) {
-  const { tr } = useI18n();
+  const { tr, locale, language } = useI18n();
   return (
     <>
       <p className="branch-change-repository">{inspection.repoPath}</p>
@@ -95,7 +96,7 @@ export function BranchChangeGuide({ inspection, step, finished }: { inspection: 
             <span>{tr('Gesicherter Arbeitsstand', 'Saved working state')}</span>
             <strong>{inspection.session.name}</strong>
             <small>
-              {inspection.session.sourceBranch} · {new Date(inspection.session.createdAt).toLocaleString(tr('de-DE', 'en-GB'))}
+              {inspection.session.sourceBranch} · {new Date(inspection.session.createdAt).toLocaleString(language === 'en' ? 'en-GB' : locale)}
             </small>
           </div>
         </div>
@@ -112,9 +113,13 @@ export function BranchChangeFilesHeading({ inspection, restore }: { inspection: 
       <h4>
         {restore
           ? tr('Gesicherte Änderungen prüfen', 'Review saved changes')
-          : tr(
-              `${inspection.files.length} ${inspection.files.length === 1 ? 'Datei' : 'Dateien'} mit offenen Änderungen`,
-              `${inspection.files.length} ${inspection.files.length === 1 ? 'file' : 'files'} with uncommitted changes`,
+          : formatTranslated(
+              tr,
+              '{0} {2} mit offenen Änderungen',
+              '{0} {1} with uncommitted changes',
+              inspection.files.length,
+              inspection.files.length === 1 ? 'file' : 'files',
+              inspection.files.length === 1 ? 'Datei' : 'Dateien',
             )}
       </h4>
       <p>

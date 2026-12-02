@@ -1,6 +1,7 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import { Check, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { useI18n } from '@/i18n';
 import { useUIStore } from '@/contexts/AppStateContext';
 import { providerLabels } from '@/components/hosting/hostingState';
 import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
@@ -15,6 +16,7 @@ type Props = {
   publish: (options?: { confirmCandidate?: boolean; retryCreation?: boolean }) => Promise<void>;
 };
 export function PublicationSummary({ record, selection, connection, busy, publish }: Props) {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const onOpenRemoteConfig = useUIStore((s) => s.onOpenRemoteConfig);
@@ -39,7 +41,7 @@ export function PublicationSummary({ record, selection, connection, busy, publis
         <div>
           <dt>{tr('Zu übertragender Stand', 'Content to upload')}</dt>
           <dd>
-            {record.commitCount ?? '—'} Commits · {record.branches.length} Branches · {record.tags.length} Tags
+            {record.commitCount ?? '—'} {uiText('Commits ·')} {record.branches.length} {uiText('Branches ·')} {record.tags.length} {uiText('Tags')}
           </dd>
         </div>
       </dl>
@@ -54,7 +56,9 @@ export function PublicationSummary({ record, selection, connection, busy, publis
         ))}
         {record.tags.map((t) => (
           <li key={`tag-${t.name}`}>
-            <span>Tag {t.name}</span>
+            <span>
+              {uiText('Tag')} {t.name}
+            </span>
             <code>{t.oid.slice(0, 12)}</code>
           </li>
         ))}

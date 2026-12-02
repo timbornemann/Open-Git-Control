@@ -24,6 +24,7 @@ import {
 type RunMutation = (action: () => Promise<WorkingDirectoryMutationResultDto>, removedDirectories?: string[], invalidatedEntries?: string[]) => Promise<boolean>;
 
 type Params = {
+  uiText: (source: string, ...values: unknown[]) => string;
   repoPath: string;
   setConfirmDialog: Dispatch<SetStateAction<ConfirmDialogState | null>>;
   setInputDialog: Dispatch<SetStateAction<InputDialogState | null>>;
@@ -35,19 +36,18 @@ type Params = {
 const hasPathSeparator = (value: string) => /[\\/]/.test(value);
 const boolValue = (value: string | undefined) => value === 'true';
 const joinPath = (parent: string, name: string) => (parent ? `${parent}/${name}` : name);
-const formatCount = (count: number, singular: string, plural = `${singular}s`) => `${count} ${count === 1 ? singular : plural}`;
-
 const validateMoves = (moves: WorkingDirectoryMoveDto[]): string | null => {
   if (moves.length === 0) return 'None of the selected names would change.';
   if (moves.some((move) => !isEntryName(basename(move.targetPath)))) return 'The settings produce an invalid file or folder name.';
   return null;
 };
 
-export const createWorkingDirectoryToolActions = ({ repoPath, setConfirmDialog, setInputDialog, setToast, runMutation, loadDirectory }: Params) => {
+export const createWorkingDirectoryToolActions = ({ uiText, repoPath, setConfirmDialog, setInputDialog, setToast, runMutation, loadDirectory }: Params) => {
+  const formatCount = (count: number, singular: string, plural = `${singular}s`) => uiText(count === 1 ? `{0} ${singular}` : `{0} ${plural}`, count);
   const executeNameMoves = async (entries: WorkingDirectoryEntryDto[], moves: WorkingDirectoryMoveDto[], successMessage: string) => {
     const validationError = validateMoves(moves);
     if (validationError) {
-      setToast({ msg: validationError, isError: true });
+      setToast({ msg: uiText(validationError), isError: true });
       return;
     }
     const topLevelEntries = getTopLevelEntries(entries);
@@ -63,7 +63,7 @@ export const createWorkingDirectoryToolActions = ({ repoPath, setConfirmDialog, 
     const selectedEntries = entries.filter((entry) => entry.path);
     if (hasNestedSelection(selectedEntries)) {
       setToast({
-        msg: 'The selection contains a folder and entries inside it. Select either the folder or its contents before moving.',
+        msg: uiText('The selection contains a folder and entries inside it. Select either the folder or its contents before moving.'),
         isError: true,
       });
       return;
@@ -71,7 +71,7 @@ export const createWorkingDirectoryToolActions = ({ repoPath, setConfirmDialog, 
     const topLevelEntries = selectedEntries;
     const result = await gitClient.listWorkingDirectoryFolders(repoPath);
     if (!result.success) {
-      setToast({ msg: result.error || 'Could not load destination folders.', isError: true });
+      setToast({ msg: result.error || uiText('Could not load destination folders.'), isError: true });
       return;
     }
     const selectedFolders = topLevelEntries.filter((entry) => entry.kind === 'directory');
@@ -80,43 +80,43 @@ export const createWorkingDirectoryToolActions = ({ repoPath, setConfirmDialog, 
         .filter((folderPath) => selectedFolders.every((entry) => !isSameOrDescendantPath(folderPath, entry.path)))
         .map((folderPath) => ({
           value: folderPath,
-          label: folderPath ? basename(folderPath) : 'Repository root',
+          label: folderPath ? basename(folderPath) : uiText('Repository root'),
           ...(topLevelEntries.some((entry) => parentPath(entry.path) !== folderPath) ? {} : { disabled: true }),
         }));
     const initialOptions = folderOptions(['', ...result.data]);
     const defaultDestination = initialOptions.find((option) => !option.disabled);
     if (!defaultDestination) {
-      setToast({ msg: 'No valid destination folder is available.', isError: true });
+      setToast({ msg: uiText('No valid destination folder is available.'), isError: true });
       return;
     }
     setInputDialog({
-      title: 'Move to folder',
-      message: `Move ${formatCount(topLevelEntries.length, 'selected entry', 'selected entries')} to another folder in this repository.`,
+      title: uiText('Move to folder'),
+      message: uiText('Move {0} to another folder in this repository.', formatCount(topLevelEntries.length, 'selected entry', 'selected entries')),
       fields: [
         {
           id: 'destination',
-          label: 'Destination folder',
+          label: uiText('Destination folder'),
           type: 'folder-tree',
           defaultValue: defaultDestination.value,
           options: initialOptions,
           loadChildren: async (parentPath) => {
             const childResult = await gitClient.listWorkingDirectoryFolders(repoPath, parentPath);
-            if (!childResult.success) throw new Error(childResult.error || 'Could not load destination folders.');
+            if (!childResult.success) throw new Error(childResult.error || uiText('Could not load destination folders.'));
             return folderOptions(childResult.data);
           },
         },
       ],
-      contextItems: [{ label: 'Selected entries', value: String(topLevelEntries.length) }],
+      contextItems: [{ label: uiText('Selected entries'), value: String(topLevelEntries.length) }],
       irreversible: false,
-      consequences: 'Existing files and folders will not be overwritten. Invalid destinations inside selected folders are excluded.',
-      confirmLabel: 'Move selected',
+      consequences: uiText('Existing files and folders will not be overwritten. Invalid destinations inside selected folders are excluded.'),
+      confirmLabel: uiText('Move selected'),
       onSubmit: async (values) => {
         const destination = values.destination || '';
         const moves = topLevelEntries
           .map((entry) => ({ sourcePath: entry.path, targetPath: joinPath(destination, basename(entry.path)) }))
           .filter((move) => move.sourcePath !== move.targetPath);
         if (moves.length === 0) {
-          setToast({ msg: 'The selected entries are already in this folder.', isError: true });
+          setToast({ msg: uiText('The selected entries are already in this folder.'), isError: true });
           return;
         }
         const ok = await runMutation(
@@ -124,152 +124,155 @@ export const createWorkingDirectoryToolActions = ({ repoPath, setConfirmDialog, 
           topLevelEntries.filter((entry) => entry.kind === 'directory').map((entry) => entry.path),
           moves.map((move) => move.sourcePath),
         );
-        if (ok) setToast({ msg: `${formatCount(moves.length, 'entry', 'entries')} moved.`, isError: false });
+        if (ok) setToast({ msg: uiText('{0} moved.', formatCount(moves.length, 'entry', 'entries')), isError: false });
       },
     });
   };
 
   const addAffixes = (entries: WorkingDirectoryEntryDto[]) =>
     setInputDialog({
-      title: 'Add prefix / suffix',
-      message: `Add a prefix and/or suffix to ${formatCount(getTopLevelEntries(entries).length, 'selected entry', 'selected entries')}. For files, the suffix is inserted before the extension.`,
+      title: uiText('Add prefix / suffix'),
+      message: uiText(
+        'Add a prefix and/or suffix to {0}. For files, the suffix is inserted before the extension.',
+        formatCount(getTopLevelEntries(entries).length, 'selected entry', 'selected entries'),
+      ),
       fields: [
         {
           id: 'prefix',
-          label: 'Prefix',
-          placeholder: 'for example, archive-',
-          helperText: 'Optional. Path separators are not allowed.',
+          label: uiText('Prefix'),
+          placeholder: uiText('for example, archive-'),
+          helperText: uiText('Optional. Path separators are not allowed.'),
           validate: (value, values) => {
-            if (hasPathSeparator(value)) return 'A prefix cannot contain a path separator.';
-            if (!value.trim() && !(values.suffix || '').trim()) return 'Enter a prefix or a suffix.';
+            if (hasPathSeparator(value)) return uiText('A prefix cannot contain a path separator.');
+            if (!value.trim() && !(values.suffix || '').trim()) return uiText('Enter a prefix or a suffix.');
             return null;
           },
         },
         {
           id: 'suffix',
-          label: 'Suffix',
-          placeholder: 'for example, -old',
-          helperText: 'Optional. For files, it is placed before the extension.',
+          label: uiText('Suffix'),
+          placeholder: uiText('for example, -old'),
+          helperText: uiText('Optional. For files, it is placed before the extension.'),
           validate: (value, values) => {
-            if (hasPathSeparator(value)) return 'A suffix cannot contain a path separator.';
-            if (!value.trim() && !(values.prefix || '').trim()) return 'Enter a prefix or a suffix.';
+            if (hasPathSeparator(value)) return uiText('A suffix cannot contain a path separator.');
+            if (!value.trim() && !(values.prefix || '').trim()) return uiText('Enter a prefix or a suffix.');
             return null;
           },
         },
       ],
-      contextItems: [{ label: 'Selected entries', value: String(getTopLevelEntries(entries).length) }],
+      contextItems: [{ label: uiText('Selected entries'), value: String(getTopLevelEntries(entries).length) }],
       irreversible: false,
-      consequences: 'Existing files and folders will not be overwritten.',
-      confirmLabel: 'Rename selected',
+      consequences: uiText('Existing files and folders will not be overwritten.'),
+      confirmLabel: uiText('Rename selected'),
       onSubmit: async (values) => {
         const prefix = values.prefix || '';
         const suffix = values.suffix || '';
         if (!prefix.trim() && !suffix.trim()) {
-          setToast({ msg: 'Enter a prefix or a suffix.', isError: true });
+          setToast({ msg: uiText('Enter a prefix or a suffix.'), isError: true });
           return;
         }
-        await executeNameMoves(entries, addAffixMoves(entries, prefix, suffix), 'Selected entries renamed.');
+        await executeNameMoves(entries, addAffixMoves(entries, prefix, suffix), uiText('Selected entries renamed.'));
       },
     });
 
   const removeAffixes = (entries: WorkingDirectoryEntryDto[]) =>
     setInputDialog({
-      title: 'Remove prefix / suffix',
-      message: 'Remove matching text from the beginning and/or end of the selected names.',
+      title: uiText('Remove prefix / suffix'),
+      message: uiText('Remove matching text from the beginning and/or end of the selected names.'),
       fields: [
         {
           id: 'prefix',
-          label: 'Prefix to remove',
-          placeholder: 'for example, archive-',
+          label: uiText('Prefix to remove'),
+          placeholder: uiText('for example, archive-'),
           validate: (value, values) => {
-            if (hasPathSeparator(value)) return 'A prefix cannot contain a path separator.';
-            if (!value && !values.suffix) return 'Enter a prefix or a suffix.';
+            if (hasPathSeparator(value)) return uiText('A prefix cannot contain a path separator.');
+            if (!value && !values.suffix) return uiText('Enter a prefix or a suffix.');
             return null;
           },
         },
         {
           id: 'suffix',
-          label: 'Suffix to remove',
-          placeholder: 'for example, -old',
-          helperText: 'For files, this is removed before the extension.',
+          label: uiText('Suffix to remove'),
+          placeholder: uiText('for example, -old'),
+          helperText: uiText('For files, this is removed before the extension.'),
           validate: (value, values) => {
-            if (hasPathSeparator(value)) return 'A suffix cannot contain a path separator.';
-            if (!value && !values.prefix) return 'Enter a prefix or a suffix.';
+            if (hasPathSeparator(value)) return uiText('A suffix cannot contain a path separator.');
+            if (!value && !values.prefix) return uiText('Enter a prefix or a suffix.');
             return null;
           },
         },
       ],
-      contextItems: [{ label: 'Selected entries', value: String(getTopLevelEntries(entries).length) }],
+      contextItems: [{ label: uiText('Selected entries'), value: String(getTopLevelEntries(entries).length) }],
       irreversible: false,
-      consequences: 'Names without the specified prefix or suffix remain unchanged.',
-      confirmLabel: 'Remove and rename',
+      consequences: uiText('Names without the specified prefix or suffix remain unchanged.'),
+      confirmLabel: uiText('Remove and rename'),
       onSubmit: async (values) => {
-        await executeNameMoves(entries, removeAffixMoves(entries, values.prefix || '', values.suffix || ''), 'Matching prefixes and suffixes removed.');
+        await executeNameMoves(entries, removeAffixMoves(entries, values.prefix || '', values.suffix || ''), uiText('Matching prefixes and suffixes removed.'));
       },
     });
 
   const changeExtension = (entries: WorkingDirectoryEntryDto[]) =>
     setInputDialog({
-      title: 'Change file extension',
-      message: `Change the extension of ${formatCount(entries.length, 'selected file')}.`,
+      title: uiText('Change file extension'),
+      message: uiText('Change the extension of {0}.', formatCount(entries.length, 'selected file')),
       fields: [
         {
           id: 'extension',
-          label: 'New extension',
+          label: uiText('New extension'),
           placeholder: 'jpg',
-          helperText: 'Enter the extension with or without a leading dot.',
+          helperText: uiText('Enter the extension with or without a leading dot.'),
           required: true,
-          validate: (value) => (/^\.?[^.\\/]+$/.test(value.trim()) ? null : 'Enter one valid extension, for example "jpg".'),
+          validate: (value) => (/^\.?[^.\\/]+$/.test(value.trim()) ? null : uiText('Enter one valid extension, for example "jpg".')),
         },
       ],
-      contextItems: [{ label: 'Selected files', value: String(entries.length) }],
+      contextItems: [{ label: uiText('Selected files'), value: String(entries.length) }],
       irreversible: false,
-      consequences: 'Existing files will not be overwritten.',
-      confirmLabel: 'Change extension',
+      consequences: uiText('Existing files will not be overwritten.'),
+      confirmLabel: uiText('Change extension'),
       onSubmit: async (values) => {
         const extension = (values.extension || '').trim();
-        await executeNameMoves(entries, changeExtensionMoves(entries, extension), 'File extensions changed.');
+        await executeNameMoves(entries, changeExtensionMoves(entries, extension), uiText('File extensions changed.'));
       },
     });
 
   const normalizeNames = (entries: WorkingDirectoryEntryDto[]) =>
     setInputDialog({
-      title: 'Normalize names',
-      message: `Apply consistent naming to ${formatCount(getTopLevelEntries(entries).length, 'selected entry', 'selected entries')}.`,
+      title: uiText('Normalize names'),
+      message: uiText('Apply consistent naming to {0}.', formatCount(getTopLevelEntries(entries).length, 'selected entry', 'selected entries')),
       fields: [
         {
           id: 'lowercase',
-          label: 'Convert to lowercase',
+          label: uiText('Convert to lowercase'),
           type: 'checkbox',
           defaultValue: 'true',
           validate: (_value, values) =>
-            boolValue(values.lowercase) || boolValue(values.hyphens) || boolValue(values.umlauts) ? null : 'Select at least one normalization.',
+            boolValue(values.lowercase) || boolValue(values.hyphens) || boolValue(values.umlauts) ? null : uiText('Select at least one normalization.'),
         },
         {
           id: 'hyphens',
-          label: 'Replace spaces with hyphens',
+          label: uiText('Replace spaces with hyphens'),
           type: 'checkbox',
           defaultValue: 'true',
         },
         {
           id: 'umlauts',
-          label: 'Replace German umlauts',
+          label: uiText('Replace German umlauts'),
           helperText: 'ä → ae, ö → oe, ü → ue, ß → ss',
           type: 'checkbox',
           defaultValue: 'true',
         },
       ],
-      contextItems: [{ label: 'Selected entries', value: String(getTopLevelEntries(entries).length) }],
+      contextItems: [{ label: uiText('Selected entries'), value: String(getTopLevelEntries(entries).length) }],
       irreversible: false,
-      consequences: 'Existing files and folders will not be overwritten.',
-      confirmLabel: 'Normalize names',
+      consequences: uiText('Existing files and folders will not be overwritten.'),
+      confirmLabel: uiText('Normalize names'),
       onSubmit: async (values) => {
         const moves = normalizeNameMoves(entries, {
           lowercase: boolValue(values.lowercase),
           hyphenateSpaces: boolValue(values.hyphens),
           replaceUmlauts: boolValue(values.umlauts),
         });
-        await executeNameMoves(entries, moves, 'Selected names normalized.');
+        await executeNameMoves(entries, moves, uiText('Selected names normalized.'));
       },
     });
 
@@ -281,28 +284,28 @@ export const createWorkingDirectoryToolActions = ({ repoPath, setConfirmDialog, 
     const sourceEntries = [...new Map([...entries.filter((entry) => entry.kind === 'file'), ...directoryFiles].map((entry) => [entry.path, entry])).values()];
     const moves = sortByFileTypeMoves(sourceEntries);
     if (moves.length === 0) {
-      setToast({ msg: 'No selected files need to be sorted.', isError: true });
+      setToast({ msg: uiText('No selected files need to be sorted.'), isError: true });
       return;
     }
     const destinationFolders = [...new Set(moves.map((move) => parentPath(move.targetPath)))];
     setConfirmDialog({
       variant: 'confirm',
-      title: 'Sort files by type?',
-      message: `${formatCount(moves.length, 'file')} will be moved into type folders.`,
+      title: uiText('Sort files by type?'),
+      message: uiText('{0} will be moved into type folders.', formatCount(moves.length, 'file')),
       contextItems: [
-        { label: 'Files', value: String(moves.length) },
-        { label: 'Target folders', value: destinationFolders.join(', ') },
+        { label: uiText('Files'), value: String(moves.length) },
+        { label: uiText('Target folders'), value: destinationFolders.join(', ') },
       ],
       irreversible: false,
-      consequences: 'Missing images, documents, audio, video, archives, or other folders will be created.',
-      confirmLabel: 'Sort files',
+      consequences: uiText('Missing images, documents, audio, video, archives, or other folders will be created.'),
+      confirmLabel: uiText('Sort files'),
       onConfirm: async () => {
         const ok = await runMutation(
           () => gitClient.applyWorkingDirectoryMoves(moves, true, repoPath),
           [],
           moves.map((move) => move.sourcePath),
         );
-        if (ok) setToast({ msg: `${formatCount(moves.length, 'file')} sorted by type.`, isError: false });
+        if (ok) setToast({ msg: uiText('{0} sorted by type.', formatCount(moves.length, 'file')), isError: false });
       },
     });
   };
@@ -312,56 +315,56 @@ export const createWorkingDirectoryToolActions = ({ repoPath, setConfirmDialog, 
     const folderPaths = selectedFolders.includes('') ? [] : selectedFolders;
     const result = await gitClient.findEmptyWorkingDirectoryFolders(folderPaths, repoPath);
     if (!result.success) {
-      setToast({ msg: result.error || 'Could not scan for empty folders.', isError: true });
+      setToast({ msg: result.error || uiText('Could not scan for empty folders.'), isError: true });
       return;
     }
     const emptyFolders = result.data || [];
     if (emptyFolders.length === 0) {
-      setToast({ msg: 'No empty folders were found.', isError: false });
+      setToast({ msg: uiText('No empty folders were found.'), isError: false });
       return;
     }
-    const contextItems = emptyFolders.slice(0, 10).map((folderPath) => ({ label: 'Empty folder', value: folderPath }));
+    const contextItems = emptyFolders.slice(0, 10).map((folderPath) => ({ label: uiText('Empty folder'), value: folderPath }));
     if (emptyFolders.length > contextItems.length)
-      contextItems.push({ label: 'More', value: `${emptyFolders.length - contextItems.length} additional folders` });
+      contextItems.push({ label: uiText('More'), value: uiText('{0} additional folders', emptyFolders.length - contextItems.length) });
     setConfirmDialog({
       variant: 'danger',
-      title: `Delete ${formatCount(emptyFolders.length, 'empty folder')}?`,
-      message: 'Only folders that are still empty when you confirm will be removed.',
+      title: uiText('Delete {0}?', formatCount(emptyFolders.length, 'empty folder')),
+      message: uiText('Only folders that are still empty when you confirm will be removed.'),
       contextItems,
       irreversible: true,
-      consequences: 'The backend rechecks every folder and never recursively deletes files.',
-      confirmLabel: 'Delete empty folders',
+      consequences: uiText('The backend rechecks every folder and never recursively deletes files.'),
+      confirmLabel: uiText('Delete empty folders'),
       onConfirm: async () => {
         const ok = await runMutation(() => gitClient.deleteEmptyWorkingDirectoryFolders(emptyFolders, repoPath), emptyFolders, emptyFolders);
-        if (ok) setToast({ msg: `${formatCount(emptyFolders.length, 'empty folder')} deleted.`, isError: false });
+        if (ok) setToast({ msg: uiText('{0} deleted.', formatCount(emptyFolders.length, 'empty folder')), isError: false });
       },
     });
   };
 
   const addToGitignore = (entries: WorkingDirectoryEntryDto[]) =>
     setInputDialog({
-      title: 'Add to .gitignore',
-      message: `Create ignore rules for ${formatCount(entries.length, 'selected entry', 'selected entries')}.`,
+      title: uiText('Add to .gitignore'),
+      message: uiText('Create ignore rules for {0}.', formatCount(entries.length, 'selected entry', 'selected entries')),
       fields: [
         {
           id: 'mode',
-          label: 'Rule type',
+          label: uiText('Rule type'),
           type: 'select',
           defaultValue: 'exact',
           options: [
-            { value: 'exact', label: 'Exact selected paths' },
-            { value: 'extensions', label: 'Selected file extensions (*.log)' },
+            { value: 'exact', label: uiText('Exact selected paths') },
+            { value: 'extensions', label: uiText('Selected file extensions (*.log)') },
           ],
         },
       ],
-      contextItems: [{ label: 'Selected entries', value: String(entries.length) }],
+      contextItems: [{ label: uiText('Selected entries'), value: String(entries.length) }],
       irreversible: false,
-      consequences: 'New rules are appended to .gitignore without duplicates. Files already tracked by Git remain tracked.',
-      confirmLabel: 'Add ignore rules',
+      consequences: uiText('New rules are appended to .gitignore without duplicates. Files already tracked by Git remain tracked.'),
+      confirmLabel: uiText('Add ignore rules'),
       onSubmit: async (values) => {
         const patterns = gitignorePatterns(entries, values.mode === 'extensions' ? 'extensions' : 'exact');
         if (patterns.length === 0) {
-          setToast({ msg: 'The selection has no file extensions to ignore.', isError: true });
+          setToast({ msg: uiText('The selection has no file extensions to ignore.'), isError: true });
           return;
         }
         const ok = await runMutation(async () => {
@@ -371,14 +374,24 @@ export const createWorkingDirectoryToolActions = ({ repoPath, setConfirmDialog, 
           }
           return { success: true };
         });
-        if (ok) setToast({ msg: `${formatCount(patterns.length, 'ignore rule')} added or already present.`, isError: false });
+        if (ok) setToast({ msg: uiText('{0} added or already present.', formatCount(patterns.length, 'ignore rule')), isError: false });
       },
     });
 
   const copyPaths = async (entries: WorkingDirectoryEntryDto[], absolute: boolean) => {
     const copied = await copyTextToClipboard(selectedPathText(entries, repoPath, absolute));
     setToast({
-      msg: copied ? `${absolute ? 'Absolute' : 'Relative'} ${entries.length === 1 ? 'path' : 'paths'} copied.` : 'Could not copy the selected paths.',
+      msg: copied
+        ? uiText(
+            absolute
+              ? entries.length === 1
+                ? 'Absolute path copied.'
+                : 'Absolute paths copied.'
+              : entries.length === 1
+                ? 'Relative path copied.'
+                : 'Relative paths copied.',
+          )
+        : uiText('Could not copy the selected paths.'),
       isError: !copied,
     });
   };
@@ -388,25 +401,25 @@ export const createWorkingDirectoryToolActions = ({ repoPath, setConfirmDialog, 
     const destinationFolder = commonEntryParent(topLevelEntries);
     const defaultBaseName = topLevelEntries.length === 1 ? basename(topLevelEntries[0].path).replace(/\.[^.]+$/, '') || 'archive' : 'selection';
     setInputDialog({
-      title: 'Create ZIP archive',
-      message: `Create an archive containing ${formatCount(topLevelEntries.length, 'selected entry', 'selected entries')}.`,
+      title: uiText('Create ZIP archive'),
+      message: uiText('Create an archive containing {0}.', formatCount(topLevelEntries.length, 'selected entry', 'selected entries')),
       fields: [
         {
           id: 'name',
-          label: 'Archive name',
+          label: uiText('Archive name'),
           defaultValue: `${defaultBaseName}.zip`,
           required: true,
           validate: (value) => {
             const name = value.trim();
-            if (!isEntryName(name)) return 'Enter a ZIP filename, not a path.';
-            return name.toLowerCase().endsWith('.zip') ? null : 'The archive name must end with .zip.';
+            if (!isEntryName(name)) return uiText('Enter a ZIP filename, not a path.');
+            return name.toLowerCase().endsWith('.zip') ? null : uiText('The archive name must end with .zip.');
           },
         },
       ],
-      contextItems: [{ label: 'Destination', value: destinationFolder || 'Repository root' }],
+      contextItems: [{ label: uiText('Destination'), value: destinationFolder || uiText('Repository root') }],
       irreversible: false,
-      consequences: 'The archive is created without external tools. Existing files are not overwritten.',
-      confirmLabel: 'Create archive',
+      consequences: uiText('The archive is created without external tools. Existing files are not overwritten.'),
+      confirmLabel: uiText('Create archive'),
       onSubmit: async (values) => {
         const targetPath = joinPath(destinationFolder, values.name.trim());
         const ok = await runMutation(() =>
@@ -416,7 +429,7 @@ export const createWorkingDirectoryToolActions = ({ repoPath, setConfirmDialog, 
             repoPath,
           ),
         );
-        if (ok) setToast({ msg: `Archive created: ${targetPath}`, isError: false });
+        if (ok) setToast({ msg: uiText('Archive created: {0}', targetPath), isError: false });
       },
     });
   };

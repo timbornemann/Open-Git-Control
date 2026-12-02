@@ -9,7 +9,7 @@ import type { UserNoteSummaryDto } from '@/shared/userNotes';
 import { actionRowClass, SettingsSection, SettingsSwitch, type SettingsSectionProps } from './SettingsSectionPrimitives';
 
 export function SettingsUserNotesSection({ settings, onUpdateSettings, variant }: SettingsSectionProps) {
-  const { tr } = useI18n();
+  const { tr, locale } = useI18n();
   const status = useUserNotesStatus();
   const { dialogOpen, openDialog, closeDialog } = useNotificationDialog(1);
   const [pages, setPages] = useState<UserNoteSummaryDto[]>([]);
@@ -44,7 +44,7 @@ export function SettingsUserNotesSection({ settings, onUpdateSettings, variant }
         {checking || status?.state === 'checking'
           ? tr('Hinweise werden geprüft …', 'Checking notices …')
           : status?.lastCheckedAt
-            ? `${tr('Letzte erfolgreiche Prüfung', 'Last successful check')}: ${new Date(status.lastCheckedAt).toLocaleString(settings.language === 'de' ? 'de-DE' : 'en-US')}`
+            ? `${tr('Letzte erfolgreiche Prüfung', 'Last successful check')}: ${new Date(status.lastCheckedAt).toLocaleString(locale)}`
             : tr('Noch keine erfolgreiche Prüfung.', 'No successful check yet.')}
       </p>
       {(error || status?.error) && (

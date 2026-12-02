@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { ConfirmDialogState } from '@/app/state/contracts';
@@ -102,9 +103,13 @@ export const usePlannerAiActions = ({ project, settings, activateRepositoryProje
           ? tr('Commit-Nachricht erstellen und Eintraege abschliessen?', 'Create commit message and complete items?')
           : tr('Commit-Entwurf ersetzen?', 'Replace commit draft?'),
         message: confirmStatusAction
-          ? tr(
-              `Für alle ${items.length} sichtbaren Einträge wird eine gemeinsame KI-Commit-Nachricht erstellt. ${items.length - linkedCount} unverknüpfte Einträge werden danach als erledigt markiert; ${linkedCount} verknüpfte Einträge warten auf den PR-Merge. Fortfahren?`,
-              `A shared AI commit message will be generated for all ${items.length} visible items. Afterwards, ${items.length - linkedCount} unlinked items will be marked as done; ${linkedCount} linked items will wait for their PR merge. Continue?`,
+          ? formatTranslated(
+              tr,
+              'Für alle {0} sichtbaren Einträge wird eine gemeinsame KI-Commit-Nachricht erstellt. {1} unverknüpfte Einträge werden danach als erledigt markiert; {2} verknüpfte Einträge warten auf den PR-Merge. Fortfahren?',
+              'A shared AI commit message will be generated for all {0} visible items. Afterwards, {1} unlinked items will be marked as done; {2} linked items will wait for their PR merge. Continue?',
+              items.length,
+              items.length - linkedCount,
+              linkedCount,
             )
           : tr(
               'In der Staging-Ansicht gibt es bereits einen Commit-Entwurf. Die KI-Nachricht ersetzt Titel und Beschreibung erst nach deiner Bestaetigung.',

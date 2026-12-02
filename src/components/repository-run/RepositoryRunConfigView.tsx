@@ -1,6 +1,7 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, Save } from 'lucide-react';
-import { useI18n } from '@/i18n';
 import { useRepositoryContext, useWorkflowContext } from '@/contexts/AppStateContext';
 import {
   REPOSITORY_RUN_ACTION_IDS,
@@ -57,6 +58,7 @@ const clearRunConfigDraft = (repoPath: string): void => {
 };
 
 export const RepositoryRunConfigView: React.FC = () => {
+  const uiText = useSourceText();
   const { activeRepo: selectedRepo, onToast } = useRepositoryContext();
   const workflow = useWorkflowContext();
   const { language, tr } = useI18n();
@@ -206,7 +208,7 @@ export const RepositoryRunConfigView: React.FC = () => {
     <section className="settings-card settings-card-full repository-run-settings repository-run-config-view">
       <div className="settings-card-header-row">
         <div>
-          <span className="repository-run-config-view__eyebrow">REPOSITORY / RUN</span>
+          <span className="repository-run-config-view__eyebrow">{uiText('REPOSITORY / RUN')}</span>
           <h3 title={selectedRepo}>{selectedRepo.split(/[\\/]/).pop()}</h3>
           <p className="settings-hint">{tr('Versionierte Befehle in .Open-Git-Control/run.json', 'Versioned commands in .Open-Git-Control/run.json')}</p>
         </div>

@@ -1,7 +1,9 @@
+import { useSourceText } from '@/hooks/useSourceText';
 import type { HtmlPreviewState } from './useHtmlPreview';
 
 export const HtmlPreviewPane: React.FC<{ preview: HtmlPreviewState; title: string }> = ({ preview, title }) => {
-  if (preview.loading) return <div className="working-file-viewer__html-loading">Preparing isolated preview…</div>;
+  const uiText = useSourceText();
+  if (preview.loading) return <div className="working-file-viewer__html-loading">{uiText('Preparing isolated preview…')}</div>;
   if (preview.error && !preview.url) return <div className="working-file-viewer__empty working-file-viewer__empty--error">{preview.error}</div>;
 
   return (

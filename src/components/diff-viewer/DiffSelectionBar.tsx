@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useI18n } from '@/i18n';
 
 type Props = { source: 'staged' | 'unstaged'; count: number; disabled: boolean; onApply: () => void; onClear: () => void };
@@ -7,7 +8,7 @@ export function DiffSelectionBar({ source, count, disabled, onApply, onClear }: 
     <div className="diff-selection-bar" data-selection-count={count} aria-label={tr('Zeilenauswahl', 'Line selection')}>
       <div className="diff-selection-summary">
         <span role="status">
-          {tr(`${count} ${count === 1 ? 'Änderung' : 'Änderungen'} ausgewählt`, `${count} ${count === 1 ? 'change' : 'changes'} selected`)}
+          {formatTranslated(tr, '{0} {2} ausgewählt', '{0} {1} selected', count, count === 1 ? 'change' : 'changes', count === 1 ? 'Änderung' : 'Änderungen')}
         </span>
         <small>
           {tr(

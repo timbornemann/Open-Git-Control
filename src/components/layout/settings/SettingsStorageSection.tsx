@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n';
@@ -10,7 +11,7 @@ import { branchBackupClient } from '@/services/branchRecoveryClient';
 import './settingsStorage.css';
 
 export function SettingsStorageSection({ settings, onUpdateSettings, variant }: SettingsSectionProps) {
-  const { tr } = useI18n();
+  const { tr, locale } = useI18n();
   const [overview, setOverview] = useState<StorageOverview | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
@@ -93,7 +94,7 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
         {busy
           ? tr('Speicher wird geprüft …', 'Checking storage …')
           : overview
-            ? tr(`Stand: ${new Date(overview.checkedAt).toLocaleString('de-DE')}`, `Checked: ${new Date(overview.checkedAt).toLocaleString('en-US')}`)
+            ? formatTranslated(tr, 'Stand: {0}', 'Checked: {0}', new Date(overview.checkedAt).toLocaleString(locale))
             : !available
               ? tr('Speicherprüfung ist in der Desktop-App verfügbar.', 'Storage checks are available in the desktop app.')
               : ''}
@@ -149,7 +150,7 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
                       {ticket.entry.path}
                       <small>
                         {tr('Rückkehrfrist bis ', 'Return period until ')}
-                        {new Date(ticket.expiresAt).toLocaleDateString(settings.language === 'de' ? 'de-DE' : 'en-US')}
+                        {new Date(ticket.expiresAt).toLocaleDateString(locale)}
                       </small>
                     </span>
                     <Button
@@ -193,8 +194,8 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
               .map((report, index) => (
                 <details key={`${report.startedAt}-${index}`}>
                   <summary>
-                    {new Date(report.finishedAt).toLocaleString(settings.language === 'de' ? 'de-DE' : 'en-US')} · {formatStorageBytes(report.removedBytes)} ·{' '}
-                    {report.removedFiles} {tr('Dateien', 'files')}
+                    {new Date(report.finishedAt).toLocaleString(locale)} · {formatStorageBytes(report.removedBytes)} · {report.removedFiles}{' '}
+                    {tr('Dateien', 'files')}
                   </summary>
                   {[...(report.removed || []), ...report.deferred].map((item, i) => (
                     <p key={i}>
@@ -255,7 +256,7 @@ export function SettingsStorageSection({ settings, onUpdateSettings, variant }: 
                     }
                   />
                   <span>
-                    {new Date(entry.createdAt).toLocaleString(settings.language === 'de' ? 'de-DE' : 'en-US')}
+                    {new Date(entry.createdAt).toLocaleString(locale)}
                     <code>
                       {entry.objectId
                         ? entry.reference

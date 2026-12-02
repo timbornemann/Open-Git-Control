@@ -1,8 +1,9 @@
+import { tutorialDisplayText, TUTORIAL_SECTIONS, tutorialSection } from '@/shared/tutorial/curriculum';
+import { trByLanguage } from '@/i18nCore';
+import type { AppLanguage } from '../shared/appLanguage';
 import { useEffect, useRef } from 'react';
 import { CheckCircle2, ChevronRight, X } from 'lucide-react';
 import { TUTORIAL_CHAPTERS } from '@/shared/tutorial/catalog';
-import { TUTORIAL_SECTIONS, tutorialSection } from '@/shared/tutorial/curriculum';
-import { tutorialText } from '@/shared/tutorial/types';
 
 export function ChapterChooser({
   language,
@@ -12,7 +13,7 @@ export function ChapterChooser({
   onSelect,
   onDismiss,
 }: {
-  language: 'de' | 'en';
+  language: AppLanguage;
   completed: string[];
   finished: boolean;
   currentChapter: string;
@@ -20,7 +21,7 @@ export function ChapterChooser({
   onDismiss: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const tr = (de: string, en: string) => (language === 'de' ? de : en);
+  const tr = (de: string, en: string) => trByLanguage(language, de, en);
   const overviewDone = finished && currentChapter === 'basics';
   const nextIndex = TUTORIAL_CHAPTERS.findIndex((chapter) => chapter.id === currentChapter) + 1;
   const recommended = nextIndex < TUTORIAL_CHAPTERS.length ? nextIndex : 1;
@@ -75,7 +76,7 @@ export function ChapterChooser({
             </p>
             <div className="tutorial-entry-actions">
               <button type="button" className="tutorial-button primary" data-tutorial="continue-learning" onClick={() => onSelect(recommended)}>
-                {tr('Weiterlernen', 'Keep learning')}: {tutorialText(TUTORIAL_CHAPTERS[recommended].title, language)}
+                {tr('Weiterlernen', 'Keep learning')}: {tutorialDisplayText(TUTORIAL_CHAPTERS[recommended].title, language)}
               </button>
               <button type="button" className="tutorial-button" data-tutorial="finish-learning" onClick={() => void window.tutorialHost!.close()}>
                 {tr('Zur App – später weiterlernen', 'Return to the app – continue later')}
@@ -88,13 +89,13 @@ export function ChapterChooser({
           return (
             lessons.length > 0 && (
               <section className="tutorial-lesson-section" key={section.id}>
-                <h3>{tutorialText(section.title, language)}</h3>
+                <h3>{tutorialDisplayText(section.title, language)}</h3>
                 <div className="tutorial-chapter-list">
                   {lessons.map((chapter) => (
                     <button type="button" key={chapter.id} onClick={() => onSelect(TUTORIAL_CHAPTERS.indexOf(chapter))}>
                       <span>
-                        <strong>{tutorialText(chapter.title, language)}</strong>
-                        <small>{tutorialText(chapter.description, language)}</small>
+                        <strong>{tutorialDisplayText(chapter.title, language)}</strong>
+                        <small>{tutorialDisplayText(chapter.description, language)}</small>
                         <small>
                           {chapter.steps.length} {tr('Schritte', 'steps')}
                         </small>

@@ -1,3 +1,4 @@
+import { tutorialFixtureLanguage } from '@/shared/tutorial/types';
 import ReactDOM from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/data/queryClient';
@@ -18,7 +19,7 @@ async function start() {
   const chapter = TUTORIAL_CHAPTERS.find((entry) => entry.id === request.chapterId)!;
   const step = chapter.steps.find((entry) => entry.id === request.stepId) || chapter.steps[0];
   const initial = createDemoApi(context, step);
-  prepareTutorialUi(step, context.language);
+  prepareTutorialUi(step, tutorialFixtureLanguage(context.language));
   setIsolatedElectronApi(initial.api);
   await startDataRuntime();
   prepareTutorialCache(initial.repo);

@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useState } from 'react';
 import { useI18n } from '@/i18n';
 import type { RemoteSelectionMode } from '@/types/remoteTransfers';
@@ -153,7 +154,7 @@ export function RemoteTransferSelectionForm({
         !intent.constrainedRemoteNames &&
         selection.selectedRemoteNames.map((name) => (
           <label key={name}>
-            {tr(`Zielbranch für ${name}`, `Destination branch for ${name}`)}
+            {formatTranslated(tr, 'Zielbranch für {0}', 'Destination branch for {0}', name)}
             <input
               value={selection.targetBranches[name] ?? ''}
               placeholder={selection.branch}

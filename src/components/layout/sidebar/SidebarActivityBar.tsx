@@ -1,6 +1,7 @@
 ﻿import React from 'react';
 import { BarChart3, Settings, FolderOpen, FolderGit2, Globe, ListTodo, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import type { AppSidebarProps } from './AppSidebar.types';
+import { useSourceText } from '@/hooks/useSourceText';
 import { useI18n } from '@/i18n';
 import { UpdateNotification } from './UpdateNotification';
 import { UserNotesNotification } from '@/components/user-notes/UserNotesNotification';
@@ -19,6 +20,7 @@ type SidebarActivityBarProps = Pick<AppSidebarProps, 'activeTab' | 'setActiveTab
 };
 
 export const SidebarActivityBar: React.FC<SidebarActivityBarProps> = ({ activeTab, setActiveTab, isSidebarCollapsed, onToggleSidebar }) => {
+  const uiText = useSourceText();
   const { t, tr } = useI18n();
   const activateTab = (tab: AppSidebarProps['activeTab']) => {
     if (tab === activeTab) {
@@ -82,7 +84,7 @@ export const SidebarActivityBar: React.FC<SidebarActivityBarProps> = ({ activeTa
         data-tutorial="nav-hosting"
         className={`icon-btn ${activeTab === 'hosting' || activeTab === 'github' ? 'active' : ''}`}
         onClick={() => activateTab('hosting')}
-        title="Hosting"
+        title={uiText('Hosting')}
       >
         <Globe size={22} />
       </button>

@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, Archive } from 'lucide-react';
 import type { GitStashEntryDto } from '@/types/gitDtos';
@@ -376,7 +377,7 @@ export const StashPanel: React.FC<Props> = ({ repoPath, onRepoChanged, setInputD
                 <div key={stash.name} className="stash-entry" data-stash-name={stash.name} data-stash-hash={stash.hash}>
                   {pendingOp?.name === stash.name && pendingOp.op === 'drop' ? (
                     <div className="stash-entry-confirm">
-                      <span className="stash-entry-confirm-msg">{tr(`"${stash.subject}" loeschen?`, `Delete "${stash.subject}"?`)}</span>
+                      <span className="stash-entry-confirm-msg">{formatTranslated(tr, '"{0}" loeschen?', 'Delete "{0}"?', stash.subject)}</span>
                       <div style={{ display: 'flex', gap: '4px', justifyContent: 'flex-end' }}>
                         <button
                           className="staging-btn-sm staging-btn-danger"

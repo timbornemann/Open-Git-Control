@@ -1,3 +1,4 @@
+import type { AppLanguage } from './appLanguage';
 /** Serializable shortcuts shared by the renderer and the settings store. */
 export type ShortcutBinding = { key: string; primary: boolean; alt: boolean; shift: boolean };
 type Text = readonly [de: string, en: string];
@@ -267,9 +268,15 @@ export function matchesShortcut(event: ShortcutEvent, b: ShortcutBinding | null,
   return Boolean(pressed && fingerprint(pressed) === fingerprint(b));
 }
 
-export function formatShortcut(b: ShortcutBinding | null, language: 'de' | 'en', mac = false): string[] {
+export function formatShortcut(b: ShortcutBinding | null, language: AppLanguage, mac = false): string[] {
   if (!b) return [];
-  const keys: Record<string, string> = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: language === 'de' ? 'Leertaste' : 'Space' };
+  const keys: Record<string, string> = {
+    ArrowUp: '↑',
+    ArrowDown: '↓',
+    ArrowLeft: '←',
+    ArrowRight: '→',
+    Space: language === 'zh-CN' ? '空格' : language === 'de' ? 'Leertaste' : 'Space',
+  };
   return [
     b.primary ? (mac ? 'Cmd' : language === 'de' ? 'Strg' : 'Ctrl') : '',
     b.alt ? 'Alt' : '',

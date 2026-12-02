@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
 import { gitClient } from '@/services/gitClient';
 import type { GitMergeMode } from '@/types/git';
@@ -71,7 +72,10 @@ export const CommitGraphContextMenuLayer = ({
           consequences: t('generated.components.commit_graph.commitgraph.if_conflicts_occur_resolve_them_in_the_working_tree_and_54357bae'),
           confirmLabel: t('generated.components.commit_graph.commitgraph.start_merge_516b5e37'),
           onConfirm: async () => {
-            await runGitAction(gitClient.buildMergeBranchArgs(hash), tr(`Merge von ${shortHash} abgeschlossen.`, `Merge of ${shortHash} completed.`));
+            await runGitAction(
+              gitClient.buildMergeBranchArgs(hash),
+              formatTranslated(tr, 'Merge von {0} abgeschlossen.', 'Merge of {0} completed.', shortHash),
+            );
           },
         });
       }}

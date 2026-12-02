@@ -1,9 +1,11 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
+import { formatTranslated } from '@/shared/formatTranslated';
 import { usePreloadIntent } from '@/data/usePreloadIntent';
 import { preloadGithubRepository } from '@/legacy/github/preloading';
 import { DataPlaceholder } from '@/components/common/DataPlaceholder';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Download, LockKeyhole, Plus, Search, Star, FolderGit2 } from 'lucide-react';
-import { useI18n } from '@/i18n';
 import type { GitHubRepositoryDto } from '@/types/githubDtos';
 import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { toRepoIdentity } from '@/components/layout/sidebar/useGithubRepoOriginMap';
@@ -37,6 +39,7 @@ export const GithubCatalog: React.FC<Props> = ({
   onClone,
   onCreate,
 }) => {
+  const uiText = useSourceText();
   const { tr, locale } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const intent = usePreloadIntent();
@@ -61,7 +64,7 @@ export const GithubCatalog: React.FC<Props> = ({
     <div className="github-workspace__inner github-workspace__inner--catalog">
       <div className="github-workspace__hero">
         <div>
-          <span className="github-workspace__eyebrow">GITHUB WORKSPACE</span>
+          <span className="github-workspace__eyebrow">{uiText('GITHUB WORKSPACE')}</span>
           <h1>{tr('Repositories', 'Repositories')}</h1>
           <p>{tr('Deine Repositories, Pull Requests und Actions an einem Ort.', 'Your repositories, pull requests and Actions in one place.')}</p>
         </div>
@@ -174,12 +177,16 @@ export const GithubCatalog: React.FC<Props> = ({
                       <Star size={16} fill={pinnedIds.has(repo.id) ? 'currentColor' : 'none'} />
                     </button>
                     {online && !paths.length && (
-                      <button aria-label={tr(`${repo.name} klonen`, `Clone ${repo.name}`)} title={tr('Klonen', 'Clone')} onClick={() => onClone(repo)}>
+                      <button
+                        aria-label={formatTranslated(tr, '{0} klonen', 'Clone {0}', repo.name)}
+                        title={tr('Klonen', 'Clone')}
+                        onClick={() => onClone(repo)}
+                      >
                         <Download size={15} />
                       </button>
                     )}
                     <button
-                      aria-label={tr(`${repo.name} auf GitHub öffnen`, `Open ${repo.name} on GitHub`)}
+                      aria-label={formatTranslated(tr, '{0} auf GitHub öffnen', 'Open {0} on GitHub', repo.name)}
                       title={tr('Auf GitHub öffnen', 'Open on GitHub')}
                       onClick={() => void openExternalUrl(repo.htmlUrl)}
                     >

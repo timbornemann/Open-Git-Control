@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { hostingClient } from '@/services/hostingClient';
 import { appClient } from '@/services/appClient';
@@ -133,9 +134,12 @@ export function useReleasePublication(params: Params) {
       assertCurrent();
       if (release.localTag && !['created', 'existing'].includes(release.localTag.status))
         throw new Error(
-          tr(
-            `Release ${release.tagName} wurde erstellt. Der lokale Tag fehlt oder steht im Konflikt: ${release.localTag.message || release.localTag.status}`,
-            `Release ${release.tagName} was created. Its local tag is missing or conflicted: ${release.localTag.message || release.localTag.status}`,
+          formatTranslated(
+            tr,
+            'Release {0} wurde erstellt. Der lokale Tag fehlt oder steht im Konflikt: {1}',
+            'Release {0} was created. Its local tag is missing or conflicted: {1}',
+            release.tagName,
+            release.localTag.message || release.localTag.status,
           ),
         );
       const branch = readAppState().repository.currentBranch || snapshot.session.form.targetCommitish;
@@ -205,9 +209,11 @@ export function useReleasePublication(params: Params) {
             variant: 'confirm',
             irreversible: true,
             title: tr('Ungepushte Commits vor dem Release', 'Unpushed commits before release'),
-            message: tr(
-              `${inspection.ahead} lokale Commits fehlen am ausgewählten Hosting-Ziel.`,
-              `${inspection.ahead} local commits are missing from the selected hosting target.`,
+            message: formatTranslated(
+              tr,
+              '{0} lokale Commits fehlen am ausgewählten Hosting-Ziel.',
+              '{0} local commits are missing from the selected hosting target.',
+              inspection.ahead,
             ),
             contextItems: [
               { label: 'Repository', value: snapshot.repository!.fullName },
@@ -252,9 +258,12 @@ export function useReleasePublication(params: Params) {
         const message = reason instanceof Error ? reason.message : String(reason);
         setError(
           published
-            ? tr(
-                `Release ${published.tagName} wurde erstellt; Nachbereitung offen: ${message}`,
-                `Release ${published.tagName} was created; follow-up pending: ${message}`,
+            ? formatTranslated(
+                tr,
+                'Release {0} wurde erstellt; Nachbereitung offen: {1}',
+                'Release {0} was created; follow-up pending: {1}',
+                published.tagName,
+                message,
               )
             : message,
         );

@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { FileCode2, LockKeyhole } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import type { SecretScanFindingDto } from '@/types/gitDtos';
@@ -83,7 +84,7 @@ export function SecretScanFindings({ findings }: { findings: SecretScanFindingDt
                 <strong>{filePath.slice(lastSlash + 1)}</strong>
               </code>
               <span className="secret-scan-file__count">
-                {tr(`${matches.length} Treffer`, `${matches.length} ${matches.length === 1 ? 'match' : 'matches'}`)}
+                {formatTranslated(tr, '{0} Treffer', matches.length === 1 ? '{0} match' : '{0} matches', matches.length)}
               </span>
             </div>
             <ol className="secret-scan-file__findings">
@@ -92,7 +93,7 @@ export function SecretScanFindings({ findings }: { findings: SecretScanFindingDt
                 .map((finding) => (
                   <li className="secret-scan-finding" key={finding.id}>
                     <div className="secret-scan-finding__location">
-                      <strong>{tr(`Zeile ${finding.lineNumber}`, `Line ${finding.lineNumber}`)}</strong>
+                      <strong>{formatTranslated(tr, 'Zeile {0}', 'Line {0}', finding.lineNumber)}</strong>
                       <span>{sourceLabels[finding.source]}</span>
                       <span className={`secret-scan-finding__severity secret-scan-finding__severity--${finding.severity}`}>
                         {tr('Risiko:', 'Risk:')} {severityLabels[finding.severity]}

@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { requestSecretScanAllowlistEditor } from '@/components/repository-security/secretScanAllowlistNavigation';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { AppSettingsDto } from '@/types/appDtos';
@@ -216,12 +217,14 @@ export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChang
       setConfirmDialog({
         variant: 'danger',
         title: tr('Moegliche Secrets vor dem Commit erkannt', 'Potential secrets detected before commit'),
-        message: tr(
-          `${findings.length} moegliche Secret-Treffer wurden in den gestagten Aenderungen gefunden.`,
-          `${findings.length} potential secret hit(s) were found in the staged changes.`,
+        message: formatTranslated(
+          tr,
+          '{0} moegliche Secret-Treffer wurden in den gestagten Aenderungen gefunden.',
+          '{0} potential secret hit(s) were found in the staged changes.',
+          findings.length,
         ),
         contextItems: findings.slice(0, 8).map((finding, index) => ({
-          label: tr(`Treffer ${index + 1}`, `Finding ${index + 1}`),
+          label: formatTranslated(tr, 'Treffer {0}', 'Finding {0}', index + 1),
           value: `${finding.filePath}:${finding.lineNumber}  ${finding.contextLine}`,
         })),
         irreversible: true,

@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useMemo, useState } from 'react';
 import { FileCode, FileEdit, FileMinus, FilePlus, Folder, FolderOpen } from 'lucide-react';
 import { VirtualList } from '@/components/VirtualList';
@@ -36,7 +37,7 @@ export function CommitFileTree({ repoPath, files, collapsedPaths, onToggleDirect
       <div className="working-tree-root" title={tr('Nur in diesem Commit geänderte Dateien', 'Only files changed in this commit')}>
         <FolderOpen className="working-tree-root__icon" size={16} strokeWidth={1.8} aria-hidden="true" />
         <span className="working-tree-root__label">{repoPath?.split(/[\\/]/).filter(Boolean).at(-1) || 'Repository'}/</span>
-        <span className="commit-file-tree__count" aria-label={tr(`${files.length} geänderte Dateien`, `${files.length} changed files`)}>
+        <span className="commit-file-tree__count" aria-label={formatTranslated(tr, '{0} geänderte Dateien', '{0} changed files', files.length)}>
           {files.length}
         </span>
       </div>

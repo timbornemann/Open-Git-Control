@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useLayoutEffect, useRef } from 'react';
 import type { BranchInfo, GitMergeDirection, GitMergeMode } from '@/types/git';
 import type { ConfirmDialogState, RunGitCommandOptions } from '@/app/state/contracts';
@@ -99,12 +100,17 @@ export function useRepositoryMergeActions({ activeRepo, currentBranch, branches,
           if (context.current.activeRepo !== repoPath || context.current.currentBranch !== branchAtStart || generation.current !== confirmationId) return;
           const successMsg =
             mode === 'squash'
-              ? tr(
-                  `Änderungen aus „${sourceBranch}“ sind in „${targetBranch}“ gestaged. Erstelle jetzt deinen Commit.`,
-                  `Changes from "${sourceBranch}" are staged in "${targetBranch}". Create your commit now.`,
+              ? formatTranslated(
+                  tr,
+                  'Änderungen aus „{0}“ sind in „{1}“ gestaged. Erstelle jetzt deinen Commit.',
+                  'Changes from "{0}" are staged in "{1}". Create your commit now.',
+                  sourceBranch,
+                  targetBranch,
                 )
-              : tr(`„${sourceBranch}“ wurde in „${targetBranch}“ zusammengeführt.`, `Merged "${sourceBranch}" into "${targetBranch}".`);
-          await runGitCommand(args, successMsg, tr(`Zusammenführen in „${targetBranch}“…`, `Merging into "${targetBranch}"…`), { expectedRepoPath: repoPath });
+              : formatTranslated(tr, '„{0}“ wurde in „{1}“ zusammengeführt.', 'Merged "{0}" into "{1}".', sourceBranch, targetBranch);
+          await runGitCommand(args, successMsg, formatTranslated(tr, 'Zusammenführen in „{0}“…', 'Merging into "{0}"…', targetBranch), {
+            expectedRepoPath: repoPath,
+          });
         },
       }),
     );

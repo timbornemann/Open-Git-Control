@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS } from '@/app/state/defaultSettings';
 import type { SettingsTabId } from '@/app/state/contracts';
-import { I18nProvider } from '@/i18n';
+import { I18nProvider, type AppLanguage } from '@/i18n';
 import { SettingsMainContent } from './SettingsMainContent';
 import { hostingClient } from '@/services/hostingClient';
 import { useHostingState } from '@/components/hosting/hostingState';
@@ -26,7 +26,7 @@ describe('SettingsMainContent AI and MCP organization', () => {
     });
   };
 
-  const render = async (activeTab: SettingsTabId, language: 'en' | 'de' = 'en') => {
+  const render = async (activeTab: SettingsTabId, language: AppLanguage = 'en') => {
     await act(async () => {
       root.render(
         createElement(I18nProvider, {
@@ -69,6 +69,21 @@ describe('SettingsMainContent AI and MCP organization', () => {
     vi.restoreAllMocks();
   });
 
+  it('switches to Simplified Chinese from the general settings', async () => {
+    await render('general');
+    const select = host.querySelector<HTMLOptionElement>('option[value="zh-CN"]')!.parentElement as HTMLSelectElement;
+    expect(select.selectedOptions[0].textContent).toBe('English');
+    act(() => {
+      select.value = 'zh-CN';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(onUpdateSettings).toHaveBeenCalledWith({ language: 'zh-CN' });
+    await render('general', 'zh-CN');
+    expect(document.documentElement.lang).toBe('zh-CN');
+    expect(select.selectedOptions[0].textContent).toBe('简体中文');
+    expect(host.querySelector('#settings-appearance-title')?.textContent).toBe('外观');
+  });
+
   it('shows AI configuration with MCP settings instead of integrations', async () => {
     await render('integrations');
     expect(host.textContent).toContain('Connected accounts');
@@ -95,6 +110,7 @@ describe('SettingsMainContent AI and MCP organization', () => {
   it.each([
     ['en', 'Keyboard shortcuts', 'keyboard'],
     ['de', 'Tastenkürzel', 'Tastenbelegung'],
+    ['zh-CN', '键盘快捷键', '快捷键'],
   ] as const)('provides the searchable shortcuts category in %s', async (language, title, query) => {
     await render('shortcuts', language);
     expect(host.querySelector('h2')?.textContent).toBe(title);

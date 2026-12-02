@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import React from 'react';
 import { FolderGit2, Lightbulb, Plus, Trash2 } from 'lucide-react';
 import { useProjectPlanner } from '@/contexts/ProjectPlannerContext';
@@ -45,7 +46,7 @@ export const ProjectPlannerSidebarContent: React.FC = () => {
           className="planner-sidebar-project-delete"
           onClick={() => requestDeleteProject(project.id)}
           title={t('generated.components.project_planner.plannerdialogs.delete_project_idea_b471802f')}
-          aria-label={tr(`Projektidee ${project.name} loeschen`, `Delete project idea ${project.name}`)}
+          aria-label={formatTranslated(tr, 'Projektidee {0} loeschen', 'Delete project idea {0}', project.name)}
           disabled={busy}
         >
           <Trash2 size={13} />

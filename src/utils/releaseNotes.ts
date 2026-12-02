@@ -1,3 +1,4 @@
+import type { AppLanguage } from '../shared/appLanguage';
 import type { ReleaseCommitDto, ReleaseNotesOptions } from '@/types/releaseNotes';
 
 export { buildAlgorithmicChangeListMarkdown, buildOfflineReleaseNotesMarkdown, stripEmptyBreakingChangesSections } from '@/shared/releaseNotes';
@@ -15,7 +16,7 @@ export function filterCommitsForReleaseNotes(commits: ReleaseCommitDto[], option
   return filtered.length > 0 ? filtered : source;
 }
 
-export function buildReleaseNotesPromptHints(options: ReleaseNotesOptions, language: 'de' | 'en'): string[] {
+export function buildReleaseNotesPromptHints(options: ReleaseNotesOptions, language: AppLanguage): string[] {
   const hints: string[] = [];
 
   if (options.preferGroupedSections) {

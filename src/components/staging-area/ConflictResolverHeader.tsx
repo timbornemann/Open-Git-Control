@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useI18n } from '@/i18n';
 
 type ConflictOperationActions = {
@@ -54,9 +55,13 @@ export const ConflictResolverHeader = ({
 }: ConflictResolverHeaderProps) => {
   const { t, tr } = useI18n();
   const conflictCountTitle = t('generated.components.staging_area.conflictresolverpanel.conflict_blocks_in_visible_files_not_only_file_count_47a797f8');
-  const visibleFilesLabel = tr(
-    `${visibleConflictCount} Datei${visibleConflictCount !== 1 ? 'en' : ''}`,
-    `${visibleConflictCount} file${visibleConflictCount !== 1 ? 's' : ''}`,
+  const visibleFilesLabel = formatTranslated(
+    tr,
+    '{0} Datei{2}',
+    '{0} file{1}',
+    visibleConflictCount,
+    visibleConflictCount !== 1 ? 's' : '',
+    visibleConflictCount !== 1 ? 'en' : '',
   );
 
   const operationActions =
@@ -176,13 +181,10 @@ export const ConflictResolverHeader = ({
             {isStructuredConflictViewLocked
               ? t('generated.components.staging_area.conflictresolverpanel.manual_marker_editing_detected_comparison_temporarily_pa_e67c6165')
               : activeConflictFileIndex >= 0
-                ? tr(`Datei ${activeConflictFileIndex + 1} von ${conflictPathsCount}`, `File ${activeConflictFileIndex + 1} of ${conflictPathsCount}`)
+                ? formatTranslated(tr, 'Datei {0} von {1}', 'File {0} of {1}', activeConflictFileIndex + 1, conflictPathsCount)
                 : t('generated.components.staging_area.conflictresolverpanel.file_968af4e2')}
             {!isStructuredConflictViewLocked && conflictBlocksCount > 0
-              ? tr(
-                  ` - Block ${safeSelectedConflictBlockIndex + 1} von ${conflictBlocksCount}`,
-                  ` - Block ${safeSelectedConflictBlockIndex + 1} of ${conflictBlocksCount}`,
-                )
+              ? formatTranslated(tr, ' - Block {0} von {1}', ' - Block {0} of {1}', safeSelectedConflictBlockIndex + 1, conflictBlocksCount)
               : !isStructuredConflictViewLocked
                 ? t('generated.components.staging_area.conflictresolverpanel.no_conflict_markers_in_this_file_58c4dc70')
                 : ''}

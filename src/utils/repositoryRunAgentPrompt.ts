@@ -18,6 +18,28 @@ const getConfigPath = (repositoryPath: string): string => {
 };
 
 const getPromptCopy = (language: AppLanguage) => {
+  if (language === 'zh-CN') {
+    return {
+      task: '为此仓库创建或更新 Open Git Control 的运行配置。仅修改配置文件和所需的 .Open-Git-Control 目录结构。',
+      procedure: [
+        '先查看仓库指引（如 AGENTS.md）、现有配置和项目实际使用的脚本与工具。可参考 package.json、锁文件、Cargo.toml、pyproject.toml、go.mod、.sln 或构建文件。所有命令、依赖和脚本都应有据可查。',
+        '如果 .Open-Git-Control 目录不存在，请先创建它，然后按下方的目标路径写入配置文件。命令将以仓库根目录作为工作目录。',
+        '保留适用的现有步骤，修正与项目不符的步骤。仅为本项目适用且可执行的操作配置步骤，其余操作保留空的 steps 数组。',
+        '按执行顺序排列步骤。任一步骤失败都会停止当前操作，因此请将前置步骤放在依赖它的步骤之前。',
+        '最后确认 run.json 是有效的 JSON，且符合下方的格式要求，并简要说明选用的命令和目标文件路径。',
+      ],
+      rules: [
+        'version 必须为数字 1。',
+        'actions 必须包含 run、test、format、start 和 build 五项操作，每项都包含一个 steps 数组。',
+        '每个步骤都需要一个在当前操作内唯一且稳定的 id、一个非空的 label 和一个 parser。parser 取值为 none、vitest-jest、eslint、typescript、prettier 或 diagnostic。',
+        '平台命令可选。对于操作支持的每个平台，每个步骤都必须配置非空命令。windows 可使用 powershell 或 cmd，macos 使用 zsh，linux 使用 bash。',
+        '步骤的平台字段仅限 windows、macos 和 linux。每个已设置的平台字段只包含 shell 和 command。id 最长 120 个字符，label 最长 160 个字符，command 最长 16000 个字符。每项操作最多 24 个步骤。',
+        '根据输出选择解析器：Vitest/Jest 使用 vitest-jest，ESLint 使用 eslint，TypeScript 使用 typescript，Prettier 使用 prettier。含有可识别文件和行号的通用诊断输出使用 diagnostic，其他情况使用 none。',
+      ],
+      exampleTitle: '单个步骤的示例（请按项目实际情况调整命令及可选的平台字段）',
+      templateTitle: '目标配置文件的完整空模板',
+    };
+  }
   if (language === 'de') {
     return {
       task: 'Erstelle oder aktualisiere die Run-Konfiguration von Open Git Control fuer dieses Repository. Aendere dabei nur die Konfigurationsdatei und die fuer sie erforderliche .Open-Git-Control-Ordnerstruktur.',

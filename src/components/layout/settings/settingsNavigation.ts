@@ -48,14 +48,14 @@ export const getSettingsGroups = (tr: Translate) =>
       title: tr('Tastenkürzel', 'Keyboard shortcuts'),
       description: tr('App-Aktionen per Tastatur ausführen und Belegungen anpassen.', 'Run app actions from the keyboard and customize bindings.'),
       keywords:
-        'keyboard shortcuts keybindings keys hotkeys tastatur tastenkürzel tastenkuerzel tastenbelegung strg ctrl cmd navigation fetch pull push commit speichern save todo befehlspalette command palette repository wechseln refresh reload aktualisieren öffnen oeffnen open klonen clone branch erstellen F5',
+        'keyboard shortcuts keybindings keys hotkeys tastatur tastenkürzel tastenkuerzel tastenbelegung strg ctrl cmd navigation fetch pull push commit speichern save todo befehlspalette command palette repository wechseln refresh reload aktualisieren öffnen oeffnen open klonen clone branch erstellen F5 快捷键 抓取 拉取 推送 克隆 刷新',
     },
     {
       id: 'appearance',
       tab: 'general',
       title: tr('Darstellung', 'Appearance'),
       description: tr('Farbschema, Sprache und Fensteraufteilung.', 'Theme, language and window layout.'),
-      keywords: 'theme language layout design farbe sprache fenster',
+      keywords: 'theme language layout design farbe sprache fenster 主题 语言 中文 简体中文 布局',
     },
     {
       id: 'workflow',

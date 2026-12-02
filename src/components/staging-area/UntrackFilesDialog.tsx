@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useState } from 'react';
 import { Loader2, Unlink } from 'lucide-react';
 import { DialogFrame } from '@/components/DialogFrame';
@@ -23,7 +24,7 @@ export function UntrackFilesDialog({ model }: { model: ReturnType<typeof useUntr
       onClose={model.close}
       onConfirm={result ? undefined : () => void model.execute()}
       confirmDisabled={Boolean(busy) || !inspection || !selected.size}
-      confirmLabel={tr(`${selected.size} Dateien aus Versionierung entfernen`, `Stop tracking ${selected.size} files`)}
+      confirmLabel={formatTranslated(tr, '{0} Dateien aus Versionierung entfernen', 'Stop tracking {0} files', selected.size)}
       secondaryActionLabel={tr('Erneut prüfen', 'Inspect again')}
       onSecondaryAction={!busy && !result ? model.refresh : undefined}
       cancelLabel={model.cancelling ? tr('Wird abgebrochen …', 'Cancelling …') : busy === 'execute' ? tr('Abbrechen', 'Cancel') : tr('Schließen', 'Close')}
@@ -48,9 +49,11 @@ export function UntrackFilesDialog({ model }: { model: ReturnType<typeof useUntr
       {result ? (
         <div role="status">
           <p>
-            {tr(
-              `${result.length} Dateien aus der Versionierung entfernt. Lokale Inhalte wurden beibehalten.`,
-              `Stopped tracking ${result.length} files. Local contents were kept.`,
+            {formatTranslated(
+              tr,
+              '{0} Dateien aus der Versionierung entfernt. Lokale Inhalte wurden beibehalten.',
+              'Stopped tracking {0} files. Local contents were kept.',
+              result.length,
             )}
           </p>
           <p className="dialog-impact">
@@ -144,23 +147,34 @@ export function UntrackFilesDialog({ model }: { model: ReturnType<typeof useUntr
           </div>
           {!candidates.length && <p>{tr('Keine versionierten Dateien in diesem Umfang.', 'No tracked files in this scope.')}</p>}
           <div className="dialog-impact" aria-live="polite">
-            <strong>{tr(`${selected.size} von ${candidates.length} Dateien ausgewählt`, `${selected.size} of ${candidates.length} files selected`)}</strong>
+            <strong>{formatTranslated(tr, '{0} von {1} Dateien ausgewählt', '{0} of {1} files selected', selected.size, candidates.length)}</strong>
             {chosen.length > added && (
               <span>
-                {tr(
-                  `${chosen.length - added} bereits committete Dateien: Entfernung wird gestagt.`,
-                  `${chosen.length - added} previously committed files: removal will be staged.`,
+                {formatTranslated(
+                  tr,
+                  '{0} bereits committete Dateien: Entfernung wird gestagt.',
+                  '{0} previously committed files: removal will be staged.',
+                  chosen.length - added,
                 )}
               </span>
             )}
             {added > 0 && (
-              <span>{tr(`${added} neu gestagte Dateien: werden aus dem Index genommen.`, `${added} newly staged files: will be removed from the index.`)}</span>
+              <span>
+                {formatTranslated(
+                  tr,
+                  '{0} neu gestagte Dateien: werden aus dem Index genommen.',
+                  '{0} newly staged files: will be removed from the index.',
+                  added,
+                )}
+              </span>
             )}
             {nonIgnored > 0 && (
               <span className="untrack-warning">
-                {tr(
-                  `${nonIgnored} Dateien sind nicht ignoriert und können danach erneut gestagt werden.`,
-                  `${nonIgnored} files are not ignored and can be staged again afterwards.`,
+                {formatTranslated(
+                  tr,
+                  '{0} Dateien sind nicht ignoriert und können danach erneut gestagt werden.',
+                  '{0} files are not ignored and can be staged again afterwards.',
+                  nonIgnored,
                 )}
               </span>
             )}

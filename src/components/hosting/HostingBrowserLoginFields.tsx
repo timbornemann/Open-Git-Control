@@ -1,6 +1,7 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import type { Ref } from 'react';
 import { TextField } from '@/components/ui/TextField';
-import { useI18n } from '@/i18n';
 import type { HostingProvider } from '@/types/hostingDtos';
 
 export function HostingBrowserLoginFields({
@@ -32,6 +33,7 @@ export function HostingBrowserLoginFields({
   setAllowHttpLoopback: (value: boolean) => void;
   loopbackRef: Ref<HTMLInputElement>;
 }) {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   return (
     <>
@@ -42,7 +44,7 @@ export function HostingBrowserLoginFields({
         )}
       </p>
       <label>
-        OAuth Client ID / Consumer Key
+        {uiText('OAuth Client ID / Consumer Key')}
         <TextField ref={clientIdRef} value={clientId} onChange={(event) => setClientId(event.target.value)} autoComplete="off" />
       </label>
       {provider !== 'github' && (

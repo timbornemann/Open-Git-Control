@@ -31,6 +31,13 @@ export function normalizeCommitDescription(value: unknown): string {
 }
 
 export function buildCommitMessageStyleInstruction(style: AiCommitMessageStyle, language: AiCommitMessageLanguage = 'auto'): string {
+  if (language === 'zh-CN') {
+    if (style === 'plain')
+      return 'Style: plain. Use a short imperative title without a prefix, e.g. “改进克隆进度显示”. Leave the description empty unless it adds important context.';
+    if (style === 'detailed')
+      return 'Style: detailed. Use a concise imperative title, e.g. “修复分支切换提示”. Add 1–4 short lines describing concrete changes when warranted.';
+    return 'Style: Conventional Commits. Use type(scope): summary or type: summary, e.g. “feat(git): 显示传输进度”. Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore.';
+  }
   const useGermanExamples = language === 'de';
   if (style === 'plain') {
     return [
@@ -66,6 +73,8 @@ export function buildCommitMessageStyleInstruction(style: AiCommitMessageStyle, 
 }
 
 export function buildCommitMessageLanguageInstruction(language: AiCommitMessageLanguage): string {
+  if (language === 'zh-CN')
+    return 'Language: Simplified Chinese. Write the title and description in Simplified Chinese. Keep Conventional Commit type tokens in English.';
   if (language === 'de') {
     return 'Language: German. Write title and description in German. Keep Conventional Commit type tokens in English when using Conventional Commits.';
   }
@@ -75,9 +84,12 @@ export function buildCommitMessageLanguageInstruction(language: AiCommitMessageL
   return 'Language: auto. Preserve the language of the user notes unless the notes are mixed; then prefer English.';
 }
 
-export function buildFallbackCommitMessage(batch: Array<{ path: string; changeType: FileChangeType; additions: number; deletions: number }>): CommitMessage {
+export function buildFallbackCommitMessage(
+  batch: Array<{ path: string; changeType: FileChangeType; additions: number; deletions: number }>,
+  language: AiCommitMessageLanguage = 'en',
+): CommitMessage {
   if (!Array.isArray(batch) || batch.length === 0) {
-    return { title: 'chore: update files', description: '' };
+    return { title: language === 'zh-CN' ? 'chore: 更新文件' : 'chore: update files', description: '' };
   }
 
   const weightedScopeCounts = new Map<string, number>();
@@ -105,6 +117,13 @@ export function buildFallbackCommitMessage(batch: Array<{ path: string; changeTy
           ? 'add'
           : 'update';
 
+  if (language === 'zh-CN') {
+    const verb = { update: '更新', remove: '删除', rename: '重命名', add: '添加' }[action];
+    return {
+      title: clipCommitTitle(`chore(${primaryScope}): ${verb} ${batch.length} 个文件`),
+      description: hasMixedTypes || sortedScopes.length > 1 ? `涉及 ${sortedScopes.slice(0, 3).join('、')}。` : '',
+    };
+  }
   const title = clipCommitTitle(`chore(${primaryScope}): ${action} ${batch.length} file${batch.length === 1 ? '' : 's'}`);
 
   const needsDescription = hasMixedTypes || sortedScopes.length > 1;
@@ -173,12 +192,12 @@ export async function generateCommitMessageWithAi(
     const titleRaw = safeString(parsed.title, '').trim();
     const title = clipCommitTitle(titleRaw);
     if (!titleRaw) {
-      return buildFallbackCommitMessage(batch);
+      return buildFallbackCommitMessage(batch, settings.aiCommitMessageLanguage);
     }
     const description = safeString(parsed.description, '').trim();
     return { title, description };
   } catch {
-    return buildFallbackCommitMessage(batch);
+    return buildFallbackCommitMessage(batch, settings.aiCommitMessageLanguage);
   }
 }
 

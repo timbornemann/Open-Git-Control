@@ -1,16 +1,17 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import type { UntrackBlockReason, UntrackScopeOption } from '@/shared/ipc/untrackFiles';
 type Translate = (de: string, en: string) => string;
 
 export function untrackScopeText(option: UntrackScopeOption, tr: Translate): string {
   switch (option.kind) {
     case 'file':
-      return tr(`Datei: ${option.value}`, `File: ${option.value}`);
+      return formatTranslated(tr, 'Datei: {0}', 'File: {0}', option.value);
     case 'directory':
-      return tr(`Ordner: ${option.value}/`, `Folder: ${option.value}/`);
+      return formatTranslated(tr, 'Ordner: {0}/', 'Folder: {0}/', option.value);
     case 'topDirectory':
-      return tr(`Oberster Ordner: ${option.value}/`, `Top-level folder: ${option.value}/`);
+      return formatTranslated(tr, 'Oberster Ordner: {0}/', 'Top-level folder: {0}/', option.value);
     case 'extension':
-      return tr(`Dateityp im gesamten Repository: *${option.value}`, `File type throughout the repository: *${option.value}`);
+      return formatTranslated(tr, 'Dateityp im gesamten Repository: *{0}', 'File type throughout the repository: *{0}', option.value);
   }
 }
 

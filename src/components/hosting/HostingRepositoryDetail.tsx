@@ -1,3 +1,5 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Download, ExternalLink, FolderGit2, GitFork, GitPullRequest, LayoutDashboard, Tag, Workflow } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -6,7 +8,6 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { hostingClient } from '@/services/hostingClient';
 import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { useGitStore } from '@/contexts/AppStateContext';
-import { useI18n } from '@/i18n';
 import type { HostedRepository, HostingCapabilities } from '@/types/hostingDtos';
 import { useHostingState, hostedRepositoryKey, providerLabels } from './hostingState';
 import { useHostingTask } from './useHostingTask';
@@ -32,6 +33,7 @@ export function HostingRepositoryDetail({
   localPaths?: string[];
   onActivateLocal?: (path: string) => void;
 }) {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const state = useHostingState();
@@ -105,7 +107,7 @@ export function HostingRepositoryDetail({
           )}
           {capabilities?.fork && (
             <Button icon={<GitFork size={14} />} disabled={task.busy} onClick={() => setForkOpen(true)}>
-              Fork
+              {uiText('Fork')}
             </Button>
           )}
         </div>

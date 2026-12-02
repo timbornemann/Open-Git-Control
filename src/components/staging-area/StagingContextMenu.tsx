@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { openSystemTools } from '@/app/state/systemToolsStore';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '@/i18n';
@@ -120,7 +121,7 @@ export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextM
                 }}
               >
                 <span className="ctx-menu-icon">LFS</span>
-                {tr(`Dateityp mit Git LFS verwalten (*${lfsState.extension})`, `Manage file type with Git LFS (*${lfsState.extension})`)}
+                {formatTranslated(tr, 'Dateityp mit Git LFS verwalten (*{0})', 'Manage file type with Git LFS (*{0})', lfsState.extension)}
               </button>
             )}
             {lfs.error && <div className="ctx-menu-header">{lfs.error}</div>}
@@ -231,7 +232,7 @@ export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextM
             data-tutorial="ignore-folder"
           >
             <span className="ctx-menu-icon">DIR</span>
-            {tr(`Ordner ignorieren (${contextDir}/)`, `Ignore folder (${contextDir}/)`)}
+            {formatTranslated(tr, 'Ordner ignorieren ({0}/)', 'Ignore folder ({0}/)', contextDir)}
           </button>
         )}
         {contextTopDir && contextTopDir !== contextDir && (
@@ -244,7 +245,7 @@ export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextM
             data-tutorial="ignore-parent"
           >
             <span className="ctx-menu-icon">TOP</span>
-            {tr(`Oberordner ignorieren (${contextTopDir}/)`, `Ignore top-level folder (${contextTopDir}/)`)}
+            {formatTranslated(tr, 'Oberordner ignorieren ({0}/)', 'Ignore top-level folder ({0}/)', contextTopDir)}
           </button>
         )}
         {contextExtPattern && (
@@ -257,7 +258,7 @@ export const StagingContextMenu: React.FC<StagingContextMenuProps> = ({ contextM
             data-tutorial="ignore-type"
           >
             <span className="ctx-menu-icon">EXT</span>
-            {tr(`Dateityp ignorieren (${contextExtPattern})`, `Ignore file type (${contextExtPattern})`)}
+            {formatTranslated(tr, 'Dateityp ignorieren ({0})', 'Ignore file type ({0})', contextExtPattern)}
           </button>
         )}
       </div>

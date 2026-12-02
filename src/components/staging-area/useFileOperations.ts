@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { FileEntry, GitStatusDetailed } from '@/utils/gitParsing';
 import type { GitCommandNameDto, WorkingTreeStatsDto } from '@/types/gitDtos';
@@ -393,11 +394,8 @@ export const useFileOperations = ({
           request.staging === 'none'
             ? tr('LFS-Regel hinzugefügt; Staging unverändert', 'LFS rule added; staging unchanged')
             : request.staging === 'matching'
-              ? tr(
-                  `${result.data?.stagedFiles ?? 0} passende Dateien mit Git LFS gestagt`,
-                  `Staged ${result.data?.stagedFiles ?? 0} matching files with Git LFS`,
-                )
-              : tr(`${basename(request.path)} mit Git LFS gestagt`, `Staged ${basename(request.path)} with Git LFS`);
+              ? formatTranslated(tr, '{0} passende Dateien mit Git LFS gestagt', 'Staged {0} matching files with Git LFS', result.data?.stagedFiles ?? 0)
+              : formatTranslated(tr, '{0} mit Git LFS gestagt', 'Staged {0} with Git LFS', basename(request.path));
         setToast({ msg: message, isError: false });
         onRepoChanged?.();
         await refresh();
@@ -467,7 +465,7 @@ export const useFileOperations = ({
         consequences: t('generated.components.staging_area.usefileoperations.discarded_lines_cannot_be_restored_from_git_d40dd8f1'),
         confirmLabel: t('generated.components.staging_area.conflictresolverpanel.discard_changes_b80ac3bd'),
         onConfirm: async () => {
-          await git(['checkout', '--', f], tr(`${basename(f)} verworfen`, `Discarded ${basename(f)}`), true);
+          await git(['checkout', '--', f], formatTranslated(tr, '{0} verworfen', 'Discarded {0}', basename(f)), true);
         },
       });
     },
@@ -542,7 +540,7 @@ export const useFileOperations = ({
         consequences: t('generated.components.staging_area.usefileoperations.the_file_cannot_be_restored_without_backup_afterwards_cb997723'),
         confirmLabel: t('generated.components.staging_area.usefileoperations.delete_file_67f7198d'),
         onConfirm: async () => {
-          await git(['clean', '-f', '--', f], tr(`${basename(f)} geloescht`, `Deleted ${basename(f)}`), true);
+          await git(['clean', '-f', '--', f], formatTranslated(tr, '{0} geloescht', 'Deleted {0}', basename(f)), true);
         },
       });
     },
@@ -575,7 +573,7 @@ export const useFileOperations = ({
         onSubmit: async (values) => {
           const msg = (values.message || '').trim();
           const args = ['stash', 'push', ...(section === 'untracked' ? ['--include-untracked'] : []), ...(msg ? ['-m', msg] : []), '--', filePath];
-          const ok = await git(args, tr(`${basename(filePath)} gestasht`, `Stashed ${basename(filePath)}`), true);
+          const ok = await git(args, formatTranslated(tr, '{0} gestasht', 'Stashed {0}', basename(filePath)), true);
           if (ok) onStashChanged?.();
         },
       });

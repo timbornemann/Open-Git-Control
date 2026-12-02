@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useRef, useState } from 'react';
 import { useGitStore, useUIStore } from '@/contexts/AppStateContext';
 import { useRepositoryActivity } from '@/hooks/useRepositoryActivity';
@@ -50,7 +51,7 @@ export function RepositoryActivityRail() {
           const countLabel =
             entry.changeCount === 1
               ? tr('1 geänderte Datei', '1 changed file')
-              : tr(`${entry.changeCount} geänderte Dateien`, `${entry.changeCount} changed files`);
+              : formatTranslated(tr, '{0} geänderte Dateien', '{0} changed files', entry.changeCount);
           const title = `${entry.name}\n${entry.path}\n${countLabel}${entry.failed ? `\n${tr('Aktualisierung fehlgeschlagen. Letzter Stand:', 'Refresh failed. Last checked:')} ${new Date(entry.checkedAt).toLocaleString(locale)}` : ''}`;
           return (
             <button

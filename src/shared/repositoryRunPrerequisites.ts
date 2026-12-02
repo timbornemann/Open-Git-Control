@@ -1,3 +1,4 @@
+import { formatTranslated } from './formatTranslated';
 import { getRunPlatformCommand, type RepositoryRunPlatform, type RepositoryRunShell, type RepositoryRunStepDto } from '../types/repositoryRun';
 
 export const RUN_PROGRAM_LABELS = {
@@ -76,13 +77,17 @@ export function describeRunPrerequisiteError(error: string, tr: (de: string, en:
     };
     const labels = (programs: RepositoryRunProgram[]) => programs.map((program) => RUN_PROGRAM_LABELS[program]).join(', ');
     return missing.length
-      ? tr(
-          `Benötigte Programme fehlen: ${labels(missing)}. Installiere sie oder passe den Befehl an und prüfe erneut. Es wurde kein Schritt gestartet.`,
-          `Required programs are missing: ${labels(missing)}. Install them or adjust the command and check again. No steps were started.`,
+      ? formatTranslated(
+          tr,
+          'Benötigte Programme fehlen: {0}. Installiere sie oder passe den Befehl an und prüfe erneut. Es wurde kein Schritt gestartet.',
+          'Required programs are missing: {0}. Install them or adjust the command and check again. No steps were started.',
+          labels(missing),
         )
-      : tr(
-          `Die Verfügbarkeit von ${labels(unknown)} konnte nicht geprüft werden. Prüfe erneut, bevor du startest. Es wurde kein Schritt gestartet.`,
-          `Availability of ${labels(unknown)} could not be checked. Check again before starting. No steps were started.`,
+      : formatTranslated(
+          tr,
+          'Die Verfügbarkeit von {0} konnte nicht geprüft werden. Prüfe erneut, bevor du startest. Es wurde kein Schritt gestartet.',
+          'Availability of {0} could not be checked. Check again before starting. No steps were started.',
+          labels(unknown),
         );
   } catch {
     return null;

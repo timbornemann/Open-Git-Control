@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import type { ConfirmDialogState, InputDialogState } from '@/components/layout/layoutTypes';
 import type { CatalogTranslateFn, TranslateFn } from '@/i18n';
 import { gitClient, type GitCommandArgs } from '@/services/gitClient';
@@ -61,7 +62,7 @@ export const buildCommitRefMenuActions = ({
       checkoutCandidates.push({
         label: normalizedTarget,
         args: gitClient.buildCheckoutBranchArgs(normalizedTarget),
-        successMessage: tr(`Branch "${normalizedTarget}" ausgecheckt.`, `Checked out branch "${normalizedTarget}".`),
+        successMessage: formatTranslated(tr, 'Branch "{0}" ausgecheckt.', 'Checked out branch "{0}".', normalizedTarget),
       });
       continue;
     }
@@ -75,7 +76,7 @@ export const buildCommitRefMenuActions = ({
           checkoutCandidates.push({
             label: parsedRemote.localBranchName,
             args: gitClient.buildCheckoutBranchArgs(parsedRemote.localBranchName),
-            successMessage: tr(`Branch "${parsedRemote.localBranchName}" ausgecheckt.`, `Checked out branch "${parsedRemote.localBranchName}".`),
+            successMessage: formatTranslated(tr, 'Branch "{0}" ausgecheckt.', 'Checked out branch "{0}".', parsedRemote.localBranchName),
           });
         }
         continue;
@@ -87,9 +88,12 @@ export const buildCommitRefMenuActions = ({
       checkoutCandidates.push({
         label: parsedRemote.remoteRef,
         args: gitClient.buildCheckoutRemoteBranchArgs(parsedRemote.remoteRef),
-        successMessage: tr(
-          `Tracking-Branch "${parsedRemote.localBranchName}" aus "${parsedRemote.remoteRef}" ausgecheckt.`,
-          `Checked out tracking branch "${parsedRemote.localBranchName}" from "${parsedRemote.remoteRef}".`,
+        successMessage: formatTranslated(
+          tr,
+          'Tracking-Branch "{0}" aus "{1}" ausgecheckt.',
+          'Checked out tracking branch "{0}" from "{1}".',
+          parsedRemote.localBranchName,
+          parsedRemote.remoteRef,
         ),
       });
       continue;
@@ -101,12 +105,12 @@ export const buildCommitRefMenuActions = ({
     checkoutCandidates.push({
       label: normalizedTarget,
       args: gitClient.buildCheckoutBranchArgs(normalizedTarget),
-      successMessage: tr(`Branch "${normalizedTarget}" ausgecheckt.`, `Checked out branch "${normalizedTarget}".`),
+      successMessage: formatTranslated(tr, 'Branch "{0}" ausgecheckt.', 'Checked out branch "{0}".', normalizedTarget),
     });
   }
 
   const checkoutRefActions: MenuAction[] = checkoutCandidates.map((candidate) => ({
-    label: tr(`Branch auschecken: ${candidate.label}`, `Check out branch: ${candidate.label}`),
+    label: formatTranslated(tr, 'Branch auschecken: {0}', 'Check out branch: {0}', candidate.label),
     description: candidate.args.includes('--track')
       ? tr(
           'Legt einen lokalen Branch zu diesem Remote-Branch an und wechselt dorthin. Der lokale Branch verfolgt die Änderungen auf dem Remote.',
@@ -122,7 +126,7 @@ export const buildCommitRefMenuActions = ({
   return [
     ...checkoutRefActions,
     {
-      label: tr(`Neuen Branch von ${shortHash} erstellen...`, `Create new branch from ${shortHash}...`),
+      label: formatTranslated(tr, 'Neuen Branch von {0} erstellen...', 'Create new branch from {0}...', shortHash),
       description: tr('Erstellt einen neuen Branch an diesem Commit und wechselt direkt dorthin.', 'Creates a new branch at this commit and switches to it.'),
       icon: 'NB',
       action: () => {
@@ -157,7 +161,7 @@ export const buildCommitRefMenuActions = ({
             if (!name) return;
             await runGitAction(
               gitClient.buildCreateBranchArgs(name, hash),
-              tr(`Branch "${name}" aus ${shortHash} ausgecheckt.`, `Checked out branch "${name}" from ${shortHash}.`),
+              formatTranslated(tr, 'Branch "{0}" aus {1} ausgecheckt.', 'Checked out branch "{0}" from {1}.', name, shortHash),
             );
           },
         });
@@ -191,7 +195,7 @@ export const buildCommitRefMenuActions = ({
           onConfirm: async () => {
             await runGitAction(
               gitClient.buildCheckoutRefArgs(hash),
-              tr(`Checkout zu ${shortHash} (detached HEAD) erfolgreich.`, `Successfully checked out ${shortHash} (detached HEAD).`),
+              formatTranslated(tr, 'Checkout zu {0} (detached HEAD) erfolgreich.', 'Successfully checked out {0} (detached HEAD).', shortHash),
             );
           },
         });
@@ -220,7 +224,7 @@ export const buildCommitRefMenuActions = ({
           onSubmit: async (values) => {
             const name = (values.name || '').trim();
             if (!name) return;
-            await runGitAction(gitClient.buildCreateBranchArgs(name, hash), tr(`Branch "${name}" erstellt.`, `Created branch "${name}".`));
+            await runGitAction(gitClient.buildCreateBranchArgs(name, hash), formatTranslated(tr, 'Branch "{0}" erstellt.', 'Created branch "{0}".', name));
           },
         });
       },
@@ -261,9 +265,12 @@ export const buildCommitRefMenuActions = ({
             if (!name) return;
             const msg = (values.message || '').trim();
             if (msg) {
-              await runGitAction(gitClient.buildCreateTagArgs(name, { message: msg, target: hash }), tr(`Tag "${name}" erstellt.`, `Created tag "${name}".`));
+              await runGitAction(
+                gitClient.buildCreateTagArgs(name, { message: msg, target: hash }),
+                formatTranslated(tr, 'Tag "{0}" erstellt.', 'Created tag "{0}".', name),
+              );
             } else {
-              await runGitAction(gitClient.buildCreateTagArgs(name, { target: hash }), tr(`Tag "${name}" erstellt.`, `Created tag "${name}".`));
+              await runGitAction(gitClient.buildCreateTagArgs(name, { target: hash }), formatTranslated(tr, 'Tag "{0}" erstellt.', 'Created tag "{0}".', name));
             }
           },
         });

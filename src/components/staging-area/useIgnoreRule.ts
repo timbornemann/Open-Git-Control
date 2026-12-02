@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback, useRef } from 'react';
 import type { CatalogTranslateFn, TranslateFn } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
@@ -51,8 +52,8 @@ export const useIgnoreRule = ({ repoPath, setToast, tr, t, onRepoChanged, refres
         if (activeRepoRef.current !== repoAtStart) return;
         setToast({
           msg: result.added
-            ? tr(`Ignore-Regel hinzugefuegt: ${normalizedPattern}`, `Added ignore rule: ${normalizedPattern}`)
-            : tr(`Regel existiert bereits: ${normalizedPattern}`, `Rule already exists: ${normalizedPattern}`),
+            ? formatTranslated(tr, 'Ignore-Regel hinzugefuegt: {0}', 'Added ignore rule: {0}', normalizedPattern)
+            : formatTranslated(tr, 'Regel existiert bereits: {0}', 'Rule already exists: {0}', normalizedPattern),
           isError: false,
         });
         if (onRepoChanged) onRepoChanged();

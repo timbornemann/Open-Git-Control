@@ -1,17 +1,21 @@
-import type { AppLanguage } from '@/i18nCore';
+import { formatTranslated } from '@/shared/formatTranslated';
+import { trByLanguage, type AppLanguage } from '@/i18nCore';
 import type { RepositoryRunStateDto } from '@/types/repositoryRun';
 import { normalizeTerminalText } from '@/shared/terminalText';
 import { cleanRepositoryRunLines } from './repositoryRunMessages';
 import type { RepositoryRunProblem } from './repositoryRunOutput';
 
 export function getRepositoryRunProblemHint(problem: RepositoryRunProblem, language: AppLanguage): string {
-  const tr = (de: string, en: string) => (language === 'de' ? de : en);
+  const tr = (de: string, en: string) => trByLanguage(language, de, en);
   const port = problem.message.match(/\bport\s+(\d+)/i)?.[1];
   switch (problem.hint) {
     case 'port-in-use':
-      return tr(
-        `Beende den anderen Entwicklungsserver${port ? ` auf Port ${port}` : ''} oder wähle in deiner Projektkonfiguration einen freien Port.`,
-        `Stop the other development server${port ? ` on port ${port}` : ''} or choose a free port in your project configuration.`,
+      return formatTranslated(
+        tr,
+        'Beende den anderen Entwicklungsserver{1} oder wähle in deiner Projektkonfiguration einen freien Port.',
+        'Stop the other development server{0} or choose a free port in your project configuration.',
+        port ? ` on port ${port}` : '',
+        port ? ` auf Port ${port}` : '',
       );
     case 'engine-mismatch':
       return tr(
@@ -35,7 +39,7 @@ export function getRepositoryRunProblemHint(problem: RepositoryRunProblem, langu
 
 /** Copy the complete available diagnostic and step output without the planner draft's field limits. */
 export function buildRepositoryRunBugInfo(run: RepositoryRunStateDto, problem: RepositoryRunProblem, language: AppLanguage): string {
-  const tr = (de: string, en: string) => (language === 'de' ? de : en);
+  const tr = (de: string, en: string) => trByLanguage(language, de, en);
   const stepIndex = problem.stepIndex ?? run.output.find((line) => line.sequence === problem.sequence)?.stepIndex;
   const step = stepIndex === undefined ? undefined : run.steps[stepIndex];
   const location = problem.file

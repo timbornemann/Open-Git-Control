@@ -1,6 +1,8 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
+import { formatTranslated } from '@/shared/formatTranslated';
 import React from 'react';
 import { ChevronDown, Play, Square } from 'lucide-react';
-import { useI18n } from '@/i18n';
 import { REPOSITORY_RUN_ACTION_IDS, type RepositoryRunActionId, type RepositoryRunConfigStateDto, type RepositoryRunStateDto } from '@/types/repositoryRun';
 import { RUN_PROGRAM_LABELS, getRepositoryRunPrerequisiteIssues } from '@/shared/repositoryRunPrerequisites';
 
@@ -96,9 +98,11 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
               {!configured
                 ? tr('Noch nicht konfiguriert', 'Not configured yet')
                 : missing.length
-                  ? tr(
-                      `Fehlt: ${missing.map((program) => RUN_PROGRAM_LABELS[program]).join(', ')} · beim Start erneut prüfen`,
-                      `Missing: ${missing.map((program) => RUN_PROGRAM_LABELS[program]).join(', ')} · recheck on start`,
+                  ? formatTranslated(
+                      tr,
+                      'Fehlt: {0} · beim Start erneut prüfen',
+                      'Missing: {0} · recheck on start',
+                      missing.map((program) => RUN_PROGRAM_LABELS[program]).join(', '),
                     )
                   : unknown.length
                     ? tr('Benötigte Programme beim Start erneut prüfen', 'Recheck required programs on start')
@@ -134,6 +138,7 @@ export const RepositoryRunMenu: React.FC<Props> = ({
   onOpenConsole,
   onOpenSettings,
 }) => {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   const isRunning = repositoryRun?.status === 'running';
   const resultStatus = hasUnreadResult ? repositoryRun?.status : null;
@@ -157,7 +162,7 @@ export const RepositoryRunMenu: React.FC<Props> = ({
         }
       >
         <Play size={16} className={isRunning ? 'spin' : ''} />
-        <span className="topbar-action-label">Run</span>
+        <span className="topbar-action-label">{uiText('Run')}</span>
       </button>
       <button
         className="icon-btn topbar-action-btn topbar-split-toggle"

@@ -1,3 +1,4 @@
+import type { AppLanguage } from '../src/shared/appLanguage';
 import type { GitService } from './GitService';
 import { gitService } from './GitService';
 import type { AiProvider, AppSettings } from './settings';
@@ -77,7 +78,7 @@ export class AiService {
       lastReleaseTag?: string | null;
       commits: ReleaseCommitInput[];
       repositoryHtmlUrl?: string | null;
-      language: 'de' | 'en';
+      language: AppLanguage;
       versionBump: ReleaseVersionBump;
       hints?: string[];
       projectInstructions?: string;

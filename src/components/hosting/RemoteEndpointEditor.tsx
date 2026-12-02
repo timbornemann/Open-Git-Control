@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useEffect, useRef, useState } from 'react';
 import { Check, Network, Pencil, Plus, Trash2, Wifi } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -70,7 +71,7 @@ export function RemoteEndpointEditor(props: Props) {
           <button
             key={remote.name}
             className="ui-button remote-configuration__remote-choice"
-            aria-label={tr(`Remote ${remote.name} bearbeiten`, `Edit remote ${remote.name}`)}
+            aria-label={formatTranslated(tr, 'Remote {0} bearbeiten', 'Edit remote {0}', remote.name)}
             aria-pressed={selected?.name === remote.name}
             disabled={task.busy}
             onClick={() => {
@@ -196,7 +197,7 @@ export function RemoteEndpointEditor(props: Props) {
             </header>
             {removal === remote.name && (
               <div className="remote-configuration__confirmation" role="group" aria-label={tr('Entfernen bestätigen', 'Confirm removal')}>
-                <strong>{tr(`Remote „${remote.name}“ entfernen?`, `Remove remote “${remote.name}”?`)}</strong>
+                <strong>{formatTranslated(tr, 'Remote „{0}“ entfernen?', 'Remove remote “{0}”?', remote.name)}</strong>
                 <p>
                   {tr(
                     'Nur diese lokale Verbindung und ihre Tracking-Verweise werden entfernt. Deine Dateien und das Repository auf dem Server bleiben erhalten.',

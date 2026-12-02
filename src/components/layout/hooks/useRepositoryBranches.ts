@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCachedResult } from '@/data/resourceHooks';
 import { resourceKey, withReadPriority } from '@/data/clientCache';
 import type { IpcResult } from '@/types/ipc';
@@ -162,9 +163,14 @@ export const useRepositoryBranches = ({
     }
 
     setIsCreatingBranch(false);
-    const created = await runGitCommand(gitClient.buildCreateBranchArgs(name), tr(`Branch "${name}" erstellt.`, `Created branch "${name}".`), undefined, {
-      expectedRepoPath: repoAtStart,
-    });
+    const created = await runGitCommand(
+      gitClient.buildCreateBranchArgs(name),
+      formatTranslated(tr, 'Branch "{0}" erstellt.', 'Created branch "{0}".', name),
+      undefined,
+      {
+        expectedRepoPath: repoAtStart,
+      },
+    );
     if (!created || activeRepoRef.current !== repoAtStart) return;
     try {
       const snapshot = await transferClient.request('getRemotes', { repoPath: repoAtStart });
@@ -173,7 +179,7 @@ export const useRepositoryBranches = ({
         setConfirmDialog({
           variant: 'confirm',
           title: tr('Branch veröffentlichen', 'Publish branch'),
-          message: tr(`Branch „${name}“ wurde lokal erstellt. Jetzt veröffentlichen?`, `Branch "${name}" was created locally. Publish it now?`),
+          message: formatTranslated(tr, 'Branch „{0}“ wurde lokal erstellt. Jetzt veröffentlichen?', 'Branch "{0}" was created locally. Publish it now?', name),
           contextItems: [{ label: 'Branch', value: name }],
           irreversible: false,
           consequences: tr(
@@ -194,9 +200,11 @@ export const useRepositoryBranches = ({
   const handleDeleteBranch = async (branchName: string) => {
     const repoAtStart = activeRepo;
     if (!repoAtStart) return;
-    const protectedMessage = tr(
-      `Der Hauptbranch „${branchName}“ ist vor dem lokalen Löschen geschützt.`,
-      `The primary branch "${branchName}" is protected from local deletion.`,
+    const protectedMessage = formatTranslated(
+      tr,
+      'Der Hauptbranch „{0}“ ist vor dem lokalen Löschen geschützt.',
+      'The primary branch "{0}" is protected from local deletion.',
+      branchName,
     );
     if (isPrimaryBranchName(branchName) || protectedBranchNames.has(branchName)) {
       setGitActionToast({ msg: protectedMessage, isError: false });
@@ -216,7 +224,7 @@ export const useRepositoryBranches = ({
           if (activeRepoRef.current !== repoAtStart) return;
           if (result.success) {
             setGitActionToast({
-              msg: tr(`Branch "${branchName}" gelöscht.`, `Deleted branch "${branchName}".`),
+              msg: formatTranslated(tr, 'Branch "{0}" gelöscht.', 'Deleted branch "{0}".', branchName),
               isError: false,
             });
             triggerRefresh();
@@ -238,7 +246,7 @@ export const useRepositoryBranches = ({
                 onForceDelete: async () => {
                   await runGitCommand(
                     gitClient.buildDeleteBranchArgs(branchName, { force: true }),
-                    tr(`Branch "${branchName}" force-gelöscht.`, `Force-deleted branch "${branchName}".`),
+                    formatTranslated(tr, 'Branch "{0}" force-gelöscht.', 'Force-deleted branch "{0}".', branchName),
                     undefined,
                     { expectedRepoPath: repoAtStart },
                   );
@@ -249,7 +257,8 @@ export const useRepositoryBranches = ({
           }
 
           setGitActionToast({
-            msg: compactGitError(result.error) || tr(`Branch "${branchName}" konnte nicht gelöscht werden.`, `Could not delete branch "${branchName}".`),
+            msg:
+              compactGitError(result.error) || formatTranslated(tr, 'Branch "{0}" konnte nicht gelöscht werden.', 'Could not delete branch "{0}".', branchName),
             isError: true,
           });
         },
@@ -268,7 +277,7 @@ export const useRepositoryBranches = ({
         onRename: async (newName) => {
           await runGitCommand(
             gitClient.buildRenameBranchArgs(oldName, newName),
-            tr(`Branch umbenannt: "${oldName}" -> "${newName}".`, `Renamed branch: "${oldName}" -> "${newName}".`),
+            formatTranslated(tr, 'Branch umbenannt: "{0}" -> "{1}".', 'Renamed branch: "{0}" -> "{1}".', oldName, newName),
             undefined,
             { expectedRepoPath: repoAtStart },
           );

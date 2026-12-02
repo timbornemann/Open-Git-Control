@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, RefreshCw, Shield, AlertTriangle } from 'lucide-react';
 import { DialogFrame } from '@/components/DialogFrame';
@@ -60,7 +61,7 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
           ? tr('Fertig', 'Done')
           : forced.length && !forceReview
             ? tr('Auswahl prüfen …', 'Review selection …')
-            : tr(`${localCount} lokal und ${serverCount} auf Servern löschen`, `Delete ${localCount} local and ${serverCount} server branches`)
+            : formatTranslated(tr, '{0} lokal und {1} auf Servern löschen', 'Delete {0} local and {1} server branches', localCount, serverCount)
       }
       cancelLabel={
         model.cancelling
@@ -107,9 +108,11 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
           <>
             <p role="status" className="branch-cleanup-summary">
               <CheckCircle2 size={18} />
-              {tr(
-                `${result.outcomes.filter((outcome) => outcome.status === 'deleted').length} Branches gelöscht.`,
-                `${result.outcomes.filter((outcome) => outcome.status === 'deleted').length} branches deleted.`,
+              {formatTranslated(
+                tr,
+                '{0} Branches gelöscht.',
+                '{0} branches deleted.',
+                result.outcomes.filter((outcome) => outcome.status === 'deleted').length,
               )}
               {result.cancelled && ` ${branchCleanupMessage('cancelled', tr)}`}
             </p>
@@ -147,7 +150,7 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
                 <li key={candidate.id}>
                   <strong>{candidate.name}</strong> · {candidate.kind === 'local' ? tr('Lokal', 'Local') : candidate.endpoint}
                   {' · '}
-                  {tr(`${candidate.unmergedCommitCount ?? '?'} nicht übernommene Commits`, `${candidate.unmergedCommitCount ?? '?'} unmerged commits`)}
+                  {formatTranslated(tr, '{0} nicht übernommene Commits', '{0} unmerged commits', candidate.unmergedCommitCount ?? '?')}
                 </li>
               ))}
             </ul>
@@ -206,7 +209,7 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
                 </details>
               )}
               <p className="branch-cleanup-summary">
-                {tr(`${localCount} lokale und ${serverCount} Server-Branches ausgewählt.`, `${localCount} local and ${serverCount} server branches selected.`)}
+                {formatTranslated(tr, '{0} lokale und {1} Server-Branches ausgewählt.', '{0} local and {1} server branches selected.', localCount, serverCount)}
               </p>
               <BranchCleanupGroups
                 inspection={inspection}

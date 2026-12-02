@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useEffect, useRef, useState } from 'react';
 import { ActionRequirement } from '@/components/ui/ActionRequirement';
 import { useI18n } from '@/i18n';
@@ -98,7 +99,7 @@ export function RemoteConfigurationSelection({ snapshot, preferences, pullConfig
           </label>
           {selected.map((name) => (
             <label key={name}>
-              {tr(`Push-Branch auf ${name}`, `Push branch on ${name}`)}
+              {formatTranslated(tr, 'Push-Branch auf {0}', 'Push branch on {0}', name)}
               <input
                 className="ui-field ui-field--sm"
                 disabled={disabled || !mappingBranch}

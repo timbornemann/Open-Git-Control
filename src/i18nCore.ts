@@ -1,7 +1,12 @@
 import deCatalog from './locales/de.json';
 import enCatalog from './locales/en.json';
 
-export type AppLanguage = 'de' | 'en';
+import zhCatalog from './locales/zh-CN.json';
+import zhInline from './locales/zh-CN.inline.json';
+import { getLocale, type AppLanguage } from './shared/appLanguage';
+export { getLocale, type AppLanguage } from './shared/appLanguage';
+
+const chineseMessages: Readonly<Record<string, string>> = zhInline;
 export type TranslationVariables = Record<string, string | number | boolean | null | undefined>;
 
 export type TranslateFn = (deText: string, enText: string) => string;
@@ -19,14 +24,13 @@ const DEFAULT_LANGUAGE: AppLanguage = 'en';
 const catalogs: Record<AppLanguage, TranslationCatalog> = {
   de: deCatalog,
   en: enCatalog,
-};
-
-export const getLocale = (language: AppLanguage): string => {
-  return language === 'en' ? 'en-US' : 'de-DE';
+  'zh-CN': zhCatalog,
 };
 
 export const trByLanguage = (language: AppLanguage, deText: string, enText: string): string => {
-  return language === 'en' ? enText : deText;
+  if (language === 'de') return deText;
+  if (language === 'zh-CN' && Object.prototype.hasOwnProperty.call(chineseMessages, enText)) return chineseMessages[enText];
+  return enText;
 };
 
 const lookupCatalogValue = (catalog: TranslationCatalog, key: string): string | null => {

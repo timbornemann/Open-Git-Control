@@ -22,7 +22,18 @@ fn main() {
                 .any(|flag| arg == *flag)
             });
             if !silent {
-                let _ = rfd::MessageDialog::new().set_title("Open-Git-Control Recovery").set_description(format!("Recovery could not start / Wiederherstellung konnte nicht starten.\n\n{error:#}")).set_level(rfd::MessageLevel::Error).show();
+                let options = cli::Options::parse(std::env::args_os().skip(1)).ok();
+                let message = match gui::language_code(options.and_then(|options| options.language))
+                {
+                    "de" => "Wiederherstellung konnte nicht starten.",
+                    "zh-CN" => "无法启动恢复工具。",
+                    _ => "Recovery could not start.",
+                };
+                let _ = rfd::MessageDialog::new()
+                    .set_title("Open-Git-Control Recovery")
+                    .set_description(format!("{message}\n\n{error:#}"))
+                    .set_level(rfd::MessageLevel::Error)
+                    .show();
             }
         }
         std::process::exit(1);
@@ -45,7 +56,7 @@ fn run() -> Result<()> {
     }
     if options.smoke_test {
         #[cfg(feature = "gui")]
-        return gui::smoke();
+        return gui::smoke(options.language);
         #[cfg(not(feature = "gui"))]
         anyhow::bail!("The graphical interface was not compiled.");
     }

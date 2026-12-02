@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { NotificationMessage } from '@/types/notifications';
 import { useOptionalNotifications } from '@/contexts/NotificationContext';
@@ -287,8 +288,8 @@ export const useAiCommit = ({ repoPath, status, setToast, refresh, onRepoChanged
         });
       } else {
         const list = commits.map((commit) => `${commit.hash} ${commit.subject}`).join(' | ');
-        const extra = warnings.length > 0 ? tr(` | Hinweise: ${warnings.length}`, ` | Warnings: ${warnings.length}`) : '';
-        setToast({ msg: tr(`KI Commit(s): ${list}${extra}`, `AI commit(s): ${list}${extra}`), isError: false });
+        const extra = warnings.length > 0 ? formatTranslated(tr, ' | Hinweise: {0}', ' | Warnings: {0}', warnings.length) : '';
+        setToast({ msg: formatTranslated(tr, 'KI Commit(s): {0}{1}', 'AI commit(s): {0}{1}', list, extra), isError: false });
       }
 
       if (diagnostics.length > 0) {

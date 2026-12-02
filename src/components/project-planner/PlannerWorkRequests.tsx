@@ -1,3 +1,4 @@
+import { useSourceText } from '@/hooks/useSourceText';
 import { useI18n } from '@/i18n';
 import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { plannerWorkReferenceKey } from '@/shared/plannerWork';
@@ -17,13 +18,14 @@ export function PlannerWorkRequests({
   onAttach(reference: PlannerChangeRequestReference): void;
   onDetach(id: string): void;
 }) {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const candidates = details?.requests.filter((entry) => !references.some((ref) => plannerWorkReferenceKey(ref) === plannerWorkReferenceKey(entry))) || [];
   const labels = { open: tr('offen', 'open'), closed: tr('geschlossen', 'closed'), merged: tr('zusammengeführt', 'merged') };
   return (
     <>
-      <h4>Pull / Merge Requests</h4>
+      <h4>{uiText('Pull / Merge Requests')}</h4>
       <ul>
         {references.map((reference) => {
           const checked = details?.requests.find((entry) => plannerWorkReferenceKey(entry) === plannerWorkReferenceKey(reference));

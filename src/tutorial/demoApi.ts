@@ -1,5 +1,5 @@
+import { tutorialFixtureLanguage, type TutorialLaunchContext, type TutorialStep } from '@/shared/tutorial/types';
 import type { ElectronAPI, ElectronFlatAPI } from '@/shared/ipc/contracts/electronApi';
-import type { TutorialLaunchContext, TutorialStep } from '@/shared/tutorial/types';
 import { DemoRepository, unavailable } from './demoRepository';
 import { createDemoGitApi } from './demoGitApi';
 import { createDemoSystemApi } from './demoSystemApi';
@@ -16,7 +16,7 @@ import { createDemoRebaseApi } from './demoRebaseApi';
 /** One facade per checkpoint. Nothing ever falls through to a native API. */
 export function createDemoApi(context: TutorialLaunchContext, step: TutorialStep) {
   const repo = new DemoRepository();
-  repo.reset(step, context.language);
+  repo.reset(step, tutorialFixtureLanguage(context.language));
   const settingsContext = step.prepare?.commit?.signoff ? { ...context, practiceSignoff: true } : context;
   const catalog = createDemoRepositoryApi(repo, step);
   const methods: Partial<ElectronFlatAPI> = {

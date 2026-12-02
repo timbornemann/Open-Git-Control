@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { requestSecretScanAllowlistEditor } from '@/components/repository-security/secretScanAllowlistNavigation';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useGitStore, useSettingsStore, useUIStore, useWorkflowStore } from '@/contexts/AppStateContext';
@@ -107,9 +108,11 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
                 target.localExists
                   ? gitWorkflowCommands.checkoutBranch(target.name)
                   : gitWorkflowCommands.createBranchFromRef(target.name, `refs/remotes/${remote}/${target.name}`),
-                tr(
-                  `Zu ${target.name} gewechselt. Führe dort Pull aus, um den Branch zu aktualisieren.`,
-                  `Switched to ${target.name}. Pull there to update the branch.`,
+                formatTranslated(
+                  tr,
+                  'Zu {0} gewechselt. Führe dort Pull aus, um den Branch zu aktualisieren.',
+                  'Switched to {0}. Pull there to update the branch.',
+                  target.name,
                 ),
                 tr('Branch wird gewechselt …', 'Switching branch …'),
                 { expectedRepoPath: path },

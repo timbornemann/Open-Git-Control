@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import type { RemoteTransferProgressDto } from '@/types/remoteTransferProgress';
 import type { NotificationMessage } from '@/types/notifications';
 
@@ -8,7 +9,7 @@ export function remoteTransferProgressNotification(
   const { phase, remote } = transfer;
   if (phase === 'publishing')
     return {
-      msg: tr(`Git-Push · ${remote}`, `Git push · ${remote}`),
+      msg: formatTranslated(tr, 'Git-Push · {0}', 'Git push · {0}', remote),
       detail: tr(
         'Commits und Branches werden veröffentlicht. Warte auf die Bestätigung des Servers …',
         'Publishing commits and branches. Waiting for the server to confirm …',
@@ -25,16 +26,19 @@ export function remoteTransferProgressNotification(
   const value = hasBytes && phase === 'lfs-upload' ? Math.min(99, Math.max(0, Math.floor((transfer.processedBytes! / transfer.totalBytes!) * 100))) : null;
   const objects =
     transfer.totalObjects !== undefined && transfer.processedObjects !== undefined
-      ? tr(
-          `${count(transfer.processedObjects)} / ${count(transfer.totalObjects)} LFS-Objekte verarbeitet`,
-          `${count(transfer.processedObjects)} / ${count(transfer.totalObjects)} LFS objects processed`,
+      ? formatTranslated(
+          tr,
+          '{0} / {1} LFS-Objekte verarbeitet',
+          '{0} / {1} LFS objects processed',
+          count(transfer.processedObjects),
+          count(transfer.totalObjects),
         )
       : undefined;
   return {
     msg:
       phase === 'lfs-finalizing'
-        ? tr(`LFS wird abgeschlossen · ${remote}`, `Finalizing LFS · ${remote}`)
-        : tr(`LFS-Upload · ${remote}`, `LFS upload · ${remote}`),
+        ? formatTranslated(tr, 'LFS wird abgeschlossen · {0}', 'Finalizing LFS · {0}', remote)
+        : formatTranslated(tr, 'LFS-Upload · {0}', 'LFS upload · {0}', remote),
     detail: [
       objects,
       hasBytes && phase === 'lfs-upload'

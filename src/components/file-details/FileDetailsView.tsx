@@ -1,9 +1,10 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import { useLayoutEffect, useRef, type ComponentProps } from 'react';
 import { Copy, ExternalLink, FileCode, FolderOpen, History, List, X } from 'lucide-react';
 import { BlamePanel } from '@/components/file-details/BlamePanel';
 import { FileHistoryPanel } from '@/components/file-details/FileHistoryPanel';
 import { useAppToast } from '@/hooks/useAppToast';
-import { useI18n } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
 import type { RepositoryPathOpenActionDto } from '@/shared/ipc/contracts/git';
 import { copyTextToClipboard } from '@/utils/clipboard';
@@ -39,6 +40,7 @@ export function FileDetailsView({
   onSelectCommit,
   onClose,
 }: Props) {
+  const uiText = useSourceText();
   const { t, tr } = useI18n();
   const showToast = useAppToast();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -169,7 +171,7 @@ export function FileDetailsView({
             onClick={() => setActiveTab('blame')}
           >
             <List size={14} aria-hidden="true" />
-            Blame
+            {uiText('Blame')}
           </button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { freshRead } from '@/data/clientCache';
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
@@ -169,7 +170,14 @@ export const useInitialCommitRecoveryWorkflow = ({
             value:
               changedFiles === null
                 ? t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.status_could_not_be_read_69bd4231')
-                : tr(`${changedFiles} Datei${changedFiles === 1 ? '' : 'en'} betroffen`, `${changedFiles} file${changedFiles === 1 ? '' : 's'} affected`),
+                : formatTranslated(
+                    tr,
+                    '{0} Datei{2} betroffen',
+                    '{0} file{1} affected',
+                    changedFiles,
+                    changedFiles === 1 ? '' : 's',
+                    changedFiles === 1 ? '' : 'en',
+                  ),
           },
           {
             label: t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.automatic_step_54ebc5e4'),

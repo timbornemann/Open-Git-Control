@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, AlertTriangle, Check, ChevronsDown, Info, Terminal } from 'lucide-react';
 import { useI18n } from '@/i18n';
@@ -131,7 +132,7 @@ export function RepositoryRunOutputPane({ lines, entries, focusSequence, repoPat
                   {entry.tool && <span className="repository-run-console__tool">{entry.tool}</span>}
                   <code>
                     {entry.group === 'watch' ? (
-                      tr(`${entry.count} Pfade werden auf Änderungen überwacht`, `Watching ${entry.count} paths for changes`)
+                      formatTranslated(tr, '{0} Pfade werden auf Änderungen überwacht', 'Watching {0} paths for changes', entry.count)
                     ) : (
                       <RepositoryRunLinkedText text={entry.text} repoPath={repoPath} onOpenFile={onOpenFile} />
                     )}

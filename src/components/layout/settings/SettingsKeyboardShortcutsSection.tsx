@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -31,7 +32,7 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
   const recorderRef = useRef<HTMLInputElement>(null);
   const changeButtons = useRef<Partial<Record<ShortcutActionId, HTMLButtonElement | null>>>({});
   const restoreFocus = useRef<ShortcutActionId | null>(null);
-  const label = (id: ShortcutActionId) => SHORTCUT_ACTIONS.find((entry) => entry.id === id)!.label[language === 'de' ? 0 : 1];
+  const label = (id: ShortcutActionId) => tr(...SHORTCUT_ACTIONS.find((entry) => entry.id === id)!.label);
 
   useEffect(() => {
     if (recording || saving || !restoreFocus.current || !visible) return;
@@ -75,9 +76,12 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
       const conflict = findShortcutConflict(id, b, overrides);
       if (conflict) {
         const entry = SHORTCUT_ACTIONS.find((item) => item.id === conflict)!;
-        return tr(
-          `Bereits belegt durch „${entry.label[0]}“. Entferne zuerst diese Belegung.`,
-          `Already assigned to “${entry.label[1]}”. Remove that binding first.`,
+        return formatTranslated(
+          tr,
+          'Bereits belegt durch „{1}“. Entferne zuerst diese Belegung.',
+          'Already assigned to “{0}”. Remove that binding first.',
+          entry.label[1],
+          entry.label[0],
         );
       }
       return null;
@@ -202,7 +206,7 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
               <div className={`shortcut-row${editing ? ' shortcut-row--recording' : ''}`} key={entry.id} data-shortcut={entry.id}>
                 <div className="shortcut-description">
                   <strong>{name}</strong>
-                  <small>{entry.description[language === 'de' ? 0 : 1]}</small>
+                  <small>{tr(...entry.description)}</small>
                 </div>
                 <div className="shortcut-controls">
                   {editing ? (
@@ -210,7 +214,7 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
                       ref={recorderRef}
                       className="ui-field ui-field--sm shortcut-recorder"
                       readOnly
-                      aria-label={tr(`Tastenkürzel für ${name} aufnehmen`, `Record shortcut for ${name}`)}
+                      aria-label={formatTranslated(tr, 'Tastenkürzel für {0} aufnehmen', 'Record shortcut for {0}', name)}
                       aria-describedby={errors[entry.id] ? errorId : undefined}
                       aria-invalid={Boolean(errors[entry.id])}
                       value={tr('Tastenkombination drücken …', 'Press a key combination …')}
@@ -234,8 +238,8 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
                       disabled={saving !== null}
                       aria-label={
                         editing
-                          ? tr(`Aufnahme für ${name} abbrechen`, `Cancel recording for ${name}`)
-                          : tr(`Tastenkürzel für ${name} ändern`, `Change shortcut for ${name}`)
+                          ? formatTranslated(tr, 'Aufnahme für {0} abbrechen', 'Cancel recording for {0}', name)
+                          : formatTranslated(tr, 'Tastenkürzel für {0} ändern', 'Change shortcut for {0}', name)
                       }
                       onClick={() => {
                         setErrors({});
@@ -248,7 +252,7 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
                       size="xs"
                       variant="ghost"
                       disabled={saving !== null || recording !== null || b === null}
-                      aria-label={tr(`Tastenkürzel für ${name} entfernen`, `Remove shortcut for ${name}`)}
+                      aria-label={formatTranslated(tr, 'Tastenkürzel für {0} entfernen', 'Remove shortcut for {0}', name)}
                       onClick={() => void persist(entry.id, { ...overrides, [entry.id]: null })}
                     >
                       {tr('Entfernen', 'Remove')}
@@ -257,7 +261,7 @@ export function SettingsKeyboardShortcutsSection({ settings, onUpdateSettings, v
                       size="xs"
                       variant="ghost"
                       disabled={saving !== null || recording !== null || overrides[entry.id] === undefined}
-                      aria-label={tr(`Tastenkürzel für ${name} zurücksetzen`, `Reset shortcut for ${name}`)}
+                      aria-label={formatTranslated(tr, 'Tastenkürzel für {0} zurücksetzen', 'Reset shortcut for {0}', name)}
                       onClick={() => reset(entry.id)}
                     >
                       {tr('Zurücksetzen', 'Reset')}

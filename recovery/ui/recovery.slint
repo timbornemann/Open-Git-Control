@@ -13,7 +13,10 @@ export component RecoveryWindow inherits Window {
     default-font-size: 14px;
     default-font-family: "Segoe UI";
     init => { Palette.color-scheme = ColorScheme.dark; }
-    in property <bool> de: true;
+    in property <string> language-code: "de";
+    pure function label(de: string, en: string, zh: string) -> string {
+        return root.language-code == "zh-CN" ? zh : root.language-code == "de" ? de : en;
+    }
     in property <bool> linux: false;
     in property <[string]> installations;
     in-out property <int> installation-index: -1;
@@ -53,7 +56,7 @@ export component RecoveryWindow inherits Window {
     callback cancel();
     callback force-close();
     callback launch();
-    callback language();
+    callback select-language(string);
     callback licenses();
 
     VerticalLayout {
@@ -66,10 +69,15 @@ export component RecoveryWindow inherits Window {
                 VerticalLayout {
                     horizontal-stretch: 1;
                     spacing: 3px;
-                    Heading { text: root.de ? "Notfall-Updater" : "Recovery updater"; }
-                    Caption { text: "Open-Git-Control · " + (root.de ? "Unabhängige Wiederherstellung" : "Independent recovery"); }
+                    Heading { text: root.label("Notfall-Updater", "Recovery updater", "恢复更新工具"); }
+                    Caption { text: "Open-Git-Control · " + (root.label("Unabhängige Wiederherstellung", "Independent recovery", "独立恢复工具")); }
                 }
-                Button { text: root.de ? "English" : "Deutsch"; horizontal-stretch: 0; width: 88px; enabled: !root.busy && !root.confirm && !root.complete; clicked => { root.language(); } }
+                ComboBox {
+                    model: ["Deutsch", "English", "简体中文"];
+                    current-index: root.language-code == "zh-CN" ? 2 : root.language-code == "de" ? 0 : 1;
+                    enabled: !root.busy && !root.confirm && !root.complete;
+                    selected(value) => { root.select-language(self.current-index == 2 ? "zh-CN" : self.current-index == 0 ? "de" : "en"); }
+                }
             }
         }
         if root.busy: Rectangle {
@@ -79,7 +87,7 @@ export component RecoveryWindow inherits Window {
                 Text { text: root.status; color: #e0e4d8; font-weight: 600; wrap: word-wrap; }
                 ProgressIndicator { progress: root.progress; indeterminate: root.indeterminate; }
                 if root.can-force: Text {
-                    text: root.de ? "Die App reagiert noch nicht. Beim erzwungenen Beenden können ungespeicherte Änderungen und laufende Aufgaben verloren gehen." : "The app has not closed. Force closing can lose unsaved changes and running tasks.";
+                    text: root.label("Die App reagiert noch nicht. Beim erzwungenen Beenden können ungespeicherte Änderungen und laufende Aufgaben verloren gehen.", "The app has not closed. Force closing can lose unsaved changes and running tasks.", "应用尚未退出。强制关闭可能导致未保存的更改丢失，并中断正在运行的任务。");
                     color: #e9bd85; wrap: word-wrap; font-size: 12px;
                 }
             }
@@ -88,7 +96,7 @@ export component RecoveryWindow inherits Window {
             VerticalLayout {
                 padding: 22px; spacing: 15px;
                 Text {
-                    text: root.de ? "Aktualisieren und reparieren, auch wenn die App nicht mehr startet." : "Update and repair, even when the app no longer starts.";
+                    text: root.label("Aktualisieren und reparieren, auch wenn die App nicht mehr startet.", "Update and repair, even when the app no longer starts.", "即使应用无法启动，也可以在此更新或修复。");
                     color: #deded5; wrap: word-wrap;
                 }
                 if root.notice != "": Rectangle {
@@ -98,64 +106,64 @@ export component RecoveryWindow inherits Window {
                 }
                 if !root.confirm && !root.complete: VerticalLayout {
                     spacing: 10px;
-                    Heading { text: root.de ? "Installation" : "Installation"; }
+                    Heading { text: root.label("Installation", "Installation", "安装位置"); }
                     HorizontalLayout {
                         spacing: 10px;
                         ComboBox { model: root.installations; current-index <=> root.installation-index; enabled: !root.busy; selected(value) => { root.choose-installation(self.current-index); } }
-                        Button { text: root.de ? "Ordner wählen…" : "Choose folder…"; enabled: !root.busy; clicked => { root.browse-installation(false); } }
+                        Button { text: root.label("Ordner wählen…", "Choose folder…", "选择文件夹…"); enabled: !root.busy; clicked => { root.browse-installation(false); } }
                     }
                     if root.linux: Button { text: "AppImage…"; enabled: !root.busy; clicked => { root.browse-installation(true); } }
                     Caption { text: root.installation-path; wrap: word-wrap; }
                     HorizontalLayout {
                         spacing: 12px;
-                        Caption { text: root.de ? "Installiert" : "Installed"; min-width: 84px; }
+                        Caption { text: root.label("Installiert", "Installed", "已安装版本"); min-width: 84px; }
                         Text { text: root.installed-version; color: #eeeeea; horizontal-stretch: 1; }
-                        Button { text: root.de ? "Datenordner…" : "Data folder…"; enabled: !root.busy; clicked => { root.browse-profile(); } }
+                        Button { text: root.label("Datenordner…", "Data folder…", "数据文件夹…"); enabled: !root.busy; clicked => { root.browse-profile(); } }
                     }
                     Caption { text: root.profile-path; wrap: word-wrap; }
                     Rule { }
-                    Heading { text: root.de ? "Was möchtest du tun?" : "What would you like to do?"; }
+                    Heading { text: root.label("Was möchtest du tun?", "What would you like to do?", "选择操作"); }
                     RadioGroup {
                         enabled: !root.busy;
-                        RadioButton { text: root.de ? "Aktualisieren" : "Update"; checked: root.action == 0; toggled => { if self.checked { root.choose-action(0); } } }
-                        RadioButton { text: root.de ? "Installation reparieren" : "Repair installation"; checked: root.action == 1; toggled => { if self.checked { root.choose-action(1); } } }
-                        RadioButton { text: root.de ? "Ältere Version wiederherstellen" : "Restore an older version"; checked: root.action == 2; toggled => { if self.checked { root.choose-action(2); } } }
+                        RadioButton { text: root.label("Aktualisieren", "Update", "更新"); checked: root.action == 0; toggled => { if self.checked { root.choose-action(0); } } }
+                        RadioButton { text: root.label("Installation reparieren", "Repair installation", "修复安装"); checked: root.action == 1; toggled => { if self.checked { root.choose-action(1); } } }
+                        RadioButton { text: root.label("Ältere Version wiederherstellen", "Restore an older version", "恢复旧版本"); checked: root.action == 2; toggled => { if self.checked { root.choose-action(2); } } }
                     }
                     Caption {
-                        text: root.action == 0 ? (root.de ? "Die neueste offizielle stabile Version installieren." : "Install the latest official stable version.")
-                            : root.action == 1 ? (root.de ? "Die installierte Version vollständig neu installieren. Deine Daten bleiben erhalten." : "Reinstall the installed version completely. Your data is preserved.")
-                            : (root.de ? "Automatische Downloads werden dabei pausiert. Manuelle Updates bleiben möglich." : "Automatic downloads will be paused. Manual updates remain available.");
+                        text: root.action == 0 ? (root.label("Die neueste offizielle stabile Version installieren.", "Install the latest official stable version.", "安装最新的官方稳定版。"))
+                            : root.action == 1 ? (root.label("Die installierte Version vollständig neu installieren. Deine Daten bleiben erhalten.", "Reinstall the installed version completely. Your data is preserved.", "重新安装当前版本，并保留你的数据。"))
+                            : (root.label("Automatische Downloads werden dabei pausiert. Manuelle Updates bleiben möglich.", "Automatic downloads will be paused. Manual updates remain available.", "将暂停自动下载，你仍可手动更新。"));
                         wrap: word-wrap;
                     }
                     HorizontalLayout {
                         spacing: 12px;
-                        Caption { text: root.de ? "Zielversion" : "Target version"; min-width: 84px; }
+                        Caption { text: root.label("Zielversion", "Target version", "目标版本"); min-width: 84px; }
                         if root.action != 2: Text { text: root.target-version; color: #eeeeea; horizontal-stretch: 1; }
                         if root.action == 2: ComboBox { model: root.versions; current-index <=> root.version-index; enabled: !root.busy; selected(value) => { root.choose-version(self.current-index); } }
-                        Button { text: root.de ? "Prüfen" : "Refresh"; enabled: !root.busy && !root.catalog-loading; clicked => { root.load-releases(false); } }
-                        if root.action == 2 && root.has-more: Button { text: root.de ? "Mehr…" : "More…"; enabled: !root.busy && !root.catalog-loading; clicked => { root.load-releases(true); } }
+                        Button { text: root.label("Prüfen", "Refresh", "刷新"); enabled: !root.busy && !root.catalog-loading; clicked => { root.load-releases(false); } }
+                        if root.action == 2 && root.has-more: Button { text: root.label("Mehr…", "More…", "更多…"); enabled: !root.busy && !root.catalog-loading; clicked => { root.load-releases(true); } }
                     }
                 }
                 if root.confirm: VerticalLayout {
                     spacing: 14px;
-                    Heading { text: root.de ? "Installation bestätigen" : "Confirm installation"; }
+                    Heading { text: root.label("Installation bestätigen", "Confirm installation", "确认安装"); }
                     Text { text: root.summary; color: #eeeede; wrap: word-wrap; }
                     Rule { }
                     Text {
-                        text: root.de ? "Die App wird geschlossen und ihre Nutzerdaten werden gesichert. Repositories werden nicht verändert. Berechtigungen erfragt das Betriebssystem." : "The app will close and its user data will be backed up. Repositories are not modified. The operating system handles permission requests.";
+                        text: root.label("Die App wird geschlossen und ihre Nutzerdaten werden gesichert. Repositories werden nicht verändert. Berechtigungen erfragt das Betriebssystem.", "The app will close and its user data will be backed up. Repositories are not modified. The operating system handles permission requests.", "应用将关闭并备份用户数据。仓库不会被修改。操作系统会在需要时请求权限。");
                         color: #b8bcb3; wrap: word-wrap;
                     }
                 }
                 if root.complete: VerticalLayout {
-                    Heading { text: root.de ? "Installation geprüft" : "Installation verified"; }
+                    Heading { text: root.label("Installation geprüft", "Installation verified", "安装验证通过"); }
                     Text { text: root.target-version + " · " + root.installation-path; color: #91bcaa; wrap: word-wrap; }
                 }
                 Rule { }
                 if !root.busy: Text { text: root.status; color: root.error ? #f39189 : #d9ddd2; wrap: word-wrap; font-weight: 600; }
-                if root.detail != "": Button { text: root.show-details ? (root.de ? "Details ausblenden" : "Hide details") : (root.de ? "Details anzeigen" : "Show details"); clicked => { root.show-details = !root.show-details; } }
+                if root.detail != "": Button { text: root.show-details ? (root.label("Details ausblenden", "Hide details", "隐藏详情")) : (root.label("Details anzeigen", "Show details", "显示详情")); clicked => { root.show-details = !root.show-details; } }
                 if root.show-details: Text { text: root.detail; color: #a7aba6; wrap: word-wrap; font-size: 12px; }
-                Caption { text: root.de ? "Protokolle und Sicherungen: " + root.log-path : "Logs and backups: " + root.log-path; wrap: word-wrap; }
-                Button { text: root.de ? "Lizenzen und Quellcode" : "Licenses and source"; clicked => { root.licenses(); } }
+                Caption { text: root.label("Protokolle und Sicherungen: ", "Logs and backups: ", "日志和备份：") + root.log-path; wrap: word-wrap; }
+                Button { text: root.label("Lizenzen und Quellcode", "Licenses and source", "许可证与源代码"); clicked => { root.licenses(); } }
                 Rectangle { vertical-stretch: 1; }
             }
         }
@@ -164,13 +172,13 @@ export component RecoveryWindow inherits Window {
             height: 66px; background: #191d19;
             HorizontalLayout {
                 padding: 16px; spacing: 10px;
-                if root.confirm && !root.busy: Button { text: root.de ? "Zurück" : "Back"; clicked => { root.back(); } }
-                if root.busy && root.can-cancel: Button { text: root.de ? "Abbrechen" : "Cancel"; clicked => { root.cancel(); } }
-                if root.can-force: Button { text: root.de ? "Beenden erzwingen" : "Force close"; clicked => { root.force-close(); } }
+                if root.confirm && !root.busy: Button { text: root.label("Zurück", "Back", "返回"); clicked => { root.back(); } }
+                if root.busy && root.can-cancel: Button { text: root.label("Abbrechen", "Cancel", "取消"); clicked => { root.cancel(); } }
+                if root.can-force: Button { text: root.label("Beenden erzwingen", "Force close", "强制关闭"); clicked => { root.force-close(); } }
                 Rectangle { horizontal-stretch: 1; }
-                if !root.confirm && !root.complete: Button { text: root.de ? "Weiter zur Zusammenfassung" : "Review installation"; primary: true; enabled: root.can-review && !root.busy; clicked => { root.review(); } }
-                if root.confirm && !root.busy: Button { text: root.de ? "Jetzt installieren" : "Install now"; primary: true; clicked => { root.install(); } }
-                if root.complete: Button { text: root.de ? "Open-Git-Control starten" : "Launch Open-Git-Control"; primary: true; clicked => { root.launch(); } }
+                if !root.confirm && !root.complete: Button { text: root.label("Weiter zur Zusammenfassung", "Review installation", "查看安装摘要"); primary: true; enabled: root.can-review && !root.busy; clicked => { root.review(); } }
+                if root.confirm && !root.busy: Button { text: root.label("Jetzt installieren", "Install now", "立即安装"); primary: true; clicked => { root.install(); } }
+                if root.complete: Button { text: root.label("Open-Git-Control starten", "Launch Open-Git-Control", "启动 Open-Git-Control"); primary: true; clicked => { root.launch(); } }
             }
         }
     }

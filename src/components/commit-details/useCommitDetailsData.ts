@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useBlamePreview } from '@/data/useBlamePreview';
 import { useResourceState } from '@/data/resourceHooks';
 import { loadCommitOverview, EMPTY_COMMIT_OVERVIEW } from '@/data/commitDetails';
@@ -184,7 +185,7 @@ export const useCommitDetailsData = ({ repoPath, hash, onOpenDiff, onSelectCommi
         source: 'commit',
         path,
         commitHash: normalizedHash,
-        title: tr(`Commit Diff ${normalizedHash.slice(0, 8)}`, `Commit diff ${normalizedHash.slice(0, 8)}`),
+        title: formatTranslated(tr, 'Commit Diff {0}', 'Commit diff {0}', normalizedHash.slice(0, 8)),
       });
     },
     [normalizedHash, onOpenDiff, tr],

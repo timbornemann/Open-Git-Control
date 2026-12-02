@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
 import type { GitHubReleaseTargetDto } from '@/types/githubDtos';
 
@@ -11,10 +12,18 @@ export function releaseTargetDialog(
   return {
     variant: 'confirm',
     title: tr('Ungepushte Commits vor dem Release', 'Unpushed commits before release'),
-    message: tr(
-      `${target.ahead === 1 ? 'Ein lokaler Commit fehlt' : `${target.ahead} lokale Commits fehlen`} auf GitHub. Möchtest du ${target.ahead === 1 ? 'ihn' : 'sie'} vor dem Release hochladen?`,
-      `${target.ahead === 1 ? 'One local commit is missing' : `${target.ahead} local commits are missing`} on GitHub. Upload ${target.ahead === 1 ? 'it' : 'them'} before creating the release?`,
-    ),
+    message:
+      target.ahead === 1
+        ? tr(
+            'Ein lokaler Commit fehlt auf GitHub. Möchtest du ihn vor dem Release hochladen?',
+            'One local commit is missing on GitHub. Upload it before creating the release?',
+          )
+        : formatTranslated(
+            tr,
+            '{0} lokale Commits fehlen auf GitHub. Möchtest du sie vor dem Release hochladen?',
+            '{0} local commits are missing on GitHub. Upload them before creating the release?',
+            target.ahead,
+          ),
     contextItems: [
       { label: tr('Repository', 'Repository'), value: repository },
       { label: tr('Ziel-Branch', 'Target branch'), value: target.targetBranch || target.target },

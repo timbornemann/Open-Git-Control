@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useMemo } from 'react';
 import { createLanguageTranslations, getDefaultI18nContextValue, type AppLanguage, type I18nContextValue } from '@/i18nCore';
 
 export type { AppLanguage, CatalogTranslateFn, I18nContextValue, TranslateFn, TranslationVariables } from '@/i18nCore';
@@ -16,6 +16,9 @@ type I18nProviderProps = {
 
 export const I18nProvider: React.FC<I18nProviderProps> = ({ language, children }) => {
   const value = useLanguageTranslations(language);
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 };

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { PaletteCommand } from '@/components/CommandPalette';
 import type { useAppState } from '@/components/layout/useAppState';
 import { buildCherryPickAbortDialog, buildMergeAbortDialog, buildRebaseAbortDialog } from '@/components/staging-area/conflictAbortDialogs';
-import type { TranslationVariables } from '@/i18n';
+import type { TranslateFn, TranslationVariables } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
 import { requestRemoteTransfer } from '@/components/hosting/remoteTransferDialogState';
 import { useHostingState } from '@/components/hosting/hostingState';
@@ -14,15 +14,16 @@ type Translate = (key: string, variables?: TranslationVariables) => string;
 type Params = {
   state: AppState;
   t: Translate;
+  tr: TranslateFn;
   repositoryActions: AppRepositoryActions;
 };
 
-export const useAppPaletteCommands = ({ state, t, repositoryActions }: Params): PaletteCommand[] =>
+export const useAppPaletteCommands = ({ state, t, tr, repositoryActions }: Params): PaletteCommand[] =>
   useMemo(
     () => [
       {
         id: 'repository-analytics',
-        label: state.settings.language === 'de' ? 'Statistik & Analyse' : 'Statistics & analytics',
+        label: tr('Statistik & Analyse', 'Statistics & analytics'),
         keywords: ['analytics', 'statistics', 'statistik', 'analyse', 'hotspots', 'churn', 'contributions'],
         action: () => {
           state.onOpenRepositoryAnalytics();
@@ -30,7 +31,7 @@ export const useAppPaletteCommands = ({ state, t, repositoryActions }: Params): 
       },
       {
         id: 'repository-publish',
-        label: state.settings.language === 'de' ? 'Repository veröffentlichen' : 'Publish repository',
+        label: tr('Repository veröffentlichen', 'Publish repository'),
         keywords: ['publish', 'create', 'hosting', 'github', 'forgejo', 'gitlab', 'bitbucket', 'veröffentlichen', 'erstellen'],
         action: () => {
           if (state.activeRepo) state.onOpenRepositoryPublication();
@@ -56,7 +57,7 @@ export const useAppPaletteCommands = ({ state, t, repositoryActions }: Params): 
       },
       {
         id: 'tab-hosting',
-        label: 'Hosting',
+        label: tr('Hosting', 'Hosting'),
         keywords: ['github', 'forgejo', 'gitlab', 'bitbucket', 'hosting', 'pr', 'mr', 'pipelines'],
         action: () => state.setActiveTab('hosting'),
       },
@@ -68,7 +69,7 @@ export const useAppPaletteCommands = ({ state, t, repositoryActions }: Params): 
       },
       {
         id: 'remote-configuration',
-        label: state.settings.language === 'en' ? 'Remote configuration' : 'Remote-Konfiguration',
+        label: tr('Remote-Konfiguration', 'Remote configuration'),
         keywords: ['remote', 'configuration', 'push', 'pull', 'fetch', 'konfiguration'],
         action: () => {
           if (!state.activeRepo) return;
@@ -78,7 +79,7 @@ export const useAppPaletteCommands = ({ state, t, repositoryActions }: Params): 
       },
       {
         id: 'secret-scan-allowlist',
-        label: state.settings.language === 'en' ? 'Secret-scan allowlist' : 'Secret-Scan-Allowlist',
+        label: tr('Secret-Scan-Allowlist', 'Secret-scan allowlist'),
         keywords: ['secret', 'scan', 'allowlist', 'security', 'ausnahmen'],
         action: () => {
           if (state.activeRepo) state.onOpenSecretScanAllowlist();
@@ -86,7 +87,7 @@ export const useAppPaletteCommands = ({ state, t, repositoryActions }: Params): 
       },
       {
         id: 'release-create',
-        label: state.settings.language === 'en' ? 'Create release' : 'Release erstellen',
+        label: tr('Release erstellen', 'Create release'),
         keywords: ['release', 'creator', 'version', 'notes', 'veröffentlichen'],
         action: () => {
           if (state.activeRepo) state.onOpenReleaseCreator();
@@ -94,7 +95,7 @@ export const useAppPaletteCommands = ({ state, t, repositoryActions }: Params): 
       },
       {
         id: 'repository-refresh',
-        label: state.settings.language === 'de' ? 'Repository aktualisieren' : 'Refresh repository',
+        label: tr('Repository aktualisieren', 'Refresh repository'),
         keywords: ['refresh', 'reload', 'status', 'aktualisieren', 'neu laden'],
         action: repositoryActions.refresh,
       },
@@ -218,7 +219,7 @@ export const useAppPaletteCommands = ({ state, t, repositoryActions }: Params): 
       },
       {
         id: 'fork-url',
-        label: 'Fork · Hosting',
+        label: tr('Fork · Hosting', 'Fork · Hosting'),
         keywords: ['fork', 'github', 'forgejo', 'gitlab', 'bitbucket'],
         action: () => {
           useHostingState.getState().navigate('repositories');
@@ -236,5 +237,5 @@ export const useAppPaletteCommands = ({ state, t, repositoryActions }: Params): 
         },
       },
     ],
-    [state, t, repositoryActions],
+    [state, t, tr, repositoryActions],
   );

@@ -1,9 +1,10 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import React from 'react';
 import { CommitDetails } from '@/components/commit-details/CommitDetails';
 import { StagingArea } from '@/components/staging-area';
 import { WorkingTreeFileDetails } from '@/components/WorkingTreeFileDetails';
 import { useRepositoryContext, useSettingsContext } from '@/contexts/AppStateContext';
-import { useI18n } from '@/i18n';
 import type { DiffRequest } from '@/types/diff';
 import type { WorkingTreeState } from '@/hooks/useWorkingTreeSnapshot';
 import { INSPECTOR_PANE_MIN_WIDTH } from '@/components/layout/hooks/useMainViewPaneResizer';
@@ -75,6 +76,7 @@ export const MainInspectorPane: React.FC<MainInspectorPaneProps> = ({
   expandedDirectoryPaths,
   onExpandedDirectoryPathsChange,
 }) => {
+  const uiText = useSourceText();
   const repository = useRepositoryContext();
   const settingsState = useSettingsContext();
   const { t } = useI18n();
@@ -97,14 +99,14 @@ export const MainInspectorPane: React.FC<MainInspectorPaneProps> = ({
           style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
         >
           {isDirectoryMode ? (
-            <div className="directory-mode-switch" role="group" aria-label="Inspector view">
+            <div className="directory-mode-switch" role="group" aria-label={uiText('Inspector view')}>
               <button
                 className={`directory-mode-switch__option${directoryMode === 'staging' ? ' is-active' : ''}`}
                 data-tutorial="open-staging"
                 onClick={() => onDirectoryModeChange('staging')}
                 aria-pressed={directoryMode === 'staging'}
               >
-                Staging Area
+                {uiText('Staging Area')}
               </button>
               <button
                 className={`directory-mode-switch__option${directoryMode === 'tree' ? ' is-active' : ''}`}
@@ -112,7 +114,7 @@ export const MainInspectorPane: React.FC<MainInspectorPaneProps> = ({
                 data-tutorial="open-files"
                 aria-pressed={directoryMode === 'tree'}
               >
-                Working Directory
+                {uiText('Working Directory')}
               </button>
             </div>
           ) : (
@@ -180,7 +182,7 @@ export const MainInspectorPane: React.FC<MainInspectorPaneProps> = ({
                   className="working-tree-inspector__staging"
                   style={{ display: directoryMode === 'staging' || workingTreeSelection ? 'block' : 'none', height: '100%' }}
                   role="region"
-                  aria-label="Staging Area"
+                  aria-label={uiText('Staging Area')}
                 >
                   {workingTree.headProblem ? (
                     <BranchHeadNotice problem={workingTree.headProblem} onOpen={onOpenRecovery} />

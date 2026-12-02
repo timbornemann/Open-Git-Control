@@ -1,6 +1,7 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import React from 'react';
 import type { RepositoryRunActionId, RepositoryRunConfigStateDto, RepositoryRunStateDto } from '@/types/repositoryRun';
-import { useI18n } from '@/i18n';
 import { RepositoryRunMenuItems } from './RepositoryRunMenu';
 
 export type TopbarMoreMenuView = 'more' | 'moreMerge' | 'moreRun';
@@ -56,6 +57,7 @@ export const TopbarMoreMenu: React.FC<Props> = ({
   onOpenRepositoryAnalytics,
   onPublishRepository,
 }) => {
+  const uiText = useSourceText();
   const { t, tr } = useI18n();
 
   if (view === 'moreMerge') {
@@ -149,7 +151,7 @@ export const TopbarMoreMenu: React.FC<Props> = ({
         <span className="topbar-dropdown-item-hint">{tr('Quelle, Ziel und Wirkung auswählen', 'Choose source, target and behavior')}</span>
       </button>
       <button className="topbar-dropdown-item" data-topbar-more-run onClick={() => setView('moreRun')} disabled={!activeRepo}>
-        <span className="topbar-dropdown-item-label">Run</span>
+        <span className="topbar-dropdown-item-label">{uiText('Run')}</span>
       </button>
       <button
         className="topbar-dropdown-item"

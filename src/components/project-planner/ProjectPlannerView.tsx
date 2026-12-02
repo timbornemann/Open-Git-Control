@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { DataPlaceholder } from '@/components/common/DataPlaceholder';
 import React from 'react';
 import { AlertTriangle, Bug, CheckCircle2, CircleDot, Copy, FolderGit2, Lightbulb, Pencil, Plus, Rocket, Search, Sparkles } from 'lucide-react';
@@ -301,11 +302,13 @@ export const ProjectPlannerView: React.FC = () => {
                     className="planner-column-add"
                     onClick={() => void plannerAiActions.copyStatusPrompt(statusItems)}
                     disabled={statusItems.length === 0}
-                    title={tr(
-                      `Sichtbare Eintraege aus "${labels.status[status]}" als Agent-Prompt kopieren`,
-                      `Copy visible "${labels.status[status]}" items as an agent prompt`,
+                    title={formatTranslated(
+                      tr,
+                      'Sichtbare Eintraege aus "{0}" als Agent-Prompt kopieren',
+                      'Copy visible "{0}" items as an agent prompt',
+                      labels.status[status],
                     )}
-                    aria-label={tr(`Agent-Prompt fuer "${labels.status[status]}" kopieren`, `Copy agent prompt for "${labels.status[status]}"`)}
+                    aria-label={formatTranslated(tr, 'Agent-Prompt fuer "{0}" kopieren', 'Copy agent prompt for "{0}"', labels.status[status])}
                   >
                     <Copy size={13} />
                   </button>
@@ -314,14 +317,13 @@ export const ProjectPlannerView: React.FC = () => {
                       className="planner-column-add"
                       onClick={() => plannerAiActions.generateCommitMessageForStatus(statusItems)}
                       disabled={statusItems.length === 0 || plannerAiActions.isAiCommitGenerating}
-                      title={tr(
-                        `KI-Commit-Nachricht aus sichtbaren Eintraegen in "${labels.status[status]}" erstellen`,
-                        `Create an AI commit message from visible "${labels.status[status]}" items`,
+                      title={formatTranslated(
+                        tr,
+                        'KI-Commit-Nachricht aus sichtbaren Eintraegen in "{0}" erstellen',
+                        'Create an AI commit message from visible "{0}" items',
+                        labels.status[status],
                       )}
-                      aria-label={tr(
-                        `KI-Commit-Nachricht fuer "${labels.status[status]}" erstellen`,
-                        `Create AI commit message for "${labels.status[status]}"`,
-                      )}
+                      aria-label={formatTranslated(tr, 'KI-Commit-Nachricht fuer "{0}" erstellen', 'Create AI commit message for "{0}"', labels.status[status])}
                     >
                       <Sparkles size={13} />
                     </button>
@@ -330,8 +332,8 @@ export const ProjectPlannerView: React.FC = () => {
                     className="planner-column-add"
                     onClick={() => openNewItem(status)}
                     disabled={busy}
-                    title={tr(`Eintrag in "${labels.status[status]}" anlegen`, `Create item in "${labels.status[status]}"`)}
-                    aria-label={tr(`Eintrag in "${labels.status[status]}" anlegen`, `Create item in "${labels.status[status]}"`)}
+                    title={formatTranslated(tr, 'Eintrag in "{0}" anlegen', 'Create item in "{0}"', labels.status[status])}
+                    aria-label={formatTranslated(tr, 'Eintrag in "{0}" anlegen', 'Create item in "{0}"', labels.status[status])}
                   >
                     <Plus size={13} />
                   </button>

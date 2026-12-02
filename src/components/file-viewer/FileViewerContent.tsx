@@ -1,8 +1,9 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import { viewModules } from '@/data/viewModules';
 import { useOpenRepositoryPath } from '@/hooks/useOpenRepositoryPath';
-import { useI18n } from '@/i18n';
 import { isHtmlFilePath } from '@/utils/htmlPreview';
 import { isMarkdownFilePath } from '@/utils/markdownPreview';
 import { useMarkdownPreview } from '@/components/diff-viewer/useMarkdownPreview';
@@ -45,6 +46,7 @@ export function FileViewerContent({
   onNavigateToCommit,
   onOpenStagedDiff,
 }: Props) {
+  const uiText = useSourceText();
   const { t, tr } = useI18n();
   const openRepositoryPath = useOpenRepositoryPath();
   const { path, repoPath } = context;
@@ -106,7 +108,9 @@ export function FileViewerContent({
             ? tr('Diese Datei überschreitet die Vorschaugrenze.', 'This file exceeds the preview limit.')
             : tr('Diese Datei lässt sich nicht als Text anzeigen.', 'This file cannot be displayed as text.')}
         </p>
-        <p>{preview.bytes.toLocaleString()} bytes</p>
+        <p>
+          {preview.bytes.toLocaleString()} {uiText('bytes')}
+        </p>
         {preview.canLoadImage && (
           <button className="working-file-viewer__button" disabled={loading} onClick={() => void document.reload(true)}>
             {tr('Bild trotzdem anzeigen', 'Show image anyway')}
