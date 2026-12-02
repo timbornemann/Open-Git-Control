@@ -15,6 +15,7 @@ import { graphRow, commitPanel, commitFile, historyViewer, hash } from './histor
 import { branchControl } from './branchLessonHelpers';
 import { fileControl } from './fileLessonHelpers';
 import { mergeHead, element } from './mergeLessonHelpers';
+const invalidName = lessonText('recovery', 'value');
 const missingQuery = lessonText('recovery', 'missingQuery');
 const opened = { open: true };
 const selected = { open: true, selected: true };
@@ -125,12 +126,12 @@ export const TUTORIAL_RECOVERY: TutorialChapter = {
     s('empty-name-blocked', lessonText('recovery', 'emptyNameBlockedTitle'), lessonText('recovery', 'emptyNameBlockedDescription'), c('create-branch'), {
       prepare: recipe({ ...selected, name: '' }),
     }),
-    s('invalid-name', lessonText('recovery', 'invalidNameTitle'), lessonText('recovery', 'invalidNameDescription'), c('branch-name'), {
+    s('invalid-name', lessonText('recovery', 'invalidNameTitle'), lessonText('recovery', 'invalidNameDescription', { name: invalidName }), c('branch-name'), {
       prepare: recipe({ ...selected, name: '' }),
-      completion: { kind: 'value', selector: c('branch-name'), value: lessonText('recovery', 'value') },
+      completion: { kind: 'value', selector: c('branch-name'), value: invalidName },
     }),
     s('name', lessonText('recovery', 'nameTitle'), lessonText('recovery', 'nameDescription'), c('branch-name'), {
-      prepare: recipe({ ...selected, name: 'recovery/mit leerzeichen' }),
+      prepare: recipe({ ...selected, name: invalidName }),
       completion: { kind: 'value', selector: c('branch-name'), value: [recoveryName, recoveryName] },
     }),
     s('preview', lessonText('recovery', 'previewTitle'), lessonText('recovery', 'previewDescription'), c('branch-preview'), { prepare: recipe(named) }),

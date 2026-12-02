@@ -714,9 +714,10 @@ app
     await stepReady('start');
     await click('.topbar-more-toggle');
     await click('[data-topbar-more-run]:not(:disabled)');
+    const testActionLabel = require(`../src/locales/${language}/ui.json`).repositoryRunActionEditor.test;
     await waitFor(
       tutorial,
-      'Array.from(document.querySelectorAll(".topbar-dropdown-item-label")).some(label => label.textContent.trim() === "Test" && !label.closest("button").disabled)',
+      `Array.from(document.querySelectorAll(".topbar-dropdown-item-label")).some(label => label.textContent.trim() === ${JSON.stringify(testActionLabel)} && !label.closest("button").disabled)`,
     );
     await waitFor(
       tutorial,
@@ -731,7 +732,7 @@ app
       'Opened menus stay clear inside the spotlight',
     );
     await tutorial.executeJavaScript(
-      'Array.from(document.querySelectorAll(".topbar-dropdown-item-label")).find(label => label.textContent.trim() === "Test").closest("button").click()',
+      `Array.from(document.querySelectorAll(".topbar-dropdown-item-label")).find(label => label.textContent.trim() === ${JSON.stringify(testActionLabel)}).closest("button").click()`,
     );
     await waitFor(tutorial, 'document.querySelector(".tutorial-status.completed")');
     parent.setSize(900, 640);

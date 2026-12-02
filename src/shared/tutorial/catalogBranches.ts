@@ -7,12 +7,14 @@ import {
   branchControl as c,
   branchPanel as panel,
   branchRow as row,
+  invalidBranchName,
   branchName as name,
   branchElement as element,
   branchValue as value,
 } from './branchLessonHelpers';
 import { graphRow } from './historyLessonHelpers';
 
+const missingQuery = lessonText('branches', 'missingQuery');
 export const TUTORIAL_BRANCHES: TutorialChapter = {
   id: 'branches',
   section: 'repo',
@@ -48,15 +50,15 @@ export const TUTORIAL_BRANCHES: TutorialChapter = {
     s('search-result', lessonText('branches', 'searchResultTitle'), lessonText('branches', 'searchResultDescription'), row('feature/begruessung'), {
       prepare: seed({ query: 'feature/begruessung' }),
     }),
-    s('no-match', lessonText('branches', 'noMatchTitle'), lessonText('branches', 'noMatchDescription'), c('branch-filter'), {
+    s('no-match', lessonText('branches', 'noMatchTitle'), lessonText('branches', 'noMatchDescription', { query: missingQuery }), c('branch-filter'), {
       prepare: seed({ query: 'feature/begruessung' }),
-      completion: { kind: 'all', conditions: [value(c('branch-filter'), 'kein-branch-42'), element(`${panel}:not(:has([data-branch-name]))`)] },
+      completion: { kind: 'all', conditions: [value(c('branch-filter'), missingQuery), element(`${panel}:not(:has([data-branch-name]))`)] },
     }),
     s('empty', lessonText('branches', 'emptyTitle'), lessonText('branches', 'emptyDescription'), `${panel} .repo-card-scroll`, {
-      prepare: seed({ query: 'kein-branch-42' }),
+      prepare: seed({ query: missingQuery }),
     }),
     s('clear', lessonText('branches', 'clearTitle'), lessonText('branches', 'clearDescription'), c('branch-filter'), {
-      prepare: seed({ query: 'kein-branch-42' }),
+      prepare: seed({ query: missingQuery }),
       completion: { kind: 'all', conditions: [value(c('branch-filter'), ''), element(row('main', true))] },
     }),
     s('open-create', lessonText('branches', 'openCreateTitle'), lessonText('branches', 'openCreateDescription'), c('create-branch'), {
@@ -66,12 +68,18 @@ export const TUTORIAL_BRANCHES: TutorialChapter = {
     s('name-rules', lessonText('branches', 'nameRulesTitle'), lessonText('branches', 'nameRulesDescription'), c('branch-name'), {
       prepare: seed({ creating: true }),
     }),
-    s('invalid-name', lessonText('branches', 'invalidNameTitle'), lessonText('branches', 'invalidNameDescription'), c('branch-name'), {
-      prepare: seed({ creating: true }),
-      completion: value(c('branch-name'), 'mein branch'),
-    }),
+    s(
+      'invalid-name',
+      lessonText('branches', 'invalidNameTitle'),
+      lessonText('branches', 'invalidNameDescription', { name: invalidBranchName }),
+      c('branch-name'),
+      {
+        prepare: seed({ creating: true }),
+        completion: value(c('branch-name'), invalidBranchName),
+      },
+    ),
     s('invalid-submit', lessonText('branches', 'invalidSubmitTitle'), lessonText('branches', 'invalidSubmitDescription'), c('branch-name'), {
-      prepare: seed({ creating: true, name: 'mein branch' }),
+      prepare: seed({ creating: true, name: invalidBranchName }),
       completion: {
         kind: 'feedback',
         trigger: c('branch-name'),
@@ -85,7 +93,7 @@ export const TUTORIAL_BRANCHES: TutorialChapter = {
       lessonText('branches', 'correctNameDescription'),
       `:is(${c('branch-name')}, [role="dialog"])`,
       {
-        prepare: seed({ creating: true, name: 'mein branch' }),
+        prepare: seed({ creating: true, name: invalidBranchName }),
         completion: {
           kind: 'any',
           conditions: [value(c('branch-name'), name), { kind: 'all', conditions: [element(row(name, true)), element(c('dialog-cancel'))] }],

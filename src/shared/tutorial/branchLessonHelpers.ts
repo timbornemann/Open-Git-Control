@@ -1,10 +1,12 @@
 import { asTutorialText, type TutorialCompletion, type TutorialPreparationAction, type TutorialStep, type TutorialText } from './types';
 import { step } from './catalogSteps';
+import { lessonText } from './messages';
 export const branchControl = (name: string) => (name === 'dialog-cancel' ? '[data-dialog-action="cancel"]' : `[data-tutorial="${name}"]`);
 export const branchPanel = branchControl('branches');
 export const branchRow = (name: string, current?: boolean) =>
   `${branchPanel} [data-branch-name=${JSON.stringify(name)}]${current === undefined ? '' : `[data-branch-head="${current}"]`}`;
 export const branchName = 'feature/lernen';
+export const invalidBranchName = lessonText('branches', 'invalidNameExample');
 export const branchElement = (selector: string): TutorialCompletion => ({ kind: 'element', selector });
 export const branchValue = (selector: string, value: string | TutorialText): TutorialCompletion => ({ kind: 'value', selector, value: asTutorialText(value) });
 export const branchStep = (id: string, title: TutorialText, description: TutorialText, target: string, extra: Partial<TutorialStep> = {}) =>
@@ -14,9 +16,9 @@ type Options = {
   created?: boolean;
   renamed?: string;
   collapsed?: boolean;
-  query?: string;
+  query?: string | TutorialText;
   creating?: boolean;
-  name?: string;
+  name?: string | TutorialText;
   publication?: boolean;
   sidebarCollapsed?: boolean;
 };
@@ -26,11 +28,11 @@ export function branchRecipe(options: Options = {}): NonNullable<TutorialStep['p
   ];
   if (!options.sidebarCollapsed)
     actions.push(options.collapsed ? { collapse: `${branchPanel} .repo-card-toggle` } : { expand: `${branchPanel} .repo-card-toggle` });
-  if (options.query) actions.push({ fill: { selector: branchControl('branch-filter'), value: [options.query, options.query] } });
+  if (options.query) actions.push({ fill: { selector: branchControl('branch-filter'), value: asTutorialText(options.query) } });
   if (options.creating || options.publication) actions.push({ click: branchControl('create-branch') });
   if (options.name || options.publication) {
     const name = options.name || branchName;
-    actions.push({ fill: { selector: branchControl('branch-name'), value: [name, name] } });
+    actions.push({ fill: { selector: branchControl('branch-name'), value: asTutorialText(name) } });
   }
   if (options.publication) actions.push({ pressKey: { selector: branchControl('branch-name'), key: 'Enter' } }, { waitFor: branchControl('dialog-cancel') });
   return {

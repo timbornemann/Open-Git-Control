@@ -1,4 +1,5 @@
 import { practiceText } from './practiceText';
+import { localizeUtilityError } from '@/shared/utilityMessages';
 import type { ElectronGitAPI } from '@/shared/ipc/contracts/git';
 import type { DemoRepository } from './demoRepository';
 import { inspectDemoRebase } from './demoRebaseInspection';
@@ -26,7 +27,7 @@ export function createDemoRebaseApi(repo: DemoRepository): Partial<ElectronGitAP
           throw new Error(practiceText('thePracticeRepositoryChangedBeforeRebasePublication', repo.language));
         return publishDemoRebase(repo, planned, origin, prepared);
       } catch (cause) {
-        return { success: false, error: cause instanceof Error ? cause.message : String(cause) };
+        return { success: false, error: localizeUtilityError(cause, repo.language) };
       } finally {
         if (claimed) writing = false;
       }

@@ -37,7 +37,7 @@ export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPla
         description: practiceText('documentationTaskDescription', repo.language),
         priority: 'medium',
         status: 'done',
-        tags: ['Docs'],
+        tags: [practiceText('documentationTag', repo.language)],
         createdAt: DEMO_TIME,
         updatedAt: DEMO_TIME,
       },

@@ -5,6 +5,7 @@ import {
   branchControl as c,
   branchPanel as panel,
   branchRow as row,
+  invalidBranchName,
   branchName as original,
   branchElement as element,
   branchValue as value,
@@ -46,15 +47,21 @@ export const TUTORIAL_BRANCHES_MANAGE: TutorialChapter = {
     s('existing-name', lessonText('branchesManage', 'existingNameTitle'), lessonText('branchesManage', 'existingNameDescription'), field, {
       prepare: seed({ dialog: 'rename' }),
     }),
-    s('invalid-name', lessonText('branchesManage', 'invalidNameTitle'), lessonText('branchesManage', 'invalidNameDescription'), field, {
-      prepare: seed({ dialog: 'rename' }),
-      completion: value(field, 'mein branch'),
-    }),
+    s(
+      'invalid-name',
+      lessonText('branchesManage', 'invalidNameTitle'),
+      lessonText('branchesManage', 'invalidNameDescription', { name: invalidBranchName }),
+      field,
+      {
+        prepare: seed({ dialog: 'rename' }),
+        completion: value(field, invalidBranchName),
+      },
+    ),
     s('invalid-explained', lessonText('branchesManage', 'invalidExplainedTitle'), lessonText('branchesManage', 'invalidExplainedDescription'), field, {
-      prepare: seed({ dialog: 'rename', value: 'mein branch' }),
+      prepare: seed({ dialog: 'rename', value: invalidBranchName }),
     }),
     s('cancel-rename', lessonText('branchesManage', 'cancelRenameTitle'), lessonText('branchesManage', 'cancelRenameDescription'), dialog('cancel'), {
-      prepare: seed({ dialog: 'rename', value: 'mein branch' }),
+      prepare: seed({ dialog: 'rename', value: invalidBranchName }),
       completion: { kind: 'all', conditions: [dialogClosed, element(row(original))] },
     }),
     s('unchanged', lessonText('branchesManage', 'unchangedTitle'), lessonText('branchesManage', 'unchangedDescription'), row(original), { prepare: seed() }),

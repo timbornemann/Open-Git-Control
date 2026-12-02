@@ -1,4 +1,5 @@
 import { practiceText } from './practiceText';
+import { localizeUtilityError } from '@/shared/utilityMessages';
 import type { ElectronGitAPI, WorkingDirectorySearchFileDto, WorkingDirectoryReplaceRequestDto } from '@/shared/ipc/contracts/git';
 import { asSearchQuery, asReplacement, fileName, findLineMatches, searchFileNames, replaceAllLiteral, replaceTarget } from '@/shared/workingDirectorySearch';
 import type { DemoRepository } from './demoRepository';
@@ -7,7 +8,6 @@ import { isDemoIgnored, refreshDemoFiles } from './demoFiles';
 import { touchDemoWorkFile } from './demoFileVersions';
 import { validDemoTreePath } from './demoDirectories';
 
-const failure = (cause: unknown) => ({ success: false as const, error: cause instanceof Error ? cause.message : String(cause) });
 /** Searches saved in-memory files. Neither editor drafts nor native IO are read. */
 export function createDemoSearchApi(repo: DemoRepository): Partial<ElectronGitAPI> {
   const authorize = (path: string) => {
@@ -101,7 +101,7 @@ export function createDemoSearchApi(repo: DemoRepository): Partial<ElectronGitAP
         }
         return { success: true, data: { files, totalMatches, scannedFiles, truncated } };
       } catch (cause) {
-        return failure(cause);
+        return { success: false, error: localizeUtilityError(cause, repo.language) };
       }
     },
     replaceWorkingDirectory: async (request, repoPath) => {
@@ -109,7 +109,7 @@ export function createDemoSearchApi(repo: DemoRepository): Partial<ElectronGitAP
         authorize(repoPath);
         return { success: true, data: replace(request) };
       } catch (cause) {
-        return failure(cause);
+        return { success: false, error: localizeUtilityError(cause, repo.language) };
       }
     },
   };

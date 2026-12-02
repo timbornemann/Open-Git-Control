@@ -49,5 +49,7 @@ describe('RepositoryRunMenu', () => {
     const html = renderToStaticMarkup(createElement(I18nProvider, { language: 'en', children: menu }));
     expect(html).toContain('Run configuration');
     expect(html).toContain('Open run actions');
+    const german = renderToStaticMarkup(createElement(I18nProvider, { language: 'de', children: menu }));
+    for (const label of ['Ausführen', 'Testen', 'Formatieren', 'Start', 'Bauen']) expect(german).toContain('>' + label + '</span>');
   });
 });

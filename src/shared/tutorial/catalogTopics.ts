@@ -1,6 +1,9 @@
 import { lessonText, tutorialKeywords } from './messages';
+import { expectedUiText } from './expectedUiText';
 import type { TutorialChapter } from './types';
 import { step, nav } from './catalogSteps';
+
+const runMenus = { overflow: expectedUiText('ui', 'topbarMoreMenu.run'), toolbar: expectedUiText('ui', 'repositoryRunMenu.run') };
 
 export const TUTORIAL_TOPIC_CHAPTERS: readonly TutorialChapter[] = [
   {
@@ -74,10 +77,23 @@ export const TUTORIAL_TOPIC_CHAPTERS: readonly TutorialChapter[] = [
     question: lessonText('topics', 'runQuestion'),
     keywords: tutorialKeywords(lessonText('topics', 'runKeywords')),
     steps: [
-      step('config', lessonText('topics', 'configTitle'), lessonText('topics', 'configDescription'), 'repo', '[data-tutorial="topbar"]'),
-      step('start', lessonText('topics', 'startTitle'), lessonText('topics', 'startDescription'), 'repo', '[data-tutorial="topbar"]', {
-        action: 'run-started',
-      }),
+      step(
+        'config',
+        lessonText('topics', 'configTitle'),
+        lessonText('topics', 'configDescription', { ...runMenus, config: expectedUiText('ui', 'repositoryRunMenu.runConfiguration') }),
+        'repo',
+        '[data-tutorial="topbar"]',
+      ),
+      step(
+        'start',
+        lessonText('topics', 'startTitle'),
+        lessonText('topics', 'startDescription', { ...runMenus, test: expectedUiText('ui', 'repositoryRunActionEditor.test') }),
+        'repo',
+        '[data-tutorial="topbar"]',
+        {
+          action: 'run-started',
+        },
+      ),
     ],
   },
   {

@@ -15,6 +15,18 @@ const create = (id = 'stage') =>
   createDemoApi(context, { ...TUTORIAL_CHAPTERS.find((chapter) => chapter.id === 'changes')!.steps[0], scenario: id === 'branch' ? 'clean' : undefined });
 
 describe('the isolated learning project', () => {
+  it('uses the practice language for shared search, replacement and rebase validation', async () => {
+    const { api, repo } = create('branch');
+    expect(await api.git.searchWorkingDirectory({ query: '', mode: 'content' }, DEMO_REPO)).toEqual({ success: false, error: 'Gib einen Suchtext ein.' });
+    expect(await api.git.replaceWorkingDirectory({ query: 'x', replacement: '\0', all: true }, DEMO_REPO)).toEqual({
+      success: false,
+      error: 'Der Ersatztext enthält ein ungültiges Zeichen.',
+    });
+    expect(await api.git.startInteractiveRebase(repo.commits[0].hash, [], DEMO_REPO)).toEqual({
+      success: false,
+      error: 'Die Aufgabenliste für den Rebase ist leer.',
+    });
+  });
   it('keeps sidebar preferences within the current practice facade without importing personal preferences', async () => {
     const { api } = create('branch');
     const first = await api.app.updateRepositoryUiPreferences({ repoPath: DEMO_REPO, patch: { branchPanelCollapsed: true } });

@@ -21,8 +21,6 @@ type MenuItemsProps = Pick<Props, 'activeRunConfig' | 'repositoryRun' | 'onStart
   onClose: () => void;
 };
 
-const actionLabels: Record<RepositoryRunActionId, string> = { run: 'Run', test: 'Test', format: 'Format', start: 'Start', build: 'Build' };
-
 export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
   activeRunConfig,
   repositoryRun,
@@ -92,7 +90,7 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
         const { missing, unknown } = getRepositoryRunPrerequisiteIssues(activeRunConfig?.config?.actions[action]?.steps ?? [], activeRunConfig?.prerequisites);
         return (
           <button key={action} className="topbar-dropdown-item" disabled={!configured} onClick={() => runAction(action)}>
-            <span className="topbar-dropdown-item-label">{actionLabels[action]}</span>
+            <span className="topbar-dropdown-item-label">{t('ui.repositoryRunActionEditor.' + action)}</span>
             <span className="topbar-dropdown-item-hint">
               {!configured
                 ? t('ui.repositoryRunMenu.notConfiguredYet')

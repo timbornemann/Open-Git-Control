@@ -18,7 +18,7 @@ type Options = {
   query?: string | TutorialText;
   selected?: boolean | 2 | 4;
   details?: boolean;
-  name?: string;
+  name?: string | TutorialText;
   created?: boolean;
   graph?: boolean;
   commit?: boolean;
@@ -63,7 +63,7 @@ export function recoveryRecipe(options: Options = {}): NonNullable<TutorialStep[
   }
   if (options.name !== undefined || options.created) {
     const name = options.name ?? recoveryName;
-    actions.push({ fill: { selector: recoveryControl('branch-name'), value: [name, name] } });
+    actions.push({ fill: { selector: recoveryControl('branch-name'), value: asTutorialText(name) } });
     ready = recoveryControl('branch-name');
   }
   if (options.created) {
