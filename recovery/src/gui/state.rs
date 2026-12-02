@@ -13,15 +13,15 @@ pub struct Prepared {
     pub version: Version,
     pub size: u64,
 }
-type CatalogResult = Result<(Version, Vec<Version>, bool), String>;
+type CatalogResult = Result<(Version, Vec<Version>, bool), anyhow::Error>;
 pub enum Event {
     Discovered(Vec<Installation>, Option<usize>),
     Catalog(u32, CatalogResult),
-    Chosen(Result<Option<Installation>, String>),
-    Prepared(Result<Prepared, String>),
+    Chosen(Result<Option<Installation>, anyhow::Error>),
+    Prepared(Result<Prepared, anyhow::Error>),
     Progress(Progress),
-    Finished(Result<Installation, String>),
-    Error(String),
+    Finished(Result<Installation, anyhow::Error>),
+    Error(anyhow::Error),
     Prior(u64, bool),
 }
 pub struct Data {
@@ -80,8 +80,8 @@ pub fn target(w: &RecoveryWindow, d: &Data) -> Option<Version> {
             .and_then(|i| d.older.get(i).cloned()),
     }
 }
-pub fn error(w: &RecoveryWindow, detail: &str) {
-    if detail.contains("Operation cancelled.") {
+pub fn error(w: &RecoveryWindow, detail: &anyhow::Error) {
+    if detail.is::<ogc_recovery::model::Cancelled>() {
         w.set_error(false);
         w.set_status_key("cancelled".into());
         w.set_detail("".into());
@@ -89,7 +89,7 @@ pub fn error(w: &RecoveryWindow, detail: &str) {
     }
     w.set_error(true);
     w.set_status_key("incomplete".into());
-    w.set_detail(detail.into());
+    w.set_detail(format!("{detail:#}").into());
     w.set_show_details(true);
 }
 pub fn refresh(w: &RecoveryWindow, d: &mut Data) {

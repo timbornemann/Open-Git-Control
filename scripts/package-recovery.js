@@ -2,6 +2,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { platformArtifacts } = require('./release-artifact-policy');
+const plist = require('plist');
+const languages = require('../src/locales/languages.json');
 const { version } = require('../package.json');
 const root = path.resolve(__dirname, '..');
 const run = (program, args) => execFileSync(program, args, { windowsHide: true, stdio: 'inherit' });
@@ -14,10 +16,27 @@ function macBundle() {
   fs.chmodSync(path.join(content, 'MacOS/open-git-control-recovery'), 0o755);
   fs.mkdirSync(path.join(content, 'Resources'), { recursive: true });
   for (const name of ['LICENSE', 'THIRD_PARTY_NOTICES.txt']) fs.copyFileSync(path.join(root, 'build/recovery', name), path.join(content, 'Resources', name));
+  const english = require('../src/locales/en/recovery.json').appTitle;
   fs.writeFileSync(
     path.join(content, 'Info.plist'),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>CFBundleIdentifier</key><string>com.opengitcontrol.recovery</string><key>CFBundleName</key><string>Open-Git-Control Recovery</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleExecutable</key><string>open-git-control-recovery</string><key>CFBundleShortVersionString</key><string>${version}</string><key>CFBundleVersion</key><string>${version}</string><key>NSHighResolutionCapable</key><true/></dict></plist>\n`,
+    plist.build({
+      CFBundleIdentifier: 'com.opengitcontrol.recovery',
+      CFBundleName: english,
+      CFBundleDisplayName: english,
+      CFBundleDevelopmentRegion: 'en',
+      CFBundlePackageType: 'APPL',
+      CFBundleExecutable: 'open-git-control-recovery',
+      CFBundleShortVersionString: version,
+      CFBundleVersion: version,
+      NSHighResolutionCapable: true,
+    }),
   );
+  for (const code of Object.keys(languages)) {
+    const title = require('../src/locales/' + code + '/recovery.json').appTitle;
+    const directory = path.join(content, 'Resources', code + '.lproj');
+    fs.mkdirSync(directory, { recursive: true });
+    fs.writeFileSync(path.join(directory, 'InfoPlist.strings'), plist.build({ CFBundleDisplayName: title, CFBundleName: title }));
+  }
   return bundle;
 }
 async function afterPack(context) {

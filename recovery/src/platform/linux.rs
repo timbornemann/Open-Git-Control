@@ -20,8 +20,14 @@ pub fn install(
         report(Progress::phase("installed", "progressInstalledAppImage"));
         return Ok(());
     }
-    ensure!(target.kind == Kind::Deb, "Unsupported Linux installation.");
-    ensure!(target.target == Path::new("/opt/Open-Git-Control").canonicalize()?, "DEB recovery can only replace the system package at /opt/Open-Git-Control. Choose that installation or use an AppImage.");
+    ensure!(
+        target.kind == Kind::Deb,
+        crate::localization::message("errorUnsupportedLinuxInstallation")
+    );
+    ensure!(
+        target.target == Path::new("/opt/Open-Git-Control").canonicalize()?,
+        crate::localization::message("errorDebTarget")
+    );
     let info = platform::command("/usr/bin/dpkg-deb")
         .args(["--field"])
         .arg(artifact)
@@ -31,17 +37,21 @@ pub fn install(
         .output()?;
     ensure!(
         info.status.success(),
-        "Cannot inspect the verified Debian package."
+        crate::localization::message("errorDebianPackageInspection")
     );
     let info = String::from_utf8(info.stdout)?;
     ensure!(
         info.lines().any(|v| v == "Package: open-git-control")
             && info.lines().any(|v| v == format!("Version: {version}"))
             && info.lines().any(|v| v == "Architecture: amd64"),
-        "The verified Debian package does not match this application, version and architecture."
+        crate::localization::message("errorDebianPackageMismatch")
     );
     let root_user = unsafe { libc::geteuid() } == 0;
-    ensure!((root_user || Path::new("/usr/bin/pkexec").is_file()) && Path::new("/usr/bin/apt-get").is_file(), "The system package installer (pkexec and apt-get) is unavailable. Install the verified .deb with your distribution's package manager; its location is recorded in the operation log.");
+    ensure!(
+        (root_user || Path::new("/usr/bin/pkexec").is_file())
+            && Path::new("/usr/bin/apt-get").is_file(),
+        crate::localization::message("errorMissingPackageManager")
+    );
     report(Progress::phase("install", "progressApprovePackage"));
     let mut installer = platform::command(if root_user {
         "/usr/bin/apt-get"
@@ -67,7 +77,7 @@ pub fn install(
     let installed = installation::inspect(&target.target, Some(&target.profile), Some(Kind::Deb))?;
     ensure!(
         installed.version.as_ref() == Some(version),
-        "The installed Debian package version could not be verified."
+        crate::localization::message("errorDebianVersionVerification")
     );
     Ok(())
 }
@@ -77,7 +87,9 @@ pub fn replace_appimage(
     operation: &Path,
     control: &Control,
 ) -> Result<()> {
-    let parent = target.parent().context("Invalid AppImage path.")?;
+    let parent = target
+        .parent()
+        .context(crate::localization::message("errorInvalidAppImagePath"))?;
     safe_io::no_link(target)?;
     safe_io::no_link(parent)?;
     let mut replacement = tempfile::NamedTempFile::new_in(parent)?;

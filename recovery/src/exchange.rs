@@ -28,11 +28,11 @@ fn owned_sibling(target: &Path, path: &Path, prefix: &str) -> bool {
             .is_some_and(|id| uuid::Uuid::parse_str(id).is_ok())
 }
 pub fn previous_bundle(root: &Path, app: &Installation) -> Result<Installation> {
-    let journal =
-        job::previous(root, app).context("No interrupted bundle exchange is recorded.")?;
+    let journal = job::previous(root, app)
+        .context(crate::localization::message("errorNoInterruptedExchange"))?;
     ensure!(
         journal.phase != "complete",
-        "The last installation was completed."
+        crate::localization::message("errorInstallationAlreadyComplete")
     );
     let file = safe_io::installation_dir(root, &app.target)
         .join("operations")
@@ -54,12 +54,12 @@ pub fn previous_bundle(root: &Path, app: &Installation) -> Result<Installation> 
                 &exchange.incoming,
                 ".Open-Git-Control-incoming-"
             ),
-        "The saved bundle exchange is invalid and was left untouched."
+        crate::localization::message("errorInvalidSavedExchange")
     );
     let previous = installation::inspect(&exchange.previous, Some(&app.profile), None)?;
     ensure!(
         previous.version == journal.from_version,
-        "The saved previous bundle has another version."
+        crate::localization::message("errorPreviousBundleVersion")
     );
     job::verify_runtime(&previous)?;
     Ok(previous)

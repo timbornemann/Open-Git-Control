@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { visit } = require('jsonc-parser');
+const { recoveryLaunchers } = require('../packaging/recovery-launchers.cjs');
 const { checkMessageKeys } = require('./check-message-keys.cjs');
 
 const root = path.join(__dirname, '../src/locales');
@@ -103,6 +104,13 @@ function syncLocales() {
     if (fs.existsSync(output) && fs.readFileSync(output, 'utf8').replace(/\r\n/g, '\n') === source) continue;
     if (checkOnly) throw new Error('Catalog imports are out of date. Run npm run i18n:generate.');
     fs.mkdirSync(target, { recursive: true });
+    fs.writeFileSync(output, source);
+  }
+  const recovery = Object.fromEntries(languages.map((code) => [code, readJson(path.join(root, code, 'recovery.json'))]));
+  for (const [filename, source] of Object.entries(recoveryLaunchers(registry, recovery))) {
+    const output = path.join(__dirname, '../packaging', filename);
+    if (fs.existsSync(output) && fs.readFileSync(output, 'utf8').replace(/\r\n/g, '\n') === source) continue;
+    if (checkOnly) throw new Error(filename + ' is out of date. Run npm run i18n:generate.');
     fs.writeFileSync(output, source);
   }
   if (checkOnly)

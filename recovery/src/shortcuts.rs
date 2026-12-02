@@ -84,7 +84,8 @@ fn windows_shortcut(helper: &Path) -> Result<()> {
             UI::Shell::{IShellLinkW, ShellLink},
         },
     };
-    let base = directories::BaseDirs::new().context("Cannot locate the Start menu.")?;
+    let base =
+        directories::BaseDirs::new().context(crate::localization::message("errorStartMenu"))?;
     let directory = base
         .config_dir()
         .join("Microsoft/Windows/Start Menu/Programs");
@@ -94,14 +95,19 @@ fn windows_shortcut(helper: &Path) -> Result<()> {
         let result = (|| -> Result<()> {
             let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
             link.SetPath(&HSTRING::from(helper.as_os_str()))?;
-            link.SetDescription(&HSTRING::from(
-                "Update, repair or restore Open-Git-Control independently",
-            ))?;
+            link.SetDescription(&HSTRING::from(crate::localization::message(
+                "shortcutDescription",
+            )))?;
             let persist: IPersistFile = link.cast()?;
-            persist.Save(
-                &HSTRING::from(directory.join("Open-Git-Control Recovery.lnk").as_os_str()),
-                true,
-            )?;
+            let shortcut =
+                HSTRING::from(directory.join("Open-Git-Control Recovery.lnk").as_os_str());
+            persist.Save(&shortcut, true)?;
+            // On file systems without shell metadata the shortcut itself remains usable.
+            windows_sys::Win32::UI::Shell::SHSetLocalizedName(
+                shortcut.as_ptr(),
+                HSTRING::from(helper.as_os_str()).as_ptr(),
+                601,
+            );
             Ok(())
         })();
         CoUninitialize();
@@ -110,7 +116,8 @@ fn windows_shortcut(helper: &Path) -> Result<()> {
 }
 #[cfg(target_os = "macos")]
 fn macos_shortcut(helper: &Path) -> Result<()> {
-    let base = directories::BaseDirs::new().context("Cannot locate Applications.")?;
+    let base = directories::BaseDirs::new()
+        .context(crate::localization::message("errorApplicationsDirectory"))?;
     let bundle = base
         .home_dir()
         .join("Applications/Open-Git-Control Recovery.app");
@@ -124,7 +131,12 @@ fn macos_shortcut(helper: &Path) -> Result<()> {
     let mut dictionary = plist::Dictionary::new();
     for (key, value) in [
         ("CFBundleIdentifier", "com.opengitcontrol.recovery"),
-        ("CFBundleName", "Open-Git-Control Recovery"),
+        ("CFBundleName", crate::localization::text("en", "appTitle")),
+        (
+            "CFBundleDisplayName",
+            crate::localization::text("en", "appTitle"),
+        ),
+        ("CFBundleDevelopmentRegion", "en"),
         ("CFBundlePackageType", "APPL"),
         ("CFBundleExecutable", "open-git-control-recovery"),
         ("CFBundleShortVersionString", env!("CARGO_PKG_VERSION")),
@@ -132,6 +144,20 @@ fn macos_shortcut(helper: &Path) -> Result<()> {
         dictionary.insert(key.into(), value.into());
     }
     plist::Value::Dictionary(dictionary).to_file_xml(bundle.join("Contents/Info.plist"))?;
+    for language in crate::localization::LANGUAGES {
+        let resources = bundle
+            .join("Contents/Resources")
+            .join(format!("{}.lproj", language.code));
+        safe_io::private_dir(&resources)?;
+        let mut labels = plist::Dictionary::new();
+        let name = crate::localization::text(language.code, "appTitle");
+        labels.insert("CFBundleName".into(), name.into());
+        labels.insert("CFBundleDisplayName".into(), name.into());
+        let path = resources.join("InfoPlist.strings");
+        let mut temp = tempfile::NamedTempFile::new_in(&resources)?;
+        plist::Value::Dictionary(labels).to_writer_binary(temp.as_file_mut())?;
+        temp.persist(path).map_err(|error| error.error)?;
+    }
     // Registration uses the OS's own tool and never changes Gatekeeper settings.
     let tool = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister";
     if Path::new(tool).is_file() {
@@ -141,18 +167,34 @@ fn macos_shortcut(helper: &Path) -> Result<()> {
 }
 #[cfg(target_os = "linux")]
 fn linux_shortcut(helper: &Path) -> Result<()> {
-    let base = directories::BaseDirs::new().context("Cannot locate the application menu.")?;
+    let base = directories::BaseDirs::new()
+        .context(crate::localization::message("errorApplicationMenu"))?;
     let directory = base.data_dir().join("applications");
     safe_io::private_dir(&directory)?;
     let file = directory.join("open-git-control-recovery.desktop");
     let path = desktop_quote(helper)?;
-    fs::write(&file, format!("[Desktop Entry]\nType=Application\nName=Open-Git-Control Recovery\nName[de]=Open-Git-Control Notfall-Updater\nComment=Update, repair or restore Open-Git-Control\nExec={path}\nTerminal=false\nCategories=Development;\n"))?;
+    let template = include_str!("../../packaging/recovery.desktop");
+    let mut entry = String::new();
+    for line in template.lines() {
+        if line.starts_with("Exec=") {
+            entry.push_str(&format!("Exec={path}"));
+        } else {
+            entry.push_str(line);
+        }
+        entry.push('\n');
+    }
+    fs::write(&file, entry)?;
     Ok(())
 }
 #[cfg(target_os = "linux")]
 fn desktop_quote(path: &Path) -> Result<String> {
-    let value = path.to_str().context("The launcher path is not UTF-8.")?;
-    ensure!(!value.contains(['\r', '\n', '\0']), "Unsafe launcher path.");
+    let value = path
+        .to_str()
+        .context(crate::localization::message("errorLauncherEncoding"))?;
+    ensure!(
+        !value.contains(['\r', '\n', '\0']),
+        crate::localization::message("errorLauncherPath")
+    );
     Ok(format!(
         "\"{}\"",
         value

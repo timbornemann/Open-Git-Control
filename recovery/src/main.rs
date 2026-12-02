@@ -7,8 +7,19 @@ use anyhow::Result;
 use ogc_recovery::{installation, localization, safe_io, shortcuts};
 
 fn main() {
+    // Select the language before validation so invalid arguments can be explained in that language.
+    let arguments: Vec<_> = std::env::args_os().skip(1).collect();
+    let preferred = arguments
+        .windows(2)
+        .filter(|pair| pair[0] == "--language")
+        .filter_map(|pair| pair[1].to_str())
+        .rfind(|code| localization::supports_language(code));
+    let locale = sys_locale::get_locale();
+    localization::select_language(localization::resolve_language(
+        preferred.or(locale.as_deref()),
+    ));
     if let Err(error) = run() {
-        eprintln!("Open-Git-Control Recovery: {error:#}");
+        eprintln!("{}: {error:#}", localization::message("appTitle"));
         #[cfg(feature = "gui")]
         {
             let silent = std::env::args_os().skip(1).any(|arg| {
@@ -23,13 +34,10 @@ fn main() {
             });
             if !silent {
                 let _ = rfd::MessageDialog::new()
-                    .set_title("Open-Git-Control Recovery")
+                    .set_title(localization::message("appTitle"))
                     .set_description(format!(
                         "{}\n\n{error:#}",
-                        localization::text(
-                            localization::resolve_language(sys_locale::get_locale().as_deref()),
-                            "startupFailure"
-                        )
+                        localization::message("startupFailure")
                     ))
                     .set_level(rfd::MessageLevel::Error)
                     .show();
@@ -57,7 +65,7 @@ fn run() -> Result<()> {
         #[cfg(feature = "gui")]
         return gui::smoke();
         #[cfg(not(feature = "gui"))]
-        anyhow::bail!("The graphical interface was not compiled.");
+        anyhow::bail!(crate::localization::message("errorGuiUnavailable"));
     }
     let root = safe_io::root()?;
     // The launched executable must survive replacing or removing the app folder.
@@ -81,5 +89,5 @@ fn run() -> Result<()> {
     #[cfg(feature = "gui")]
     return gui::run(options, root);
     #[cfg(not(feature = "gui"))]
-    anyhow::bail!("The graphical interface was not compiled.");
+    anyhow::bail!(crate::localization::message("errorGuiUnavailable"));
 }

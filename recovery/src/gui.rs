@@ -19,6 +19,7 @@ use std::{
 slint::include_modules!();
 
 fn select_language(window: &RecoveryWindow, code: &str) {
+    crate::localization::select_language(code);
     let next = crate::localization::next_language(code);
     window.set_language_code(code.into());
     window.set_next_language_name(next.name.into());
@@ -150,7 +151,7 @@ pub fn run(options: Options, root: PathBuf) -> Result<()> {
                     Some(index)
                 }
                 Err(error) => {
-                    let _ = discovery_send.send(Event::Error(format!("{error:#}")));
+                    let _ = discovery_send.send(Event::Error(error));
                     None
                 }
             }
@@ -242,7 +243,7 @@ fn bind(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
         let tx = d.borrow().send.clone();
         thread::spawn(move || {
             if let Err(e) = ogc_recovery::licenses::show(&root) {
-                let _ = tx.send(Event::Error(format!("{e:#}")));
+                let _ = tx.send(Event::Error(e));
             }
         });
     });
@@ -304,7 +305,7 @@ fn bind(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
             let tx = d.borrow().send.clone();
             thread::spawn(move || {
                 if let Err(e) = platform::launch(&app) {
-                    let _ = tx.send(Event::Error(format!("{e:#}")));
+                    let _ = tx.send(Event::Error(e));
                 }
             });
         }
@@ -331,7 +332,7 @@ fn load(window: &RecoveryWindow, data: &Rc<RefCell<Data>>, more: bool) {
                 .collect();
             Ok((latest, versions, more))
         })();
-        let _ = tx.send(Event::Catalog(page, result.map_err(|e| format!("{e:#}"))));
+        let _ = tx.send(Event::Catalog(page, result));
     });
 }
 fn browse(window: &RecoveryWindow, data: &Rc<RefCell<Data>>, image: bool, profile: bool) {
@@ -368,7 +369,7 @@ fn browse(window: &RecoveryWindow, data: &Rc<RefCell<Data>>, image: bool, profil
                 }
             })
             .transpose();
-        let _ = tx.send(Event::Chosen(result.map_err(|e| format!("{e:#}"))));
+        let _ = tx.send(Event::Chosen(result));
     });
 }
 fn review(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
@@ -381,7 +382,7 @@ fn review(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
         return;
     };
     if let Err(e) = action.validate(app.version.as_ref(), &version) {
-        state::error(window, &e.to_string());
+        state::error(window, &e);
         return;
     }
     d.control = Control::default();
@@ -403,7 +404,7 @@ fn review(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
                 .iter()
                 .find(|f| f.url == ogc_recovery::policy::name(&version, app.kind.suffix()))
                 .ok_or_else(|| {
-                    anyhow::anyhow!("The selected release has no matching installer.")
+                    anyhow::anyhow!(crate::localization::message("errorNoMatchingInstaller"))
                 })?;
             control.check()?;
             Ok(Prepared {
@@ -413,7 +414,7 @@ fn review(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
                 size: file.size,
             })
         })();
-        let _ = tx.send(Event::Prepared(result.map_err(|e| format!("{e:#}"))));
+        let _ = tx.send(Event::Prepared(result));
     });
 }
 fn execute(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
@@ -451,6 +452,6 @@ fn execute(window: &RecoveryWindow, data: &Rc<RefCell<Data>>) {
                 let _ = tx.send(Event::Chosen(Ok(Some(current))));
             }
         }
-        let _ = tx.send(Event::Finished(result.map_err(|e| format!("{e:#}"))));
+        let _ = tx.send(Event::Finished(result));
     });
 }

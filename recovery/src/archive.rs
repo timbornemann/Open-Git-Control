@@ -11,12 +11,12 @@ use std::{
 pub fn bundle(archive: &Path, destination: &Path, control: &Control) -> Result<PathBuf> {
     ensure!(
         fs::read_dir(destination)?.next().is_none(),
-        "The extraction directory must be empty."
+        crate::localization::message("errorExtractionDirectoryNotEmpty")
     );
     let mut zip = zip::ZipArchive::new(fs::File::open(archive)?)?;
     ensure!(
         zip.len() <= 100_000,
-        "The archive contains too many entries."
+        crate::localization::message("errorArchiveEntryLimit")
     );
     let mut seen = BTreeSet::new();
     let mut total = 0u64;
@@ -26,12 +26,15 @@ pub fn bundle(archive: &Path, destination: &Path, control: &Control) -> Result<P
         let relative = path(&entry.name()?)?;
         ensure!(
             seen.insert(relative),
-            "The archive contains duplicate paths."
+            crate::localization::message("errorDuplicateArchivePath")
         );
         total = total
             .checked_add(entry.size())
-            .context("Oversized app archive.")?;
-        ensure!(total <= 4 * 1024 * 1024 * 1024, "Oversized app archive.");
+            .context(crate::localization::message("errorArchiveSize"))?;
+        ensure!(
+            total <= 4 * 1024 * 1024 * 1024,
+            crate::localization::message("errorArchiveSize")
+        );
     }
     safe_io::available(destination, total.saturating_mul(2))?;
     let mut links = Vec::new();
@@ -54,13 +57,17 @@ pub fn bundle(archive: &Path, destination: &Path, control: &Control) -> Result<P
         }
         ensure!(
             [0, 0o100000, 0o040000].contains(&(mode & 0o170000)),
-            "Unsupported archive entry type."
+            crate::localization::message("errorArchiveEntryType")
         );
         if entry.is_dir() {
             safe_io::private_dir(&output)?;
             continue;
         }
-        safe_io::private_dir(output.parent().context("Invalid archive destination.")?)?;
+        safe_io::private_dir(
+            output
+                .parent()
+                .context(crate::localization::message("errorArchiveDestination"))?,
+        )?;
         let mut file = fs::OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -76,11 +83,14 @@ pub fn bundle(archive: &Path, destination: &Path, control: &Control) -> Result<P
             written += size as u64;
             ensure!(
                 written <= entry.size(),
-                "Archive entry exceeds its declared size."
+                crate::localization::message("errorArchiveEntrySize")
             );
             file.write_all(&buffer[..size])?;
         }
-        ensure!(written == entry.size(), "Truncated archive entry.");
+        ensure!(
+            written == entry.size(),
+            crate::localization::message("errorTruncatedArchiveEntry")
+        );
         file.sync_all()?;
         #[cfg(unix)]
         {
@@ -94,19 +104,23 @@ pub fn bundle(archive: &Path, destination: &Path, control: &Control) -> Result<P
     for (output, target) in &links {
         control.check()?;
         safe_io::within(destination, output)?;
-        safe_io::private_dir(output.parent().context("Invalid link parent.")?)?;
+        safe_io::private_dir(
+            output
+                .parent()
+                .context(crate::localization::message("errorLinkParent"))?,
+        )?;
         std::os::unix::fs::symlink(target, output)?;
     }
     #[cfg(not(unix))]
     ensure!(
         links.is_empty(),
-        "macOS bundle extraction requires a Unix filesystem."
+        crate::localization::message("errorUnixFilesystemRequired")
     );
     let bundle = destination.join("Open-Git-Control.app").canonicalize()?;
     for (link, _) in links {
         ensure!(
             link.canonicalize().is_ok_and(|p| p.starts_with(&bundle)),
-            "An app symlink leaves the bundle or cannot be resolved."
+            crate::localization::message("errorAppLinkOutsideBundle")
         );
     }
     Ok(bundle)
@@ -114,13 +128,13 @@ pub fn bundle(archive: &Path, destination: &Path, control: &Control) -> Result<P
 pub fn path(name: &str) -> Result<PathBuf> {
     ensure!(
         !name.contains(['\\', '\0']) && !name.starts_with('/'),
-        "Unsafe archive path."
+        crate::localization::message("errorUnsafeArchivePath")
     );
     let path = PathBuf::from(name.trim_end_matches('/'));
     ensure!(
         path.components().all(|c| matches!(c, Component::Normal(_)))
             && (path.starts_with("Open-Git-Control.app") || path.starts_with("__MACOSX")),
-        "The archive contains an unexpected application or unsafe path."
+        crate::localization::message("errorUnexpectedArchivePath")
     );
     Ok(path)
 }
@@ -130,11 +144,11 @@ pub fn symlink_target(relative: &Path, target: &str) -> Result<()> {
             && !target.contains(['\\', '\0'])
             && !Path::new(target).is_absolute()
             && !target.is_empty(),
-        "Unsafe bundle symlink."
+        crate::localization::message("errorUnsafeBundleLink")
     );
     let mut depth = relative
         .parent()
-        .context("Invalid link path.")?
+        .context(crate::localization::message("errorLinkPath"))?
         .components()
         .count() as i32;
     for part in Path::new(target).components() {
@@ -142,9 +156,12 @@ pub fn symlink_target(relative: &Path, target: &str) -> Result<()> {
             Component::ParentDir => depth -= 1,
             Component::Normal(_) => depth += 1,
             Component::CurDir => {}
-            _ => anyhow::bail!("Unsafe bundle symlink."),
+            _ => anyhow::bail!(crate::localization::message("errorUnsafeBundleLink")),
         }
-        ensure!(depth >= 1, "A bundle symlink leaves the application.");
+        ensure!(
+            depth >= 1,
+            crate::localization::message("errorBundleLinkOutsideApp")
+        );
     }
     Ok(())
 }

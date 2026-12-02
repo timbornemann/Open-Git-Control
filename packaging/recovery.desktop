@@ -2,7 +2,8 @@
 Type=Application
 Name=Open-Git-Control Recovery
 Name[de]=Open-Git-Control Notfall-Updater
-Comment=Update, repair or restore Open-Git-Control
+Comment=Update, repair or restore Open-Git-Control independently
+Comment[de]=Open-Git-Control unabhängig aktualisieren, reparieren oder wiederherstellen
 Exec=/opt/Open-Git-Control/resources/recovery/open-git-control-recovery --installation /opt/Open-Git-Control
 Terminal=false
 Categories=Development;

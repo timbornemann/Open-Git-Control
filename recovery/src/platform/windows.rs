@@ -17,7 +17,7 @@ pub fn install(
     std::fs::File::open(artifact)?.read_exact(&mut bytes)?;
     ensure!(
         bytes.starts_with(b"MZ"),
-        "The verified download is not a Windows installer."
+        crate::localization::message("errorExpectedWindowsInstaller")
     );
     let mut installer = platform::command(artifact);
     let scope = crate::windows_registry::scope(&target.target)?;
@@ -51,7 +51,9 @@ pub fn install(
         }
         thread::sleep(Duration::from_millis(500));
     }
-    anyhow::bail!("The installed version could not be verified. The installer may have been cancelled or failed. Retry using the retained recovery helper.")
+    anyhow::bail!(crate::localization::message(
+        "errorWindowsVersionVerification"
+    ))
 }
 
 fn elevated(artifact: &Path, target: &Path, scope: &str) -> Result<()> {
@@ -103,7 +105,7 @@ fn elevated(artifact: &Path, target: &Path, scope: &str) -> Result<()> {
         }
         ensure!(
             !info.hProcess.is_null(),
-            "Windows did not return the installer process."
+            crate::localization::message("errorMissingWindowsInstallerProcess")
         );
         let _ = crate::lease::track_installer(windows_sys::Win32::System::Threading::GetProcessId(
             info.hProcess,
@@ -114,7 +116,10 @@ fn elevated(artifact: &Path, target: &Path, scope: &str) -> Result<()> {
         CloseHandle(info.hProcess);
         ensure!(
             wait == WAIT_OBJECT_0 && read != 0 && code == 0,
-            "The elevated installer was cancelled or failed (exit {code})."
+            crate::localization::format_selected(
+                "errorElevatedInstallerFailed",
+                &[("code", &code.to_string())]
+            )
         );
     }
     Ok(())

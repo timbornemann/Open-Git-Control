@@ -60,17 +60,17 @@ pub fn recognized(target: &Path, profile: Option<&Path>) -> Result<Installation>
     let record = records()
         .into_iter()
         .find(|r| safe_io::key(&r.target) == safe_io::key(target))
-        .ok_or_else(|| anyhow::anyhow!("No matching NSIS installation is registered."))?;
+        .ok_or_else(|| anyhow::anyhow!(crate::localization::message("errorNoNsisInstallation")))?;
     let profile = profile
         .map(Path::to_path_buf)
         .unwrap_or(installation::default_profile()?);
     ensure!(
         profile.is_absolute() && !safe_io::overlaps(&profile, &record.target),
-        "Choose a separate app data profile."
+        crate::localization::message("errorSeparateProfile")
     );
     ensure!(
         record.version.is_some(),
-        "The registered installation has no verifiable version."
+        crate::localization::message("errorUnverifiableInstallation")
     );
     Ok(Installation {
         schema: 1,
@@ -98,10 +98,19 @@ fn choose_scope(target: &Path, records: &[Record]) -> Result<&'static str> {
     {
         // electron-builder's all-users installer also uninstalls the current
         // user's copy. Never permit it to remove a different installation.
-        ensure!(!records.iter().any(|r|r.scope=="/currentuser"&&safe_io::key(&r.target)!=safe_io::key(target)),"The official system installer would also remove a different per-user installation. Close recovery and resolve those installations separately before continuing.");
+        ensure!(
+            !records
+                .iter()
+                .any(|r| r.scope == "/currentuser"
+                    && safe_io::key(&r.target) != safe_io::key(target)),
+            crate::localization::message("errorConflictingSystemInstall")
+        );
         return Ok("/allusers");
     }
-    ensure!(!records.iter().any(|r|r.scope=="/currentuser"),"Another per-user installation is registered. Choose that installation; NSIS would otherwise uninstall it while installing into this folder.");
+    ensure!(
+        !records.iter().any(|r| r.scope == "/currentuser"),
+        crate::localization::message("errorConflictingUserInstall")
+    );
     Ok("/currentuser")
 }
 #[cfg(test)]

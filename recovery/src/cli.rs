@@ -16,31 +16,52 @@ impl Options {
         let mut options = Self::default();
         let mut args = args.into_iter();
         while let Some(argument) = args.next() {
-            let flag = argument.to_str().context("Invalid recovery option.")?;
+            let flag = argument
+                .to_str()
+                .context(crate::localization::message("errorInvalidOption"))?;
             match flag {
                 "--installation" => {
                     ensure!(
                         options.installation.is_none(),
-                        "Duplicate installation option."
+                        crate::localization::message("errorDuplicateInstallation")
                     );
-                    options.installation =
-                        Some(args.next().context("Missing installation path.")?.into());
+                    options.installation = Some(
+                        args.next()
+                            .context(crate::localization::message("errorMissingInstallation"))?
+                            .into(),
+                    );
                 }
                 "--profile" => {
-                    ensure!(options.profile.is_none(), "Duplicate profile option.");
-                    options.profile = Some(args.next().context("Missing profile path.")?.into());
+                    ensure!(
+                        options.profile.is_none(),
+                        crate::localization::message("errorDuplicateProfile")
+                    );
+                    options.profile = Some(
+                        args.next()
+                            .context(crate::localization::message("errorMissingProfile"))?
+                            .into(),
+                    );
                 }
                 "--language" => {
-                    let value = args.next().context("Missing language.")?;
-                    let value = value.to_str().context("Invalid language.")?;
+                    let value = args
+                        .next()
+                        .context(crate::localization::message("errorMissingLanguage"))?;
+                    let value = value
+                        .to_str()
+                        .context(crate::localization::message("errorInvalidLanguage"))?;
                     ensure!(
                         crate::localization::supports_language(value),
-                        "Choose {}.",
-                        crate::localization::LANGUAGES
-                            .iter()
-                            .map(|language| language.code)
-                            .collect::<Vec<_>>()
-                            .join(" or ")
+                        crate::localization::format_selected(
+                            "errorLanguageChoices",
+                            &[(
+                                "languages",
+                                &crate::localization::LANGUAGES
+                                    .iter()
+                                    .map(|language| language.code)
+                                    .collect::<Vec<_>>()
+                                    .join(", ")
+                            )]
+                        )
                     );
                     options.language = Some(value.into());
                 }
@@ -48,20 +69,26 @@ impl Options {
                 "--smoke-test" => options.smoke_test = true,
                 "--inspect-only" => options.inspect_only = true,
                 "--licenses" => options.licenses = true,
-                _ => bail!("Unknown recovery option: {flag}"),
+                _ => bail!(crate::localization::format_selected(
+                    "errorUnknownOption",
+                    &[("flag", flag)]
+                )),
             }
         }
         if options.register_only || options.inspect_only {
             ensure!(
                 options.installation.is_some(),
-                "Registration requires an installation path."
+                crate::localization::message("errorInstallationRequired")
             );
         }
         for path in [&options.installation, &options.profile]
             .into_iter()
             .flatten()
         {
-            ensure!(path.is_absolute(), "Choose an absolute path.");
+            ensure!(
+                path.is_absolute(),
+                crate::localization::message("errorAbsolutePath")
+            );
         }
         Ok(options)
     }

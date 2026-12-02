@@ -1,0 +1,22 @@
+// Generated from src/locales. Windows shell display names for the existing shortcuts.
+#pragma code_page(65001)
+LANGUAGE 0, 0
+STRINGTABLE
+BEGIN
+  601 "Open-Git-Control Recovery"
+  602 "Open-Git-Control Recovery (installed)"
+END
+
+LANGUAGE 7, 1
+STRINGTABLE
+BEGIN
+  601 "Open-Git-Control Notfall-Updater"
+  602 "Open-Git-Control Notfall-Updater (installiert)"
+END
+
+LANGUAGE 9, 1
+STRINGTABLE
+BEGIN
+  601 "Open-Git-Control Recovery"
+  602 "Open-Git-Control Recovery (installed)"
+END

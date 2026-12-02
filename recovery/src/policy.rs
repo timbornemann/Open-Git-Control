@@ -26,11 +26,15 @@ pub fn source() -> Source {
         .expect("Bundled update source")
 }
 pub fn stable(value: &str) -> Result<Version> {
-    ensure!(value.len() <= 64, "Invalid stable release version.");
-    let version = Version::parse(value).context("Invalid stable release version.")?;
+    ensure!(
+        value.len() <= 64,
+        crate::localization::message("errorInvalidStableVersion")
+    );
+    let version =
+        Version::parse(value).context(crate::localization::message("errorInvalidStableVersion"))?;
     ensure!(
         version.pre.is_empty() && version.build.is_empty() && version.to_string() == value,
-        "Only stable x.y.z releases are supported."
+        crate::localization::message("errorUnstableVersion")
     );
     Ok(version)
 }
@@ -43,7 +47,10 @@ pub fn asset_url(version: &Version, asset: &str) -> Result<Url> {
         .platforms
         .values()
         .any(|p| p.feed == asset || p.artifacts.iter().any(|s| name(version, s) == asset));
-    ensure!(allowed, "Unapproved release asset.");
+    ensure!(
+        allowed,
+        crate::localization::message("errorUnapprovedAsset")
+    );
     Ok(Url::parse(&format!(
         "https://github.com/{}/{}/releases/download/v{version}/{asset}",
         source.owner, source.repo
@@ -154,15 +161,18 @@ pub struct Manifest {
 pub fn digest(value: &str) -> Result<Vec<u8>> {
     let bytes = STANDARD
         .decode(value)
-        .context("Invalid SHA-512 checksum.")?;
+        .context(crate::localization::message("errorInvalidSha512"))?;
     ensure!(
         bytes.len() == 64 && STANDARD.encode(&bytes) == value,
-        "Invalid SHA-512 checksum."
+        crate::localization::message("errorInvalidSha512")
     );
     Ok(bytes)
 }
 pub fn manifest(text: &str, platform: &str, version: &Version) -> Result<Manifest> {
-    ensure!(text.len() <= 1024 * 1024, "Release metadata is too large.");
+    ensure!(
+        text.len() <= 1024 * 1024,
+        crate::localization::message("errorMetadataSize")
+    );
     // Reject aliases before a deserializer can expand them. Quoted release
     // notes containing '&' or '*' are ordinary scalar tokens.
     use yaml_rust2::scanner::{Scanner, Token, TokenType};
@@ -170,26 +180,32 @@ pub fn manifest(text: &str, platform: &str, version: &Version) -> Result<Manifes
     for Token(_, token) in scanner.by_ref() {
         ensure!(
             !matches!(token, TokenType::Alias(_) | TokenType::Anchor(_)),
-            "Release metadata must not contain YAML aliases or anchors."
+            crate::localization::message("errorYamlReferences")
         );
     }
-    ensure!(scanner.get_error().is_none(), "Invalid release YAML.");
+    ensure!(
+        scanner.get_error().is_none(),
+        crate::localization::message("errorInvalidYaml")
+    );
     // Parse through Value first: duplicate mapping keys are rejected before deserializing.
     let value: serde_yaml::Value =
-        serde_yaml::from_str(text).context("Invalid release metadata.")?;
+        serde_yaml::from_str(text).context(crate::localization::message("errorInvalidMetadata"))?;
     ensure!(
         !value
             .as_mapping()
             .is_some_and(|m| m.contains_key(serde_yaml::Value::String("tag".into()))),
-        "Release metadata must not override the release tag."
+        crate::localization::message("errorTagOverride")
     );
     let m: Manifest = serde_yaml::from_value(value)?;
     ensure!(
         stable(&m.version)? == *version && m.tag.is_none() && m.packages.is_none(),
-        "Release metadata does not match the selected stable tag."
+        crate::localization::message("errorTagMismatch")
     );
     let s = source();
-    let p = s.platforms.get(platform).context("Unsupported platform.")?;
+    let p = s
+        .platforms
+        .get(platform)
+        .context(crate::localization::message("errorUnsupportedPlatform"))?;
     let expected: BTreeSet<_> = p
         .artifacts
         .iter()
@@ -199,11 +215,11 @@ pub fn manifest(text: &str, platform: &str, version: &Version) -> Result<Manifes
     for f in &m.files {
         ensure!(
             expected.contains(&f.url) && seen.insert(f.url.clone()),
-            "Unexpected or duplicate release file."
+            crate::localization::message("errorUnexpectedReleaseFile")
         );
         ensure!(
             f.size > 0 && f.size <= 9_007_199_254_740_991,
-            "Invalid release file size."
+            crate::localization::message("errorReleaseFileSize")
         );
         digest(&f.sha512)?;
         if let Some(size) = f.block_map_size {
@@ -212,21 +228,21 @@ pub fn manifest(text: &str, platform: &str, version: &Version) -> Result<Manifes
                     && size > 0
                     && size <= 4 * 1024 * 1024
                     && size < f.size.saturating_sub(4),
-                "Invalid blockmap size."
+                crate::localization::message("errorBlockmapSize")
             );
         }
     }
     ensure!(
         seen == expected,
-        "The release is incomplete for this platform."
+        crate::localization::message("errorIncompletePlatformRelease")
     );
     let main = m
         .files
         .iter()
         .find(|f| f.url == m.path)
-        .context("Invalid primary release file.")?;
+        .context(crate::localization::message("errorPrimaryFile"))?;
     if m.sha512 != main.sha512 {
-        bail!("Inconsistent release checksums.");
+        bail!(crate::localization::message("errorChecksumMismatch"));
     }
     Ok(m)
 }

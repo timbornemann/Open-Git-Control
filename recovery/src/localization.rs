@@ -5,11 +5,34 @@ pub struct Language {
 
 include!(concat!(env!("OUT_DIR"), "/recovery_languages.rs"));
 
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+// Recovery has one CLI or one window. Background jobs use its selected language.
+static ACTIVE_LANGUAGE: AtomicUsize = AtomicUsize::new(usize::MAX);
+
+pub fn select_language(code: &str) {
+    let index = LANGUAGES
+        .iter()
+        .position(|language| language.code == code)
+        .unwrap_or(usize::MAX);
+    ACTIVE_LANGUAGE.store(index, Ordering::Relaxed);
+}
+
+pub fn message(key: &'static str) -> &'static str {
+    let code = LANGUAGES
+        .get(ACTIVE_LANGUAGE.load(Ordering::Relaxed))
+        .map_or("en", |language| language.code);
+    text(code, key)
+}
+
+pub fn format_selected(key: &'static str, variables: &[(&str, &str)]) -> String {
+    format_message(message(key), variables)
+}
+
 pub fn supports_language(code: &str) -> bool {
     LANGUAGES.iter().any(|language| language.code == code)
 }
 
-#[cfg(feature = "gui")]
 pub fn resolve_language(locale: Option<&str>) -> &'static str {
     let locale = locale.unwrap_or_default().replace('_', "-");
     let base = locale.split('-').next().unwrap_or_default();

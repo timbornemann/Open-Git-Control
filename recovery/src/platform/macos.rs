@@ -28,12 +28,12 @@ pub fn install(
             .version
             .as_ref()
             == Some(version),
-        "The downloaded bundle does not match the requested app and version."
+        crate::localization::message("errorDownloadedBundleMismatch")
     );
     let parent = target
         .target
         .parent()
-        .context("Invalid app bundle location.")?;
+        .context(crate::localization::message("errorBundleLocation"))?;
     let incoming = parent.join(format!(
         ".Open-Git-Control-incoming-{}.app",
         uuid::Uuid::new_v4()
@@ -61,7 +61,8 @@ pub fn install(
         control.check()?;
         std::fs::rename(&target.target, &prior)?;
         if let Err(error) = std::fs::rename(&incoming, &target.target) {
-            std::fs::rename(&prior, &target.target).context("Bundle exchange failed; restoring the previous bundle also failed. Retry using the recovery journal.")?;
+            std::fs::rename(&prior, &target.target)
+                .context(crate::localization::message("errorBundleRestore"))?;
             return Err(error.into());
         }
         ensure!(
@@ -69,7 +70,7 @@ pub fn install(
                 .version
                 .as_ref()
                 == Some(version),
-            "The installed macOS bundle version could not be verified."
+            crate::localization::message("errorMacVersionVerification")
         );
         return Ok(());
     }
@@ -91,7 +92,7 @@ pub fn install(
             .version
             .as_ref()
             == Some(version),
-        "The installed macOS bundle version could not be verified."
+        crate::localization::message("errorMacVersionVerification")
     );
     safe_io::atomic_json(
         &operation.join("bundle-backup.json"),

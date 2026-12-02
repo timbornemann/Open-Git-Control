@@ -29,16 +29,16 @@ impl Release {
     pub fn version(&self) -> Result<Version> {
         ensure!(
             !self.draft && !self.prerelease,
-            "Only published stable releases can be installed."
+            crate::localization::message("errorStableReleaseRequired")
         );
         ensure!(
             self.published_at.as_deref().is_some_and(|v| !v.is_empty()),
-            "This release has not been published."
+            crate::localization::message("errorReleaseUnpublished")
         );
         policy::stable(
             self.tag_name
                 .strip_prefix('v')
-                .context("Invalid release tag.")?,
+                .context(crate::localization::message("errorInvalidReleaseTag"))?,
         )
     }
     pub fn asset(&self, name: &str, expected_size: Option<u64>) -> Result<&Asset> {
@@ -46,7 +46,7 @@ impl Release {
         let matches: Vec<_> = self.assets.iter().filter(|a| a.name == name).collect();
         ensure!(
             matches.len() == 1,
-            "The release is incomplete or contains duplicate assets: {name}"
+            crate::localization::format_selected("errorIncompleteRelease", &[("name", name)])
         );
         let asset = matches[0];
         ensure!(
@@ -54,7 +54,7 @@ impl Release {
                 && asset.size > 0
                 && expected_size.is_none_or(|size| size == asset.size)
                 && asset.browser_download_url == policy::asset_url(&version, name)?.as_str(),
-            "The release asset does not match the official metadata."
+            crate::localization::message("errorAssetMetadataMismatch")
         );
         Ok(asset)
     }
@@ -111,7 +111,7 @@ fn client_with_token(token: Option<&str>) -> Result<Network> {
         .filter(|token| !token.is_empty())
         .map(|token| {
             let mut value = header::HeaderValue::from_str(&format!("Bearer {token}"))
-                .context("Invalid recovery GitHub API authorization header.")?;
+                .context(crate::localization::message("errorApiAuthorization"))?;
             value.set_sensitive(true);
             Ok::<_, anyhow::Error>(value)
         })
@@ -141,10 +141,13 @@ pub fn api<T: serde::de::DeserializeOwned>(
     control: &Control,
 ) -> Result<T> {
     control.check()?;
-    ensure!(policy::allowed_api(&url), "Unapproved release API address.");
+    ensure!(
+        policy::allowed_api(&url),
+        crate::localization::message("errorApiAddress")
+    );
     let response = client.get(url, Duration::from_secs(45), control)?;
     let text = bounded(client, response, 8 * 1024 * 1024, control)?;
-    serde_json::from_slice(&text).context("Invalid release response.")
+    serde_json::from_slice(&text).context(crate::localization::message("errorReleaseResponse"))
 }
 pub fn releases(client: &Network, page: u32, control: &Control) -> Result<(Vec<Release>, bool)> {
     let all: Vec<Release> = api(
@@ -166,7 +169,7 @@ pub fn release(client: &Network, version: &Version, control: &Control) -> Result
     )?;
     ensure!(
         release.version()? == *version,
-        "The release response changed the selected version."
+        crate::localization::message("errorReleaseVersionChanged")
     );
     Ok(release)
 }
@@ -189,7 +192,7 @@ fn asset_response_with(
     control.check()?;
     ensure!(
         policy::allowed_redirect(&initial, &initial),
-        "Unapproved release asset address."
+        crate::localization::message("errorAssetAddress")
     );
 
     let response = follow_asset_redirects(initial.clone(), &initial, control, &mut get)?;
@@ -209,8 +212,13 @@ fn asset_response_with(
     let asset = initial.path().rsplit('/').next().unwrap_or_default();
     ensure!(
         response.status().is_success(),
-        "Release asset {asset} download failed (HTTP {}). Try again later.",
-        response.status().as_u16()
+        crate::localization::format_selected(
+            "errorAssetDownload",
+            &[
+                ("asset", asset),
+                ("response", &response.status().as_u16().to_string())
+            ]
+        )
     );
     Ok(response)
 }
@@ -230,15 +238,15 @@ fn follow_asset_redirects(
         let location = response
             .headers()
             .get(header::LOCATION)
-            .context("Missing download redirect.")?
+            .context(crate::localization::message("errorDownloadRedirectMissing"))?
             .to_str()?;
         url = url.join(location)?;
         ensure!(
             policy::allowed_redirect(&url, initial),
-            "The download left the official release source."
+            crate::localization::message("errorDownloadSource")
         );
     }
-    anyhow::bail!("Too many download redirects.")
+    anyhow::bail!(crate::localization::message("errorDownloadRedirectLimit"))
 }
 fn bounded(
     client: &Network,
@@ -248,18 +256,20 @@ fn bounded(
 ) -> Result<Vec<u8>> {
     ensure!(
         response.status().is_success(),
-        "Release request failed (HTTP {}). Check your connection or try again later.",
-        response.status().as_u16()
+        crate::localization::format_selected(
+            "errorReleaseRequest",
+            &[("response", &response.status().as_u16().to_string())]
+        )
     );
     ensure!(
         response.content_length().is_none_or(|n| n <= limit),
-        "Release response is too large."
+        crate::localization::message("errorReleaseResponseSize")
     );
     let mut bytes = Vec::new();
     while let Some(chunk) = client.chunk(&mut response, control)? {
         ensure!(
             (bytes.len() + chunk.len()) as u64 <= limit,
-            "Release response is too large."
+            crate::localization::message("errorReleaseResponseSize")
         );
         bytes.extend_from_slice(&chunk);
     }
@@ -276,12 +286,13 @@ pub fn manifest(
     let feed = &source
         .platforms
         .get(platform)
-        .context("Unsupported platform.")?
+        .context(crate::localization::message("errorUnsupportedPlatform"))?
         .feed;
     release.asset(feed, None)?;
     let response = asset_response(client, policy::asset_url(&version, feed)?, control)?;
     let bytes = bounded(client, response, 1024 * 1024, control)?;
-    let text = std::str::from_utf8(&bytes).context("Release metadata is not valid UTF-8.")?;
+    let text = std::str::from_utf8(&bytes)
+        .context(crate::localization::message("errorReleaseMetadataEncoding"))?;
     let manifest = policy::manifest(text, platform, &version)?;
     for file in &manifest.files {
         release.asset(&file.url, Some(file.size))?;

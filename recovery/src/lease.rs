@@ -43,7 +43,10 @@ thread_local! { static CURRENT_OWNERS: RefCell<Vec<TrackedOwner>> = const { RefC
 /// Persist the system installer's identity before waiting. Its lock remains
 /// meaningful if the helper is killed while the installer continues running.
 pub fn track_installer(pid: u32) -> Result<()> {
-    ensure!(pid > 0, "Cannot record an unknown installer process.");
+    ensure!(
+        pid > 0,
+        crate::localization::message("errorUnknownInstallerProcess")
+    );
     let mut system = System::new();
     let process = Pid::from_u32(pid);
     system.refresh_processes_specifics(
@@ -113,8 +116,9 @@ impl Lease {
             .read(true)
             .write(true)
             .open(guard_path)?;
-        fs2::FileExt::try_lock_exclusive(&guard)
-            .map_err(|_| anyhow::anyhow!("Another recovery is running for this installation."))?;
+        fs2::FileExt::try_lock_exclusive(&guard).map_err(|_| {
+            anyhow::anyhow!(crate::localization::message("errorRecoveryInProgress"))
+        })?;
         let directory = parent.join("install.lock");
         if let Err(error) = fs::create_dir(&directory) {
             if error.kind() != std::io::ErrorKind::AlreadyExists {
@@ -130,7 +134,7 @@ impl Lease {
                         && previous.target.is_absolute()
                         && (!same_target || safe_io::key(&previous.target) == safe_io::key(target))
                         && previous.pid > 0,
-                    "The installation lock is invalid; it was left intact."
+                    crate::localization::message("errorInvalidInstallationLock")
                 );
                 ensure!(
                     !process_alive(previous.pid, previous.process_start)
@@ -138,13 +142,13 @@ impl Lease {
                             pid,
                             previous.installer_start.unwrap_or(0)
                         )),
-                    "Another update or recovery is still running for this installation."
+                    crate::localization::message("errorInstallationBusy")
                 );
                 // The nonce is re-read before removing only this known ownership file.
                 let check: Owner = safe_io::read_json(&owner_path, 32 * 1024)?;
                 ensure!(
                     check.nonce == previous.nonce,
-                    "The update lock changed. Try again."
+                    crate::localization::message("errorUpdatedLock")
                 );
                 fs::remove_file(owner_path)?;
                 fs::remove_dir(&directory)?;
@@ -154,7 +158,7 @@ impl Lease {
                     .elapsed()
                     .unwrap_or_default();
                 if age < Duration::from_secs(30) {
-                    bail!("An update is starting. Try again in a moment.");
+                    bail!(crate::localization::message("errorUpdateStarting"));
                 }
                 // remove_dir cannot remove a directory that contains unexpected files.
                 fs::remove_dir(&directory)?;

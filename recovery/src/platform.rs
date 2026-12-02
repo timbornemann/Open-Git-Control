@@ -50,7 +50,13 @@ pub fn wait(command: &mut Command, report: &Report) -> Result<()> {
     let mut warned = false;
     loop {
         if let Some(status) = child.try_wait()? {
-            ensure!(status.success(), "The system installer did not complete successfully ({status}). Your backup and recovery helper remain available; retry the operation.");
+            ensure!(
+                status.success(),
+                crate::localization::format_selected(
+                    "errorInstallerFailed",
+                    &[("status", &status.to_string())]
+                )
+            );
             return Ok(());
         }
         if began.elapsed() >= Duration::from_secs(20 * 60) && !warned {
@@ -74,7 +80,7 @@ pub fn install(
     {
         ensure!(
             installation.kind == Kind::Windows,
-            "Unsupported installation type."
+            crate::localization::message("errorInstallationType")
         );
         windows::install(installation, artifact, version, report)
     }
@@ -82,7 +88,7 @@ pub fn install(
     {
         ensure!(
             installation.kind == Kind::Macos,
-            "Unsupported installation type."
+            crate::localization::message("errorInstallationType")
         );
         macos::install(installation, artifact, version, _operation, control, report)
     }

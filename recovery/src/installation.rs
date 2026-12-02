@@ -22,25 +22,25 @@ struct Descriptor {
 
 pub fn default_profile() -> Result<PathBuf> {
     Ok(directories::BaseDirs::new()
-        .context("User profile is unavailable.")?
+        .context(crate::localization::message("errorUserProfile"))?
         .config_dir()
         .join(PRODUCT))
 }
 pub fn inspect(target: &Path, profile: Option<&Path>, hint: Option<Kind>) -> Result<Installation> {
     ensure!(
         target.is_absolute(),
-        "Choose an absolute installation path."
+        crate::localization::message("errorAbsoluteInstallationPath")
     );
     safe_io::no_link(target)?;
     let target = target.canonicalize()?;
     ensure!(
         target.parent().is_some() && target.parent() != Some(target.as_path()),
-        "A filesystem root cannot be an installation."
+        crate::localization::message("errorInstallationAtRoot")
     );
     let kind = if target.is_file() {
         ensure!(
             cfg!(target_os = "linux"),
-            "Choose the app folder or its Linux AppImage."
+            crate::localization::message("errorChooseInstallation")
         );
         Kind::Appimage
     } else if target.extension().is_some_and(|e| e == "app") {
@@ -59,7 +59,7 @@ pub fn inspect(target: &Path, profile: Option<&Path>, hint: Option<Kind>) -> Res
             } else {
                 "linux"
             },
-        "This installation belongs to another operating system."
+        crate::localization::message("errorIncompatibleOs")
     );
     let descriptor = if kind == Kind::Macos {
         target.join("Contents/Resources/recovery-install.json")
@@ -70,7 +70,7 @@ pub fn inspect(target: &Path, profile: Option<&Path>, hint: Option<Kind>) -> Res
         let d: Descriptor = safe_io::read_json(&descriptor, 4096)?;
         ensure!(
             d.schema == 1 && d.app_id == APP_ID && d.kind == kind,
-            "The installation descriptor does not belong to this app."
+            crate::localization::message("errorInstallationDescriptor")
         );
         Some(policy::stable(&d.version)?)
     } else if kind == Kind::Macos {
@@ -82,13 +82,13 @@ pub fn inspect(target: &Path, profile: Option<&Path>, hint: Option<Kind>) -> Res
                     .and_then(|p| p.get("CFBundleIdentifier"))
                     .and_then(|v| v.as_string())
                     == Some(APP_ID),
-                "This bundle is not Open-Git-Control."
+                crate::localization::message("errorWrongBundle")
             );
             let text = info
                 .as_dictionary()
                 .and_then(|p| p.get("CFBundleShortVersionString"))
                 .and_then(|v| v.as_string())
-                .context("The app bundle has no version.")?;
+                .context(crate::localization::message("errorMissingBundleVersion"))?;
             Some(policy::stable(text)?)
         } else {
             Some(asar_version(&target.join("Contents/Resources/app.asar"))?)
@@ -102,7 +102,7 @@ pub fn inspect(target: &Path, profile: Option<&Path>, hint: Option<Kind>) -> Res
                 && header[5] == 1
                 && u16::from_le_bytes([header[18], header[19]]) == 62
                 && &header[8..11] == b"AI\x02",
-            "This is not a supported AppImage."
+            crate::localization::message("errorUnsupportedAppImage")
         );
         None
     } else {
@@ -119,7 +119,7 @@ pub fn inspect(target: &Path, profile: Option<&Path>, hint: Option<Kind>) -> Res
         profile.is_absolute()
             && profile.parent().is_some()
             && !safe_io::overlaps(&profile, &target),
-        "The data profile must be separate from the installation."
+        crate::localization::message("errorProfileOverlapsInstallation")
     );
     let image_identity = if kind == Kind::Appimage {
         Some(image_identity(&target)?)
@@ -218,13 +218,13 @@ pub fn resolve(
                     && app.target.parent().is_some()
                     && app.profile.is_absolute()
                     && !safe_io::overlaps(&app.profile, &app.target),
-                "Invalid registered installation."
+                crate::localization::message("errorInvalidRegistration")
             );
             ensure!(
                 app.version
                     .as_ref()
                     .is_some_and(|v| policy::stable(&v.to_string()).is_ok()),
-                "Unknown registered version."
+                crate::localization::message("errorUnknownRegisteredVersion")
             );
             Ok(app)
         }
@@ -235,7 +235,7 @@ pub fn resolve(
 pub fn asar_version(path: &Path) -> Result<Version> {
     ensure!(
         safe_io::no_link(path)?.is_file(),
-        "The app archive is unavailable. Select a registered installation instead."
+        crate::localization::message("errorMissingAppArchive")
     );
     let mut file = fs::File::open(path)?;
     let length = file.metadata()?.len();
@@ -247,7 +247,7 @@ pub fn asar_version(path: &Path) -> Result<Version> {
         header_size <= 32 * 1024 * 1024
             && json_size as u64 + 8 <= header_size
             && header_size + 8 <= length,
-        "Invalid app archive header."
+        crate::localization::message("errorArchiveHeader")
     );
     let mut header = vec![0; json_size];
     file.read_exact(&mut header)?;
@@ -255,15 +255,15 @@ pub fn asar_version(path: &Path) -> Result<Version> {
     let package = value
         .get("files")
         .and_then(|v| v.get("package.json"))
-        .context("The app archive has no package.json.")?;
+        .context(crate::localization::message("errorMissingPackageJson"))?;
     let size = package
         .get("size")
         .and_then(|v| v.as_u64())
-        .context("Invalid app package size.")?;
+        .context(crate::localization::message("errorPackageSize"))?;
     let offset: u64 = package
         .get("offset")
         .and_then(|v| v.as_str())
-        .context("Invalid app package offset.")?
+        .context(crate::localization::message("errorPackageOffset"))?
         .parse()?;
     ensure!(
         size <= 1024 * 1024
@@ -271,7 +271,7 @@ pub fn asar_version(path: &Path) -> Result<Version> {
                 .checked_add(size)
                 .and_then(|n| n.checked_add(header_size + 8))
                 .is_some_and(|n| n <= length),
-        "Invalid app package bounds."
+        crate::localization::message("errorPackageBounds")
     );
     file.seek(SeekFrom::Start(header_size + 8 + offset))?;
     let mut bytes = vec![0; size as usize];
@@ -279,13 +279,13 @@ pub fn asar_version(path: &Path) -> Result<Version> {
     let package: serde_json::Value = serde_json::from_slice(&bytes)?;
     ensure!(
         package.get("name").and_then(|v| v.as_str()) == Some("open-git-control"),
-        "The app archive belongs to another application."
+        crate::localization::message("errorWrongArchiveApp")
     );
     policy::stable(
         package
             .get("version")
             .and_then(|v| v.as_str())
-            .context("The app version is unavailable.")?,
+            .context(crate::localization::message("errorMissingAppVersion"))?,
     )
 }
 

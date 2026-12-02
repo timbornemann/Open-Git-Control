@@ -73,10 +73,16 @@ impl Action {
     pub fn validate(self, current: Option<&Version>, target: &Version) -> Result<()> {
         match (self, current) {
             (Self::Repair, Some(version)) if version == target => Ok(()),
-            (Self::Repair, _) => bail!("Select the exact installed version for a repair."),
-            (Self::Update, Some(version)) if target <= version => bail!("No newer stable version is available. Use Repair or Restore an older version."),
-            (Self::Downgrade, Some(version)) if target >= version => bail!("Select an older stable version."),
-            (Self::Downgrade, None) => bail!("The installed version is unknown. Select an installation whose version can be verified."),
+            (Self::Repair, _) => bail!(crate::localization::message("errorExactVersionRequired")),
+            (Self::Update, Some(version)) if target <= version => {
+                bail!(crate::localization::message("errorNoNewerVersion"))
+            }
+            (Self::Downgrade, Some(version)) if target >= version => {
+                bail!(crate::localization::message("errorOlderVersionRequired"))
+            }
+            (Self::Downgrade, None) => {
+                bail!(crate::localization::message("errorUnknownInstalledVersion"))
+            }
             _ => Ok(()),
         }
     }
@@ -87,10 +93,20 @@ pub struct Control {
     pub cancel: Arc<AtomicBool>,
     pub force_close: Arc<AtomicBool>,
 }
+#[derive(Debug)]
+pub struct Cancelled;
+
+impl std::fmt::Display for Cancelled {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(crate::localization::message("errorCancelled"))
+    }
+}
+impl std::error::Error for Cancelled {}
+
 impl Control {
     pub fn check(&self) -> Result<()> {
         if self.cancel.load(Ordering::SeqCst) {
-            bail!("Operation cancelled.");
+            return Err(Cancelled.into());
         }
         Ok(())
     }

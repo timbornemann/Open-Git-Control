@@ -48,11 +48,11 @@ pub fn backup(
     }
     ensure!(
         safe_io::no_link(profile)?.is_dir(),
-        "The app profile is not a regular directory."
+        crate::localization::message("errorProfileDirectory")
     );
     ensure!(
         !safe_io::overlaps(destination, profile),
-        "Backup and app profile must be separate."
+        crate::localization::message("errorBackupOverlap")
     );
     safe_io::private_dir(destination)?;
     let mut pending = vec![profile.to_owned()];
@@ -74,9 +74,9 @@ pub fn backup(
             if metadata.is_dir() {
                 pending.push(path);
             } else if metadata.is_file() {
-                bytes = bytes
-                    .checked_add(metadata.len())
-                    .ok_or_else(|| anyhow::anyhow!("Profile is too large."))?;
+                bytes = bytes.checked_add(metadata.len()).ok_or_else(|| {
+                    anyhow::anyhow!(crate::localization::message("errorProfileSize"))
+                })?;
                 files.push(path);
             }
         }
@@ -134,11 +134,14 @@ pub fn backup(
 pub fn pause_automatic_updates(profile: &Path) -> Result<()> {
     let settings = profile.join("settings.json");
     let mut value: serde_json::Value = if settings.try_exists()? {
-        safe_io::read_json(&settings, 4 * 1024 * 1024).context("Settings could not be read and were not overwritten. Automatic downloads cannot be paused safely; the original data and its completed backup are retained.")?
+        safe_io::read_json(&settings, 4 * 1024 * 1024)
+            .context(crate::localization::message("errorSettingsRead"))?
     } else {
         serde_json::json!({})
     };
-    let object = value.as_object_mut().ok_or_else(|| anyhow::anyhow!("Settings are damaged. They were not overwritten; automatic updates could not be paused."))?;
+    let object = value
+        .as_object_mut()
+        .ok_or_else(|| anyhow::anyhow!(crate::localization::message("errorSettingsCorrupt")))?;
     object.insert("autoUpdateEnabled".into(), false.into());
     safe_io::atomic_json(&settings, &value)
 }

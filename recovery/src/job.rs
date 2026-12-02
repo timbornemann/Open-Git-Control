@@ -99,7 +99,7 @@ pub fn run(
         journal.error = Some(format!("{error:#}"));
         let _ = journal.save(
             &operation,
-            if error.to_string().contains("Operation cancelled.") {
+            if error.is::<crate::model::Cancelled>() {
                 "cancelled"
             } else {
                 "failed"
@@ -125,7 +125,7 @@ fn perform(
     crate::processes::assert_installer_scope(app)?;
     ensure!(
         current.version.is_none() || current.version == app.version,
-        "The installed version changed. Refresh the installation before continuing."
+        crate::localization::message("errorInstalledVersionChanged")
     );
     let network = catalog::client()?;
     let release = catalog::release(&network, version, control)?;
@@ -135,7 +135,7 @@ fn perform(
         .files
         .iter()
         .find(|f| f.url == expected)
-        .context("The release has no installer for this installation.")?;
+        .context(crate::localization::message("errorMissingReleaseInstaller"))?;
     journal.save(operation, "download")?;
     let downloads = safe_io::installation_dir(root, &app.target)
         .join("downloads")
@@ -171,7 +171,7 @@ fn perform(
         let result = installation::inspect(&app.target, Some(&app.profile), Some(app.kind))?;
         ensure!(
             result.version.as_ref() == Some(version),
-            "The installed version differs from the selected version."
+            crate::localization::message("errorInstalledVersionMismatch")
         );
         verify_runtime(&result)?;
         result
@@ -218,13 +218,18 @@ pub fn verify_runtime(app: &Installation) -> Result<()> {
         Kind::Appimage => {}
     }
     for file in required {
-        let real = file
-            .canonicalize()
-            .with_context(|| format!("A required program file is missing: {}", file.display()))?;
+        let real = file.canonicalize().with_context(|| {
+            crate::localization::format_selected(
+                "errorMissingProgramFile",
+                &[("file", &file.display().to_string())],
+            )
+        })?;
         ensure!(
             real.starts_with(&app.target) && fs::metadata(real)?.len() > 0,
-            "A required program file is missing or redirected: {}",
-            file.display()
+            crate::localization::format_selected(
+                "errorInvalidProgramFile",
+                &[("file", &file.display().to_string())]
+            )
         );
     }
     Ok(())

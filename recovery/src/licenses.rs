@@ -30,8 +30,10 @@ pub fn show(root: &Path) -> Result<()> {
         };
         ensure!(
             result as isize > 32,
-            "The license text could not be opened. It is saved in {}",
-            file.display()
+            crate::localization::format_selected(
+                "errorLicenseOpen",
+                &[("file", &file.display().to_string())]
+            )
         );
     }
     #[cfg(target_os = "macos")]

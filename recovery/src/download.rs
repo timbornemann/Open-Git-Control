@@ -27,7 +27,7 @@ pub fn fetch(
     safe_io::available(directory, file.size.saturating_mul(3))?;
     ensure!(
         Path::new(&file.url).file_name().and_then(|p| p.to_str()) == Some(&file.url),
-        "Unsafe artifact name."
+        crate::localization::message("errorArtifactName")
     );
     let destination = directory.join(&file.url);
     if destination.try_exists()? && verify(&destination, file, control).is_ok() {
@@ -37,17 +37,20 @@ pub fn fetch(
         catalog::asset_response(client, policy::asset_url(version, &file.url)?, control)?;
     ensure!(
         response.content_length().is_none_or(|n| n == file.size),
-        "Download size differs from release metadata."
+        crate::localization::message("errorDownloadSizeMismatch")
     );
     let mut temp = tempfile::NamedTempFile::new_in(directory)?;
     let mut digest = Sha512::new();
     let mut bytes = 0u64;
     let mut last = Instant::now();
     while let Some(chunk) = client.chunk(&mut response, control)? {
-        bytes = bytes
-            .checked_add(chunk.len() as u64)
-            .ok_or_else(|| anyhow::anyhow!("Download is too large."))?;
-        ensure!(bytes <= file.size, "Download exceeds its verified size.");
+        bytes = bytes.checked_add(chunk.len() as u64).ok_or_else(|| {
+            anyhow::anyhow!(crate::localization::message("errorDownloadSizeLimit"))
+        })?;
+        ensure!(
+            bytes <= file.size,
+            crate::localization::message("errorDownloadVerifiedSize")
+        );
         digest.update(&chunk);
         temp.write_all(&chunk)?;
         if last.elapsed().as_millis() >= 100 {
@@ -62,7 +65,7 @@ pub fn fetch(
     }
     ensure!(
         bytes == file.size && digest.finalize().as_slice() == policy::digest(&file.sha512)?,
-        "Download checksum or length does not match the official release."
+        crate::localization::message("errorDownloadVerification")
     );
     control.check()?;
     temp.as_file().sync_all()?;
@@ -79,7 +82,7 @@ pub fn fetch(
 pub fn verify(path: &Path, file: &File, control: &Control) -> Result<()> {
     ensure!(
         safe_io::no_link(path)?.is_file() && fs::metadata(path)?.len() == file.size,
-        "Installer size does not match the release."
+        crate::localization::message("errorInstallerSize")
     );
     let mut input = fs::File::open(path)?;
     let mut buffer = [0; 64 * 1024];
@@ -94,7 +97,7 @@ pub fn verify(path: &Path, file: &File, control: &Control) -> Result<()> {
     }
     ensure!(
         hash.finalize().as_slice() == policy::digest(&file.sha512)?,
-        "Installer checksum does not match the release."
+        crate::localization::message("errorInstallerChecksum")
     );
     Ok(())
 }

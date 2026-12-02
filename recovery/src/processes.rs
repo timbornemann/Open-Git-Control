@@ -193,7 +193,7 @@ pub fn close(installation: &Installation, control: &Control, report: &Report) ->
             // A restarted app is never killed using stale PIDs. Require a new explicit operation.
             ensure!(
                 current_owned.iter().all(|pid| selected.contains(pid)),
-                "The app restarted while recovery was waiting. Close it and retry."
+                crate::localization::message("errorAppRestarted")
             );
         }
         thread::sleep(Duration::from_millis(300));
@@ -217,7 +217,12 @@ pub fn assert_installer_scope(installation: &Installation) -> Result<()> {
                 .to_string_lossy()
                 .eq_ignore_ascii_case("Open-Git-Control.exe")
             {
-                ensure!(process.exe().is_some_and(|p|safe_io::key(p)==safe_io::key(&expected)),"A different Open-Git-Control installation is running. Close that app yourself before continuing; recovery will not stop it.");
+                ensure!(
+                    process
+                        .exe()
+                        .is_some_and(|p| safe_io::key(p) == safe_io::key(&expected)),
+                    crate::localization::message("errorOtherInstallationRunning")
+                );
             }
         }
         crate::windows_registry::scope(&installation.target)?;
@@ -303,7 +308,7 @@ fn kill(process: &sysinfo::Process) -> Result<()> {
     #[cfg(unix)]
     ensure!(
         process.kill_with(Signal::Kill) == Some(true) || !running(process),
-        "Cannot stop this app process. Close it using the operating system and retry."
+        crate::localization::message("errorProcessStop")
     );
     #[cfg(windows)]
     {
@@ -323,7 +328,7 @@ fn kill(process: &sysinfo::Process) -> Result<()> {
             if handle.is_null() {
                 ensure!(
                     !running(process),
-                    "Cannot open the selected app process. Close it using Windows and retry."
+                    crate::localization::message("errorProcessOpen")
                 );
                 return Ok(());
             }
@@ -342,7 +347,7 @@ fn kill(process: &sysinfo::Process) -> Result<()> {
             let exited = WaitForSingleObject(handle, 0) == WAIT_OBJECT_0;
             let stopped = exited || (same && TerminateProcess(handle, 1) != 0);
             CloseHandle(handle);
-            ensure!(stopped, "The selected process changed or could not be stopped. Close it using Windows and retry.");
+            ensure!(stopped, crate::localization::message("errorProcessChanged"));
         }
     }
     Ok(())

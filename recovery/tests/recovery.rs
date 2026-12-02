@@ -16,6 +16,24 @@ fn descriptor(target: &Path, version: &str) {
     fs::write(target.join("recovery-install.json"), serde_json::to_vec(&serde_json::json!({"schema":1,"appId":APP_ID,"kind":if cfg!(windows) {"windows"} else {"deb"},"version":version})).unwrap()).unwrap();
 }
 #[test]
+fn cli_reports_its_own_validation_errors_in_the_requested_language() {
+    for (language, missing) in [
+        (
+            "de",
+            "Für die Registrierung ist ein Installationspfad erforderlich.",
+        ),
+        ("en", "Registration requires an installation path."),
+    ] {
+        let output = std::process::Command::new(env!("CARGO_BIN_EXE_ogc-recovery"))
+            .args(["--inspect-only", "--language", language])
+            .output()
+            .unwrap();
+        assert!(!output.status.success());
+        assert!(String::from_utf8_lossy(&output.stderr).contains(missing));
+    }
+}
+
+#[test]
 fn repair_and_downgrade_are_explicit() {
     let current = policy::stable("3.0.5").unwrap();
     let old = policy::stable("2.2.1").unwrap();

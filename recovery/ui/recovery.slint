@@ -5,7 +5,7 @@ component Heading inherits Text { color: #eeeee8; font-size: 17px; font-weight: 
 component Rule inherits Rectangle { height: 1px; background: #343832; }
 
 export component RecoveryWindow inherits Window {
-    title: "Open-Git-Control Recovery";
+    title: root.translate(root.language-code, "appTitle");
     icon: @image-url("icon.png");
     preferred-width: 740px; preferred-height: 750px;
     min-width: 570px; min-height: 440px;
@@ -109,7 +109,7 @@ export component RecoveryWindow inherits Window {
                         ComboBox { model: root.installations; current-index <=> root.installation-index; enabled: !root.busy; selected(value) => { root.choose-installation(self.current-index); } }
                         Button { text: root.translate(root.language-code, "chooseFolder"); enabled: !root.busy; clicked => { root.browse-installation(false); } }
                     }
-                    if root.linux: Button { text: "AppImage…"; enabled: !root.busy; clicked => { root.browse-installation(true); } }
+                    if root.linux: Button { text: root.translate(root.language-code, "appImage"); enabled: !root.busy; clicked => { root.browse-installation(true); } }
                     Caption { text: root.installation-path; wrap: word-wrap; }
                     HorizontalLayout {
                         spacing: 12px;
