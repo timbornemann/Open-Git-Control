@@ -162,9 +162,37 @@ function literalKeys(node) {
   return [];
 }
 
+const isLanguageSelection = (value) =>
+  /(?:lang|language|locale)$/i.test(ts.isPropertyAccessExpression(value) ? value.name.text : ts.isIdentifier(value) ? value.text : '');
+
+function checksLanguage(node, languages) {
+  if (ts.isParenthesizedExpression(node)) return checksLanguage(node.expression, languages);
+  const isLanguage = (value) => value && ts.isStringLiteralLike(value) && languages.includes(value.text);
+  if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'startsWith')
+    return isLanguageSelection(node.expression.expression) && isLanguage(node.arguments[0]);
+  if (
+    !ts.isBinaryExpression(node) ||
+    ![
+      ts.SyntaxKind.EqualsEqualsToken,
+      ts.SyntaxKind.EqualsEqualsEqualsToken,
+      ts.SyntaxKind.ExclamationEqualsToken,
+      ts.SyntaxKind.ExclamationEqualsEqualsToken,
+    ].includes(node.operatorToken.kind)
+  )
+    return false;
+  return (isLanguage(node.left) && isLanguageSelection(node.right)) || (isLanguage(node.right) && isLanguageSelection(node.left));
+}
+
 // Computed keys are exercised by their feature tests. Report literal key typos
 // at the caller, including translations forwarded through hooks and IPC helpers.
-function checkMessageKeys(root, catalog) {
+function checkMessageKeys(root, domains, languages) {
+  const catalog = { ...domains.common, ui: domains.ui, native: domains.native, utils: domains.utils };
+  const isCopy = (literal) =>
+    /\p{L}/u.test(literal.text) && !languages.includes(literal.text) && !/^[a-z]{2,3}-(?:[A-Z]{2}|[A-Z][a-z]{3})(?:-[A-Z]{2})?$/.test(literal.text);
+  function returnsCopy(statement) {
+    const last = ts.isBlock(statement) ? statement.statements.at(-1) : statement;
+    return last && ts.isReturnStatement(last) && visibleLiterals(last.expression).some(isCopy);
+  }
   const issues = [];
   function inspect(file) {
     const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
@@ -172,8 +200,8 @@ function checkMessageKeys(root, catalog) {
       const { line } = source.getLineAndCharacterOfPosition(node.getStart());
       issues.push(path.relative(root, file) + ':' + (line + 1) + ': ' + message);
     }
-    function checkKey(node, key, args) {
-      const value = key.split('.').reduce((group, part) => (group && Object.hasOwn(group, part) ? group[part] : undefined), catalog);
+    function checkKey(node, key, args, catalogs = catalog) {
+      const value = key.split('.').reduce((group, part) => (group && Object.hasOwn(group, part) ? group[part] : undefined), catalogs);
       if (typeof value !== 'string' && !value?.$plural) return report(node, 'Unknown translation key ' + key);
       if (args && !(ts.isObjectLiteralExpression(args) && args.properties.every((p) => p.name && !ts.isComputedPropertyName(p.name)))) return;
       const supplied = new Set(args?.properties.map((p) => p.name.text));
@@ -182,6 +210,35 @@ function checkMessageKeys(root, catalog) {
       for (const variable of supplied) if (!expected.has(variable)) report(node, key + ' has unused {' + variable + '}');
     }
     function visit(node) {
+      // Language selection belongs in the registry. Catch text pairs even when
+      // they are assigned to a variable before reaching a visible UI element.
+      if (
+        ts.isConditionalExpression(node) &&
+        checksLanguage(node.condition, languages) &&
+        [node.whenTrue, node.whenFalse].some((branch) => visibleLiterals(branch).some(isCopy))
+      ) {
+        report(node, 'Move the inline language choice to a language catalog.');
+      }
+      if (
+        ts.isIfStatement(node) &&
+        checksLanguage(node.expression, languages) &&
+        (returnsCopy(node.thenStatement) || (node.elseStatement && returnsCopy(node.elseStatement)))
+      )
+        report(node, 'Move the inline language choice to a language catalog.');
+      if (
+        ts.isCaseClause(node) &&
+        ts.isStringLiteralLike(node.expression) &&
+        languages.includes(node.expression.text) &&
+        isLanguageSelection(node.parent.parent.expression) &&
+        node.statements.some(returnsCopy)
+      )
+        report(node, 'Move the inline language choice to a language catalog.');
+      if (ts.isObjectLiteralExpression(node)) {
+        const translatedFields = node.properties.filter(
+          (field) => ts.isPropertyAssignment(field) && languages.includes(field.name.text) && visibleLiterals(field.initializer).some(isCopy),
+        );
+        if (translatedFields.length > 1) report(node, 'Move the inline language map to a language catalog.');
+      }
       if ((ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) && node.tagName.getText() === 'RichMessage') {
         const prop = (name) => node.attributes.properties.find((attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText() === name)?.initializer;
         const key = prop('messageKey');
@@ -192,6 +249,22 @@ function checkMessageKeys(root, catalog) {
         const name = ts.isIdentifier(node.expression) ? node.expression.text : ts.isPropertyAccessExpression(node.expression) ? node.expression.name.text : '';
         const keyIndex = ['nativeText', 'utilityText', 'translateFromCatalog', 'expectedUiText'].includes(name) ? 1 : 0;
         const keyArg = node.arguments[keyIndex];
+        if (name === 'catalogMessageAliases' && node.arguments[0] && ts.isObjectLiteralExpression(node.arguments[0])) {
+          for (const field of node.arguments[0].properties) {
+            if (!ts.isPropertyAssignment(field) || !ts.isStringLiteralLike(field.name)) continue;
+            checkKey(field.name, field.name.text);
+            for (const target of literalKeys(field.initializer)) checkKey(target, target.text);
+          }
+        }
+        if (name === 'lessonText') {
+          for (const section of literalKeys(node.arguments[0]))
+            for (const entry of literalKeys(node.arguments[1])) checkKey(entry, 'tutorial.' + section.text + '.' + entry.text, node.arguments[2], domains);
+        }
+        if (name === 'practiceText' || name === 'tutorialUiText') {
+          const practice = name === 'practiceText';
+          for (const entry of literalKeys(node.arguments[practice ? 0 : 1]))
+            checkKey(entry, (practice ? 'practice.messages.' : 'tutorial.interface.') + entry.text, node.arguments[2], domains);
+        }
         if (name === 'tr' && node.arguments.length === 2) report(node, 'Use a catalog key for this text pair.');
         if (
           [

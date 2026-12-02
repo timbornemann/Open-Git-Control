@@ -134,12 +134,11 @@ function syncLocales() {
     fs.writeFileSync(output, source);
   }
   if (checkOnly)
-    checkMessageKeys(path.join(__dirname, '..'), {
-      ...sourceCatalogs.common,
-      ui: sourceCatalogs.ui,
-      utils: sourceCatalogs.utils,
-      native: sourceCatalogs.native,
-    });
+    checkMessageKeys(
+      path.join(__dirname, '..'),
+      sourceCatalogs,
+      languages.flatMap((code) => [code, registry[code].locale]),
+    );
   console.log('Verified ' + domains.length + ' catalogs per language (' + languages.join(', ') + ').');
 }
 syncLocales();
