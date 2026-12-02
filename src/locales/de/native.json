@@ -144,7 +144,12 @@
   },
   "run": {
     "detail": "{repoPath}\n.Open-Git-Control/run.json – Aktion „{action}“\n\n{steps}\n\nDiese Befehle stammen aus dem Repository und laufen mit deinen Benutzerrechten. Führe sie nur aus, wenn du dem Repository vertraust. Die Freigabe gilt, bis sich die Befehle ändern.",
-    "confirm": "Befehle aus diesem Repository ausführen?"
+    "confirm": "Befehle aus diesem Repository ausführen?",
+    "whitespace": "{count} Leerraumzeichen",
+    "commandTruncated": {
+      "$plural": "count",
+      "other": "{command} … (+{count} Zeichen ausgeblendet)"
+    }
   },
   "dialogs": {
     "cloneDestination": "Zielordner zum Klonen auswählen",
@@ -375,7 +380,8 @@
       "cliMissing": "Die GitHub CLI (gh) wurde nicht gefunden. Installationsanleitung: {url}",
       "cliError": "Die Ein-Klick-Anmeldung bei GitHub ist fehlgeschlagen ({host}). {detail}",
       "cliMissingToken": "Die Anmeldung bei GitHub wurde abgeschlossen ({host}), aber gh hat kein Token zurückgegeben.",
-      "cliUnverified": "Das GitHub-CLI-Konto für {host} konnte nicht bestätigt werden. Verwende die Geräteanmeldung im Browser."
+      "cliUnverified": "Das GitHub-CLI-Konto für {host} konnte nicht bestätigt werden. Verwende die Geräteanmeldung im Browser.",
+      "persistUnavailable": "Die Verschlüsselung des Betriebssystems ist nicht verfügbar. Das GitHub-Token gilt für diese Sitzung und geht beim Neustart verloren."
     },
     "errors": {
       "unauthorized": "Die Anmeldung bei GitHub ist fehlgeschlagen (HTTP 401). Melde dich erneut an.",
@@ -390,7 +396,25 @@
   "diagnostics": {
     "clipboardSize": "Der Text für die Zwischenablage darf nicht leer und höchstens 8 MiB groß sein.",
     "clipboardFailed": "Der Text konnte nicht in die Zwischenablage geschrieben werden.",
-    "createFailed": "Der Diagnosebericht konnte nicht erstellt werden."
+    "createFailed": "Der Diagnosebericht konnte nicht erstellt werden.",
+    "title": "Open-Git-Control-Diagnose",
+    "generated": "Erstellt: {time}",
+    "version": "Version: {version}",
+    "platform": "Plattform: {platform} {arch}",
+    "node": "Node: {version}",
+    "electron": "Electron: {version}",
+    "none": "(keines)",
+    "activeRepo": "Aktives Repository: {repo}",
+    "tools": "[Systemwerkzeuge]",
+    "settings": "[Einstellungen]",
+    "updater": "[Aktualisierungen]",
+    "scheduler": "[Git-Auftragsplanung]",
+    "staging": "[Staging]",
+    "workingTree": "[Lesezugriffe auf den Arbeitsbaum]",
+    "statsCache": "[Zwischenspeicher für Commit-Statistiken]",
+    "autoCommit": "[Automatische KI-Commits]",
+    "empty": "(leer)",
+    "commandFailed": "{command} fehlgeschlagen: {error}"
   },
   "systemTools": {
     "wingetMissing": "WinGet ist nicht installiert oder wurde nicht gefunden.",
@@ -564,7 +588,7 @@
       "secretScanFindingLimitReached1000AdditionalFindings": "Limit für Secret-Scan-Ergebnisse erreicht (1000); weitere Ergebnisse wurden ausgelassen.",
       "fullHistoryScanRequestHasNoVerifiedEndpoint": "Vollständiger History-Scan: Diese Anfrage hat keinen verifizierten, endpoint-gebundenen Push-Plan.",
       "invalidPushDestinationRemoteSecretScan": "Ungültiges Push-Ziel-Remote für den Secret-Scan.",
-      "invalidLabelSecretScan": "Ungültiges {label} für den Secret-Scan."
+      "invalidLabelSecretScan": "Ungültiger Wert für „{label}“ beim Secret-Scan."
     },
     "workingTreeIndexFingerprint": {
       "incompleteGitIndexRecord": "Unvollständiger Git-Index-Eintrag.",
@@ -1289,7 +1313,7 @@
     "releaseTargetInspection": {
       "remoteTagTagNamePointsDifferentCommitThanRelease": "Der Remote-Tag \"{tagName}\" zeigt auf einen anderen Commit als das Release-Ziel. Aktualisiere das Repository und richte den Tag aus oder verwende einen neuen Tag-Namen.",
       "localTagTagNamePointsDifferentCommitThanRelease": "Der lokale Tag \"{tagName}\" zeigt auf einen anderen Commit als das Release-Ziel. Lösche oder verschiebe den lokalen Tag oder verwende einen neuen Tag-Namen.",
-      "invalidLabel": "Ungültiges {label}."
+      "invalidLabel": "Ungültiger Wert für „{label}“."
     },
     "branchCleanupHosting": {
       "hostingBindingNoLongerMatchesEndpoint": "Die Hosting-Bindung stimmt nicht mehr mit diesem Endpunkt überein."
@@ -1944,7 +1968,8 @@
       "controlCharactersNotAllowedInGitArguments": "Steuerzeichen sind in Git-Argumenten nicht erlaubt.",
       "gitArgumentTooLong": "Git-Argument zu lang.",
       "emptyGitArgumentsNotAllowed": "Leere Git-Argumente sind nicht erlaubt.",
-      "invalidGitArgumentType": "Ungültiger Git-Argumenttyp."
+      "invalidGitArgumentType": "Ungültiger Git-Argumenttyp.",
+      "tooManyArgs": "Zu viele Argumente für git {commandName}."
     },
     "gitMergeCommandPolicy": {
       "fullBranchCommitIDsRequired": "Vollständige Branch-Commit-IDs sind erforderlich.",
@@ -2595,6 +2620,9 @@
     },
     "projectPlanner": {
       "unknownError": "Unbekannter Fehler"
+    },
+    "aiAutoCommitIndexTransaction": {
+      "indexUpdateTooLarge": "Die Ausgabe beim Aktualisieren des Git-Index hat die Größenbegrenzung überschritten."
     }
   },
   "schema": {
@@ -2658,7 +2686,9 @@
         "one": "{totalCommits} unterschiedliche Commits werden für {count} ausgewählten Push-Endpunkt geprüft.",
         "other": "{totalCommits} unterschiedliche Commits werden für {count} ausgewählte Push-Endpunkte geprüft."
       }
-    }
+    },
+    "allowlistClosed": "Der Abgleich mit der Ausnahmeliste für Geheimnisse ist beendet.",
+    "aborted": "Der Secret-Scan wurde abgebrochen."
   },
   "feedback": {
     "areas": {
@@ -2677,7 +2707,9 @@
     "environmentDetails": "- Open-Git-Control: {version}\n- Plattform: {platform}\n- Bereich: {area}\n- Quelle: {source}",
     "environment": "Umgebung",
     "errorToast": "Fehlermeldung",
-    "diagnostics": "Diagnose"
+    "diagnostics": "Diagnose",
+    "question": "Frage",
+    "context": "Kontext"
   },
   "branchHead": {
     "broken-ref": "Die Branch-Referenz ist beschädigt.{suffix}",
@@ -2696,6 +2728,80 @@
   "gitError": {
     "unknown": "Unbekannter Git-Fehler"
   },
+  "repositoryData": {
+    "readme": "# Repository-Daten von Open Git Control\n\nDieses Verzeichnis enthält die von [Open Git Control](https://github.com/timbornemann/Open-Git-Control) angelegten Daten für dieses Repository.\n\n- `run.json` enthält die optionalen Befehlsabläufe für das Menü **Ausführen**.\n- `planning.json` enthält den Projektplan und die Aufgaben für dieses Repository.\n- `secret-scan-allowlist.txt` enthält die gemeinsamen Ausnahmen für den Secret-Scan. Gespeicherte Regeln im Arbeitsverzeichnis gelten sofort. Committe die Datei, um die Regeln mit deinem Team zu teilen.\n\nCommitte dieses Verzeichnis, wenn du die Befehlsabläufe und Planungsdaten gemeinsam mit deinem Team versionieren möchtest. Die Dateien sind optional und werden erst angelegt, wenn du die jeweilige Funktion nutzt.\n\n## Erstellt mit Open Git Control\n\n[Open Git Control](https://github.com/timbornemann/Open-Git-Control) ist eine Desktop-Anwendung für lokale Git-Repositories. Sie verbindet Staging und Commits, Branches und Remotes, einen Commit-Graphen, GitHub-Werkzeuge, Projektplanung, KI-Unterstützung und konfigurierbare Befehlsabläufe.\n\n- [Repository von Open Git Control öffnen](https://github.com/timbornemann/Open-Git-Control)\n- [Releases von Open Git Control ansehen](https://github.com/timbornemann/Open-Git-Control/releases)\n"
+  },
+  "branchChange": {
+    "suggestedName": "Branch-Wechsel: {source} → {target} · {time} UTC"
+  },
+  "fields": {
+    "filePath": "Dateipfad",
+    "gitPath": "Git-Pfad",
+    "pathspec": "Pathspec",
+    "archiveSource": "Archivquelle",
+    "archivePath": "Archivpfad",
+    "directoryPath": "Verzeichnispfad",
+    "sourcePath": "Quellpfad",
+    "targetPath": "Zielpfad",
+    "folderPath": "Ordnerpfad",
+    "parentFolder": "Übergeordneter Ordner",
+    "checkoutRevision": "Checkout-Revision",
+    "conflictFilePath": "Pfad der Konfliktdatei",
+    "copyrightHolder": "Urheberrechtsinhaber",
+    "diffPath": "Diff-Pfad",
+    "diffRevision": "Diff-Revision",
+    "forensicPath": "Pfad der Verlaufssuche",
+    "githubCatalogue": "GitHub-Katalog",
+    "hostingCatalogue": "Hosting-Katalog",
+    "ignoreFile": "Ignore-Datei",
+    "openGitControlREADME": "README von Open Git Control",
+    "openGitControlREADMEPath": "Pfad der README von Open Git Control",
+    "packageManifest": "Paketmanifest",
+    "plannerWork": "Planungsarbeit",
+    "plannerData": "Planungsdatei",
+    "programDescription": "Programmbeschreibung",
+    "programName": "Programmname",
+    "readmePath": "README-Pfad",
+    "repositoryPath": "Repository-Pfad",
+    "repositoryPlanningData": "Planungsdatei des Repositorys",
+    "repositoryPlanningPath": "Pfad der Repository-Planung",
+    "runConfiguration": "Ausführungskonfiguration",
+    "runConfigurationPath": "Pfad der Ausführungskonfiguration",
+    "secretScanAllowlist": "Ausnahmeliste für den Secret-Scan",
+    "showRevision": "Revision für git show",
+    "submodulePath": "Submodulpfad",
+    "workflowDirectory": "Workflow-Verzeichnis",
+    "workflowFile": "Workflow-Datei",
+    "branchMappings": "Branch-Zuordnungen",
+    "branchName": "Branch-Name",
+    "commitHash": "Commit-Hash",
+    "lastReleaseTag": "Letztes Release-Tag",
+    "mergeTarget": "Merge-Ziel",
+    "pushBranchMappings": "Push-Branch-Zuordnungen",
+    "pushSourceRevision": "Quellrevision für den Push",
+    "pushTargetURLSelections": "URL-Auswahlen für Push-Ziele",
+    "pushTargetBranches": "Push-Zielbranches",
+    "releaseTarget": "Release-Ziel",
+    "remoteURL": "Remote-URL",
+    "remoteName": "Remote-Name",
+    "selectionModes": "Auswahlmodi",
+    "selectionSnapshots": "Gespeicherte Auswahlen",
+    "tagName": "Tag-Name",
+    "tagTarget": "Tag-Ziel",
+    "upstreamBranch": "Upstream-Branch",
+    "upstreamRevision": "Upstream-Revision",
+    "sourcePathAt": "Quellpfad {index}",
+    "targetPathAt": "Zielpfad {index}",
+    "namedPath": "Pfad für {name}",
+    "platformShell": "Shell für {platform}",
+    "platformCommand": "Befehl für {platform}",
+    "stepId": "Schritt-ID für {action}",
+    "stepLabel": "Schrittbezeichnung für {action}",
+    "stepParser": "Schritt-Parser für {action}"
+  },
+  "jobs": {
+    "repositoryChanged": "Der Repository-Auftrag wurde abgebrochen, weil das aktive Repository gewechselt hat."
+  },
   "commitEdit": {
     "blocked": "Bearbeiten der Commit-Nachricht gesperrt ({reason}).",
     "blockedDetail": "Bearbeiten der Commit-Nachricht gesperrt ({reason}): {detail}",
@@ -2712,5 +2818,9 @@
       "worktree": "in anderem Arbeitsbaum verwendet",
       "incomplete": "unvollständige Prüfung"
     }
+  },
+  "rebase": {
+    "originalMessageUnreadable": "Die ursprüngliche Commit-Nachricht konnte nicht gelesen werden.",
+    "originalMessageAmbiguous": "Die ursprüngliche Commit-Nachricht konnte nicht eindeutig zugeordnet werden."
   }
 }

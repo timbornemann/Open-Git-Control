@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE, type AppLanguage } from '../../src/shared/languages';
 import { nativeText, NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash } from 'crypto';
 import * as fs from 'fs';
@@ -50,20 +51,23 @@ export function describeRepositoryRunAction(
 }
 
 /** Keeps padding or line breaks from pushing part of a command out of view. */
-export function formatCommandForApproval(command: string): string {
+export function formatCommandForApproval(command: string, language: AppLanguage = DEFAULT_LANGUAGE): string {
   const visible = command
     .replace(/\r\n?|\n/g, ' ⏎ ')
     // eslint-disable-next-line no-control-regex -- Control characters must not be rendered invisibly.
     .replace(/[\u0000-\u0008\u000b-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff]/g, '\ufffd')
-    .replace(/\s{8,}/g, (run) => ` ⟨${run.length} whitespace⟩ `);
+    .replace(/\s{8,}/g, (run) => ` ⟨${nativeText(language, 'run.whitespace', { count: run.length })}⟩ `);
   if (visible.length <= MAX_DISPLAYED_COMMAND_LENGTH) return visible;
-  return `${visible.slice(0, MAX_DISPLAYED_COMMAND_LENGTH)} … (+${visible.length - MAX_DISPLAYED_COMMAND_LENGTH} characters not shown)`;
+  return nativeText(language, 'run.commandTruncated', {
+    command: visible.slice(0, MAX_DISPLAYED_COMMAND_LENGTH),
+    count: visible.length - MAX_DISPLAYED_COMMAND_LENGTH,
+  });
 }
 
 export async function showNativeRunApprovalDialog({ sender, repoPath, description }: RepositoryRunApprovalPrompt): Promise<boolean> {
   const language = readSettings().language;
   const steps = description.steps
-    .map((step, index) => `${index + 1}. ${step.label} [${step.shell ?? '?'}]\n   ${formatCommandForApproval(step.command)}`)
+    .map((step, index) => `${index + 1}. ${step.label} [${step.shell ?? '?'}]\n   ${formatCommandForApproval(step.command, language)}`)
     .join('\n\n');
   const detail = nativeText(language, 'run.detail', { repoPath, action: description.action, steps });
   const options: Electron.MessageBoxOptions = {

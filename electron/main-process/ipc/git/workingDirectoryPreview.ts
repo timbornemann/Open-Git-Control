@@ -1,3 +1,4 @@
+import { nativeField, type NativeField } from '../../../nativeField';
 import { handleNativeRequest } from '../../handleNativeRequest';
 import { nativeErrorMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
@@ -9,7 +10,7 @@ import { requireActiveRepositoryPath } from '../../activeRepositoryAuthorization
 import { IpcChannel } from '../../../../src/types/ipcContract';
 import { readRepositoryFileBytes } from '../../../git/RepositoryFileRead';
 
-type WorkingDirectoryPathResolver = (repoPath: string, value: unknown, label: string) => string | Promise<string>;
+type WorkingDirectoryPathResolver = (repoPath: string, value: unknown, label: NativeField) => string | Promise<string>;
 
 const PREVIEW_LIMIT = 2 * 1024 * 1024;
 const LARGE_IMAGE_PREVIEW_LIMIT = 25 * 1024 * 1024;
@@ -32,7 +33,7 @@ export function registerWorkingDirectoryPreviewHandler(gitService: GitService, w
     async (_event: unknown, filePath: unknown, requestedRepoPath?: unknown, allowLargeImage?: unknown) => {
       try {
         const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitGetWorkingDirectoryPreview);
-        const resolvedPath = await workingDirectoryPath(repoPath, filePath, 'File path');
+        const resolvedPath = await workingDirectoryPath(repoPath, filePath, nativeField('filePath'));
         const stat = await fs.promises.stat(resolvedPath);
         if (!stat.isFile()) throw new NativeMessageError('backend.repositoryFiles.targetPathNotFile');
         const extension = path.extname(resolvedPath).slice(1).toLowerCase();

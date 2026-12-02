@@ -1,3 +1,5 @@
+import { nativeErrorMessage } from '../../../nativeMessage';
+import { fieldArgument, type NativeField } from '../../../../nativeField';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -36,7 +38,8 @@ describe('working-directory tool handlers', () => {
     createEntrySafelyMock.mockReset();
     createEntrySafelyMock.mockImplementation((targetPath: string) => fs.mkdirSync(targetPath));
     handleMock.mockImplementation((channel: string, handler: (...args: any[]) => Promise<any>) => handlers.set(channel, handler));
-    const workingDirectoryPath = (_repoPath: string, value: unknown, label: string, allowMissing = false) => {
+    const workingDirectoryPath = (_repoPath: string, value: unknown, field: NativeField, allowMissing = false) => {
+      const label = nativeErrorMessage(fieldArgument(field), 'en');
       const relativePath = String(value ?? '');
       if (!relativePath) throw new Error(`${label} is required.`);
       const resolvedPath = path.resolve(repoPath, relativePath);

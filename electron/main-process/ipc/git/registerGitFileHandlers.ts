@@ -1,3 +1,4 @@
+import { nativeField, type NativeField } from '../../../nativeField';
 import { handleNativeRequest } from '../../handleNativeRequest';
 import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
@@ -62,7 +63,7 @@ const lstatIfExists = (targetPath: string): fs.Stats | null => {
 };
 
 const readIgnoreFileSafely = (repoRoot: string): { targetPath: string; content: string; mode: number } => {
-  const targetPath = resolveRepositoryPathForCreate(repoRoot, '.gitignore', 'Ignore file');
+  const targetPath = resolveRepositoryPathForCreate(repoRoot, '.gitignore', nativeField('ignoreFile'));
   const targetStats = lstatIfExists(targetPath);
   if (!targetStats) {
     return { targetPath, content: '', mode: 0o644 };
@@ -73,7 +74,7 @@ const readIgnoreFileSafely = (repoRoot: string): { targetPath: string; content: 
   if (!targetStats.isFile()) throw new NativeMessageError('backend.gitFile.ignoreFileMustRegularFile');
   if (targetStats.nlink > 1) throw new NativeMessageError('backend.gitFile.ignoreFileMustNotHaveHardLinks');
 
-  const physicalTargetPath = resolveExistingRepositoryPath(repoRoot, '.gitignore', 'Ignore file');
+  const physicalTargetPath = resolveExistingRepositoryPath(repoRoot, '.gitignore', nativeField('ignoreFile'));
   const physicalStats = fs.lstatSync(physicalTargetPath);
   if (!physicalStats.isFile() || physicalStats.isSymbolicLink() || physicalStats.nlink > 1) {
     throw new NativeMessageError('backend.gitFile.ignoreFileMustUnlinkedRegularFile');
@@ -161,7 +162,7 @@ export function registerGitFileHandlers({
   ensureWriteAllowed = () => {},
   heads,
 }: RegisterGitFileHandlersDeps): void {
-  const workingDirectoryPathAsync = async (repoPath: string, value: unknown, label: string, allowMissing = false) => {
+  const workingDirectoryPathAsync = async (repoPath: string, value: unknown, label: NativeField, allowMissing = false) => {
     const resolver = await createRepositoryPathResolver(repoPath);
     return allowMissing ? resolver.forCreateWithoutSymlinks(value, label) : resolver.existingWithoutSymlinks(value, label);
   };
@@ -170,7 +171,9 @@ export function registerGitFileHandlers({
     try {
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitListWorkingDirectory);
       const parentPath = asRepositoryFilePath(requestedParentPath);
-      const directoryPath = parentPath ? await workingDirectoryPathAsync(repoPath, parentPath, 'Directory path') : await fs.promises.realpath(repoPath);
+      const directoryPath = parentPath
+        ? await workingDirectoryPathAsync(repoPath, parentPath, nativeField('directoryPath'))
+        : await fs.promises.realpath(repoPath);
       if (!(await fs.promises.stat(directoryPath)).isDirectory()) throw new NativeMessageError('backend.gitFile.targetPathNotDirectory');
       const entries: Array<{ path: string; name: string; kind: 'file' | 'directory'; bytes?: number }> = [];
       for (const item of await fs.promises.readdir(directoryPath, { withFileTypes: true })) {
@@ -210,8 +213,8 @@ export function registerGitFileHandlers({
         );
         ensureWriteAllowed(repoPath);
         return await withWorkingDirectoryWrite(gitService, repoPath, `Working-directory ${operation}`, ensureWriteAllowed, async (ensureContext) => {
-          const sourcePath = await workingDirectoryPathAsync(repoPath, params.sourcePath, 'Source path');
-          const targetPath = await workingDirectoryPathAsync(repoPath, params.targetPath, 'Target path', true);
+          const sourcePath = await workingDirectoryPathAsync(repoPath, params.sourcePath, nativeField('sourcePath'));
+          const targetPath = await workingDirectoryPathAsync(repoPath, params.targetPath, nativeField('targetPath'), true);
           if (sourcePath === targetPath || targetPath.startsWith(`${sourcePath}${path.sep}`))
             throw new NativeMessageError('backend.gitFile.directoryCannotPlacedInsideItself');
           if (!(await pathExists(path.dirname(targetPath)))) throw new NativeMessageError('backend.repositoryFiles.targetFolderDoesNotExist');
@@ -240,7 +243,7 @@ export function registerGitFileHandlers({
             try {
               await fs.promises.cp(sourcePath, temporaryTargetPath, { recursive: true, errorOnExist: true, force: false });
               // Revalidate the create boundary and repository after a long copy.
-              await workingDirectoryPathAsync(repoPath, params.targetPath, 'Target path', true);
+              await workingDirectoryPathAsync(repoPath, params.targetPath, nativeField('targetPath'), true);
               await publishReplacement(temporaryTargetPath, targetPath, overwrite, ensureContext);
             } finally {
               await fs.promises.rm(temporaryTargetPath, { recursive: true, force: true });
@@ -259,7 +262,7 @@ export function registerGitFileHandlers({
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitDeleteWorkingDirectoryEntry);
       ensureWriteAllowed(repoPath);
       await withWorkingDirectoryWrite(gitService, repoPath, IpcChannel.GitDeleteWorkingDirectoryEntry, ensureWriteAllowed, async (ensureContext) => {
-        const targetPath = await workingDirectoryPathAsync(repoPath, filePath, 'File path');
+        const targetPath = await workingDirectoryPathAsync(repoPath, filePath, nativeField('filePath'));
         ensureContext();
         await fs.promises.rm(targetPath, { recursive: true, force: false });
       });
@@ -395,7 +398,7 @@ export function registerGitFileHandlers({
         if (!storedRepoPath) throw authorizationError;
         repoPath = storedRepoPath;
       }
-      const targetPath = relativePath ? resolveExistingRepositoryPath(repoPath, relativePath, 'Repository path') : fs.realpathSync(repoPath);
+      const targetPath = relativePath ? resolveExistingRepositoryPath(repoPath, relativePath, nativeField('repositoryPath')) : fs.realpathSync(repoPath);
 
       if (action === 'reveal') {
         shell.showItemInFolder(targetPath);
@@ -416,7 +419,7 @@ export function registerGitFileHandlers({
       if (String(params.action || '') === 'reveal' && asRepositoryFilePath(params.path)) {
         try {
           const repoPath = requireActiveRepositoryPath(params.repoPath, gitService.getRepoPath(), IpcChannel.GitOpenRepositoryPath);
-          const candidatePath = resolveRepositoryPathForCreate(repoPath, asRepositoryFilePath(params.path), 'Repository path');
+          const candidatePath = resolveRepositoryPathForCreate(repoPath, asRepositoryFilePath(params.path), nativeField('repositoryPath'));
           await openInDefaultApplication(findExistingParentPath(path.dirname(candidatePath)));
           return { success: true };
         } catch {
@@ -437,7 +440,7 @@ export function registerGitFileHandlers({
 
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitOpenSubmodule);
 
-      const resolvedPath = resolveExistingRepositoryPath(repoPath, relativePath, 'Submodule path');
+      const resolvedPath = resolveExistingRepositoryPath(repoPath, relativePath, nativeField('submodulePath'));
       // shell.openPath executes files (.exe, .bat, .lnk …); a submodule is
       // always a directory, so never hand anything else to the shell here.
       if (!fs.statSync(resolvedPath).isDirectory()) {

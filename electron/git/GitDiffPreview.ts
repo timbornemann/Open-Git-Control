@@ -1,3 +1,4 @@
+import { nativeField } from '../nativeField';
 import type { GitProcessExecutor } from './GitProcessExecutor';
 import type { GitSpawnOperations } from './GitSpawnOperations';
 import * as fs from 'node:fs';
@@ -20,7 +21,7 @@ export async function readGitDiffPreview(
   if (preview.text || args.length !== 3 || args[0] !== 'diff' || args[1] !== '--') return preview;
   // Preview untracked files against the empty file without changing the index.
   const requested = args[2].startsWith(':(literal)') ? args[2].slice(10) : args[2];
-  const file = path.posix.normalize(normalizeRepositoryRelativePath(requested, 'Diff path'));
+  const file = path.posix.normalize(normalizeRepositoryRelativePath(requested, nativeField('diffPath')));
   const untracked = await executor.run(repo, ['ls-files', '--others', '--exclude-standard', '-z', '--', toLiteralPathspec(file)], {
     cwd: repo,
     maxBuffer: 64 * 1024,
@@ -28,7 +29,7 @@ export async function readGitDiffPreview(
     signal,
   });
   if (!untracked.split('\0').includes(file)) return preview;
-  const resolved = resolveExistingRepositoryPathWithoutSymlinks(repo, file, 'Diff path');
+  const resolved = resolveExistingRepositoryPathWithoutSymlinks(repo, file, nativeField('diffPath'));
   if (!fs.statSync(resolved).isFile()) return preview;
   signal.throwIfAborted();
   return spawn.getDiffPreview(repo, ['diff', '--no-index', '--no-ext-diff', '--no-textconv', '--', '/dev/null', file], maxBytes, maxLines, signal);

@@ -1,3 +1,4 @@
+import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { runGitExecFile } from './GitExecFileProcess';
 import type { GitJobKind } from '../GitScheduler';
 
@@ -82,8 +83,8 @@ export const readGitProcessErrorText = (error: unknown, key: 'stdout' | 'stderr'
   return typeof value === 'string' ? value : String(value ?? '');
 };
 
-export const createAbortError = (message: string): Error => {
-  const error = new Error(message);
+export const createAbortError = (messageKey: string): Error => {
+  const error = new NativeMessageError(messageKey);
   error.name = 'AbortError';
   return error;
 };

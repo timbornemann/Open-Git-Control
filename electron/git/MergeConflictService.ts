@@ -1,3 +1,4 @@
+import { nativeField } from '../nativeField';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import type { GitRunner } from './GitRunner';
@@ -29,8 +30,8 @@ export class MergeConflictService {
   }
 
   async markFileResolved(filePath: string): Promise<string> {
-    const resolvedPath = resolveExistingRepositoryPathWithoutSymlinks(this.getRepoPath(), filePath, 'Conflict file path');
-    const normalizedPath = normalizeRepositoryRelativePath(filePath, 'Conflict file path');
+    const resolvedPath = resolveExistingRepositoryPathWithoutSymlinks(this.getRepoPath(), filePath, nativeField('conflictFilePath'));
+    const normalizedPath = normalizeRepositoryRelativePath(filePath, nativeField('conflictFilePath'));
     const [contents, markerSizeRaw] = await Promise.all([
       fs.promises.readFile(resolvedPath, 'utf8'),
       this.runCommand(['check-attr', '-z', 'conflict-marker-size', '--', normalizedPath]),

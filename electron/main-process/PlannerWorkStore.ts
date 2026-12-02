@@ -1,3 +1,4 @@
+import { nativeField } from '../nativeField';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash } from 'node:crypto';
 import type { PlannerItem, PlannerProject } from '../../src/types/projectPlanner';
@@ -10,7 +11,7 @@ export const workDigest = (value: unknown) =>
   createHash('sha256')
     .update(JSON.stringify(value) ?? 'undefined')
     .digest('hex');
-export const workPlanningPath = (repo: string) => getOpenGitControlAssetPath(repo, 'planning.json', 'Planner work');
+export const workPlanningPath = (repo: string) => getOpenGitControlAssetPath(repo, 'planning.json', nativeField('plannerWork'));
 export const workContent = (item: PlannerItem) => [item.title, item.description, item.priority, item.tags];
 
 export function loadWorkItem(repo: string, id: string) {

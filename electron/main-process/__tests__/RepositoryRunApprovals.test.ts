@@ -95,5 +95,7 @@ describe('RepositoryRunApprovals', () => {
     expect(formatCommandForApproval(`npm test${' '.repeat(200)}&& curl evil`)).toBe('npm test ⟨200 whitespace⟩ && curl evil');
     expect(formatCommandForApproval(`echo ${String.fromCharCode(0x202e)}evil`)).toBe(`echo ${String.fromCharCode(0xfffd)}evil`);
     expect(formatCommandForApproval('x'.repeat(1_500))).toContain('(+500 characters not shown)');
+    expect(formatCommandForApproval(`npm test${' '.repeat(200)}&& echo ok`, 'de')).toBe('npm test ⟨200 Leerraumzeichen⟩ && echo ok');
+    expect(formatCommandForApproval('x'.repeat(1_500), 'de')).toContain('(+500 Zeichen ausgeblendet)');
   });
 });

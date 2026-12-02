@@ -1,3 +1,4 @@
+import { fieldArgument, nativeField, type NativeField } from '../nativeField';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'crypto';
 import { writeTextFileAtomically } from './atomicFile';
@@ -22,16 +23,17 @@ import {
 export const REPOSITORY_PLANNING_FILE = 'planning.json';
 export const MAX_REPOSITORY_PLANNING_BYTES = 8 * 1024 * 1024;
 
-export function parsePlannerData(raw: string, fileLabel: string, prepare: (value: unknown) => unknown = (value) => value): ProjectPlannerData {
+export function parsePlannerData(raw: string, fileLabel: NativeField, prepare: (value: unknown) => unknown = (value) => value): ProjectPlannerData {
   const parsed = prepare(JSON.parse(raw) as unknown);
-  if (!parsed || typeof parsed !== 'object') throw new NativeMessageError('backend.repositoryPlanningFile.filelabelNotJSONObject', { fileLabel });
+  if (!parsed || typeof parsed !== 'object')
+    throw new NativeMessageError('backend.repositoryPlanningFile.filelabelNotJSONObject', { fileLabel: fieldArgument(fileLabel) });
   const candidate = parsed as Partial<ProjectPlannerData>;
   if (candidate.version !== 1 || !Array.isArray(candidate.projects) || !Array.isArray(candidate.items)) {
-    throw new NativeMessageError('backend.repositoryPlanningFile.filelabelHasUnsupportedIncompleteSchema', { fileLabel });
+    throw new NativeMessageError('backend.repositoryPlanningFile.filelabelHasUnsupportedIncompleteSchema', { fileLabel: fieldArgument(fileLabel) });
   }
   const normalized = normalizeProjectPlannerData(candidate);
   if (normalized.projects.length !== candidate.projects.length || normalized.items.length !== candidate.items.length) {
-    throw new NativeMessageError('backend.repositoryPlanningFile.filelabelContainsInvalidOrphanedRecords', { fileLabel });
+    throw new NativeMessageError('backend.repositoryPlanningFile.filelabelContainsInvalidOrphanedRecords', { fileLabel: fieldArgument(fileLabel) });
   }
   return normalized;
 }
@@ -66,7 +68,7 @@ export function normalizeRepositoryPlannerData(data: ProjectPlannerData, repoPat
 export function readRepositoryPlanningFile(planningPath: string, repoPath: string): ProjectPlannerData {
   let raw: string;
   try {
-    raw = readBoundedTextFile(planningPath, MAX_REPOSITORY_PLANNING_BYTES, 'Repository planning data');
+    raw = readBoundedTextFile(planningPath, MAX_REPOSITORY_PLANNING_BYTES, nativeField('repositoryPlanningData'));
   } catch (error: unknown) {
     if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') return createEmptyProjectPlannerData();
     const message = error instanceof Error ? error : String(error);
@@ -74,7 +76,7 @@ export function readRepositoryPlanningFile(planningPath: string, repoPath: strin
   }
   try {
     return normalizeRepositoryPlannerData(
-      parsePlannerData(raw, 'Repository planning data', (value) => withRepositoryIdentity(value, repoPath)),
+      parsePlannerData(raw, nativeField('repositoryPlanningData'), (value) => withRepositoryIdentity(value, repoPath)),
       repoPath,
     );
   } catch (error: unknown) {
@@ -85,9 +87,9 @@ export function readRepositoryPlanningFile(planningPath: string, repoPath: strin
 
 export async function readRepositoryPlanningFileAsync(planningPath: string, repoPath: string): Promise<ProjectPlannerData> {
   try {
-    const raw = await readBoundedTextFileAsync(planningPath, MAX_REPOSITORY_PLANNING_BYTES, 'Repository planning data');
+    const raw = await readBoundedTextFileAsync(planningPath, MAX_REPOSITORY_PLANNING_BYTES, nativeField('repositoryPlanningData'));
     return normalizeRepositoryPlannerData(
-      parsePlannerData(raw, 'Repository planning data', (value) => withRepositoryIdentity(value, repoPath)),
+      parsePlannerData(raw, nativeField('repositoryPlanningData'), (value) => withRepositoryIdentity(value, repoPath)),
       repoPath,
     );
   } catch (error: unknown) {

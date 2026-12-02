@@ -1,3 +1,4 @@
+import { nativeField, type NativeField } from '../../../nativeField';
 import { handleNativeRequest } from '../../handleNativeRequest';
 import { nativeErrorMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
@@ -13,7 +14,7 @@ import { registerWorkingDirectorySearchHandlers } from './workingDirectorySearch
 import { assertIndependentPaths, pathExists, pathKey } from './workingDirectoryAsyncFs';
 import { withWorkingDirectoryWrite } from './workingDirectoryWrite';
 
-type WorkingDirectoryPathResolver = (repoPath: string, value: unknown, label: string, allowMissing?: boolean) => string | Promise<string>;
+type WorkingDirectoryPathResolver = (repoPath: string, value: unknown, label: NativeField, allowMissing?: boolean) => string | Promise<string>;
 type RegisterWorkingDirectoryToolsHandlersDeps = {
   gitService: GitService;
   workingDirectoryPath: WorkingDirectoryPathResolver;
@@ -68,8 +69,8 @@ const applyMoves = async (
   const moves: ResolvedMove[] = [];
   for (const [index, rawMove] of rawMoves.entries()) {
     const candidate = rawMove && typeof rawMove === 'object' ? (rawMove as Record<string, unknown>) : {};
-    const sourcePath = await workingDirectoryPath(repoPath, candidate.sourcePath, `Source path ${index + 1}`);
-    const targetPath = await workingDirectoryPath(repoPath, candidate.targetPath, `Target path ${index + 1}`, true);
+    const sourcePath = await workingDirectoryPath(repoPath, candidate.sourcePath, nativeField('sourcePathAt', { index: index + 1 }));
+    const targetPath = await workingDirectoryPath(repoPath, candidate.targetPath, nativeField('targetPathAt', { index: index + 1 }), true);
     const sourceStats = await fs.promises.lstat(sourcePath);
     if (sourceStats.isSymbolicLink()) throw new NativeMessageError('backend.workingDirectoryTools.symbolicLinksCannotMovedBatchTools');
     await assertWindowsWorkingDirectoryAccess(sourcePath);
@@ -242,7 +243,9 @@ export function registerWorkingDirectoryToolsHandlers({
     try {
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitListWorkingDirectoryFolders);
       const relativeParentPath = asPath(rawParentPath);
-      const folderPath = relativeParentPath ? await workingDirectoryPath(repoPath, relativeParentPath, 'Parent folder') : await fs.promises.realpath(repoPath);
+      const folderPath = relativeParentPath
+        ? await workingDirectoryPath(repoPath, relativeParentPath, nativeField('parentFolder'))
+        : await fs.promises.realpath(repoPath);
       if (!(await fs.promises.stat(folderPath)).isDirectory()) throw new NativeMessageError('backend.workingDirectoryTools.parentPathNotFolder');
       const folders: string[] = [];
       for (const entry of await fs.promises.readdir(folderPath, { withFileTypes: true })) {
@@ -270,7 +273,7 @@ export function registerWorkingDirectoryToolsHandlers({
       if (folderPaths.length === 0) results.push(...(await scanEmptyFolder(await fs.promises.realpath(repoPath), '', false)).paths);
       else
         for (const relativePath of folderPaths) {
-          const folderPath = await workingDirectoryPath(repoPath, relativePath, 'Folder path');
+          const folderPath = await workingDirectoryPath(repoPath, relativePath, nativeField('folderPath'));
           if (!(await fs.promises.stat(folderPath)).isDirectory()) throw new NativeMessageError('backend.workingDirectoryTools.onlyFoldersCanCheckedEmptiness');
           results.push(...(await scanEmptyFolder(folderPath, relativePath, true)).paths);
         }
@@ -288,7 +291,7 @@ export function registerWorkingDirectoryToolsHandlers({
         throw new NativeMessageError('backend.workingDirectoryTools.leastOneEmptyFolderRequired');
       await withWorkingDirectoryWrite(gitService, repoPath, IpcChannel.GitDeleteEmptyWorkingDirectoryFolders, ensureWriteAllowed, async (ensureContext) => {
         const paths: string[] = [];
-        for (const relativePath of rawFolderPaths) paths.push(await workingDirectoryPath(repoPath, relativePath, 'Folder path'));
+        for (const relativePath of rawFolderPaths) paths.push(await workingDirectoryPath(repoPath, relativePath, nativeField('folderPath')));
         for (const folderPath of paths.sort((left, right) => right.length - left.length)) await deleteEmptyFolderTree(folderPath, ensureContext);
       });
       return { success: true };
@@ -308,8 +311,8 @@ export function registerWorkingDirectoryToolsHandlers({
           if (!Array.isArray(params.sourcePaths) || params.sourcePaths.length === 0)
             throw new NativeMessageError('backend.workingDirectoryTools.leastOneArchiveSourceRequired');
           const sourcePaths: string[] = [];
-          for (const sourcePath of params.sourcePaths) sourcePaths.push(await workingDirectoryPath(repoPath, sourcePath, 'Archive source'));
-          const targetPath = await workingDirectoryPath(repoPath, params.targetPath, 'Archive path', true);
+          for (const sourcePath of params.sourcePaths) sourcePaths.push(await workingDirectoryPath(repoPath, sourcePath, nativeField('archiveSource')));
+          const targetPath = await workingDirectoryPath(repoPath, params.targetPath, nativeField('archivePath'), true);
           if (await pathExists(targetPath)) throw new NativeMessageError('backend.workingDirectoryTools.archiveTargetAlreadyExists');
           if (!(await pathExists(path.dirname(targetPath)))) throw new NativeMessageError('backend.workingDirectoryTools.archiveTargetFolderDoesNotExist');
           if (sourcePaths.some((sourcePath) => path.basename(sourcePath).toLowerCase() === '.git'))
@@ -327,7 +330,7 @@ export function registerWorkingDirectoryToolsHandlers({
           ensureContext();
           temporaryPath = temporarySibling(targetPath, 'archive');
           await createZipArchive(temporaryPath, entries);
-          await workingDirectoryPath(repoPath, params.targetPath, 'Archive path', true);
+          await workingDirectoryPath(repoPath, params.targetPath, nativeField('archivePath'), true);
           ensureContext();
           // Publishing must remain exclusive after the asynchronous ZIP work.
           // rename would replace a file created since the initial existence check.

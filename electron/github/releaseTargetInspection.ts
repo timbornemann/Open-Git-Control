@@ -1,3 +1,4 @@
+import { fieldArgument, nativeField, type NativeField } from '../nativeField';
 import { nativeText, NativeMessageError } from '../../src/shared/nativeTranslation';
 import { DEFAULT_LANGUAGE, type AppLanguage } from '../../src/shared/languages';
 import type { GitHubReleaseTargetDto } from '../../src/types/githubDtos';
@@ -10,10 +11,10 @@ export type ReleaseTargetState = Omit<GitHubReleaseTargetDto, 'inspectionId'> & 
   currentBranch: string;
 };
 
-export const normalizeReleaseRevision = (value: unknown, label: string): string => {
+export const normalizeReleaseRevision = (value: unknown, label: NativeField): string => {
   const revision = String(value || '').trim();
   if (!revision || revision.length > 255 || revision.startsWith('-') || /[\0\r\n]/.test(revision))
-    throw new NativeMessageError('backend.releaseTargetInspection.invalidLabel', { label });
+    throw new NativeMessageError('backend.releaseTargetInspection.invalidLabel', { label: fieldArgument(label) });
   return revision;
 };
 
@@ -99,7 +100,7 @@ export async function inspectReleaseTargetState(
 ): Promise<ReleaseTargetState> {
   const head = (await git(['rev-parse', '--verify', 'HEAD'])).trim();
   const currentBranch = (await git(['rev-parse', '--abbrev-ref', 'HEAD'])).trim();
-  const target = normalizeReleaseRevision(requestedTarget || (currentBranch === 'HEAD' ? head : currentBranch), 'release target');
+  const target = normalizeReleaseRevision(requestedTarget || (currentBranch === 'HEAD' ? head : currentBranch), nativeField('releaseTarget'));
   const fetchUrl = (await git(['remote', 'get-url', 'origin'])).trim();
   if (!matchesRepository(fetchUrl)) throw new Error(nativeText(language, 'github.release.originMismatch'));
   const pushUrls = (await git(['remote', 'get-url', '--push', '--all', 'origin'])).trim().split(/\r?\n/).filter(Boolean);

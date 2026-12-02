@@ -1,3 +1,4 @@
+import { fieldArgument, nativeField, type NativeField } from '../nativeField';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitCommandName } from '../../src/shared/ipc/gitCommands';
 import { normalizeRepositoryRelativePath, toLiteralPathspec } from '../git/RepositoryPathSafety';
@@ -7,17 +8,17 @@ export const PATHSPEC_COMMANDS = new Set<GitCommandName>(['add', 'checkout', 'cl
 const REVISION_COMMANDS = new Set<GitCommandName>(['checkout', 'diff', 'show']);
 const SHOW_FORMATS = new Set(['', 'oneline', 'short', 'medium', 'full', 'fuller', 'reference', 'email', 'mboxrd', 'raw']);
 
-export function assertSafeValue(value: string, label: string): void {
-  if (!value || value.startsWith('-')) throw new NativeMessageError('backend.releaseTargetInspection.invalidLabel', { label });
+export function assertSafeValue(value: string, label: NativeField): void {
+  if (!value || value.startsWith('-')) throw new NativeMessageError('backend.releaseTargetInspection.invalidLabel', { label: fieldArgument(label) });
 }
 
-export function assertSafeRevision(value: string, label: string): void {
+export function assertSafeRevision(value: string, label: NativeField): void {
   assertSafeValue(value, label);
   normalizeRepositoryRelativePath(value.replace(/\\/g, '/'), label);
 }
 
 export function assertSafeRemoteUrl(value: string): void {
-  assertSafeValue(value, 'remote URL');
+  assertSafeValue(value, nativeField('remoteURL'));
   assertSafeGitRemoteTransport(value);
 }
 
@@ -35,7 +36,7 @@ export function normalizeGitPathspecs(args: string[], command: GitCommandName): 
   const separator = args.indexOf('--');
   if (separator < 0) return REVISION_COMMANDS.has(command) ? [...args, '--'] : args;
   if (!PATHSPEC_COMMANDS.has(command)) return args;
-  return [...args.slice(0, separator + 1), ...args.slice(separator + 1).map((file) => toLiteralPathspec(file, 'Pathspec'))];
+  return [...args.slice(0, separator + 1), ...args.slice(separator + 1).map((file) => toLiteralPathspec(file, nativeField('pathspec')))];
 }
 
 /** These IPC reads return repository data without running configured diff/signature programs. */

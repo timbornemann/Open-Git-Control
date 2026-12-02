@@ -1,5 +1,7 @@
+import { nativeMessage } from '../main-process/nativeMessage';
+
 /** Runs in Git's private sequence-editor process, without application globals. */
-export const REBASE_SEQUENCE_EDITOR_SCRIPT = String.raw`const fs = require('fs');
+export const buildRebaseSequenceEditorScript = () => String.raw`const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const target = process.argv[2];
@@ -21,7 +23,7 @@ for (let start = 0; start < refs.length; start += 64) {
   const fields = output.split('\0');
   for (let index = 0; index + 1 < fields.length; index += 2) {
     const hash = fields[index].trim().toLowerCase();
-    if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(hash)) throw new Error('Could not read an original reword commit message.');
+    if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(hash)) throw new Error(${JSON.stringify(nativeMessage('rebase.originalMessageUnreadable'))});
     messages.set(hash, fields[index + 1]);
   }
 }
@@ -32,7 +34,7 @@ for (const line of todoLines) {
   const match = line.match(rewordPattern);
   if (!match) { output.push(line); continue; }
   const candidates = [...messages.keys()].filter(hash => hash.startsWith(match[1].toLowerCase()));
-  if (candidates.length !== 1) throw new Error('Could not resolve an original reword commit message.');
+  if (candidates.length !== 1) throw new Error(${JSON.stringify(nativeMessage('rebase.originalMessageAmbiguous'))});
   const previous = messages.get(candidates[0]);
   const firstBreak = previous.indexOf('\n');
   const message = match[2].trim() + (firstBreak >= 0 ? previous.slice(firstBreak) : '\n');

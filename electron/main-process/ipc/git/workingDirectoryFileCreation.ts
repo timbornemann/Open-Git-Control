@@ -1,3 +1,4 @@
+import { nativeField, type NativeField } from '../../../nativeField';
 import { handleNativeRequest } from '../../handleNativeRequest';
 import { nativeErrorMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
@@ -10,7 +11,7 @@ import { IpcChannel } from '../../../../src/types/ipcContract';
 import { windowsSystemExecutable } from '../../../system-tools/windowsSystemExecutable';
 import { withWorkingDirectoryWrite } from './workingDirectoryWrite';
 
-type WorkingDirectoryPathResolver = (repoPath: string, value: unknown, label: string, allowMissing?: boolean) => string | Promise<string>;
+type WorkingDirectoryPathResolver = (repoPath: string, value: unknown, label: NativeField, allowMissing?: boolean) => string | Promise<string>;
 
 type RegisterWorkingDirectoryFileCreationHandlerDeps = {
   gitService: GitService;
@@ -197,7 +198,7 @@ export function registerWorkingDirectoryFileCreationHandler({
       ensureWriteAllowed(repoPath);
       const relativePath = asRepositoryFilePath(entryPath);
       await withWorkingDirectoryWrite(gitService, repoPath, 'Create working-directory entry', ensureWriteAllowed, async (ensureContext) => {
-        const targetPath = await workingDirectoryPath(repoPath, relativePath, kind === 'file' ? 'File path' : 'Folder path', true);
+        const targetPath = await workingDirectoryPath(repoPath, relativePath, kind === 'file' ? nativeField('filePath') : nativeField('folderPath'), true);
         if (!(await fs.promises.stat(path.dirname(targetPath))).isDirectory()) throw new NativeMessageError('backend.repositoryFiles.targetFolderDoesNotExist');
         ensureContext();
 

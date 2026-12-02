@@ -1,3 +1,4 @@
+import { nativeField } from '../nativeField';
 import { nativeMessage } from './nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
@@ -74,7 +75,7 @@ export function prepareRepositoryLocationMetadata(directory: string, oldPath: st
   if (uiChange) changes.push(uiChange);
   const legacyRaw = read(legacyFile);
   if (legacyRaw !== null) {
-    const data = parsePlannerData(legacyRaw, 'Planner data');
+    const data = parsePlannerData(legacyRaw, nativeField('plannerData'));
     const moved = data.projects.filter((p) => p.kind === 'repository' && p.repoPath && repositoryPathKey(p.repoPath) === oldKey);
     if (moved.length) {
       if (data.projects.some((p) => p.repoPath && repositoryPathKey(p.repoPath) === newKey))

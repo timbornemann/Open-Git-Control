@@ -1,3 +1,4 @@
+import { fieldArgument, nativeField, type NativeField } from '../nativeField';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { HostedRepositoryRef, RepositoryEndpoint } from '../../src/types/hostingDtos';
 import { assertSafeGitRemoteTransport } from './GitRemoteTransportSafety';
@@ -111,11 +112,11 @@ function endpointBindings(value: unknown): RepositoryEndpoint[] {
   return bindings;
 }
 
-function objectEntries(value: unknown, limit: number, description: string): [string, unknown][] {
+function objectEntries(value: unknown, limit: number, description: NativeField): [string, unknown][] {
   if (!value || typeof value !== 'object' || Array.isArray(value))
-    throw new NativeMessageError('backend.remoteTransferValidation.invalidDescription', { description });
+    throw new NativeMessageError('backend.remoteTransferValidation.invalidDescription', { description: fieldArgument(description) });
   const entries = Object.entries(value);
-  if (entries.length > limit) throw new NativeMessageError('backend.remoteTransferValidation.tooManyDescription', { description });
+  if (entries.length > limit) throw new NativeMessageError('backend.remoteTransferValidation.tooManyDescription', { description: fieldArgument(description) });
   return entries;
 }
 
@@ -126,7 +127,7 @@ function selectionAction(value: string): RemoteTransferAction {
 
 function normalizeSelectionModes(value: unknown): Partial<Record<RemoteTransferAction, RemoteSelectionMode>> {
   return Object.fromEntries(
-    objectEntries(value, 3, 'selection modes').map(([action, mode]) => {
+    objectEntries(value, 3, nativeField('selectionModes')).map(([action, mode]) => {
       if (mode !== 'remember' && mode !== 'ask') throw new NativeMessageError('backend.remoteTransferValidation.invalidTransferSelectionMode');
       return [selectionAction(action), mode];
     }),
@@ -135,7 +136,7 @@ function normalizeSelectionModes(value: unknown): Partial<Record<RemoteTransferA
 
 function normalizeSelectionSnapshots(value: unknown): Partial<Record<RemoteTransferAction, RemoteSelectionSnapshot>> {
   return Object.fromEntries(
-    objectEntries(value, 3, 'selection snapshots').map(([action, value]) => {
+    objectEntries(value, 3, nativeField('selectionSnapshots')).map(([action, value]) => {
       selectionAction(action);
       const input = value as RemoteSelectionSnapshot;
       if (!input || typeof input !== 'object' || !Array.isArray(input.remotes) || !input.remotes.length || input.remotes.length > 32)
@@ -160,14 +161,14 @@ function normalizeSelectionSnapshots(value: unknown): Partial<Record<RemoteTrans
 }
 
 function normalizeBranchMappings(value: unknown): Record<string, string> {
-  return Object.fromEntries(objectEntries(value, 256, 'branch mappings').map(([branch, destination]) => [refName(branch), refName(destination)]));
+  return Object.fromEntries(objectEntries(value, 256, nativeField('branchMappings')).map(([branch, destination]) => [refName(branch), refName(destination)]));
 }
 
 function normalizePushBranchMappings(value: unknown): Record<string, Record<string, string>> {
   return Object.fromEntries(
-    objectEntries(value, 256, 'push branch mappings').map(([branch, targets]) => [
+    objectEntries(value, 256, nativeField('pushBranchMappings')).map(([branch, targets]) => [
       refName(branch),
-      Object.fromEntries(objectEntries(targets, 32, 'push target branches').map(([name, destination]) => [remoteName(name), refName(destination)])),
+      Object.fromEntries(objectEntries(targets, 32, nativeField('pushTargetBranches')).map(([name, destination]) => [remoteName(name), refName(destination)])),
     ]),
   );
 }
@@ -241,7 +242,7 @@ export function referencedRemotePreferenceNames(preferences: RemotePreferences):
 
 /** Explicit publication endpoints must be native URLs of the chosen named remotes. */
 export function resolvePushTargetUrls(value: unknown, snapshot: GitRemoteSnapshotDto, names: string[]): Record<string, string[]> {
-  const selections = value === undefined ? [] : objectEntries(value, 32, 'push target URL selections');
+  const selections = value === undefined ? [] : objectEntries(value, 32, nativeField('pushTargetURLSelections'));
   const overrides = Object.fromEntries(
     selections.map(([name, urls]) => {
       if (!names.includes(remoteName(name))) throw new NativeMessageError('backend.remoteTransferValidation.pushURLSelectionReferencesUnselectedRemote');

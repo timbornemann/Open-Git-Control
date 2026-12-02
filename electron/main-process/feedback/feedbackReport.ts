@@ -128,8 +128,8 @@ export function prepareFeedbackReport(input: FeedbackReportInputDto, environment
     add('proposal', nativeMessage('backend.feedbackReport.proposedSolution'), input.proposal);
     add('value', nativeMessage('backend.feedbackReport.userValue'), input.value);
   } else {
-    description = add('question', 'Question', input.question, true);
-    add('context', 'Context', input.context);
+    description = add('question', nativeMessage('feedback.question'), input.question, true);
+    add('context', nativeMessage('feedback.context'), input.context);
     add('tried', nativeMessage('backend.feedbackReport.whatIAlreadyTried'), input.tried);
   }
   const stripPrefix = (value: string) => value.replace(/^\[(?:Bug|Feature|Question)\]:\s*/i, '').trim();

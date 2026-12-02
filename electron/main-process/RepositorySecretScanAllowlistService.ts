@@ -1,3 +1,4 @@
+import { nativeField } from '../nativeField';
 import { nativeErrorMessage } from './nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { createHash, randomUUID } from 'crypto';
@@ -22,7 +23,7 @@ export class RepositorySecretScanAllowlistService {
   }
 
   readForEditing(repoPath: string): RepositorySecretScanAllowlistDto {
-    const filePath = getOpenGitControlAssetPath(repoPath, SECRET_SCAN_ALLOWLIST_FILE, 'Secret-scan allowlist');
+    const filePath = getOpenGitControlAssetPath(repoPath, SECRET_SCAN_ALLOWLIST_FILE, nativeField('secretScanAllowlist'));
     const canonicalRepo = fs.realpathSync(repoPath);
     let bytes: Buffer;
     try {
@@ -83,7 +84,7 @@ export class RepositorySecretScanAllowlistService {
       throw new NativeMessageError('backend.repositorySecretScanAllowlist.secretScanAllowlistExceeds256KiB');
     validateSecretScanAllowlist(text);
     this.assertSaveVersion(repoPath, expectedVersion);
-    const filePath = getOpenGitControlAssetPath(repoPath, SECRET_SCAN_ALLOWLIST_FILE, 'Secret-scan allowlist');
+    const filePath = getOpenGitControlAssetPath(repoPath, SECRET_SCAN_ALLOWLIST_FILE, nativeField('secretScanAllowlist'));
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
     const temporaryPath = path.join(path.dirname(filePath), `.${SECRET_SCAN_ALLOWLIST_FILE}.${randomUUID()}.tmp`);
     try {
@@ -97,7 +98,7 @@ export class RepositorySecretScanAllowlistService {
       // Synchronous compare/publication serializes app writes; no await can
       // permit another app request to replace a newly edited policy here.
       this.assertSaveVersion(repoPath, expectedVersion);
-      if (getOpenGitControlAssetPath(repoPath, SECRET_SCAN_ALLOWLIST_FILE, 'Secret-scan allowlist') !== filePath)
+      if (getOpenGitControlAssetPath(repoPath, SECRET_SCAN_ALLOWLIST_FILE, nativeField('secretScanAllowlist')) !== filePath)
         throw new NativeMessageError('allowlist.changed');
       fs.renameSync(temporaryPath, filePath);
     } finally {

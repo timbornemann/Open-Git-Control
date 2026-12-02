@@ -1,3 +1,4 @@
+import { nativeField } from '../../nativeField';
 import { nativeErrorMessage } from '../nativeMessage';
 import { NativeMessageError } from '../../../src/shared/nativeTranslation';
 import type { GitService } from '../../GitService';
@@ -174,7 +175,7 @@ const executeAdoptRemoteTag: GitCommandExecutor = async (context) => {
 
 const executeConflictMarkResolved: GitCommandExecutor = async (context) => {
   const repoPath = context.repoPath || context.gitService.requireActiveRepoPath();
-  const filePath = normalizeRepositoryRelativePath(context.args[0], 'Conflict file path');
+  const filePath = normalizeRepositoryRelativePath(context.args[0], nativeField('conflictFilePath'));
   const [contents, markerSizeRaw] = await Promise.all([
     context.gitService.files.readRepoFileAtPath(repoPath, filePath),
     context.gitService.runCommandAtPath(repoPath, ['check-attr', '-z', 'conflict-marker-size', '--', filePath]),

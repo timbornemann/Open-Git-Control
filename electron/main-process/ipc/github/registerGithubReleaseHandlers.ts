@@ -1,3 +1,4 @@
+import { nativeField } from '../../../nativeField';
 import { handleNativeRequest } from '../../handleNativeRequest';
 import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
 import { parseGithubRemoteTarget } from '../../../github/releaseTargetIdentity';
@@ -290,7 +291,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
       const repo = String(params?.repo || '').trim();
       let targetCommitish: string;
       try {
-        targetCommitish = normalizeReleaseRevision(params?.targetCommitish || 'HEAD', 'release target');
+        targetCommitish = normalizeReleaseRevision(params?.targetCommitish || 'HEAD', nativeField('releaseTarget'));
       } catch (error: unknown) {
         return { success: false, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('github.release.invalidTarget') };
       }
@@ -317,7 +318,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
         let commitsRaw = '';
 
         try {
-          const normalizedLastReleaseTag = lastReleaseTag ? normalizeReleaseRevision(lastReleaseTag, 'last release tag') : null;
+          const normalizedLastReleaseTag = lastReleaseTag ? normalizeReleaseRevision(lastReleaseTag, nativeField('lastReleaseTag')) : null;
           const canUseLastReleaseTag = normalizedLastReleaseTag ? await localCommitishExists(gitService, repoPath, normalizedLastReleaseTag) : false;
 
           if (normalizedLastReleaseTag && canUseLastReleaseTag) {

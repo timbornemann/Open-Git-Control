@@ -1,3 +1,4 @@
+import { nativeField } from '../nativeField';
 import { app, safeStorage } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -29,7 +30,7 @@ export class HostingCatalogStore {
       return preview.items.filter((repo) => repo?.ref?.connectionId === connection.id);
     try {
       assertManagedPath(this.directory(), this.file(connection.id));
-      const stored = JSON.parse(readBoundedTextFile(this.file(connection.id), 16 * 1024 ** 2, 'Hosting catalogue')) as Catalog;
+      const stored = JSON.parse(readBoundedTextFile(this.file(connection.id), 16 * 1024 ** 2, nativeField('hostingCatalogue'))) as Catalog;
       if (stored.version !== 1 || stored.userId !== connection.userId || stored.username !== connection.username || !Array.isArray(stored.publicItems))
         return null;
       const privateItems =

@@ -1,3 +1,4 @@
+import { nativeField } from '../nativeField';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'node:path';
 import type { GitRunner } from './GitRunner';
@@ -29,10 +30,10 @@ export class DiffLineStagingService {
       request.selectedUnitIds.some((id) => typeof id !== 'string' || id.length > 48 || !/^hunk-\d+:\d+$/.test(id))
     )
       throw new NativeMessageError('backend.diffLineStaging.invalidDiffLineSelectionRequest');
-    const filePath = path.posix.normalize(normalizeRepositoryRelativePath(request.path, 'Diff path'));
+    const filePath = path.posix.normalize(normalizeRepositoryRelativePath(request.path, nativeField('diffPath')));
     return this.runner.withExclusiveWrite(request.repoPath, 'apply-diff-line-selection', async (git) => {
       ensureActive();
-      resolveRepositoryPathForCreateWithoutSymlinks(request.repoPath, filePath, 'Diff path');
+      resolveRepositoryPathForCreateWithoutSymlinks(request.repoPath, filePath, nativeField('diffPath'));
       const spec = toLiteralPathspec(filePath);
       const entries = (await git.run(request.repoPath, ['ls-files', '--stage', '-z', '--', spec])).split('\0').filter(Boolean);
       if (entries.some((entry) => !/^\d{6} [0-9a-f]+ 0\t/.test(entry))) return { status: 'unsupported', reason: 'conflict' };

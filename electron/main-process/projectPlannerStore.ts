@@ -1,3 +1,4 @@
+import { nativeField } from '../nativeField';
 import { nativeMessage } from './nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'crypto';
@@ -50,7 +51,7 @@ export {
 } from './projectPlannerData';
 
 const getLegacyStorePath = (): string => path.join(app.getPath('userData'), 'project-planner.json');
-const getPlanningPath = (repoPath: string): string => getOpenGitControlAssetPath(repoPath, REPOSITORY_PLANNING_FILE, 'Repository planning path');
+const getPlanningPath = (repoPath: string): string => getOpenGitControlAssetPath(repoPath, REPOSITORY_PLANNING_FILE, nativeField('repositoryPlanningPath'));
 const plannerDataListeners = new Set<() => void>();
 const knownRepositoryPaths = new Map<string, string>();
 const rememberRepositoryPath = (repoPath: string): void => {
@@ -81,7 +82,7 @@ export function relocateKnownPlannerRepository(oldPath: string, newPath: string)
 
 const readLegacyData = (): ProjectPlannerData => {
   try {
-    return parsePlannerData(fs.readFileSync(getLegacyStorePath(), 'utf8'), 'Planner data');
+    return parsePlannerData(fs.readFileSync(getLegacyStorePath(), 'utf8'), nativeField('plannerData'));
   } catch (error: unknown) {
     if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') return createEmptyProjectPlannerData();
     const message = error instanceof Error ? error : String(error);
@@ -223,7 +224,7 @@ export async function readProjectPlannerDataAsync(): Promise<ProjectPlannerData>
   }
   let legacy: ProjectPlannerData;
   try {
-    legacy = parsePlannerData(await fs.promises.readFile(getLegacyStorePath(), 'utf8'), 'Planner data');
+    legacy = parsePlannerData(await fs.promises.readFile(getLegacyStorePath(), 'utf8'), nativeField('plannerData'));
   } catch (error: unknown) {
     if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT') throw error;
     legacy = createEmptyProjectPlannerData();

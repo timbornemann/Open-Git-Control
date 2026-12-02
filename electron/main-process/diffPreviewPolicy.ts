@@ -1,3 +1,4 @@
+import { nativeField } from '../nativeField';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'path';
 import { sanitizeArg } from './gitCommandPolicy';
@@ -20,7 +21,7 @@ function normalizeRepoRelativePath(value: unknown): string {
     throw new NativeMessageError('backend.diffPreviewPolicy.diffPathMustRepositoryRelative');
   }
 
-  return toLiteralPathspec(filePath, 'Diff path');
+  return toLiteralPathspec(filePath, nativeField('diffPath'));
 }
 
 export function normalizeDiffPreviewArgs(args: unknown): string[] {

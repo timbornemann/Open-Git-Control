@@ -1,4 +1,3 @@
-import { nativeMessage } from '../main-process/nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { spawn } from 'node:child_process';
 import { toolExecutable, toolEnvironment } from '../system-tools/toolRuntime';
@@ -65,7 +64,7 @@ class ObjectPipe {
     this.signal.throwIfAborted();
     const next = await this.iterator.next();
     if (next.done) {
-      if (this.signal.aborted) throw createAbortError(nativeMessage('output.gitObjectBatch.gitObjectInspectionAborted'));
+      if (this.signal.aborted) throw createAbortError('output.gitObjectBatch.gitObjectInspectionAborted');
       throw this.failure ?? new NativeMessageError('backend.gitObjectBatch.gitObjectReaderClosedBeforeReturningCompleteResponse');
     }
     this.buffer = Buffer.concat([this.buffer, next.value as Buffer]);

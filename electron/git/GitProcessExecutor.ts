@@ -20,7 +20,8 @@ export class GitProcessExecutor {
       const result = await this.execFileAsyncRunner(toolExecutable('git'), args, { ...options, windowsHide: true, env: toolEnvironment(options.env) });
       return { ...result, exitCode: 0 };
     } catch (error: unknown) {
-      if (options.signal?.aborted || readGitProcessErrorText(error, 'name') === 'AbortError') throw createAbortError('Git operation was aborted.');
+      if (options.signal?.aborted || readGitProcessErrorText(error, 'name') === 'AbortError')
+        throw createAbortError('backend.gitScheduler.gitOperationAborted');
       const code = error && typeof error === 'object' ? (error as { code?: unknown }).code : undefined;
       if (typeof code !== 'number') throw this.errorFormatter.normalizeGitError(error, args);
       return {
@@ -49,7 +50,7 @@ export class GitProcessExecutor {
         const errorName = readGitProcessErrorText(error, 'name');
         const errorCode = readGitProcessErrorText(error, 'code');
         if (execOptions.signal?.aborted || errorName === 'AbortError' || errorCode === 'ABORT_ERR') {
-          throw createAbortError('Git operation was aborted.');
+          throw createAbortError('backend.gitScheduler.gitOperationAborted');
         }
 
         if (errorCode === 'ENOENT' && !isRepoPathAccessible(repoPath)) {

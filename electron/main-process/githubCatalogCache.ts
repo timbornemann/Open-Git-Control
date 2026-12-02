@@ -1,3 +1,4 @@
+import { nativeField } from '../nativeField';
 import { app, safeStorage } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -54,7 +55,7 @@ export function readGithubCatalogCache(host: string, username?: string | null): 
   }
   try {
     assertManagedPath(app.getPath('userData'), cachePath());
-    const stored = JSON.parse(readBoundedTextFile(cachePath(), 16 * 1024 ** 2, 'GitHub catalogue')) as StoredSnapshot;
+    const stored = JSON.parse(readBoundedTextFile(cachePath(), 16 * 1024 ** 2, nativeField('githubCatalogue'))) as StoredSnapshot;
     if ('version' in stored) return null;
     if (stored.host.toLowerCase() !== host.toLowerCase() || (username && !sameAccount(host, username, stored))) {
       void clearGithubCatalogCache();

@@ -58,7 +58,7 @@ export function runGitChunkStream(
       await pending;
       await tree.waitForStop();
       if (failure) reject(failure);
-      else if (signal.aborted) reject(createAbortError(nativeMessage('output.gitChunkStream.gitReadAborted')));
+      else if (signal.aborted) reject(createAbortError('output.gitChunkStream.gitReadAborted'));
       else if (code !== 0)
         reject(new Error(redactGitSensitiveText(stderr.trim() || nativeMessage('output.gitChunkStream.gitValueFailedCode', { value: args[0], code }))));
       else resolve();

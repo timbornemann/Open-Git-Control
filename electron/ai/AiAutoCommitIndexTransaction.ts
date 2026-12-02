@@ -1,4 +1,4 @@
-import { nativeErrorMessage } from '../main-process/nativeMessage';
+import { nativeMessage, nativeErrorMessage } from '../main-process/nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -468,7 +468,7 @@ export class AiAutoCommitIndexTransaction {
         input,
         envOverrides,
         maxBytes: 64 * 1024,
-        tooLargeMessage: 'Git index update output exceeded its limit.',
+        tooLargeMessage: nativeMessage('output.aiAutoCommitIndexTransaction.indexUpdateTooLarge'),
       });
   }
 

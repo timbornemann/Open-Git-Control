@@ -1,3 +1,4 @@
+import { nativeField } from '../nativeField';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
@@ -34,13 +35,13 @@ export async function createGitPathChecker(repo: string): Promise<(file: string)
     const resolved = path.relative(root, physical);
     if (resolved === '..' || resolved.startsWith(`..${path.sep}`) || path.isAbsolute(resolved))
       throw new NativeMessageError('backend.gitWorkingTreePathGuard.gitPathOutsideCurrentRepository');
-    assertOutsideGitMetadata(resolved, 'Git path');
+    assertOutsideGitMetadata(resolved, nativeField('gitPath'));
     return false;
   };
   return async (file) => {
     if (process.platform === 'win32' && /^[a-z]:/i.test(file)) throw new NativeMessageError('backend.gitWorkingTreePathGuard.gitPathMustRepositoryRelative');
-    const relative = normalizeRepositoryRelativePath(file, 'Git path');
-    assertOutsideGitMetadata(relative, 'Git path');
+    const relative = normalizeRepositoryRelativePath(file, nativeField('gitPath'));
+    assertOutsideGitMetadata(relative, nativeField('gitPath'));
     const parts = relative.split('/').filter((part) => part && part !== '.');
     let current = root;
     for (let index = 0; index < parts.length; index++) {

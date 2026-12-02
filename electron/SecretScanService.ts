@@ -1,3 +1,4 @@
+import { fieldArgument, nativeField, type NativeField } from './nativeField';
 import { nativeMessage } from './main-process/nativeMessage';
 import { NativeMessageError } from '../src/shared/nativeTranslation';
 import { SecretAllowlistMatcher, type SecretAllowlistRule } from './SecretAllowlistMatcher';
@@ -404,10 +405,10 @@ function parsePatchTargetPath(line: string): string | null {
   return decoded.startsWith('b/') ? decoded.slice(2) : decoded;
 }
 
-function normalizeSecretScanRevision(value: unknown, label: string): string {
+function normalizeSecretScanRevision(value: unknown, label: NativeField): string {
   const revision = String(value || '').trim();
   if (!revision || revision.length > 255 || revision.startsWith('-') || /[\0\r\n]/.test(revision)) {
-    throw new NativeMessageError('backend.secretScan.invalidLabelSecretScan', { label });
+    throw new NativeMessageError('backend.secretScan.invalidLabelSecretScan', { label: fieldArgument(label) });
   }
   return revision;
 }
@@ -745,7 +746,7 @@ export class SecretScanService {
 
       const normalizeRequestedRevisions = (revisions: string[] | undefined): string[] =>
         [...new Set((revisions || []).map((revision) => String(revision || '').trim()).filter(Boolean))].map((revision) =>
-          normalizeSecretScanRevision(revision, 'push source revision'),
+          normalizeSecretScanRevision(revision, nativeField('pushSourceRevision')),
         );
 
       const excludedRemote = normalizeSecretScanRemote(pushPlan?.excludeRemote ?? options.excludeRemote);
@@ -786,7 +787,7 @@ export class SecretScanService {
 
       const scanUpstreamAheadCommits = async () => {
         const upstreamRefRaw = await read(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}']);
-        const upstreamRef = normalizeSecretScanRevision(upstreamRefRaw, 'upstream revision');
+        const upstreamRef = normalizeSecretScanRevision(upstreamRefRaw, nativeField('upstreamRevision'));
         if (!upstreamRef) return;
         const commitsRaw = await read(['rev-list', '--reverse', '--topo-order', `${upstreamRef}..HEAD`]);
         const commits = parseCommitList(commitsRaw);

@@ -1,3 +1,5 @@
+import { normalizeRepositoryRelativePath } from '../../git/RepositoryPathSafety';
+import { createAbortError } from '../../git/GitProcessTypes';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -59,4 +61,25 @@ it('renders nested application errors in the requested language and preserves th
   expect(error.message).toBe('Invalid JSON Schema: Unknown git error');
   expect(nativeErrorMessage(error, 'de')).toBe('Ungültiges JSON-Schema: Unbekannter Git-Fehler');
   expect(nativeErrorMessage(error, 'en')).toBe(error.message);
+});
+
+it('translates the parameter and the error together and preserves caller-provided labels', () => {
+  const errorFor = (label?: string) => {
+    try {
+      normalizeRepositoryRelativePath('', label);
+    } catch (error) {
+      return error;
+    }
+  };
+  const error = errorFor();
+  expect(nativeErrorMessage(error, 'en')).toBe('File path is required.');
+  expect(nativeErrorMessage(error, 'de')).toBe('Dateipfad ist erforderlich.');
+  expect(nativeErrorMessage(errorFor('custom/{path}'), 'de')).toBe('custom/{path} ist erforderlich.');
+});
+
+it('localizes a Git cancellation and retains the abort error name', () => {
+  const error = createAbortError('backend.gitScheduler.gitOperationAborted');
+  expect(error.name).toBe('AbortError');
+  expect(nativeErrorMessage(error, 'de')).toBe(nativeText('de', 'backend.gitScheduler.gitOperationAborted'));
+  expect(nativeErrorMessage(error, 'en')).toBe('Git operation was aborted.');
 });

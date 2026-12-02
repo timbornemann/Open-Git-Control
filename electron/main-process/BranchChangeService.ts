@@ -121,7 +121,11 @@ export class BranchChangeService {
       occupiedWorktree,
       session,
       recoveryReviewed: request.reviewedRecovery === true,
-      suggestedName: `Branch switch: ${state.branch || state.head.slice(0, 10)} → ${targetLabel} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`,
+      suggestedName: nativeMessage('branchChange.suggestedName', {
+        source: state.branch || state.head.slice(0, 10),
+        target: targetLabel,
+        time: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      }),
     };
     if (session?.stashOid && !blocks.includes(nativeMessage('output.branchChange.savedStashMissing'))) {
       const saved = await savedChangeFiles(git, request.repoPath, session.stashOid);

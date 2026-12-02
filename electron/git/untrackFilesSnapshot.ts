@@ -1,3 +1,4 @@
+import { nativeField } from '../nativeField';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -56,7 +57,7 @@ export type UntrackSnapshotBudget = { remaining: number };
 export const untrackSnapshotBudget = (): UntrackSnapshotBudget => ({ remaining: 512 * 1024 * 1024 });
 async function workingFingerprint(repo: string, file: string, signal: AbortSignal, budget: UntrackSnapshotBudget): Promise<string> {
   const normalized = normalizeRepositoryRelativePath(file);
-  assertOutsideGitMetadata(normalized, 'File path');
+  assertOutsideGitMetadata(normalized, nativeField('filePath'));
   // Check all parent components, but read a tracked symlink itself, never its target.
   const directory = path.posix.dirname(normalized);
   const parent = directory === '.' ? fs.realpathSync.native(repo) : resolveRepositoryPathForCreateWithoutSymlinks(repo, directory);

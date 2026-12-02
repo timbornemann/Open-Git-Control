@@ -1,3 +1,4 @@
+import { rememberNativeLanguage } from './settingsFile';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -74,6 +75,24 @@ describe('RepositoryRunConfigService', () => {
     expect(readme).toContain('repository-local workflow configuration');
     expect(readme).toContain('https://github.com/timbornemann/Open-Git-Control');
     expect(readme).toContain('https://github.com/timbornemann/Open-Git-Control/releases');
+  });
+
+  it('writes new workflow documentation in the selected language and keeps existing repository text on a language change', () => {
+    const repoPath = createRepository();
+    const service = new RepositoryRunConfigService();
+    const readmePath = path.join(repoPath, '.Open-Git-Control', 'README.md');
+    try {
+      rememberNativeLanguage('de');
+      service.write(repoPath, createEmptyRepositoryRunConfig());
+      const german = fs.readFileSync(readmePath, 'utf8');
+      expect(german).toContain('# Repository-Daten von Open Git Control');
+      expect(german).toContain('`planning.json`');
+      rememberNativeLanguage('en');
+      service.write(repoPath, createEmptyRepositoryRunConfig());
+      expect(fs.readFileSync(readmePath, 'utf8')).toBe(german);
+    } finally {
+      rememberNativeLanguage('en');
+    }
   });
 
   it('keeps an existing run-workflow README unchanged', () => {

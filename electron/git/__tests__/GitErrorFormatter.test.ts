@@ -1,3 +1,5 @@
+import { NativeMessageError } from '../../../src/shared/nativeTranslation';
+import { rememberNativeLanguage } from '../../main-process/settingsFile';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EXPECTED_NON_FATAL_GIT_ERROR_NAME, GitErrorFormatter } from '../GitErrorFormatter';
 
@@ -51,4 +53,20 @@ describe('GitErrorFormatter', () => {
     expect(consoleError).toHaveBeenCalledOnce();
     consoleError.mockRestore();
   });
+});
+
+it('recognizes an optional Git configuration lookup while presenting its localized error', () => {
+  const args = ['config', '--get', 'branch.main.remote'];
+  const error = Object.assign(
+    new NativeMessageError('backend.gitExecFileProcess.commandFailedFileArgsStderr', { file: 'git', args: args.join(' '), stderr: '' }),
+    { code: 1 },
+  );
+  try {
+    rememberNativeLanguage('de');
+    const formatted = new GitErrorFormatter().normalizeGitError(error, args);
+    expect(formatted.name).toBe(EXPECTED_NON_FATAL_GIT_ERROR_NAME);
+    expect(formatted.message).toContain('Befehl fehlgeschlagen: git config --get branch.main.remote');
+  } finally {
+    rememberNativeLanguage('en');
+  }
 });

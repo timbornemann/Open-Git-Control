@@ -1,3 +1,4 @@
+import { fieldArgument, nativeField, type NativeField } from '../nativeField';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { readNativeLanguage } from '../main-process/nativeMessage';
 import * as fs from 'fs';
@@ -23,9 +24,10 @@ const MAX_COPYRIGHT_HOLDER_LENGTH = 160;
 const MAX_PROGRAM_NAME_LENGTH = 160;
 const MAX_PROGRAM_DESCRIPTION_LENGTH = 400;
 
-const normalizeTemplateValue = (candidate: Record<string, unknown>, key: string, maxLength: number, label: string): string => {
+const normalizeTemplateValue = (candidate: Record<string, unknown>, key: string, maxLength: number, label: NativeField): string => {
   const value = typeof candidate[key] === 'string' ? candidate[key].trim() : '';
-  if (value.length > maxLength || /[\r\n\0]/.test(value)) throw new NativeMessageError('backend.repositoryScaffolding.labelInvalid', { label });
+  if (value.length > maxLength || /[\r\n\0]/.test(value))
+    throw new NativeMessageError('backend.repositoryScaffolding.labelInvalid', { label: fieldArgument(label) });
   return value;
 };
 
@@ -36,9 +38,9 @@ export const normalizeRepositoryInitializationOptions = (value: unknown): Reposi
     throw new NativeMessageError('backend.repositoryScaffolding.invalidLicenseTemplate');
   }
 
-  const copyrightHolder = normalizeTemplateValue(candidate, 'copyrightHolder', MAX_COPYRIGHT_HOLDER_LENGTH, 'Copyright holder');
-  const programName = normalizeTemplateValue(candidate, 'programName', MAX_PROGRAM_NAME_LENGTH, 'Program name');
-  const programDescription = normalizeTemplateValue(candidate, 'programDescription', MAX_PROGRAM_DESCRIPTION_LENGTH, 'Program description');
+  const copyrightHolder = normalizeTemplateValue(candidate, 'copyrightHolder', MAX_COPYRIGHT_HOLDER_LENGTH, nativeField('copyrightHolder'));
+  const programName = normalizeTemplateValue(candidate, 'programName', MAX_PROGRAM_NAME_LENGTH, nativeField('programName'));
+  const programDescription = normalizeTemplateValue(candidate, 'programDescription', MAX_PROGRAM_DESCRIPTION_LENGTH, nativeField('programDescription'));
   const requirements = getLicenseTemplateRequirements(licenseValue);
   if (requirements.requiresCopyrightHolder && !copyrightHolder) {
     throw new NativeMessageError('backend.repositoryScaffolding.copyrightHolderRequiredSelectedLicense');
@@ -72,7 +74,7 @@ export const scaffoldInitializedRepository = (repoPath: string, options: Reposit
   const repositoryName = path.basename(fs.realpathSync(repoPath));
 
   if (options.createReadme) {
-    const readmePath = resolveRepositoryPathForCreate(repoPath, 'README.md', 'README path');
+    const readmePath = resolveRepositoryPathForCreate(repoPath, 'README.md', nativeField('readmePath'));
     if (writeIfMissing(readmePath, buildOpenGitControlReadme(repositoryName, readNativeLanguage()))) createdFiles.push('README.md');
   }
 
@@ -83,7 +85,7 @@ export const scaffoldInitializedRepository = (repoPath: string, options: Reposit
       programDescription: options.programDescription,
     });
     for (const document of documents) {
-      const documentPath = resolveRepositoryPathForCreate(repoPath, document.path, `${document.path} path`);
+      const documentPath = resolveRepositoryPathForCreate(repoPath, document.path, nativeField('namedPath', { name: document.path }));
       if (writeIfMissing(documentPath, document.content)) createdFiles.push(document.path);
     }
   }

@@ -1,3 +1,4 @@
+import { nativeMessage } from './main-process/nativeMessage';
 import { NativeMessageError } from '../src/shared/nativeTranslation';
 import { Worker } from 'node:worker_threads';
 
@@ -48,7 +49,7 @@ export class SecretAllowlistMatcher {
   };
   private start() {
     this.signal?.throwIfAborted();
-    if (this.closed) throw this.failure ?? new DOMException('Secret allowlist matcher is closed.', 'AbortError');
+    if (this.closed) throw this.failure ?? new DOMException(nativeMessage('secretScan.allowlistClosed'), 'AbortError');
     if (this.worker) return this.worker;
     const task = new Worker(SOURCE, { eval: true, workerData: this.rules });
     this.worker = task;
@@ -80,7 +81,7 @@ export class SecretAllowlistMatcher {
       }
     });
   }
-  async dispose(reason: unknown = new DOMException('Secret scan was aborted.', 'AbortError')): Promise<void> {
+  async dispose(reason: unknown = new DOMException(nativeMessage('secretScan.aborted'), 'AbortError')): Promise<void> {
     if (this.stopping) return this.stopping;
     this.closed = true;
     this.signal?.removeEventListener('abort', this.abort);

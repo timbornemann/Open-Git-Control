@@ -1,3 +1,4 @@
+import { nativeField, type NativeField } from '../../../nativeField';
 import { handleNativeRequest } from '../../handleNativeRequest';
 import { nativeErrorMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
@@ -10,7 +11,7 @@ import { requireActiveRepositoryPath } from '../../activeRepositoryAuthorization
 import { IpcChannel } from '../../../../src/types/ipcContract';
 import type { GitFileHistoryEntryDto } from '../../../../src/types/git';
 
-type WorkingDirectoryPathResolver = (repoPath: string, value: unknown, label: string) => string | Promise<string>;
+type WorkingDirectoryPathResolver = (repoPath: string, value: unknown, label: NativeField) => string | Promise<string>;
 
 type RegisterWorkingDirectoryFileInfoHandlerDeps = {
   gitService: GitService;
@@ -80,11 +81,11 @@ export function registerWorkingDirectoryFileInfoHandler({ gitService, workingDir
     try {
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitGetWorkingDirectoryFileInfo);
       const relativePath = asRepositoryFilePath(filePath);
-      const resolvedPath = await workingDirectoryPath(repoPath, relativePath, 'File path');
+      const resolvedPath = await workingDirectoryPath(repoPath, relativePath, nativeField('filePath'));
       const stat = await fs.promises.stat(resolvedPath);
       if (!stat.isFile()) throw new NativeMessageError('backend.repositoryFiles.targetPathNotFile');
 
-      const literalPathspec = toLiteralPathspec(relativePath, 'File path');
+      const literalPathspec = toLiteralPathspec(relativePath, nativeField('filePath'));
       const [trackedResult, statusResult, historyResult, hashesResult] = await Promise.allSettled([
         gitService.runCommandAtPath(repoPath, ['ls-files', '--stage', '--', literalPathspec]),
         gitService.runCommandAtPath(repoPath, ['status', '--porcelain=v1', '--ignored', '--untracked-files=all', '--', literalPathspec]),

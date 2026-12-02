@@ -1,3 +1,4 @@
+import { nativeField } from '../nativeField';
 import { nativeMessage } from '../main-process/nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
@@ -38,7 +39,7 @@ export async function discoverLocalHostingWorkflows(repoPath: string, provider: 
     result.files.push(filePath);
     let text: string;
     try {
-      const target = resolveExistingRepositoryPathWithoutSymlinks(repoPath, filePath, 'Workflow file');
+      const target = resolveExistingRepositoryPathWithoutSymlinks(repoPath, filePath, nativeField('workflowFile'));
       const handle = await fs.promises.open(target, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
       try {
         const stat = await handle.stat();
@@ -58,7 +59,7 @@ export async function discoverLocalHostingWorkflows(repoPath: string, provider: 
           issue(filePath, 'too-large');
           return null;
         }
-        resolveExistingRepositoryPathWithoutSymlinks(repoPath, filePath, 'Workflow file');
+        resolveExistingRepositoryPathWithoutSymlinks(repoPath, filePath, nativeField('workflowFile'));
         totalBytes += size;
         text = buffer.subarray(0, size).toString('utf8');
       } finally {
@@ -100,7 +101,7 @@ export async function discoverLocalHostingWorkflows(repoPath: string, provider: 
     const directory = provider === 'forgejo' && (await exists('.forgejo/workflows')) ? '.forgejo/workflows' : '.github/workflows';
     if (await exists(directory)) {
       try {
-        const target = resolveExistingRepositoryPathWithoutSymlinks(repoPath, directory, 'Workflow directory');
+        const target = resolveExistingRepositoryPathWithoutSymlinks(repoPath, directory, nativeField('workflowDirectory'));
         const files = (await fs.promises.readdir(target, { withFileTypes: true }))
           .filter((entry) => /\.ya?ml$/i.test(entry.name) && !/[\0\r\n]/.test(entry.name))
           .sort((a, b) => a.name.localeCompare(b.name));

@@ -1,3 +1,4 @@
+import { fieldArgument, nativeField, type NativeField } from '../nativeField';
 import { nativeMessage, nativeErrorMessage } from './nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
@@ -35,28 +36,28 @@ const SHELLS_BY_PLATFORM: Record<RepositoryRunPlatform, ReadonlySet<RepositoryRu
 
 const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
-const asText = (value: unknown, field: string, maximum: number): string => {
-  if (typeof value !== 'string') throw new NativeMessageError('backend.repositoryRunConfig.fieldMustText', { field });
-  if (value.length > maximum) throw new NativeMessageError('backend.repositoryRunConfig.fieldTooLong', { field });
+const asText = (value: unknown, field: NativeField, maximum: number): string => {
+  if (typeof value !== 'string') throw new NativeMessageError('backend.repositoryRunConfig.fieldMustText', { field: fieldArgument(field) });
+  if (value.length > maximum) throw new NativeMessageError('backend.repositoryRunConfig.fieldTooLong', { field: fieldArgument(field) });
   return value;
 };
 
 const parsePlatformCommand = (value: unknown, platform: RepositoryRunPlatform): RepositoryRunPlatformCommandDto | undefined => {
   if (value === undefined) return undefined;
   if (!isRecord(value)) throw new NativeMessageError('backend.repositoryRunConfig.platformCommandMustObject', { platform });
-  const shell = asText(value.shell, `${platform} shell`, 30) as RepositoryRunShell;
+  const shell = asText(value.shell, nativeField('platformShell', { platform }), 30) as RepositoryRunShell;
   if (!SHELLS_BY_PLATFORM[platform].has(shell)) throw new NativeMessageError('backend.repositoryRunConfig.shellNotSupportedOnPlatform', { shell, platform });
-  const command = asText(value.command, `${platform} command`, MAX_COMMAND_LENGTH);
+  const command = asText(value.command, nativeField('platformCommand', { platform }), MAX_COMMAND_LENGTH);
   return { shell, command };
 };
 
 const parseStep = (value: unknown, action: RepositoryRunActionId, index: number): RepositoryRunStepDto => {
   if (!isRecord(value)) throw new NativeMessageError('backend.repositoryRunConfig.actionStepValueMustObject', { action, value: index + 1 });
-  const id = asText(value.id, `${action} step ID`, 120).trim();
+  const id = asText(value.id, nativeField('stepId', { action }), 120).trim();
   if (!id) throw new NativeMessageError('backend.repositoryRunConfig.actionStepIDRequired', { action });
-  const label = asText(value.label, `${action} step label`, 160).trim();
+  const label = asText(value.label, nativeField('stepLabel', { action }), 160).trim();
   if (!label) throw new NativeMessageError('backend.repositoryRunConfig.actionStepLabelRequired', { action });
-  const parser = asText(value.parser, `${action} step parser`, 50) as RepositoryRunParser;
+  const parser = asText(value.parser, nativeField('stepParser', { action }), 50) as RepositoryRunParser;
   if (!PARSERS.has(parser)) throw new NativeMessageError('backend.repositoryRunConfig.parserNotSupportedOutputParser', { parser });
   return {
     id,
@@ -106,8 +107,8 @@ export const detectRepositoryRunTemplates = (repoPath: string): RepositoryRunTem
   if (exists('package.json')) {
     let scripts: Record<string, unknown> = {};
     try {
-      const packagePath = resolveExistingRepositoryPathWithoutSymlinks(repoPath, 'package.json', 'Package manifest');
-      const parsed = JSON.parse(readBoundedTextFile(packagePath, MAX_CONFIG_BYTES, 'Package manifest')) as { scripts?: Record<string, unknown> };
+      const packagePath = resolveExistingRepositoryPathWithoutSymlinks(repoPath, 'package.json', nativeField('packageManifest'));
+      const parsed = JSON.parse(readBoundedTextFile(packagePath, MAX_CONFIG_BYTES, nativeField('packageManifest'))) as { scripts?: Record<string, unknown> };
       scripts = isRecord(parsed.scripts) ? parsed.scripts : {};
     } catch {
       scripts = {};
@@ -146,7 +147,7 @@ export const detectRepositoryRunTemplates = (repoPath: string): RepositoryRunTem
 
 export class RepositoryRunConfigService {
   getConfigPath(repoPath: string): string {
-    return getOpenGitControlAssetPath(repoPath, CONFIG_FILE, 'Run configuration path');
+    return getOpenGitControlAssetPath(repoPath, CONFIG_FILE, nativeField('runConfigurationPath'));
   }
 
   read(repoPath: string): RepositoryRunConfigStateDto {
@@ -163,7 +164,7 @@ export class RepositoryRunConfigService {
       return { exists: false, config, configPath, availableActions: withAvailability(config), templates: detectRepositoryRunTemplates(repoPath) };
     }
     try {
-      const config = normalizeRepositoryRunConfig(JSON.parse(readBoundedTextFile(configPath, MAX_CONFIG_BYTES, 'Run configuration')));
+      const config = normalizeRepositoryRunConfig(JSON.parse(readBoundedTextFile(configPath, MAX_CONFIG_BYTES, nativeField('runConfiguration'))));
       return { exists: true, config, configPath, availableActions: withAvailability(config), templates: detectRepositoryRunTemplates(repoPath) };
     } catch (error) {
       return {

@@ -144,7 +144,13 @@
   },
   "run": {
     "detail": "{repoPath}\n.Open-Git-Control/run.json – action \"{action}\"\n\n{steps}\n\nThese commands come from the repository and run with your user permissions. Only run them if you trust this repository. The approval stays valid until the commands change.",
-    "confirm": "Run commands from this repository?"
+    "confirm": "Run commands from this repository?",
+    "whitespace": "{count} whitespace",
+    "commandTruncated": {
+      "$plural": "count",
+      "one": "{command} … (+{count} character not shown)",
+      "other": "{command} … (+{count} characters not shown)"
+    }
   },
   "dialogs": {
     "cloneDestination": "Choose a destination folder for the clone",
@@ -375,7 +381,8 @@
       "cliMissing": "GitHub CLI (gh) was not found. To install it, visit {url}",
       "cliError": "One-click GitHub sign-in failed ({host}). {detail}",
       "cliMissingToken": "GitHub sign-in completed ({host}), but gh did not return a token.",
-      "cliUnverified": "The GitHub CLI account for {host} could not be verified. Sign in through the browser device flow instead."
+      "cliUnverified": "The GitHub CLI account for {host} could not be verified. Sign in through the browser device flow instead.",
+      "persistUnavailable": "OS-backed encryption is not available. The GitHub token was authenticated for this session but was not persisted and will be lost after restart."
     },
     "errors": {
       "unauthorized": "GitHub authentication failed (HTTP 401). Please sign in again.",
@@ -390,7 +397,25 @@
   "diagnostics": {
     "clipboardSize": "Clipboard text must be non-empty and at most 8 MiB.",
     "clipboardFailed": "Could not write to the system clipboard.",
-    "createFailed": "The diagnostic report could not be created."
+    "createFailed": "The diagnostic report could not be created.",
+    "title": "Open-Git-Control Diagnostics",
+    "generated": "Generated: {time}",
+    "version": "Version: {version}",
+    "platform": "Platform: {platform} {arch}",
+    "node": "Node: {version}",
+    "electron": "Electron: {version}",
+    "none": "(none)",
+    "activeRepo": "Active repo: {repo}",
+    "tools": "[System tools]",
+    "settings": "[Settings]",
+    "updater": "[Updater]",
+    "scheduler": "[Git Scheduler]",
+    "staging": "[Staging]",
+    "workingTree": "[Working Tree Reads]",
+    "statsCache": "[Commit Stats Cache]",
+    "autoCommit": "[AI Auto-Commit]",
+    "empty": "(empty)",
+    "commandFailed": "{command} failed: {error}"
   },
   "systemTools": {
     "wingetMissing": "WinGet is not installed or cannot be found.",
@@ -1944,7 +1969,8 @@
       "controlCharactersNotAllowedInGitArguments": "Control characters are not allowed in git arguments.",
       "gitArgumentTooLong": "Git argument too long.",
       "emptyGitArgumentsNotAllowed": "Empty git arguments are not allowed.",
-      "invalidGitArgumentType": "Invalid git argument type."
+      "invalidGitArgumentType": "Invalid git argument type.",
+      "tooManyArgs": "Too many args for git {commandName}."
     },
     "gitMergeCommandPolicy": {
       "fullBranchCommitIDsRequired": "Full branch commit IDs are required.",
@@ -2595,6 +2621,9 @@
     },
     "projectPlanner": {
       "unknownError": "Unknown error"
+    },
+    "aiAutoCommitIndexTransaction": {
+      "indexUpdateTooLarge": "Git index update output exceeded its limit."
     }
   },
   "schema": {
@@ -2666,7 +2695,9 @@
         "one": "Checking {totalCommits} distinct commits for {count} selected push endpoint.",
         "other": "Checking {totalCommits} distinct commits for {count} selected push endpoints."
       }
-    }
+    },
+    "allowlistClosed": "Secret allowlist matcher is closed.",
+    "aborted": "Secret scan was aborted."
   },
   "feedback": {
     "areas": {
@@ -2685,7 +2716,9 @@
     "environmentDetails": "- Open-Git-Control: {version}\n- Platform: {platform}\n- Area: {area}\n- Source: {source}",
     "environment": "Environment",
     "errorToast": "Error toast",
-    "diagnostics": "Diagnostics"
+    "diagnostics": "Diagnostics",
+    "question": "Question",
+    "context": "Context"
   },
   "branchHead": {
     "broken-ref": "Branch reference is damaged.{suffix}",
@@ -2704,6 +2737,80 @@
   "gitError": {
     "unknown": "Unknown git error"
   },
+  "repositoryData": {
+    "readme": "# Open Git Control repository data\n\nThis directory contains repository-local data created by [Open Git Control](https://github.com/timbornemann/Open-Git-Control):\n\n- `run.json` is the repository-local workflow configuration for optional command workflows in the **Run** menu.\n- `planning.json` contains this repository's project plan and todos.\n- `secret-scan-allowlist.txt` contains shared secret-scan exceptions. Saved working-tree rules apply immediately; commit the file to share them with your team.\n\nCommit this directory when you want to share and version these workflows and planning data with your team. These files are optional and are only created when their respective feature is used.\n\n## Created with Open Git Control\n\n[Open Git Control](https://github.com/timbornemann/Open-Git-Control) is a desktop app for working with local Git repositories. It brings together staging and commits, branches and remotes, a commit graph, GitHub tools, project planning, AI assistance, and configurable repository workflows.\n\n- [Open the Open Git Control repository](https://github.com/timbornemann/Open-Git-Control)\n- [View Open Git Control releases](https://github.com/timbornemann/Open-Git-Control/releases)\n"
+  },
+  "branchChange": {
+    "suggestedName": "Branch switch: {source} → {target} · {time} UTC"
+  },
+  "fields": {
+    "filePath": "File path",
+    "gitPath": "Git path",
+    "pathspec": "Pathspec",
+    "archiveSource": "Archive source",
+    "archivePath": "Archive path",
+    "directoryPath": "Directory path",
+    "sourcePath": "Source path",
+    "targetPath": "Target path",
+    "folderPath": "Folder path",
+    "parentFolder": "Parent folder",
+    "checkoutRevision": "Checkout revision",
+    "conflictFilePath": "Conflict file path",
+    "copyrightHolder": "Copyright holder",
+    "diffPath": "Diff path",
+    "diffRevision": "Diff revision",
+    "forensicPath": "Forensic path",
+    "githubCatalogue": "GitHub catalogue",
+    "hostingCatalogue": "Hosting catalogue",
+    "ignoreFile": "Ignore file",
+    "openGitControlREADME": "Open Git Control README",
+    "openGitControlREADMEPath": "Open Git Control README path",
+    "packageManifest": "Package manifest",
+    "plannerWork": "Planner work",
+    "plannerData": "Planner data",
+    "programDescription": "Program description",
+    "programName": "Program name",
+    "readmePath": "README path",
+    "repositoryPath": "Repository path",
+    "repositoryPlanningData": "Repository planning data",
+    "repositoryPlanningPath": "Repository planning path",
+    "runConfiguration": "Run configuration",
+    "runConfigurationPath": "Run configuration path",
+    "secretScanAllowlist": "Secret-scan allowlist",
+    "showRevision": "Show revision",
+    "submodulePath": "Submodule path",
+    "workflowDirectory": "Workflow directory",
+    "workflowFile": "Workflow file",
+    "branchMappings": "branch mappings",
+    "branchName": "branch name",
+    "commitHash": "commit hash",
+    "lastReleaseTag": "last release tag",
+    "mergeTarget": "merge target",
+    "pushBranchMappings": "push branch mappings",
+    "pushSourceRevision": "push source revision",
+    "pushTargetURLSelections": "push target URL selections",
+    "pushTargetBranches": "push target branches",
+    "releaseTarget": "release target",
+    "remoteURL": "remote URL",
+    "remoteName": "remote name",
+    "selectionModes": "selection modes",
+    "selectionSnapshots": "selection snapshots",
+    "tagName": "tag name",
+    "tagTarget": "tag target",
+    "upstreamBranch": "upstream branch",
+    "upstreamRevision": "upstream revision",
+    "sourcePathAt": "Source path {index}",
+    "targetPathAt": "Target path {index}",
+    "namedPath": "{name} path",
+    "platformShell": "{platform} shell",
+    "platformCommand": "{platform} command",
+    "stepId": "{action} step ID",
+    "stepLabel": "{action} step label",
+    "stepParser": "{action} step parser"
+  },
+  "jobs": {
+    "repositoryChanged": "Repository job was cancelled because the active repository changed."
+  },
   "commitEdit": {
     "blocked": "Commit message edit blocked ({reason}).",
     "blockedDetail": "Commit message edit blocked ({reason}): {detail}",
@@ -2720,5 +2827,9 @@
       "worktree": "worktree",
       "incomplete": "incomplete"
     }
+  },
+  "rebase": {
+    "originalMessageUnreadable": "Could not read an original reword commit message.",
+    "originalMessageAmbiguous": "Could not resolve an original reword commit message."
   }
 }

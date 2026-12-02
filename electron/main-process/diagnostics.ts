@@ -1,3 +1,5 @@
+import { nativeText } from '../../src/shared/nativeTranslation';
+import { nativeErrorMessage } from './nativeMessage';
 import { app } from 'electron';
 import type { GitService } from '../GitService';
 import type { GitHubService } from '../GitHubService';
@@ -37,21 +39,21 @@ export function buildDiagnosticsReportFactory(deps: BuildDiagnosticsReportDepend
     const updaterStatus = getUpdaterStatus();
 
     const lines: string[] = [];
-    lines.push('Open-Git-Control Diagnostics');
-    lines.push(`Generated: ${generatedAt}`);
-    lines.push(`Version: ${app.getVersion()}`);
-    lines.push(`Platform: ${process.platform} ${process.arch}`);
-    lines.push(`Node: ${process.version}`);
-    lines.push(`Electron: ${process.versions.electron || ''}`);
-    lines.push(`Active repo: ${activeRepo || '(none)'}`);
+    lines.push(nativeText(settings.language, 'diagnostics.title'));
+    lines.push(nativeText(settings.language, 'diagnostics.generated', { time: generatedAt }));
+    lines.push(nativeText(settings.language, 'diagnostics.version', { version: app.getVersion() }));
+    lines.push(nativeText(settings.language, 'diagnostics.platform', { platform: process.platform, arch: process.arch }));
+    lines.push(nativeText(settings.language, 'diagnostics.node', { version: process.version }));
+    lines.push(nativeText(settings.language, 'diagnostics.electron', { version: process.versions.electron || '' }));
+    lines.push(nativeText(settings.language, 'diagnostics.activeRepo', { repo: activeRepo || nativeText(settings.language, 'diagnostics.none') }));
     lines.push('');
-    lines.push('[System tools]');
+    lines.push(nativeText(settings.language, 'diagnostics.tools'));
     const tools = systemToolsService.snapshot();
     lines.push(`checkedAt=${tools.checkedAt || 'pending'}`);
     for (const tool of tools.tools)
       lines.push(`${tool.id}: ${tool.state}; required=${tool.required}; version=${tool.version || ''}; executable=${tool.executable || ''}`);
     lines.push('');
-    lines.push('[Settings]');
+    lines.push(nativeText(settings.language, 'diagnostics.settings'));
     lines.push(`language=${settings.language}`);
     lines.push(`theme=${settings.theme}`);
     lines.push(`autoFetchIntervalMs=${settings.autoFetchIntervalMs}`);
@@ -67,7 +69,7 @@ export function buildDiagnosticsReportFactory(deps: BuildDiagnosticsReportDepend
     lines.push(`hasGeminiApiKey=${settings.hasGeminiApiKey}`);
 
     lines.push('');
-    lines.push('[Updater]');
+    lines.push(nativeText(settings.language, 'diagnostics.updater'));
     lines.push(`state=${updaterStatus.state}`);
     lines.push(`availableVersion=${updaterStatus.availableVersion || ''}`);
     lines.push(`downloaded=${updaterStatus.downloaded}`);
@@ -81,7 +83,7 @@ export function buildDiagnosticsReportFactory(deps: BuildDiagnosticsReportDepend
           .slice(-20)
       : [];
     lines.push('');
-    lines.push('[Git Scheduler]');
+    lines.push(nativeText(settings.language, 'diagnostics.scheduler'));
     lines.push(`entries=${gitDiagnostics.length}`);
     for (const entry of gitDiagnostics) {
       lines.push(
@@ -89,12 +91,12 @@ export function buildDiagnosticsReportFactory(deps: BuildDiagnosticsReportDepend
       );
     }
 
-    lines.push('', '[Staging]');
+    lines.push('', nativeText(settings.language, 'diagnostics.staging'));
     for (const entry of (gitService.staging?.getDiagnostics() || [])
       .filter((entry) => activeRepoKey && repositoryPathKey(entry.repoPath) === activeRepoKey)
       .slice(-20))
       lines.push(JSON.stringify(entry));
-    lines.push('', '[Working Tree Reads]');
+    lines.push('', nativeText(settings.language, 'diagnostics.workingTree'));
     for (const entry of (gitService.getWorkingTreeReadDiagnostics?.() || [])
       .filter((entry) => activeRepoKey && repositoryPathKey(entry.repoPath) === activeRepoKey)
       .slice(-20))
@@ -102,12 +104,12 @@ export function buildDiagnosticsReportFactory(deps: BuildDiagnosticsReportDepend
 
     const statsDiagnostics = getCommitStatsDiagnostics?.().slice(-20) || [];
     lines.push('');
-    lines.push('[Commit Stats Cache]');
+    lines.push(nativeText(settings.language, 'diagnostics.statsCache'));
     lines.push(`entries=${statsDiagnostics.length}`);
     lines.push(`cacheHits=${statsDiagnostics.filter((entry) => entry.cacheHit).length}`);
     lines.push(`aborted=${statsDiagnostics.filter((entry) => entry.aborted).length}`);
     lines.push('');
-    lines.push('[AI Auto-Commit]');
+    lines.push(nativeText(settings.language, 'diagnostics.autoCommit'));
     for (const entry of getAutoCommitDiagnostics(activeRepo)) lines.push(JSON.stringify(entry));
 
     if (activeRepo) {
@@ -116,9 +118,9 @@ export function buildDiagnosticsReportFactory(deps: BuildDiagnosticsReportDepend
       try {
         const status = await gitService.runCommandAtPath(activeRepo, ['status', '-sb']);
         lines.push('status -sb:');
-        lines.push(status || '(empty)');
-      } catch (error: any) {
-        lines.push(`status -sb failed: ${error?.message || String(error)}`);
+        lines.push(status || nativeText(settings.language, 'diagnostics.empty'));
+      } catch (error: unknown) {
+        lines.push(nativeText(settings.language, 'diagnostics.commandFailed', { command: 'status -sb', error: nativeErrorMessage(error, settings.language) }));
       }
 
       try {
@@ -129,10 +131,10 @@ export function buildDiagnosticsReportFactory(deps: BuildDiagnosticsReportDepend
           remotes
             .split('\n')
             .map((line) => sanitizeRemoteUrl(line))
-            .join('\n') || '(empty)',
+            .join('\n') || nativeText(settings.language, 'diagnostics.empty'),
         );
-      } catch (error: any) {
-        lines.push(`remote -v failed: ${error?.message || String(error)}`);
+      } catch (error: unknown) {
+        lines.push(nativeText(settings.language, 'diagnostics.commandFailed', { command: 'remote -v', error: nativeErrorMessage(error, settings.language) }));
       }
     }
 

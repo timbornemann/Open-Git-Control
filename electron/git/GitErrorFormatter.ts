@@ -20,8 +20,9 @@ export class GitErrorFormatter {
     const fallbackMessage =
       (error instanceof Error ? nativeErrorMessage(error) : readGitProcessErrorText(error, 'message')) || nativeMessage('gitError.unknown');
     const detailedMessage = gitOut ? `${fallbackMessage}\nGit Output: ${gitOut}` : fallbackMessage;
-    const isRepoUnavailable = isRepoUnavailableError(detailedMessage);
-    const isExpectedNonFatal = this.isExpectedNonFatalGitError(args, detailedMessage, gitOut, readGitProcessErrorText(error, 'code'));
+    const diagnosticText = [readGitProcessErrorText(error, 'message'), gitOut].filter(Boolean).join('\n');
+    const isRepoUnavailable = isRepoUnavailableError(diagnosticText);
+    const isExpectedNonFatal = this.isExpectedNonFatalGitError(args, diagnosticText, gitOut, readGitProcessErrorText(error, 'code'));
     const finalMessage = isRepoUnavailable ? createRepoUnavailableErrorMessage(gitOut || fallbackMessage, readNativeLanguage()) : detailedMessage;
     const safeFinalMessage = redactGitSensitiveText(finalMessage);
 

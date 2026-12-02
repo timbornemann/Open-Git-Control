@@ -66,7 +66,7 @@ export class GitSpawnOperations {
         signal.removeEventListener('abort', abort);
         void waitForStop().then(() => {
           if (signal.aborted) {
-            reject(createAbortError(nativeMessage('output.gitSpawnOperations.gitFileReadAborted')));
+            reject(createAbortError('output.gitSpawnOperations.gitFileReadAborted'));
             return;
           }
           if (tooLarge) {
@@ -78,7 +78,7 @@ export class GitSpawnOperations {
             return;
           }
           if (closeSignal) {
-            reject(createAbortError(nativeMessage('output.gitSpawnOperations.gitFileReadAborted')));
+            reject(createAbortError('output.gitSpawnOperations.gitFileReadAborted'));
             return;
           }
           if (code !== 0) {
@@ -128,7 +128,7 @@ export class GitSpawnOperations {
         signal.removeEventListener('abort', abort);
         void waitForStop().then(() => {
           if (signal.aborted) {
-            reject(createAbortError(nativeMessage('output.gitSpawnOperations.gitCommandAborted')));
+            reject(createAbortError('output.gitSpawnOperations.gitCommandAborted'));
             return;
           }
           if (code === 0) {
@@ -192,7 +192,7 @@ export class GitSpawnOperations {
         signal.removeEventListener('abort', abort);
         void waitForStop().then(() => {
           if (signal.aborted || (closeSignal && !truncated)) {
-            reject(createAbortError(nativeMessage('output.gitSpawnOperations.gitDiffPreviewAborted')));
+            reject(createAbortError('output.gitSpawnOperations.gitDiffPreviewAborted'));
             return;
           }
           // --no-index uses exit code 1 for a successful diff with changes.
@@ -299,7 +299,7 @@ export class GitSpawnOperations {
         await waitForStop();
         if (signal.aborted || closeSignal) {
           settled = true;
-          reject(createAbortError(nativeMessage('output.gitSpawnOperations.gitStreamAborted')));
+          reject(createAbortError('output.gitSpawnOperations.gitStreamAborted'));
           return;
         }
 

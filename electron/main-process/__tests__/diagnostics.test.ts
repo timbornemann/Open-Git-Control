@@ -12,7 +12,10 @@ describe('diagnostics repository binding', () => {
     getVersionMock.mockReturnValue('1.2.3');
   });
 
-  it('runs every Git diagnostic against the repository captured at report start', async () => {
+  it.each([
+    ['en', 'Active repo'],
+    ['de', 'Aktives Repository'],
+  ])('reports in %s against the repository captured at report start', async (language, repoLabel) => {
     let activeRepo = 'C:/repos/repo-a';
     let resolveStatus: ((value: string) => void) | undefined;
     const runCommandAtPath = vi.fn((repoPath: string, args: string[]) => {
@@ -37,7 +40,7 @@ describe('diagnostics repository binding', () => {
         isDeviceFlowConfigured: vi.fn().mockReturnValue(false),
       } as any,
       readSettingsWithMigration: vi.fn().mockReturnValue({
-        language: 'en',
+        language,
         theme: 'dark',
         autoFetchIntervalMs: 0,
         confirmDangerousOps: true,
@@ -63,7 +66,8 @@ describe('diagnostics repository binding', () => {
     expect(result.activeRepo).toBe('C:/repos/repo-a');
     expect(runCommandAtPath).toHaveBeenNthCalledWith(1, 'C:/repos/repo-a', ['status', '-sb']);
     expect(runCommandAtPath).toHaveBeenNthCalledWith(2, 'C:/repos/repo-a', ['remote', '-v']);
-    expect(result.report).toContain('Active repo: C:/repos/repo-a');
+    expect(result.report).toContain(`${repoLabel}: C:/repos/repo-a`);
+    expect(result.report).toContain('status -sb:\n## main');
     expect(result.report).toContain('entries=2');
     expect(result.report).toContain('repoPath="C:/repos/repo-a"');
     expect(result.report).toContain('command=commit-a');

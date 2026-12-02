@@ -1,9 +1,9 @@
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as path from 'path';
 
-export class RepoJobCancelledError extends Error {
-  constructor(message = 'Repository job was cancelled because the active repository changed.') {
-    super(message);
+export class RepoJobCancelledError extends NativeMessageError {
+  constructor() {
+    super('jobs.repositoryChanged');
     this.name = 'RepoJobCancelledError';
   }
 }

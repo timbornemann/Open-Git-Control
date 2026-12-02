@@ -1,3 +1,4 @@
+import { nativeField } from '../nativeField';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -39,7 +40,7 @@ export class UntrackFilesService {
   async inspect(request: InspectUntrackFilesRequest, context: UntrackContext): Promise<UntrackFilesInspection> {
     if (typeof request.path !== 'string' || request.path.length > 4096) throw new NativeMessageError('backend.untrackFiles.invalidFilePath');
     const file = path.posix.normalize(normalizeRepositoryRelativePath(request.path));
-    assertOutsideGitMetadata(file, 'File path');
+    assertOutsideGitMetadata(file, nativeField('filePath'));
     const scopes = untrackScopeOptions(file);
     const scope = scopes.find((option) => option.kind === request.scope);
     if (!scope) throw new NativeMessageError('backend.untrackFiles.scopeNotAvailableSelectedFile');

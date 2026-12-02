@@ -15,14 +15,11 @@ type RegisterGithubAuthHandlersDeps = {
   readSettingsWithMigration: () => AppSettings;
 };
 
-const TOKEN_PERSIST_UNAVAILABLE =
-  'OS-backed encryption is not available. The GitHub token was authenticated for this session but was not persisted and will be lost after restart.';
-
 const persistGithubToken = (token: string, host: string): { tokenPersisted: boolean; persistWarning?: string } => {
   if (saveGithubTokenSecurely(token, host)) {
     return { tokenPersisted: true };
   }
-  return { tokenPersisted: false, persistWarning: TOKEN_PERSIST_UNAVAILABLE };
+  return { tokenPersisted: false, persistWarning: nativeMessage('github.auth.persistUnavailable') };
 };
 
 export function registerGithubAuthHandlers({ githubService, readSettingsWithMigration }: RegisterGithubAuthHandlersDeps): void {
@@ -37,7 +34,7 @@ export function registerGithubAuthHandlers({ githubService, readSettingsWithMigr
   const staleAuthError = () => ({ success: false, error: nativeMessage('github.auth.cancelled') });
   const lastAuthenticationError = (): string | undefined => {
     const message = githubService.getLastAuthenticationFailure?.()?.message;
-    return message ? getGithubUserFacingErrorMessage(message, 'GitHub authentication failed.') : undefined;
+    return message ? getGithubUserFacingErrorMessage(message, nativeMessage('github.auth.failed')) : undefined;
   };
   const abortGithubCliLogin = (): void => {
     activeGithubCliLogin?.abort();

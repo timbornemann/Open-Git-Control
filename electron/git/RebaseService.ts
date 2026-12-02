@@ -3,7 +3,7 @@ import * as path from 'path';
 import type { GitRunner } from './GitRunner';
 import { cleanupPrivateTempDir, createPrivateTempDir, writePrivateTempFile } from './PrivateTempFiles';
 import { gitHelperEnvironment, gitNodeHelperCommand } from './GitNodeHelper';
-import { REBASE_SEQUENCE_EDITOR_SCRIPT } from './RebaseSequenceEditorScript';
+import { buildRebaseSequenceEditorScript } from './RebaseSequenceEditorScript';
 
 import { COMMIT_HASH_RE, normalizeInteractiveRebaseTodo } from '../../src/shared/git/interactiveRebase';
 export { normalizeInteractiveRebaseTodo } from '../../src/shared/git/interactiveRebase';
@@ -41,7 +41,7 @@ export class RebaseService {
     const tempDir = createPrivateTempDir('ogc-rebase-editor-');
     const helperPath = path.join(tempDir, 'editor.js');
     const todoPath = path.join(tempDir, 'todo.txt');
-    writePrivateTempFile(helperPath, REBASE_SEQUENCE_EDITOR_SCRIPT);
+    writePrivateTempFile(helperPath, buildRebaseSequenceEditorScript());
     writePrivateTempFile(todoPath, JSON.stringify(normalizedLines));
 
     try {

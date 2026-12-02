@@ -1,3 +1,4 @@
+import { fieldArgument, nativeField, type NativeField } from '../nativeField';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -19,10 +20,10 @@ const BACKSLASH_IS_SEPARATOR = process.platform === 'win32';
  * are distinct files in Git, so trimming would silently redirect reads/writes
  * to the wrong path.
  */
-export function normalizeRepositoryRelativePath(value: unknown, label = 'File path'): string {
+export function normalizeRepositoryRelativePath(value: unknown, label: NativeField = nativeField('filePath')): string {
   const rawPath = typeof value === 'string' ? value : value == null ? '' : String(value);
   if (rawPath.length === 0) {
-    throw new NativeMessageError('backend.repositoryPathSafety.labelRequired', { label });
+    throw new NativeMessageError('backend.repositoryPathSafety.labelRequired', { label: fieldArgument(label) });
   }
 
   const normalizedPath = BACKSLASH_IS_SEPARATOR ? rawPath.replace(/\\/g, '/') : rawPath;
@@ -34,13 +35,13 @@ export function normalizeRepositoryRelativePath(value: unknown, label = 'File pa
     segments.includes('..') ||
     CONTROL_CHARACTERS.test(rawPath)
   ) {
-    throw new NativeMessageError('backend.repositoryPathSafety.labelMustRepositoryRelative', { label });
+    throw new NativeMessageError('backend.repositoryPathSafety.labelMustRepositoryRelative', { label: fieldArgument(label) });
   }
 
   return normalizedPath;
 }
 
-export function toLiteralPathspec(value: unknown, label = 'Pathspec'): string {
+export function toLiteralPathspec(value: unknown, label: NativeField = nativeField('pathspec')): string {
   return `:(literal)${normalizeRepositoryRelativePath(value, label)}`;
 }
 
@@ -50,7 +51,7 @@ export const isInside = (rootPath: string, targetPath: string, allowRoot = false
   return !relative.startsWith('..') && !path.isAbsolute(relative);
 };
 
-export const assertOutsideGitMetadata = (relativePath: string, label: string): void => {
+export const assertOutsideGitMetadata = (relativePath: string, label: NativeField): void => {
   const segments = relativePath.replace(/\\/g, '/').split('/');
   // Win32 strips trailing dots/spaces and supports NTFS alternate-stream
   // suffixes. Treat those aliases as `.git` as well so a create operation
@@ -60,7 +61,7 @@ export const assertOutsideGitMetadata = (relativePath: string, label: string): v
     return normalized === '.git' || normalized.startsWith('.git:');
   };
   if (segments.some(aliasesGitMetadata)) {
-    throw new NativeMessageError('backend.repositoryPathSafety.labelCannotAccessGitMetadata', { label });
+    throw new NativeMessageError('backend.repositoryPathSafety.labelCannotAccessGitMetadata', { label: fieldArgument(label) });
   }
 };
 
@@ -70,11 +71,11 @@ export const assertOutsideGitMetadata = (relativePath: string, label: string): v
  * aliases, while the native resolver returns the long names, so the metadata
  * boundary is re-checked on the native path of an existing location.
  */
-const assertNativePathOutsideGitMetadata = (physicalRepoPath: string, existingPath: string, label: string): void => {
+const assertNativePathOutsideGitMetadata = (physicalRepoPath: string, existingPath: string, label: NativeField): void => {
   if (process.platform !== 'win32') return;
   const relative = path.relative(fs.realpathSync.native(physicalRepoPath), fs.realpathSync.native(existingPath));
   if (relative.startsWith('..') || path.isAbsolute(relative)) {
-    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label });
+    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label: fieldArgument(label) });
   }
   assertOutsideGitMetadata(relative, label);
 };
@@ -83,7 +84,7 @@ const assertNativePathOutsideGitMetadata = (physicalRepoPath: string, existingPa
  * Resolves a repository-relative, existing path through all symlinks and
  * rejects targets outside of the physical repository root.
  */
-export function resolveExistingRepositoryPath(repoPath: string, relativePath: unknown, label = 'File path'): string {
+export function resolveExistingRepositoryPath(repoPath: string, relativePath: unknown, label: NativeField = nativeField('filePath')): string {
   const normalizedPath = normalizeRepositoryRelativePath(relativePath, label);
   assertOutsideGitMetadata(normalizedPath, label);
   const physicalRepoPath = fs.realpathSync(repoPath);
@@ -91,7 +92,7 @@ export function resolveExistingRepositoryPath(repoPath: string, relativePath: un
   const physicalTargetPath = fs.realpathSync(candidatePath);
 
   if (!isInside(physicalRepoPath, physicalTargetPath)) {
-    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label });
+    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label: fieldArgument(label) });
   }
   assertOutsideGitMetadata(path.relative(physicalRepoPath, physicalTargetPath), label);
   assertNativePathOutsideGitMetadata(physicalRepoPath, physicalTargetPath, label);
@@ -105,14 +106,14 @@ export function resolveExistingRepositoryPath(repoPath: string, relativePath: un
  * the user selected, never on a different in-repository target reached through
  * filesystem indirection.
  */
-export function resolveExistingRepositoryPathWithoutSymlinks(repoPath: string, relativePath: unknown, label = 'File path'): string {
+export function resolveExistingRepositoryPathWithoutSymlinks(repoPath: string, relativePath: unknown, label: NativeField = nativeField('filePath')): string {
   const normalizedPath = normalizeRepositoryRelativePath(relativePath, label);
   assertOutsideGitMetadata(normalizedPath, label);
   const physicalRepoPath = fs.realpathSync(repoPath);
   const candidatePath = path.resolve(physicalRepoPath, normalizedPath);
 
   if (!isInside(physicalRepoPath, candidatePath)) {
-    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label });
+    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label: fieldArgument(label) });
   }
 
   let currentPath = physicalRepoPath;
@@ -120,13 +121,13 @@ export function resolveExistingRepositoryPathWithoutSymlinks(repoPath: string, r
     if (!segment || segment === '.') continue;
     currentPath = path.join(currentPath, segment);
     if (fs.lstatSync(currentPath).isSymbolicLink()) {
-      throw new NativeMessageError('backend.repositoryPathSafety.labelCannotAccessedThroughSymbolicLink', { label });
+      throw new NativeMessageError('backend.repositoryPathSafety.labelCannotAccessedThroughSymbolicLink', { label: fieldArgument(label) });
     }
   }
 
   const physicalTargetPath = fs.realpathSync(candidatePath);
   if (!isInside(physicalRepoPath, physicalTargetPath)) {
-    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label });
+    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label: fieldArgument(label) });
   }
   assertOutsideGitMetadata(path.relative(physicalRepoPath, physicalTargetPath), label);
   assertNativePathOutsideGitMetadata(physicalRepoPath, physicalTargetPath, label);
@@ -134,13 +135,13 @@ export function resolveExistingRepositoryPathWithoutSymlinks(repoPath: string, r
 }
 
 /** Resolves a create target while rejecting symlink/junction parent aliases. */
-export function resolveRepositoryPathForCreateWithoutSymlinks(repoPath: string, relativePath: unknown, label = 'File path'): string {
+export function resolveRepositoryPathForCreateWithoutSymlinks(repoPath: string, relativePath: unknown, label: NativeField = nativeField('filePath')): string {
   const normalizedPath = normalizeRepositoryRelativePath(relativePath, label);
   assertOutsideGitMetadata(normalizedPath, label);
   const physicalRepoPath = fs.realpathSync(repoPath);
   const candidatePath = path.resolve(physicalRepoPath, normalizedPath);
   if (!isInside(physicalRepoPath, candidatePath)) {
-    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label });
+    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label: fieldArgument(label) });
   }
 
   let currentPath = physicalRepoPath;
@@ -149,7 +150,7 @@ export function resolveRepositoryPathForCreateWithoutSymlinks(repoPath: string, 
     currentPath = path.join(currentPath, segment);
     try {
       if (fs.lstatSync(currentPath).isSymbolicLink()) {
-        throw new NativeMessageError('backend.repositoryPathSafety.labelCannotAccessedThroughSymbolicLink', { label });
+        throw new NativeMessageError('backend.repositoryPathSafety.labelCannotAccessedThroughSymbolicLink', { label: fieldArgument(label) });
       }
     } catch (error: unknown) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') break;
@@ -163,7 +164,7 @@ export function resolveRepositoryPathForCreateWithoutSymlinks(repoPath: string, 
  * Resolves a possibly not-yet-existing path while checking the closest
  * existing parent. This is required for safe creation inside a repository.
  */
-export function resolveRepositoryPathForCreate(repoPath: string, relativePath: unknown, label = 'File path'): string {
+export function resolveRepositoryPathForCreate(repoPath: string, relativePath: unknown, label: NativeField = nativeField('filePath')): string {
   const normalizedPath = normalizeRepositoryRelativePath(relativePath, label);
   assertOutsideGitMetadata(normalizedPath, label);
   const physicalRepoPath = fs.realpathSync(repoPath);
@@ -173,14 +174,14 @@ export function resolveRepositoryPathForCreate(repoPath: string, relativePath: u
   while (!fs.existsSync(existingParent)) {
     const parent = path.dirname(existingParent);
     if (parent === existingParent) {
-      throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label });
+      throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label: fieldArgument(label) });
     }
     existingParent = parent;
   }
 
   const physicalParent = fs.realpathSync(existingParent);
   if (!isInside(physicalRepoPath, physicalParent, true)) {
-    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label });
+    throw new NativeMessageError('backend.repositoryPathSafety.labelOutsideCurrentRepository', { label: fieldArgument(label) });
   }
   assertOutsideGitMetadata(path.relative(physicalRepoPath, physicalParent), label);
   assertNativePathOutsideGitMetadata(physicalRepoPath, physicalParent, label);
