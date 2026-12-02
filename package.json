@@ -22,7 +22,7 @@
     "build": "tsc -b && vite build && node scripts/verify-view-chunks.js && node scripts/bundle-electron-preload.js",
     "build:electron": "tsc --project tsconfig.node.json && node scripts/bundle-electron-preload.js",
     "lint": "eslint src electron --max-warnings=0 && npm run arch:check",
-    "arch:check": "node scripts/check-architecture.js",
+    "arch:check": "node scripts/check-architecture.js && npm run i18n:check",
     "format:check": "prettier --check .",
     "legal:prepare": "node scripts/prepare-distribution-legal-files.js",
     "legal:check": "node scripts/prepare-distribution-legal-files.js --check",
@@ -56,7 +56,9 @@
     "tutorial:schema:check": "node scripts/generate-tutorial-schema.cjs --check",
     "test:ci:checks": "npm run legal:prepare && npm run legal:check && npm run tutorial:schema:check && npm run test:ci:scripts && npm run lint && npm run format:check && npm run build",
     "test:ci": "npm run test:ci:checks && npm run test:coverage",
-    "docs:release-links": "node scripts/update-readme-release-links.js"
+    "docs:release-links": "node scripts/update-readme-release-links.js",
+    "i18n:generate": "node scripts/sync-locales.cjs",
+    "i18n:check": "node scripts/sync-locales.cjs --check"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",
