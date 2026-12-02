@@ -1,3 +1,4 @@
+import { nativeText } from '@/shared/nativeTranslation';
 import { expect, it } from 'vitest';
 import { createDemoApi } from './demoApi';
 import { TUTORIAL_CHAPTERS } from '@/shared/tutorial/catalog';
@@ -8,7 +9,7 @@ import { demoRepositoryFingerprint } from './demoRepositoryFingerprint';
 import { writeDemoFile } from './demoFiles';
 import { resolveDemoCommit } from './demoHistory';
 import { parseGitLog } from '@/utils/gitParsing';
-const create = () => {
+const create = (language: 'de' | 'en' = 'en') => {
   const prepare = branchRecipe();
   prepare.branches = {
     heads: [
@@ -19,7 +20,7 @@ const create = () => {
     current: 'main',
   };
   return createDemoApi(
-    { request: { chapterId: 'history' }, language: 'en', theme: 'copper-night', progress: { version: 1, welcomeSeen: true, completedChapters: [] } },
+    { request: { chapterId: 'history' }, language, theme: 'copper-night', progress: { version: 1, welcomeSeen: true, completedChapters: [] } },
     { ...TUTORIAL_CHAPTERS.find((chapter) => chapter.id === 'history')!.steps[0], prepare },
   );
 };
@@ -91,7 +92,9 @@ it('does not rewrite unchanged messages or create a backup', async () => {
 });
 
 it.each(['published', 'referenced', 'dirty', 'detached', 'operation'] as const)('reports %s and refuses mutation without a partial rewrite', async (reason) => {
-  const { api, repo } = create();
+  const language = reason === 'referenced' || reason === 'dirty' ? 'de' : 'en';
+  const { api, repo } = create(language);
+  const detail = reason === 'referenced' ? 'refs/tags/protected-target' : reason === 'published' ? 'refs/remotes/origin/main' : '';
   if (reason === 'published') repo.remoteHeads.set('origin/main', hash(4));
   if (reason === 'referenced') repo.command('tag', 'protected-target', hash(3));
   if (reason === 'dirty') writeDemoFile(repo, 'LICENSE', 'An unfinished draft\n');
@@ -109,9 +112,16 @@ it.each(['published', 'referenced', 'dirty', 'detached', 'operation'] as const)(
   const before = demoRepositoryFingerprint(repo);
   expect(await api.git.inspectCommitMessageEdit({ repoPath: DEMO_REPO, commitHash: hash(3) })).toMatchObject({
     success: true,
-    data: { blockReason: reason, expectedHead: '', expectedBranch: '', commitCount: 0 },
+    data: { blockReason: reason, blockDetail: detail, expectedHead: '', expectedBranch: '', commitCount: 0 },
   });
-  expect(await api.git.rewordCommitMessage(request())).toMatchObject({ success: false });
+  const reasonText = nativeText(language, 'commitEdit.reason.' + reason);
+  expect(await api.git.rewordCommitMessage(request())).toMatchObject({
+    success: false,
+    block: { reason, detail },
+    error: detail
+      ? nativeText(language, 'commitEdit.blockedDetail', { reason: reasonText, detail })
+      : nativeText(language, 'commitEdit.blocked', { reason: reasonText }),
+  });
   expect(demoRepositoryFingerprint(repo)).toBe(before);
   expect(await api.git.getCommitMessageEditBackups(DEMO_REPO)).toMatchObject({ success: true, data: [] });
 });

@@ -3,6 +3,7 @@ import { nativeErrorMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import type { GitService } from '../../../GitService';
 import { CommitMessageEditService } from '../../../git/CommitMessageEditService';
+import { CommitEditBlockedError } from '../../../git/commitMessageEditInspection';
 import { EDIT_ID } from '../../../git/commitMessageEditJournal';
 import { redactGitSensitiveText } from '../../../git/GitErrorFormatter';
 import { IpcChannel } from '../../../../src/types/ipcContract';
@@ -83,7 +84,13 @@ export function registerCommitMessageEditHandlers(deps: Dependencies) {
         return { success: true, data };
       } catch (error) {
         const cancelled = controller.signal.aborted;
-        const result = { ...failure(error), ...(cancelled ? { cancelled: true } : {}) };
+        const result = {
+          ...failure(error),
+          ...(cancelled ? { cancelled: true } : {}),
+          ...(error instanceof CommitEditBlockedError
+            ? { block: { reason: error.reason, detail: redactGitSensitiveText(nativeErrorMessage(error.detail)) } }
+            : {}),
+        };
         emit(cancelled ? 'cancelled' : 'failed', result.error);
         return result;
       }

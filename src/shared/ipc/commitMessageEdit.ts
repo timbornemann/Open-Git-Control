@@ -3,6 +3,8 @@ export type CommitMessageEditRequest = { repoPath: string; commitHash: string };
 export type CommitMessageEditBlock =
   'bare' | 'shallow' | 'detached' | 'operation' | 'dirty' | 'not-on-branch' | 'merge' | 'published' | 'referenced' | 'worktree' | 'incomplete';
 
+export type CommitMessageEditBlockContext = { reason: CommitMessageEditBlock; detail: string };
+
 export type CommitMessageEditInspection = {
   commitHash: string;
   title: string;
@@ -12,6 +14,7 @@ export type CommitMessageEditInspection = {
   commitCount: number;
   signedCommitCount: number;
   blockReason: CommitMessageEditBlock | null;
+  /** Supplementary context such as a ref or path. The UI translates blockReason separately. */
   blockDetail: string;
 };
 

@@ -1,4 +1,3 @@
-import { nativeMessage } from '../main-process/nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -9,12 +8,12 @@ export const OBJECT_ID = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 export const BACKUP_PREFIX = 'refs/ogc/commit-reword/';
 export const CHECK_PREFIX = 'refs/ogc/reword-check/';
 
-export class CommitEditBlockedError extends Error {
+export class CommitEditBlockedError extends NativeMessageError {
   constructor(
     public readonly reason: CommitMessageEditBlock,
-    detail = '',
+    readonly detail: string | NativeMessageError = '',
   ) {
-    super(`Commit message edit blocked (${reason})${detail ? `: ${detail}` : '.'}`);
+    super(detail ? 'commitEdit.blockedDetail' : 'commitEdit.blocked', { reason: new NativeMessageError('commitEdit.reason.' + reason), detail });
   }
 }
 
@@ -42,7 +41,7 @@ export async function readCommit(git: CommitEditGit, repo: string, hash: string)
   const bytes = await git.buffer(repo, ['cat-file', 'commit', hash]);
   const raw = bytes.toString('utf8');
   if (!Buffer.from(raw, 'utf8').equals(bytes))
-    throw new CommitEditBlockedError('incomplete', nativeMessage('backend.commitMessageEditInspection.nonUTF8CommitMessagesNotSupported'));
+    throw new CommitEditBlockedError('incomplete', new NativeMessageError('backend.commitMessageEditInspection.nonUTF8CommitMessagesNotSupported'));
   const separator = raw.indexOf('\n\n');
   if (separator < 0) throw new CommitEditBlockedError('incomplete');
   const headers = raw.slice(0, separator).split('\n');
@@ -107,7 +106,10 @@ export async function inspectSnapshot(git: CommitEditGit, repo: string, hash: st
   if ((await git.run(repo, ['rev-parse', '--is-bare-repository'])) === 'true') throw new CommitEditBlockedError('bare');
   if ((await git.run(repo, ['rev-parse', '--is-shallow-repository'])) === 'true') throw new CommitEditBlockedError('shallow');
   if ((await git.run(repo, ['rev-parse', '--show-ref-format'])) !== 'files')
-    throw new CommitEditBlockedError('incomplete', nativeMessage('backend.commitMessageEditInspection.commitMessageEditingCurrentlyRequiresGitFilesRef'));
+    throw new CommitEditBlockedError(
+      'incomplete',
+      new NativeMessageError('backend.commitMessageEditInspection.commitMessageEditingCurrentlyRequiresGitFilesRef'),
+    );
   const gitDir = path.resolve(repo, await git.run(repo, ['rev-parse', '--git-dir']));
   const commonDir = path.resolve(repo, await git.run(repo, ['rev-parse', '--git-common-dir']));
   if (
@@ -118,7 +120,7 @@ export async function inspectSnapshot(git: CommitEditGit, repo: string, hash: st
     throw new CommitEditBlockedError('operation');
   }
   if (fs.existsSync(path.join(commonDir, 'info', 'grafts')) || (await git.run(repo, ['for-each-ref', 'refs/replace', '--format=%(refname)']))) {
-    throw new CommitEditBlockedError('incomplete', nativeMessage('backend.commitMessageEditInspection.replaceRefsAndGraftsNotSupported'));
+    throw new CommitEditBlockedError('incomplete', new NativeMessageError('backend.commitMessageEditInspection.replaceRefsAndGraftsNotSupported'));
   }
   const branch = await git.run(repo, ['symbolic-ref', '--quiet', 'HEAD']).catch(() => '');
   if (!branch.startsWith('refs/heads/')) throw new CommitEditBlockedError('detached');

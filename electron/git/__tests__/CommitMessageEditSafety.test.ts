@@ -23,6 +23,7 @@ describe('commit message edit safety gates with real Git', () => {
       if (kind === 'worktree') git(['worktree', 'add', '--detach', path.join(root, 'other'), hashes[2]]);
       const inspection = await service.inspect(repo, hashes[1]);
       expect(inspection.blockReason).toBe(kind === 'remote-tracking' ? 'published' : kind === 'worktree' ? 'worktree' : 'referenced');
+      if (kind === 'remote-tracking') expect(inspection.blockDetail).toBe('refs/remotes/old/published');
       expect(git(['rev-parse', 'HEAD'])).toBe(hashes[2]);
     },
     20_000,

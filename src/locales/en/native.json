@@ -2703,5 +2703,22 @@
   },
   "gitError": {
     "unknown": "Unknown git error"
+  },
+  "commitEdit": {
+    "blocked": "Commit message edit blocked ({reason}).",
+    "blockedDetail": "Commit message edit blocked ({reason}): {detail}",
+    "reason": {
+      "bare": "bare",
+      "shallow": "shallow",
+      "detached": "detached",
+      "operation": "operation",
+      "dirty": "dirty",
+      "not-on-branch": "not-on-branch",
+      "merge": "merge",
+      "published": "published",
+      "referenced": "referenced",
+      "worktree": "worktree",
+      "incomplete": "incomplete"
+    }
   }
 }

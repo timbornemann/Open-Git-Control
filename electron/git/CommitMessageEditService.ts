@@ -1,4 +1,4 @@
-import { nativeMessage } from '../main-process/nativeMessage';
+import { nativeErrorMessage } from '../main-process/nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs';
@@ -64,7 +64,7 @@ export class CommitMessageEditService {
         };
       } catch (error) {
         if (!(error instanceof CommitEditBlockedError)) throw error;
-        return { ...result, blockReason: error.reason, blockDetail: error.message };
+        return { ...result, blockReason: error.reason, blockDetail: nativeErrorMessage(error.detail) };
       }
     });
   }
@@ -269,7 +269,7 @@ export class CommitMessageEditService {
   private async checkGitVersion(run: (repo: string, args: string[]) => Promise<string>, repo: string) {
     const version = (await run(repo, ['--version'])).match(/git version (\d+)\.(\d+)/);
     if (!version || Number(version[1]) < 2 || (Number(version[1]) === 2 && Number(version[2]) < 48)) {
-      throw new CommitEditBlockedError('incomplete', nativeMessage('backend.commitMessageEdit.editingCommitMessagesSafelyRequiresGit248'));
+      throw new CommitEditBlockedError('incomplete', new NativeMessageError('backend.commitMessageEdit.editingCommitMessagesSafelyRequiresGit248'));
     }
   }
 }

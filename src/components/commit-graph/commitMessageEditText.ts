@@ -1,5 +1,5 @@
 import type { CatalogTranslateFn } from '@/i18n';
-import type { CommitMessageEditBlock, CommitMessageEditPhase } from '@/shared/ipc/commitMessageEdit';
+import type { CommitMessageEditBlock, CommitMessageEditBlockContext, CommitMessageEditPhase } from '@/shared/ipc/commitMessageEdit';
 
 export function commitEditBlockText(reason: CommitMessageEditBlock, t: CatalogTranslateFn): string {
   const messages: Record<CommitMessageEditBlock, string> = {
@@ -30,14 +30,8 @@ export function commitEditPhaseText(phase: CommitMessageEditPhase, t: CatalogTra
   return t(messages[phase]);
 }
 
-export function commitEditErrorText(message: string, t: CatalogTranslateFn, cancelled = false) {
+export function commitEditErrorText(message: string, t: CatalogTranslateFn, cancelled = false, block?: CommitMessageEditBlockContext) {
   if (cancelled) return t('ui.commitMessageEditText.operationCancelledYourDraftHasBeenKept');
-  const reason = message.match(/blocked \(([^)]+)\)/)?.[1] as CommitMessageEditBlock | undefined;
-  if (
-    reason &&
-    ['bare', 'shallow', 'detached', 'operation', 'dirty', 'not-on-branch', 'merge', 'published', 'referenced', 'worktree', 'incomplete'].includes(reason)
-  ) {
-    return `${commitEditBlockText(reason, t)}${message.includes(': ') ? ` ${message.split(': ').slice(1).join(': ')}` : ''}`;
-  }
+  if (block) return [commitEditBlockText(block.reason, t), block.detail].filter(Boolean).join(' ');
   return message;
 }

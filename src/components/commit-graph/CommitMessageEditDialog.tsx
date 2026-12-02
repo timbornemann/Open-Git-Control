@@ -87,7 +87,7 @@ export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved
       });
       if (generation.current !== current) return;
       if (!result.success) {
-        setError(commitEditErrorText(result.error, t, result.cancelled === true));
+        setError(commitEditErrorText(result.error, t, result.cancelled === true, result.block));
         return;
       }
       onSaved(result.data);
@@ -177,7 +177,7 @@ export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved
           {inspection.blockReason && (
             <div role="alert" className="dialog-validation" data-tutorial="reword-block" data-block-reason={inspection.blockReason}>
               {commitEditBlockText(inspection.blockReason, t)}
-              {inspection.blockDetail.includes(': ') && <p>{inspection.blockDetail.split(': ').slice(1).join(': ')}</p>}
+              {inspection.blockDetail && <p>{inspection.blockDetail}</p>}
             </div>
           )}
         </>

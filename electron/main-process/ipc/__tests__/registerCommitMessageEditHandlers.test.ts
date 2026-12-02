@@ -1,3 +1,5 @@
+import { CommitEditBlockedError } from '../../../git/commitMessageEditInspection';
+import { rememberNativeLanguage } from '../../settingsFile';
 import { randomUUID } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { IpcChannel } from '../../../../src/types/ipcContract';
@@ -76,6 +78,21 @@ describe('commit edit IPC authorization and lifecycle', () => {
     expect(await running).toMatchObject({ success: false, cancelled: true });
     expect(isBusy()).toBe(false);
     expect(event.sender.send.mock.calls.map((call) => call[1].status)).toEqual(['start', 'progress', 'cancelled']);
+  });
+  it('reports the stable block reason and full detail independently of the message language', async () => {
+    const { service, event, request } = setup();
+    const detail = 'path: with: colons';
+    vi.spyOn(service, 'reword').mockRejectedValueOnce(new CommitEditBlockedError('worktree', detail));
+    try {
+      rememberNativeLanguage('de');
+      expect(await handlers.get(IpcChannel.GitRewordCommitMessage)!(event, request)).toEqual({
+        success: false,
+        error: 'Bearbeiten der Commit-Nachricht gesperrt (in anderem Arbeitsbaum verwendet): path: with: colons',
+        block: { reason: 'worktree', detail },
+      });
+    } finally {
+      rememberNativeLanguage('en');
+    }
   });
   it('keeps an unrequested abort failure distinct from cancellation', async () => {
     const { service, event, request } = setup();

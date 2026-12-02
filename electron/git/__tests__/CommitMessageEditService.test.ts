@@ -61,7 +61,7 @@ describe('safe commit message rewriting in real Git repositories', () => {
     fs.writeFileSync(path.join(repo, 'file.txt'), 'staged work');
     git(['add', 'file.txt']);
     const head = git(['rev-parse', 'HEAD']);
-    expect((await service.inspect(repo, hashes[1])).blockReason).toBe('dirty');
+    expect(await service.inspect(repo, hashes[1])).toMatchObject({ blockReason: 'dirty', blockDetail: '' });
     await expect(service.reword(request(), context)).rejects.toThrow('(dirty)');
     expect(git(['rev-parse', 'HEAD'])).toBe(head);
     expect(git(['show', ':file.txt'])).toBe('staged work');

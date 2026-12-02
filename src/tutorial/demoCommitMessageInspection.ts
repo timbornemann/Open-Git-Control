@@ -22,7 +22,7 @@ export function inspectDemoMessageEdit(repo: DemoRepository, hash: string): Demo
     inspection: {
       ...base,
       blockReason,
-      blockDetail: practiceText(detail ? 'editBlockedDetail' : 'editBlocked', repo.language, { reason: blockReason, detail }),
+      blockDetail: detail,
     },
     commits: [],
   });

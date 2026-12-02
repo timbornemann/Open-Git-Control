@@ -69,9 +69,9 @@ export async function verifyUnpublished(
         .sort()
         .join('\n');
       if (fetched !== expected)
-        throw new CommitEditBlockedError('incomplete', nativeMessage('backend.commitMessageEditRemotes.remoteRefsChangedCouldNotFetchedCompletely'));
+        throw new CommitEditBlockedError('incomplete', new NativeMessageError('backend.commitMessageEditRemotes.remoteRefsChangedCouldNotFetchedCompletely'));
       const containing = await git.run(repo, ['for-each-ref', `--contains=${hash}`, '--format=%(refname)', prefix], options);
-      if (containing) throw new CommitEditBlockedError('published', nativeMessage('backend.commitMessageEditRemotes.remoteBranchTagContainsCommit'));
+      if (containing) throw new CommitEditBlockedError('published', new NativeMessageError('backend.commitMessageEditRemotes.remoteBranchTagContainsCommit'));
     } catch (error) {
       if (!signal.aborted && controller.signal.aborted)
         throw new NativeMessageError('backend.commitMessageEditRemotes.remoteVerificationTimedOutNoCommitChanged');

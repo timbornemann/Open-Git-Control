@@ -2695,5 +2695,22 @@
   },
   "gitError": {
     "unknown": "Unbekannter Git-Fehler"
+  },
+  "commitEdit": {
+    "blocked": "Bearbeiten der Commit-Nachricht gesperrt ({reason}).",
+    "blockedDetail": "Bearbeiten der Commit-Nachricht gesperrt ({reason}): {detail}",
+    "reason": {
+      "bare": "Bare-Repository",
+      "shallow": "flacher Klon",
+      "detached": "losgelöster HEAD",
+      "operation": "laufender Git-Vorgang",
+      "dirty": "ungesicherte Änderungen",
+      "not-on-branch": "Commit außerhalb des Branches",
+      "merge": "Merge-Commit",
+      "published": "bereits veröffentlicht",
+      "referenced": "weitere Referenz vorhanden",
+      "worktree": "in anderem Arbeitsbaum verwendet",
+      "incomplete": "unvollständige Prüfung"
+    }
   }
 }

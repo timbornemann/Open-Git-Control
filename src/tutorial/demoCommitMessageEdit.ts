@@ -1,3 +1,4 @@
+import { nativeText } from '@/shared/nativeTranslation';
 import { practiceText } from './practiceText';
 import type { ElectronGitAPI } from '@/shared/ipc/contracts/git';
 import type { CommitMessageEditPhase, RewordCommitMessageRequest } from '@/shared/ipc/commitMessageEdit';
@@ -90,7 +91,17 @@ export function createDemoCommitMessageEditApi(repo: DemoRepository): Partial<El
         if (writing || used.has(input.operationId)) throw new Error(practiceText('aPracticeMessageEditIsAlreadyActiveOr', repo.language));
         const snapshot = inspect(input),
           info = snapshot.inspection;
-        if (info.blockReason) throw new Error(info.blockDetail);
+        if (info.blockReason) {
+          const reason = nativeText(repo.language, 'commitEdit.reason.' + info.blockReason);
+          const detail = info.blockDetail;
+          return {
+            success: false,
+            block: { reason: info.blockReason, detail },
+            error: detail
+              ? nativeText(repo.language, 'commitEdit.blockedDetail', { reason, detail })
+              : nativeText(repo.language, 'commitEdit.blocked', { reason }),
+          };
+        }
         if (info.expectedHead !== input.expectedHead || info.expectedBranch !== input.expectedBranch)
           throw new Error(practiceText('theBranchOrHeadChangedCloseAndReopen', repo.language));
         if (info.title === message.title && info.description === message.description)

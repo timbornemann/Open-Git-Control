@@ -49,11 +49,11 @@ describe('commit message editing dialog', () => {
     host.remove();
     vi.restoreAllMocks();
   });
-  const render = async () => {
+  const render = async (language: 'de' | 'en' = 'en') => {
     await act(async () => {
       root.render(
         createElement(I18nProvider, {
-          language: 'en',
+          language,
           children: createElement(CommitMessageEditDialog, { repoPath: 'C:/repo', commitHash: hash, onClose: close, onSaved: saved }),
         }),
       );
@@ -136,6 +136,18 @@ describe('commit message editing dialog', () => {
     expect(host.querySelector('[role="alert"]')?.textContent).toContain('Your draft has been kept');
   });
 
+  it('keeps punctuation inside block details while translating the reason', async () => {
+    const detail = 'C:/Work Trees/release: copy';
+    vi.mocked(gitClient.inspectCommitMessageEdit).mockResolvedValueOnce({
+      success: true,
+      data: { ...inspection, blockReason: 'worktree', blockDetail: detail },
+    });
+    await render('de');
+    expect(host.querySelector('[role="alert"] p')?.textContent).toBe(detail);
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('Ein anderer Worktree verwendet diesen Abschnitt.');
+    expect(confirm().disabled).toBe(true);
+  });
+
   it('explains a safety block and ignores a late inspection after leaving the view', async () => {
     vi.mocked(gitClient.inspectCommitMessageEdit).mockResolvedValueOnce({
       success: true,
@@ -144,6 +156,7 @@ describe('commit message editing dialog', () => {
     await render();
     expect(confirm().disabled).toBe(true);
     expect(host.querySelector('[role="alert"]')?.textContent).toMatch(/published|remote/i);
+    expect(host.querySelector('[role="alert"] p')?.textContent).toBe('refs/remotes/origin/main');
     const late = deferred<IpcResult<CommitMessageEditInspection>>();
     vi.mocked(gitClient.inspectCommitMessageEdit).mockReturnValueOnce(late.promise);
     act(() => root.render(null));
