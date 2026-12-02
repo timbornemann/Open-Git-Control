@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { Button } from '@/components/ui/Button';
 import { ActionRequirement } from '@/components/ui/ActionRequirement';
 import { useI18n } from '@/i18n';
@@ -26,9 +27,11 @@ export function RemoteBranchTracking({
     <div className="remote-configuration__upstream">
       <strong>{tr('Branch-Tracking (Upstream)', 'Branch tracking (upstream)')}</strong>
       <p>
-        {tr(
-          `Git merkt sich damit die Standardverbindung für ${snapshot.branch || 'HEAD'}. Diese separate Aktion gilt sofort und überträgt keine Commits.`,
-          `Git remembers the default connection for ${snapshot.branch || 'HEAD'}. This separate action applies immediately and transfers no commits.`,
+        {formatTranslated(
+          tr,
+          'Git merkt sich damit die Standardverbindung für {0}. Diese separate Aktion gilt sofort und überträgt keine Commits.',
+          'Git remembers the default connection for {0}. This separate action applies immediately and transfers no commits.',
+          snapshot.branch || 'HEAD',
         )}
       </p>
       <small>

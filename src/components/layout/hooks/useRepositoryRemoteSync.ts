@@ -1,4 +1,5 @@
-﻿import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+﻿import { formatTranslated } from '@/shared/formatTranslated';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import type { RemoteSyncState } from '@/types/git';
 import type { RemotePreferences } from '@/types/remoteTransfers';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
@@ -375,10 +376,7 @@ export const useRepositoryRemoteSync = ({
     if (remoteSync.ahead > 0 && remoteSync.behind > 0) {
       return {
         title: t('generated.components.layout.hooks.userepositorydomain.local_and_remote_diverged_b0bb5820'),
-        detail: tr(
-          `Lokal ${remoteSync.ahead} voraus, Remote ${remoteSync.behind} voraus.`,
-          `Local ahead by ${remoteSync.ahead}, remote ahead by ${remoteSync.behind}.`,
-        ),
+        detail: formatTranslated(tr, 'Lokal {0} voraus, Remote {1} voraus.', 'Local ahead by {0}, remote ahead by {1}.', remoteSync.ahead, remoteSync.behind),
         color: 'var(--status-warning)',
         backgroundColor: 'var(--status-warning-soft)',
         borderColor: 'var(--status-warning-border)',
@@ -387,9 +385,12 @@ export const useRepositoryRemoteSync = ({
 
     if (remoteSync.behind > 0) {
       return {
-        title: tr(
-          `Remote ist ${remoteSync.behind} Commit${remoteSync.behind === 1 ? '' : 's'} voraus`,
-          `Remote is ahead by ${remoteSync.behind} commit${remoteSync.behind === 1 ? '' : 's'}`,
+        title: formatTranslated(
+          tr,
+          'Remote ist {0} Commit{1} voraus',
+          'Remote is ahead by {0} commit{1}',
+          remoteSync.behind,
+          remoteSync.behind === 1 ? '' : 's',
         ),
         detail: t('generated.components.layout.hooks.userepositorydomain.remote_has_newer_commits_than_your_local_branch_eea6b334'),
         color: 'var(--status-warning)',
@@ -400,10 +401,7 @@ export const useRepositoryRemoteSync = ({
 
     if (remoteSync.ahead > 0) {
       return {
-        title: tr(
-          `Lokal ist ${remoteSync.ahead} Commit${remoteSync.ahead === 1 ? '' : 's'} voraus`,
-          `Local is ahead by ${remoteSync.ahead} commit${remoteSync.ahead === 1 ? '' : 's'}`,
-        ),
+        title: formatTranslated(tr, 'Lokal ist {0} Commit{1} voraus', 'Local is ahead by {0} commit{1}', remoteSync.ahead, remoteSync.ahead === 1 ? '' : 's'),
         detail: t('generated.components.layout.hooks.userepositorydomain.your_local_commits_have_not_been_pushed_yet_92f12a9e'),
         color: 'var(--text-accent)',
         backgroundColor: 'var(--accent-primary-soft)',

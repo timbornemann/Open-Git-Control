@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useI18n } from '@/i18n';
 import { ActionRequirement } from '@/components/ui/ActionRequirement';
 import { useOpenSettingsGroup } from '@/hooks/useOpenSettingsGroup';
@@ -194,10 +195,7 @@ export const StagingCommitPanel: React.FC<StagingCommitPanelProps> = ({
             disabled={
               hasOpenConflicts || commitForm.isCommitting || aiCommit.isAiCommitting || aiCommit.isAiJobRunning || aiCommit.isAiMessageGenerating || !status
             }
-            title={tr(
-              `Commit-Message aus Notizen generieren (${aiCommitMessageStyleLabel})`,
-              `Generate commit message from notes (${aiCommitMessageStyleLabel})`,
-            )}
+            title={formatTranslated(tr, 'Commit-Message aus Notizen generieren ({0})', 'Generate commit message from notes ({0})', aiCommitMessageStyleLabel)}
           >
             {aiCommit.isAiMessageGenerating
               ? t('generated.components.staging_area.stagingcommitpanel.ai_generating_3587dac6')

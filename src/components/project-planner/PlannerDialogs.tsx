@@ -1,7 +1,8 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import React from 'react';
 import { Copy, Sparkles } from 'lucide-react';
 import { DialogFrame } from '@/components/DialogFrame';
-import { useI18n } from '@/i18n';
 import type { PlannerItem, PlannerItemInput, PlannerPriority, PlannerProject, PlannerProjectInput, PlannerStatus } from '@/types/projectPlanner';
 import type { PlannerPromptItem } from '@/utils/plannerAiPrompts';
 import type { PlannerCommitMessageItem } from './usePlannerAiActions';
@@ -129,6 +130,7 @@ export const ItemDialog: React.FC<ItemDialogProps> = ({
   isAiCommitGenerating = false,
   workPanel,
 }) => {
+  const uiText = useSourceText();
   const { t, tr } = useI18n();
   const labels = usePlannerLabels();
   const [title, setTitle] = React.useState('');
@@ -248,7 +250,7 @@ export const ItemDialog: React.FC<ItemDialogProps> = ({
         </div>
         <label>
           {t('generated.components.project_planner.plannerdialogs.tags_d3c9e52d')}
-          <input value={tagText} onChange={(event) => setTags(event.target.value)} placeholder="Bug, Feature, UI" />
+          <input value={tagText} onChange={(event) => setTags(event.target.value)} placeholder={uiText('Bug, Feature, UI')} />
           <small>{t('generated.components.project_planner.plannerdialogs.separate_multiple_tags_with_commas_94bb76c8')}</small>
         </label>
         {onCopyAgentPrompt && (

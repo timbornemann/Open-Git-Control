@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useEffect } from 'react';
 import { repositorySecretScanAllowlistClient } from '@/services/repositorySecretScanAllowlistClient';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
@@ -21,9 +22,13 @@ export function useRepositorySecretScanAllowlist(
       if (!report.importedRules && !report.discardedRules) return;
       const name = activeRepo.split(/[\\/]/).pop();
       notify({
-        msg: tr(
-          `${name}: ${report.importedRules} Allowlist-Regeln übernommen, ${report.discardedRules} nicht zuordenbare Regeln nicht übernommen.`,
-          `${name}: imported ${report.importedRules} allowlist rules; omitted ${report.discardedRules} rules that could not be assigned.`,
+        msg: formatTranslated(
+          tr,
+          '{0}: {1} Allowlist-Regeln übernommen, {2} nicht zuordenbare Regeln nicht übernommen.',
+          '{0}: imported {1} allowlist rules; omitted {2} rules that could not be assigned.',
+          name,
+          report.importedRules,
+          report.discardedRules,
         ),
         isError: false,
       });

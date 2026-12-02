@@ -1,9 +1,10 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { type CatalogTranslateFn } from '@/i18n';
 import { usePreloadIntent } from '@/data/usePreloadIntent';
 import { getActiveResourceRepository } from '@/data/clientCache';
 import { loadCommitOverview } from '@/data/commitDetails';
 import type { CSSProperties, MouseEvent } from 'react';
 import { Files } from 'lucide-react';
-import type { CatalogTranslateFn } from '@/i18n';
 import type { GitStatusDetailed } from '@/utils/gitParsing';
 import type { GraphNode } from '@/utils/graphLayout';
 import { getRefKind, resolveHighlightableBranchRef, sortRefs } from './commitGraphRefs';
@@ -122,6 +123,7 @@ export const CommitGraphRows = ({
   formatCommitDate,
   t,
 }: CommitGraphRowsProps) => {
+  const uiText = useSourceText();
   const intent = usePreloadIntent();
   const tooltip = useCommitRowTooltip(visibleNodes);
   return (
@@ -140,10 +142,26 @@ export const CommitGraphRows = ({
             <span className="commit-hash">WORKDIR</span>
             <div className="commit-main">
               <div className="commit-refs">
-                {workingTreeSummary.conflicts > 0 && <span className="branch-label working-tree">{workingTreeSummary.conflicts} conflicts</span>}
-                {workingTreeSummary.staged > 0 && <span className="branch-label tag">{workingTreeSummary.staged} staged</span>}
-                {workingTreeSummary.unstaged > 0 && <span className="branch-label working-tree">{workingTreeSummary.unstaged} unstaged</span>}
-                {workingTreeSummary.untracked > 0 && <span className="branch-label remote">{workingTreeSummary.untracked} untracked</span>}
+                {workingTreeSummary.conflicts > 0 && (
+                  <span className="branch-label working-tree">
+                    {workingTreeSummary.conflicts} {uiText('conflicts')}
+                  </span>
+                )}
+                {workingTreeSummary.staged > 0 && (
+                  <span className="branch-label tag">
+                    {workingTreeSummary.staged} {uiText('staged')}
+                  </span>
+                )}
+                {workingTreeSummary.unstaged > 0 && (
+                  <span className="branch-label working-tree">
+                    {workingTreeSummary.unstaged} {uiText('unstaged')}
+                  </span>
+                )}
+                {workingTreeSummary.untracked > 0 && (
+                  <span className="branch-label remote">
+                    {workingTreeSummary.untracked} {uiText('untracked')}
+                  </span>
+                )}
               </div>
               <div className="commit-subject-row">
                 <span className="commit-subject">{workingTreeLabel}</span>

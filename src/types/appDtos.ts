@@ -1,3 +1,4 @@
+import type { AppLanguage } from '../shared/appLanguage';
 import type { AiCommitMessageLanguageDto, AiCommitMessageStyleDto, AiProviderDto } from './aiDtos';
 import type { ShortcutOverrides } from '../shared/keyboardShortcuts';
 
@@ -62,7 +63,7 @@ export type PlanningApiTokenSourceDto = 'environment' | 'saved' | 'session';
 export interface AppSettingsDto {
   keyboardShortcuts?: ShortcutOverrides;
   theme: AppThemeDto;
-  language: 'de' | 'en';
+  language: AppLanguage;
   autoFetchIntervalMs: number;
   defaultBranch: string;
   confirmDangerousOps: boolean;

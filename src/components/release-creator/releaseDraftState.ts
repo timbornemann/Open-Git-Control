@@ -1,3 +1,4 @@
+import type { AppLanguage } from '../../shared/appLanguage';
 import { create } from 'zustand';
 import type { HostedRepositoryRef, HostingRelease } from '@/types/hostingDtos';
 import { DEFAULT_RELEASE_NOTES_OPTIONS, type ReleaseContext, type ReleaseDraft, type ReleaseNotesOptions } from '@/types/releaseNotes';
@@ -8,7 +9,7 @@ import { suggestNextReleaseTag } from '@/utils/releaseTagSuggestion';
 export interface ReleaseSession {
   form: ReleaseDraft;
   versionBump: ReleaseVersionBump;
-  language: 'de' | 'en';
+  language: AppLanguage;
   options: ReleaseNotesOptions;
   releaseInstructions?: string;
   assets: string[];
@@ -19,7 +20,7 @@ export interface ReleaseSession {
 }
 export const releaseDraftKey = (repoPath: string, repository: HostedRepositoryRef | null, remoteName: string) =>
   JSON.stringify([normalizeRepoPathKey(repoPath), repository?.connectionId, repository?.repositoryId, repository?.fullPath, remoteName]);
-export const newReleaseSession = (branch: string, language: 'de' | 'en'): ReleaseSession => ({
+export const newReleaseSession = (branch: string, language: AppLanguage): ReleaseSession => ({
   form: { tagName: '', releaseName: '', targetCommitish: branch, body: '', draft: false, prerelease: false },
   versionBump: 'patch',
   language,

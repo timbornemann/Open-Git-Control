@@ -33,7 +33,10 @@ impl Options {
                 "--language" => {
                     let value = args.next().context("Missing language.")?;
                     let value = value.to_str().context("Invalid language.")?;
-                    ensure!(matches!(value, "de" | "en"), "Choose de or en.");
+                    ensure!(
+                        matches!(value, "de" | "en" | "zh-CN"),
+                        "Choose de, en or zh-CN."
+                    );
                     options.language = Some(value.into());
                 }
                 "--register-only" => options.register_only = true,

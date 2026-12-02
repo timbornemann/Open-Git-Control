@@ -1,9 +1,10 @@
+import { formatTranslated } from '@/shared/formatTranslated';
+import { tutorialDisplayText } from '@/shared/tutorial/curriculum';
 import { useId } from 'react';
 import { ArrowUpRight, BookOpen, CheckCircle2, ChevronDown, Play, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n';
 import type { TutorialChapter } from '@/shared/tutorial/types';
-import { tutorialText } from '@/shared/tutorial/types';
 import { TUTORIAL_QUESTION_STEPS } from '@/shared/tutorial/catalogSteps';
 
 type Props = {
@@ -25,9 +26,9 @@ export function TutorialLessonRow({ chapter, completed, expanded, disabled, onTo
         <button type="button" className="tutorial-lesson-toggle" aria-expanded={expanded} aria-controls={`${id}-details`} onClick={onToggle}>
           <Status size={16} aria-hidden="true" className={completed ? 'tutorial-lesson-completed-icon' : undefined} />
           <span className="tutorial-lesson-title">
-            <strong id={`${id}-title`}>{tutorialText(chapter.title, language)}</strong>
+            <strong id={`${id}-title`}>{tutorialDisplayText(chapter.title, language)}</strong>
             <span className="tutorial-lesson-meta">
-              <span>{tr(`${chapter.steps.length} Schritte`, `${chapter.steps.length} steps`)}</span>
+              <span>{formatTranslated(tr, '{0} Schritte', '{0} steps', chapter.steps.length)}</span>
               {completed && <span className="tutorial-lesson-completed">{tr('Abgeschlossen', 'Completed')}</span>}
             </span>
           </span>
@@ -39,10 +40,7 @@ export function TutorialLessonRow({ chapter, completed, expanded, disabled, onTo
           disabled={disabled}
           icon={completed ? <RotateCcw size={13} /> : <Play size={13} />}
           onClick={() => onStart(chapter.id)}
-          aria-label={tr(
-            `${completed ? 'Erneut üben' : 'Lektion starten'}: ${chapter.title[0]}`,
-            `${completed ? 'Practice again' : 'Start lesson'}: ${chapter.title[1]}`,
-          )}
+          aria-label={`${completed ? tr('Erneut üben', 'Practice again') : tr('Lektion starten', 'Start lesson')}: ${tutorialDisplayText(chapter.title, language)}`}
         >
           {completed ? tr('Erneut üben', 'Practice again') : tr('Starten', 'Start')}
         </Button>
@@ -50,7 +48,7 @@ export function TutorialLessonRow({ chapter, completed, expanded, disabled, onTo
       <div id={`${id}-details`} className="tutorial-lesson-details" hidden={!expanded} aria-labelledby={`${id}-title`}>
         {expanded && (
           <>
-            <p>{tutorialText(chapter.description, language)}</p>
+            <p>{tutorialDisplayText(chapter.description, language)}</p>
             <button
               type="button"
               className="tutorial-lesson-question"
@@ -58,7 +56,7 @@ export function TutorialLessonRow({ chapter, completed, expanded, disabled, onTo
               onClick={() => onStart(chapter.id, TUTORIAL_QUESTION_STEPS[chapter.id])}
             >
               <ArrowUpRight size={14} aria-hidden="true" />
-              {tutorialText(chapter.question, language)}
+              {tutorialDisplayText(chapter.question, language)}
             </button>
             <div className="tutorial-lesson-steps">
               <h5>{tr('Einzelnen Schritt starten', 'Start an individual step')}</h5>
@@ -69,7 +67,7 @@ export function TutorialLessonRow({ chapter, completed, expanded, disabled, onTo
                       <span className="tutorial-lesson-step-number" aria-hidden="true">
                         {index + 1}
                       </span>
-                      <span>{tutorialText(step.title, language)}</span>
+                      <span>{tutorialDisplayText(step.title, language)}</span>
                       <Play size={12} aria-hidden="true" />
                     </button>
                   </li>

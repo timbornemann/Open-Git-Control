@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { AppSettingsDto } from '@/types/appDtos';
 import type { GitCommandNameDto } from '@/types/gitDtos';
@@ -385,7 +386,7 @@ export const useGitCommandWorkflow = ({
       }
       setIsGitActionRunning(true);
       setActiveGitCommand(command);
-      setActiveGitActionLabel(actionLabel || tr(`Git ${command} wird ausgeführt...`, `Running git ${command}...`));
+      setActiveGitActionLabel(actionLabel || formatTranslated(tr, 'Git {0} wird ausgeführt...', 'Running git {0}...', command));
 
       try {
         if (needsCommitIdentity(args) && (!(await gitClient.ensureCommitIdentity(repoAtStart)) || !isStillActiveRepo())) return false;

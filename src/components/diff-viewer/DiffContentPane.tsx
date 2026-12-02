@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { FileWarning } from 'lucide-react';
 import type { DiffRequest } from '@/types/diff';
 import type { GitFileBlameLineDto } from '@/types/git';
@@ -116,9 +117,12 @@ export const DiffContentPane: React.FC<DiffContentPaneProps> = ({
       {isTooLarge && (
         <div className="diff-large-warning">
           <span>
-            {tr(
-              `Grosser Diff: ${diffText.split('\n').length.toLocaleString()} Zeilen - Anzeige auf ${MAX_RENDER_LINES.toLocaleString()} Zeilen gekuerzt.`,
-              `Large diff: ${diffText.split('\n').length.toLocaleString()} lines - display truncated to ${MAX_RENDER_LINES.toLocaleString()} lines.`,
+            {formatTranslated(
+              tr,
+              'Grosser Diff: {0} Zeilen - Anzeige auf {1} Zeilen gekuerzt.',
+              'Large diff: {0} lines - display truncated to {1} lines.',
+              diffText.split('\n').length.toLocaleString(),
+              MAX_RENDER_LINES.toLocaleString(),
             )}
           </span>
           {!sourceTruncated && (

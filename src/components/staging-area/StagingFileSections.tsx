@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { FileEntry } from '@/utils/gitParsing';
@@ -245,7 +246,7 @@ export function StagingFileSections({
                 <span style={{ color: group.color }}>{group.label}</span>
                 <span
                   className="staging-count"
-                  title={isFiltering ? tr(`${files.length} von ${total} Dateien`, `${files.length} of ${total} files`) : undefined}
+                  title={isFiltering ? formatTranslated(tr, '{0} von {1} Dateien', '{0} of {1} files', files.length, total) : undefined}
                 >
                   {count}
                 </span>

@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import type { Dispatch, SetStateAction } from 'react';
 import type { SettingsTabId } from '@/app/state/contracts';
 import type { useAppState } from '@/components/layout/useAppState';
@@ -56,7 +57,7 @@ const createRepositorySlice = (state: AppState, tr: (deText: string, enText: str
   isCreatingBranch: state.isCreatingBranch,
   onSetCreatingBranch: state.setIsCreatingBranch,
   onCreateBranch: state.handleCreateBranch,
-  onCheckoutBranch: (name) => state.runGitCommand(gitClient.buildCheckoutBranchArgs(name), tr(`Ausgecheckt: ${name}`, `Checked out: ${name}`)),
+  onCheckoutBranch: (name) => state.runGitCommand(gitClient.buildCheckoutBranchArgs(name), formatTranslated(tr, 'Ausgecheckt: {0}', 'Checked out: {0}', name)),
   onSetBranchContextMenu: state.setBranchContextMenu,
   tags: state.tags,
   tagConflicts: state.tagConflicts,
@@ -128,7 +129,7 @@ const createWorkflowSlice = (state: AppState, t: Translate, tr: (deText: string,
     if (!branch) return;
     void state.runGitCommand(
       gitClient.buildPushCurrentBranchArgs({ remote: 'origin', ref: branch, setUpstream: true }),
-      tr(`Branch "${branch}" gepusht & Upstream gesetzt.`, `Pushed "${branch}" & set upstream.`),
+      formatTranslated(tr, 'Branch "{0}" gepusht & Upstream gesetzt.', 'Pushed "{0}" & set upstream.', branch),
       'Push -u...',
     );
   },

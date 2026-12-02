@@ -37,21 +37,31 @@ export function validatePlannedMessage(value: unknown, settings: CommitPolicy): 
     .toLowerCase();
   const english = new Set(['add', 'fix', 'update', 'remove', 'improve', 'implement', 'refactor', 'rename', 'document', 'preserve']);
   const german = new Set(['füge', 'fuege', 'behebe', 'aktualisiere', 'entferne', 'verbessere', 'implementiere', 'benenne', 'dokumentiere', 'erhalte']);
-  if (settings.aiCommitMessageLanguage === 'de' ? english.has(firstWord) : german.has(firstWord)) throw new Error('Use the configured commit language.');
+  if (
+    settings.aiCommitMessageLanguage === 'zh-CN'
+      ? english.has(firstWord) || german.has(firstWord)
+      : settings.aiCommitMessageLanguage === 'de'
+        ? english.has(firstWord)
+        : german.has(firstWord)
+  )
+    throw new Error('Use the configured commit language.');
   return { title: title.trim(), description: description.replace(/\r\n/g, '\n').trim() };
 }
 
 export function fallbackPlannedMessage(changes: AutoCommitChange[], settings: CommitPolicy): CommitMessage {
   const de = settings.aiCommitMessageLanguage === 'de';
-  const title = de ? 'aktualisiere die erfassten Änderungen' : 'update captured changes';
+  const zh = settings.aiCommitMessageLanguage === 'zh-CN';
+  const title = zh ? '更新已收集的更改' : de ? 'aktualisiere die erfassten Änderungen' : 'update captured changes';
   const counts = new Map<string, number>();
   for (const change of changes) counts.set(change.status[0], (counts.get(change.status[0]) || 0) + 1);
-  const labels: Record<string, string> = de
-    ? { A: 'hinzugefügt', M: 'geändert', D: 'gelöscht', R: 'umbenannt', T: 'Typ geändert' }
-    : { A: 'added', M: 'modified', D: 'deleted', R: 'renamed', T: 'type changed' };
-  const stats = [...counts].map(([kind, count]) => `${count} ${labels[kind] || (de ? 'geändert' : 'changed')}`).join(', ');
+  const labels: Record<string, string> = zh
+    ? { A: '新增', M: '修改', D: '删除', R: '重命名', T: '类型变更' }
+    : de
+      ? { A: 'hinzugefügt', M: 'geändert', D: 'gelöscht', R: 'umbenannt', T: 'Typ geändert' }
+      : { A: 'added', M: 'modified', D: 'deleted', R: 'renamed', T: 'type changed' };
+  const stats = [...counts].map(([kind, count]) => `${count} ${labels[kind] || (zh ? '变更' : de ? 'geändert' : 'changed')}`).join(', ');
   const paths = [...new Set(changes.map((change) => change.path))];
-  const detail = `${de ? 'Erfasste Dateien' : 'Captured files'}: ${paths.length} (${stats}).`;
+  const detail = zh ? `涉及 ${paths.length} 个文件（${stats}）。` : `${de ? 'Erfasste Dateien' : 'Captured files'}: ${paths.length} (${stats}).`;
   return {
     title: settings.aiCommitMessageStyle === 'conventional' ? `chore: ${title}` : title,
     description:

@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { preload, peekResource, getGithubCacheEpoch, subscribeGithubScope, invalidateResources } from '@/data/clientCache';
 import { gitMutationAffects } from '@/data/mutationEffects';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
@@ -565,7 +566,7 @@ export const useReleaseWorkflow = ({
 
         setReleaseSuccess(result.data);
         setGitActionToast({
-          msg: tr(`Release ${result.data.tagName} erstellt.`, `Release ${result.data.tagName} created.`),
+          msg: formatTranslated(tr, 'Release {0} erstellt.', 'Release {0} created.', result.data.tagName),
           isError: false,
         });
         resetReleaseDraft({ clearContext: true, clearSuccess: false });

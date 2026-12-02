@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCachedResult } from '@/data/resourceHooks';
 import { resourceKey, withReadPriority } from '@/data/clientCache';
 import type { IpcResult } from '@/types/ipc';
@@ -117,11 +118,16 @@ export const useRepositoryTags = ({
         tr,
         onCreate: async (name, message) => {
           if (message) {
-            await runGitCommand(gitClient.buildCreateTagArgs(name, { message }), tr(`Tag "${name}" erstellt.`, `Created tag "${name}".`), undefined, {
-              expectedRepoPath: repoAtDialogOpen,
-            });
+            await runGitCommand(
+              gitClient.buildCreateTagArgs(name, { message }),
+              formatTranslated(tr, 'Tag "{0}" erstellt.', 'Created tag "{0}".', name),
+              undefined,
+              {
+                expectedRepoPath: repoAtDialogOpen,
+              },
+            );
           } else {
-            await runGitCommand(gitClient.buildCreateTagArgs(name), tr(`Tag "${name}" erstellt.`, `Created tag "${name}".`), undefined, {
+            await runGitCommand(gitClient.buildCreateTagArgs(name), formatTranslated(tr, 'Tag "{0}" erstellt.', 'Created tag "{0}".', name), undefined, {
               expectedRepoPath: repoAtDialogOpen,
             });
           }
@@ -140,9 +146,14 @@ export const useRepositoryTags = ({
         t,
         tr,
         onDelete: async () => {
-          const deleted = await runGitCommand(gitClient.buildDeleteTagArgs(tagName), tr(`Tag "${tagName}" gelöscht.`, `Deleted tag "${tagName}".`), undefined, {
-            expectedRepoPath: repoAtDialogOpen,
-          });
+          const deleted = await runGitCommand(
+            gitClient.buildDeleteTagArgs(tagName),
+            formatTranslated(tr, 'Tag "{0}" gelöscht.', 'Deleted tag "{0}".', tagName),
+            undefined,
+            {
+              expectedRepoPath: repoAtDialogOpen,
+            },
+          );
           if (!deleted || !adoptsTrackedRemoteTag || !tagRemoteName) return;
 
           // The user explicitly chose to remove the conflicting local tag.
@@ -150,7 +161,7 @@ export const useRepositoryTags = ({
           // metadata without an unscoped network fetch.
           await runGitCommand(
             gitWorkflowCommands.adoptTrackedRemoteTag(tagRemoteName, tagName),
-            tr(`Remote-Tag "${tagName}" lokal übernommen.`, `Remote tag "${tagName}" adopted locally.`),
+            formatTranslated(tr, 'Remote-Tag "{0}" lokal übernommen.', 'Remote tag "{0}" adopted locally.', tagName),
             undefined,
             { expectedRepoPath: repoAtDialogOpen },
           );
@@ -175,7 +186,8 @@ export const useRepositoryTags = ({
 
         if (!result.success || !isFullGitObjectId(hash)) {
           setGitActionToast({
-            msg: result.error || tr(`Commit fuer Tag "${tagName}" konnte nicht gefunden werden.`, `Could not find the commit for tag "${tagName}".`),
+            msg:
+              result.error || formatTranslated(tr, 'Commit fuer Tag "{0}" konnte nicht gefunden werden.', 'Could not find the commit for tag "{0}".', tagName),
             isError: true,
           });
           return;
@@ -184,7 +196,7 @@ export const useRepositoryTags = ({
         onNavigateToCommit(hash);
       } catch (error: any) {
         setGitActionToast({
-          msg: error?.message || tr(`Tag "${tagName}" konnte nicht geoeffnet werden.`, `Could not open tag "${tagName}".`),
+          msg: error?.message || formatTranslated(tr, 'Tag "{0}" konnte nicht geoeffnet werden.', 'Could not open tag "{0}".', tagName),
           isError: true,
         });
       }

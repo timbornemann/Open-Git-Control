@@ -1,5 +1,7 @@
+import type { AppLanguage } from '@/shared/appLanguage';
+import { tutorialDisplayText } from '@/shared/tutorial/curriculum';
 import { useEffect, useState } from 'react';
-import type { TutorialStep, TutorialCompletion } from '@/shared/tutorial/types';
+import { tutorialFixtureLanguage, type TutorialStep, type TutorialCompletion, type TutorialFileContent } from '@/shared/tutorial/types';
 import type { DemoRepository } from './demoRepository';
 import { resolveTutorialFileContent } from './demoContent';
 import { readTutorialControl, readTutorialSelection } from './setTutorialControl';
@@ -9,23 +11,25 @@ import { matchesJsonExerciseValue } from '@/shared/tutorial/jsonExerciseValue';
 import { TUTORIAL_FEEDBACK_EVENT, type TutorialFeedback } from '@/shared/tutorial/feedback';
 import { tutorialObserverAttributes } from './tutorialObserverAttributes';
 type FeedbackAttempts = Map<string, Map<Element, string | null>>;
+const expectedDisplayText = (content: TutorialFileContent, language: AppLanguage) =>
+  'example' in content ? resolveTutorialFileContent(content, tutorialFixtureLanguage(language)) : tutorialDisplayText(content, language);
 const toastSelector = '.action-toast .toast-msg';
 const matchesFeedback = (
   condition: Extract<TutorialCompletion, { kind: 'feedback' }>,
   attempts: FeedbackAttempts,
   receipts: Set<string>,
-  language: 'de' | 'en',
+  language: AppLanguage,
 ) =>
   receipts.has(condition.trigger) ||
   (attempts.has(condition.trigger) &&
     [...document.querySelectorAll(condition.error ? '.action-toast.error .toast-msg' : '.action-toast.success .toast-msg')].some(
       (toast) =>
-        toast.textContent?.includes(resolveTutorialFileContent(condition.message, language)) &&
+        toast.textContent?.includes(expectedDisplayText(condition.message, language)) &&
         (!attempts.get(condition.trigger)!.has(toast) || attempts.get(condition.trigger)!.get(toast) !== toast.textContent),
     ));
 
 /** Completion is read from the real controls, after their React handlers run. */
-export function useTutorialCompletion(step: TutorialStep, language: 'de' | 'en', ready: boolean, repo?: DemoRepository) {
+export function useTutorialCompletion(step: TutorialStep, language: AppLanguage, ready: boolean, repo?: DemoRepository) {
   const [complete, setComplete] = useState(false);
   useEffect(() => {
     setComplete(false);
@@ -42,7 +46,7 @@ export function useTutorialCompletion(step: TutorialStep, language: 'de' | 'en',
       if (condition.kind === 'all') return condition.conditions.map(matches).every(Boolean);
       if (condition.kind === 'any') return condition.conditions.map(matches).some(Boolean);
       if (condition.kind === 'feedback') return matchesFeedback(condition, attempts, receipts, language);
-      if (condition.kind === 'clipboard') return repo?.clipboard === resolveTutorialFileContent(condition.value, language);
+      if (condition.kind === 'clipboard') return repo?.clipboard === resolveTutorialFileContent(condition.value, tutorialFixtureLanguage(language));
       if (condition.kind === 'file-format') {
         const blob = (condition.source === 'worktree' ? repo?.files : condition.source === 'index' ? repo?.indexFiles : repo?.headFiles)?.[condition.path];
         if (blob === undefined || isDemoGitlink(blob)) return false;
@@ -52,7 +56,7 @@ export function useTutorialCompletion(step: TutorialStep, language: 'de' | 'en',
           (!condition.lineEnding || (condition.lineEnding === 'crlf' ? decoded.text?.includes('\r\n') : !decoded.text?.includes('\r')))
         );
       }
-      if (condition.kind === 'working-tree') return matchesTutorialWorkingTree(repo, condition, language);
+      if (condition.kind === 'working-tree') return matchesTutorialWorkingTree(repo, condition, tutorialFixtureLanguage(language));
       const element = document.querySelector(condition.selector);
       if (condition.kind === 'absent') {
         if (element) seen.add(condition.selector);
@@ -63,9 +67,9 @@ export function useTutorialCompletion(step: TutorialStep, language: 'de' | 'en',
         const range = readTutorialSelection(element);
         return range?.from === condition.from && range.to === condition.to;
       }
-      if (condition.kind === 'text') return element?.textContent === resolveTutorialFileContent(condition.value, language);
+      if (condition.kind === 'text') return element?.textContent === expectedDisplayText(condition.value, language);
       const actual = readTutorialControl(element),
-        expected = resolveTutorialFileContent(condition.value, language);
+        expected = resolveTutorialFileContent(condition.value, tutorialFixtureLanguage(language));
       return condition.comparison === 'json' ? matchesJsonExerciseValue(actual, expected) : actual === expected;
     };
     const check = () => setComplete(matches(rule));
@@ -84,11 +88,7 @@ export function useTutorialCompletion(step: TutorialStep, language: 'de' | 'en',
       const detail: TutorialFeedback | undefined = (event as CustomEvent<TutorialFeedback>).detail;
       if (!detail || typeof detail.message !== 'string') return;
       for (const condition of feedback)
-        if (
-          attempts.has(condition.trigger) &&
-          detail.isError === condition.error &&
-          detail.message.includes(resolveTutorialFileContent(condition.message, language))
-        )
+        if (attempts.has(condition.trigger) && detail.isError === condition.error && detail.message.includes(expectedDisplayText(condition.message, language)))
           receipts.add(condition.trigger);
       check();
     };

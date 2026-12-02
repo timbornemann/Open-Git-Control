@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { RepoSortByDto, StoredRepoData } from '@/types/appDtos';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
@@ -390,9 +391,11 @@ export const useWorkspaceDomain = ({
             setActiveRepo(null);
             onNoActiveRepo();
             setGitActionToast({
-              msg: tr(
-                `Repository gefunden, konnte aber nicht geöffnet werden: ${String(error instanceof Error ? error.message : error)}`,
-                `Repository located, but could not be opened: ${String(error instanceof Error ? error.message : error)}`,
+              msg: formatTranslated(
+                tr,
+                'Repository gefunden, konnte aber nicht geöffnet werden: {0}',
+                'Repository located, but could not be opened: {0}',
+                String(error instanceof Error ? error.message : error),
               ),
               isError: true,
             });
@@ -652,7 +655,7 @@ export const useWorkspaceDomain = ({
               setGitActionToast({
                 msg:
                   createdFiles.length > 0
-                    ? tr(`Repository initialisiert. Erstellt: ${createdFiles.join(', ')}.`, `Repository initialized. Created: ${createdFiles.join(', ')}.`)
+                    ? formatTranslated(tr, 'Repository initialisiert. Erstellt: {0}.', 'Repository initialized. Created: {0}.', createdFiles.join(', '))
                     : t('generated.components.layout.hooks.useworkspacedomain.initialized_new_git_repository_058c91a4'),
                 isError: false,
               });

@@ -1,8 +1,9 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import { useId } from 'react';
 import { Box, ChevronRight, Download, ExternalLink, FileText, Layers, Loader2, Play, RotateCw, Square } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
-import { useI18n } from '@/i18n';
 import { formatDateTime } from '@/utils/dateTime';
 import type { HostingArtifact, HostingCapabilities, HostingJob, HostingLog, HostingPage, HostingRun } from '@/types/hostingDtos';
 import { HostingStateBadge } from './HostingStateBadge';
@@ -193,13 +194,14 @@ export function HostingCiRunDetails({
 }
 
 function CiLog({ log, name, url, busy, onMore }: { log: HostingLog; name: string; url: string; busy: boolean; onMore: () => void }) {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   return (
     <section className="hosting-ci-log" aria-label={tr('Lauf-Logs', 'Run logs')}>
       <header>
         <FileText size={14} aria-hidden="true" />
-        <h4>Logs</h4>
+        <h4>{uiText('Logs')}</h4>
         <span>{name}</span>
         <Button size="xs" variant="ghost" icon={<ExternalLink size={13} />} onClick={() => void openExternalUrl(url)}>
           {tr('Im Browser öffnen', 'Open in browser')}
@@ -232,6 +234,7 @@ function CiJob({
   onLog,
   onManualJob,
 }: { job: HostingJob } & Pick<Props, 'capabilities' | 'busy' | 'actionBusy' | 'onLog' | 'onManualJob'>) {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   return (
@@ -243,7 +246,7 @@ function CiJob({
         <div className="hosting-job__actions">
           {capabilities.logs && (
             <Button icon={<FileText size={13} />} size="xs" disabled={busy} onClick={() => onLog(job.id)}>
-              Logs
+              {uiText('Logs')}
             </Button>
           )}
           {job.htmlUrl && (

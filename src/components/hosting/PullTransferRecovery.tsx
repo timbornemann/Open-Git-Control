@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useI18n } from '@/i18n';
 import { AlertTriangle, FolderOpen, GitBranch, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -118,7 +119,7 @@ export function PullTransferRecovery({
             {branchAvailable
               ? tr('Diese Pull-Quelle erneut versuchen', 'Retry this pull source')
               : defaultBranch
-                ? tr(`Zu ${defaultBranch.name} wechseln`, `Switch to ${defaultBranch.name}`)
+                ? formatTranslated(tr, 'Zu {0} wechseln', 'Switch to {0}', defaultBranch.name)
                 : tr('Arbeitsbereich öffnen', 'Open workspace')}
           </Button>
         </div>

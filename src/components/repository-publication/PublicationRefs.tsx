@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useSourceText } from '@/hooks/useSourceText';
 import { useI18n } from '@/i18n';
+import { useState } from 'react';
 import { TextField } from '@/components/ui/TextField';
 import { Button } from '@/components/ui/Button';
 import { useOptionalRepositoryContext } from '@/contexts/AppStateContext';
@@ -16,6 +17,7 @@ export function PublicationRefs({
   update: (value: PublicationSelection) => void;
   disabled: boolean;
 }) {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   const showBranchCreator = useOptionalRepositoryContext()?.onSetCreatingBranch;
   const [advanced, setAdvanced] = useState(false);
@@ -126,7 +128,7 @@ export function PublicationRefs({
               })}
           </div>
           <div>
-            <strong>Tags</strong>
+            <strong>{uiText('Tags')}</strong>
             {context.tags.length ? (
               context.tags.map((tag) => (
                 <label className="publication-check publication-ref-row" key={tag.name}>

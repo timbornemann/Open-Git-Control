@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { peekResource } from '@/data/clientCache';
 import type { IpcResult } from '@/types/ipc';
@@ -171,7 +172,7 @@ export function useRecoveryCenter({ repoPath, refreshTrigger, onRepoChanged, set
     void runAction(
       'branch',
       ['checkout', '-b', name, selected.hash],
-      tr(`Recovery-Branch "${name}" wurde erstellt.`, `Recovery branch "${name}" was created.`),
+      formatTranslated(tr, 'Recovery-Branch "{0}" wurde erstellt.', 'Recovery branch "{0}" was created.', name),
     );
   };
 

@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import type { GitRemoteSnapshotDto, RemotePreferences, RemoteTransferAction } from '@/types/remoteTransfers';
 import { getRemoteTransferDefaults } from '@/utils/remoteTransferSelection';
 
@@ -23,14 +24,17 @@ export function remoteConfigurationIssue(
         : [action === 'fetch' ? preferences.fetchRemote : preferences.pullRemote].filter((name): name is string => Boolean(name));
     const missing = names.find((name) => !snapshot.remotes.some((remote) => remote.name === name));
     if (missing)
-      return tr(
-        `Das ${action}-Ziel „${missing}“ ist nicht mehr verbunden. Wähle ein gültiges Ziel oder verbinde es erneut.`,
-        `The ${action} target “${missing}” is no longer connected. Choose a valid target or reconnect it.`,
+      return formatTranslated(
+        tr,
+        'Das {0}-Ziel „{1}“ ist nicht mehr verbunden. Wähle ein gültiges Ziel oder verbinde es erneut.',
+        'The {0} target “{1}” is no longer connected. Choose a valid target or reconnect it.',
+        action,
+        missing,
       );
     if (preferences.selectionModes?.[action] === 'remember' && !getRemoteTransferDefaults(action, snapshot, preferences).selectedRemoteNames.length) {
       return action === 'push'
         ? tr('Wähle mindestens ein Push-Ziel, um Push ohne Nachfrage zu verwenden.', 'Choose at least one push target to push without prompting.')
-        : tr(`Wähle eine ${action}-Quelle, um ${action} ohne Nachfrage zu verwenden.`, `Choose a ${action} source to use ${action} without prompting.`);
+        : formatTranslated(tr, 'Wähle eine {0}-Quelle, um {0} ohne Nachfrage zu verwenden.', 'Choose a {0} source to use {0} without prompting.', action);
     }
   }
   return null;

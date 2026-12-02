@@ -1,10 +1,12 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
+import { formatTranslated } from '@/shared/formatTranslated';
 import { DataPlaceholder } from '@/components/common/DataPlaceholder';
 import { queryClient } from '@/data/queryClient';
 import { resourceKey } from '@/data/clientCache';
 import { useResourceState } from '@/data/resourceHooks';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Ban, ChevronDown, ChevronRight, RefreshCw, RotateCcw, Workflow } from 'lucide-react';
-import { useI18n } from '@/i18n';
 import { useUIContext } from '@/contexts/AppStateContext';
 import { githubClient } from '@/legacy/github/githubClient';
 import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
@@ -14,6 +16,7 @@ type Props = { owner: string; repo: string };
 const POLL_INTERVAL_MS = 45_000;
 
 export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
+  const uiText = useSourceText();
   const { tr, locale } = useI18n();
   const openExternalUrl = useOpenExternalUrl();
   const ui = useUIContext();
@@ -153,7 +156,7 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
     ui.setConfirmDialog({
       variant: 'danger',
       title: tr('Workflow-Lauf abbrechen?', 'Cancel workflow run?'),
-      message: tr(`Der laufende Actions-Lauf #${run.id} wird abgebrochen.`, `The running Actions run #${run.id} will be cancelled.`),
+      message: formatTranslated(tr, 'Der laufende Actions-Lauf #{0} wird abgebrochen.', 'The running Actions run #{0} will be cancelled.', run.id),
       contextItems: [
         { label: 'Workflow', value: run.workflowName },
         { label: 'Branch', value: run.branch },
@@ -203,12 +206,12 @@ export const GithubActions: React.FC<Props> = ({ owner, repo }) => {
           }}
         >
           <option value="">{tr('Alle Status', 'All statuses')}</option>
-          <option value="queued">Queued</option>
-          <option value="in_progress">In progress</option>
-          <option value="completed">Completed</option>
-          <option value="success">Success</option>
-          <option value="failure">Failure</option>
-          <option value="cancelled">Cancelled</option>
+          <option value="queued">{uiText('Queued')}</option>
+          <option value="in_progress">{uiText('In progress')}</option>
+          <option value="completed">{uiText('Completed')}</option>
+          <option value="success">{uiText('Success')}</option>
+          <option value="failure">{uiText('Failure')}</option>
+          <option value="cancelled">{uiText('Cancelled')}</option>
         </select>
       </div>
       {error && (

@@ -1,4 +1,4 @@
-import type { AppLanguage } from '@/i18nCore';
+import { trByLanguage, type AppLanguage } from '@/i18nCore';
 import type { PlannerItemInput } from '@/types/projectPlanner';
 import type { RepositoryRunStateDto } from '@/types/repositoryRun';
 import { normalizeTerminalText } from '@/shared/terminalText';
@@ -19,7 +19,7 @@ function logExcerpt(run: RepositoryRunStateDto, problem: RepositoryRunProblem, s
   const text = selected.map((line) => clip(line.text, 500)).join('\n');
   const shortened =
     start > 0 || start + selected.length < lines.length || selected.some((line) => line.text.length > 500) || text.length > BUG_DRAFT_LOG_MAX_CHARACTERS;
-  const marker = language === 'de' ? '\n[… Logauszug gekürzt …]' : '\n[… Log excerpt truncated …]';
+  const marker = '\n' + trByLanguage(language, '[… Logauszug gekürzt …]', '[… Log excerpt truncated …]');
   const bounded = text
     .split('\n')
     .slice(0, BUG_DRAFT_LOG_MAX_LINES - 1)
@@ -29,7 +29,7 @@ function logExcerpt(run: RepositoryRunStateDto, problem: RepositoryRunProblem, s
 
 /** Capture a bounded, editable snapshot without creating or changing a planner item. */
 export function buildRepositoryRunBugDraft(run: RepositoryRunStateDto, problem: RepositoryRunProblem, language: AppLanguage): PlannerItemInput {
-  const tr = (de: string, en: string) => (language === 'de' ? de : en);
+  const tr = (de: string, en: string) => trByLanguage(language, de, en);
   const message = normalizeTerminalText(problem.message).trim();
   const stepIndex = problem.stepIndex ?? run.output.find((line) => line.sequence === problem.sequence)?.stepIndex;
   const step = stepIndex === undefined ? undefined : run.steps[stepIndex];

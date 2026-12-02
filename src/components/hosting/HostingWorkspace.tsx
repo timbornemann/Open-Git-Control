@@ -1,10 +1,11 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BookOpen, Link, Plus, RefreshCw, Server, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { ActionRequirement } from '@/components/ui/ActionRequirement';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useGitStore, useUIStore } from '@/contexts/AppStateContext';
-import { useI18n } from '@/i18n';
 import { HostingConnections } from './HostingConnections';
 import { HostingRepositoryDetail } from './HostingRepositoryDetail';
 import { hostedRepositoryKey, useHostingState } from './hostingState';
@@ -15,6 +16,7 @@ import { HostingRepositoryForms, type HostingRepositoryFormMode } from './Hostin
 import './hosting.css';
 
 export function HostingWorkspace() {
+  const uiText = useSourceText();
   useHostingConnections();
   const { tr } = useI18n();
   const state = useHostingState();
@@ -54,7 +56,7 @@ export function HostingWorkspace() {
           <>
             <header className="hosting-page-header">
               <div>
-                <span className="hosting-eyebrow">Hosting</span>
+                <span className="hosting-eyebrow">{uiText('Hosting')}</span>
                 <h1>{accounts ? tr('Konten & Server', 'Accounts & servers') : tr('Repositories', 'Repositories')}</h1>
                 <p>
                   {accounts

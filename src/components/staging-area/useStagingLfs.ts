@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
@@ -92,9 +93,13 @@ export function useStagingLfs(
   const stateFor = (filePath: string, section: FileSection) => filesBySource.get(`${section === 'staged' ? 'staged' : 'unstaged'}:${filePath}`);
   const recommendationTitle = (file: GitLfsFileState): string => {
     const size = `${(file.bytes / 1024 / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 })} MiB`;
-    return tr(
-      `Git LFS empfohlen: ${file.recommendation === 'asset' ? 'große Medien-/Assetdatei' : 'große Binärdatei'} (${size}). Über das Kontextmenü umstellen.`,
-      `Git LFS recommended: large ${file.recommendation === 'asset' ? 'media/asset' : 'binary'} file (${size}). Convert through the context menu.`,
+    return formatTranslated(
+      tr,
+      'Git LFS empfohlen: {2} ({1}). Über das Kontextmenü umstellen.',
+      'Git LFS recommended: large {0} file ({1}). Convert through the context menu.',
+      file.recommendation === 'asset' ? 'media/asset' : 'binary',
+      size,
+      file.recommendation === 'asset' ? 'große Medien-/Assetdatei' : 'große Binärdatei',
     );
   };
   const trackFile = (entry: FileEntry, section: FileSection, scope: 'file' | 'extension', staging?: GitLfsStagingMode) => {
@@ -112,9 +117,11 @@ export function useStagingLfs(
           : tr('Datei mit Git LFS verwalten', 'Manage file with Git LFS'),
       message:
         scope === 'extension'
-          ? tr(
-              `Die Regel *${file.extension} gilt im gesamten Repository. Wähle, ob du zusätzlich Dateien stagen möchtest.`,
-              `The *${file.extension} rule applies throughout the repository. Choose whether to stage files as well.`,
+          ? formatTranslated(
+              tr,
+              'Die Regel *{0} gilt im gesamten Repository. Wähle, ob du zusätzlich Dateien stagen möchtest.',
+              'The *{0} rule applies throughout the repository. Choose whether to stage files as well.',
+              file.extension,
             )
           : tr(
               'Die LFS-Regel gilt nur für diese Datei. Wähle, ob du sie zusätzlich stagen möchtest.',

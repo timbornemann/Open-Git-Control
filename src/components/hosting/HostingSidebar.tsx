@@ -1,3 +1,5 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import { useEffect, useState } from 'react';
 import { BookOpen, ChevronRight, GitPullRequest, RefreshCw, Server, Settings2, Tag, Workflow, UploadCloud } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -6,7 +8,6 @@ import { RepoCard, RepoCardContent, RepoCardHeader } from '@/components/sidebar/
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
 import { hostingClient } from '@/services/hostingClient';
-import { useI18n } from '@/i18n';
 import { useHostingState, type HostingSection } from './hostingState';
 import { useRepositoryHosting } from './useRepositoryHosting';
 import { HostingSidebarTarget } from './HostingSidebarTarget';
@@ -16,6 +17,7 @@ import './hosting-sidebar.css';
 import { useHostingConnections } from './useHostingConnections';
 
 export function HostingSidebar({ local = false }: { local?: boolean }) {
+  const uiText = useSourceText();
   useHostingConnections();
   const { tr } = useI18n();
   const state = useHostingState();
@@ -72,7 +74,7 @@ export function HostingSidebar({ local = false }: { local?: boolean }) {
   return (
     <RepoCard className="hosting-sidebar">
       <RepoCardHeader
-        title="Hosting"
+        title={uiText('Hosting')}
         collapsed={collapsed}
         onToggleCollapsed={() => setCollapsed((value) => !value)}
         toggleTitle={collapsed ? tr('Hosting aufklappen', 'Expand hosting') : tr('Hosting einklappen', 'Collapse hosting')}

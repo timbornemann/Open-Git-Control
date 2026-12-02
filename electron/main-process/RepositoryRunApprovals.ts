@@ -1,3 +1,4 @@
+import { forLanguage } from '../../src/shared/appLanguage';
 import { createHash } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -60,19 +61,22 @@ export function formatCommandForApproval(command: string): string {
 }
 
 export async function showNativeRunApprovalDialog({ sender, repoPath, description }: RepositoryRunApprovalPrompt): Promise<boolean> {
-  const german = readSettings().language === 'de';
+  const language = readSettings().language;
+  const tr = forLanguage(language);
   const steps = description.steps
     .map((step, index) => `${index + 1}. ${step.label} [${step.shell ?? '?'}]\n   ${formatCommandForApproval(step.command)}`)
     .join('\n\n');
-  const detail = german
-    ? `${repoPath}\n.Open-Git-Control/run.json – Aktion „${description.action}“\n\n${steps}\n\nDiese Befehle stammen aus dem Repository und laufen mit deinen Benutzerrechten. Führe sie nur aus, wenn du dem Repository vertraust. Die Freigabe gilt, bis sich die Befehle ändern.`
-    : `${repoPath}\n.Open-Git-Control/run.json – action "${description.action}"\n\n${steps}\n\nThese commands come from the repository and run with your user permissions. Only run them if you trust this repository. The approval stays valid until the commands change.`;
+  const detail = tr(
+    `${repoPath}\n.Open-Git-Control/run.json – Aktion „${description.action}“\n\n${steps}\n\nDiese Befehle stammen aus dem Repository und laufen mit deinen Benutzerrechten. Führe sie nur aus, wenn du dem Repository vertraust. Die Freigabe gilt, bis sich die Befehle ändern.`,
+    `${repoPath}\n.Open-Git-Control/run.json – action "${description.action}"\n\n${steps}\n\nThese commands come from the repository and run with your user permissions. Only run them if you trust this repository. The approval stays valid until the commands change.`,
+    `${repoPath}\n.Open-Git-Control/run.json 中的操作：“${description.action}”\n\n${steps}\n\n这些命令来自仓库，将以你的用户权限运行。请仅在信任此仓库时运行。此授权持续有效，直到命令发生更改。`,
+  );
   const options: Electron.MessageBoxOptions = {
     type: 'warning',
     title: 'Open-Git-Control',
-    message: german ? 'Befehle aus diesem Repository ausführen?' : 'Run commands from this repository?',
+    message: tr('Befehle aus diesem Repository ausführen?', 'Run commands from this repository?', '运行此仓库中的命令？'),
     detail,
-    buttons: german ? ['Ausführen', 'Abbrechen'] : ['Run', 'Cancel'],
+    buttons: tr(['Ausführen', 'Abbrechen'], ['Run', 'Cancel'], ['运行', '取消']),
     defaultId: 1,
     cancelId: 1,
     noLink: true,

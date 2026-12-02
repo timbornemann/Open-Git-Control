@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useId, useState } from 'react';
 import { KeyRound, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -52,7 +53,7 @@ export function RemoteEndpointAuthentication(props: Props) {
           <label className="remote-access__account-choice">
             {tr('App-Konto für eine optionale Zuordnung', 'App account for optional assignment')}
             <select
-              aria-label={tr(`Konto für ${remote.name}`, `Account for ${remote.name}`)}
+              aria-label={formatTranslated(tr, 'Konto für {0}', 'Account for {0}', remote.name)}
               value={connectionId}
               disabled={disabled}
               onChange={(event) => setConnectionId(event.target.value)}

@@ -54,9 +54,11 @@ export function fallbackAutoCommitPlan(context: AutoCommitContext, policy: Commi
         ...fallbackPlannedMessage(changes, policy),
         messageSource: 'fallback' as const,
         rationale:
-          policy.aiCommitMessageLanguage === 'de'
-            ? 'Gemeinsamer Ersatz-Commit nach fehlgeschlagener KI-Planung.'
-            : 'Combined fallback commit after AI planning failed.',
+          policy.aiCommitMessageLanguage === 'zh-CN'
+            ? 'AI 规划失败，已合并为一个备用提交。'
+            : policy.aiCommitMessageLanguage === 'de'
+              ? 'Gemeinsamer Ersatz-Commit nach fehlgeschlagener KI-Planung.'
+              : 'Combined fallback commit after AI planning failed.',
       },
     ];
   });

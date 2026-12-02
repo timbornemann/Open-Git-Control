@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { DataPlaceholder } from '@/components/common/DataPlaceholder';
 import { useResourceState } from '@/data/resourceHooks';
 import { resourceKey } from '@/data/clientCache';
@@ -179,10 +180,14 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
     }
     ui.setConfirmDialog({
       variant: 'danger',
-      title: tr(`Pull Request #${pr.number} mergen?`, `Merge pull request #${pr.number}?`),
-      message: tr(
-        `PR #${pr.number} wird in ${owner}/${repo} gemergt. GitHub prüft dabei den erwarteten Head-Commit.`,
-        `PR #${pr.number} will be merged into ${owner}/${repo}. GitHub will verify the expected head commit.`,
+      title: formatTranslated(tr, 'Pull Request #{0} mergen?', 'Merge pull request #{0}?', pr.number),
+      message: formatTranslated(
+        tr,
+        'PR #{0} wird in {1}/{2} gemergt. GitHub prüft dabei den erwarteten Head-Commit.',
+        'PR #{0} will be merged into {1}/{2}. GitHub will verify the expected head commit.',
+        pr.number,
+        owner,
+        repo,
       ),
       contextItems: [
         { label: 'Repository', value: `${owner}/${repo}` },
@@ -215,7 +220,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
       .split(/\r?\n/)
       .some((line) => line.trim().replace(/^\*\s+/, '') === branch);
     const args = exists ? gitClient.buildCheckoutExistingPullRequestBranchArgs(branch) : gitClient.buildCheckoutPullRequestBranchArgs(branch);
-    const checkedOut = await workflow.runGitCommand(args, tr(`PR-Branch ${branch} ausgecheckt.`, `Checked out PR branch ${branch}.`), undefined, {
+    const checkedOut = await workflow.runGitCommand(args, formatTranslated(tr, 'PR-Branch {0} ausgecheckt.', 'Checked out PR branch {0}.', branch), undefined, {
       expectedRepoPath: activeLocalPath,
     });
     if (!checkedOut) return;
@@ -328,7 +333,7 @@ export const GithubPullRequests: React.FC<Props> = ({ owner, repo, sourceOwner, 
               <div className="github-pr-row__actions">
                 <button
                   title={tr('Auf GitHub öffnen', 'Open on GitHub')}
-                  aria-label={tr(`PR #${pr.number} öffnen`, `Open PR #${pr.number}`)}
+                  aria-label={formatTranslated(tr, 'PR #{0} öffnen', 'Open PR #{0}', pr.number)}
                   onClick={() => void openExternalUrl(pr.htmlUrl)}
                 >
                   <ArrowUpRight size={15} />

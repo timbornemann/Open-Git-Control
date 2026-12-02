@@ -14,6 +14,17 @@ const TEXT_CONTROLS = new Set<ContextMenuParams['formControlType']>([
 ]);
 
 const LABELS = {
+  'zh-CN': {
+    noSuggestions: '没有拼写建议',
+    addToDictionary: '添加到词典',
+    undo: '撤销',
+    redo: '重做',
+    cut: '剪切',
+    copy: '复制',
+    paste: '粘贴',
+    delete: '删除',
+    selectAll: '全选',
+  },
   de: {
     noSuggestions: 'Keine Korrekturvorschläge',
     addToDictionary: 'Zum Wörterbuch hinzufügen',

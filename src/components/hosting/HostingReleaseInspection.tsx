@@ -1,5 +1,6 @@
-import { Button } from '@/components/ui/Button';
+import { useSourceText } from '@/hooks/useSourceText';
 import { useI18n } from '@/i18n';
+import { Button } from '@/components/ui/Button';
 import type { HostingReleaseTarget } from '@/types/hostingDtos';
 
 export function HostingReleaseInspection({
@@ -17,18 +18,19 @@ export function HostingReleaseInspection({
   onSuggest: () => void;
   onTransfer: () => void;
 }) {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   return (
     <div className="hosting-card">
       <h3>{tr('Geprüfter Veröffentlichungsstand', 'Reviewed publication revision')}</h3>
       <p>
-        Local: <code>{inspection.localSha ?? '—'}</code>
+        {uiText('Local:')} <code>{inspection.localSha ?? '—'}</code>
       </p>
       <p>
-        Remote: <code>{inspection.remoteSha ?? '—'}</code>
+        {uiText('Remote:')} <code>{inspection.remoteSha ?? '—'}</code>
       </p>
       <p>
-        Ahead {inspection.ahead} · Behind {inspection.behind}
+        {uiText('Ahead')} {inspection.ahead} {uiText('· Behind')} {inspection.behind}
       </p>
       {inspection.pushBlockedReason && <p>{inspection.pushBlockedReason}</p>}
       <div className="hosting-actions">

@@ -1,8 +1,9 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownCircle, ArrowUpCircle, ChevronDown, GitCommitHorizontal, GitMerge, MoreHorizontal, RefreshCw, Rocket } from 'lucide-react';
 import type { BranchInfo, GitMergeMode, GitMergeDirection } from '@/types/git';
 import type { RepositoryRunActionId, RepositoryRunConfigStateDto, RepositoryRunStateDto } from '@/types/repositoryRun';
-import { useI18n } from '@/i18n';
 import { RepositoryRunMenu } from './RepositoryRunMenu';
 import { TopbarMoreMenu, type TopbarMoreMenuView } from './TopbarMoreMenu';
 import { MergeBranchMenu } from './MergeBranchMenu';
@@ -76,6 +77,7 @@ export const TopbarActions: React.FC<Props> = ({
   onOpenRepositoryAnalytics,
   onPublishRepository,
 }) => {
+  const uiText = useSourceText();
   const { t, tr } = useI18n();
   const normalizedAction = (activeActionLabel || '').toLowerCase();
   const isPullRunning = isGitActionRunning && normalizedAction.includes('pull');
@@ -189,7 +191,7 @@ export const TopbarActions: React.FC<Props> = ({
         title={t('generated.components.sidebar.remotepanel.refresh_remote_e97c388d')}
       >
         <RefreshCw size={16} className={isFetching ? 'spin' : ''} />
-        <span className="topbar-action-label">Fetch</span>
+        <span className="topbar-action-label">{uiText('Fetch')}</span>
       </button>
       <div className="topbar-split-wrap topbar-action-secondary">
         <button
@@ -220,7 +222,7 @@ export const TopbarActions: React.FC<Props> = ({
           title={t('generated.components.topbar.topbaractions.default_action_pull_590eb177')}
         >
           <ArrowDownCircle size={16} className={isPullRunning ? 'spin' : ''} />
-          <span className="topbar-action-label">Pull</span>
+          <span className="topbar-action-label">{uiText('Pull')}</span>
         </button>
         <button
           className="icon-btn topbar-action-btn topbar-split-toggle"
@@ -260,7 +262,7 @@ export const TopbarActions: React.FC<Props> = ({
           title={t('generated.components.topbar.topbaractions.default_action_push_8196dfeb')}
         >
           <ArrowUpCircle size={16} className={isPushRunning ? 'spin' : ''} />
-          <span className="topbar-action-label">Push</span>
+          <span className="topbar-action-label">{uiText('Push')}</span>
         </button>
         <button
           className="icon-btn topbar-action-btn topbar-split-toggle"

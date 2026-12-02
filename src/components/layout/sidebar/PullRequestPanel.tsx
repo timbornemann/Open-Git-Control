@@ -1,7 +1,8 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import React, { useState } from 'react';
 import { CheckCircle2, Clock3, Copy, ExternalLink, GitBranch, GitPullRequest, Plus, RefreshCw, XCircle } from 'lucide-react';
 import type { PullRequestCiDto, PullRequestDto } from '@/types/githubDtos';
-import { useI18n } from '@/i18n';
 import { EmptyState } from '@/components/EmptyState';
 import { Button, IconButton, Panel, SegmentedControl, StatusBadge, TextField, Toolbar, cx } from '@/components/ui';
 import { formatDuration, getCiBadgeStyles } from './githubShared';
@@ -85,6 +86,7 @@ export const PullRequestPanel: React.FC<PullRequestPanelProps> = ({
   onCheckoutPR,
   onMergePR,
 }) => {
+  const uiText = useSourceText();
   const { t } = useI18n();
   const [selectedPrNumber, setSelectedPrNumber] = useState<number | null>(null);
   const [mergingPrNumber, setMergingPrNumber] = useState<number | null>(null);
@@ -189,7 +191,7 @@ export const PullRequestPanel: React.FC<PullRequestPanelProps> = ({
                 <div className="pr-card__body">
                   <div className="pr-card__title">
                     {pr.title}
-                    {pr.draft && <span className="pr-card__draft">Draft</span>}
+                    {pr.draft && <span className="pr-card__draft">{uiText('Draft')}</span>}
                   </div>
                   <div className="pr-card__meta">
                     #{pr.number} | {pr.head} {'->'} {pr.base} | {pr.user}
@@ -215,7 +217,7 @@ export const PullRequestPanel: React.FC<PullRequestPanelProps> = ({
                         <div className="pr-card__workflow-name">{run.workflowName || run.name}</div>
                         <div className="pr-card__workflow-meta">
                           <Clock3 size={11} />
-                          Trigger: {run.event} | Duration: {formatDuration(run.startedAt, run.updatedAt)}
+                          {uiText('Trigger:')} {run.event} {uiText('| Duration:')} {formatDuration(run.startedAt, run.updatedAt)}
                         </div>
                       </div>
                       <IconButton

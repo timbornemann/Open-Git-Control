@@ -14,9 +14,16 @@ export function hostingRepositoryLabels(
   tr: (de: string, en: string) => string,
 ) {
   const releases = capabilities?.releases ?? (provider === 'bitbucket-cloud' ? 'downloads' : provider === 'bitbucket-data-center' ? 'tags' : 'native');
+  const changes = capabilities?.changeRequestLabel ?? (provider === 'gitlab' ? 'Merge Requests' : 'Pull Requests');
+  const ci = capabilities?.ciLabel ?? (provider ? ciLabels[provider] : 'CI');
   return {
-    changes: capabilities?.changeRequestLabel ?? (provider === 'gitlab' ? 'Merge Requests' : 'Pull Requests'),
-    ci: capabilities?.ciLabel ?? (provider === 'bitbucket-data-center' ? tr('CI / Buildstatus', ciLabels[provider]) : provider ? ciLabels[provider] : 'CI'),
-    releases: releases === 'downloads' ? tr('Tags & Downloads', 'Tags & downloads') : releases === 'tags' ? tr('Tags & Notes', 'Tags & notes') : 'Releases',
+    changes: tr(changes, changes),
+    ci: ci === 'CI / build status' ? tr('CI / Buildstatus', 'CI / build status') : ci,
+    releases:
+      releases === 'downloads'
+        ? tr('Tags & Downloads', 'Tags & downloads')
+        : releases === 'tags'
+          ? tr('Tags & Notes', 'Tags & notes')
+          : tr('Releases', 'Releases'),
   };
 }

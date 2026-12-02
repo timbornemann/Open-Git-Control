@@ -1,3 +1,4 @@
+import { isAppLanguage, type AppLanguage } from '../../../src/shared/appLanguage';
 import { repositorySecretScanAllowlistService } from '../repositorySecretScanAllowlist';
 import { ipcMain } from 'electron';
 import type { AiService, ReleaseCommitInput } from '../../AiService';
@@ -265,7 +266,7 @@ export function registerAiHandlers({
         lastReleaseTag?: string | null;
         commits: ReleaseCommitInput[];
         repositoryHtmlUrl?: string | null;
-        language: 'de' | 'en';
+        language: AppLanguage;
         versionBump?: 'major' | 'minor' | 'patch';
         hints?: string[];
         projectInstructions?: string;
@@ -275,7 +276,7 @@ export function registerAiHandlers({
       try {
         const tagName = String(params?.tagName || '').trim();
         const releaseName = String(params?.releaseName || '').trim();
-        const language = params?.language === 'en' ? 'en' : 'de';
+        const language = isAppLanguage(params?.language) ? params.language : 'de';
         const versionBump = params?.versionBump === 'major' || params?.versionBump === 'minor' ? params.versionBump : 'patch';
         const commits = Array.isArray(params?.commits) ? params.commits.slice(0, 400) : [];
         const hints = Array.isArray(params?.hints)

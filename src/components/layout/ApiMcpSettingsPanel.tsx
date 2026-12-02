@@ -1,7 +1,8 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Copy, KeyRound, RefreshCw, Trash2 } from 'lucide-react';
 import type { PlanningApiInfoDto, PlanningApiTokenLifetimeDto } from '@/types/appDtos';
-import { useI18n } from '@/i18n';
 import { useAppToast } from '@/hooks/useAppToast';
 import { appClient } from '@/services/appClient';
 import { Button } from '@/components/ui/Button';
@@ -92,6 +93,7 @@ const buildAgentConfig = (mcpUrl: string, authHeaderName: string, authToken: str
   );
 
 export const ApiMcpSettingsPanel: React.FC<ApiMcpSettingsPanelProps> = ({ aiSettings }) => {
+  const uiText = useSourceText();
   const { t, tr } = useI18n();
   const showToast = useAppToast();
   const [apiInfo, setApiInfo] = useState<PlanningApiInfoDto | null>(null);
@@ -250,7 +252,7 @@ export const ApiMcpSettingsPanel: React.FC<ApiMcpSettingsPanelProps> = ({ aiSett
         <div className="settings-api-status-grid">
           <CopyValueRow label={t('generated.components.layout.apimcpsettingspanel.status_b853ab43')} value={apiInfo?.status || 'starting'} />
           <CopyValueRow label="IP" value={apiHost} />
-          <CopyValueRow label="Port" value={apiPort} />
+          <CopyValueRow label={uiText('Port')} value={apiPort} />
           <CopyValueRow label={t('generated.components.layout.apimcpsettingspanel.base_url_929883ce')} value={baseUrl} />
         </div>
         <SettingsDisclosure title={tr('URLs und Zugriff', 'URLs and access')}>

@@ -1,3 +1,4 @@
+import type { AppLanguage } from './appLanguage';
 import type { ReleaseCommitDto, ReleaseNotesGenerationParamsDto } from '../types/releaseNotes';
 
 type CommitBucket = 'added' | 'changed' | 'fixed' | 'maintenance';
@@ -10,11 +11,13 @@ function classifyCommit(subject: string): CommitBucket {
   return 'changed';
 }
 
-function sectionLabel(bucket: CommitBucket, language: 'de' | 'en'): string {
+function sectionLabel(bucket: CommitBucket, language: AppLanguage): string {
   const labels =
-    language === 'de'
-      ? { added: 'Neu', changed: 'Geaendert', fixed: 'Behoben', maintenance: 'Wartung' }
-      : { added: 'Added', changed: 'Changed', fixed: 'Fixed', maintenance: 'Maintenance' };
+    language === 'zh-CN'
+      ? { added: '新增', changed: '变更', fixed: '修复', maintenance: '维护' }
+      : language === 'de'
+        ? { added: 'Neu', changed: 'Geaendert', fixed: 'Behoben', maintenance: 'Wartung' }
+        : { added: 'Added', changed: 'Changed', fixed: 'Fixed', maintenance: 'Maintenance' };
   return labels[bucket];
 }
 
@@ -24,7 +27,7 @@ function formatHashReference(commit: ReleaseCommitDto): string {
 }
 
 /** One renderer-neutral formatter for manual notes, AI appendices and provider fallbacks. */
-export function buildAlgorithmicChangeListMarkdown(commits: ReleaseCommitDto[], language: 'de' | 'en', includeHashes: boolean): string {
+export function buildAlgorithmicChangeListMarkdown(commits: ReleaseCommitDto[], language: AppLanguage, includeHashes: boolean): string {
   const source = Array.isArray(commits) ? commits : [];
   if (source.length === 0) return '';
   const buckets = new Map<CommitBucket, ReleaseCommitDto[]>([
@@ -34,7 +37,7 @@ export function buildAlgorithmicChangeListMarkdown(commits: ReleaseCommitDto[], 
     ['maintenance', []],
   ]);
   for (const commit of source) buckets.get(classifyCommit(commit.subject))?.push(commit);
-  const lines = [language === 'de' ? '## Commit-Liste (automatisch)' : '## Commit List (Automatic)'];
+  const lines = [language === 'zh-CN' ? '## 提交列表（自动生成）' : language === 'de' ? '## Commit-Liste (automatisch)' : '## Commit List (Automatic)'];
   for (const [bucket, items] of buckets) {
     if (!items.length) continue;
     lines.push('', `### ${sectionLabel(bucket, language)}`);
@@ -48,6 +51,11 @@ export function buildAlgorithmicChangeListMarkdown(commits: ReleaseCommitDto[], 
 }
 
 const intros = {
+  'zh-CN': {
+    patch: '本次补丁版本包含问题修复和小幅改进。具体变更见提交列表。',
+    minor: '本次次版本更新包含新增功能和改进。具体变更见提交列表。',
+    major: '本次更新为主版本升级。具体变更及所需调整见提交列表。',
+  },
   de: {
     patch: 'Dieses Patch-Release bündelt Korrekturen und kleinere Verbesserungen. Die Commit-Liste dokumentiert die konkreten Änderungen.',
     minor: 'Dieses Minor-Release bündelt Weiterentwicklungen und zusätzliche Verbesserungen. Die Commit-Liste dokumentiert die konkreten Änderungen.',
@@ -67,10 +75,17 @@ export function buildOfflineReleaseNotesMarkdown(params: ReleaseNotesGenerationP
   const type = params.versionBump === 'major' ? 'Major' : params.versionBump === 'minor' ? 'Minor' : 'Patch';
   const introduction = commits.length
     ? intros[params.language][params.versionBump]
-    : params.language === 'en'
-      ? `This ${type.toLowerCase()} release has no new commits since the selected release baseline.`
-      : `Dieses ${type} Release enthält seit der gewählten Release-Basis keine neuen Commits.`;
-  return [`# ${params.releaseName}`, introduction, `Tag: \`${params.tagName}\``, buildAlgorithmicChangeListMarkdown(commits, params.language, includeHashes)]
+    : params.language === 'zh-CN'
+      ? '自所选基准版本以来没有新的提交。'
+      : params.language === 'en'
+        ? `This ${type.toLowerCase()} release has no new commits since the selected release baseline.`
+        : `Dieses ${type} Release enthält seit der gewählten Release-Basis keine neuen Commits.`;
+  return [
+    `# ${params.releaseName}`,
+    introduction,
+    `${params.language === 'zh-CN' ? '标签' : 'Tag'}: \`${params.tagName}\``,
+    buildAlgorithmicChangeListMarkdown(commits, params.language, includeHashes),
+  ]
     .filter(Boolean)
     .join('\n\n');
 }

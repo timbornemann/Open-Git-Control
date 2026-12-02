@@ -1,7 +1,8 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import { Button } from '@/components/ui/Button';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { AppSettingsDto } from '@/types/appDtos';
-import { useI18n } from '@/i18n';
 import { appClient } from '@/services/appClient';
 import { formatCommitMessageStyleExample, getCommitMessageLanguageOptions, getCommitMessageStyleOptions } from '@/utils/commitMessagePreferences';
 import type { SettingsAiUpdaterState } from '../hooks/useSettingsAiUpdater';
@@ -112,6 +113,7 @@ const validateBaseUrl = (value: string, requireHttps: boolean): string | null =>
 };
 
 export const SettingsAiSection = ({ settings, onUpdateSettings, variant, ai }: SettingsSectionProps & { ai: SettingsAiUpdaterState }) => {
+  const uiText = useSourceText();
   const { t, tr } = useI18n();
   const modelListId = variant === 'sidebar' ? 'ai-model-list-sc' : 'ai-model-list-settings';
   const connection = (
@@ -142,7 +144,7 @@ export const SettingsAiSection = ({ settings, onUpdateSettings, variant, ai }: S
 
       {settings.aiProvider === 'gemini' && (
         <>
-          <SettingsField variant={variant} label="Gemini API Key">
+          <SettingsField variant={variant} label={uiText('Gemini API Key')}>
             <input
               className={inputClass(variant)}
               type="password"
@@ -208,7 +210,7 @@ export const SettingsAiSection = ({ settings, onUpdateSettings, variant, ai }: S
       {settings.aiProvider === 'openai' && (
         <>
           <BaseUrlInput
-            label="OpenAI Base URL"
+            label={uiText('OpenAI Base URL')}
             value={settings.openAiBaseUrl || 'https://api.openai.com/v1'}
             placeholder="https://api.openai.com/v1"
             className={inputClass(variant)}
@@ -216,7 +218,7 @@ export const SettingsAiSection = ({ settings, onUpdateSettings, variant, ai }: S
             onCommit={(openAiBaseUrl) => onUpdateSettings({ openAiBaseUrl })}
             validate={(value) => validateBaseUrl(value, true)}
           />
-          <SettingsField variant={variant} label="OpenAI API Key">
+          <SettingsField variant={variant} label={uiText('OpenAI API Key')}>
             <input
               className={inputClass(variant)}
               type="password"

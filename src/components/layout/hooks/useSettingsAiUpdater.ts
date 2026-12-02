@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { peekResource } from '@/data/clientCache';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AppSettingsDto, UpdaterStatusDto } from '@/types/appDtos';
@@ -115,14 +116,11 @@ export const useSettingsAiUpdater = ({ settings, onUpdateSettings, t, tr, onToas
     try {
       const result = await aiClient.testConnection();
       if (!result.success) {
-        onToast(tr(`Verbindung fehlgeschlagen: ${result.error}`, `Connection failed: ${result.error}`), true);
+        onToast(formatTranslated(tr, 'Verbindung fehlgeschlagen: {0}', 'Connection failed: {0}', result.error), true);
         return;
       }
       onToast(
-        tr(
-          `Verbunden: ${result.data.provider} / ${result.data.model} (${result.data.detail})`,
-          `Connected: ${result.data.provider} / ${result.data.model} (${result.data.detail})`,
-        ),
+        formatTranslated(tr, 'Verbunden: {0} / {1} ({2})', 'Connected: {0} / {1} ({2})', result.data.provider, result.data.model, result.data.detail),
         false,
       );
     } catch (error: unknown) {
@@ -141,14 +139,14 @@ export const useSettingsAiUpdater = ({ settings, onUpdateSettings, t, tr, onToas
       const result = await aiClient.listModels();
       if (!isCurrent()) return;
       if (!result.success) {
-        onToast(tr(`Modelle konnten nicht geladen werden: ${result.error}`, `Could not load models: ${result.error}`), true);
+        onToast(formatTranslated(tr, 'Modelle konnten nicht geladen werden: {0}', 'Could not load models: {0}', result.error), true);
         return;
       }
       setModelOptions(result.data);
       if (!selectedModel && result.data.length > 0) {
         await setSelectedModel(result.data[0]);
       }
-      onToast(tr(`${result.data.length} Modell(e) geladen.`, `${result.data.length} model(s) loaded.`), false);
+      onToast(formatTranslated(tr, '{0} Modell(e) geladen.', '{0} model(s) loaded.', result.data.length), false);
     } catch (error: unknown) {
       if (!isCurrent()) return;
       onToast(error instanceof Error ? error.message : t('generated.components.layout.hooks.usesettingsaiupdater.could_not_load_models_c6582ed1'), true);

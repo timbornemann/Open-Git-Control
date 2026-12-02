@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { Button } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { ConflictSidePreview } from './ConflictEditorParts';
@@ -25,16 +26,10 @@ export const ConflictStructuredView = ({
       <div className="conflict-block-header">
         <div className="conflict-block-header-meta">
           <span className="conflict-block-header-title">
-            {tr(
-              `Konfliktblock ${safeSelectedConflictBlockIndex + 1} von ${conflictBlocksCount}`,
-              `Conflict block ${safeSelectedConflictBlockIndex + 1} of ${conflictBlocksCount}`,
-            )}
+            {formatTranslated(tr, 'Konfliktblock {0} von {1}', 'Conflict block {0} of {1}', safeSelectedConflictBlockIndex + 1, conflictBlocksCount)}
           </span>
           <span className="conflict-block-header-range">
-            {tr(
-              `Zeile ${selectedConflictBlock.startLine} - ${selectedConflictBlock.endLine}`,
-              `Line ${selectedConflictBlock.startLine} - ${selectedConflictBlock.endLine}`,
-            )}
+            {formatTranslated(tr, 'Zeile {0} - {1}', 'Line {0} - {1}', selectedConflictBlock.startLine, selectedConflictBlock.endLine)}
           </span>
         </div>
       </div>

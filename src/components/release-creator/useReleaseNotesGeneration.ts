@@ -25,14 +25,18 @@ async function loadLocalReleaseCommits(repoPath: string, session: ReleaseSession
   }));
   const warnings = [
     local.length > 400
-      ? session.language === 'de'
-        ? 'Die Offline-Notes enthalten die neuesten 400 Commits.'
-        : 'Offline notes include the latest 400 commits.'
+      ? session.language === 'zh-CN'
+        ? '离线发行说明包含最近的 400 个提交。'
+        : session.language === 'de'
+          ? 'Die Offline-Notes enthalten die neuesten 400 Commits.'
+          : 'Offline notes include the latest 400 commits.'
       : '',
     !fromRef
-      ? session.language === 'de'
-        ? 'Ohne verfügbaren Hosting-Kontext oder explizite Notes-Ausgangsrevision verwendet die Vorlage die lokale Historie; die letzte Veröffentlichung wurde nicht geprüft.'
-        : 'Without hosting context or an explicit notes baseline, the template uses local history; the last publication was not checked.'
+      ? session.language === 'zh-CN'
+        ? '没有托管平台信息，也未指定起始版本。模板使用本地历史，尚未核对上次发布的版本。'
+        : session.language === 'de'
+          ? 'Ohne verfügbaren Hosting-Kontext oder explizite Notes-Ausgangsrevision verwendet die Vorlage die lokale Historie; die letzte Veröffentlichung wurde nicht geprüft.'
+          : 'Without hosting context or an explicit notes baseline, the template uses local history; the last publication was not checked.'
       : '',
   ];
   return { commits, warning: warnings.filter(Boolean).join(' ') };
@@ -126,9 +130,11 @@ export function useReleaseNotesGeneration(
       if (result.data.source !== 'ai')
         setMessage(
           result.data.warning ||
-            (session.language === 'de'
-              ? 'KI nicht verfügbar; deterministische Release-Notes wurden erstellt.'
-              : 'AI unavailable; deterministic release notes were generated.'),
+            (session.language === 'zh-CN'
+              ? 'AI 不可用，已使用本地模板生成发行说明。'
+              : session.language === 'de'
+                ? 'KI nicht verfügbar; deterministische Release-Notes wurden erstellt.'
+                : 'AI unavailable; deterministic release notes were generated.'),
         );
     } catch (reason) {
       if (valid()) {

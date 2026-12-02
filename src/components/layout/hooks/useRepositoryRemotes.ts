@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCachedResult } from '@/data/resourceHooks';
 import { resourceKey, withReadPriority } from '@/data/clientCache';
 import type { IpcResult } from '@/types/ipc';
@@ -130,7 +131,11 @@ export const useRepositoryRemotes = ({ activeRepo, refreshTrigger, language, run
         t,
         tr,
         onAdd: async (name, url) => {
-          await runRemoteMutation(repoAtDialogOpen, gitClient.buildAddRemoteArgs(name, url), tr(`Remote "${name}" hinzugefügt.`, `Added remote "${name}".`));
+          await runRemoteMutation(
+            repoAtDialogOpen,
+            gitClient.buildAddRemoteArgs(name, url),
+            formatTranslated(tr, 'Remote "{0}" hinzugefügt.', 'Added remote "{0}".', name),
+          );
         },
       }),
     );
@@ -148,7 +153,7 @@ export const useRepositoryRemotes = ({ activeRepo, refreshTrigger, language, run
           await runRemoteMutation(
             repoAtDialogOpen,
             gitClient.buildRemoveRemoteArgs(remoteName),
-            tr(`Remote "${remoteName}" entfernt.`, `Removed remote "${remoteName}".`),
+            formatTranslated(tr, 'Remote "{0}" entfernt.', 'Removed remote "{0}".', remoteName),
           );
         },
       }),
@@ -166,7 +171,7 @@ export const useRepositoryRemotes = ({ activeRepo, refreshTrigger, language, run
           await runRemoteMutation(
             repoAtDialogOpen,
             gitClient.buildRenameRemoteArgs(remoteName, newName),
-            tr(`Remote umbenannt: "${remoteName}" -> "${newName}".`, `Renamed remote: "${remoteName}" -> "${newName}".`),
+            formatTranslated(tr, 'Remote umbenannt: "{0}" -> "{1}".', 'Renamed remote: "{0}" -> "{1}".', remoteName, newName),
           );
         },
       }),
@@ -185,7 +190,7 @@ export const useRepositoryRemotes = ({ activeRepo, refreshTrigger, language, run
           await runRemoteMutation(
             repoAtDialogOpen,
             gitClient.buildSetRemoteUrlArgs(remoteName, url),
-            tr(`URL für "${remoteName}" aktualisiert.`, `Updated URL for "${remoteName}".`),
+            formatTranslated(tr, 'URL für "{0}" aktualisiert.', 'Updated URL for "{0}".', remoteName),
           );
         },
       }),

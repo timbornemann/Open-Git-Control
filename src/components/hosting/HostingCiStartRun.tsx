@@ -1,8 +1,9 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import { useId, useRef, useState } from 'react';
 import { ChevronRight, Loader2, Play, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
-import { useI18n } from '@/i18n';
 import { hostingClient } from '@/services/hostingClient';
 import type { HostedRepository } from '@/types/hostingDtos';
 import { hostedRepositoryKey } from './hostingState';
@@ -24,6 +25,7 @@ export function HostingCiStartRun({
   onClose: () => void;
   onStarted: () => void;
 }) {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   const task = useHostingTask(hostedRepositoryKey(repository));
   const fieldsId = useId();
@@ -96,7 +98,7 @@ export function HostingCiStartRun({
             {tr('Inputs (optional)', 'Inputs (optional)')}
           </summary>
           <label htmlFor={`${fieldsId}-inputs`}>
-            Inputs (JSON)
+            {uiText('Inputs (JSON)')}
             <TextField
               as="textarea"
               id={`${fieldsId}-inputs`}

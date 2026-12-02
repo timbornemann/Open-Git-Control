@@ -1,6 +1,8 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useEffect, useRef, useState } from 'react';
 import { DialogFrame } from '@/components/DialogFrame';
-import { useI18n } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
 import type { CommitMessageEditInspection, CommitMessageEditPhase, CommitMessageEditResult } from '@/shared/ipc/commitMessageEdit';
 import { commitEditBlockText, commitEditErrorText, commitEditPhaseText } from './commitMessageEditText';
@@ -8,6 +10,7 @@ import { commitEditBlockText, commitEditErrorText, commitEditPhaseText } from '.
 type Props = { repoPath: string; commitHash: string; onClose: () => void; onSaved: (result: CommitMessageEditResult) => void };
 
 export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved }: Props) {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   const [inspection, setInspection] = useState<CommitMessageEditInspection | null>(null);
   const [title, setTitle] = useState('');
@@ -137,7 +140,7 @@ export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved
           <dl className="dialog-context-list" data-tutorial="reword-context">
             <dt>{tr('Branch', 'Branch')}</dt>
             <dd data-tutorial="reword-branch">{inspection.expectedBranch.replace(/^refs\/heads\//, '') || '—'}</dd>
-            <dt>Commit</dt>
+            <dt>{uiText('Commit')}</dt>
             <dd data-tutorial="reword-commit">{commitHash.slice(0, 12)}</dd>
             <dt>{tr('Folgecommits', 'Following commits')}</dt>
             <dd data-tutorial="reword-following">{inspection.commitCount ? inspection.commitCount - 1 : '—'}</dd>
@@ -174,9 +177,13 @@ export function CommitMessageEditDialog({ repoPath, commitHash, onClose, onSaved
           </p>
           {inspection.signedCommitCount > 0 && (
             <p className="dialog-impact" style={{ color: 'var(--status-warning)' }}>
-              {tr(
-                `${inspection.signedCommitCount} ${inspection.signedCommitCount === 1 ? 'Signatur kann' : 'Signaturen können'} nicht übernommen werden. Neue Commits werden entsprechend deiner Git-Signierkonfiguration signiert.`,
-                `${inspection.signedCommitCount} ${inspection.signedCommitCount === 1 ? 'signature' : 'signatures'} cannot be preserved. New commits follow your Git signing configuration.`,
+              {formatTranslated(
+                tr,
+                '{0} {2} nicht übernommen werden. Neue Commits werden entsprechend deiner Git-Signierkonfiguration signiert.',
+                '{0} {1} cannot be preserved. New commits follow your Git signing configuration.',
+                inspection.signedCommitCount,
+                inspection.signedCommitCount === 1 ? 'signature' : 'signatures',
+                inspection.signedCommitCount === 1 ? 'Signatur kann' : 'Signaturen können',
               )}
             </p>
           )}

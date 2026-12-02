@@ -1,3 +1,4 @@
+import type { AppLanguage } from '../../src/shared/appLanguage';
 import type { AppSettings } from '../settings';
 import type { AiProviderClient } from './AiProviderClient';
 import type { GeneratedReleaseNotes, ReleaseCommitInput, ReleaseVersionBump } from './aiServiceTypes';
@@ -12,7 +13,7 @@ type GenerateReleaseNotesParams = {
   lastReleaseTag?: string | null;
   commits: ReleaseCommitInput[];
   repositoryHtmlUrl?: string | null;
-  language: 'de' | 'en';
+  language: AppLanguage;
   versionBump: ReleaseVersionBump;
   hints?: string[];
   projectInstructions?: string;
@@ -33,9 +34,11 @@ export async function generateReleaseNotes(
       markdown: buildOfflineReleaseNotesMarkdown(params),
       source: 'fallback',
       warning:
-        params.language === 'en'
-          ? 'No commits were available; deterministic release notes were generated.'
-          : 'Es waren keine Commits verfuegbar; deterministische Release Notes wurden erstellt.',
+        params.language === 'zh-CN'
+          ? '没有可用的提交，已使用本地模板生成发行说明。'
+          : params.language === 'en'
+            ? 'No commits were available; deterministic release notes were generated.'
+            : 'Es waren keine Commits verfuegbar; deterministische Release Notes wurden erstellt.',
     };
   }
 
@@ -54,9 +57,10 @@ export async function generateReleaseNotes(
     'Include a Breaking Changes section only for explicit incompatible changes supported by the commits. Otherwise omit the entire section; never output None, Keine, N/A or an empty heading.',
   ].join(' ');
 
-  const languageInstruction = params.language === 'en' ? 'Write in English.' : 'Write in German.';
+  const languageInstruction =
+    params.language === 'zh-CN' ? 'Write in Simplified Chinese.' : params.language === 'en' ? 'Write in English.' : 'Write in German.';
   const releaseTypeInstruction =
-    params.language === 'en'
+    params.language !== 'de'
       ? `Explicitly call this a ${releaseTypeLabel.toLowerCase()} release in the opening summary.`
       : `Bezeichne dies in der Einleitung ausdruecklich als ${releaseTypeLabel} Release.`;
   const majorReleaseInstruction =
@@ -103,8 +107,10 @@ export async function generateReleaseNotes(
     markdown: buildOfflineReleaseNotesMarkdown(params),
     source: 'fallback',
     warning:
-      params.language === 'en'
-        ? `AI generation failed; deterministic release notes were generated instead. ${providerFailure}`
-        : `KI-Generierung fehlgeschlagen; stattdessen wurden deterministische Release Notes erstellt. ${providerFailure}`,
+      params.language === 'zh-CN'
+        ? `AI 生成失败，已使用本地模板生成发行说明。${providerFailure}`
+        : params.language === 'en'
+          ? `AI generation failed; deterministic release notes were generated instead. ${providerFailure}`
+          : `KI-Generierung fehlgeschlagen; stattdessen wurden deterministische Release Notes erstellt. ${providerFailure}`,
   };
 }

@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, FolderGit2, FolderOpen, Loader2, Pin, PinOff, Search, X } from 'lucide-react';
 import type { RepoSortByDto } from '@/types/appDtos';
@@ -256,7 +257,7 @@ export const RepoList: React.FC<Props> = ({
 
             {openRepos.length > 0 && filteredRepos.length === 0 && (
               <div style={{ padding: '10px 8px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.78rem' }}>
-                {tr(`Keine Treffer f\u00fcr "${query}".`, `No matches for "${query}".`)}
+                {formatTranslated(tr, 'Keine Treffer für "{0}".', 'No matches for "{0}".', query)}
               </div>
             )}
 

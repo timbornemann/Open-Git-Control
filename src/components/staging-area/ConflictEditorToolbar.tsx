@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { Button, cx } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import type { ConflictEditorState, ConflictResolutionChoice } from './types';
@@ -33,9 +34,14 @@ export const ConflictEditorToolbar = ({
         <div className="conflict-editor-meta-row">
           <span className={cx('conflict-editor-state-badge', conflictBlocksCount > 0 && 'conflict-editor-state-badge--unresolved')}>
             {conflictBlocksCount > 0
-              ? tr(
-                  `${conflictBlocksCount} ungeloeste${conflictBlocksCount === 1 ? 'r' : ''} Block${conflictBlocksCount === 1 ? '' : 'e'}`,
-                  `${conflictBlocksCount} unresolved block${conflictBlocksCount === 1 ? '' : 's'}`,
+              ? formatTranslated(
+                  tr,
+                  '{0} ungeloeste{2} Block{3}',
+                  '{0} unresolved block{1}',
+                  conflictBlocksCount,
+                  conflictBlocksCount === 1 ? '' : 's',
+                  conflictBlocksCount === 1 ? 'r' : '',
+                  conflictBlocksCount === 1 ? '' : 'e',
                 )
               : t('generated.components.staging_area.conflictresolverpanel.ready_to_save_cfc68801')}
           </span>

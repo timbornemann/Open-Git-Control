@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { GitMerge } from 'lucide-react';
 import { VirtualList } from '@/components/VirtualList';
 import { cx } from '@/components/ui';
@@ -31,7 +32,7 @@ const ConflictFileMeta = ({
     <>
       {getConflictLabelForCode(code, t)}
       {blocksForFile > 0
-        ? tr(` - ${blocksForFile} Block${blocksForFile !== 1 ? 'e' : ''}`, ` - ${blocksForFile} block${blocksForFile !== 1 ? 's' : ''}`)
+        ? formatTranslated(tr, ' - {0} Block{2}', ' - {0} block{1}', blocksForFile, blocksForFile !== 1 ? 's' : '', blocksForFile !== 1 ? 'e' : '')
         : isConflictBlockCountPending
           ? ' - ...'
           : ''}

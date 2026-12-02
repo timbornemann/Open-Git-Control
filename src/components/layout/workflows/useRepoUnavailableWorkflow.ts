@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useEffect, useLayoutEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
@@ -85,16 +86,28 @@ export const useRepoUnavailableWorkflow = ({
             await handleCloseRepo(repoPath);
             setGitActionToast({
               msg: plannerCleanupError
-                ? tr(
-                    `Repository entfernt, aber Planungsdaten konnten nicht geloescht werden: ${plannerCleanupError}`,
-                    `Repository was removed, but planning data could not be deleted: ${plannerCleanupError}`,
+                ? formatTranslated(
+                    tr,
+                    'Repository entfernt, aber Planungsdaten konnten nicht geloescht werden: {0}',
+                    'Repository was removed, but planning data could not be deleted: {0}',
+                    plannerCleanupError,
                   )
                 : deletedPlanningItems > 0
-                  ? tr(
-                      `Repository und ${deletedPlanningItems} Planungseintrag${deletedPlanningItems === 1 ? '' : 'e'} entfernt: ${repoName}`,
-                      `Repository and ${deletedPlanningItems} planning item${deletedPlanningItems === 1 ? '' : 's'} removed: ${repoName}`,
+                  ? formatTranslated(
+                      tr,
+                      'Repository und {0} Planungseintrag{3} entfernt: {2}',
+                      'Repository and {0} planning item{1} removed: {2}',
+                      deletedPlanningItems,
+                      deletedPlanningItems === 1 ? '' : 's',
+                      repoName,
+                      deletedPlanningItems === 1 ? '' : 'e',
                     )
-                  : tr(`Repository nicht mehr verfuegbar und entfernt: ${repoName}`, `Repository is no longer available and was removed: ${repoName}`),
+                  : formatTranslated(
+                      tr,
+                      'Repository nicht mehr verfuegbar und entfernt: {0}',
+                      'Repository is no longer available and was removed: {0}',
+                      repoName,
+                    ),
               isError: Boolean(plannerCleanupError),
             });
           } finally {
@@ -120,14 +133,19 @@ export const useRepoUnavailableWorkflow = ({
           if (restored) {
             if (handlingRef.current === repoPath) handlingRef.current = null;
             setPlannerRefreshSignal((value) => value + 1);
-            setGitActionToast({ msg: tr(`Repository wieder verfügbar: ${repoName}`, `Repository is available again: ${repoName}`), isError: false });
+            setGitActionToast({
+              msg: formatTranslated(tr, 'Repository wieder verfügbar: {0}', 'Repository is available again: {0}', repoName),
+              isError: false,
+            });
           } else if (isCurrent()) showRecovery();
         } catch (error) {
           if (!isCurrent()) return;
           setGitActionToast({
-            msg: tr(
-              `Repository konnte nicht geöffnet werden: ${String(error instanceof Error ? error.message : error)}`,
-              `Could not reopen repository: ${String(error instanceof Error ? error.message : error)}`,
+            msg: formatTranslated(
+              tr,
+              'Repository konnte nicht geöffnet werden: {0}',
+              'Could not reopen repository: {0}',
+              String(error instanceof Error ? error.message : error),
             ),
             isError: true,
           });

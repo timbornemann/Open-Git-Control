@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useAppPreloading } from './data/useAppPreloading';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppSidebar } from './components/layout/AppSidebar';
@@ -5,8 +6,7 @@ import { MainView } from './components/layout/MainView';
 import { OverlayManager } from './components/layout/OverlayManager';
 import { useAppState } from './components/layout/useAppState';
 import type { SettingsTabId } from './app/state/contracts';
-import { I18nProvider } from './i18n';
-import { translateFromCatalog, type TranslationVariables } from './i18nCore';
+import { I18nProvider, useLanguageTranslations } from './i18n';
 import { useGlobalKeyboardShortcuts } from './hooks/useGlobalKeyboardShortcuts';
 import { useRepoSwitcherKeyboard } from './hooks/useRepoSwitcherKeyboard';
 import { useResizableSidebar } from './hooks/useResizableSidebar';
@@ -29,11 +29,7 @@ const App: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const welcome = useTutorialWelcome();
   const state = useAppState();
   useAppPreloading(state.activeRepo, state.openRepos, state.activeTab, state.settings.showSecondaryHistory);
-  const tr = useCallback((deText: string, enText: string) => (state.settings.language === 'en' ? enText : deText), [state.settings.language]);
-  const t = useCallback(
-    (key: string, variables?: TranslationVariables) => translateFromCatalog(state.settings.language, key, variables),
-    [state.settings.language],
-  );
+  const { t, tr } = useLanguageTranslations(state.settings.language);
   const [settingsTab, setSettingsTab] = useState<SettingsTabId>('general');
   const showTutorialError = state.setGitActionToast;
   useEffect(
@@ -67,7 +63,7 @@ const App: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
       if (isSidebarCollapsed) handleToggleSidebar();
     },
   });
-  const paletteCommands = useAppPaletteCommands({ state, t, repositoryActions });
+  const paletteCommands = useAppPaletteCommands({ state, t, tr, repositoryActions });
 
   useGlobalKeyboardShortcuts({
     setActiveTab: state.setActiveTab,
@@ -113,7 +109,7 @@ const App: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
         void state.handleCheckoutRemoteBranch(branch);
         return;
       }
-      void state.runGitCommand(['checkout', branch], tr(`Ausgecheckt: ${branch}`, `Checked out: ${branch}`));
+      void state.runGitCommand(['checkout', branch], formatTranslated(tr, 'Ausgecheckt: {0}', 'Checked out: {0}', branch));
     },
     [state, tr],
   );

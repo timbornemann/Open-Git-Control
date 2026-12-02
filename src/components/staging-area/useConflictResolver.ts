@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ToastMessage } from '@/types/git';
 import { useI18n } from '@/i18n';
@@ -90,7 +91,10 @@ export const useConflictResolver = ({
         const result = await gitClient.readRepoFile(filePath, repoPath);
         if (!isCurrentRequest()) return;
         if (!result.success || typeof result.data !== 'string') {
-          setToast({ msg: result.error || tr(`Datei konnte nicht geladen werden: ${filePath}`, `Could not load file: ${filePath}`), isError: true });
+          setToast({
+            msg: result.error || formatTranslated(tr, 'Datei konnte nicht geladen werden: {0}', 'Could not load file: {0}', filePath),
+            isError: true,
+          });
           return;
         }
         const content = result.data;
@@ -101,7 +105,10 @@ export const useConflictResolver = ({
         setSelectedConflictBlockIndex(boundedIndex);
       } catch (error: any) {
         if (!isCurrentRequest()) return;
-        setToast({ msg: error?.message || tr(`Datei konnte nicht geladen werden: ${filePath}`, `Could not load file: ${filePath}`), isError: true });
+        setToast({
+          msg: error?.message || formatTranslated(tr, 'Datei konnte nicht geladen werden: {0}', 'Could not load file: {0}', filePath),
+          isError: true,
+        });
       } finally {
         if (isCurrentRequest()) setIsConflictEditorLoading(false);
       }
@@ -200,7 +207,7 @@ export const useConflictResolver = ({
             ? t('generated.components.staging_area.conflictresolverpanel.incoming_version_321cfa46')
             : t('generated.components.staging_area.useconflictresolver.both_sides_a40e890e');
       setToast({
-        msg: tr(`${selectedLabel} fuer Block ${blockIndex + 1} uebernommen.`, `Applied ${selectedLabel} for block ${blockIndex + 1}.`),
+        msg: formatTranslated(tr, '{0} fuer Block {1} uebernommen.', 'Applied {0} for block {1}.', selectedLabel, blockIndex + 1),
         isError: false,
       });
     },
@@ -228,7 +235,10 @@ export const useConflictResolver = ({
           : choice === 'theirs'
             ? t('generated.components.staging_area.conflictresolverpanel.incoming_version_321cfa46')
             : t('generated.components.staging_area.useconflictresolver.both_sides_a40e890e');
-      setToast({ msg: tr(`${selectedLabel} fuer alle Konfliktbloecke uebernommen.`, `Applied ${selectedLabel} for all conflict blocks.`), isError: false });
+      setToast({
+        msg: formatTranslated(tr, '{0} fuer alle Konfliktbloecke uebernommen.', 'Applied {0} for all conflict blocks.', selectedLabel),
+        isError: false,
+      });
     },
     [conflictEditor, setToast, t, tr],
   );
@@ -244,7 +254,7 @@ export const useConflictResolver = ({
         // Accept the deletion side of a modify/delete conflict (`git rm`).
         const didResolve = await git(
           ['conflictTakeDeleted', filePath],
-          tr(`Geloeschte Seite fuer ${basename(filePath)} uebernommen`, `Took deleted side for ${basename(filePath)}`),
+          formatTranslated(tr, 'Geloeschte Seite fuer {0} uebernommen', 'Took deleted side for {0}', basename(filePath)),
         );
         if (
           !didResolve ||
@@ -313,8 +323,8 @@ export const useConflictResolver = ({
         setConflictEditor((prev) => (prev?.filePath === targetPath ? { ...prev, isSaving: false } : prev));
         setToast({
           msg: markResolvedAfterSave
-            ? tr(`${basename(targetPath)} gespeichert + geloest`, `Saved ${basename(targetPath)} + resolved`)
-            : tr(`${basename(targetPath)} gespeichert`, `Saved ${basename(targetPath)}`),
+            ? formatTranslated(tr, '{0} gespeichert + geloest', 'Saved {0} + resolved', basename(targetPath))
+            : formatTranslated(tr, '{0} gespeichert', 'Saved {0}', basename(targetPath)),
           isError: false,
         });
         if (onRepoChanged) onRepoChanged();

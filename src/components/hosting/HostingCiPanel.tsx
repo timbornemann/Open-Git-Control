@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { Loader2, Play, RefreshCw, Workflow } from 'lucide-react';
@@ -232,7 +233,7 @@ export function HostingCiPanel({
             void detailTask.run(
               () => hostingClient.request('downloadArtifact', { repository: repository.ref, runId: run.id, artifactId }),
               (saved) => {
-                if (saved) onToast(tr(`Artefakt gespeichert: ${saved.path}`, `Artifact saved: ${saved.path}`), false);
+                if (saved) onToast(formatTranslated(tr, 'Artefakt gespeichert: {0}', 'Artifact saved: {0}', saved.path), false);
               },
             )
           }

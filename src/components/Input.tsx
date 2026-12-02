@@ -1,4 +1,5 @@
-﻿import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+﻿import { formatTranslated } from '@/shared/formatTranslated';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { DialogContextItem, InputDialogField } from '@/app/state/contracts';
 import { DialogFrame } from './DialogFrame';
 import { FolderTreeSelect } from './FolderTreeSelect';
@@ -58,7 +59,7 @@ export const Input: React.FC<InputProps> = ({
       if (field.visible && !field.visible(values)) continue;
       const value = values[field.id] ?? '';
       if (field.required && !value.trim()) {
-        return tr(`Bitte "${field.label}" ausfüllen.`, `Please fill "${field.label}".`);
+        return formatTranslated(tr, 'Bitte "{0}" ausfüllen.', 'Please fill "{0}".', field.label);
       }
       if (field.validate) {
         const customError = field.validate(value, values);

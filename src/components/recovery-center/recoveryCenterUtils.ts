@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import type { AppSettingsDto } from '@/types/appDtos';
 import type { GitReflogEntryDto } from '@/types/git';
 import { formatDateTime } from '@/utils/dateTime';
@@ -97,11 +98,11 @@ export const getRecoveryActionLabel = (entry: GitReflogEntryDto, tr: TranslateFn
 export const getRecoveryDescription = (entry: GitReflogEntryDto, tr: TranslateFn): string => {
   const description = getRecoverySubjectParts(entry.subject).description;
   const kind = getRecoveryEntryKind(entry);
-  if (kind === 'backup') return tr(`Originaler Commit auf ${description}`, `Original commit on ${description}`);
+  if (kind === 'backup') return formatTranslated(tr, 'Originaler Commit auf {0}', 'Original commit on {0}', description);
   const checkout = kind === 'checkout' && /^moving from (.+) to (.+)$/.exec(description);
-  if (checkout) return tr(`Von ${checkout[1]} zu ${checkout[2]}`, `From ${checkout[1]} to ${checkout[2]}`);
+  if (checkout) return formatTranslated(tr, 'Von {0} zu {1}', 'From {0} to {1}', checkout[1], checkout[2]);
   const reset = kind === 'reset' && /^moving to (.+)$/.exec(description);
-  if (reset) return tr(`Zurückgesetzt auf ${reset[1]}`, `Reset to ${reset[1]}`);
+  if (reset) return formatTranslated(tr, 'Zurückgesetzt auf {0}', 'Reset to {0}', reset[1]);
   return description;
 };
 

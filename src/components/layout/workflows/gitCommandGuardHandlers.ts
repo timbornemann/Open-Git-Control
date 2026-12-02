@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { requestSecretScanAllowlistEditor } from '@/components/repository-security/secretScanAllowlistNavigation';
 import { freshRead } from '@/data/clientCache';
 import { gitClient } from '@/services/gitClient';
@@ -88,20 +89,30 @@ export const openRemoteAheadDirtyStateGuard = async (request: GitCommandGuardReq
         isPushGuard ? 'Push jetzt wahrscheinlich blockiert' : 'Pull in diesem Zustand riskant',
         isPushGuard ? 'Push is likely blocked in this state' : 'Pull is risky in this state',
       ),
-      message: tr(
+      message: formatTranslated(
+        tr,
         isPushGuard
-          ? `Remote ist ${behindCount} Commit${behindCount === 1 ? '' : 's'} voraus und es gibt lokale uncommitted Aenderungen. Ein normaler Push wird so oft mit "non-fast-forward" abgelehnt.`
-          : `Remote ist ${behindCount} Commit${behindCount === 1 ? '' : 's'} voraus und es gibt lokale uncommitted Aenderungen. Pull kann so fehlschlagen oder Konflikte erzeugen.`,
+          ? 'Remote ist {0} Commit{1} voraus und es gibt lokale uncommitted Aenderungen. Ein normaler Push wird so oft mit "non-fast-forward" abgelehnt.'
+          : 'Remote ist {0} Commit{1} voraus und es gibt lokale uncommitted Aenderungen. Pull kann so fehlschlagen oder Konflikte erzeugen.',
         isPushGuard
-          ? `Remote is ahead by ${behindCount} commit${behindCount === 1 ? '' : 's'} and local changes are still uncommitted. A regular push is often rejected with a non-fast-forward error.`
-          : `Remote is ahead by ${behindCount} commit${behindCount === 1 ? '' : 's'} and local changes are still uncommitted. Pull may fail or create conflicts in this state.`,
+          ? 'Remote is ahead by {0} commit{1} and local changes are still uncommitted. A regular push is often rejected with a non-fast-forward error.'
+          : 'Remote is ahead by {0} commit{1} and local changes are still uncommitted. Pull may fail or create conflicts in this state.',
+        behindCount,
+        behindCount === 1 ? '' : 's',
       ),
       contextItems: [
         { label: t('generated.components.commit_graph.commitgraph.command_26cfbea8'), value: commandLabel(args) },
         { label: t('generated.components.layout.workflows.usegitcommandguardworkflow.remote_ahead_040a92ca'), value: String(behindCount) },
         {
           label: t('generated.components.layout.workflows.usegitcommandguardworkflow.local_changes_fc4435ff'),
-          value: tr(`${changedFiles} Datei${changedFiles === 1 ? '' : 'en'} uncommitted`, `${changedFiles} file${changedFiles === 1 ? '' : 's'} uncommitted`),
+          value: formatTranslated(
+            tr,
+            '{0} Datei{2} uncommitted',
+            '{0} file{1} uncommitted',
+            changedFiles,
+            changedFiles === 1 ? '' : 's',
+            changedFiles === 1 ? '' : 'en',
+          ),
         },
       ],
       irreversible: false,
@@ -139,7 +150,7 @@ export const openDirtyWorktreeGuard = async (request: GitCommandGuardRequest, ru
     setConfirmDialog({
       variant: 'danger',
       title: t('generated.components.layout.workflows.usegitcommandguardworkflow.uncommitted_changes_detected_833713ea'),
-      message: tr(`Vor "git ${args.join(' ')}" wurden lokale Aenderungen gefunden.`, `Local changes were found before "git ${args.join(' ')}".`),
+      message: formatTranslated(tr, 'Vor "git {0}" wurden lokale Aenderungen gefunden.', 'Local changes were found before "git {0}".', args.join(' ')),
       contextItems: [
         { label: t('generated.components.commit_graph.commitgraph.command_26cfbea8'), value: commandLabel(args) },
         {
@@ -191,7 +202,7 @@ export const runSecretScanGuard = async (request: GitCommandGuardRequest, runtim
     if (findings.length === 0) return false;
 
     const contextItems = findings.slice(0, 8).map((finding, index) => ({
-      label: tr(`Treffer ${index + 1}`, `Finding ${index + 1}`),
+      label: formatTranslated(tr, 'Treffer {0}', 'Finding {0}', index + 1),
       value: `${finding.filePath}:${finding.lineNumber}  ${finding.contextLine}`,
     }));
 
@@ -216,9 +227,11 @@ export const runSecretScanGuard = async (request: GitCommandGuardRequest, runtim
     setConfirmDialog({
       variant: 'danger',
       title: t('generated.components.layout.workflows.usegitcommandguardworkflow.potential_secrets_detected_before_push_deeb3751'),
-      message: tr(
-        `${findings.length} moegliche Secret-Treffer wurden in den zu veroeffentlichenden Aenderungen gefunden.`,
-        `${findings.length} potential secret hit(s) were found in changes that would be published.`,
+      message: formatTranslated(
+        tr,
+        '{0} moegliche Secret-Treffer wurden in den zu veroeffentlichenden Aenderungen gefunden.',
+        '{0} potential secret hit(s) were found in changes that would be published.',
+        findings.length,
       ),
       contextItems,
       irreversible: true,

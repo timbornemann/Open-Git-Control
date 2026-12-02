@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import type { ReactNode } from 'react';
 import { AlertTriangle, ListFilter, LockKeyhole, RefreshCw, ShieldAlert, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -36,9 +37,16 @@ export function PushSecretScanReview({
         <ShieldAlert size={25} aria-hidden="true" />
         <div>
           <h4>
-            {tr(
-              `${scan.findings.length} ${scan.findings.length === 1 ? 'mögliches Secret' : 'mögliche Secrets'} in ${fileCount} ${fileCount === 1 ? 'Datei' : 'Dateien'}`,
-              `${scan.findings.length} possible ${scan.findings.length === 1 ? 'secret' : 'secrets'} in ${fileCount} ${fileCount === 1 ? 'file' : 'files'}`,
+            {formatTranslated(
+              tr,
+              '{0} {4} in {2} {5}',
+              '{0} possible {1} in {2} {3}',
+              scan.findings.length,
+              scan.findings.length === 1 ? 'secret' : 'secrets',
+              fileCount,
+              fileCount === 1 ? 'file' : 'files',
+              scan.findings.length === 1 ? 'mögliches Secret' : 'mögliche Secrets',
+              fileCount === 1 ? 'Datei' : 'Dateien',
             )}
           </h4>
           <p>
@@ -101,9 +109,15 @@ export function PushSecretScanReview({
             <div className="push-secret-review__choice-buttons">
               {allowlistAndRescan && (
                 <Button disabled={blocked} onClick={allowlistAndRescan}>
-                  {tr(
-                    `${fileCount} ${fileCount === 1 ? 'Datei' : 'Dateien'} ausnehmen & ${force ? 'prüfen' : 'pushen'}`,
-                    `Allowlist ${fileCount} ${fileCount === 1 ? 'file' : 'files'} & ${force ? 'recheck' : 'push'}`,
+                  {formatTranslated(
+                    tr,
+                    '{0} {3} ausnehmen & {4}',
+                    'Allowlist {0} {1} & {2}',
+                    fileCount,
+                    fileCount === 1 ? 'file' : 'files',
+                    force ? tr('prüfen', 'recheck') : tr('pushen', 'push'),
+                    fileCount === 1 ? 'Datei' : 'Dateien',
+                    force ? 'prüfen' : 'pushen',
                   )}
                 </Button>
               )}

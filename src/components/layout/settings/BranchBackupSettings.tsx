@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FolderOpen, HardDrive, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -107,7 +108,11 @@ export function BranchBackupSettings() {
       () => branchBackupClient.remove(selection),
       (count) => {
         if (count)
-          setNotice(count === 1 ? tr('Eine Sicherung gelöscht.', 'One backup deleted.') : tr(`${count} Sicherungen gelöscht.`, `${count} backups deleted.`));
+          setNotice(
+            count === 1
+              ? tr('Eine Sicherung gelöscht.', 'One backup deleted.')
+              : formatTranslated(tr, '{0} Sicherungen gelöscht.', '{0} backups deleted.', count),
+          );
       },
     );
 
@@ -194,9 +199,12 @@ export function BranchBackupSettings() {
               </Button>
             </div>
             <span className="storage-hint">
-              {tr(
-                `${selected} von ${registered.length} für automatische Sicherung ausgewählt`,
-                `${selected} of ${registered.length} selected for automatic backup`,
+              {formatTranslated(
+                tr,
+                '{0} von {1} für automatische Sicherung ausgewählt',
+                '{0} of {1} selected for automatic backup',
+                selected,
+                registered.length,
               )}
             </span>
           </div>
@@ -251,8 +259,8 @@ function RepositoryBackupRow({
   onBackup: () => void;
   onRemove: (versionId?: string) => void;
 }) {
-  const { tr, language } = useI18n();
-  const date = (value: number) => new Date(value).toLocaleString(language === 'de' ? 'de-DE' : 'en-US');
+  const { tr, locale } = useI18n();
+  const date = (value: number) => new Date(value).toLocaleString(locale);
   const name = repo.repoPath ? repoName(repo.repoPath) : tr('Unbekanntes Repository', 'Unknown repository');
   const count = repo.versions.length;
   const size = formatStorageBytes(repo.versions.reduce((sum, version) => sum + version.bytes, 0));
@@ -321,5 +329,6 @@ function RepositoryBackupRow({
   );
 }
 
-const versionCount = (count: number, tr: TranslateFn) => (count === 1 ? tr('1 Version', '1 version') : tr(`${count} Versionen`, `${count} versions`));
+const versionCount = (count: number, tr: TranslateFn) =>
+  count === 1 ? tr('1 Version', '1 version') : formatTranslated(tr, '{0} Versionen', '{0} versions', count);
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));

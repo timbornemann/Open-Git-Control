@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import React from 'react';
 import { useRepositoryContext, useUIContext } from '@/contexts/AppStateContext';
 import { useI18n } from '@/i18n';
@@ -180,7 +181,7 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
             : noticeAction === 'removed'
               ? tr('LICENSE wurde aktualisiert und NOTICE entfernt.', 'LICENSE was updated and NOTICE removed.')
               : existingLicenseAtWrite
-                ? tr(`${existingLicenseAtWrite} wurde ersetzt.`, `${existingLicenseAtWrite} was replaced.`)
+                ? formatTranslated(tr, '{0} wurde ersetzt.', '{0} was replaced.', existingLicenseAtWrite)
                 : tr('LICENSE wurde hinzugefuegt.', 'LICENSE was added.'),
         false,
       );
@@ -200,9 +201,11 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
       setConfirmDialog({
         variant: 'confirm',
         title: tr('Lizenz ersetzen?', 'Replace license?'),
-        message: tr(
-          `${existingLicenseFile} ist bereits vorhanden. Die gewaehlte Lizenzvorlage ersetzt ihren gesamten Inhalt.`,
-          `${existingLicenseFile} already exists. The selected license template will replace its entire content.`,
+        message: formatTranslated(
+          tr,
+          '{0} ist bereits vorhanden. Die gewaehlte Lizenzvorlage ersetzt ihren gesamten Inhalt.',
+          '{0} already exists. The selected license template will replace its entire content.',
+          existingLicenseFile,
         ),
         contextItems: [
           { label: tr('Datei', 'File'), value: existingLicenseFile },
@@ -211,14 +214,14 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
             ? [
                 {
                   label: tr('Anwendungsnachweis', 'Application notice'),
-                  value: existingNoticeFile ? tr(`${existingNoticeFile} wird aktualisiert`, `${existingNoticeFile} will be updated`) : 'NOTICE',
+                  value: existingNoticeFile ? formatTranslated(tr, '{0} wird aktualisiert', '{0} will be updated', existingNoticeFile) : 'NOTICE',
                 },
               ]
             : existingNoticeFile
               ? [
                   {
                     label: tr('Alter Anwendungsnachweis', 'Old application notice'),
-                    value: tr(`${existingNoticeFile} wird entfernt`, `${existingNoticeFile} will be removed`),
+                    value: formatTranslated(tr, '{0} wird entfernt', '{0} will be removed', existingNoticeFile),
                   },
                 ]
               : []),
@@ -246,7 +249,7 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
   const summary = loading
     ? tr('Lizenz wird geprueft...', 'Checking license...')
     : existingLicenseFile
-      ? tr(`Vorhanden: ${existingLicenseFile}`, `Present: ${existingLicenseFile}`)
+      ? formatTranslated(tr, 'Vorhanden: {0}', 'Present: {0}', existingLicenseFile)
       : tr('Keine Lizenzdatei', 'No license file');
 
   return (
@@ -314,9 +317,11 @@ export const RepositoryLicensePanel: React.FC<RepositoryLicensePanelProps> = ({ 
           {requiresApplicationNotice && (
             <div className="repo-license-help">
               {existingNoticeFile
-                ? tr(
-                    `${existingNoticeFile} wird mit dem Rechteinhaber aktualisiert; LICENSE bleibt der unveraenderte Originaltext.`,
-                    `${existingNoticeFile} will be updated with the copyright holder; LICENSE remains the unmodified original text.`,
+                ? formatTranslated(
+                    tr,
+                    '{0} wird mit dem Rechteinhaber aktualisiert; LICENSE bleibt der unveraenderte Originaltext.',
+                    '{0} will be updated with the copyright holder; LICENSE remains the unmodified original text.',
+                    existingNoticeFile,
                   )
                 : tr(
                     'Erstellt zusaetzlich NOTICE mit dem ausgefuellten Anwendungsnachweis; LICENSE bleibt der unveraenderte Originaltext.',

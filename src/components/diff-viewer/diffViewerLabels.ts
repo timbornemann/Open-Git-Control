@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import type { DiffRequest } from '@/types/diff';
 import type { CatalogTranslateFn } from '@/i18n';
 import { toShortHash } from './diffViewerConstants';
@@ -23,26 +24,26 @@ export const formatBlameDate = (dateStr: string, t: CatalogTranslateFn, tr: Tran
   }
   if (absMs < hour) {
     const mins = Math.max(1, Math.round(absMs / minute));
-    return tr(`${mins} Min.`, `${mins} m.`);
+    return formatTranslated(tr, '{0} Min.', '{0} m.', mins);
   }
   if (absMs < day) {
     const hrs = Math.max(1, Math.round(absMs / hour));
-    return tr(`${hrs} Std.`, `${hrs} h.`);
+    return formatTranslated(tr, '{0} Std.', '{0} h.', hrs);
   }
   if (absMs < month) {
     const days = Math.max(1, Math.round(absMs / day));
-    return tr(`${days} T.`, `${days} d.`);
+    return formatTranslated(tr, '{0} T.', '{0} d.', days);
   }
   if (absMs < year) {
     const mos = Math.max(1, Math.round(absMs / month));
-    return tr(`${mos} Mon.`, `${mos} mo.`);
+    return formatTranslated(tr, '{0} Mon.', '{0} mo.', mos);
   }
   const yrs = Math.max(1, Math.round(absMs / year));
-  return tr(`${yrs} J.`, `${yrs} y.`);
+  return formatTranslated(tr, '{0} J.', '{0} y.', yrs);
 };
 
 export const readableSourceLabel = (request: DiffRequest, t: CatalogTranslateFn, tr: TranslateFn): string => {
   if (request.source === 'staged') return t('diffViewer.labels.stagingArea');
   if (request.source === 'unstaged') return t('diffViewer.labels.workingTree');
-  return tr(`Commit ${toShortHash(request.commitHash)}`, `Commit ${toShortHash(request.commitHash)}`);
+  return formatTranslated(tr, 'Commit {0}', 'Commit {0}', toShortHash(request.commitHash));
 };

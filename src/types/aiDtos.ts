@@ -1,3 +1,4 @@
+import type { AppLanguage } from '../shared/appLanguage';
 import type { SecretScanProgressDto } from './secretScan';
 import type { RemoteTransferProgressDto } from './remoteTransferProgress';
 import type { BranchChangeProgress } from '../shared/ipc/branchChange';
@@ -7,7 +8,7 @@ export type GitJobPhaseDto = 'snapshot' | 'context' | 'grouping' | 'validating' 
 
 export type AiProviderDto = 'ollama' | 'gemini' | 'openai';
 export type AiCommitMessageStyleDto = 'conventional' | 'plain' | 'detailed';
-export type AiCommitMessageLanguageDto = 'auto' | 'de' | 'en';
+export type AiCommitMessageLanguageDto = 'auto' | AppLanguage;
 export type AiAutoCommitModeDto = 'normal' | 'retry' | 'fallback';
 
 export interface GitJobEventDto {

@@ -1,3 +1,4 @@
+import { forLanguage } from '../../../src/shared/appLanguage';
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 import * as path from 'node:path';
 import type { GitService } from '../../GitService';
@@ -156,17 +157,22 @@ export function registerStorageMaintenanceHandlers(deps: {
       const release = repo ? beginCommitProtection(repo) : null;
       if (repo && !release) throw new Error('A protected operation is running.');
       try {
-        const german = readSettings().language === 'de';
+        const language = readSettings().language;
+        const tr = forLanguage(language);
         const result = await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender)!, {
           type: 'warning',
-          title: german ? 'Wiederherstellungssicherungen entfernen' : 'Remove recovery backups',
-          message: german
-            ? `${request.ids.length} ausgewählte Wiederherstellungssicherungen entfernen?`
-            : `Remove ${request.ids.length} selected recovery backups?`,
-          detail: german
-            ? 'Diese Rückkehrmöglichkeit entfällt. Git-Objekte werden nicht durch git gc gelöscht.'
-            : 'This recovery option will be lost. Git objects are not removed with git gc.',
-          buttons: german ? ['Abbrechen', 'Entfernen'] : ['Cancel', 'Remove'],
+          title: tr('Wiederherstellungssicherungen entfernen', 'Remove recovery backups', '移除恢复备份'),
+          message: tr(
+            `${request.ids.length} ausgewählte Wiederherstellungssicherungen entfernen?`,
+            `Remove ${request.ids.length} selected recovery backups?`,
+            `移除选中的 ${request.ids.length} 个恢复备份？`,
+          ),
+          detail: tr(
+            'Diese Rückkehrmöglichkeit entfällt. Git-Objekte werden nicht durch git gc gelöscht.',
+            'This recovery option will be lost. Git objects are not removed with git gc.',
+            '移除后将无法通过这些备份恢复。本操作不会运行 git gc 删除 Git 对象。',
+          ),
+          buttons: tr(['Abbrechen', 'Entfernen'], ['Cancel', 'Remove'], ['取消', '移除']),
           defaultId: 0,
           cancelId: 0,
         });

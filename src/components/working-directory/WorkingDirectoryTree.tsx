@@ -1,3 +1,4 @@
+import { useSourceText } from '@/hooks/useSourceText';
 import { usePreloadIntent } from '@/data/usePreloadIntent';
 import { peekResource } from '@/data/clientCache';
 import { readCurrentResource } from '@/data/readCurrentResource';
@@ -35,15 +36,16 @@ type Props = {
 };
 
 const WorkingDirectorySearchToggle: React.FC<{ visible: boolean; open: boolean; onToggle: () => void }> = ({ visible, open, onToggle }) => {
+  const uiText = useSourceText();
   if (!visible) return null;
   return (
     <button
       type="button"
       className={open ? 'working-tree-root__search working-tree-root__search--active' : 'working-tree-root__search'}
-      aria-label={open ? 'Close working directory search' : 'Search working directory'}
+      aria-label={open ? uiText('Close working directory search') : uiText('Search working directory')}
       data-tutorial="file-search-toggle"
       aria-pressed={open}
-      title={open ? 'Close search' : 'Search files'}
+      title={open ? uiText('Close search') : uiText('Search files')}
       onClick={(event) => {
         event.stopPropagation();
         onToggle();
@@ -78,6 +80,7 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
   onEntryInvalidated = () => {},
   onRepoChanged,
 }) => {
+  const uiText = useSourceText();
   const { setConfirmDialog, setInputDialog } = useUIContext();
   const setToast = useAppToastSetter();
   const openRepositoryPath = useOpenRepositoryPath();
@@ -145,7 +148,7 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
             return [];
           }
           loadedDirectoryPathsRef.current.delete(parentPath);
-          if (!options?.silent) setToast({ msg: result.error || 'Could not load working directory.', isError: true });
+          if (!options?.silent) setToast({ msg: result.error || uiText('Could not load working directory.'), isError: true });
           return [];
         }
         const entries = result.data || [];
@@ -155,7 +158,7 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
       } catch (error) {
         if (!isCurrent()) return [];
         loadedDirectoryPathsRef.current.delete(parentPath);
-        if (!options?.silent) setToast({ msg: error instanceof Error ? error.message : 'Could not load working directory.', isError: true });
+        if (!options?.silent) setToast({ msg: error instanceof Error ? error.message : uiText('Could not load working directory.'), isError: true });
         return [];
       } finally {
         if (isCurrent())
@@ -166,7 +169,7 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
           });
       }
     },
-    [removeDirectoryFromTreeCache, repoPath, setToast],
+    [removeDirectoryFromTreeCache, repoPath, setToast, uiText],
   );
 
   const refreshLoadedDirectories = useCallback(async () => {
@@ -222,7 +225,7 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
   ) => {
     const result = await action();
     if (!result.success) {
-      setToast({ msg: result.error || 'File operation failed.', isError: true });
+      setToast({ msg: result.error || uiText('File operation failed.'), isError: true });
       return false;
     }
     invalidatedEntries.forEach((entryPath) => {
@@ -260,21 +263,21 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
       );
       setConfirmDialog({
         variant: 'danger',
-        title: 'Replace existing entry?',
-        message: `"${targetPath}" already exists.`,
-        contextItems: [{ label: 'Target', value: targetPath }],
+        title: uiText('Replace existing entry?'),
+        message: uiText('"{0}" already exists.', targetPath),
+        contextItems: [{ label: uiText('Target'), value: targetPath }],
         irreversible: true,
         consequences: clipboard.cut
-          ? 'The existing file or folder will be replaced.'
-          : 'Replace the existing entry, or create a separately named copy instead.',
-        confirmLabel: 'Replace',
+          ? uiText('The existing file or folder will be replaced.')
+          : uiText('Replace the existing entry, or create a separately named copy instead.'),
+        confirmLabel: uiText('Replace'),
         onConfirm: async () => {
           if ((await execute(targetPath, true)) && clipboard.cut) setClipboard(null);
         },
         ...(clipboard.cut
           ? {}
           : {
-              secondaryActionLabel: 'Keep both',
+              secondaryActionLabel: uiText('Keep both'),
               secondaryActionVariant: 'default' as const,
               onSecondaryAction: async () => {
                 await execute(copyTargetPath, false);
@@ -288,19 +291,19 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
   };
   const rename = (entry: WorkingDirectoryEntryDto) =>
     setInputDialog({
-      title: 'Rename',
-      message: `Rename ${entry.name}`,
-      fields: [{ id: 'name', label: 'Name', defaultValue: entry.name, required: true }],
-      contextItems: [{ label: 'Path', value: entry.path }],
+      title: uiText('Rename'),
+      message: uiText('Rename {0}', entry.name),
+      fields: [{ id: 'name', label: uiText('Name'), defaultValue: entry.name, required: true }],
+      contextItems: [{ label: uiText('Path'), value: entry.path }],
       irreversible: false,
-      consequences: 'The repository working tree will change.',
-      confirmLabel: 'Rename',
+      consequences: uiText('The repository working tree will change.'),
+      confirmLabel: uiText('Rename'),
       onSubmit: async (values) => {
         const parent = entry.path.includes('/') ? entry.path.slice(0, entry.path.lastIndexOf('/')) : '';
         const target = parent ? `${parent}/${values.name}` : values.name;
         const exists = (entriesByParent[parent] || []).some((item) => item.path === target);
         if (exists) {
-          setToast({ msg: 'A file or folder with that name already exists.', isError: true });
+          setToast({ msg: uiText('A file or folder with that name already exists.'), isError: true });
           return;
         }
         await runMutation(() => gitClient.moveWorkingDirectoryEntry(entry.path, target, false, repoPath!), entry.kind === 'directory' ? [entry.path] : [], [
@@ -313,16 +316,18 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
     const isBatch = targets.length > 1;
     setConfirmDialog({
       variant: 'danger',
-      title: isBatch ? `Delete ${targets.length} entries permanently?` : 'Delete permanently?',
-      message: isBatch ? `Delete ${targets.length} selected entries from the working directory?` : `Delete "${targets[0].name}" from the working directory?`,
-      contextItems: isBatch ? [{ label: 'Selected entries', value: String(targets.length) }] : [{ label: 'Path', value: targets[0].path }],
+      title: isBatch ? uiText('Delete {0} entries permanently?', targets.length) : uiText('Delete permanently?'),
+      message: isBatch
+        ? uiText('Delete {0} selected entries from the working directory?', targets.length)
+        : uiText('Delete "{0}" from the working directory?', targets[0].name),
+      contextItems: isBatch ? [{ label: uiText('Selected entries'), value: String(targets.length) }] : [{ label: uiText('Path'), value: targets[0].path }],
       irreversible: true,
       consequences: isBatch
-        ? 'All selected files and folders will be deleted. Files inside selected folders are included.'
+        ? uiText('All selected files and folders will be deleted. Files inside selected folders are included.')
         : targets[0].kind === 'directory'
-          ? 'All files inside this folder will be deleted.'
-          : 'This file will be deleted.',
-      confirmLabel: isBatch ? 'Delete selected' : 'Delete',
+          ? uiText('All files inside this folder will be deleted.')
+          : uiText('This file will be deleted.'),
+      confirmLabel: isBatch ? uiText('Delete selected') : uiText('Delete'),
       onConfirm: async () => {
         await runMutation(
           async () => {
@@ -339,6 +344,7 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
     });
   };
   const toolActions = createWorkingDirectoryToolActions({
+    uiText,
     repoPath: repoPath || '',
     setConfirmDialog,
     setInputDialog,
@@ -383,31 +389,34 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
   };
   const createEntry = (folder: string, kind: 'file' | 'folder') =>
     setInputDialog({
-      title: kind === 'file' ? 'Add file' : 'Add folder',
-      message: folder ? `Create a new ${kind} in "${folder}".` : `Create a new ${kind} in the repository root.`,
+      title: kind === 'file' ? uiText('Add file') : uiText('Add folder'),
+      message: folder
+        ? uiText('Create a new {0} in "{1}".', uiText(kind === 'file' ? 'file' : 'folder'), folder)
+        : uiText('Create a new {0} in the repository root.', uiText(kind === 'file' ? 'file' : 'folder')),
       fields: [
         {
           id: 'name',
-          label: kind === 'file' ? 'File name' : 'Folder name',
-          helperText: kind === 'file' ? 'Include the file extension, for example "notes.md".' : 'Enter a single folder name.',
+          label: kind === 'file' ? uiText('File name') : uiText('Folder name'),
+          helperText: kind === 'file' ? uiText('Include the file extension, for example "notes.md".') : uiText('Enter a single folder name.'),
           required: true,
-          validate: (value) => (isEntryName(value) ? null : `Enter a ${kind} name, not a path.`),
+          validate: (value) => (isEntryName(value) ? null : uiText('Enter a {0} name, not a path.', uiText(kind === 'file' ? 'file' : 'folder'))),
         },
       ],
-      contextItems: [{ label: 'Folder', value: folder || 'Repository root' }],
+      contextItems: [{ label: uiText('Folder'), value: folder || uiText('Repository root') }],
       irreversible: false,
-      consequences: kind === 'file' ? 'An empty file will be added to the working directory.' : 'A folder will be added to the working directory.',
-      confirmLabel: kind === 'file' ? 'Add file' : 'Add folder',
+      consequences:
+        kind === 'file' ? uiText('An empty file will be added to the working directory.') : uiText('A folder will be added to the working directory.'),
+      confirmLabel: kind === 'file' ? uiText('Add file') : uiText('Add folder'),
       onSubmit: async (values) => {
         const name = values.name ?? '';
         if (!isEntryName(name)) {
-          setToast({ msg: `Enter a ${kind} name, not a path.`, isError: true });
+          setToast({ msg: uiText('Enter a {0} name, not a path.', uiText(kind === 'file' ? 'file' : 'folder')), isError: true });
           return;
         }
         const targetPath = folder ? `${folder}/${name}` : name;
         const exists = (entriesByParent[folder] || []).some((entry) => entry.path === targetPath);
         if (exists) {
-          setToast({ msg: 'A file or folder with that name already exists.', isError: true });
+          setToast({ msg: uiText('A file or folder with that name already exists.'), isError: true });
           return;
         }
         await runMutation(() =>
@@ -510,24 +519,24 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
         className={`working-tree-root${context?.entry.path === '' ? ' working-tree-root--context' : ''}`}
         onContextMenu={(event) => {
           event.preventDefault();
-          const entry = { path: '', name: 'Repository', kind: 'directory' } as const;
+          const entry = { path: '', name: uiText('Repository'), kind: 'directory' } as const;
           setContext({ entry, entries: [entry], x: event.clientX, y: event.clientY });
         }}
       >
         <FolderOpen className="working-tree-root__icon" size={16} strokeWidth={1.8} />
-        <span className="working-tree-root__label">{repoPath ? `${basename(repoPath)}/` : 'Repository/'}</span>
+        <span className="working-tree-root__label">{repoPath ? `${basename(repoPath)}/` : uiText('Repository/')}</span>
         {repoPath && (
           <button
             type="button"
             className="working-tree-root__search"
             data-tree-action="root-menu"
-            aria-label="File actions"
-            title="File actions"
+            aria-label={uiText('File actions')}
+            title={uiText('File actions')}
             aria-haspopup="menu"
             onClick={(event) => {
               event.stopPropagation();
               const bounds = event.currentTarget.getBoundingClientRect();
-              const entry = { path: '', name: 'Repository', kind: 'directory' } as const;
+              const entry = { path: '', name: uiText('Repository'), kind: 'directory' } as const;
               setContext({ entry, entries: [entry], x: bounds.left, y: bounds.bottom });
             }}
           >
@@ -566,7 +575,7 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
           context={context}
           placement={contextPlacement}
           menuRef={contextMenuRef}
-          rootLabel={repoPath ? basename(repoPath) : 'Repository'}
+          rootLabel={repoPath ? basename(repoPath) : uiText('Repository')}
           canPaste={Boolean(clipboard)}
           actions={toolActions}
           onClose={() => setContext(null)}

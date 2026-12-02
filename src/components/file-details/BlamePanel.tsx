@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import React from 'react';
 import { useI18n } from '@/i18n';
 import type { GitFileBlameLineDto } from '@/types/git';
@@ -59,7 +60,7 @@ export const BlamePanel: React.FC<BlamePanelProps> = ({
                   data-blame-hash={line.commitHash}
                   title={isDetailed ? `${line.author} - ${line.summary}` : undefined}
                 >
-                  <span className="file-blame-line__number" aria-label={tr(`Zeile ${line.lineNumber}`, `Line ${line.lineNumber}`)}>
+                  <span className="file-blame-line__number" aria-label={formatTranslated(tr, 'Zeile {0}', 'Line {0}', line.lineNumber)}>
                     {line.lineNumber}
                   </span>
                   <span className="file-blame-line__metadata">
@@ -70,8 +71,8 @@ export const BlamePanel: React.FC<BlamePanelProps> = ({
                         if (!uncommitted) onSelectCommit?.(line.commitHash);
                       }}
                       disabled={!onSelectCommit || uncommitted}
-                      title={uncommitted ? label : tr(`Commit ${line.abbrevHash} öffnen`, `Open commit ${line.abbrevHash}`)}
-                      aria-label={uncommitted ? label : tr(`Commit ${line.abbrevHash} öffnen`, `Open commit ${line.abbrevHash}`)}
+                      title={uncommitted ? label : formatTranslated(tr, 'Commit {0} öffnen', 'Open commit {0}', line.abbrevHash)}
+                      aria-label={uncommitted ? label : formatTranslated(tr, 'Commit {0} öffnen', 'Open commit {0}', line.abbrevHash)}
                     >
                       {label}
                     </button>

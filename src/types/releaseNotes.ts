@@ -1,3 +1,4 @@
+import type { AppLanguage } from '../shared/appLanguage';
 /** Provider-independent commit information used to generate release notes. */
 export interface ReleaseCommitDto {
   hash: string;
@@ -40,7 +41,7 @@ export type ReleaseNotesGenerationParamsDto = {
   lastReleaseTag?: string | null;
   commits: ReleaseCommitDto[];
   repositoryHtmlUrl?: string | null;
-  language: 'de' | 'en';
+  language: AppLanguage;
   versionBump: 'major' | 'minor' | 'patch';
   hints?: string[];
   projectInstructions?: string;

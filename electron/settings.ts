@@ -1,8 +1,9 @@
+import { isAppLanguage, type AppLanguage } from '../src/shared/appLanguage';
 import { normalizeShortcutOverrides, type ShortcutOverrides } from '../src/shared/keyboardShortcuts';
 
 export type AiProvider = 'ollama' | 'gemini' | 'openai';
 export type AiCommitMessageStyle = 'conventional' | 'plain' | 'detailed';
-export type AiCommitMessageLanguage = 'auto' | 'de' | 'en';
+export type AiCommitMessageLanguage = 'auto' | AppLanguage;
 export type AppTheme =
   | 'copper-night'
   | 'midnight-teal'
@@ -20,7 +21,7 @@ export type SecretScanStrictness = 'low' | 'medium' | 'high';
 export interface AppSettings {
   keyboardShortcuts?: ShortcutOverrides;
   theme: AppTheme;
-  language: 'de' | 'en';
+  language: AppLanguage;
   autoFetchIntervalMs: number;
   defaultBranch: string;
   confirmDangerousOps: boolean;
@@ -113,7 +114,7 @@ function normalizeTheme(value: unknown): AppSettings['theme'] {
 }
 
 function normalizeLanguage(value: unknown): AppSettings['language'] {
-  if (value === 'de' || value === 'en') return value;
+  if (isAppLanguage(value)) return value;
   return DEFAULT_SETTINGS.language;
 }
 
@@ -160,7 +161,7 @@ function normalizeAiCommitMessageStyle(value: unknown): AiCommitMessageStyle {
 }
 
 function normalizeAiCommitMessageLanguage(value: unknown): AiCommitMessageLanguage {
-  if (value === 'de' || value === 'en') {
+  if (isAppLanguage(value)) {
     return value;
   }
   return 'auto';

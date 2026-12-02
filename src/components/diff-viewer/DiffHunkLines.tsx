@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import type { CSSProperties } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import type { ParsedHunk, ParsedLine } from '@/shared/diff/parser';
@@ -43,9 +44,13 @@ export function DiffHunkLines({ hunk, sideBySide, selection, ...blame }: Props) 
             data-selection-unit={id}
             aria-pressed={selection.selected.has(id)}
             disabled={selection.disabled}
-            aria-label={tr(
-              `Änderung zum ${selection.operation === 'stage' ? 'Stagen' : 'Unstagen'} auswählen: ${line.type === 'del' ? 'alte' : 'neue'} Zeile ${line.leftNo ?? line.rightNo}`,
-              `Select change for ${selection.operation === 'stage' ? 'staging' : 'unstaging'}: ${line.type === 'del' ? 'old' : 'new'} line ${line.leftNo ?? line.rightNo}`,
+            aria-label={formatTranslated(
+              tr,
+              'Änderung zum {0} auswählen: {1} Zeile {2}',
+              'Select change for {0}: {1} line {2}',
+              selection.operation === 'stage' ? tr('Stagen', 'staging') : tr('Unstagen', 'unstaging'),
+              line.type === 'del' ? tr('alte', 'old') : tr('neue', 'new'),
+              line.leftNo ?? line.rightNo,
             )}
             title={selection.operation === 'stage' ? tr('Zum Stagen auswählen', 'Select for staging') : tr('Zum Unstagen auswählen', 'Select for unstaging')}
             onClick={(event) => selection.toggle(id, event.shiftKey)}

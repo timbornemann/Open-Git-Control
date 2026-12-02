@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useRef } from 'react';
 import { DialogFrame } from '@/components/DialogFrame';
 import { useI18n } from '@/i18n';
@@ -41,7 +42,7 @@ export function FeedbackReportDialog({ request, onClose, onReported }: Props) {
         onClose={onClose}
         onConfirm={() => void delivery.openCreatedIssue()}
         confirmDisabled={delivery.busy}
-        confirmLabel={tr(`Issue #${delivery.result.issueNumber} öffnen`, `Open issue #${delivery.result.issueNumber}`)}
+        confirmLabel={formatTranslated(tr, 'Issue #{0} öffnen', 'Open issue #{0}', delivery.result.issueNumber)}
         cancelLabel={tr('Schließen', 'Close')}
       >
         <p className="dialog-message">{tr('Das GitHub-Issue wurde erfolgreich erstellt.', 'The GitHub issue was created successfully.')}</p>

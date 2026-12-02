@@ -1,3 +1,5 @@
+import { formatTranslated } from '@/shared/formatTranslated';
+import { tutorialDisplayText, tutorialSearchStep, tutorialSearchText } from '@/shared/tutorial/curriculum';
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Search, X } from 'lucide-react';
 import { TextField } from '@/components/ui/TextField';
@@ -30,8 +32,6 @@ import { clearSettingsDestination, useSettingsNavigation } from '@/app/state/set
 import { SettingsTutorialSection } from './settings/SettingsTutorialSection';
 import { TUTORIAL_CHAPTERS } from '@/shared/tutorial/catalog';
 import { TUTORIAL_QUESTION_STEPS } from '@/shared/tutorial/catalogSteps';
-import { tutorialSearchStep, tutorialSearchText } from '@/shared/tutorial/curriculum';
-import { tutorialText } from '@/shared/tutorial/types';
 import { launchTutorial } from '@/tutorial/entryApi';
 
 type SettingsMainContentProps = {
@@ -111,10 +111,7 @@ export const SettingsMainContent: React.FC<SettingsMainContentProps> = ({
             {searching
               ? matches.length + helpMatches.length === 1
                 ? tr('1 passende Einstellung oder Hilfe', '1 matching setting or help topic')
-                : tr(
-                    `${matches.length + helpMatches.length} passende Einstellungen und Hilfen`,
-                    `${matches.length + helpMatches.length} matching settings and help topics`,
-                  )
+                : formatTranslated(tr, '{0} passende Einstellungen und Hilfen', '{0} matching settings and help topics', matches.length + helpMatches.length)
               : category.description}
           </p>
         </div>
@@ -193,8 +190,8 @@ export const SettingsMainContent: React.FC<SettingsMainContentProps> = ({
               >
                 <span>
                   <small>{tr('Einführung & Hilfe', 'Introduction & help')}</small>
-                  <strong>{tutorialText(chapter.question, language)}</strong>
-                  <span>{tutorialText(chapter.description, language)}</span>
+                  <strong>{tutorialDisplayText(chapter.question, language)}</strong>
+                  <span>{tutorialDisplayText(chapter.description, language)}</span>
                 </span>
                 <ChevronRight size={15} aria-hidden="true" />
               </button>

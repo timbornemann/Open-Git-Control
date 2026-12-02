@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Sparkles } from 'lucide-react';
 import { useUIContext } from '@/contexts/AppStateContext';
@@ -208,7 +209,7 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
           setConfirmDialog({
             variant: 'confirm',
             title: tr('Schema-Validierung fehlgeschlagen', 'Schema validation failed'),
-            message: tr(`${errors.length} Problem(e) gefunden.`, `${errors.length} issue(s) found.`),
+            message: formatTranslated(tr, '{0} Problem(e) gefunden.', '{0} issue(s) found.', errors.length),
             contextItems: errors.slice(0, 12).map((error, index) => ({ label: `#${index + 1}`, value: error })),
             irreversible: false,
             consequences: errors.length > 12 ? tr('Nur die ersten 12 Probleme werden angezeigt.', 'Only the first 12 issues are shown.') : '',
@@ -230,7 +231,7 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
       const copied = await copyTextToClipboard(jsonPath);
       showToast(
         copied
-          ? tr(`JSON-Pfad kopiert: ${jsonPath}`, `Copied JSON path: ${jsonPath}`)
+          ? formatTranslated(tr, 'JSON-Pfad kopiert: {0}', 'Copied JSON path: {0}', jsonPath)
           : tr('JSON-Pfad konnte nicht kopiert werden.', 'Could not copy the JSON path.'),
         !copied,
       );
@@ -260,7 +261,9 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
     const copied = await copyTextToClipboard(value);
     const targetLabel = algorithm ? labels[algorithm] : tr('Alle Hashwerte', 'All hashes');
     showToast(
-      copied ? tr(`${targetLabel} kopiert.`, `${targetLabel} copied.`) : tr(`${targetLabel} konnte nicht kopiert werden.`, `Could not copy ${targetLabel}.`),
+      copied
+        ? formatTranslated(tr, '{0} kopiert.', '{0} copied.', targetLabel)
+        : formatTranslated(tr, '{0} konnte nicht kopiert werden.', 'Could not copy {0}.', targetLabel),
       !copied,
     );
   };
@@ -304,10 +307,7 @@ export const WorkingDirectoryFileTools: React.FC<Props> = ({
       return;
     }
     onEncodingChange(target);
-    showToast(
-      tr(`Ziel-Encoding: ${textEncodingLabel(target)}. Speichern zum Übernehmen.`, `Target encoding: ${textEncodingLabel(target)}. Save to apply.`),
-      false,
-    );
+    showToast(formatTranslated(tr, 'Ziel-Encoding: {0}. Speichern zum Übernehmen.', 'Target encoding: {0}. Save to apply.', textEncodingLabel(target)), false);
   };
 
   const groups = buildWorkingDirectoryFileToolGroups({

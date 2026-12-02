@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import React from 'react';
 import { useI18n } from '@/i18n';
 import type { GitFileHistoryEntryDto } from '@/types/git';
@@ -61,9 +62,7 @@ export const FileHistoryPanel: React.FC<FileHistoryPanelProps> = ({
             className={`file-history-entry${isCurrentCommit ? ' is-current' : ''}`}
             onClick={() => normalizedEntryHash && onSelectCommit?.(normalizedEntryHash, entry.path)}
             title={
-              onSelectCommit && normalizedEntryHash
-                ? tr(`Commit ${normalizedEntryHash.slice(0, 8)} öffnen`, `Open commit ${normalizedEntryHash.slice(0, 8)}`)
-                : undefined
+              onSelectCommit && normalizedEntryHash ? formatTranslated(tr, 'Commit {0} öffnen', 'Open commit {0}', normalizedEntryHash.slice(0, 8)) : undefined
             }
             aria-current={isCurrentCommit ? 'true' : undefined}
             disabled={!normalizedEntryHash || !onSelectCommit}

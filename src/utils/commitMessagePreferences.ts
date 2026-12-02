@@ -17,6 +17,8 @@ export const getCommitMessageStyleLabel = (style: AiCommitMessageStyleDto, t: Tr
 
 export const getCommitMessageLanguageLabel = (language: AiCommitMessageLanguageDto, t: Translate): string => {
   switch (language) {
+    case 'zh-CN':
+      return t('commitMessage.languages.chinese');
     case 'de':
       return t('commitMessage.languages.german');
     case 'en':
@@ -31,6 +33,7 @@ export const getCommitMessageLanguageOptions = (t: Translate): Array<{ value: Ai
   { value: 'auto', label: getCommitMessageLanguageLabel('auto', t) },
   { value: 'de', label: getCommitMessageLanguageLabel('de', t) },
   { value: 'en', label: getCommitMessageLanguageLabel('en', t) },
+  { value: 'zh-CN', label: getCommitMessageLanguageLabel('zh-CN', t) },
 ];
 
 export const getCommitMessageStyleOptions = (t: Translate): Array<{ value: AiCommitMessageStyleDto; label: string }> => [
@@ -44,6 +47,11 @@ export const getCommitMessageStyleExample = (
   language: AiCommitMessageLanguageDto,
   t: Translate,
 ): { title: string; description: string } => {
+  if (language === 'zh-CN') {
+    if (style === 'plain') return { title: '改进克隆进度显示', description: t('commitMessage.examples.plainDescriptionHint') };
+    if (style === 'detailed') return { title: '改进克隆和拉取的进度提示', description: '分别显示接收对象和解析差异的进度。\n仅保留相关的 Git 状态信息。' };
+    return { title: 'feat(git): 显示传输进度', description: '分别显示接收对象和解析差异的进度。' };
+  }
   const useGerman = language === 'de';
 
   if (style === 'plain') {

@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import type { ConfirmDialogState, InputDialogState } from '@/components/layout/layoutTypes';
 import type { TranslateFn } from '@/i18n';
 import type { ToastMessage } from '@/types/git';
@@ -44,7 +45,7 @@ export const buildCommitHistoryMenuActions = ({
       action: () => {},
     },
     {
-      label: tr(`Cherry-Pick ${shortHash}`, `Cherry-pick ${shortHash}`),
+      label: formatTranslated(tr, 'Cherry-Pick {0}', 'Cherry-pick {0}', shortHash),
       description: tr(
         'Übernimmt die Änderungen dieses einzelnen Commits als neuen Commit in deinen aktuellen Branch.',
         "Applies this commit's changes as a new commit on your current branch.",
@@ -52,13 +53,16 @@ export const buildCommitHistoryMenuActions = ({
       icon: 'CP',
       tutorialTarget: 'graph-cherry-pick',
       action: () =>
-        runGitAction(gitClient.buildCherryPickCommitArgs(hash), tr(`Cherry-Pick von ${shortHash} erfolgreich.`, `Successfully cherry-picked ${shortHash}.`)),
+        runGitAction(
+          gitClient.buildCherryPickCommitArgs(hash),
+          formatTranslated(tr, 'Cherry-Pick von {0} erfolgreich.', 'Successfully cherry-picked {0}.', shortHash),
+        ),
     },
     ...(node.isMerge
       ? []
       : [
           {
-            label: tr(`Revert ${shortHash}`, `Revert ${shortHash}`),
+            label: formatTranslated(tr, 'Revert {0}', 'Revert {0}', shortHash),
             description: tr(
               'Erstellt einen neuen Commit, der die Änderungen dieses Commits rückgängig macht. Der ursprüngliche Commit bleibt erhalten.',
               "Creates a new commit that undoes this commit's changes. The original commit stays in the history.",
@@ -68,7 +72,7 @@ export const buildCommitHistoryMenuActions = ({
             action: () =>
               runGitAction(
                 gitClient.buildRevertCommitArgs(hash, { noEdit: true }),
-                tr(`Revert von ${shortHash} erfolgreich.`, `Successfully reverted ${shortHash}.`),
+                formatTranslated(tr, 'Revert von {0} erfolgreich.', 'Successfully reverted {0}.', shortHash),
               ),
           },
         ]),
@@ -79,7 +83,7 @@ export const buildCommitHistoryMenuActions = ({
       action: () => {},
     },
     {
-      label: tr(`Reset --soft auf ${shortHash}`, `Reset --soft to ${shortHash}`),
+      label: formatTranslated(tr, 'Reset --soft auf {0}', 'Reset --soft to {0}', shortHash),
       description: tr(
         'Setzt den Branch auf diesen Commit zurück. Deine Dateien und die für den nächsten Commit vorgemerkten Änderungen (Staging) bleiben unverändert.',
         'Moves your branch back to this commit. Your files and the changes staged for the next commit stay unchanged.',
@@ -101,14 +105,14 @@ export const buildCommitHistoryMenuActions = ({
           onConfirm: async () => {
             await runGitAction(
               gitClient.buildResetToCommitArgs('--soft', hash),
-              tr(`Soft-Reset auf ${shortHash} erfolgreich.`, `Successfully soft-reset to ${shortHash}.`),
+              formatTranslated(tr, 'Soft-Reset auf {0} erfolgreich.', 'Successfully soft-reset to {0}.', shortHash),
             );
           },
         });
       },
     },
     {
-      label: tr(`Reset --mixed auf ${shortHash}`, `Reset --mixed to ${shortHash}`),
+      label: formatTranslated(tr, 'Reset --mixed auf {0}', 'Reset --mixed to {0}', shortHash),
       description: tr(
         'Setzt den Branch auf diesen Commit zurück und leert die Staging-Auswahl. Deine Dateien bleiben unverändert; Änderungen kannst du neu vormerken.',
         'Moves your branch back to this commit and clears the staging selection. Your files stay unchanged; you can stage the changes again.',
@@ -133,14 +137,14 @@ export const buildCommitHistoryMenuActions = ({
           onConfirm: async () => {
             await runGitAction(
               gitClient.buildResetToCommitArgs('--mixed', hash),
-              tr(`Mixed-Reset auf ${shortHash} erfolgreich.`, `Successfully mixed-reset to ${shortHash}.`),
+              formatTranslated(tr, 'Mixed-Reset auf {0} erfolgreich.', 'Successfully mixed-reset to {0}.', shortHash),
             );
           },
         });
       },
     },
     {
-      label: tr(`Reset --hard auf ${shortHash}`, `Reset --hard to ${shortHash}`),
+      label: formatTranslated(tr, 'Reset --hard auf {0}', 'Reset --hard to {0}', shortHash),
       description: tr(
         'Setzt den Branch und die erfassten Dateien auf diesen Commit zurück. Dabei gehen nicht committete Änderungen verloren.',
         'Resets your branch and tracked files to this commit. Uncommitted changes will be lost.',
@@ -166,14 +170,14 @@ export const buildCommitHistoryMenuActions = ({
           onConfirm: async () => {
             await runGitAction(
               gitClient.buildResetToCommitArgs('--hard', hash),
-              tr(`Hard-Reset auf ${shortHash} erfolgreich.`, `Successfully hard-reset to ${shortHash}.`),
+              formatTranslated(tr, 'Hard-Reset auf {0} erfolgreich.', 'Successfully hard-reset to {0}.', shortHash),
             );
           },
         });
       },
     },
     {
-      label: tr(`Interaktiver Rebase bis ${shortHash}`, `Interactive rebase through ${shortHash}`),
+      label: formatTranslated(tr, 'Interaktiver Rebase bis {0}', 'Interactive rebase through {0}', shortHash),
       tutorialTarget: 'graph-interactive-rebase',
       description: tr(
         'Lässt dich diesen und die folgenden Commits umordnen, bearbeiten, zusammenfassen oder entfernen. Dabei wird die Commit-Historie neu geschrieben.',
@@ -326,7 +330,7 @@ export const buildCommitHistoryMenuActions = ({
 
   if (node.isMerge) {
     actions.splice(2, 0, {
-      label: tr(`Merge ${shortHash} reverten`, `Revert merge ${shortHash}`),
+      label: formatTranslated(tr, 'Merge {0} reverten', 'Revert merge {0}', shortHash),
       description: tr(
         'Macht die durch diesen Merge hinzugekommenen Änderungen mit einem neuen Commit rückgängig. Die bisherigen Commits bleiben erhalten.',
         'Creates a new commit that undoes the changes introduced by this merge. The existing commits stay in the history.',
@@ -351,7 +355,7 @@ export const buildCommitHistoryMenuActions = ({
           onConfirm: async () => {
             await runGitAction(
               gitClient.buildRevertCommitArgs(hash, { mainline: 1, noEdit: true }),
-              tr(`Merge-Revert von ${shortHash} erfolgreich.`, `Successfully reverted merge ${shortHash}.`),
+              formatTranslated(tr, 'Merge-Revert von {0} erfolgreich.', 'Successfully reverted merge {0}.', shortHash),
             );
           },
         });

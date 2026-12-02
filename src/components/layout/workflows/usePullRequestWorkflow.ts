@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback, useRef, type Dispatch, type SetStateAction } from 'react';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
@@ -129,7 +130,7 @@ export const usePullRequestWorkflow = ({
             return;
           }
 
-          setGitActionToast({ msg: tr(`PR #${prNumber} wurde gemergt.`, `PR #${prNumber} merged.`), isError: false });
+          setGitActionToast({ msg: formatTranslated(tr, 'PR #{0} wurde gemergt.', 'PR #{0} merged.', prNumber), isError: false });
           refreshRemoteState(true);
           triggerRefresh();
         } catch (error: any) {
@@ -146,10 +147,15 @@ export const usePullRequestWorkflow = ({
       if (confirmDangerousOps) {
         setConfirmDialog({
           variant: 'danger',
-          title: tr(`Pull Request #${prNumber} mergen?`, `Merge pull request #${prNumber}?`),
-          message: tr(
-            `Dieser Vorgang merged PR #${prNumber} per ${mergeMethod} in ${ownerRepo.owner}/${ownerRepo.repo}.`,
-            `This will merge PR #${prNumber} with ${mergeMethod} into ${ownerRepo.owner}/${ownerRepo.repo}.`,
+          title: formatTranslated(tr, 'Pull Request #{0} mergen?', 'Merge pull request #{0}?', prNumber),
+          message: formatTranslated(
+            tr,
+            'Dieser Vorgang merged PR #{0} per {1} in {2}/{3}.',
+            'This will merge PR #{0} with {1} into {2}/{3}.',
+            prNumber,
+            mergeMethod,
+            ownerRepo.owner,
+            ownerRepo.repo,
           ),
           contextItems: [
             { label: t('generated.components.layout.cloneprogressmodal.repository_3c2e75cb'), value: `${ownerRepo.owner}/${ownerRepo.repo}` },
@@ -202,8 +208,8 @@ export const usePullRequestWorkflow = ({
       }
       const fetched = await runGitCommand(
         gitClient.buildFetchPullRequestBranchArgs(prNumber, fetchRemote),
-        tr(`PR #${prNumber} Branch geladen.`, `Loaded branch for PR #${prNumber}.`),
-        tr(`PR #${prNumber} wird geladen...`, `Loading PR #${prNumber}...`),
+        formatTranslated(tr, 'PR #{0} Branch geladen.', 'Loaded branch for PR #{0}.', prNumber),
+        formatTranslated(tr, 'PR #{0} wird geladen...', 'Loading PR #{0}...', prNumber),
         { skipDirtyGuard: true },
       );
       if (!fetched || activeRepoRef.current !== repoAtStart || ownerRepoScopeRef.current !== scopeAtStart) return;
@@ -221,7 +227,7 @@ export const usePullRequestWorkflow = ({
         .some((line) => line.trim().replace(/^\*\s+/, '') === targetBranch);
       const checkedOut = await runGitCommand(
         localBranchExists ? gitClient.buildCheckoutExistingPullRequestBranchArgs(targetBranch) : gitClient.buildCheckoutPullRequestBranchArgs(targetBranch),
-        tr(`PR-Branch ${targetBranch} ausgecheckt.`, `Checked out PR branch ${targetBranch}.`),
+        formatTranslated(tr, 'PR-Branch {0} ausgecheckt.', 'Checked out PR branch {0}.', targetBranch),
       );
       if (!checkedOut || activeRepoRef.current !== repoAtStart || ownerRepoScopeRef.current !== scopeAtStart) return;
 

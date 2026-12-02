@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { AlertTriangle, ArrowRight, ChevronRight, GitBranch, GitCommitHorizontal, Loader2, RotateCcw } from 'lucide-react';
 import { Button, TextField } from '@/components/ui';
 import { useI18n } from '@/i18n';
@@ -164,7 +165,7 @@ export function RecoveryActions({ state }: { state: RecoveryCenterState }) {
                   runAction(
                     'checkout',
                     ['checkout', selected.hash],
-                    tr(`Commit ${selected.abbrevHash} wurde geöffnet.`, `Opened commit ${selected.abbrevHash}.`),
+                    formatTranslated(tr, 'Commit {0} wurde geöffnet.', 'Opened commit {0}.', selected.abbrevHash),
                   ),
               })
             }
@@ -208,7 +209,7 @@ export function RecoveryActions({ state }: { state: RecoveryCenterState }) {
                   runAction(
                     'reset',
                     ['reset', '--hard', selected.hash],
-                    tr(`Repository wurde auf ${selected.abbrevHash} zurückgesetzt.`, `Repository was reset to ${selected.abbrevHash}.`),
+                    formatTranslated(tr, 'Repository wurde auf {0} zurückgesetzt.', 'Repository was reset to {0}.', selected.abbrevHash),
                   ),
               })
             }

@@ -1,3 +1,4 @@
+import { formatTranslated } from '@/shared/formatTranslated';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useI18n, type TranslateFn } from '@/i18n';
@@ -29,7 +30,7 @@ export function BranchRepairPanel({
   observedProblem?: BranchHeadProblem | null;
   onRepaired?: () => void;
 }) {
-  const { tr, language } = useI18n();
+  const { tr, locale } = useI18n();
   const [inspection, setInspection] = useState<BranchRecoveryInspection | null>(null);
   const [selected, setSelected] = useState('');
   const [busy, setBusy] = useState(false);
@@ -110,14 +111,16 @@ export function BranchRepairPanel({
               <span>
                 <strong>{candidate.subject}</strong>
                 <code>{candidate.oid}</code>
-                {candidate.committedAt && <small>{new Date(candidate.committedAt).toLocaleString(language === 'de' ? 'de-DE' : 'en-US')}</small>}
+                {candidate.committedAt && <small>{new Date(candidate.committedAt).toLocaleString(locale)}</small>}
                 <small>{candidate.sources.map((source) => sourceLabel(source, tr)).join(' · ')}</small>
                 {candidate.indexMatch && (
                   <small>
                     {candidate.indexMatch.matches
-                      ? tr(
-                          `${candidate.indexMatch.entries} Indexeinträge stimmen mit diesem Commit überein.`,
-                          `${candidate.indexMatch.entries} index entries match this commit.`,
+                      ? formatTranslated(
+                          tr,
+                          '{0} Indexeinträge stimmen mit diesem Commit überein.',
+                          '{0} index entries match this commit.',
+                          candidate.indexMatch.entries,
                         )
                       : tr('Der Index enthält Änderungen gegenüber diesem Commit.', 'The index differs from this commit.')}
                   </small>

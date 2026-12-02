@@ -1,3 +1,5 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import { openSystemTools } from '@/app/state/systemToolsStore';
 import { isSystemToolAvailable } from '@/services/systemToolsAvailability';
 import { Button } from '@/components/ui/Button';
@@ -11,7 +13,6 @@ import { HostingDialog } from './HostingDialog';
 import { hostingClient } from '@/services/hostingClient';
 import { appClient } from '@/services/appClient';
 import { ipcActionError } from '@/utils/ipcActionError';
-import { useI18n } from '@/i18n';
 import type { HostingConnection, HostingProvider } from '@/types/hostingDtos';
 import { providerLabels, useHostingState } from './hostingState';
 import { useHostingTask } from './useHostingTask';
@@ -26,6 +27,7 @@ const defaultServerUrls: Record<HostingProvider, string> = {
 };
 
 export function HostingConnectionEditor({ connection, onClose }: { connection: HostingConnection | null; onClose: () => void }) {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   const { setConnections, refresh } = useHostingState();
   const [editing, setEditing] = useState<string | undefined>(connection?.id);
@@ -268,7 +270,7 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
             <summary>{tr('Erweiterte Servereinstellungen', 'Advanced server settings')}</summary>
             <div className="hosting-form hosting-form--nested">
               <label>
-                API URL
+                {uiText('API URL')}
                 <TextField
                   value={apiBaseUrl}
                   onChange={(event) => setApiBaseUrl(event.target.value)}

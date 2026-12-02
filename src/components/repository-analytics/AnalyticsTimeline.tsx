@@ -1,7 +1,8 @@
+import { useSourceText } from '@/hooks/useSourceText';
+import { useI18n } from '@/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui';
 import { viewModules } from '@/data/viewModules';
-import { useI18n } from '@/i18n';
 import type { AnalyticsFilters, RepositoryAnalyticsSnapshot } from '@/shared/ipc/repositoryAnalytics';
 import { AnalyticsEmpty } from './AnalyticsCharts';
 import { loadAnalyticsTimeline, readAnalyticsTimeline, timelineContextKey, TIMELINE_LIMIT, type TimelineReport } from './analyticsTimelineData';
@@ -10,6 +11,7 @@ import './analyticsTimeline.css';
 type Props = { repoPath: string; snapshot: RepositoryAnalyticsSnapshot | null; filters: AnalyticsFilters; running: boolean };
 const FileTimelineView = viewModules.timeline.View;
 export function AnalyticsTimeline({ repoPath, snapshot, filters, running }: Props) {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   const context = timelineContextKey(repoPath, filters);
   const [report, setReport] = useState<{ context: string; data: TimelineReport } | null>(() => {
@@ -51,7 +53,7 @@ export function AnalyticsTimeline({ repoPath, snapshot, filters, running }: Prop
     <section className="analytics-timeline">
       <div className="analytics-timeline-heading">
         <div>
-          <h3>Timeline</h3>
+          <h3>{uiText('Timeline')}</h3>
           <p>
             {tr(
               'Dateibaum entlang der ersten Elternlinie des Projektstands. Filter bestimmen die angezeigten Commits.',

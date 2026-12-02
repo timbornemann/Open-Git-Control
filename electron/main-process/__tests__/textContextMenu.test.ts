@@ -1,3 +1,4 @@
+import type { AppLanguage } from '../../../src/shared/appLanguage';
 import { EventEmitter } from 'events';
 import type { BrowserWindow, ContextMenuParams, MenuItemConstructorOptions, PopupOptions } from 'electron';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -61,7 +62,7 @@ function click(menu: FakeMenu, label: string) {
   (item?.click as () => void)();
 }
 
-function install(window = new FakeWindow(), getLanguage: () => 'de' | 'en' = () => 'de') {
+function install(window = new FakeWindow(), getLanguage: () => AppLanguage = () => 'de') {
   installTextContextMenu(window as unknown as BrowserWindow, getLanguage);
   return window;
 }
@@ -167,10 +168,12 @@ describe('text context menu', () => {
   });
 
   it('reads the current app language each time and preserves keyboard invocation and frame', () => {
-    let language: 'de' | 'en' = 'de';
+    let language: AppLanguage = 'de';
     const window = install(new FakeWindow(), () => language);
     const first = openMenu(window);
     expect(first.template[0].label).toBe('Rückgängig');
+    language = 'zh-CN';
+    expect(openMenu(window).template[0].label).toBe('撤销');
     language = 'en';
     const frame = {} as NonNullable<ContextMenuParams['frame']>;
     const menu = openMenu(window, { menuSourceType: 'keyboard', frame, misspelledWord: 'tehst' });

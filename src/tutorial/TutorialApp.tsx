@@ -1,3 +1,7 @@
+import { tutorialDisplayText } from '@/shared/tutorial/curriculum';
+import { tutorialFixtureLanguage, type TutorialLaunchContext, type TutorialLaunchRequest, type TutorialStep } from '@/shared/tutorial/types';
+import { trByLanguage } from '@/i18nCore';
+import type { AppLanguage } from '../shared/appLanguage';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react';
@@ -5,7 +9,6 @@ import App from '@/App';
 import { useGitStore, useSettingsContext, useUIContext, useRepositoryContext } from '@/contexts/AppStateContext';
 import { useI18n } from '@/i18n';
 import { TUTORIAL_CHAPTERS, resolveTutorialRequest } from '@/shared/tutorial/catalog';
-import { tutorialText, type TutorialLaunchContext, type TutorialLaunchRequest, type TutorialStep } from '@/shared/tutorial/types';
 import { setIsolatedElectronApi } from '@/services/electronApi';
 import { queryClient } from '@/data/queryClient';
 import { useAnalyticsWorkspace } from '@/components/repository-analytics/analyticsWorkspaceState';
@@ -54,7 +57,7 @@ export function TutorialApp({ context, initial }: { context: TutorialLaunchConte
     },
     [],
   );
-  const tr = (de: string, en: string) => (context.language === 'de' ? de : en);
+  const tr = (de: string, en: string) => trByLanguage(context.language, de, en);
   const enter = async (chapterIndex: number, stepIndex = 0, forward = false) => {
     if (transition.current) return;
     const target = TUTORIAL_CHAPTERS[chapterIndex].steps[stepIndex];
@@ -72,7 +75,7 @@ export function TutorialApp({ context, initial }: { context: TutorialLaunchConte
       // These stores and both storage areas belong to this transient renderer.
       // The normal application's JS realm and partition are never touched.
       resetTutorialUi();
-      prepareTutorialUi(target, context.language);
+      prepareTutorialUi(target, tutorialFixtureLanguage(context.language));
       const demo = createDemoApi(
         { ...context, progress: { ...context.progress, completedChapters: completed } },
         TUTORIAL_CHAPTERS[chapterIndex].steps[stepIndex],
@@ -160,7 +163,7 @@ export function TutorialApp({ context, initial }: { context: TutorialLaunchConte
             <TutorialCoach
               language={context.language}
               step={chapter.steps[checkpoint.stepIndex]}
-              chapterTitle={tutorialText(chapter.title, context.language)}
+              chapterTitle={tutorialDisplayText(chapter.title, context.language)}
               index={checkpoint.stepIndex}
               total={chapter.steps.length}
               demo={checkpoint.demo}
@@ -211,7 +214,7 @@ function TutorialCoach({
   onRetry,
   onChoose,
 }: {
-  language: 'de' | 'en';
+  language: AppLanguage;
   step: TutorialStep;
   chapterTitle: string;
   index: number;
@@ -232,7 +235,7 @@ function TutorialCoach({
   const selectedCommit = useGitStore((state) => state.selectedCommit);
   const revision = useSyncExternalStore(demo.repo.subscribe, () => demo.repo.revision);
   const analyticsChanged = useAnalyticsWorkspace((state) => Object.keys(state.filters).length > 0);
-  const prepared = useTutorialPreparation(step, language);
+  const prepared = useTutorialPreparation(step, tutorialFixtureLanguage(language));
   const { rect, workspace, missing } = useTutorialTarget(step.target, prepared);
   const heading = useRef<HTMLHeadingElement>(null);
   const inspect = useTutorialViewCompletion(step.action);
@@ -289,9 +292,9 @@ function TutorialCoach({
                 {chapterTitle} · {index + 1} / {total}
               </p>
               <h2 ref={heading} tabIndex={-1} id="tutorial-step-title">
-                {tutorialText(step.title, language)}
+                {tutorialDisplayText(step.title, language)}
               </h2>
-              <p id="tutorial-step-description">{tutorialText(step.description, language)}</p>
+              <p id="tutorial-step-description">{tutorialDisplayText(step.description, language)}</p>
               <span role="status" className={done ? 'tutorial-status completed' : 'tutorial-status'}>
                 {missing ? (
                   tr('Das Bedienelement ist gerade nicht sichtbar.', 'The control is currently not visible.')

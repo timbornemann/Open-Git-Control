@@ -1,5 +1,7 @@
-import { ArrowDownToLine, Download, Upload } from 'lucide-react';
+import { useSourceText } from '@/hooks/useSourceText';
 import { useI18n } from '@/i18n';
+import { formatTranslated } from '@/shared/formatTranslated';
+import { ArrowDownToLine, Download, Upload } from 'lucide-react';
 import type { GitPullConfigurationDto, GitRemoteSnapshotDto, RemotePreferences, RemoteSelectionMode, RemoteTransferAction } from '@/types/remoteTransfers';
 import { getRemoteTransferDefaults, resolveRemoteTransferSelection } from '@/utils/remoteTransferSelection';
 import { RemotePullStrategy } from './RemotePullStrategy';
@@ -15,6 +17,7 @@ type Props = {
 };
 
 export function RemoteConfigurationActions({ snapshot, preferences, update, disabled, selected, activeProfileName, pullConfiguration }: Props) {
+  const uiText = useSourceText();
   const { tr } = useI18n();
   const soleRemote = snapshot.remotes.length === 1 ? snapshot.remotes[0] : null;
   const fetchDefaults = getRemoteTransferDefaults('fetch', snapshot, preferences);
@@ -85,9 +88,11 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
       <h2>{tr('Synchronisierung', 'Synchronization')}</h2>
       <p>
         {soleRemote
-          ? tr(
-              `Nur ${soleRemote.name} ist eingerichtet. Alle drei Aktionen starten direkt; du musst hier nichts einstellen.`,
-              `Only ${soleRemote.name} is configured. All three actions start directly; no setup is required here.`,
+          ? formatTranslated(
+              tr,
+              'Nur {0} ist eingerichtet. Alle drei Aktionen starten direkt; du musst hier nichts einstellen.',
+              'Only {0} is configured. All three actions start directly; no setup is required here.',
+              soleRemote.name,
             )
           : tr(
               'Wähle zuerst die Quelle oder Ziele. Entscheide danach für jede Aktion, ob diese Auswahl direkt verwendet werden soll.',
@@ -99,7 +104,7 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
           <div className="remote-configuration__rule-description">
             <h3 id="remote-fetch-title">
               <Download size={16} aria-hidden="true" />
-              Fetch <span>{tr('Abrufen', 'Download')}</span>
+              {uiText('Fetch')} <span>{tr('Abrufen', 'Download')}</span>
             </h3>
             <p>
               {tr(
@@ -108,7 +113,7 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
               )}
             </p>
           </div>
-          <fieldset disabled={disabled} aria-label="Fetch">
+          <fieldset disabled={disabled} aria-label={uiText('Fetch')}>
             {soleRemote && !sourceIsMissing('fetch') ? (
               <p className="remote-configuration__destination">
                 <strong>{soleRemote.name}</strong>
@@ -140,7 +145,7 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
           <div className="remote-configuration__rule-description">
             <h3 id="remote-pull-title">
               <ArrowDownToLine size={16} aria-hidden="true" />
-              Pull <span>{tr('Übernehmen', 'Integrate')}</span>
+              {uiText('Pull')} <span>{tr('Übernehmen', 'Integrate')}</span>
             </h3>
             <p>
               {tr(
@@ -149,7 +154,7 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
               )}
             </p>
           </div>
-          <fieldset disabled={disabled} aria-label="Pull">
+          <fieldset disabled={disabled} aria-label={uiText('Pull')}>
             {soleRemote && !sourceIsMissing('pull') ? (
               <p className="remote-configuration__destination">
                 <strong>
@@ -183,7 +188,7 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
           <div className="remote-configuration__rule-description">
             <h3 id="remote-push-title">
               <Upload size={16} aria-hidden="true" />
-              Push <span>{tr('Hochladen', 'Upload')}</span>
+              {uiText('Push')} <span>{tr('Hochladen', 'Upload')}</span>
             </h3>
             <p>
               {tr(
@@ -192,7 +197,7 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
               )}
             </p>
           </div>
-          <fieldset disabled={disabled} aria-label="Push">
+          <fieldset disabled={disabled} aria-label={uiText('Push')}>
             {soleRemote && !pushTargetIsMissing ? (
               <p className="remote-configuration__destination">
                 <strong>
@@ -206,7 +211,7 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
                   <label key={remote.name} className="hosting-checkbox remote-configuration__target">
                     <input
                       type="checkbox"
-                      aria-label={tr(`Push-Ziel ${remote.name}`, `Push target ${remote.name}`)}
+                      aria-label={formatTranslated(tr, 'Push-Ziel {0}', 'Push target {0}', remote.name)}
                       checked={selected.includes(remote.name)}
                       onChange={(event) =>
                         update({
@@ -219,7 +224,7 @@ export function RemoteConfigurationActions({ snapshot, preferences, update, disa
                       <strong>{remote.name}</strong>
                       <small>
                         {remote.pushUrls[0]}
-                        {remote.pushUrls.length > 1 ? tr(` · ${remote.pushUrls.length} Push-URLs`, ` · ${remote.pushUrls.length} push URLs`) : ''}
+                        {remote.pushUrls.length > 1 ? formatTranslated(tr, ' · {0} Push-URLs', ' · {0} push URLs', remote.pushUrls.length) : ''}
                       </small>
                     </span>
                   </label>
