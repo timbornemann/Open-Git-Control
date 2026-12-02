@@ -8,6 +8,7 @@ import type { ConfirmDialogState } from '@/app/state/contracts';
 import { useI18n } from '@/i18n';
 import { plannerClient } from '@/services/plannerClient';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
+import { formatCount } from '@/utils/numberFormatting';
 import { useRepositoryProjectPrompt } from './useRepositoryProjectPrompt';
 
 type PlannerProjectActionRequest = {
@@ -70,7 +71,7 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
   setConfirmDialog,
   children,
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const cached = useCachedResult<IpcResult<ProjectPlannerData>>(resourceKey('planner', 'getData'));
   const data = cached.data?.success ? cached.data.data : EMPTY_DATA;
   const [selection, setSelection] = useState<{ repo: string | null; id: string | null } | null>(null);
@@ -314,7 +315,7 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
           : t('generated.contexts.projectplannercontext.the_planning_data_will_be_removed_the_repository_and_its_64f80fc8'),
         contextItems: [
           { label: t('generated.contexts.projectplannercontext.project_fc877701'), value: project.name },
-          { label: t('generated.contexts.projectplannercontext.items_334c7d10'), value: String(itemCount) },
+          { label: t('generated.contexts.projectplannercontext.items_334c7d10'), value: formatCount(itemCount, locale) },
         ],
         irreversible: true,
         consequences: t('generated.contexts.projectplannercontext.deleted_planning_data_cannot_be_restored_c65a170b'),
@@ -326,7 +327,7 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
         },
       });
     },
-    [data.items, data.projects, deleteProject, t],
+    [data.items, data.projects, deleteProject, locale, t],
   );
 
   const requestDeleteItem = useCallback(

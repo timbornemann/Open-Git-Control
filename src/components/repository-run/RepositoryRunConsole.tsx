@@ -140,7 +140,7 @@ export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onO
             ) : value === 'problems' ? (
               <>
                 <FileWarning size={13} />
-                {t('ui.repositoryRunConsole.problems')} ({problems.length})
+                {t('ui.common.labelCount', { label: t('ui.repositoryRunConsole.problems'), count: problems.length.toLocaleString(locale) })}
               </>
             ) : (
               t('ui.repositoryRunConsole.summary')

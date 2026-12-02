@@ -23,7 +23,7 @@ const EntryIcon = ({ kind }: { kind: RunConsoleEntry['kind'] }) =>
   );
 
 export function RepositoryRunOutputPane({ lines, entries, focusSequence, repoPath, onOpenFile }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [mode, setMode] = useState<'structured' | 'plain'>('structured');
   const [filter, setFilter] = useState<'all' | 'warning' | 'error'>('all');
   const [following, setFollowing] = useState(true);
@@ -141,12 +141,15 @@ export function RepositoryRunOutputPane({ lines, entries, focusSequence, repoPat
                 {!!entry.details.length && (
                   <details>
                     <summary>
-                      {entry.group === 'watch'
-                        ? t('ui.repositoryRunOutputPane.showPaths')
-                        : entry.group === 'progress'
-                          ? t('ui.repositoryRunOutputPane.updates')
-                          : t('ui.repositoryRunOutputPane.details')}{' '}
-                      ({entry.details.length})
+                      {t('ui.common.labelCount', {
+                        label:
+                          entry.group === 'watch'
+                            ? t('ui.repositoryRunOutputPane.showPaths')
+                            : entry.group === 'progress'
+                              ? t('ui.repositoryRunOutputPane.updates')
+                              : t('ui.repositoryRunOutputPane.details'),
+                        count: entry.details.length.toLocaleString(locale),
+                      })}
                     </summary>
                     <pre>
                       <RepositoryRunLinkedText text={entry.details.join('\n')} repoPath={repoPath} onOpenFile={onOpenFile} />

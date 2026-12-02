@@ -2608,6 +2608,7 @@
     "commitChangesOnTheTaskBranchPublish": "Commit changes on the task branch, publish it, then create a PR."
   },
   "projectPlannerSidebarContent": {
+    "itemCount": { "$plural": "count", "one": "{value} item", "other": "{value} items" },
     "deleteProjectIdeaName": "Delete project idea {name}"
   },
   "projectPlannerView": {

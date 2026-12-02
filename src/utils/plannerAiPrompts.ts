@@ -1,6 +1,7 @@
 import type { AiCommitMessageLanguageDto } from '@/types/aiDtos';
 import { utilsCatalogs } from '@/shared/localization/utilsCatalogs';
-import { normalizeAppLanguage, type AppLanguage } from '@/shared/languages';
+import { getLocale, normalizeAppLanguage, type AppLanguage } from '@/shared/languages';
+import { utilityText } from '@/shared/utilityMessages';
 import type { PlannerItem, PlannerProject } from '@/types/projectPlanner';
 
 export type PlannerPromptItem = Pick<PlannerItem, 'title' | 'description' | 'priority' | 'status' | 'tags'>;
@@ -24,11 +25,6 @@ export const sortPlannerPromptItemsByPriority = <T extends Pick<PlannerPromptIte
 const escapeXml = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
-const formatItem = (item: PlannerPromptItem, copy: PlannerPromptCopy, index: number): string[] => [
-  `${index + 1}. ${copy.labels.title}: ${item.title.trim() || copy.labels.none}`,
-  `   ${copy.labels.description}: ${item.description.trim() || copy.labels.none}`,
-];
-
 const formatPromptItem = (item: PlannerPromptItem, copy: PlannerPromptCopy, index: number): string[] => [
   `  <work_item index="${index + 1}">`,
   `    <title>${escapeXml(item.title.trim() || copy.labels.none)}</title>`,
@@ -36,13 +32,6 @@ const formatPromptItem = (item: PlannerPromptItem, copy: PlannerPromptCopy, inde
   `    <description>${escapeXml(item.description.trim() || copy.labels.none)}</description>`,
   `    <status_playbook>${copy.instructions[item.status]}</status_playbook>`,
   '  </work_item>',
-];
-
-const formatProjectContext = (project: PlannerProject, copy: PlannerPromptCopy): string[] => [
-  `${copy.labels.project}: ${project.name}`,
-  `${copy.labels.projectKind}: ${project.kind === 'repository' ? copy.repositoryProject : copy.plannedProject}`,
-  `${copy.labels.repository}: ${project.repoPath || copy.labels.noRepository}`,
-  ...(project.description.trim() ? [`${copy.labels.projectDescription}: ${project.description.trim()}`] : []),
 ];
 
 const formatPromptProjectContext = (project: PlannerProject, copy: PlannerPromptCopy): string[] => [
@@ -82,6 +71,21 @@ export const buildPlannerAgentPrompt = ({ project, items, language }: PlannerPro
 };
 
 export const buildPlannerCommitNotes = ({ project, items, language }: PlannerPromptParams): string => {
-  const copy = utilsCatalogs[resolvePlannerPromptLanguage(language)].plannerPrompt;
-  return [...formatProjectContext(project, copy), '', `${copy.labels.workItems}:`, ...items.flatMap((item, index) => formatItem(item, copy, index))].join('\n');
+  const resolved = resolvePlannerPromptLanguage(language);
+  const copy = utilsCatalogs[resolved].plannerPrompt;
+  return [
+    utilityText(resolved, 'plannerPrompt.labels.project', { name: project.name }),
+    utilityText(resolved, 'plannerPrompt.labels.projectKind', { kind: project.kind === 'repository' ? copy.repositoryProject : copy.plannedProject }),
+    utilityText(resolved, 'plannerPrompt.labels.repository', { path: project.repoPath || copy.labels.noRepository }),
+    ...(project.description.trim() ? [utilityText(resolved, 'plannerPrompt.labels.projectDescription', { description: project.description.trim() })] : []),
+    '',
+    copy.labels.workItems,
+    ...items.flatMap((item, index) => [
+      utilityText(resolved, 'plannerPrompt.labels.title', {
+        number: (index + 1).toLocaleString(getLocale(resolved)),
+        title: item.title.trim() || copy.labels.none,
+      }),
+      utilityText(resolved, 'plannerPrompt.labels.description', { description: item.description.trim() || copy.labels.none }),
+    ]),
+  ].join('\n');
 };

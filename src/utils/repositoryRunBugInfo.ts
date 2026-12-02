@@ -23,7 +23,7 @@ export function getRepositoryRunProblemHint(problem: RepositoryRunProblem, langu
 
 /** Copy the complete available diagnostic and step output without the planner draft's field limits. */
 export function buildRepositoryRunBugInfo(run: RepositoryRunStateDto, problem: RepositoryRunProblem, language: AppLanguage): string {
-  const { t } = createLanguageTranslations(language);
+  const { t, locale } = createLanguageTranslations(language);
   const stepIndex = problem.stepIndex ?? run.output.find((line) => line.sequence === problem.sequence)?.stepIndex;
   const step = stepIndex === undefined ? undefined : run.steps[stepIndex];
   const location = problem.file
@@ -41,28 +41,28 @@ export function buildRepositoryRunBugInfo(run: RepositoryRunStateDto, problem: R
     cancelled: t('utils.runReport.stopped'),
   }[run.status];
   const section = (label: string, value: string) => `${label}\n${normalizeTerminalText(value)}`;
+  const empty = t('utils.runReport.emptyValue');
+  const stepName =
+    stepIndex === undefined ? empty : t('utils.runReport.numberedStep', { number: (stepIndex + 1).toLocaleString(locale), label: step?.label || empty });
 
   return [
     section(t('utils.runReport.message'), problem.message),
-    `${t('utils.runReport.severity')} ${severity}`,
-    ...(problem.tool ? [`${t('utils.runReport.tool')} ${normalizeTerminalText(problem.tool)}`] : []),
-    `${t('utils.runReport.occurrences')} ${problem.count ?? 1}`,
+    t('utils.runReport.severity', { severity }),
+    ...(problem.tool ? [t('utils.runReport.tool', { tool: normalizeTerminalText(problem.tool) })] : []),
+    t('utils.runReport.occurrences', { count: (problem.count ?? 1).toLocaleString(locale) }),
     section(t('utils.runReport.fileLocation'), location),
     ...(hint ? [section(t('utils.runReport.hint'), hint)] : []),
     section(t('utils.runReport.technicalDetails'), problem.details?.join('\n') || t('utils.runReport.noDetails')),
     section(t('utils.runReport.repository'), run.repoPath),
-    section(
-      t('utils.runReport.actionStep'),
-      `${t('ui.runActions.' + run.action)} / ${stepIndex === undefined ? '—' : `${stepIndex + 1}. ${step?.label || '—'}`}`,
-    ),
+    section(t('utils.runReport.actionStep'), t('utils.runReport.actionStepValue', { action: t('ui.runActions.' + run.action), step: stepName })),
     section(t('utils.runReport.executedCommand'), step?.command || t('utils.runReport.unavailable')),
     ...(step?.shell ? [t('utils.runReport.shell', { shell: step.shell })] : []),
     ...(step ? [t('utils.runReport.parser', { parser: step.parser })] : []),
-    `${t('utils.runReport.runId')} ${normalizeTerminalText(run.runId)}`,
-    `${t('utils.runReport.status')} ${status}`,
-    `${t('utils.runReport.started')} ${new Date(run.startedAt).toISOString()}`,
-    ...(run.finishedAt !== undefined ? [`${t('utils.runReport.finished')} ${new Date(run.finishedAt).toISOString()}`] : []),
-    ...(run.exitCode !== undefined ? [`${t('utils.runReport.exitCode')} ${run.exitCode ?? '—'}`] : []),
+    t('utils.runReport.runId', { id: normalizeTerminalText(run.runId) }),
+    t('utils.runReport.status', { status }),
+    t('utils.runReport.started', { time: new Date(run.startedAt).toISOString() }),
+    ...(run.finishedAt !== undefined ? [t('utils.runReport.finished', { time: new Date(run.finishedAt).toISOString() })] : []),
+    ...(run.exitCode !== undefined ? [t('utils.runReport.exitCode', { code: run.exitCode ?? empty })] : []),
     ...(run.message ? [section(t('utils.runReport.runMessage'), run.message)] : []),
     section(t('utils.runReport.availableStepOutput'), output || t('utils.runReport.noLog')),
   ].join('\n\n');

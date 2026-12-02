@@ -8,7 +8,7 @@ import '@/styles/project-planner.css';
 export const ProjectPlannerSidebarContent: React.FC = () => {
   const { data, selectedProjectId, selectProject, loading, busy, requestCreateProject, requestCreateItem, requestEditProject, requestDeleteProject } =
     useProjectPlanner();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [projectContextMenu, setProjectContextMenu] = React.useState<PlannerProjectContextMenuState | null>(null);
 
   const itemCountByProject = React.useMemo(() => {
@@ -22,37 +22,38 @@ export const ProjectPlannerSidebarContent: React.FC = () => {
   const plannedProjects = data.projects.filter((project) => project.kind === 'planned');
   const repositoryProjects = data.projects.filter((project) => project.kind === 'repository');
 
-  const renderProject = (project: (typeof data.projects)[number]) => (
-    <div
-      key={project.id}
-      className={`planner-sidebar-project-row ${selectedProjectId === project.id ? 'active' : ''}`}
-      onContextMenu={(event) => {
-        event.preventDefault();
-        setProjectContextMenu({ x: event.clientX, y: event.clientY, project });
-      }}
-    >
-      <button className="planner-sidebar-project" onClick={() => selectProject(project.id)} title={project.repoPath || project.name}>
-        <span className="planner-sidebar-project-icon">{project.kind === 'planned' ? <Lightbulb size={14} /> : <FolderGit2 size={14} />}</span>
-        <span className="planner-sidebar-project-copy">
-          <strong>{project.name}</strong>
-          <small>
-            {itemCountByProject.get(project.id) || 0} {t('generated.components.project_planner.projectplannersidebarcontent.items_8845c47b')}
-          </small>
-        </span>
-      </button>
-      {project.kind === 'planned' && (
-        <button
-          className="planner-sidebar-project-delete"
-          onClick={() => requestDeleteProject(project.id)}
-          title={t('generated.components.project_planner.plannerdialogs.delete_project_idea_b471802f')}
-          aria-label={t('ui.projectPlannerSidebarContent.deleteProjectIdeaName', { name: project.name })}
-          disabled={busy}
-        >
-          <Trash2 size={13} />
+  const renderProject = (project: (typeof data.projects)[number]) => {
+    const count = itemCountByProject.get(project.id) ?? 0;
+    return (
+      <div
+        key={project.id}
+        className={`planner-sidebar-project-row ${selectedProjectId === project.id ? 'active' : ''}`}
+        onContextMenu={(event) => {
+          event.preventDefault();
+          setProjectContextMenu({ x: event.clientX, y: event.clientY, project });
+        }}
+      >
+        <button className="planner-sidebar-project" onClick={() => selectProject(project.id)} title={project.repoPath || project.name}>
+          <span className="planner-sidebar-project-icon">{project.kind === 'planned' ? <Lightbulb size={14} /> : <FolderGit2 size={14} />}</span>
+          <span className="planner-sidebar-project-copy">
+            <strong>{project.name}</strong>
+            <small>{t('ui.projectPlannerSidebarContent.itemCount', { count, value: count.toLocaleString(locale) })}</small>
+          </span>
         </button>
-      )}
-    </div>
-  );
+        {project.kind === 'planned' && (
+          <button
+            className="planner-sidebar-project-delete"
+            onClick={() => requestDeleteProject(project.id)}
+            title={t('generated.components.project_planner.plannerdialogs.delete_project_idea_b471802f')}
+            aria-label={t('ui.projectPlannerSidebarContent.deleteProjectIdeaName', { name: project.name })}
+            disabled={busy}
+          >
+            <Trash2 size={13} />
+          </button>
+        )}
+      </div>
+    );
+  };
 
   if (loading) {
     return (

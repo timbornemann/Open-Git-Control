@@ -2608,6 +2608,7 @@
     "commitChangesOnTheTaskBranchPublish": "Änderungen auf dem Aufgabenbranch committen, veröffentlichen und anschließend einen PR erstellen."
   },
   "projectPlannerSidebarContent": {
+    "itemCount": { "$plural": "count", "one": "{value} Eintrag", "other": "{value} Einträge" },
     "deleteProjectIdeaName": "Projektidee {name} löschen"
   },
   "projectPlannerView": {

@@ -37,6 +37,8 @@ export function buildRepositoryRunBugDraft(run: RepositoryRunStateDto, problem: 
     ? normalizeTerminalText(problem.file) + (problem.line ? `:${problem.line}${problem.column ? `:${problem.column}` : ''}` : '')
     : t('utils.runReport.noLocation');
   const excerpt = logExcerpt(run, problem, stepIndex, language);
+  const action = t('ui.runActions.' + run.action);
+  const stepLabel = clip(normalizeTerminalText(step?.label || t('utils.runReport.emptyValue')), 160);
   const section = (label: string, value: string) => `${label}\n${value}`;
   return {
     title: clip(message.replace(/\s+/g, ' ') || t('utils.runReport.consoleError'), 240),
@@ -47,12 +49,14 @@ export function buildRepositoryRunBugDraft(run: RepositoryRunStateDto, problem: 
       section(t('utils.runReport.repository'), clip(run.repoPath, 1_000)),
       section(
         t('utils.runReport.actionStep'),
-        `${t('ui.runActions.' + run.action)} / ${clip(normalizeTerminalText(step?.label || '—'), 160)}${step?.shell ? ` (${step.shell})` : ''}`,
+        step?.shell
+          ? t('utils.runReport.actionStepWithShell', { action, step: stepLabel, shell: step.shell })
+          : t('utils.runReport.actionStepValue', { action, step: stepLabel }),
       ),
       section(t('utils.runReport.excerpt'), excerpt || t('utils.runReport.noLog')),
     ].join('\n\n'),
     priority: 'medium',
     status: 'bug',
-    tags: ['Bug'],
+    tags: [t('ui.plannerDefaultTags.bug')],
   };
 }
