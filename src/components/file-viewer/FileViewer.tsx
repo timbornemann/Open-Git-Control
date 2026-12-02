@@ -109,7 +109,7 @@ export function FileViewer({
     source === 'staged'
       ? t('ui.fileViewer.gitIndexStaging')
       : source === 'commit'
-        ? `${t('ui.fileViewer.commit')} ${commitHash?.slice(0, 10)} · ${t('ui.fileViewer.readOnly')}`
+        ? t('ui.fileViewer.readOnlyCommit', { hash: commitHash?.slice(0, 10) || t('utils.display.noValue') })
         : t('ui.fileViewer.workingFile');
   const tabs: Array<{ id: FileViewerTab; label: string; available: boolean }> = [
     { id: 'text', label: t('ui.fileViewer.text'), available: true },

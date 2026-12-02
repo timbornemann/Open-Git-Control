@@ -349,7 +349,7 @@ describe('multi-provider hosting acceptance', () => {
     await click(row('github').querySelector('.hosting-repository-title'));
     expect(host.querySelector('.hosting-detail')?.textContent).toContain('GitHub Backup');
     expect(host.querySelector('.hosting-catalog')).toBeNull();
-    await click(buttons('Pull requests')[0]);
+    await click(buttons('Pull Requests')[0]);
     await click(buttons('Checkout')[0]);
     expect(mocks.request).toHaveBeenCalledWith('checkoutChangeRequest', { repoPath: mirror, repository: repos[1].ref, id: '31', expectedHeadSha: head });
     await click(buttons('Check CI at the change request revision')[0]);
@@ -473,7 +473,7 @@ describe('multi-provider hosting acceptance', () => {
     };
     await render();
     await click(row('github').querySelector('.hosting-repository-title'));
-    await click(buttons('Pull requests')[0]);
+    await click(buttons('Pull Requests')[0]);
     await click(buttons('Merge')[0]);
     expect(mocks.request).toHaveBeenCalledWith('capabilities', {
       connectionId: repos[1].ref.connectionId,

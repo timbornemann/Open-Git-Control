@@ -267,8 +267,8 @@ export const buildCommitHistoryMenuActions = ({
           if (!result.success) throw new Error(result.error);
           const text = [
             t('ui.commitGraphHistoryMenuActions.copiedHash', { hash }),
-            `${t('ui.commitGraphHistoryMenuActions.author')}: ${node.commit.author}`,
-            `${t('ui.commitGraphHistoryMenuActions.date')}: ${node.commit.date}`,
+            t('ui.common.labelValue', { label: t('ui.commitGraphHistoryMenuActions.author'), value: node.commit.author }),
+            t('ui.common.labelValue', { label: t('ui.commitGraphHistoryMenuActions.date'), value: node.commit.date }),
             '',
             result.data,
           ].join('\n');

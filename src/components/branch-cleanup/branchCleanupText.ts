@@ -23,7 +23,7 @@ export function branchCleanupReasonText(reason: BranchCleanupReason, t: CatalogT
     'local-work': t('ui.branchCleanupText.theLocalCounterpartIsInUse'),
     'planner-work': t('ui.branchCleanupText.assignedToAnOngoingPlannerTask'),
   };
-  return reason.detail && reason.code !== 'inactive' ? `${labels[reason.code]}: ${reason.detail}` : labels[reason.code];
+  return reason.detail && reason.code !== 'inactive' ? t('ui.common.labelValue', { label: labels[reason.code], value: reason.detail }) : labels[reason.code];
 }
 
 export const expiredInspectionCode = 'expired';

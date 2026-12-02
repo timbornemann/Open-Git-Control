@@ -15,7 +15,10 @@ export function HostingConnections({ headingId }: { headingId?: string } = {}) {
   const { connections, setConnections, refresh } = useHostingState();
   const [editor, setEditor] = useState<{ connection: HostingConnection | null } | null>(null);
   const showToast = useAppToast();
-  const reportError = useCallback((message: string) => showToast(`${t('ui.hostingConnections.hostingOperationFailed')}: ${message}`, true), [showToast, t]);
+  const reportError = useCallback(
+    (message: string) => showToast(t('ui.common.labelValue', { label: t('ui.hostingConnections.hostingOperationFailed'), value: message }), true),
+    [showToast, t],
+  );
   const task = useHostingTask('connections', reportError);
   const { run } = task;
   const reload = useCallback(() => hostingClient.request('connections', undefined), []);

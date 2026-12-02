@@ -707,8 +707,6 @@
     "stagingSaved": "Staging gespeichert.",
     "workingFileSaved": "Arbeitsdatei gespeichert.",
     "gitIndexStaging": "Git-Index · Staging",
-    "commit": "Commit",
-    "readOnly": "schreibgeschützt",
     "workingFile": "Arbeitsdatei",
     "preview": "Vorschau",
     "table": "Tabelle",
@@ -719,7 +717,8 @@
     "diff": "Diff",
     "history": "Verlauf",
     "blame": "Blame",
-    "text": "Text"
+    "text": "Text",
+    "readOnlyCommit": "Commit {hash} · schreibgeschützt"
   },
   "fileViewerContent": {
     "loadingFile": "Datei wird geladen…",

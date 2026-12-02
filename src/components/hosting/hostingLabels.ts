@@ -10,8 +10,8 @@ const ciLabels: Record<HostingProvider, string> = {
 };
 
 export function changeRequestLabel(label: string | undefined, t: CatalogTranslateFn) {
-  if (label === 'Merge Requests') return t('ui.hostingLabels.mergeRequests');
-  if (label === 'Pull Requests') return t('ui.hostingLabels.pullRequests');
+  if (label?.toLowerCase() === 'merge requests') return t('ui.hostingLabels.mergeRequests');
+  if (label?.toLowerCase() === 'pull requests') return t('ui.hostingLabels.pullRequests');
   return label;
 }
 

@@ -60,7 +60,10 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
   const [device, setDevice] = useState<{ connectionId: string; code: string; userCode: string; url: string; interval: number; expires: number } | null>(null);
   const [cliPreview, setCliPreview] = useState<{ connectionId: string; username: string; host: string } | null>(null);
   const showToast = useAppToast();
-  const reportError = useCallback((message: string) => showToast(`${t('ui.hostingConnectionEditor.hostingSignInFailed')}: ${message}`, true), [showToast, t]);
+  const reportError = useCallback(
+    (message: string) => showToast(t('ui.common.labelValue', { label: t('ui.hostingConnectionEditor.hostingSignInFailed'), value: message }), true),
+    [showToast, t],
+  );
   const task = useHostingTask('connections', reportError);
   const auth = useRef({ generation: 0, connectionId: undefined as string | undefined });
   const { setError } = task;
