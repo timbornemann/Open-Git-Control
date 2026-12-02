@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { DemoRepository } from './demoRepository';
 import type { IpcResult } from '@/types/ipc';
 import { observeDemoFile } from './demoFileVersions';
@@ -90,7 +91,8 @@ export function writeDemoIndexFile(repo: DemoRepository, path: string, content: 
 }
 export function stageDemoFiles(repo: DemoRepository, paths: readonly string[]): IpcResult<string> {
   const selected = [...new Set(paths.some((path) => ['.', '-A', '--all'].includes(path)) ? [...repo.modified, ...repo.untracked] : paths)];
-  if (selected.some((path) => !has(repo.files, path) && !has(repo.headFiles, path) && !has(repo.indexFiles, path))) return failure('Unknown practice file.');
+  if (selected.some((path) => !has(repo.files, path) && !has(repo.headFiles, path) && !has(repo.indexFiles, path)))
+    return failure(practiceText('unknownPracticeFile', repo.language));
   for (const path of selected) {
     if (!has(repo.indexFiles, path) && !has(repo.headFiles, path) && isDemoIgnored(repo, path)) continue;
     if (has(repo.files, path)) setDemoBlob(repo.indexFiles, path, repo.files[path]);
@@ -115,7 +117,7 @@ export function unstageDemoFiles(repo: DemoRepository, paths: readonly string[])
 }
 export function removeDemoIndexFiles(repo: DemoRepository, paths: readonly string[]) {
   if (!paths.length || paths.some((path) => !has(repo.indexFiles, path) && !repo.mergeState?.conflicts.has(path)))
-    return failure('Choose an indexed practice file.');
+    return failure(practiceText('chooseAnIndexedPracticeFile', repo.language));
   for (const path of paths) {
     delete repo.indexFiles[path];
     repo.mergeState?.conflicts.delete(path);
@@ -127,8 +129,8 @@ export function removeDemoIndexFiles(repo: DemoRepository, paths: readonly strin
 }
 export function discardDemoFiles(repo: DemoRepository, paths: readonly string[]) {
   const selected = paths.includes('.') ? [...repo.modified] : [...new Set(paths)];
-  if (selected.some((path) => repo.mergeState?.conflicts.has(path))) return failure('Choose a saved conflict side before restoring an unmerged practice file.');
-  if (selected.some((path) => !has(repo.indexFiles, path))) return failure('Only tracked practice files can be restored from the index.');
+  if (selected.some((path) => repo.mergeState?.conflicts.has(path))) return failure(practiceText('chooseASavedConflictSideBeforeRestoringAn', repo.language));
+  if (selected.some((path) => !has(repo.indexFiles, path))) return failure(practiceText('onlyTrackedPracticeFilesCanBeRestoredFrom', repo.language));
   for (const path of selected) {
     if (!isDemoGitlink(repo.indexFiles[path])) setDemoBlob(repo.files, path, repo.indexFiles[path]);
     refreshDemoFile(repo, path);
@@ -137,7 +139,7 @@ export function discardDemoFiles(repo: DemoRepository, paths: readonly string[])
   return success();
 }
 export function deleteDemoFiles(repo: DemoRepository, paths: readonly string[]) {
-  if (!paths.length || paths.some((path) => !repo.untracked.has(path))) return failure('Choose an untracked practice file.');
+  if (!paths.length || paths.some((path) => !repo.untracked.has(path))) return failure(practiceText('chooseAnUntrackedPracticeFile', repo.language));
   for (const path of paths) {
     delete repo.files[path];
     refreshDemoFile(repo, path);
@@ -146,7 +148,7 @@ export function deleteDemoFiles(repo: DemoRepository, paths: readonly string[]) 
   return success();
 }
 export function ignoreDemoRule(repo: DemoRepository, pattern: string) {
-  if (!pattern.trim() || /[\r\n\0]/.test(pattern)) return { success: false as const, error: 'Use one practice ignore rule.' };
+  if (!pattern.trim() || /[\r\n\0]/.test(pattern)) return { success: false as const, error: practiceText('useOnePracticeIgnoreRule', repo.language) };
   const previous = demoBlobText(repo.files['.gitignore']) || '';
   const added = !previous.split(/\r?\n/).includes(pattern);
   if (added) writeDemoFile(repo, '.gitignore', `${previous}${previous && !previous.endsWith('\n') ? '\n' : ''}${pattern}\n`);

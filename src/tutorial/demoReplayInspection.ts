@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { DemoRepository } from './demoRepository';
 import { resolveDemoCommit } from './demoHistory';
 export type DemoReplayOperation = 'cherry-pick' | 'revert';
@@ -10,29 +11,29 @@ function parseReplayArgs(operation: DemoReplayOperation, args: readonly string[]
     if (operation === 'revert' && (arg === '-m' || arg === '--mainline')) {
       const number = args[++index] || '';
       if (mainline !== undefined || !/^[1-9][0-9]*$/.test(number) || !Number.isSafeInteger(Number(number)))
-        throw new Error('Choose one positive practice mainline parent number.');
+        throw new Error(practiceText('chooseOnePositivePracticeMainlineParentNumber'));
       mainline = Number(number);
-    } else if (arg.startsWith('-')) throw new Error('This replay option is not available in the practice project.');
+    } else if (arg.startsWith('-')) throw new Error(practiceText('thisReplayOptionIsNotAvailableInThe'));
     else refs.push(arg);
   }
-  if (refs.length !== 1) throw new Error('Select one saved practice commit.');
+  if (refs.length !== 1) throw new Error(practiceText('selectOneSavedPracticeCommit'));
   return { reference: refs[0], mainline };
 }
 /** Resolve the selected parent before preparing any index or working-file writes. */
 export function inspectDemoReplay(repo: DemoRepository, operation: DemoReplayOperation, args: readonly string[]) {
   const { reference, mainline } = parseReplayArgs(operation, args);
-  if (repo.rebaseState || repo.mergeState || repo.conflicted) throw new Error('Finish or abort the pending practice operation first.');
-  if (repo.staged.size) throw new Error('Commit or stash staged practice changes before replaying a commit.');
+  if (repo.rebaseState || repo.mergeState || repo.conflicted) throw new Error(practiceText('finishOrAbortThePendingPracticeOperationFirst', repo.language));
+  if (repo.staged.size) throw new Error(practiceText('commitOrStashStagedPracticeChangesBeforeReplaying', repo.language));
   const source = resolveDemoCommit(repo, reference),
     head = repo.commits[0];
-  if (!source?.files || !head?.files) throw new Error('Choose an existing saved practice commit and an existing HEAD.');
+  if (!source?.files || !head?.files) throw new Error(practiceText('chooseAnExistingSavedPracticeCommitAndAn', repo.language));
   const parents = source.parent.split(/\s+/).filter(Boolean);
-  if (parents.length > 1 && mainline === undefined) throw new Error('Replaying a merge commit requires a mainline parent choice.');
+  if (parents.length > 1 && mainline === undefined) throw new Error(practiceText('replayingAMergeCommitRequiresAMainlineParent', repo.language));
   const parentNumber = mainline || 1;
-  if (parentNumber > 1 && parentNumber > parents.length) throw new Error('The selected practice mainline parent does not exist.');
+  if (parentNumber > 1 && parentNumber > parents.length) throw new Error(practiceText('theSelectedPracticeMainlineParentDoesNotExist', repo.language));
   const parentHash = parents[parentNumber - 1],
     parent = parentHash ? resolveDemoCommit(repo, parentHash) : undefined;
-  if (parentHash && !parent?.files) throw new Error('The original practice parent commit is missing.');
+  if (parentHash && !parent?.files) throw new Error(practiceText('theOriginalPracticeParentCommitIsMissing', repo.language));
   return {
     source,
     head,

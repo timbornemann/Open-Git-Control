@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { ElectronPlannerAPI } from '@/shared/ipc/contracts/planner';
 import type { ProjectPlannerData } from '@/types/projectPlanner';
 import { DEMO_REPO, DEMO_TIME, ok, type DemoRepository } from './demoRepository';
@@ -10,7 +11,7 @@ export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPla
       {
         id: 'learning',
         name: 'OGC-Lernprojekt',
-        description: 'Ein Projekt zum Ausprobieren / A practice project',
+        description: practiceText('aPracticeProject', repo.language),
         kind: 'repository',
         repoPath: DEMO_REPO,
         createdAt: DEMO_TIME,
@@ -21,8 +22,8 @@ export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPla
       {
         id: 'welcome',
         projectId: 'learning',
-        title: 'Begrüßung ergänzen / Add a welcome',
-        description: 'Eine freundliche Begrüßung auf der Startseite anzeigen.',
+        title: practiceText('addAWelcome', repo.language),
+        description: practiceText('welcomeTaskDescription', repo.language),
         priority: 'high',
         status: 'planned',
         tags: ['Einstieg'],
@@ -32,8 +33,8 @@ export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPla
       {
         id: 'docs',
         projectId: 'learning',
-        title: 'Dokumentation lesen / Read documentation',
-        description: 'Den ersten Arbeitsablauf kennenlernen.',
+        title: practiceText('readDocumentation', repo.language),
+        description: practiceText('documentationTaskDescription', repo.language),
         priority: 'medium',
         status: 'done',
         tags: ['Docs'],
@@ -43,7 +44,7 @@ export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPla
       {
         id: 'idea',
         projectId: 'learning',
-        title: 'Neue Ideen sammeln / Collect ideas',
+        title: practiceText('collectIdeas', repo.language),
         description: '',
         priority: 'low',
         status: 'idea',
@@ -61,9 +62,9 @@ export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPla
     plannerGetData: async () => ok(structuredClone(data)),
     plannerGetWork: async (request) => ok({ itemId: request.itemId, revision: 'demo', commits: [], requests: [], recoveries: [] }),
     plannerInspectWork: async (request) => {
-      if (!repo.commits.length) return { success: false, error: 'Create a practice commit before starting task work.' };
+      if (!repo.commits.length) return { success: false, error: practiceText('createAPracticeCommitBeforeStartingTaskWork', repo.language) };
       const item = data.items.find((entry) => entry.id === request.itemId);
-      if (!item) return { success: false, error: 'Task not found.' };
+      if (!item) return { success: false, error: practiceText('taskNotFound', repo.language) };
       return ok({
         planId: 'demo-work',
         item,
@@ -75,9 +76,9 @@ export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPla
       });
     },
     plannerStartWork: async (request) => {
-      if (!repo.commits.length) return { success: false, error: 'Create a practice commit before starting task work.' };
+      if (!repo.commits.length) return { success: false, error: practiceText('createAPracticeCommitBeforeStartingTaskWork', repo.language) };
       const item = data.items.find((entry) => entry.id === request.itemId);
-      if (!item || request.planId !== 'demo-work') return { success: false, error: 'Reload the task preview.' };
+      if (!item || request.planId !== 'demo-work') return { success: false, error: practiceText('reloadTheTaskPreview', repo.language) };
       repo.command('checkout', '-b', request.branchName, request.baseRef);
       item.status = 'in-progress';
       item.references = {
@@ -99,7 +100,7 @@ export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPla
       return ok({ branch: request.branchName, item });
     },
     plannerRefreshWork: async (request) => {
-      if (!repo.commits.length) return { success: false, error: 'Create a practice commit before starting task work.' };
+      if (!repo.commits.length) return { success: false, error: practiceText('createAPracticeCommitBeforeStartingTaskWork', repo.language) };
       const item = data.items.find((entry) => entry.id === request.itemId);
       return ok({
         itemId: request.itemId,
@@ -121,7 +122,7 @@ export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPla
     },
     plannerUpdateWork: async (request) => {
       const item = data.items.find((entry) => entry.id === request.itemId);
-      if (!item) return { success: false, error: 'Task not found.' };
+      if (!item) return { success: false, error: practiceText('taskNotFound', repo.language) };
       if (request.action === 'attach-pr' && item.references) item.references.pullRequests.push(request.reference);
       if (request.action === 'archive') item.status = 'done';
       changed('task-updated');
@@ -137,7 +138,7 @@ export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPla
     },
     plannerUpdateProject: async (id, input) => {
       const project = data.projects.find((entry) => entry.id === id);
-      if (!project) return { success: false, error: 'Project not found.' };
+      if (!project) return { success: false, error: practiceText('projectNotFound', repo.language) };
       Object.assign(project, input, { updatedAt: DEMO_TIME + repo.revision });
       changed('project-updated');
       return ok(project);
@@ -148,7 +149,7 @@ export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPla
       return ok(true);
     },
     plannerCreateItem: async (projectId, input) => {
-      if (!input.title.trim()) return { success: false, error: 'Please enter a title.' };
+      if (!input.title.trim()) return { success: false, error: practiceText('pleaseEnterATitleDiagnostic', repo.language) };
       const item = { ...input, projectId, id: `task-${data.items.length + repo.revision}`, createdAt: DEMO_TIME, updatedAt: DEMO_TIME + repo.revision };
       data.items.push(item);
       changed('task-created');
@@ -156,7 +157,7 @@ export function createDemoPlanningApi(repo: DemoRepository): Partial<ElectronPla
     },
     plannerUpdateItem: async (id, input) => {
       const item = data.items.find((entry) => entry.id === id);
-      if (!item) return { success: false, error: 'Task not found.' };
+      if (!item) return { success: false, error: practiceText('taskNotFound', repo.language) };
       Object.assign(item, input, { updatedAt: DEMO_TIME + repo.revision });
       changed('task-updated');
       return ok(item);

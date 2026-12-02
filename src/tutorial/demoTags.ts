@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { DemoRepository } from './demoRepository';
 import type { IpcResult } from '@/types/ipc';
 import { practiceCommitHash } from '@/shared/tutorial/exampleGitIds';
@@ -50,16 +51,16 @@ function createTag(repo: DemoRepository, args: readonly string[]): IpcResult<str
     else if (arg === '-m' && index + 1 < args.length) {
       message = args[++index].trim();
       annotated = true;
-    } else if (arg.startsWith('-')) return fail('Choose a supported practice tag action.');
+    } else if (arg.startsWith('-')) return fail(practiceText('chooseASupportedPracticeTagAction', repo.language));
     else positional.push(arg);
   }
   const [name, reference = 'HEAD'] = positional;
   if (positional.length < 1 || positional.length > 2 || !validName(name)) return fail('fatal: ' + JSON.stringify(name || '') + ' is not a valid tag name.');
   if (repo.tags.some((tag) => tag === name || tag.startsWith(name + '/') || name.startsWith(tag + '/')))
-    return fail('fatal: The practice tag already exists or conflicts with another tag path.');
-  if (annotated && !message) return fail('Enter a message for an annotated practice tag; no external editor is started.');
+    return fail('fatal: ' + practiceText('fatalThePracticeTagAlreadyExistsOrConflicts', repo.language));
+  if (annotated && !message) return fail(practiceText('enterAMessageForAnAnnotatedPracticeTag', repo.language));
   const commit = resolveDemoCommit(repo, reference);
-  if (!commit) return fail('fatal: The requested practice tag target does not exist.');
+  if (!commit) return fail('fatal: ' + practiceText('fatalTheRequestedPracticeTagTargetDoesNot', repo.language));
   repo.tagRefs.set(name, {
     target: commit.hash,
     oid: annotated ? practiceCommitHash(0x100000 + repo.revision) : commit.hash,
@@ -73,15 +74,15 @@ export function demoTagCommand(repo: DemoRepository, args: readonly string[]): I
   if (!args.length || args.includes('-l') || args.includes('--list')) {
     const sort = args.find((arg) => arg.startsWith('--sort='))?.slice(7) || 'refname';
     if (args.some((arg) => !['-l', '--list', '--sort=' + sort].includes(arg)) || !['refname', '-refname', 'v:refname', '-v:refname'].includes(sort))
-      return fail('This practice tag listing is not supported.');
+      return fail(practiceText('thisPracticeTagListingIsNotSupported', repo.language));
     const names = [...repo.tags].sort(sort.includes('v:') ? versionOrder : lexical);
     if (sort.startsWith('-')) names.reverse();
     return ok(names.join('\n'));
   }
   if (args[0] === '-d' || args[0] === '--delete') {
     const name = args[1];
-    if (args.length !== 2) return fail('Delete one practice tag at a time.');
-    if (!repo.tagRefs.has(name)) return fail('fatal: The requested practice tag does not exist.');
+    if (args.length !== 2) return fail(practiceText('deleteOnePracticeTagAtATime', repo.language));
+    if (!repo.tagRefs.has(name)) return fail('fatal: ' + practiceText('fatalTheRequestedPracticeTagDoesNotExist', repo.language));
     repo.tagRefs.delete(name);
     repo.tags = repo.tags.filter((tag) => tag !== name);
     repo.mark('tag-deleted');
@@ -93,9 +94,10 @@ export function demoTagCommand(repo: DemoRepository, args: readonly string[]): I
 export function demoTagReferences(repo: DemoRepository, args: readonly string[]): IpcResult<string> {
   const format = args.find((arg) => arg.startsWith('--format='))?.slice(9);
   const prefixes = args.filter((arg) => !arg.startsWith('-'));
-  if (!format) return fail('Specify a supported practice reference format.');
+  if (!format) return fail(practiceText('specifyASupportedPracticeReferenceFormat', repo.language));
   const supported = new Set(['refname', 'refname:short', 'objectname', '*objectname', 'objecttype', '*objecttype', 'contents']);
-  if ([...format.matchAll(/%\(([^)]+)\)/g)].some((match) => !supported.has(match[1]))) return fail('This practice reference field is not supported.');
+  if ([...format.matchAll(/%\(([^)]+)\)/g)].some((match) => !supported.has(match[1])))
+    return fail(practiceText('thisPracticeReferenceFieldIsNotSupported', repo.language));
   const records: string[] = [];
   for (const name of [...repo.tags].sort(lexical)) {
     const tag = repo.tagRefs.get(name);

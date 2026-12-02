@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const readme = require('../src/tutorial/fixtures/history-readme.json');
+const readme = require('./tutorial-localized-fixtures.cjs')('history-readme');
 const { practiceCommitHash } = require('../dist-electron/src/shared/tutorial/exampleGitIds.js');
 const query = (selector) => 'document.querySelector(' + JSON.stringify(selector) + ')';
 module.exports = async function verifyStash({ chapter, step, run, waitFor, tutorial, languageIndex }) {

@@ -1,11 +1,11 @@
 const assert = require('node:assert/strict');
 const { TUTORIAL_CHAPTERS } = require('../dist-electron/src/shared/tutorial/catalog.js');
-const examples = { ...require('../src/tutorial/fixtures/editor-tools.json'), ...require('../src/tutorial/fixtures/text-tools.json') };
-const structuredExamples = require('../src/tutorial/fixtures/structured-files.json');
-const markupExamples = require('../src/tutorial/fixtures/markup-files.json');
-const treeExamples = require('../src/tutorial/fixtures/tree-files.json');
-const searchExamples = require('../src/tutorial/fixtures/search-files.json');
-const historyExamples = require('../src/tutorial/fixtures/history-readme.json');
+const examples = { ...require('./tutorial-localized-fixtures.cjs')('editor-tools'), ...require('./tutorial-localized-fixtures.cjs')('text-tools') };
+const structuredExamples = require('./tutorial-localized-fixtures.cjs')('structured-files');
+const markupExamples = require('./tutorial-localized-fixtures.cjs')('markup-files');
+const treeExamples = require('./tutorial-localized-fixtures.cjs')('tree-files');
+const searchExamples = require('./tutorial-localized-fixtures.cjs')('search-files');
+const historyExamples = require('./tutorial-localized-fixtures.cjs')('history-readme');
 module.exports = async function verifyTextTools({
   getTutorial,
   launch,

@@ -7,7 +7,7 @@ const {
   mergeRevertDialog,
 } = require('../dist-electron/src/shared/tutorial/mergeRevertLessonHelpers.js');
 const { mergeLicenseNote } = require('../dist-electron/src/shared/tutorial/mergeExamples.js');
-const readme = require('../src/tutorial/fixtures/history-readme.json');
+const readme = require('./tutorial-localized-fixtures.cjs')('history-readme');
 const query = (selector) => 'document.querySelector(' + JSON.stringify(selector) + ')';
 module.exports = async function verifyMergeRevert({ step, run, waitFor, tutorial, languageIndex }) {
   const actions = step.prepare.actions,

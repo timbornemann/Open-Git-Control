@@ -1,3 +1,4 @@
+import { expectedUiText } from './expectedUiText';
 import type { TutorialCompletion, TutorialPreparationAction, TutorialStep } from './types';
 import { forensicState, forensicResult, c, historyViewer } from './forensicLessonHelpers';
 export { forensicStep as s, forensicRecipe, forensicResult as result, c, element, historyViewer as viewer } from './forensicLessonHelpers';
@@ -12,7 +13,7 @@ export const regexValue = (selector: string, value: string): TutorialCompletion 
 export const invalidRegexAttempt: TutorialCompletion = {
   kind: 'feedback',
   trigger: c('forensic-run'),
-  message: ['Ungueltiges Regex-Muster. Bitte Ausdruck korrigieren.', 'Invalid regex pattern. Please fix the expression.'],
+  message: expectedUiText('common', 'generated.components.commit_graph.useforensicsearch.invalid_regex_pattern_please_fix_the_expression_1ce435a7'),
   error: true,
 };
 export function regexRecipe(options: { path?: string; pattern?: string; run?: number; diff?: number } = {}): NonNullable<TutorialStep['prepare']> {

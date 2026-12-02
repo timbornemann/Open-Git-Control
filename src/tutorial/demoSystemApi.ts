@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { ElectronFlatAPI } from '@/shared/ipc/contracts/electronApi';
 import type { TutorialLaunchContext } from '@/shared/tutorial/types';
 import type { SystemToolsStatus } from '@/shared/ipc/systemTools';
@@ -34,7 +35,7 @@ export function createDemoSystemApi(
       id: id as 'git' | 'git-lfs' | 'github-cli',
       required: id === 'git',
       state: 'available',
-      version: 'Übungsmodus / Practice mode',
+      version: practiceText('practiceMode', repo.language),
       downloadUrl: '',
       instructionsUrl: '',
     })),
@@ -121,7 +122,7 @@ export function createDemoSystemApi(
         appVersion: '3.2.3',
         platform: 'tutorial',
         activeRepo: DEMO_REPO,
-        report: 'Open-Git-Control · Übungsmodus / Practice mode\nAll diagnostics are simulated.',
+        report: practiceText('practiceModeAllDiagnosticsAreSimulated', repo.language),
       }),
     inspectStorage: async () => ok({ checkedAt: DEMO_TIME, groups: [], issues: [], repositories: [], removedRepositories: [], reports: [] }),
     getCompletedRecoveryBackups: async () => ok([]),
@@ -151,9 +152,8 @@ export function createDemoSystemApi(
       return ok({ title: 'docs: Begrüßung im Lernprojekt verbessern', description: 'Eine freundliche Begrüßung ergänzen.' });
     },
     aiListModels: async () => ok(['tutorial-model']),
-    aiGenerateReleaseNotes: async () =>
-      ok({ markdown: '## Änderungen / Changes\n\n- Eine freundliche Begrüßung ergänzt. / Added a friendly welcome.\n', source: 'ai' }),
-    aiTestConnection: async () => ok({ ok: true, provider: 'ollama', model: 'tutorial-model', detail: 'Übungsmodell / Practice model' }),
+    aiGenerateReleaseNotes: async () => ok({ markdown: practiceText('addedAFriendlyWelcome', repo.language), source: 'ai' }),
+    aiTestConnection: async () => ok({ ok: true, provider: 'ollama', model: 'tutorial-model', detail: practiceText('practiceModel', repo.language) }),
     getAiAutoCommitState: async () => ok(null),
     openExternalUrl: async () => unavailable(),
     openRepositoryPath: async () => unavailable(),

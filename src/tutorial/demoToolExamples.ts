@@ -1,9 +1,11 @@
+import type { AppLanguage } from '@/shared/languages';
+import { practiceCatalogs } from '@/shared/localization/practiceCatalogs';
 import type { ToolExample, TutorialStep } from '@/shared/tutorial/types';
 import examples from './fixtures/editor-tools.json';
-import textExamples from './fixtures/text-tools.json';
-const allExamples = { ...examples, ...textExamples };
-export const toolsText = (version: ToolExample, language: 'de' | 'en') => allExamples[version][language === 'de' ? 0 : 1];
-export function toolScenarioText(scenario: TutorialStep['scenario'], language: 'de' | 'en') {
+const isEditorExample = (version: ToolExample): version is keyof typeof examples => Object.prototype.hasOwnProperty.call(examples, version);
+export const toolsText = (version: ToolExample, language: AppLanguage) =>
+  isEditorExample(version) ? examples[version] : practiceCatalogs[language].files['text-tools'][version];
+export function toolScenarioText(scenario: TutorialStep['scenario'], language: AppLanguage) {
   switch (scenario) {
     case 'encoding':
       return toolsText('encoding', language);

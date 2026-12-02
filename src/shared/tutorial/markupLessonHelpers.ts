@@ -1,3 +1,5 @@
+import { parserFeedback } from './parserFeedback';
+import { lessonText } from './messages';
 import type { MarkupExample, TutorialCompletion, TutorialFileContent, TutorialStep, TutorialText } from './types';
 import { fileStep, fileRow, fileTab, fileControl as c, editor, element } from './fileLessonHelpers';
 import { tool, toolGroup } from './toolLessonHelpers';
@@ -46,34 +48,20 @@ export const markupFailure = (kind: MarkupKind, id: 'markup-format' | 'markup-mi
     {
       kind: 'feedback',
       trigger: tool(id),
-      message:
-        kind === 'xml'
-          ? ['Failed to parse XML', 'Failed to parse XML']
-          : id === 'markup-format'
-            ? ['Unexpected character', 'Unexpected character']
-            : ['Parse Error:', 'Parse Error:'],
+      message: kind === 'xml' ? parserFeedback.invalidXml : id === 'markup-format' ? parserFeedback.unexpectedCharacter : parserFeedback.parseError,
       error: true,
     },
   ],
 });
 export const markupMenu = (kind: MarkupKind, prefix: string, saved: MarkupExample, draft?: MarkupExample) => [
-  markupStep(
-    prefix + '-menu',
-    ['Öffne Werkzeuge', 'Open Tools'],
-    ['Klicke Werkzeuge oben im Datei-Viewer.', 'Click Tools at the top of the file viewer.'],
-    c('file-tools'),
-    {
-      prepare: markupRecipe(kind, saved, { draft }),
-      completion: element(toolGroup('markup')),
-    },
-  ),
+  markupStep(prefix + '-menu', lessonText('markupLessonHelpers', 'menuTitle'), lessonText('markupLessonHelpers', 'menuDescription'), c('file-tools'), {
+    prepare: markupRecipe(kind, saved, { draft }),
+    completion: element(toolGroup('markup')),
+  }),
   markupStep(
     prefix + '-group',
-    [`Öffne die Gruppe ${kind.toUpperCase()}`, `Open the ${kind.toUpperCase()} group`],
-    [
-      `Klicke ${kind.toUpperCase()}. Die Dateiendung bestimmt, welche Markup-Werkzeuge angeboten werden.`,
-      `Click ${kind.toUpperCase()}. The file extension determines which markup tools are offered.`,
-    ],
+    lessonText('markupLessonHelpers', 'groupTitle', { group: kind.toUpperCase() }),
+    lessonText('markupLessonHelpers', 'groupDescription', { group: kind.toUpperCase() }),
     toolGroup('markup'),
     {
       prepare: markupRecipe(kind, saved, { draft, menu: true }),

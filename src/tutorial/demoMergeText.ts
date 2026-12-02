@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import { demoLineEdits, demoTextLines, sameDemoLine, type DemoTextLine } from './demoDiff';
 
 type Edit = { start: number; end: number; lines: DemoTextLine[]; side: 'ours' | 'theirs' };
@@ -35,7 +36,7 @@ export function mergeDemoText(baseText: string, oursText: string, theirsText: st
   const base = demoTextLines(baseText),
     ours = demoTextLines(oursText),
     theirs = demoTextLines(theirsText);
-  if ((base.length + 1) * (Math.max(ours.length, theirs.length) + 1) > 1_000_000) throw new Error('This large text merge is not available in the exercise.');
+  if ((base.length + 1) * (Math.max(ours.length, theirs.length) + 1) > 1_000_000) throw new Error(practiceText('thisLargeTextMergeIsNotAvailableIn'));
   const pending = [...edits(base, ours, 'ours'), ...edits(base, theirs, 'theirs')].sort((left, right) => left.start - right.start || left.end - right.end);
   const output: string[] = [];
   const eol = [baseText, oursText, theirsText].every((value) => value.includes('\r\n') && !/(^|[^\r])\n/.test(value)) ? '\r\n' : '\n';

@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { TUTORIAL_CHAPTERS } = require('../dist-electron/src/shared/tutorial/catalog.js');
-const CONTENT = require('../src/tutorial/fixtures/file-formats.json');
+const CONTENT = require('./tutorial-localized-fixtures.cjs')('file-formats');
 
 module.exports = async function verifyFormats({ getTutorial, launch, close, click, next, stepReady, waitFor, pressKey, parent, languageIndex = 0 }) {
   const original = parent.getBounds();

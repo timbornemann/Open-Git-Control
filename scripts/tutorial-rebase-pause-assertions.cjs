@@ -11,7 +11,7 @@ const { REBASE_LICENSE_TITLE, rebaseTodo } = require('../dist-electron/src/share
 const { REWORD_ORIGINAL_TITLE, REWORD_ORIGINAL_DESCRIPTION } = require('../dist-electron/src/shared/tutorial/rewordLessonExamples.js');
 const { AMEND_ORIGINAL_SUBJECT, AMEND_ORIGINAL_DESCRIPTION } = require('../dist-electron/src/shared/tutorial/amendLessonExamples.js');
 const { rebaseField, rebaseConfirm } = require('../dist-electron/src/shared/tutorial/rebaseLessonHelpers.js');
-const readme = require('../src/tutorial/fixtures/history-readme.json');
+const readme = require('./tutorial-localized-fixtures.cjs')('history-readme');
 const control = (name) => '[data-tutorial="rebase-' + name + '"]';
 const query = (selector) => 'document.querySelector(' + JSON.stringify(selector) + ')';
 const pauseKinds = ['edit', 'staged', 'conflict', 'abort'];

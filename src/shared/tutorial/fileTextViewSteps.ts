@@ -1,3 +1,4 @@
+import { lessonText } from './messages';
 import type { TutorialStep } from './types';
 import { editor, element, fileTab } from './fileLessonHelpers';
 
@@ -12,20 +13,14 @@ export function withTextViewStep(open: TutorialStep, path: string): TutorialStep
   return [
     {
       ...open,
-      description: [
-        `Klicke ${path}. Die Arbeitsdatei öffnet sich in der Vorschau. Im nächsten Schritt wechselst du zur Textansicht.`,
-        `Click ${path}. The working file opens in Preview. In the next step you will switch to Text.`,
-      ],
+      description: lessonText('fileTextViewSteps', 'description', { path }),
       completion: element(viewer),
     },
     {
       ...open,
       id: `${open.id}-text`,
-      title: ['Wechsle zur Textansicht', 'Switch to Text'],
-      description: [
-        'Klicke Text. Dort siehst du die tatsächlichen Dateizeichen und kannst die Arbeitsdatei bearbeiten. Die gerenderte Ansicht bleibt unter Vorschau verfügbar.',
-        'Click Text. It shows the actual file characters and lets you edit the working file. The rendered view remains available under Preview.',
-      ],
+      title: lessonText('fileTextViewSteps', 'textTitle'),
+      description: lessonText('fileTextViewSteps', 'textDescription'),
       target: fileTab('text'),
       prepare: {
         ...open.prepare,

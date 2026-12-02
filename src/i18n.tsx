@@ -1,9 +1,9 @@
 import React, { createContext, useContext, useMemo } from 'react';
-import { createLanguageTranslations, getDefaultI18nContextValue, type AppLanguage, type I18nContextValue } from '@/i18nCore';
+import { createLanguageTranslations, type AppLanguage, type I18nContextValue } from '@/i18nCore';
 
-export type { AppLanguage, CatalogTranslateFn, I18nContextValue, TranslateFn, TranslationVariables } from '@/i18nCore';
+export type { AppLanguage, CatalogTranslateFn, I18nContextValue, TranslationVariables } from '@/i18nCore';
 
-const I18nContext = createContext<I18nContextValue>(getDefaultI18nContextValue());
+const I18nContext = createContext<I18nContextValue>(createLanguageTranslations());
 
 export const useLanguageTranslations = (language: AppLanguage): I18nContextValue => {
   return useMemo(() => createLanguageTranslations(language), [language]);

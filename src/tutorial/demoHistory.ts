@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { GitFileBlameLineDto, GitFileHistoryEntryDto } from '@/types/git';
 import type { CommitStatsDto } from '@/types/gitDtos';
 import type { FileHistoryOptionsDto } from '@/shared/ipc/fileHistory';
@@ -153,7 +154,7 @@ function fileHistoryTo(repo: DemoRepository, path: string, reference: string): G
     previous.reverse().sort((left, right) => Date.parse(nodes.get(right)!.commit.date) - Date.parse(nodes.get(left)!.commit.date));
     ready.unshift(...previous);
   }
-  if (visited !== nodes.size) throw new Error('Cyclic practice history cannot provide file history.');
+  if (visited !== nodes.size) throw new Error(practiceText('cyclicPracticeHistoryCannotProvideFileHistory', repo.language));
   return result;
 }
 
@@ -192,7 +193,7 @@ function annotateBlame(
   source: 'unstaged' | 'staged',
 ): BlameSnapshot {
   const content = demoGitText(getDemoBlob(files, path));
-  if (content?.includes('\0')) throw new Error('Binary practice files do not provide line blame.');
+  if (content?.includes('\0')) throw new Error(practiceText('binaryPracticeFilesDoNotProvideLineBlame'));
   const text = demoTextLines(content);
   const lines = text.map((line, index) => ({
     commitHash: commit?.hash || '0'.repeat(40),
@@ -233,7 +234,7 @@ export function demoFileBlame(repo: DemoRepository, path: string, reference?: st
     const key = commit.hash + '\0' + filePath;
     const cached = memo.get(key);
     if (cached) return cached;
-    if (active.has(key)) throw new Error('Cyclic practice history cannot provide line blame.');
+    if (active.has(key)) throw new Error(practiceText('cyclicPracticeHistoryCannotProvideLineBlame', repo.language));
     active.add(key);
     const parents = commit.parent.split(/\s+/).flatMap((hash) => {
       const parent = repo.commits.find((entry) => entry.hash === hash);

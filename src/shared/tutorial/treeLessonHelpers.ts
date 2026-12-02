@@ -1,3 +1,4 @@
+import { lessonText } from './messages';
 import type { TutorialStep, TutorialText, TutorialPreparationAction, TutorialCompletion, TutorialFileContent, TreeExample } from './types';
 import { fileStep, fileRow, fileTab, fileControl, editor, element } from './fileLessonHelpers';
 import { treeSeed, treeState, treeContent, treePaths, type TreeLessonState } from './treeLessonStates';
@@ -70,13 +71,8 @@ export const treeClosed = (state: TreeLessonState) => treeAll({ kind: 'absent', 
 export const treeContextClosed: TutorialCompletion = { kind: 'absent', selector: treeMenuSelector };
 export const treeOpened = (state: TreeLessonState, path: string) => treeAll(element(fileRow(path)), treeState(state));
 export const treeContextStep = (id: string, path: string, state: TreeLessonState, action = 'rename') =>
-  treeStep(
-    id,
-    ['Öffne die Dateiaktionen', 'Open file actions'],
-    [
-      `Öffne das Kontextmenü von ${path} per Rechtsklick oder mit Umschalt+F10 auf dem fokussierten Eintrag.`,
-      `Open the context menu for ${path} by right-clicking, or press Shift+F10 while it is focused.`,
-    ],
-    fileRow(path),
-    { prepare: treePrepare(state, expandTreePath(path)), gesture: 'contextmenu', completion: element(treeAction(action)) },
-  );
+  treeStep(id, lessonText('treeLessonHelpers', 'title'), lessonText('treeLessonHelpers', 'description', { path }), fileRow(path), {
+    prepare: treePrepare(state, expandTreePath(path)),
+    gesture: 'contextmenu',
+    completion: element(treeAction(action)),
+  });

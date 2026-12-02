@@ -1,3 +1,4 @@
+import { expectedUiText } from './expectedUiText';
 import type { TutorialStep, TutorialText, TutorialFileContent, TutorialCompletion, HashExample, HashAlgorithm, HashContentVersion } from './types';
 import { toolStep, savedTool } from './toolLessonHelpers';
 import { textRecipe, tool } from './textLessonHelpers';
@@ -18,12 +19,12 @@ export const hashShown = (version: HashExample): TutorialCompletion => ({
   conditions: (['sha256', 'sha1', 'md5'] as const).map((algorithm) => ({ kind: 'text', selector: hashRow(algorithm), value: hashText(version, algorithm) })),
 });
 export const hashCopied = (id: string, version: HashExample, algorithm: HashAlgorithm, trigger = tool(id)): TutorialCompletion => {
-  const label = { sha256: 'SHA-256', sha1: 'SHA-1', md5: 'MD5', all: 'Alle Hashwerte' }[algorithm];
+  const label = { sha256: 'SHA-256', sha1: 'SHA-1', md5: 'MD5', all: expectedUiText('ui', 'workingDirectoryFileTools.allHashes') }[algorithm];
   return {
     kind: 'all',
     conditions: [
       { kind: 'clipboard', value: hashText(version, algorithm) },
-      { kind: 'feedback', trigger, message: [`${label} kopiert.`, `${algorithm === 'all' ? 'All hashes' : label} copied.`], error: false },
+      { kind: 'feedback', trigger, message: expectedUiText('ui', 'workingDirectoryFileTools.targetLabelCopied', { targetLabel: label }), error: false },
     ],
   };
 };

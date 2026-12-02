@@ -1,9 +1,10 @@
+import { lessonText } from './messages';
 import type { TutorialPreparationAction, TutorialStep, TutorialText } from './types';
 import { branchRecipe, branchControl as c, branchRow } from './branchLessonHelpers';
 import { stagingRow } from './stagingLessonHelpers';
 import { historyViewer } from './historyLessonHelpers';
 export const carryBranch = 'feature/begruessung';
-export const carryName: TutorialText = ['Notizen für den Branchwechsel', 'Notes for the branch switch'];
+export const carryName: TutorialText = lessonText('branchCarryHelpers', 'carryName');
 export const carryDialog = '[role="dialog"]:has(.branch-change)';
 export const carryButton = (action: 'confirm' | 'cancel' | 'secondary') => carryDialog + ' [data-dialog-action=' + JSON.stringify(action) + ']';
 export const carryField = c('branch-change-name');

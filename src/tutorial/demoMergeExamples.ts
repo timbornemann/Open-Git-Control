@@ -1,4 +1,5 @@
+import type { AppLanguage } from '@/shared/languages';
+import { practiceCatalogs } from '@/shared/localization/practiceCatalogs';
 import type { MergeConflictExample } from '@/shared/tutorial/types';
-import examples from './fixtures/merge-conflicts.json';
 
-export const mergeConflictText = (version: MergeConflictExample, language: 'de' | 'en') => examples[version][language === 'de' ? 0 : 1];
+export const mergeConflictText = (version: MergeConflictExample, language: AppLanguage) => practiceCatalogs[language].files['merge-conflicts'][version];

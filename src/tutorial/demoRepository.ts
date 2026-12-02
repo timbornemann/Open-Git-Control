@@ -1,3 +1,5 @@
+import { practiceText } from './practiceText';
+import type { AppLanguage } from '@/shared/languages';
 /* eslint-disable complexity -- Small in-memory Git interpreter, restricted to tutorial data. */
 import type { GitCommandName } from '@/shared/ipc/gitCommands';
 import { tutorialText, type TutorialStep } from '@/shared/tutorial/types';
@@ -63,12 +65,13 @@ export const DEMO_TIME = Date.UTC(2026, 9, 20, 10);
 export const ok = <T>(data: T): IpcResult<T> => ({ success: true, data });
 export const unavailable = () => ({
   success: false as const,
-  error: 'Diese Aktion ist in der Übung nicht verfügbar. / This action is not available in this exercise.',
+  error: practiceText('thisActionIsNotAvailableInThisExercise'),
 });
 export const hashFor = practiceCommitHash;
 
 export type DemoCommit = { hash: string; subject: string; date: string; parent: string; body?: string; author?: string; email?: string; files?: DemoFiles };
 export class DemoRepository {
+  language: AppLanguage = 'de';
   branch = 'main';
   branches = ['main', 'feature/begruessung'];
   branchHeads = new Map<string, string>();
@@ -108,7 +111,8 @@ export class DemoRepository {
   private listeners = new Set<() => void>();
   private channelListeners = new Map<string, Set<(value: unknown) => void>>();
 
-  reset(step: TutorialStep, language: 'de' | 'en' = 'de'): void {
+  reset(step: TutorialStep, language: AppLanguage = 'de'): void {
+    this.language = language;
     this.contextVersion++;
     this.activeRepo = DEMO_REPO;
     this.mergeState = null;
@@ -203,7 +207,7 @@ export class DemoRepository {
     prepareDemoSubmodules(this, step.prepare?.submodules);
     if (step.scenario === 'conflict') {
       demoMerge(this, ['feature/begruessung']);
-      if (!this.conflicted) throw new Error('The practice conflict recipe must produce an actual unresolved merge.');
+      if (!this.conflicted) throw new Error(practiceText('thePracticeConflictRecipeMustProduceAnActual', this.language));
     }
     for (const edit of step.prepare?.indexEdits || []) this.indexFiles[edit.path] = demoBlob(resolveTutorialFileContent(edit.content, language), edit.encoding);
     if (step.prepare?.indexEdits) refreshDemoFiles(this);
@@ -217,7 +221,7 @@ export class DemoRepository {
     // Rules may create .gitignore after the original versions were seeded.
     // Existing staged files retain their earlier index version across edits.
     if (deferredStage.length) stageDemoFiles(this, deferredStage);
-    if (step.scenario === 'stash') createDemoStash(this, 'Übungsänderungen / Practice changes', true);
+    if (step.scenario === 'stash') createDemoStash(this, practiceText('practiceChanges', this.language), true);
     this.commitSequence.reset();
     this.directories = demoDirectorySet([...Object.keys(head), ...Object.keys(this.files)], step.prepare?.directories);
     for (const removed of step.prepare?.removedDirectories || [])
@@ -290,7 +294,7 @@ export class DemoRepository {
   selectProject(path: string) {
     if (path === this.activeRepo) return;
     const next = this.projects.get(path);
-    if (!next) throw new Error('Unknown practice repository.');
+    if (!next) throw new Error(practiceText('unknownPracticeRepository', this.language));
     this.contextVersion++;
     this.projects.set(this.activeRepo, captureDemoProject(this));
     Object.assign(this, structuredClone(next));
@@ -354,14 +358,15 @@ export class DemoRepository {
     return stageDemoFiles(this, paths);
   }
   commit(title: string, options: { description?: string; signoff?: boolean; amend?: boolean } = {}) {
-    if (this.rebaseState?.phase === 'conflict') return { success: false as const, error: 'Resolve the practice rebase conflict, then use Rebase continue.' };
-    if (!title.trim()) return { success: false as const, error: 'Bitte einen Titel eingeben. / Please enter a title.' };
-    if (this.conflicted) return { success: false as const, error: 'Resolve the practice conflict before committing.' };
+    if (this.rebaseState?.phase === 'conflict')
+      return { success: false as const, error: practiceText('resolveThePracticeRebaseConflictThenUseRebase', this.language) };
+    if (!title.trim()) return { success: false as const, error: practiceText('pleaseEnterATitle', this.language) };
+    if (this.conflicted) return { success: false as const, error: practiceText('resolveThePracticeConflictBeforeCommitting', this.language) };
     const picked = this.mergeState?.operation === 'cherry-pick' ? resolveDemoCommit(this, this.mergeState.sourceHash) : undefined;
     const merge = this.mergeState && !this.mergeState.operation && this.mergeState.mode !== 'squash' ? this.mergeState : null;
-    if (this.mergeState && options.amend) return { success: false as const, error: 'Finish the pending practice merge before amending.' };
-    if (!this.staged.size && !options.amend && !merge) return { success: false as const, error: 'Keine vorgemerkten Änderungen. / No staged changes.' };
-    if (options.amend && !this.commits.length) return { success: false as const, error: 'There is no practice commit to amend.' };
+    if (this.mergeState && options.amend) return { success: false as const, error: practiceText('finishThePendingPracticeMergeBeforeAmending', this.language) };
+    if (!this.staged.size && !options.amend && !merge) return { success: false as const, error: practiceText('noStagedChanges', this.language) };
+    if (options.amend && !this.commits.length) return { success: false as const, error: practiceText('thereIsNoPracticeCommitToAmend', this.language) };
     const parent = merge ? merge.targetHash + ' ' + merge.sourceHash : options.amend ? this.commits[0].parent : this.commits[0]?.hash || '';
     const body = [options.description?.trim(), options.signoff ? 'Signed-off-by: Alex Beispiel <alex@example.invalid>' : ''].filter(Boolean).join('\n\n');
     return this.saveCommit(title, parent, body, picked || (options.amend ? this.commits[0] : undefined), picked ? 'commit (cherry-pick)' : undefined);

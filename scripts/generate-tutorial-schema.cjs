@@ -7,7 +7,7 @@ const prettier = require('prettier');
 async function main() {
   const root = path.resolve(__dirname, '..');
   const examples = require('../src/tutorial/fixtures/structured-files.json');
-  const contract = JSON.parse(examples['schema-contract'][0]);
+  const contract = JSON.parse(examples['schema-contract']);
   const ajv = new Ajv({ allErrors: true, strict: false, code: { source: true, esm: true } });
   ajv.addSchema({ type: 'object' }, 'object');
   ajv.addSchema(contract, 'contract');

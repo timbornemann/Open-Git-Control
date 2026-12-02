@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { BranchChangeInspection, BranchChangeResult, BranchChangeTarget, ParkedBranchChange } from '@/shared/ipc/branchChange';
 import type { IpcResult } from '@/types/ipc';
 import { ok, type DemoRepository } from './demoRepository';
@@ -50,9 +51,9 @@ export function parkDemoBranchChanges(repo: DemoRepository, args: string[], targ
 }
 export function inspectDemoParkedChanges(repo: DemoRepository, id: string, reviewed = false): Omit<BranchChangeInspection, 'planId'> {
   const session = listDemoParkedChanges(repo).find((entry) => entry.id === id);
-  if (!session) throw Error('The parked changes are no longer available.');
+  if (!session) throw Error(practiceText('theParkedChangesAreNoLongerAvailable', repo.language));
   const snapshot = session.stashOid && repo.stashSnapshots.get(session.stashOid);
-  if (!snapshot) throw Error('The saved stash is missing.');
+  if (!snapshot) throw Error(practiceText('theSavedStashIsMissing', repo.language));
   const blocks = [];
   if (session.worktree !== repo.activeRepo) blocks.push('Restore these changes in their original worktree.');
   if (repo.conflicted || repo.mergeState) blocks.push('Finish or abort the pending practice merge first.');
@@ -76,11 +77,11 @@ export function inspectDemoParkedChanges(repo: DemoRepository, id: string, revie
 export function restoreDemoParkedChanges(repo: DemoRepository, inspection: BranchChangeInspection): BranchChangeResult {
   const session = listDemoParkedChanges(repo).find((entry) => entry.id === inspection.session?.id);
   if (!session || !inspection.session || session.stashOid !== inspection.session.stashOid || session.phase !== inspection.session.phase)
-    throw Error('The saved changes differ from the reviewed state.');
+    throw Error(practiceText('theSavedChangesDifferFromTheReviewedState', repo.language));
   const snapshot = session.stashOid && repo.stashSnapshots.get(session.stashOid);
-  if (!snapshot) throw Error('The saved stash is missing.');
+  if (!snapshot) throw Error(practiceText('theSavedStashIsMissing', repo.language));
   if (['applied', 'applying', 'conflict'].includes(session.phase) && !inspection.recoveryReviewed)
-    throw Error('Review the restoration state before applying again.');
+    throw Error(practiceText('reviewTheRestorationStateBeforeApplyingAgain', repo.language));
   applyDemoStash(repo, snapshot, true);
   dropDemoStash(repo, snapshot.hash);
   repo.mark('changes-restored');

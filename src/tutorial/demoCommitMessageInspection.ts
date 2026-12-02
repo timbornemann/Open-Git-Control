@@ -1,11 +1,12 @@
+import { practiceText } from './practiceText';
 import type { CommitMessageEditInspection, CommitMessageEditBlock } from '@/shared/ipc/commitMessageEdit';
 import type { DemoRepository, DemoCommit } from './demoRepository';
 import { reachableDemoCommits } from './demoBranchRefs';
 export type DemoMessageInspection = { inspection: CommitMessageEditInspection; commits: DemoCommit[] };
 export function inspectDemoMessageEdit(repo: DemoRepository, hash: string): DemoMessageInspection {
-  if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(hash)) throw new Error('Invalid full practice commit hash.');
+  if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(hash)) throw new Error(practiceText('invalidFullPracticeCommitHash', repo.language));
   const selected = repo.commits.find((commit) => commit.hash === hash);
-  if (!selected) throw new Error('The requested practice commit does not exist.');
+  if (!selected) throw new Error(practiceText('theRequestedPracticeCommitDoesNotExist', repo.language));
   const base: CommitMessageEditInspection = {
     commitHash: hash,
     title: selected.subject,

@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { BranchChangeApi, BranchChangeInspection, BranchChangeTarget } from '@/shared/ipc/branchChange';
 import { ok, unavailable, type DemoRepository } from './demoRepository';
 import { inspectDemoCheckout, demoCheckout } from './demoBranchCommands';
@@ -37,7 +38,7 @@ export function createDemoBranchApi(repo: DemoRepository): BranchChangeApi {
           inspection = { ...inspectDemoParkedChanges(repo, request.sessionId, request.reviewedRecovery === true), planId: crypto.randomUUID() };
         else {
           if (request.target?.kind === 'existing' && !repo.branches.includes(request.target.branch))
-            throw new Error('The requested local practice branch does not exist.');
+            throw new Error(practiceText('theRequestedLocalPracticeBranchDoesNotExist', repo.language));
           args = checkoutArgs(request.target!);
           const target = inspectDemoCheckout(repo, args);
           inspection = {
@@ -50,7 +51,7 @@ export function createDemoBranchApi(repo: DemoRepository): BranchChangeApi {
             files: describeDemoChanges(repo),
             blocks: repo.conflicted || repo.mergeState ? ['Finish or abort the pending practice merge first.'] : [],
             conflicts: [...(repo.mergeState?.conflicts.keys() || [])],
-            suggestedName: 'Übungsänderungen / Practice changes',
+            suggestedName: practiceText('practiceChanges', repo.language),
           };
         }
         plan = { inspection, args, fingerprint: demoRepositoryFingerprint(repo), expiresAt: Date.now() + 15 * 60_000 };

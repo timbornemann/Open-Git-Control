@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { GitCommandName } from '@/shared/ipc/gitCommands';
 import type { IpcResult } from '@/types/ipc';
 import type { DemoRepository } from './demoRepository';
@@ -16,18 +17,18 @@ const copyPath = (into: DemoFiles, from: DemoFiles, path: string) => {
 /** Validate the complete rollback before restoring any index or work path. */
 export function demoSequencerCommand(repo: DemoRepository, name: GitCommandName, args: readonly string[]): IpcResult<string> {
   const state = repo.mergeState!;
-  if (state.operation === 'rebase') return fail('Use Rebase continue or abort for the pending practice rebase.');
+  if (state.operation === 'rebase') return fail(practiceText('useRebaseContinueOrAbortForThePending', repo.language));
   const picked = state.operation === 'cherry-pick';
   const continuing = name === (picked ? 'cherryPickContinue' : 'mergeContinue');
   const aborting = name === (picked ? 'cherryPickAbort' : 'mergeAbort');
-  if (args.length || state.mode === 'squash' || (!continuing && !aborting)) return fail('Choose the matching pending practice operation.');
+  if (args.length || state.mode === 'squash' || (!continuing && !aborting))
+    return fail(practiceText('chooseTheMatchingPendingPracticeOperation', repo.language));
   if (continuing) {
-    if (state.conflicts.size) return fail('Resolve all practice conflict files before continuing the operation.');
+    if (state.conflicts.size) return fail(practiceText('resolveAllPracticeConflictFilesBeforeContinuingThe', repo.language));
     if (picked) {
       const source = resolveDemoCommit(repo, state.sourceHash);
-      if (!source) return fail('The original practice cherry-pick commit is missing.');
-      if (!demoTreeChanges(repo.headFiles, repo.indexFiles).length)
-        return fail('The resolved cherry-pick is empty. Abort it or add the intended practice change.');
+      if (!source) return fail(practiceText('theOriginalPracticeCherryPickCommitIsMissing', repo.language));
+      if (!demoTreeChanges(repo.headFiles, repo.indexFiles).length) return fail(practiceText('theResolvedCherryPickIsEmptyAbortIt', repo.language));
       repo.saveCommit(source.subject, state.targetHash, source.body || '', source, 'commit (cherry-pick)');
     } else repo.saveCommit("Merge branch '" + state.source + "' into " + (repo.branch || 'HEAD'), state.targetHash + ' ' + state.sourceHash);
     repo.mark(picked ? 'cherry-picked' : 'merged');

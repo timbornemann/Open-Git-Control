@@ -1,7 +1,8 @@
+import { APP_LANGUAGES, type AppLanguage } from '../languages';
 import type { AppSettingsDto } from '../../types/appDtos';
 import type { TextFileEncodingDto } from '../ipc/contracts/git';
 
-export type TutorialText = readonly [de: string, en: string];
+export type TutorialText = readonly [de: string, en: string, ...additionalLanguages: string[]];
 export type TutorialEditorSelection = { selector: string; from: number; to: number };
 export type HunkExample = 'head' | 'greeting' | 'first-two' | 'first' | 'last' | 'all';
 export type EditorExample = 'head' | 'edited' | 'draft' | 'index' | 'work' | 'index-edited';
@@ -191,14 +192,12 @@ export interface TutorialHostApi {
   ready: () => Promise<void>;
 }
 
-export const tutorialText = (value: TutorialText, language: 'de' | 'en') => value[language === 'de' ? 0 : 1];
+// The first two slots are part of the existing lesson/fixture format.
+const tutorialLanguages: readonly AppLanguage[] = ['de', 'en', ...APP_LANGUAGES.filter((language) => language !== 'de' && language !== 'en')];
+export const tutorialText = (value: TutorialText, language: AppLanguage) => value[tutorialLanguages.indexOf(language)] ?? value[1];
 
-export const TUTORIAL_CHANNELS = {
-  progress: 'tutorial:progress',
-  acknowledge: 'tutorial:acknowledge',
-  start: 'tutorial:start',
-  context: 'tutorial:context',
-  complete: 'tutorial:complete',
-  close: 'tutorial:close',
-  ready: 'tutorial:ready',
-} as const;
+export function forTutorialLanguages(resolve: (language: AppLanguage) => string): TutorialText {
+  return [resolve('de'), resolve('en'), ...tutorialLanguages.slice(2).map(resolve)];
+}
+
+export { TUTORIAL_CHANNELS } from './channels';

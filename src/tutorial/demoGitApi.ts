@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { ElectronGitAPI } from '@/shared/ipc/contracts/git';
 import { DEMO_TIME, ok, unavailable, type DemoRepository } from './demoRepository';
 import { writeDemoFile, ignoreDemoRule } from './demoFiles';
@@ -106,7 +107,7 @@ export function createDemoGitApi(repo: DemoRepository): Partial<ElectronGitAPI> 
         ? unavailable()
         : typeof demoBlobText(repo.fileAt('unstaged', file)) === 'string'
           ? ok(demoBlobText(repo.fileAt('unstaged', file))!)
-          : { success: false, error: 'ENOENT: sample file not found.' },
+          : { success: false, error: practiceText('enoentSampleFileNotFound', repo.language) },
     writeRepoFile: async (file, content, path, encoding = 'utf8') => {
       if (path && path !== repo.activeRepo) return unavailable();
       if ([...repo.submodules.keys()].some((entry) => file === entry || file.startsWith(entry + '/') || entry.startsWith(file + '/'))) return unavailable();
@@ -120,7 +121,9 @@ export function createDemoGitApi(repo: DemoRepository): Partial<ElectronGitAPI> 
       return { success: true };
     },
     addIgnoreRule: async (pattern, path) =>
-      !path || path === repo.activeRepo ? ignoreDemoRule(repo, pattern) : { success: false, error: 'The practice repository changed.' },
+      !path || path === repo.activeRepo
+        ? ignoreDemoRule(repo, pattern)
+        : { success: false, error: practiceText('thePracticeRepositoryChangedDiagnostic', repo.language) },
     watchWorkingTree: async () => ok({ recursive: true }),
     onWorkingTreeChanged: (callback) => repo.subscribeChannel('tree', () => callback({ repoPath: repo.activeRepo })),
     getGitIdentity: async (request) => ok({ ...request, name: 'Alex Beispiel', email: 'alex@example.invalid', ready: true, missing: [], revision: 'demo' }),

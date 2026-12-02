@@ -1,12 +1,13 @@
+import { expectedUiText } from './expectedUiText';
 import type { TutorialStep, TutorialText } from './types';
 import { rebaseRecipe, rebaseMenu, rebaseField } from './rebaseLessonHelpers';
 import { mergeRecipe, mergeHead } from './mergeLessonHelpers';
 import { graphRow, commitPanel, commitFile } from './historyLessonHelpers';
 export type RebaseGuardKind = 'root' | 'off-head' | 'merge';
 export const REBASE_GUARD_MESSAGES: Record<RebaseGuardKind, TutorialText> = {
-  root: ['Root-Commit kann nicht interaktiv gerebased werden.', 'The root commit cannot be interactively rebased.'],
-  'off-head': ['Commit liegt nicht auf dem aktuellen HEAD-Pfad.', 'The commit is not on the current HEAD path.'],
-  merge: ['Interaktiver Rebase mit Merge-Commits wird hier nicht unterstuetzt.', 'Interactive rebases containing merge commits are not supported here.'],
+  root: expectedUiText('ui', 'commitGraphHistoryMenuActions.theRootCommitCannotBeInteractivelyRebased'),
+  'off-head': expectedUiText('ui', 'commitGraphHistoryMenuActions.theCommitIsNotOnTheCurrent'),
+  merge: expectedUiText('ui', 'commitGraphHistoryMenuActions.interactiveRebasesContainingMergeCommitsAreNot'),
 };
 export const rebaseGuardId = (kind: RebaseGuardKind) => (kind === 'merge' ? 'rebase-merge-guard' : 'rebase-' + kind);
 export const rebaseGuardTarget = (kind: RebaseGuardKind) => (kind === 'root' ? 1 : kind === 'off-head' ? 5 : 6);

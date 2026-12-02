@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { DemoCommit, DemoRepository } from './demoRepository';
 import { getDemoBlob, sameDemoBlob, setDemoBlob, readDemoBlob, demoBlob, type DemoBlob, type DemoFiles } from './demoBlob';
 import { reachableDemoCommits } from './demoBranchRefs';
@@ -12,18 +13,18 @@ function mergeBase(repo: DemoRepository, ours: DemoCommit, theirs: DemoCommit) {
   const older = new Set<string>();
   for (const entry of common) for (const ancestor of reachableDemoCommits(repo, [entry.hash])) if (ancestor.hash !== entry.hash) older.add(ancestor.hash);
   const bases = common.filter((entry) => !older.has(entry.hash));
-  if (bases.length !== 1) throw new Error('The practice branches need one unambiguous common merge base.');
+  if (bases.length !== 1) throw new Error(practiceText('thePracticeBranchesNeedOneUnambiguousCommonMerge', repo.language));
   return bases[0].files || {};
 }
 function validateTree(files: DemoFiles) {
   const paths = Object.keys(files),
     found = new Set(paths.map((path) => path.toLowerCase()));
-  if (found.size !== paths.length) throw new Error('The merged practice paths would collide.');
+  if (found.size !== paths.length) throw new Error(practiceText('theMergedPracticePathsWouldCollide'));
   for (const path of paths) {
     const normalized = path.toLowerCase();
-    if (!validDemoTreePath(path)) throw new Error('Choose a valid merged practice path.');
+    if (!validDemoTreePath(path)) throw new Error(practiceText('chooseAValidMergedPracticePath'));
     for (let parent = normalized.lastIndexOf('/'); parent >= 0; parent = normalized.lastIndexOf('/', parent - 1))
-      if (found.has(normalized.slice(0, parent))) throw new Error('A merged practice file would collide with a directory.');
+      if (found.has(normalized.slice(0, parent))) throw new Error(practiceText('aMergedPracticeFileWouldCollideWithA'));
   }
 }
 /** Merge saved trees against their actual common ancestor, before writing. */
@@ -58,7 +59,7 @@ export function mergeDemoFileTrees(base: DemoFiles, left: DemoFiles, right: Demo
           incomingText = readDemoBlob(incoming),
           encoding = currentText.encoding;
         if (encoding === 'binary' || [original, incomingText].some((entry) => entry && entry.encoding !== encoding))
-          throw new Error('This binary or mixed-encoding conflict is not available in the exercise.');
+          throw new Error(practiceText('thisBinaryOrMixedEncodingConflictIsNot'));
         const merged = mergeDemoText(original?.text || '', currentText.text!, incomingText.text!, source);
         result = demoBlob(merged.text, encoding);
         if (merged.conflicted) conflicts.set(path, conflict);

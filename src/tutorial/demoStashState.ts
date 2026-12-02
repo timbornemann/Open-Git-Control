@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { BranchChangeFile } from '@/shared/ipc/branchChange';
 import { DEMO_TIME, ok, unavailable, type DemoRepository, type DemoCommit } from './demoRepository';
 import { getDemoBlob, setDemoBlob, sameDemoBlob, demoGitText, type DemoFiles } from './demoBlob';
@@ -43,8 +44,7 @@ const objectId = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), (b
 
 /** Saved objects are immutable and have unique IDs across fresh providers/caches. */
 export function createDemoStash(repo: DemoRepository, subject: string, includeUntracked: boolean, paths?: readonly string[]): DemoStashSnapshot | undefined {
-  if (!repo.commits[0] || repo.conflicted || repo.mergeState)
-    throw Error('Create an initial commit and finish the pending merge before saving practice changes.');
+  if (!repo.commits[0] || repo.conflicted || repo.mergeState) throw Error(practiceText('createAnInitialCommitAndFinishThePending', repo.language));
   const files = describeDemoChanges(repo).filter(
     (file) =>
       (includeUntracked || file.index !== '?') &&
@@ -126,10 +126,11 @@ function collision(paths: readonly string[], selected: string) {
 }
 /** Prepare both trees completely before exposing a restored byte or staged flag. */
 export function restoredDemoStashTrees(repo: DemoRepository, snapshot: DemoStashSnapshot, restoreIndex = true, requireClean = true) {
-  if ((requireClean && repo.changeCount()) || repo.conflicted || repo.mergeState) throw Error('Commit or park the current changes before restoring.');
+  if ((requireClean && repo.changeCount()) || repo.conflicted || repo.mergeState)
+    throw Error(practiceText('commitOrParkTheCurrentChangesBeforeRestoring', repo.language));
   const currentPaths = [...Object.keys(repo.files), ...Object.keys(repo.indexFiles)];
   for (const path of Object.keys(snapshot.untrackedFiles))
-    if (collision(currentPaths, path)) throw Error('A saved new practice path would overwrite an existing file.');
+    if (collision(currentPaths, path)) throw Error(practiceText('aSavedNewPracticePathWouldOverwriteAn', repo.language));
   const files = structuredClone(repo.files),
     index = structuredClone(repo.indexFiles);
   for (const path of new Set([...Object.keys(snapshot.baseFiles), ...Object.keys(snapshot.indexFiles), ...Object.keys(snapshot.workFiles)])) {
@@ -137,18 +138,17 @@ export function restoredDemoStashTrees(repo: DemoRepository, snapshot: DemoStash
       staged = getDemoBlob(snapshot.indexFiles, path),
       work = getDemoBlob(snapshot.workFiles, path);
     if (sameDemoBlob(base, staged) && sameDemoBlob(staged, work)) continue;
-    if (!sameDemoBlob(getDemoBlob(repo.headFiles, path), base))
-      throw Error('Diese Zieländerung wird in dieser Übung noch nicht unterstützt. / This target change is not supported in this exercise yet.');
+    if (!sameDemoBlob(getDemoBlob(repo.headFiles, path), base)) throw Error(practiceText('thisTargetChangeIsNotSupportedInThis', repo.language));
     if (!sameDemoBlob(getDemoBlob(repo.indexFiles, path), base) || !sameDemoBlob(getDemoBlob(repo.files, path), base))
-      throw Error('Die aktuelle Übungsdatei würde überschrieben. / The current practice file would be overwritten.');
+      throw Error(practiceText('theCurrentPracticeFileWouldBeOverwritten', repo.language));
     const added = base === undefined && work !== undefined;
-    if (added && collision(currentPaths, path)) throw Error('A saved practice path would collide with an existing file or directory.');
+    if (added && collision(currentPaths, path)) throw Error(practiceText('aSavedPracticePathWouldCollideWithAn', repo.language));
     copyPath(files, snapshot.workFiles, path);
     if (restoreIndex) copyPath(index, snapshot.indexFiles, path);
     else if (added) copyPath(index, snapshot.workFiles, path);
   }
   for (const path of Object.keys(snapshot.untrackedFiles)) {
-    if (collision([...Object.keys(files), ...Object.keys(index)], path)) throw Error('A saved new practice path would overwrite an existing file.');
+    if (collision([...Object.keys(files), ...Object.keys(index)], path)) throw Error(practiceText('aSavedNewPracticePathWouldOverwriteAn', repo.language));
     copyPath(files, snapshot.untrackedFiles, path);
   }
   return { files, index };
@@ -163,7 +163,7 @@ export function applyDemoStash(repo: DemoRepository, snapshot: DemoStashSnapshot
   repo.emitChannel('tree', repo.activeRepo);
 }
 function parseStashPush(tokens: readonly string[]) {
-  let subject = 'Übungsänderungen / Practice changes',
+  let subject = practiceText('practiceChanges'),
     named = false,
     includeUntracked = false;
   let paths: string[] | undefined;

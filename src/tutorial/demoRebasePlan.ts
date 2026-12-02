@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { DemoCommit, DemoRepository } from './demoRepository';
 import type { DemoRebaseInstruction } from './demoRebaseInspection';
 import type { DemoMergeTree } from './demoMergeTrees';
@@ -24,13 +25,14 @@ export function planDemoRebase(
   for (const [index, instruction] of instructions.entries()) {
     const { action, source } = instruction;
     if (action === 'drop') continue;
-    if ((action === 'squash' || action === 'fixup') && !commits.length) throw new Error('Squash and fixup need a preceding retained practice commit.');
+    if ((action === 'squash' || action === 'fixup') && !commits.length)
+      throw new Error(practiceText('squashAndFixupNeedAPrecedingRetainedPractice', repo.language));
     const parent = resolveDemoCommit(repo, source.parent);
-    if (!parent?.files || !source.files || !current.files) throw new Error('An original practice tree is missing.');
+    if (!parent?.files || !source.files || !current.files) throw new Error(practiceText('anOriginalPracticeTreeIsMissing', repo.language));
     const tree = mergeDemoFileTrees(parent.files, current.files, source.files, source.hash.slice(0, 7) + ' (' + source.subject + ')');
     const remaining = structuredClone(instructions.slice(index + 1));
     if (tree.conflicts.size) return { commits, head: current, stop: { phase: 'conflict', instruction: structuredClone(instruction), remaining, tree } };
-    if (!demoTreeChanges(current.files, tree.files).length) throw new Error('This replay would become empty. Choose a supported practice todo.');
+    if (!demoTreeChanges(current.files, tree.files).length) throw new Error(practiceText('thisReplayWouldBecomeEmptyChooseASupported', repo.language));
     if (action === 'squash' || action === 'fixup') {
       commits.pop();
       current = {

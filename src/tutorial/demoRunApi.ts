@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { ElectronRepositoryRunAPI } from '@/shared/ipc/contracts/repositoryRun';
 import { createEmptyRepositoryRunConfig, type RepositoryRunStateDto } from '@/types/repositoryRun';
 import { DEMO_TIME, ok, type DemoRepository } from './demoRepository';
@@ -7,7 +8,7 @@ export function createDemoRunApi(repo: DemoRepository): Partial<ElectronReposito
   config.actions.test.steps = [
     {
       id: 'test',
-      label: 'Lernprojekt testen / Test learning project',
+      label: practiceText('testLearningProject', repo.language),
       parser: 'vitest-jest',
       windows: { shell: 'powershell', command: 'npm test' },
       linux: { shell: 'bash', command: 'npm test' },

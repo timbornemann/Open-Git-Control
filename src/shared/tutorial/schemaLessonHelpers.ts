@@ -1,3 +1,6 @@
+import { parserFeedback } from './parserFeedback';
+import { expectedUiText } from './expectedUiText';
+import { lessonText } from './messages';
 import type { TutorialCompletion, TutorialStep, StructuredExample, TutorialPreparationAction } from './types';
 import { jsonRecipe, jsonContent, jsonValue, c, tool, toolGroup } from './structuredLessonHelpers';
 export { jsonStep as s, jsonRecipe as p, jsonRow, jsonViewer, jsonValue, jsonContent, c, tool, toolGroup, editor, element } from './structuredLessonHelpers';
@@ -18,7 +21,7 @@ export const schemaDialog = (draft?: StructuredExample, schema?: StructuredExamp
     { click: c('file-tools') },
     { click: toolGroup('json') },
     { click: tool('json-schema') },
-    { waitValue: { selector: schemaField, value: ['{\n  "type": "object"\n}', '{\n  "type": "object"\n}'] } },
+    { waitValue: { selector: schemaField, value: lessonText('schemaLessonHelpers', 'waitValueValue') } },
     ...(schema ? [{ fill: { selector: schemaField, value: jsonContent(schema) } }] : []),
     ...(result ? [{ click: confirm }] : []),
   ];
@@ -30,11 +33,14 @@ export const schemaResult: TutorialCompletion = {
 };
 export const schemaSuccess: TutorialCompletion = {
   kind: 'all',
-  conditions: [jsonValue('base'), { kind: 'feedback', trigger: confirm, message: ['JSON entspricht dem Schema.', 'JSON matches the schema.'], error: false }],
+  conditions: [
+    jsonValue('base'),
+    { kind: 'feedback', trigger: confirm, message: expectedUiText('ui', 'workingDirectoryFileTools.jsonMatchesTheSchema'), error: false },
+  ],
 };
 export const schemaSyntaxError: TutorialCompletion = {
   kind: 'all',
-  conditions: [jsonValue('base'), { kind: 'feedback', trigger: confirm, message: ['Invalid JSON/JSONC:', 'Invalid JSON/JSONC:'], error: true }],
+  conditions: [jsonValue('base'), { kind: 'feedback', trigger: confirm, message: parserFeedback.invalidJson, error: true }],
 };
 export const schemaClosed = (draft: StructuredExample): TutorialCompletion => ({
   kind: 'all',

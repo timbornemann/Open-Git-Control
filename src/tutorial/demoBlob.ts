@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { TextFileEncodingDto } from '@/shared/ipc/contracts/git';
 
 /** UTF-8 examples remain strings; explicit encodings travel with every Git copy. */
@@ -12,13 +13,11 @@ export const setDemoBlob = (files: DemoFiles, path: string, value: DemoBlob) =>
 export const demoBlob = (text: string, encoding: TextFileEncodingDto = 'utf8'): DemoBlob => (encoding === 'utf8' ? text : { text, encoding });
 
 export function demoBlobBytes(blob: DemoBlob): Uint8Array {
-  if (isDemoGitlink(blob))
-    throw new Error('Ein Submodul ist ein eigenes Repository, keine Textdatei. / A submodule is a separate repository, not a text file.');
+  if (isDemoGitlink(blob)) throw new Error(practiceText('aSubmoduleIsASeparateRepositoryNotA'));
   const { text, encoding } = typeof blob === 'string' ? { text: blob, encoding: 'utf8' } : blob;
-  if (!['utf8', 'utf8-bom', 'utf16le', 'utf16be', 'latin1'].includes(encoding)) throw new Error('Unsupported text encoding.');
+  if (!['utf8', 'utf8-bom', 'utf16le', 'utf16be', 'latin1'].includes(encoding)) throw new Error(practiceText('unsupportedTextEncoding'));
   if (encoding === 'latin1') {
-    if ([...text].some((character) => character.codePointAt(0)! > 255))
-      throw new Error('Latin-1 cannot represent every character. / Latin-1 kann nicht alle Zeichen darstellen.');
+    if ([...text].some((character) => character.codePointAt(0)! > 255)) throw new Error(practiceText('latin1KannNichtAlleZeichenDarstellen'));
     return Uint8Array.from(text, (character) => character.charCodeAt(0));
   }
   if (encoding === 'utf16le' || encoding === 'utf16be') {

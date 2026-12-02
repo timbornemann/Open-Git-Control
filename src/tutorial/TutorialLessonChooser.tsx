@@ -1,3 +1,5 @@
+import type { AppLanguage } from '@/shared/languages';
+import { tutorialUiText } from '@/shared/tutorial/messages';
 import { useEffect, useRef } from 'react';
 import { CheckCircle2, ChevronRight, X } from 'lucide-react';
 import { TUTORIAL_CHAPTERS } from '@/shared/tutorial/catalog';
@@ -12,7 +14,7 @@ export function ChapterChooser({
   onSelect,
   onDismiss,
 }: {
-  language: 'de' | 'en';
+  language: AppLanguage;
   completed: string[];
   finished: boolean;
   currentChapter: string;
@@ -20,7 +22,6 @@ export function ChapterChooser({
   onDismiss: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const tr = (de: string, en: string) => (language === 'de' ? de : en);
   const overviewDone = finished && currentChapter === 'basics';
   const nextIndex = TUTORIAL_CHAPTERS.findIndex((chapter) => chapter.id === currentChapter) + 1;
   const recommended = nextIndex < TUTORIAL_CHAPTERS.length ? nextIndex : 1;
@@ -47,38 +48,28 @@ export function ChapterChooser({
       <div className="tutorial-chapter-chooser" ref={root} role="dialog" aria-modal="true" aria-labelledby="tutorial-chapters-title">
         <header>
           <div>
-            <p className="tutorial-eyebrow">{tr('Dein Lernpfad', 'Your learning path')}</p>
+            <p className="tutorial-eyebrow">{tutorialUiText(language, 'learningPath')}</p>
             <h2 id="tutorial-chapters-title">
               {overviewDone
-                ? tr('Übersicht abgeschlossen. Möchtest du weiterlernen?', 'Overview complete. Would you like to keep learning?')
+                ? tutorialUiText(language, 'overviewComplete')
                 : finished
-                  ? tr('Lektion abgeschlossen. Was kommt als Nächstes?', 'Lesson complete. What would you like to learn next?')
-                  : tr('Wähle eine Lektion', 'Choose a lesson')}
+                  ? tutorialUiText(language, 'lessonComplete')
+                  : tutorialUiText(language, 'chooseLesson')}
             </h2>
           </div>
-          <button type="button" className="tutorial-button" aria-label={tr('Kapitelwahl schließen', 'Close chapter selection')} onClick={onDismiss}>
+          <button type="button" className="tutorial-button" aria-label={tutorialUiText(language, 'closeChooser')} onClick={onDismiss}>
             <X size={16} />
           </button>
         </header>
         {finished && (
           <div className="tutorial-learning-choice">
-            <p>
-              {overviewDone
-                ? tr(
-                    'Die Übersicht hat nur die Bereiche gezeigt. Die nächsten Lektionen erklären jede Handlung einzeln. Du kannst auch jetzt zur App wechseln und später hier weitermachen.',
-                    'The overview only introduced the areas. The next lessons explain each action separately. You can also return to the app now and continue here later.',
-                  )
-                : tr(
-                    'Lerne mit der nächsten Lektion weiter oder wähle unten ein anderes Thema.',
-                    'Continue with the next lesson or choose another topic below.',
-                  )}
-            </p>
+            <p>{overviewDone ? tutorialUiText(language, 'continueIntroduction') : tutorialUiText(language, 'continueLesson')}</p>
             <div className="tutorial-entry-actions">
               <button type="button" className="tutorial-button primary" data-tutorial="continue-learning" onClick={() => onSelect(recommended)}>
-                {tr('Weiterlernen', 'Keep learning')}: {tutorialText(TUTORIAL_CHAPTERS[recommended].title, language)}
+                {tutorialUiText(language, 'keepLearning')}: {tutorialText(TUTORIAL_CHAPTERS[recommended].title, language)}
               </button>
               <button type="button" className="tutorial-button" data-tutorial="finish-learning" onClick={() => void window.tutorialHost!.close()}>
-                {tr('Zur App – später weiterlernen', 'Return to the app – continue later')}
+                {tutorialUiText(language, 'continueLater')}
               </button>
             </div>
           </div>
@@ -96,11 +87,11 @@ export function ChapterChooser({
                         <strong>{tutorialText(chapter.title, language)}</strong>
                         <small>{tutorialText(chapter.description, language)}</small>
                         <small>
-                          {chapter.steps.length} {tr('Schritte', 'steps')}
+                          {chapter.steps.length} {tutorialUiText(language, 'steps')}
                         </small>
                       </span>
                       {completed.includes(chapter.id) ? (
-                        <CheckCircle2 size={18} aria-label={tr('Abgeschlossen', 'Completed')} />
+                        <CheckCircle2 size={18} aria-label={tutorialUiText(language, 'completed')} />
                       ) : (
                         <ChevronRight size={18} aria-hidden="true" />
                       )}
@@ -113,7 +104,7 @@ export function ChapterChooser({
         })}
         {!finished && (
           <button type="button" className="tutorial-button" onClick={() => void window.tutorialHost!.close()}>
-            {tr('Zur App zurückkehren', 'Return to the app')}
+            {tutorialUiText(language, 'returnToApp')}
           </button>
         )}
       </div>

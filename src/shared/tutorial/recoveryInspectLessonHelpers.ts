@@ -1,3 +1,4 @@
+import { expectedUiText } from './expectedUiText';
 import type { TutorialStep } from './types';
 import { recoveryRecipe, recoveryControl as c, recoveryEntry, recoveryDetail, recoveryList } from './recoveryLessonHelpers';
 import { mergeHead } from './mergeLessonHelpers';
@@ -7,11 +8,8 @@ export const inspectRecoveryName = 'recovery/angesehen';
 export const recoveryPrompt = '.dialog-modal:has(.dialog-context-list)';
 export const recoveryConfirm = recoveryPrompt + ' [data-dialog-action="confirm"]';
 export const recoveryCancel = recoveryPrompt + ' [data-dialog-action="cancel"]';
-export const inspectedMessage = ['Commit ' + hash(4).slice(0, 7) + ' wurde geöffnet.', 'Opened commit ' + hash(4).slice(0, 7) + '.'] as const;
-export const inspectedBranchMessage = [
-  'Recovery-Branch "' + inspectRecoveryName + '" wurde erstellt.',
-  'Recovery branch "' + inspectRecoveryName + '" was created.',
-] as const;
+export const inspectedMessage = expectedUiText('ui', 'recoveryActions.openedCommitAbbrevHash', { abbrevHash: hash(4).slice(0, 7) });
+export const inspectedBranchMessage = expectedUiText('ui', 'useRecoveryCenter.recoveryBranchNameWasCreated', { name: inspectRecoveryName });
 type Stage =
   'start' | 'center' | 'selected' | 'advanced' | 'prompt' | 'cancelled' | 'inspected' | 'detached' | 'files' | 'reopened' | 'named' | 'branched' | 'result';
 export function inspectRecoveryRecipe(stage: Stage = 'start'): NonNullable<TutorialStep['prepare']> {

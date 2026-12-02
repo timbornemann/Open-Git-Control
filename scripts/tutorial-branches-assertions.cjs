@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const practice = '[data-branch-name="feature/lernen"]';
 const query = (selector) => 'document.querySelector(' + JSON.stringify(selector) + ')';
-const readme = require('../src/tutorial/fixtures/history-readme.json');
+const readme = require('./tutorial-localized-fixtures.cjs')('history-readme');
 module.exports = async function verifyBranchStep({ chapter, step, run, waitFor, tutorial, languageIndex = 0 }) {
   if (chapter.id.startsWith('branches-park')) return require('./tutorial-branch-park-assertions.cjs')({ chapter, step, run, waitFor, tutorial, languageIndex });
   if (chapter.id.startsWith('branches-carry'))

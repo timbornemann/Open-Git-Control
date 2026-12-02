@@ -1,3 +1,4 @@
+import { lessonText } from './messages';
 import type { TutorialPreparationAction, TutorialStep, TutorialText } from './types';
 import { branchStep, branchControl as c } from './branchLessonHelpers';
 import { branchCarryRecipe } from './branchCarryHelpers';
@@ -9,7 +10,7 @@ export const ordinaryEntry = '[data-tutorial="stashes"] [data-stash-name="stash@
 export const ordinaryAction = (action: string) => ordinaryEntry + ' [data-stash-action=' + JSON.stringify(action) + ']';
 export const ordinaryFile = (path: string) => ordinaryEntry + ' [data-stash-path=' + JSON.stringify(path) + ']';
 export const ordinaryName = (scope: 'file' | 'all'): TutorialText =>
-  scope === 'file' ? ['README für später', 'README for later'] : ['Arbeitspaket', 'Work bundle'];
+  scope === 'file' ? lessonText('stashLessonHelpers', 'ordinaryName') : lessonText('stashLessonHelpers', 'ordinaryNameWorkBundle');
 export const emptyStashes = c('stashes') + ' .empty-state';
 export const noStashDialog = 'body:not(:has(.dialog-modal))';
 export type StashStage = 'start' | 'menu' | 'dialog' | 'saved' | 'applied' | 'popped' | 'drop-dialog' | 'dropped';

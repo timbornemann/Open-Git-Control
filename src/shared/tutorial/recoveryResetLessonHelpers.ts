@@ -1,13 +1,11 @@
+import { expectedUiText } from './expectedUiText';
 import type { TutorialStep } from './types';
 import { recoveryRecipe, recoveryControl as c, recoveryEntry, recoveryDetail, recoveryList } from './recoveryLessonHelpers';
 import { recoveryPrompt, recoveryConfirm, recoveryCancel } from './recoveryInspectLessonHelpers';
 import { branchControl } from './branchLessonHelpers';
 import { mergeHead } from './mergeLessonHelpers';
 import { hash, fileRow, fileTab, historyViewer } from './historyLessonHelpers';
-export const resetRecoveryMessage = [
-  'Repository wurde auf ' + hash(4).slice(0, 7) + ' zurückgesetzt.',
-  'Repository was reset to ' + hash(4).slice(0, 7) + '.',
-] as const;
+export const resetRecoveryMessage = expectedUiText('ui', 'recoveryActions.repositoryWasResetToAbbrevHash', { abbrevHash: hash(4).slice(0, 7) });
 type Stage = 'start' | 'center' | 'selected' | 'advanced' | 'prompt' | 'cancelled' | 'reset' | 'result' | 'tree' | 'files';
 export function resetRecoveryRecipe(stage: Stage = 'start'): NonNullable<TutorialStep['prepare']> {
   const base = recoveryRecipe(stage === 'start' ? {} : { open: true });

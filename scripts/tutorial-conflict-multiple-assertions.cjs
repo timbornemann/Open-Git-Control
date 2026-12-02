@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const examples = require('../src/tutorial/fixtures/merge-conflicts.json');
+const examples = require('./tutorial-localized-fixtures.cjs')('merge-conflicts');
 const { practiceCommitHash: hash } = require('../dist-electron/src/shared/tutorial/exampleGitIds.js');
 const control = (name) => '[data-tutorial="conflict-' + name + '"]';
 const query = (selector) => 'document.querySelector(' + JSON.stringify(selector) + ')';

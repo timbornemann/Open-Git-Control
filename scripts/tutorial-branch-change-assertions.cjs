@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
-const readme = require('../src/tutorial/fixtures/history-readme.json');
-const notes = require('../src/tutorial/fixtures/tree-files.json').note;
+const readme = require('./tutorial-localized-fixtures.cjs')('history-readme');
+const notes = require('./tutorial-localized-fixtures.cjs')('tree-files').note;
 const { practiceCommitHash } = require('../dist-electron/src/shared/tutorial/exampleGitIds.js');
 const query = (selector) => 'document.querySelector(' + JSON.stringify(selector) + ')';
 module.exports = async function verifyBranchChange({ step, run, waitFor, tutorial, languageIndex }) {

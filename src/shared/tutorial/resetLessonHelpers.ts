@@ -1,3 +1,4 @@
+import { lessonText } from './messages';
 import type { TutorialCompletion, TutorialStep } from './types';
 import { branchRecipe } from './branchLessonHelpers';
 import { replayStep } from './replayLessonHelpers';
@@ -14,7 +15,7 @@ export const resetGuardDialog = (mode: ResetMode) =>
   '.dialog-modal:has([data-dialog-context-value=' + JSON.stringify('git reset --' + mode + ' ' + hash(3)) + '])';
 export const resetGuardConfirm = (mode: ResetMode) => resetGuardDialog(mode) + ' [data-dialog-action="confirm"]';
 export const resetGuardCancel = (mode: ResetMode) => resetGuardDialog(mode) + ' [data-dialog-action="cancel"]';
-export const resetNote = ['Eine unabhängige unversionierte Notiz.\n', 'An independent untracked note.\n'] as const;
+export const resetNote = lessonText('resetLessonHelpers', 'resetNote');
 export const resetResult = (mode: ResetMode): TutorialCompletion => ({
   kind: 'all',
   conditions: [
@@ -22,8 +23,8 @@ export const resetResult = (mode: ResetMode): TutorialCompletion => ({
     { kind: 'absent', selector: resetDialog },
     {
       kind: 'working-tree',
-      staged: mode === 'soft' ? ['README.md', 'src/app.ts'] : [],
-      unstaged: mode === 'hard' ? [] : mode === 'mixed' ? ['README.md', 'src/app.ts'] : ['README.md'],
+      staged: mode === 'soft' ? lessonText('resetLessonHelpers', 'staged') : [],
+      unstaged: mode === 'hard' ? [] : mode === 'mixed' ? lessonText('resetLessonHelpers', 'unstaged') : ['README.md'],
       untracked: ['notes.txt'],
       content: [
         { path: 'README.md', source: 'head', value: historyContent('description') },

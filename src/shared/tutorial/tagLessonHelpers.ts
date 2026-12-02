@@ -1,3 +1,4 @@
+import { lessonText } from './messages';
 import type { TutorialStep, TutorialText } from './types';
 import { branchRecipe, branchPanel, branchControl, branchStep, branchRow } from './branchLessonHelpers';
 import { commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
@@ -8,7 +9,7 @@ export const tagPanel = '[data-tutorial="tags"]';
 export const tagToggle = tagPanel + ' .repo-card-toggle';
 export const tagRow = (name: string) => tagPanel + ' [data-tag-name=' + JSON.stringify(name) + ']';
 export const tagName = 'v1.1.0';
-export const tagMessage: TutorialText = ['Erster bewusst markierter Lernstand.', 'First deliberately marked learning revision.'];
+export const tagMessage: TutorialText = lessonText('tagLessonHelpers', 'tagMessage');
 export const tagField = (name: string) => '[data-dialog-field=' + JSON.stringify(name) + '] input';
 export const tagDialog = '[role="dialog"]:has([data-dialog-field="name"]):has([data-dialog-field="message"])';
 export const tagDeleteDialog = '[role="dialog"]:has(.dialog-context-list):not(:has([data-dialog-field]))';

@@ -1,3 +1,4 @@
+import { lessonText } from './messages';
 import type { GitMergeMode } from '@/types/git';
 import type { TutorialPreparationAction, TutorialStep, TutorialText } from './types';
 import { branchRecipe, branchRow, branchStep } from './branchLessonHelpers';
@@ -14,8 +15,8 @@ export const mergeConfirm = '[data-dialog-action="confirm"]';
 export const mergeCancel = '[data-dialog-action="cancel"]';
 export const mergeContext = (number: number) => mergeDialog + ' .dialog-context-list dd:nth-of-type(' + number + ')';
 export const mergeHead = (number: number) => graphRow(number) + '[data-commit-head="true"]';
-export const mergeMessage: TutorialText = ['Begrüßung übernehmen', 'combine the greeting'];
-export const mergeDescription: TutorialText = ['Beispieländerungen bewusst in einem Commit speichern.', 'Save the sample changes deliberately in one commit.'];
+export const mergeMessage: TutorialText = lessonText('mergeLessonHelpers', 'mergeMessage');
+export const mergeDescription: TutorialText = lessonText('mergeLessonHelpers', 'mergeDescription');
 export const mergeField = (name: string) => '[data-tutorial="commit-' + name + '"]';
 export const mergeStep = (id: string, title: TutorialText, text: TutorialText, target: string, extra: Partial<TutorialStep> = {}) =>
   branchStep(id, title, text, target, { inspector: 'history', ...extra });

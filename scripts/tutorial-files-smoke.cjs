@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { TUTORIAL_CHAPTERS } = require('../dist-electron/src/shared/tutorial/catalog.js');
-const EDITOR_CONTENT = require('../src/tutorial/fixtures/editor-readme.json');
+const EDITOR_CONTENT = require('./tutorial-localized-fixtures.cjs')('editor-readme');
 
 module.exports = async function verifyFiles({ getTutorial, launch, close, click, next, stepReady, waitFor, pressKey, parent, languageIndex = 0 }) {
   const original = parent.getBounds();

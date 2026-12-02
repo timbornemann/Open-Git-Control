@@ -4,7 +4,7 @@ const { rebaseTodo, rebaseResultNumber, REBASE_REWORD_TITLE, REBASE_LICENSE_TITL
 const { rebaseField, rebaseConfirm, rebaseCancel, rebaseContext } = require('../dist-electron/src/shared/tutorial/rebaseLessonHelpers.js');
 const { REWORD_ORIGINAL_TITLE, REWORD_ORIGINAL_DESCRIPTION } = require('../dist-electron/src/shared/tutorial/rewordLessonExamples.js');
 const { AMEND_ORIGINAL_SUBJECT, AMEND_ORIGINAL_DESCRIPTION } = require('../dist-electron/src/shared/tutorial/amendLessonExamples.js');
-const readme = require('../src/tutorial/fixtures/history-readme.json');
+const readme = require('./tutorial-localized-fixtures.cjs')('history-readme');
 const query = (selector) => 'document.querySelector(' + JSON.stringify(selector) + ')';
 module.exports = async function verifyRebase({ chapter, step, run, waitFor, tutorial, languageIndex }) {
   if (require('./tutorial-rebase-guard-assertions.cjs').isGuard(chapter.id))

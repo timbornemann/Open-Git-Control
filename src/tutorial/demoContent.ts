@@ -1,3 +1,4 @@
+import type { AppLanguage } from '@/shared/languages';
 import { tutorialText, type TutorialFileContent } from '@/shared/tutorial/types';
 import { HUNK_CONTENT } from './demoHunkExamples';
 import { EDITOR_CONTENT } from './demoEditorExamples';
@@ -11,7 +12,7 @@ import { searchText } from './demoSearchExamples';
 import { historyText } from './demoHistoryExamples';
 import { mergeConflictText } from './demoMergeExamples';
 
-export function resolveTutorialFileContent(content: TutorialFileContent, language: 'de' | 'en'): string {
+export function resolveTutorialFileContent(content: TutorialFileContent, language: AppLanguage): string {
   if (!('example' in content)) return tutorialText(content, language);
   switch (content.example) {
     case 'readme-hunks':

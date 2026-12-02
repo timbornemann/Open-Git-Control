@@ -1,3 +1,4 @@
+import { expectedUiText } from './expectedUiText';
 import type { TutorialStep, TutorialText } from './types';
 import { branchRecipe, branchRow, branchControl, branchStep } from './branchLessonHelpers';
 import { graphRow, commitPanel, commitFile, historyViewer, hash } from './historyLessonHelpers';
@@ -9,7 +10,7 @@ export const recoveryDetail = (number: number) => recoveryControl('detail') + `[
 export const recoveryList = (count: number) => recoveryControl('list') + `[data-entry-count="${count}"][aria-busy="false"]`;
 export const recoveryNavigation = '[data-tutorial="open-recovery"], [data-tutorial="commit-search-more"]:not([aria-expanded="true"])';
 export const recoveryName = 'recovery/begruessung';
-export const recoverySuccess: TutorialText = ['Recovery-Branch "' + recoveryName + '" wurde erstellt.', 'Recovery branch "' + recoveryName + '" was created.'];
+export const recoverySuccess: TutorialText = expectedUiText('ui', 'useRecoveryCenter.recoveryBranchNameWasCreated', { name: recoveryName });
 export const recoveryStep = (id: string, title: TutorialText, text: TutorialText, target: string, extra: Partial<TutorialStep> = {}) =>
   branchStep(id, title, text, target, { inspector: undefined, ...extra });
 type Options = {

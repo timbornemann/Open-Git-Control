@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { DemoCommit, DemoRepository } from './demoRepository';
 import type { IpcResult } from '@/types/ipc';
 import { demoCommitAuthor, demoCommitChanges, resolveDemoCommit, DEMO_EMPTY_TREE } from './demoHistory';
@@ -22,12 +23,12 @@ export function demoHistoryCommand(repo: DemoRepository, kind: 'show' | 'commitD
   const spec = parameters[0] || 'HEAD';
   if (spec.startsWith(':')) {
     const text = blobContents(repo.fileAt('staged', spec.slice(1)));
-    return text === undefined ? { success: false, error: 'The indexed practice file does not exist.' } : { success: true, data: text };
+    return text === undefined ? { success: false, error: practiceText('theIndexedPracticeFileDoesNotExist', repo.language) } : { success: true, data: text };
   }
   const colon = spec.indexOf(':');
   const reference = colon < 0 ? spec : spec.slice(0, colon);
   const commit = resolveDemoCommit(repo, reference);
-  if (!commit) return { success: false, error: 'The requested practice commit does not exist.' };
+  if (!commit) return { success: false, error: practiceText('theRequestedPracticeCommitDoesNotExist', repo.language) };
   if (kind === 'commitDetails')
     return {
       success: true,
@@ -37,7 +38,7 @@ export function demoHistoryCommand(repo: DemoRepository, kind: 'show' | 'commitD
     };
   if (colon >= 0) {
     const text = blobContents(repo.fileAt('commit', spec.slice(colon + 1), commit.hash));
-    return text === undefined ? { success: false, error: 'The practice file is absent in this commit.' } : { success: true, data: text };
+    return text === undefined ? { success: false, error: practiceText('thePracticeFileIsAbsentInThisCommit', repo.language) } : { success: true, data: text };
   }
   if (args.includes('--format=%P')) return { success: true, data: commit.parent };
   if (args.includes('--format=%B')) return { success: true, data: `${commit.subject}\n\n${commit.body || ''}\n` };

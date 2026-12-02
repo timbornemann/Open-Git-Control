@@ -1,13 +1,14 @@
+import { practiceText } from './practiceText';
 import type { IpcResult } from '@/types/ipc';
 import type { DemoRegexRequest } from './demoRegexEngine';
 export const DEMO_REGEX_TIMEOUT = 1_000;
 type Job = { token: symbol; cancel: () => void };
 const active = new WeakMap<object, Job>();
 const fail = (error: string): IpcResult<number[]> => ({ success: false, error });
-const unavailable = 'Die Übungssuche ist momentan nicht verfügbar. Bitte erneut versuchen. / Practice search is unavailable. Please try again.';
 
 /** One bounded read per practice model; every outcome terminates its worker. */
 export function runDemoRegex(owner: object, request: DemoRegexRequest): Promise<IpcResult<number[]>> {
+  const unavailable = practiceText('practiceSearchIsUnavailablePleaseTryAgain', request.language);
   active.get(owner)?.cancel();
   if (typeof Worker !== 'function') return Promise.resolve(fail(unavailable));
   let task: Worker;
@@ -31,7 +32,7 @@ export function runDemoRegex(owner: object, request: DemoRegexRequest): Promise<
       if (active.get(owner)?.token === token) active.delete(owner);
       resolve(result);
     };
-    active.set(owner, { token, cancel: () => finish(fail('Die Suche wurde durch eine neue Anfrage ersetzt. / The search was replaced by a new request.')) });
+    active.set(owner, { token, cancel: () => finish(fail(practiceText('theSearchWasReplacedByANewRequest', request.language))) });
     task.onmessage = ({ data }: MessageEvent<IpcResult<number[]>>) => {
       if (data?.success === false && typeof data.error === 'string') finish(data);
       else if (
@@ -47,10 +48,7 @@ export function runDemoRegex(owner: object, request: DemoRegexRequest): Promise<
       finish(fail(unavailable));
     };
     task.onmessageerror = () => finish(fail(unavailable));
-    timer = setTimeout(
-      () => finish(fail('Das Muster benötigt zu lange. Bitte vereinfache es. / This pattern takes too long. Please simplify it.')),
-      DEMO_REGEX_TIMEOUT,
-    );
+    timer = setTimeout(() => finish(fail(practiceText('thisPatternTakesTooLongPleaseSimplifyIt', request.language))), DEMO_REGEX_TIMEOUT);
     try {
       task.postMessage(request);
     } catch {

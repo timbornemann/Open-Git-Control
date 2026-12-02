@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { DemoRepository } from './demoRepository';
 import type { DemoRebaseState } from './demoRebaseState';
 import type { DemoRebasePlan } from './demoRebasePlan';
@@ -71,7 +72,6 @@ export function publishDemoRebase(repo: DemoRepository, plan: DemoRebasePlan, or
   } catch {
     /* Observer failures cannot undo a confirmed practice segment. */
   }
-  if (state?.phase === 'conflict')
-    return { success: false as const, error: 'The practice rebase stopped at a conflict. Resolve it, then continue or abort the rebase.' };
+  if (state?.phase === 'conflict') return { success: false as const, error: practiceText('thePracticeRebaseStoppedAtAConflictResolve', repo.language) };
   return { success: true as const, data: state ? 'Stopped for editing the practice commit.' : 'Successfully rebased the practice branch.' };
 }

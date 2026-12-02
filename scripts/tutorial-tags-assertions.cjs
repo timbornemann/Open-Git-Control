@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const readme = require('../src/tutorial/fixtures/history-readme.json');
+const readme = require('./tutorial-localized-fixtures.cjs')('history-readme');
 const { practiceCommitHash: hash } = require('../dist-electron/src/shared/tutorial/exampleGitIds.js');
 const { tagConfirm, tagControl: c, tagMessage } = require('../dist-electron/src/shared/tutorial/tagLessonHelpers.js');
 const query = (selector) => 'document.querySelector(' + JSON.stringify(selector) + ')';

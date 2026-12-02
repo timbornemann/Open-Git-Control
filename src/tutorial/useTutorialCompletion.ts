@@ -1,3 +1,4 @@
+import type { AppLanguage } from '@/shared/languages';
 import { useEffect, useState } from 'react';
 import type { TutorialStep, TutorialCompletion } from '@/shared/tutorial/types';
 import type { DemoRepository } from './demoRepository';
@@ -14,7 +15,7 @@ const matchesFeedback = (
   condition: Extract<TutorialCompletion, { kind: 'feedback' }>,
   attempts: FeedbackAttempts,
   receipts: Set<string>,
-  language: 'de' | 'en',
+  language: AppLanguage,
 ) =>
   receipts.has(condition.trigger) ||
   (attempts.has(condition.trigger) &&
@@ -25,7 +26,7 @@ const matchesFeedback = (
     ));
 
 /** Completion is read from the real controls, after their React handlers run. */
-export function useTutorialCompletion(step: TutorialStep, language: 'de' | 'en', ready: boolean, repo?: DemoRepository) {
+export function useTutorialCompletion(step: TutorialStep, language: AppLanguage, ready: boolean, repo?: DemoRepository) {
   const [complete, setComplete] = useState(false);
   useEffect(() => {
     setComplete(false);

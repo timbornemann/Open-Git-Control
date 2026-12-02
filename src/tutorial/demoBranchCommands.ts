@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { DemoCommit, DemoRepository } from './demoRepository';
 import type { IpcResult } from '@/types/ipc';
 import { validateBranchName } from '@/utils/gitRefValidation';
@@ -25,21 +26,23 @@ export function inspectDemoCheckout(repo: DemoRepository, args: readonly string[
   const created = createAt >= 0 ? args[createAt + 1] : undefined;
   const reference = created ? args.filter((arg, index) => index > createAt + 1 && arg !== '--track')[0] || 'HEAD' : positional[0];
   if (!reference || args.some((arg) => arg.startsWith('-') && !['-b', '--track', '--detach'].includes(arg)))
-    throw error('Choose a supported practice checkout.');
-  if (createAt >= 0 && (!created || !validName(created) || duplicate(repo, created))) throw error('Invalid or existing practice branch name.');
+    throw error(practiceText('chooseASupportedPracticeCheckout', repo.language));
+  if (createAt >= 0 && (!created || !validName(created) || duplicate(repo, created)))
+    throw error(practiceText('invalidOrExistingPracticeBranchName', repo.language));
   const remote = reference.replace(/^(?:refs\/)?remotes\//, '');
   const upstream = tracking && repo.remoteHeads.has(remote) ? remote : undefined;
   const branch = created || (tracking ? remote.slice(remote.indexOf('/') + 1) : reference);
   const detached =
     args.includes('--detach') || (!created && !tracking && !repo.branches.includes(reference) && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(reference));
-  if (tracking && !upstream) throw error('The requested remote-tracking practice branch does not exist.');
-  if (tracking && !created && (!validName(branch) || duplicate(repo, branch))) throw error('This local practice branch already exists.');
-  if (!created && !tracking && !detached && !repo.branches.includes(branch)) throw error('The requested local practice branch does not exist.');
+  if (tracking && !upstream) throw error(practiceText('theRequestedRemoteTrackingPracticeBranchDoesNot', repo.language));
+  if (tracking && !created && (!validName(branch) || duplicate(repo, branch))) throw error(practiceText('thisLocalPracticeBranchAlreadyExists', repo.language));
+  if (!created && !tracking && !detached && !repo.branches.includes(branch))
+    throw error(practiceText('theRequestedLocalPracticeBranchDoesNotExist', repo.language));
   const commit = resolveDemoCommit(repo, reference);
-  if (!commit?.files) throw error('The requested practice revision does not exist.');
+  if (!commit?.files) throw error(practiceText('theRequestedPracticeRevisionDoesNotExist', repo.language));
   return { branch: detached ? '' : branch, commit, create: Boolean(created || tracking), upstream };
 }
-export function prepareDemoCheckoutFiles(repo: Pick<DemoRepository, 'files' | 'indexFiles' | 'headFiles' | 'untracked'>, target: DemoFiles) {
+export function prepareDemoCheckoutFiles(repo: Pick<DemoRepository, 'files' | 'indexFiles' | 'headFiles' | 'untracked' | 'language'>, target: DemoFiles) {
   const files = structuredClone(repo.files),
     index = structuredClone(repo.indexFiles);
   for (const path of repo.untracked) {
@@ -50,7 +53,7 @@ export function prepareDemoCheckoutFiles(repo: Pick<DemoRepository, 'files' | 'i
         return normalized === next || next.startsWith(normalized + '/') || normalized.startsWith(next + '/');
       })
     )
-      throw error('An untracked practice path would be overwritten by checkout.');
+      throw error(practiceText('anUntrackedPracticePathWouldBeOverwrittenBy', repo.language));
   }
   for (const path of new Set([...Object.keys(repo.headFiles), ...Object.keys(target), ...Object.keys(index), ...Object.keys(files)])) {
     const before = getDemoBlob(repo.headFiles, path),
@@ -59,13 +62,13 @@ export function prepareDemoCheckoutFiles(repo: Pick<DemoRepository, 'files' | 'i
     const staged = getDemoBlob(index, path),
       work = getDemoBlob(files, path);
     if (isDemoGitlink(before) && isDemoGitlink(next) && isDemoGitlink(work)) {
-      if (!sameDemoBlob(before, staged)) throw error('Staged practice submodule changes would be overwritten by checkout.');
+      if (!sameDemoBlob(before, staged)) throw error(practiceText('stagedPracticeSubmoduleChangesWouldBeOverwrittenBy', repo.language));
       setDemoBlob(index, path, next);
       continue; // Non-recursive checkout changes the parent index, not the child's HEAD.
     }
     const clean = sameDemoBlob(before, staged) && sameDemoBlob(staged, work);
     const alreadyTarget = before !== undefined && sameDemoBlob(staged, next) && sameDemoBlob(staged, work);
-    if (!clean && !alreadyTarget) throw error('Local practice changes would be overwritten by checkout. Commit or stash them first.');
+    if (!clean && !alreadyTarget) throw error(practiceText('localPracticeChangesWouldBeOverwrittenByCheckout', repo.language));
     if (next === undefined) {
       delete index[path];
       delete files[path];
@@ -79,7 +82,7 @@ export function prepareDemoCheckoutFiles(repo: Pick<DemoRepository, 'files' | 'i
 export function demoCheckout(repo: DemoRepository, args: readonly string[]): IpcResult<string> {
   try {
     const choice = inspectDemoCheckout(repo, args);
-    if (repo.conflicted || repo.mergeState || repo.rebaseState) return fail('Finish or abort the pending practice operation before switching branches.');
+    if (repo.conflicted || repo.mergeState || repo.rebaseState) return fail(practiceText('finishOrAbortThePendingPracticeOperationBefore', repo.language));
     const { files, index } = prepareDemoCheckoutFiles(repo, choice.commit.files!);
     if (choice.create) {
       repo.branches.push(choice.branch);
@@ -107,7 +110,7 @@ export function demoCheckout(repo: DemoRepository, args: readonly string[]): Ipc
 export function demoCheckoutFiles(repo: DemoRepository, reference: string, paths: readonly string[]): IpcResult<string> {
   const commit = resolveDemoCommit(repo, reference);
   if (!commit?.files || !paths.length || paths.some((path) => !validDemoTreePath(path) || getDemoBlob(commit.files!, path) === undefined))
-    return fail('Choose an existing saved practice file and revision.');
+    return fail(practiceText('chooseAnExistingSavedPracticeFileAndRevision', repo.language));
   const existing = [...new Set([...Object.keys(repo.files), ...Object.keys(repo.indexFiles)])];
   if (
     paths.some((path) =>
@@ -120,7 +123,7 @@ export function demoCheckoutFiles(repo: DemoRepository, reference: string, paths
       ),
     )
   )
-    return fail('A practice path would collide with an existing file or directory.');
+    return fail(practiceText('aPracticePathWouldCollideWithAnExisting', repo.language));
   for (const path of new Set(paths)) {
     setDemoBlob(repo.files, path, structuredClone(commit.files[path]));
     setDemoBlob(repo.indexFiles, path, structuredClone(commit.files[path]));
@@ -149,10 +152,10 @@ export function demoBranchCommand(repo: DemoRepository, args: readonly string[])
   if (args.includes('--show-current')) return ok(repo.branch);
   if (flags.some((flag) => ['-d', '-D'].includes(flag))) {
     const name = names[0];
-    if (names.length !== 1 || !repo.branches.includes(name)) return fail('The requested local practice branch does not exist.');
+    if (names.length !== 1 || !repo.branches.includes(name)) return fail(practiceText('theRequestedLocalPracticeBranchDoesNotExist', repo.language));
     if (isPrimaryBranchName(name) || repo.branchProtectionPatterns.some((pattern) => cleanupPatternMatches(name, pattern)))
       return fail(PROTECTED_BRANCH_ERROR + ' The practice branch is protected.');
-    if (name === repo.branch) return fail('Cannot delete the checked-out practice branch.');
+    if (name === repo.branch) return fail(practiceText('cannotDeleteTheCheckedOutPracticeBranch', repo.language));
     const hash = repo.branchHeads.get(name);
     const upstream = repo.branchUpstreams.get(name);
     const mergeTarget = upstream && repo.remoteHeads.has(upstream) ? upstream : 'HEAD';
@@ -166,7 +169,7 @@ export function demoBranchCommand(repo: DemoRepository, args: readonly string[])
   if (args.includes('-m')) {
     const [oldName, newName] = names.length === 1 ? [repo.branch, names[0]] : names;
     if (names.length < 1 || names.length > 2 || !repo.branches.includes(oldName) || !validName(newName) || duplicate(repo, newName, oldName))
-      return fail('Invalid or existing practice branch name.');
+      return fail(practiceText('invalidOrExistingPracticeBranchName', repo.language));
     const hash = repo.branchHeads.get(oldName);
     repo.branches = repo.branches.map((name) => (name === oldName ? newName : name));
     repo.branchHeads.delete(oldName);
@@ -179,9 +182,9 @@ export function demoBranchCommand(repo: DemoRepository, args: readonly string[])
     return ok();
   }
   if (flags.length || names.length < 1 || names.length > 2 || !validName(names[0]) || duplicate(repo, names[0]))
-    return fail('Invalid or existing practice branch name.');
+    return fail(practiceText('invalidOrExistingPracticeBranchName', repo.language));
   const commit = resolveDemoCommit(repo, names[1] || 'HEAD');
-  if (!commit) return fail('The requested practice revision does not exist.');
+  if (!commit) return fail(practiceText('theRequestedPracticeRevisionDoesNotExist', repo.language));
   repo.branches.push(names[0]);
   repo.branchHeads.set(names[0], commit.hash);
   repo.mark('branch-created');

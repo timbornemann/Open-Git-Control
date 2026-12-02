@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const examples = require('../src/tutorial/fixtures/history-readme.json');
+const examples = require('./tutorial-localized-fixtures.cjs')('history-readme');
 const hash = (number) => (Math.imul(number, 0x9e3779b1) >>> 0).toString(16).padStart(8, '0') + number.toString(16).padStart(32, '0');
 module.exports = async function verifyHistoryStep({ chapter, step, run, waitFor, tutorial, languageIndex }) {
   const version =

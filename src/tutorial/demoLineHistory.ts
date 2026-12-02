@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { DemoCommit, DemoRepository } from './demoRepository';
 import { demoAncestors, demoCommitChanges, resolveDemoCommit } from './demoHistory';
 import { demoGitText, getDemoBlob } from './demoBlob';
@@ -42,27 +43,25 @@ function previousPosition(position: number, end: boolean, changes: Change[]) {
   return position + delta;
 }
 const textLines = (text: string | undefined) => {
-  if (text?.includes('\0')) throw new Error('Der Zeilenverlauf benötigt eine Textdatei. / Line history requires a text file.');
-  if ((text?.length || 0) > 2_000_000)
-    throw new Error('Diese Beispieldatei ist für den Übungs-Zeilenverlauf zu groß. / This sample file is too large for practice line history.');
+  if (text?.includes('\0')) throw new Error(practiceText('lineHistoryRequiresATextFile'));
+  if ((text?.length || 0) > 2_000_000) throw new Error(practiceText('thisSampleFileIsTooLargeForPractice'));
   return demoTextLines(text);
 };
 /** Track the selected HEAD lines backwards through edits and exact renames. */
 export function demoLineHistory(repo: DemoRepository, path: string, start: number, end: number, limit = 200): DemoCommit[] {
   const head = demoAncestors(repo);
   const blob = getDemoBlob(head[0]?.files || {}, path);
-  if (blob === undefined) throw new Error('Die Datei fehlt im aktuellen Commit. / The file is absent in the current commit.');
+  if (blob === undefined) throw new Error(practiceText('theFileIsAbsentInTheCurrentCommit', repo.language));
   const lines = textLines(demoGitText(blob));
   if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 1 || end < start || end > lines.length)
-    throw new Error('Ungültiger Zeilenbereich für diese Datei. / Invalid line range for this file.');
+    throw new Error(practiceText('invalidLineRangeForThisFile', repo.language));
   const matches: DemoCommit[] = [];
   let from = start - 1,
     to = end,
     currentPath = path;
   for (const commit of head) {
     const parents = commit.parent.split(/\s+/).filter(Boolean);
-    if (parents.length > 1)
-      throw new Error('Diese Merge-Historie wird in dieser Übung nicht unterstützt. / This merge history is not supported in this exercise.');
+    if (parents.length > 1) throw new Error(practiceText('thisMergeHistoryIsNotSupportedInThis', repo.language));
     const parent = parents.length ? resolveDemoCommit(repo, parents[0]) : undefined;
     const renamed = demoCommitChanges(repo, commit).find((change) => change.path === currentPath && change.status === 'R');
     const previousPath = renamed?.previousPath || currentPath;
@@ -71,8 +70,7 @@ export function demoLineHistory(repo: DemoRepository, path: string, start: numbe
     if (beforeText !== afterText) {
       const before = textLines(beforeText),
         after = textLines(afterText);
-      if ((before.length + 1) * (after.length + 1) > 1_000_000)
-        throw new Error('Dieser Vergleich ist für den Übungs-Zeilenverlauf zu groß. / This comparison is too large for practice line history.');
+      if ((before.length + 1) * (after.length + 1) > 1_000_000) throw new Error(practiceText('thisComparisonIsTooLargeForPracticeLine', repo.language));
       const changes = changedRanges(demoLineEdits(before, after));
       if (
         changes.some((change) =>

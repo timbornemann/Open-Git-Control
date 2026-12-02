@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { ElectronFlatAPI } from '@/shared/ipc/contracts/electronApi';
 import type { TutorialStep } from '@/shared/tutorial/types';
 import type { StoredRepoData } from '@/types/appDtos';
@@ -85,7 +86,7 @@ export function createDemoRepositoryApi(repo: DemoRepository, step: TutorialStep
       return ok(structuredClone(stored));
     },
     resolveRepoPath: async (path) => {
-      if (!repo.hasProject(path)) throw new Error('Unknown practice repository.');
+      if (!repo.hasProject(path)) throw new Error(practiceText('unknownPracticeRepository', repo.language));
       return path;
     },
     openDirectory: async () => {
@@ -97,7 +98,8 @@ export function createDemoRepositoryApi(repo: DemoRepository, step: TutorialStep
     selectDirectory: async () => DEMO_REPO,
     selectProjectParentDirectory: async () => selectPracticeDirectory('/tutorial'),
     gitInit: async (path, options) => {
-      if (path !== DEMO_NEW_REPO || repo.hasProject(path)) return { success: false, error: 'Only the empty practice folder can be initialized.' };
+      if (path !== DEMO_NEW_REPO || repo.hasProject(path))
+        return { success: false, error: practiceText('onlyTheEmptyPracticeFolderCanBeInitialized', repo.language) };
       const files: Record<string, string> = {};
       if (options?.createReadme) files['README.md'] = buildOpenGitControlReadme('Neues-Projekt');
       try {
@@ -112,7 +114,7 @@ export function createDemoRepositoryApi(repo: DemoRepository, step: TutorialStep
     },
     gitClone: async (url, targetDir, targetName) => {
       if (url !== PRACTICE_CLONE_URL || targetDir !== '/tutorial' || (targetName && targetName !== 'OGC-Kopie'))
-        return { success: false, repoPath: '', error: 'Use the sample URL and practice folder shown in this lesson.' };
+        return { success: false, repoPath: '', error: practiceText('useTheSampleUrlAndPracticeFolderShown', repo.language) };
       repo.emitChannel('clone', 'Cloning into OGC-Kopie (simulated)');
       repo.registerProject(DEMO_CLONE_REPO, { 'README.md': '# OGC-Kopie\n\nEin simuliertes geklontes Projekt.\n' }, true);
       repo.emitChannel('clone', 'Receiving objects: 100% (sample data)');
@@ -121,7 +123,7 @@ export function createDemoRepositoryApi(repo: DemoRepository, step: TutorialStep
     },
     onCloneProgress: (callback) => repo.subscribeChannel('clone', (value) => callback(String(value))),
     openRepositoryPath: async ({ repoPath }) => {
-      if (!repoPath || !repo.hasProject(repoPath)) return { success: false, error: 'Unknown practice folder.' };
+      if (!repoPath || !repo.hasProject(repoPath)) return { success: false, error: practiceText('unknownPracticeFolder', repo.language) };
       repo.lastOpenedPath = repoPath;
       repo.mark('folder-opened');
       return { success: true };
@@ -146,9 +148,9 @@ export function createDemoRepositoryApi(repo: DemoRepository, step: TutorialStep
       return ok(icon(path));
     },
     saveRepositoryIconChoice: async (path, choice) => {
-      if (choice.mode === 'manual' && choice.path !== 'assets/ogc.svg') return { success: false, error: 'Use the sample image.' };
+      if (choice.mode === 'manual' && choice.path !== 'assets/ogc.svg') return { success: false, error: practiceText('useTheSampleImage', repo.language) };
       const state = icon(path);
-      if (choice.expectedSelectionVersion !== state.selectionVersion) return { success: false, error: 'Reload the practice icon.' };
+      if (choice.expectedSelectionVersion !== state.selectionVersion) return { success: false, error: practiceText('reloadThePracticeIcon', repo.language) };
       state.mode = choice.mode;
       state.manualPath = choice.mode === 'manual' ? choice.path || null : null;
       state.revision++;
@@ -161,7 +163,7 @@ export function createDemoRepositoryApi(repo: DemoRepository, step: TutorialStep
     readRepositoryIconSource: async (_path, file) =>
       file === 'assets/ogc.svg'
         ? ok({ path: file, version: 'demo-source', dataUrl: SAMPLE_IMAGE, mtimeMs: DEMO_TIME, bytes: 200 })
-        : { success: false, error: 'Use the sample image.' },
+        : { success: false, error: practiceText('useTheSampleImage', repo.language) },
     selectRepositoryIconFile: async () => {
       repo.mark('repo-icon-browsed');
       return ok('assets/ogc.svg');

@@ -200,8 +200,8 @@ function restoredEditorText(step) {
                   ? 'history-readme'
                   : 'file-formats';
   const examples = {
-    ...require('../src/tutorial/fixtures/' + fixture + '.json'),
-    ...(fixture === 'editor-tools' ? require('../src/tutorial/fixtures/text-tools.json') : {}),
+    ...require('./tutorial-localized-fixtures.cjs')(fixture),
+    ...(fixture === 'editor-tools' ? require('./tutorial-localized-fixtures.cjs')('text-tools') : {}),
   };
   const text = examples[field.value.version][languageIndex];
   if (fixture === 'file-formats' && step.prepare?.after?.some((selector) => selector.includes('data-file-tab="table"'))) {

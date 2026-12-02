@@ -1,3 +1,4 @@
+import { tutorialUiText } from '@/shared/tutorial/messages';
 import { useEffect, useState } from 'react';
 import { DialogFrame } from '@/components/DialogFrame';
 import { useI18n } from '@/i18n';
@@ -11,7 +12,7 @@ export async function selectPracticeDirectory(path: string): Promise<string | nu
   });
 }
 export function TutorialDirectoryPicker({ sessionKey }: { sessionKey: number }) {
-  const { tr } = useI18n();
+  const { language } = useI18n();
   const [request, setRequest] = useState<Request | null>(null);
   const [selected, setSelected] = useState(false);
   useEffect(() => {
@@ -39,18 +40,13 @@ export function TutorialDirectoryPicker({ sessionKey }: { sessionKey: number }) 
     <div className="tutorial-directory-picker">
       <DialogFrame
         open
-        title={tr('Ordner auswählen – Beispieldaten', 'Choose a folder – sample data')}
+        title={tutorialUiText(language, 'chooseSampleDirectory')}
         onClose={() => close(null)}
         onConfirm={() => close(request.path)}
         confirmDisabled={!selected}
-        confirmLabel={tr('Diesen Ordner wählen', 'Choose this folder')}
+        confirmLabel={tutorialUiText(language, 'chooseThisFolder')}
       >
-        <p className="dialog-message">
-          {tr(
-            'Im normalen Betrieb erscheint die Ordnerauswahl deines Systems. Hier wählst du ausschließlich einen Beispielordner.',
-            'Normally your system folder picker opens. Here you select a sample folder only.',
-          )}
-        </p>
+        <p className="dialog-message">{tutorialUiText(language, 'sampleDirectoryExplanation')}</p>
         <button className="tutorial-button tutorial-directory-choice" type="button" aria-pressed={selected} onClick={() => setSelected(true)}>
           {request.path}
         </button>

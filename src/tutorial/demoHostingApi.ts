@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { ElectronHostingAPI, HostingOperation, HostingOperations } from '@/shared/ipc/contracts/hosting';
 import type { HostedRepository, HostingCapabilities, HostingChangeRequest, HostingConnection } from '@/types/hostingDtos';
 import { DEMO_URL, DEMO_TIME, hashFor, ok, unavailable, type DemoRepository } from './demoRepository';
@@ -27,7 +28,9 @@ export const DEMO_CAPABILITIES: HostingCapabilities = {
 export const DEMO_CONNECTION: HostingConnection = {
   id: 'demo-hosting',
   provider: 'github',
-  label: 'Lernkonto / Practice account',
+  get label() {
+    return practiceText('practiceAccount');
+  },
   baseUrl: 'https://git.example.invalid',
   apiBaseUrl: 'https://git.example.invalid/api',
   username: 'alex-beispiel',
@@ -42,7 +45,9 @@ export const DEMO_HOSTED_REPO: HostedRepository = {
   private: false,
   cloneUrl: DEMO_URL,
   htmlUrl: 'https://git.example.invalid/lernen/OGC-Lernprojekt',
-  description: 'Ein Lernprojekt mit Beispieldaten / A project with sample data',
+  get description() {
+    return practiceText('aProjectWithSampleData');
+  },
   defaultBranch: 'main',
   fork: false,
   updatedAt: new Date(DEMO_TIME).toISOString(),
@@ -55,8 +60,8 @@ export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
     {
       id: 'pr-1',
       number: '1',
-      title: 'Eine freundliche Begrüßung / Add a friendly welcome',
-      body: 'Diese Beispieländerung ergänzt eine Begrüßung. / This sample change adds a welcome.',
+      title: practiceText('addAFriendlyWelcome', repo.language),
+      body: practiceText('thisSampleChangeAddsAWelcome', repo.language),
       state: 'open',
       author: 'alex-beispiel',
       source: DEMO_HOSTED_REPO.ref,
@@ -161,8 +166,8 @@ export function createDemoHostingApi(repo: DemoRepository): ElectronHostingAPI {
         {
           id: 'release-1',
           tagName: 'v1.0.0',
-          name: 'Unser erster Stand / Our first version',
-          body: 'Ein funktionierendes Lernprojekt. / A working learning project.',
+          name: practiceText('ourFirstVersion', repo.language),
+          body: practiceText('aWorkingLearningProject', repo.language),
           publishedAt: date,
           htmlUrl: `${DEMO_HOSTED_REPO.htmlUrl}/releases/v1.0.0`,
           draft: false,

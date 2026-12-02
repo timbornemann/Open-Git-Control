@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { GitCommandName } from '@/shared/ipc/gitCommands';
 import type { IpcResult } from '@/types/ipc';
 import type { GitMergeMode } from '@/types/git';
@@ -42,15 +43,16 @@ export function prepareDemoConflictIndex(repo: DemoRepository, index: DemoFiles)
 
 export function demoConflictCommand(repo: DemoRepository, name: GitCommandName, args: readonly string[]): IpcResult<string> {
   const state = repo.mergeState;
-  if (!state) return fail('There is no pending practice merge or conflict.');
-  if (repo.branch !== state.targetBranch || repo.commits[0]?.hash !== state.targetHash) return fail('The practice merge target has changed.');
+  if (!state) return fail(practiceText('thereIsNoPendingPracticeMergeOrConflict', repo.language));
+  if (repo.branch !== state.targetBranch || repo.commits[0]?.hash !== state.targetHash)
+    return fail(practiceText('thePracticeMergeTargetHasChanged', repo.language));
   if (['mergeContinue', 'mergeAbort', 'cherryPickContinue', 'cherryPickAbort'].includes(name)) return demoSequencerCommand(repo, name, args);
   const path = args[0],
     conflict = state.conflicts.get(path);
-  if (args.length !== 1 || !conflict) return fail('Choose an unresolved practice conflict file.');
+  if (args.length !== 1 || !conflict) return fail(practiceText('chooseAnUnresolvedPracticeConflictFile', repo.language));
   if (name === 'conflictTakeOurs' || name === 'conflictTakeTheirs') {
     const blob = name === 'conflictTakeOurs' ? conflict.ours : conflict.theirs;
-    if (blob === undefined) return fail('This conflict side deleted the practice file. Choose deletion explicitly.');
+    if (blob === undefined) return fail(practiceText('thisConflictSideDeletedThePracticeFileChoose', repo.language));
     setDemoBlob(repo.files, path, structuredClone(blob));
     changed(repo, 'conflict-version-loaded');
     return ok();
@@ -62,10 +64,9 @@ export function demoConflictCommand(repo: DemoRepository, name: GitCommandName, 
     changed(repo, 'conflict-resolved');
     return ok();
   }
-  if (name !== 'conflictMarkResolved') return fail('This conflict action is not available in the exercise.');
+  if (name !== 'conflictMarkResolved') return fail(practiceText('thisConflictActionIsNotAvailableInThe', repo.language));
   const text = demoBlobText(getDemoBlob(repo.files, path));
-  if (text === undefined || hasUnresolvedConflictMarkers(text))
-    return fail('Conflict markers remain in the file. Resolve them before marking the file as resolved.');
+  if (text === undefined || hasUnresolvedConflictMarkers(text)) return fail(practiceText('conflictMarkersRemainInTheFileResolveThem', repo.language));
   const result = stageDemoFiles(repo, [path]);
   if (result.success) repo.mark('conflict-resolved');
   return result;

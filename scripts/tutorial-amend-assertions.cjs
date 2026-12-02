@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const readme = require('../src/tutorial/fixtures/history-readme.json');
+const readme = require('./tutorial-localized-fixtures.cjs')('history-readme');
 const { practiceCommitHash: hash } = require('../dist-electron/src/shared/tutorial/exampleGitIds.js');
 const examples = require('../dist-electron/src/shared/tutorial/amendLessonExamples.js');
 const field = (name) => '[data-tutorial="commit-' + name + '"]';

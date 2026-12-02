@@ -1,4 +1,4 @@
-import { TUTORIAL_CHANNELS } from '../src/shared/tutorial/types';
+import { TUTORIAL_CHANNELS } from '../src/shared/tutorial/channels';
 import type { TutorialHostApi } from '../src/shared/tutorial/types';
 
 const { contextBridge, ipcRenderer } = require('electron');

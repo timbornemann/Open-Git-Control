@@ -1,14 +1,15 @@
+import { lessonText } from './messages';
 import type { TutorialArea, TutorialChapter, TutorialText } from './types';
 import { TUTORIAL_QUESTION_STEPS } from './catalogSteps';
 
 export const TUTORIAL_SECTIONS: readonly { id: TutorialArea | 'overview'; title: TutorialText }[] = [
-  { id: 'overview', title: ['Zuerst orientieren', 'Start with an overview'] },
-  { id: 'repo', title: ['Aktuelles Repository: Git, Dateien und Ausführen', 'Current repository: Git, files and running commands'] },
-  { id: 'localRepos', title: ['Lokale Repositories', 'Local repositories'] },
-  { id: 'planner', title: ['Projektplanung', 'Project planning'] },
-  { id: 'hosting', title: ['Hosting', 'Hosting'] },
-  { id: 'analytics', title: ['Statistik & Analyse', 'Statistics & analytics'] },
-  { id: 'settings', title: ['Einstellungen, KI und Schnittstellen', 'Settings, AI and interfaces'] },
+  { id: 'overview', title: lessonText('curriculum', 'overviewTitle') },
+  { id: 'repo', title: lessonText('curriculum', 'repoTitle') },
+  { id: 'localRepos', title: lessonText('curriculum', 'localReposTitle') },
+  { id: 'planner', title: lessonText('curriculum', 'plannerTitle') },
+  { id: 'hosting', title: lessonText('curriculum', 'hostingTitle') },
+  { id: 'analytics', title: lessonText('curriculum', 'analyticsTitle') },
+  { id: 'settings', title: lessonText('curriculum', 'settingsTitle') },
 ];
 const legacySections: Record<string, TutorialArea> = {
   repositories: 'localRepos',

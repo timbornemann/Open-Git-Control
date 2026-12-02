@@ -1,8 +1,9 @@
+import { lessonText } from './messages';
 import type { TutorialCompletion, TutorialPreparationAction, TutorialStep, TutorialText } from './types';
 import { commitSearchStep } from './commitSearchLessonHelpers';
 import { graphRow, hash, c, commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
 export { c, element, commitPanel, commitFile, historyViewer, graphRow } from './historyLessonHelpers';
-export const overviewTerm: TutorialText = ['Projektübersicht', 'Project overview'];
+export const overviewTerm: TutorialText = lessonText('forensicLessonHelpers', 'overviewTerm');
 export const forensicResult = (number: number) => `[data-forensic-hash="${hash(number)}"]`;
 export const forensicState = (count: number, empty = count === 0, mode: 'string' | 'line' | 'regex' = 'string') =>
   `${c('forensic-search')}[data-active="true"][data-search-mode="${mode}"][data-search-loading="false"][data-search-count="${count}"][data-search-empty="${empty}"]`;

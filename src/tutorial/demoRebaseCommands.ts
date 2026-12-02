@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { DemoCommit, DemoRepository } from './demoRepository';
 import type { DemoRebaseState } from './demoRebaseState';
 import { REBASE_PENDING_PREFIX, planDemoRebase, squashRebaseBody } from './demoRebasePlan';
@@ -9,20 +10,20 @@ import { demoDirectorySet } from './demoDirectories';
 import { recordDemoHead } from './demoReflog';
 function inspectPause(repo: DemoRepository, args: readonly string[]): DemoRebaseState {
   const state = repo.rebaseState;
-  if (args.length || !state) throw new Error('There is no matching pending practice rebase.');
+  if (args.length || !state) throw new Error(practiceText('thereIsNoMatchingPendingPracticeRebase', repo.language));
   if (repo.branch || repo.commits[0]?.hash !== state.expectedHead || repo.branchHeads.get(state.originalBranch) !== state.originalHead)
-    throw new Error('The practice rebase HEAD or original branch changed.');
+    throw new Error(practiceText('thePracticeRebaseHeadOrOriginalBranchChanged', repo.language));
   return state;
 }
 function resumeBase(repo: DemoRepository, state: DemoRebaseState): DemoCommit {
   const head = repo.commits[0];
-  if (repo.modified.size || repo.conflicted) throw new Error('Resolve and stage all tracked practice changes before continuing the rebase.');
+  if (repo.modified.size || repo.conflicted) throw new Error(practiceText('resolveAndStageAllTrackedPracticeChangesBefore', repo.language));
   if (state.phase === 'edit') {
     return repo.staged.size ? { ...structuredClone(head), hash: REBASE_PENDING_PREFIX + 'staged', files: structuredClone(repo.indexFiles) } : head;
   }
-  if (repo.mergeState?.operation !== 'rebase' || repo.mergeState.conflicts.size) throw new Error('Resolve the pending practice rebase conflict first.');
-  if (!demoTreeChanges(repo.headFiles, repo.indexFiles).length)
-    throw new Error('The resolved rebase patch is empty. Abort or add the intended practice change.');
+  if (repo.mergeState?.operation !== 'rebase' || repo.mergeState.conflicts.size)
+    throw new Error(practiceText('resolveThePendingPracticeRebaseConflictFirst', repo.language));
+  if (!demoTreeChanges(repo.headFiles, repo.indexFiles).length) throw new Error(practiceText('theResolvedRebasePatchIsEmptyAbortOr', repo.language));
   const { action, source, subject } = state.instruction,
     combined = action === 'squash' || action === 'fixup';
   return {
@@ -36,7 +37,7 @@ function resumeBase(repo: DemoRepository, state: DemoRebaseState): DemoCommit {
 }
 function abort(repo: DemoRepository, state: DemoRebaseState) {
   const original = resolveDemoCommit(repo, state.originalHead);
-  if (!original?.files) throw new Error('The original practice rebase tree is missing.');
+  if (!original?.files) throw new Error(practiceText('theOriginalPracticeRebaseTreeIsMissing', repo.language));
   const head = structuredClone(original.files),
     index = structuredClone(original.files),
     files = prepareDemoHardResetFiles(repo, original.files);

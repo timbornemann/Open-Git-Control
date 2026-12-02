@@ -331,7 +331,7 @@ trotzdem ungültig. Projektwechsel erhalten getrennte Versionsstände. Commit-
 Dateien bleiben schreibgeschützt; fehlende und binäre Dateien werden erkannt.
 Index-Speichern verändert ausschließlich den Index und erhält die Arbeitsdatei.
 
-Die festen Sprachbeispiele liegen in `src/tutorial/fixtures/editor-readme.json`
+Die Sprachbeispiele stehen unter `files.editor-readme` in `src/locales/<Sprache>/practice.json`
 und werden nur vom Tutorial-Renderer und den nativen Tests geladen. Die
 Kapiteldefinitionen verwenden typisierte Referenzen. Wiederherstellung und
 Abschlussprüfung lesen das vollständige CodeMirror-Dokument, nicht nur seine
@@ -377,7 +377,7 @@ noch nicht die abschließende vollständige CI für den gesamten Lernpfad.
 Alle drei Lektionen beginnen mit sauber versionierten, sprachabhängigen Dateien.
 `docs/guide.md`, `site/index.html`, `site/style.css` und `data/tasks.csv` haben
 zusammenhängende HEAD-, Index- und Arbeitsfassungen. Die privaten Inhalte werden
-aus `src/tutorial/fixtures/file-formats.json` erst im Übungsrenderer geladen.
+im Übungsrenderer aus `files.file-formats` im Übungskatalog der eingestellten Sprache gelesen.
 Direkteinstiege stellen gespeicherte Dateifassungen, Editorentwürfe, Ordner und
 Registerkarten wieder her; der normale Vorwärtsweg erhält die tatsächliche Eingabe.
 Die CSV-Auswahl des Trennzeichens verändert nur die Interpretation, nicht die
@@ -453,7 +453,7 @@ Formatierung und Diff-Whitespace-Prüfung bestehen ebenfalls.
 | `codecs-document`  |       41 | Ganzes UTF-8-Dokument als Base64/URL-Bestandteil kodieren und zurückdekodieren, Ergebnisse speichern, ungültige Eingaben ablehnen und den Entwurf wiederherstellen |
 | `codecs-selection` |       36 | Auswahl genau markieren, Menüumfang prüfen, alle vier Werkzeuge auf einen Teilbereich anwenden und den übrigen Text erhalten                                       |
 
-Die Beispiele aus `src/tutorial/fixtures/text-tools.json` beginnen mit sauberem
+Die Beispiele unter `files.text-tools` im Übungskatalog beginnen mit sauberem
 HEAD und Index. Die vorhandenen Textfunktionen erzeugen die tatsächlichen
 Ergebnisse; es werden keine fertigen Resultate über einen Ersatzbutton gezeigt.
 Native Tests füllen beide Dialogfelder aus und treffen die echten Abbrechen-/

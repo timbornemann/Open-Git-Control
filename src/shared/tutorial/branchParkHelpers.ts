@@ -1,7 +1,8 @@
+import { lessonText } from './messages';
 import type { TutorialPreparationAction, TutorialStep, TutorialText } from './types';
 import { branchControl as c, branchRow } from './branchLessonHelpers';
 import { branchCarryRecipe, carryButton, carryFile, carryBranch } from './branchCarryHelpers';
-export const parkName: TutorialText = ['Arbeit für später', 'Work for later'];
+export const parkName: TutorialText = lessonText('branchParkHelpers', 'parkName');
 export const parkResult = c('branch-change-result') + '[data-branch-change-switched="true"][data-branch-change-restored="false"]';
 export const restoreView = '[data-branch-change-mode="restore"] .branch-change-files';
 export const restoreResult = c('branch-change-result') + '[data-branch-change-restored="true"]';

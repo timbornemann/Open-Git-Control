@@ -1,3 +1,4 @@
+import { lessonText } from './messages';
 import type { TutorialCompletion, TutorialStep, TutorialText, StructuredExample } from './types';
 import { jsonStep, jsonContent, c, editor, element, tool, toolGroup } from './structuredLessonHelpers';
 import { fileRow } from './fileLessonHelpers';
@@ -38,8 +39,8 @@ export const structuredFeedback = (id: string, message: TutorialText, error: boo
 export const structuredMenu = (prefix: string, path: string, saved: StructuredExample, group: 'json' | 'yaml', id: string, draft?: StructuredExample) => [
   jsonStep(
     prefix + '-menu',
-    ['Öffne Werkzeuge', 'Open Tools'],
-    ['Klicke Werkzeuge oben im Datei-Viewer.', 'Click Tools at the top of the file viewer.'],
+    lessonText('structuredToolLessonHelpers', 'menuTitle'),
+    lessonText('structuredToolLessonHelpers', 'menuDescription'),
     c('file-tools'),
     {
       prepare: structuredRecipe(path, saved, { draft }),
@@ -48,11 +49,8 @@ export const structuredMenu = (prefix: string, path: string, saved: StructuredEx
   ),
   jsonStep(
     prefix + '-group',
-    [`Öffne die Gruppe ${group.toUpperCase()}`, `Open the ${group.toUpperCase()} group`],
-    [
-      `Klicke ${group.toUpperCase()}. Die verfügbaren Werkzeuge richten sich nach der Dateiendung.`,
-      `Click ${group.toUpperCase()}. The available tools depend on the file extension.`,
-    ],
+    lessonText('structuredToolLessonHelpers', 'groupTitle', { group: group.toUpperCase() }),
+    lessonText('structuredToolLessonHelpers', 'groupDescription', { group: group.toUpperCase() }),
     toolGroup(group),
     {
       prepare: structuredRecipe(path, saved, { draft, menu: true }),

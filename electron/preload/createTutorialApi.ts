@@ -1,5 +1,6 @@
 import type { IpcRenderer } from 'electron';
-import { TUTORIAL_CHANNELS, type TutorialControlApi } from '../../src/shared/tutorial/types';
+import { TUTORIAL_CHANNELS } from '../../src/shared/tutorial/channels';
+import type { TutorialControlApi } from '../../src/shared/tutorial/types';
 
 export function createTutorialApi(ipc: Pick<IpcRenderer, 'invoke' | 'on' | 'removeListener'>): TutorialControlApi {
   return {

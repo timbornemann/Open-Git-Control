@@ -1,9 +1,14 @@
+import { expectedUiText } from './expectedUiText';
 import type { TutorialPreparationAction, TutorialStep } from './types';
 import { branchRecipe, branchControl, branchRow } from './branchLessonHelpers';
 import { branchMenu, branchAction } from './branchManageHelpers';
 export const unmergedBranch = 'feature/offene-arbeit';
-export const ordinaryDeleteDialog = '[role="dialog"]:is([aria-label="Branch löschen?"],[aria-label="Delete branch?"])';
-export const forceDeleteDialog = '[role="dialog"]:is([aria-label="Branch force-löschen?"],[aria-label="Force-delete branch?"])';
+const deleteDialog = (titleKey: string) => {
+  const labels = expectedUiText('common', titleKey).map((title) => '[aria-label=' + JSON.stringify(title) + ']');
+  return '[role="dialog"]:is(' + labels.join(',') + ')';
+};
+export const ordinaryDeleteDialog = deleteDialog('generated.components.layout.hooks.userepositorydomain.delete_branch_02a82db3');
+export const forceDeleteDialog = deleteDialog('generated.components.layout.hooks.userepositorydomain.force_delete_branch_148c74d5');
 export const deleteConfirm = ordinaryDeleteDialog + ' [data-dialog-action="confirm"]';
 export const forceConfirm = forceDeleteDialog + ' [data-dialog-action="confirm"]';
 

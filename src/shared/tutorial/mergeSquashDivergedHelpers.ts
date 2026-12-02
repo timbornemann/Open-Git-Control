@@ -1,10 +1,8 @@
+import { lessonText } from './messages';
 import type { TutorialText } from './types';
 import { mergeRecipe, mergeField } from './mergeLessonHelpers';
-export const squashDivergedMessage: TutorialText = ['Projekthinweis übernehmen', 'combine the project note'];
-export const squashDivergedDescription: TutorialText = [
-  'Unabhängigen Lizenzhinweis übernehmen und vorhandene Begrüßung erhalten.',
-  'Combine the independent license note and retain the existing greeting.',
-];
+export const squashDivergedMessage: TutorialText = lessonText('mergeSquashDivergedHelpers', 'squashDivergedMessage');
+export const squashDivergedDescription: TutorialText = lessonText('mergeSquashDivergedHelpers', 'squashDivergedDescription');
 export const squashDivergedFields: Readonly<Record<string, TutorialText>> = {
   type: ['docs', 'docs'],
   prefix: ['lernen', 'lernen'],

@@ -1,9 +1,10 @@
+import type { AppLanguage } from '@/shared/languages';
 import type { TutorialPreparationAction } from '@/shared/tutorial/types';
 import { resolveTutorialFileContent } from './demoContent';
 import { readTutorialControl, setTutorialControl } from './setTutorialControl';
 
 /** Restore dependent dialogs in order, waiting for their actual controls. */
-export function createTutorialActionRestorer(actions: readonly TutorialPreparationAction[] = [], language: 'de' | 'en', defer: (resume: () => void) => void) {
+export function createTutorialActionRestorer(actions: readonly TutorialPreparationAction[] = [], language: AppLanguage, defer: (resume: () => void) => void) {
   let index = 0;
   let waiting = false;
   let expanding = -1;

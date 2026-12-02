@@ -1,3 +1,4 @@
+import { lessonText } from './messages';
 import type { TutorialCompletion, TutorialStep, TutorialText } from './types';
 import { step } from './catalogSteps';
 export const stagingControl = (name: string) => `[data-tutorial="${name}"]`;
@@ -5,12 +6,9 @@ export const stagingRow = (section: string, path: string) => `${stagingControl(`
 export const dialog = '.dialog-modal';
 export const confirmDialog = `${dialog} [data-dialog-action="confirm"]`;
 export const cancelDialog = `${dialog} [data-dialog-action="cancel"]`;
-export const readmeHead: TutorialText = ['# OGC-Lernprojekt\n\nHallo Welt!\n', '# OGC-Lernprojekt\n\nHallo Welt!\n'];
-export const readmeIndex: TutorialText = [
-  '# OGC-Lernprojekt\n\nWillkommen in deinem Lernprojekt!\n',
-  '# OGC-Lernprojekt\n\nWillkommen in deinem Lernprojekt!\n',
-];
-export const readmeLater: TutorialText = [readmeIndex[0] + 'Eine spätere Bearbeitung.\n', readmeIndex[1] + 'A later edit.\n'];
+export const readmeHead: TutorialText = lessonText('stagingLessonHelpers', 'readmeHead');
+export const readmeIndex: TutorialText = lessonText('stagingLessonHelpers', 'readmeIndex');
+export const readmeLater: TutorialText = lessonText('stagingLessonHelpers', 'readmeLater', { readmeIndex });
 export const newScopeFiles = ['notes.txt', 'docs/ideas.md'];
 export const modifiedScopeFiles = ['README.md', 'package.json'];
 export const scopeRecipe = (options: NonNullable<TutorialStep['prepare']> = {}, filter = ''): TutorialStep['prepare'] => ({

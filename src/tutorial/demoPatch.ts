@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { PatchApplyOptionsDto } from '@/shared/ipc/contracts/git';
 import type { ApplyDiffLineSelectionRequest, ApplyDiffLineSelectionResult } from '@/shared/ipc/diffLineSelection';
 import { DIFF_SELECTION_MAX_BYTES, DIFF_SELECTION_MAX_LINES } from '@/shared/ipc/diffLineSelection';
@@ -11,12 +12,12 @@ import { refreshDemoFiles } from './demoFiles';
 import { demoGitText, readDemoBlob, type DemoFiles, type DemoBlob } from './demoBlob';
 
 const owns = (files: DemoFiles, path: string) => Object.prototype.hasOwnProperty.call(files, path);
-const fail = () => ({ success: false as const, error: 'Der Übungs-Patch passt nicht zum aktuellen Stand. / Practice patch does not apply.' });
+const fail = () => ({ success: false as const, error: practiceText('practicePatchDoesNotApply') });
 function pathFromHeader(header: string) {
   if (header === '/dev/null') return null;
   let path = header;
   if (path.startsWith('"')) {
-    if (!path.endsWith('"')) throw new Error('Invalid quoted path.');
+    if (!path.endsWith('"')) throw new Error(practiceText('invalidQuotedPath'));
     path = path
       .slice(1, -1)
       .replace(/\\([0-7]{1,3}|[abtnvfr"\\])/g, (_match, code: string) =>
@@ -25,23 +26,23 @@ function pathFromHeader(header: string) {
           : { a: '\x07', b: '\b', t: '\t', n: '\n', v: '\v', f: '\f', r: '\r', '"': '"', '\\': '\\' }[code]!,
       );
   }
-  if (!/^[ab]\//.test(path) || !path.slice(2) || path.includes('\0')) throw new Error('Invalid practice patch path.');
+  if (!/^[ab]\//.test(path) || !path.slice(2) || path.includes('\0')) throw new Error(practiceText('invalidPracticePatchPath'));
   return path.slice(2);
 }
 function patchText(blob?: DemoBlob) {
-  if (blob !== undefined && !['utf8', 'utf8-bom'].includes(readDemoBlob(blob).encoding)) throw new Error('This practice patch requires UTF-8.');
+  if (blob !== undefined && !['utf8', 'utf8-bom'].includes(readDemoBlob(blob).encoding)) throw new Error(practiceText('thisPracticePatchRequiresUtf8'));
   return demoTextLines(demoGitText(blob));
 }
 function patchFile(patch: string, original: DemoFiles, reverse: boolean) {
   const parsed = parseDiff(patch);
-  if (diffSelectionBlockReason(parsed, patch)) throw new Error('Unsupported practice patch.');
+  if (diffSelectionBlockReason(parsed, patch)) throw new Error(practiceText('unsupportedPracticePatch'));
   const from = pathFromHeader(parsed.fileHeader.find((line) => line.startsWith('--- '))?.slice(4) || '');
   const to = pathFromHeader(parsed.fileHeader.find((line) => line.startsWith('+++ '))?.slice(4) || '');
-  if ((!from && !to) || (from && to && from !== to)) throw new Error('Unsupported practice rename.');
+  if ((!from && !to) || (from && to && from !== to)) throw new Error(practiceText('unsupportedPracticeRename'));
   const path = from || to!;
   const before = reverse ? to : from,
     after = reverse ? from : to;
-  if (Boolean(before) !== owns(original, path)) throw new Error('File existence changed.');
+  if (Boolean(before) !== owns(original, path)) throw new Error(practiceText('fileExistenceChanged'));
   const input = patchText(original[path]);
   const output: DemoTextLine[] = [];
   let cursor = 0;
@@ -50,25 +51,25 @@ function patchFile(patch: string, original: DemoFiles, reverse: boolean) {
     const start = reverse ? range.rightStart : range.leftStart;
     const count = reverse ? range.rightCount : range.leftCount;
     const position = start - (count ? 1 : 0);
-    if (position < cursor || position > input.length) throw new Error('Hunk position changed.');
+    if (position < cursor || position > input.length) throw new Error(practiceText('hunkPositionChanged'));
     const expected: DemoTextLine[] = [],
       replacement: DemoTextLine[] = [];
     for (let index = 0; index < hunk.rawLines.length; index++) {
       const raw = hunk.rawLines[index];
       if (raw === '\\ No newline at end of file') continue;
-      if (!/^[ +\-]/.test(raw)) throw new Error('Invalid hunk line.');
+      if (!/^[ +\-]/.test(raw)) throw new Error(practiceText('invalidHunkLine'));
       const token = { text: raw.slice(1), newline: hunk.rawLines[index + 1] !== '\\ No newline at end of file' };
       const kind = reverse ? (raw[0] === '+' ? '-' : raw[0] === '-' ? '+' : ' ') : raw[0];
       if (kind !== '+') expected.push(token);
       if (kind !== '-') replacement.push(token);
     }
     if (expected.length !== count || expected.some((line, index) => !input[position + index] || !sameDemoLine(line, input[position + index])))
-      throw new Error('Hunk context changed.');
+      throw new Error(practiceText('hunkContextChanged'));
     output.push(...input.slice(cursor, position), ...replacement);
     cursor = position + count;
   }
   output.push(...input.slice(cursor));
-  if (output.slice(0, -1).some((line) => !line.newline) || (!after && output.length)) throw new Error('Invalid final line.');
+  if (output.slice(0, -1).some((line) => !line.newline) || (!after && output.length)) throw new Error(practiceText('invalidFinalLine'));
   return { path, content: after ? output.map((line) => line.text + (line.newline ? '\n' : '')).join('') : undefined };
 }
 

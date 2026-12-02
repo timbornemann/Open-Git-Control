@@ -1,10 +1,7 @@
 import type { EditorExample, TutorialText } from '@/shared/tutorial/types';
-import examples from './fixtures/editor-readme.json';
-const pair = (key: EditorExample): TutorialText => {
-  const value = examples[key];
-  if (value.length !== 2) throw new Error('Practice file text requires German and English.');
-  return [value[0], value[1]];
-};
+import { forTutorialLanguages } from '@/shared/tutorial/types';
+import { practiceCatalogs } from '@/shared/localization/practiceCatalogs';
+const pair = (key: EditorExample): TutorialText => forTutorialLanguages((language) => practiceCatalogs[language].files['editor-readme'][key]);
 export const EDITOR_CONTENT = {
   head: pair('head'),
   edited: pair('edited'),

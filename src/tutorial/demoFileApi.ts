@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { ElectronGitAPI } from '@/shared/ipc/contracts/git';
 import type { RepositoryFileContextDto, RepositoryFilePreviewDto } from '@/shared/ipc/repositoryFiles';
 import { DEMO_TIME, ok, type DemoRepository } from './demoRepository';
@@ -24,7 +25,7 @@ export function createDemoFileApi(repo: DemoRepository): Partial<ElectronGitAPI>
       version,
       editable: request.source !== 'commit',
       modifiedAt: new Date(DEMO_TIME + (request.source === 'unstaged' ? demoFileRevision(repo, 'unstaged', request.path) * 1000 : 0)).toISOString(),
-      ...(request.source === 'commit' ? { readOnlyReason: 'Commit-Dateien sind schreibgeschützt. / Commit files are read-only.' } : {}),
+      ...(request.source === 'commit' ? { readOnlyReason: practiceText('commitFilesAreReadOnly', repo.language) } : {}),
     };
     if (isDemoGitlink(blob))
       return {
@@ -32,7 +33,7 @@ export function createDemoFileApi(repo: DemoRepository): Partial<ElectronGitAPI>
         kind: 'missing',
         bytes: 0,
         editable: false,
-        reason: 'Ein Submodul enthält ein eigenes Repository. Nutze die Submodul-Karte. / A submodule contains a separate repository. Use the submodule card.',
+        reason: practiceText('aSubmoduleContainsASeparateRepositoryUseThe', repo.language),
       };
     if (blob === undefined)
       return {
@@ -40,7 +41,7 @@ export function createDemoFileApi(repo: DemoRepository): Partial<ElectronGitAPI>
         kind: 'missing',
         bytes: 0,
         editable: false,
-        reason: 'Die Beispieldatei ist in dieser Quelle nicht vorhanden. / The sample file is absent in this source.',
+        reason: practiceText('theSampleFileIsAbsentInThisSource', repo.language),
       };
     const decoded = readDemoBlob(blob),
       bytes = decoded.bytes.length;
@@ -48,13 +49,12 @@ export function createDemoFileApi(repo: DemoRepository): Partial<ElectronGitAPI>
     return { ...snapshot, kind: 'text', text: decoded.text, bytes, isMarkdown: /\.md$/i.test(request.path), encoding: decoded.encoding };
   };
   const info = async (request: RepositoryFileContextDto) => {
-    if (!valid(request)) return error('Das Übungsrepository oder der Commit ist nicht mehr aktuell. / The practice repository or commit changed.');
+    if (!valid(request)) return error(practiceText('thePracticeRepositoryOrCommitChanged', repo.language));
     const file = preview(request);
     if (file.kind === 'missing') return error(file.reason);
     try {
       const hashes = await demoFileHashes(demoBlobBytes(repo.fileAt(request.source, request.path, request.commitHash)!));
-      if (!valid(request) || preview(request).version !== file.version)
-        return error('Die Dateiquelle hat sich geändert. Bitte erneut versuchen. / The file source changed. Please retry.');
+      if (!valid(request) || preview(request).version !== file.version) return error(practiceText('theFileSourceChangedPleaseRetry', repo.language));
       return ok({ ...file, path: request.path, hashes });
     } catch (cause) {
       return error(cause instanceof Error ? cause.message : 'Hash calculation failed.');
@@ -62,15 +62,13 @@ export function createDemoFileApi(repo: DemoRepository): Partial<ElectronGitAPI>
   };
   return {
     getRepositoryFilePreview: async (request) =>
-      valid(request)
-        ? ok(preview(request))
-        : error('Das Übungsrepository oder der Commit ist nicht mehr aktuell. / The practice repository or commit changed.'),
+      valid(request) ? ok(preview(request)) : error(practiceText('thePracticeRepositoryOrCommitChanged', repo.language)),
     getRepositoryFileInfo: info,
     getWorkingDirectoryFileInfo: async (path, repoPath) => {
       const request = { path, repoPath, source: 'unstaged' as const },
         result = await info(request);
       if (!result.success) return result;
-      if (!valid(request) || preview(request).version !== result.data.version) return error('The practice file source changed.');
+      if (!valid(request) || preview(request).version !== result.data.version) return error(practiceText('thePracticeFileSourceChanged', repo.language));
       const history = demoFileHistory(repo, path);
       const entry = (commit: (typeof history)[number] | undefined) =>
         commit ? { hash: commit.hash, abbrevHash: commit.abbrevHash, author: commit.author, date: commit.date, subject: commit.subject } : null;
@@ -99,15 +97,11 @@ export function createDemoFileApi(repo: DemoRepository): Partial<ElectronGitAPI>
       });
     },
     saveRepositoryFile: async (request) => {
-      if (!valid(request) || request.source === 'commit')
-        return error('Diese Dateiquelle kann in der Übung nicht geändert werden. / This file source cannot be edited in practice.');
+      if (!valid(request) || request.source === 'commit') return error(practiceText('thisFileSourceCannotBeEditedInPractice', repo.language));
       const current = preview(request);
-      if (!current.editable || current.kind !== 'text')
-        return error('Diese Beispieldatei ist nicht als Text bearbeitbar. / This sample file cannot be edited as text.');
-      if (request.expectedVersion !== current.version)
-        return error('Die Dateiversion hat sich geändert. Dein Entwurf bleibt erhalten. / The file version changed. Your draft is preserved.');
-      if (request.content.includes('\0'))
-        return error('Die Editorübung erwartet Text ohne NUL-Zeichen. / The editor exercise expects text without NUL characters.');
+      if (!current.editable || current.kind !== 'text') return error(practiceText('thisSampleFileCannotBeEditedAsText', repo.language));
+      if (request.expectedVersion !== current.version) return error(practiceText('theFileVersionChangedYourDraftIsPreserved', repo.language));
+      if (request.content.includes('\0')) return error(practiceText('theEditorExerciseExpectsTextWithoutNulCharacters', repo.language));
       const blob = demoBlob(request.content, request.encoding);
       try {
         readDemoBlob(blob);
@@ -120,15 +114,15 @@ export function createDemoFileApi(repo: DemoRepository): Partial<ElectronGitAPI>
       return ok({ version: saved.version, bytes: saved.bytes, modifiedAt: saved.modifiedAt });
     },
     getWorkingDirectoryPreview: async (path, repoPath) => {
-      if (repoPath !== repo.activeRepo) return error('Das Übungsrepository hat sich geändert. / The practice repository changed.');
+      if (repoPath !== repo.activeRepo) return error(practiceText('thePracticeRepositoryChanged', repo.language));
       const file = preview({ repoPath: repo.activeRepo, path, source: 'unstaged' });
       return file.kind === 'missing' ? error(file.reason) : ok({ ...file, modifiedAt: file.modifiedAt || new Date(DEMO_TIME).toISOString() });
     },
     getMarkdownPreviewFile: async (request) => {
       const context = { ...request, repoPath: request.repoPath || repo.activeRepo };
-      if (!valid(context)) return error('Die Übungsquelle hat sich geändert. / The practice source changed.');
+      if (!valid(context)) return error(practiceText('thePracticeSourceChanged', repo.language));
       const file = preview(context);
-      return file.kind === 'text' ? ok({ text: file.text }) : error('Keine Textvorschau für diese Beispieldatei. / No text preview for this sample file.');
+      return file.kind === 'text' ? ok({ text: file.text }) : error(practiceText('noTextPreviewForThisSampleFile', repo.language));
     },
   };
 }

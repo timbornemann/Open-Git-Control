@@ -1,3 +1,4 @@
+import type { AppLanguage } from '@/shared/languages';
 import type { TutorialCompletion } from '@/shared/tutorial/types';
 import type { DemoRepository } from './demoRepository';
 import { demoBlobText } from './demoBlob';
@@ -7,7 +8,7 @@ const equal = (actual: Set<string>, expected?: readonly string[]) =>
 export function matchesTutorialWorkingTree(
   repo: DemoRepository | undefined,
   condition: Extract<TutorialCompletion, { kind: 'working-tree' }>,
-  language: 'de' | 'en',
+  language: AppLanguage,
 ) {
   if (!repo) return false;
   return (

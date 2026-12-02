@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { DemoRepository } from './demoRepository';
 import { demoTreeChanges } from './demoHistory';
 import { inspectDemoReplay, type DemoReplayOperation } from './demoReplayInspection';
@@ -12,8 +13,8 @@ export function replayDemoCommit(repo: DemoRepository, operation: DemoReplayOper
   try {
     const { source, head, current, before, after, mergeParentHash } = inspectDemoReplay(repo, operation, args);
     const merged = mergeDemoFileTrees(before, current, after, source.hash.slice(0, 7) + ' (' + source.subject + ')');
-    if (merged.conflicts.size && operation === 'revert') return fail('This revert needs a conflict exercise. No practice files were changed.');
-    if (!demoTreeChanges(current, merged.files).length) return fail('This replay has no new practice change to save.');
+    if (merged.conflicts.size && operation === 'revert') return fail(practiceText('thisRevertNeedsAConflictExerciseNoPractice', repo.language));
+    if (!demoTreeChanges(current, merged.files).length) return fail(practiceText('thisReplayHasNoNewPracticeChangeTo', repo.language));
     const prepared = prepareDemoCheckoutFiles(repo, merged.files);
     if (merged.conflicts.size) {
       beginDemoMergeConflict(repo, merged, source.hash, source.hash, 'default');
@@ -32,7 +33,7 @@ export function replayDemoCommit(repo: DemoRepository, operation: DemoReplayOper
       refreshDemoFiles(repo);
       repo.mark('cherry-pick-conflict');
       repo.emitChannel('tree', repo.activeRepo);
-      return fail('The practice cherry-pick stopped at a conflict. Resolve it, then continue or abort the cherry-pick.');
+      return fail(practiceText('thePracticeCherryPickStoppedAtAConflict', repo.language));
     }
     return repo.saveCommit(title, head.hash, body, operation === 'cherry-pick' ? source : undefined, operation);
   } catch (cause) {

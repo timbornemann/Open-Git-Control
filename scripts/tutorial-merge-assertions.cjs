@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const readme = require('../src/tutorial/fixtures/history-readme.json');
+const readme = require('./tutorial-localized-fixtures.cjs')('history-readme');
 const { mergeLicenseNote } = require('../dist-electron/src/shared/tutorial/mergeExamples.js');
 const { mergeFailure, mergeFailureClose } = require('../dist-electron/src/shared/tutorial/mergeGuardHelpers.js');
 const { squashDivergedMessage, squashDivergedDescription } = require('../dist-electron/src/shared/tutorial/mergeSquashDivergedHelpers.js');

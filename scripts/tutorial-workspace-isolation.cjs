@@ -159,7 +159,7 @@ async function verify({ parent, getTutorial, launch, close, stepReady, click, wa
   assert.equal(await practice.executeJavaScript('document.body.innerText.includes(' + JSON.stringify(message) + ')'), false);
   assert.equal(await practice.executeJavaScript('document.querySelector(".cm-content").textContent'), '');
   await practice.executeJavaScript('document.querySelector(".cm-content").focus()');
-  await practice.insertText(require('../src/tutorial/fixtures/tree-files.json').created[languageIndex]);
+  await practice.insertText(require('./tutorial-localized-fixtures.cjs')('tree-files').created[languageIndex]);
   await stepReady('save');
   await click('[data-tutorial=save-file]:not(:disabled)');
   await stepReady('close');

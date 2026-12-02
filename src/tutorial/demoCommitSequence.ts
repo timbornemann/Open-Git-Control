@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import { practiceCommitHash } from '@/shared/tutorial/exampleGitIds';
 type Plan = { start: number; next: number; hashes: readonly string[] };
 /** Prepare a complete rewrite before consuming any fictional object IDs. */
@@ -7,7 +8,7 @@ export class DemoCommitSequence {
     this.value = 5;
   }
   plan(commits: readonly { hash: string }[], count: number): Plan {
-    if (!Number.isInteger(count) || count < 1 || count > 1_000) throw new Error('Unsupported practice commit range.');
+    if (!Number.isInteger(count) || count < 1 || count > 1_000) throw new Error(practiceText('unsupportedPracticeCommitRange'));
     const used = new Set(commits.map((commit) => commit.hash)),
       hashes: string[] = [];
     let next = this.value;
@@ -21,7 +22,7 @@ export class DemoCommitSequence {
     return { start: this.value, next, hashes };
   }
   publish(plan: Plan) {
-    if (plan.start !== this.value) throw new Error('The practice commit sequence changed.');
+    if (plan.start !== this.value) throw new Error(practiceText('thePracticeCommitSequenceChanged'));
     this.value = plan.next;
   }
   next(commits: readonly { hash: string }[]) {

@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { IpcResult } from '@/types/ipc';
 import type { DemoRepository } from './demoRepository';
 import { demoAncestors, resolveDemoCommit } from './demoHistory';
@@ -17,11 +18,10 @@ const occurrences = (text: string, term: string) => {
 /** Git -S selects changes in the number of literal occurrences, including removal. */
 export function demoForensicHistory(repo: DemoRepository, args: readonly string[]): IpcResult<string> {
   const [mode, path, term = ''] = args;
-  if (mode !== 'string' && mode !== 'line')
-    return { success: false, error: 'Diese Suchvariante ist in dieser Übung nicht verfügbar. / This search variant is not available in this exercise.' };
+  if (mode !== 'string' && mode !== 'line') return { success: false, error: practiceText('thisSearchVariantIsNotAvailableInThis', repo.language) };
   const limit = args[5] === undefined ? 200 : Number(args[5]);
   if (!validDemoTreePath(path) || (mode === 'string' && (!term || term.includes('\0'))) || !Number.isFinite(limit) || limit < 1 || limit > 500)
-    return { success: false, error: 'Bitte einen relativen Dateipfad und Suchtext wählen. / Choose a relative file path and search text.' };
+    return { success: false, error: practiceText('chooseARelativeFilePathAndSearchText', repo.language) };
   if (mode === 'line') {
     try {
       return { success: true, data: repo.log(demoLineHistory(repo, path, Number(args[3]), Number(args[4]), Math.floor(limit))) };
@@ -35,8 +35,7 @@ export function demoForensicHistory(repo: DemoRepository, args: readonly string[
     const parent = parentHash ? resolveDemoCommit(repo, parentHash) : undefined;
     const before = demoGitText(getDemoBlob(parent?.files || {}, path)) || '';
     const after = demoGitText(getDemoBlob(commit.files || {}, path)) || '';
-    if (before.includes('\0') || after.includes('\0'))
-      return { success: false, error: 'Diese Übungssuche unterstützt Textdateien. / This practice search supports text files.' };
+    if (before.includes('\0') || after.includes('\0')) return { success: false, error: practiceText('thisPracticeSearchSupportsTextFiles', repo.language) };
     if (occurrences(before, term) !== occurrences(after, term)) matches.push(commit);
     if (matches.length >= Math.floor(limit)) break;
   }

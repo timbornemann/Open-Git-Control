@@ -1,3 +1,4 @@
+import { expectedUiText } from './expectedUiText';
 import type { TutorialStep, TutorialText, TutorialFileContent, TutorialCompletion, TutorialEditorSelection, StructuredExample } from './types';
 import { fileStep, fileRow, fileControl } from './fileLessonHelpers';
 export { fileControl as c, editor, element } from './fileLessonHelpers';
@@ -46,6 +47,11 @@ export const jsonCopied = (path: string): TutorialCompletion => ({
   kind: 'all',
   conditions: [
     { kind: 'clipboard', value: [path, path] },
-    { kind: 'feedback', trigger: '[data-file-tool="json-path"]', message: [`JSON-Pfad kopiert: ${path}`, `Copied JSON path: ${path}`], error: false },
+    {
+      kind: 'feedback',
+      trigger: '[data-file-tool="json-path"]',
+      message: expectedUiText('ui', 'workingDirectoryFileTools.copiedJsonPathJsonPath', { jsonPath: path }),
+      error: false,
+    },
   ],
 });

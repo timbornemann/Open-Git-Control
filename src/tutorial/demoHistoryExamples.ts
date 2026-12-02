@@ -1,4 +1,5 @@
+import type { AppLanguage } from '@/shared/languages';
+import { practiceCatalogs } from '@/shared/localization/practiceCatalogs';
 import type { HistoryExample } from '@/shared/tutorial/types';
-import examples from './fixtures/history-readme.json';
 
-export const historyText = (version: HistoryExample, language: 'de' | 'en') => examples[version][language === 'de' ? 0 : 1];
+export const historyText = (version: HistoryExample, language: AppLanguage) => practiceCatalogs[language].files['history-readme'][version];

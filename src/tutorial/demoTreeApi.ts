@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { ElectronGitAPI, WorkingDirectoryEntryDto, WorkingDirectoryMutationResultDto } from '@/shared/ipc/contracts/git';
 import type { DemoRepository } from './demoRepository';
 import type { DemoFiles } from './demoBlob';
@@ -8,14 +9,7 @@ import { touchDemoWorkFile } from './demoFileVersions';
 
 const has = (files: DemoFiles, path: string) => Object.prototype.hasOwnProperty.call(files, path);
 const error = (message: string): WorkingDirectoryMutationResultDto => ({ success: false, error: message });
-const messages = {
-  scope: 'Das Übungsrepository ist nicht mehr aktuell. / The practice repository changed.',
-  path: 'Wähle einen gültigen relativen Übungspfad. / Choose a valid relative practice path.',
-  parent: 'Der Zielordner ist nicht vorhanden. / The destination folder does not exist.',
-  exists: 'Der Eintrag existiert bereits. / The entry already exists.',
-  missing: 'Der Übungseintrag ist nicht vorhanden. / The practice entry does not exist.',
-  nested: 'Ein Ordner kann nicht in sich selbst kopiert oder verschoben werden. / A folder cannot be copied or moved into itself.',
-};
+
 const kindAt = (repo: DemoRepository, path: string) =>
   isDemoGitlink(repo.files[path]) ? 'directory' : has(repo.files, path) ? 'file' : repo.directories.has(path) ? 'directory' : null;
 const collisionAt = (repo: DemoRepository, path: string) =>
@@ -25,14 +19,21 @@ const put = (files: DemoFiles, path: string, value: DemoFiles[string]) =>
 
 /** Real in-memory tree mutations. HEAD/index and native filesystem are never written. */
 export function createDemoTreeApi(repo: DemoRepository): Partial<ElectronGitAPI> {
+  const messages = {
+    scope: practiceText('thePracticeRepositoryChangedBilingual', repo.language),
+    path: practiceText('chooseAValidRelativePracticePath', repo.language),
+    parent: practiceText('theDestinationFolderDoesNotExist', repo.language),
+    exists: practiceText('theEntryAlreadyExists', repo.language),
+    missing: practiceText('thePracticeEntryDoesNotExist', repo.language),
+    nested: practiceText('aFolderCannotBeCopiedOrMovedInto', repo.language),
+  };
   const validate = (repoPath: string, path: string, root = false) =>
     repoPath !== repo.activeRepo ? messages.scope : !validDemoTreePath(path, root) ? messages.path : null;
   const protectsSubmodule = (path: string) =>
     [...repo.submodules.keys()].some(
       (entry) => demoDescendant(entry.toLowerCase(), path.toLowerCase()) || demoDescendant(path.toLowerCase(), entry.toLowerCase()),
     );
-  const moduleMessage =
-    'Submodul-Dateiaktionen sind in dieser Übung nicht verfügbar. Nutze die Submodul-Karte. / Submodule file actions are unavailable in this exercise. Use the submodule card.';
+  const moduleMessage = practiceText('submoduleFileActionsAreUnavailableInThisExercise', repo.language);
   const transferError = (source: string, target: string, repoPath: string) =>
     validate(repoPath, source) || validate(repoPath, target) || (protectsSubmodule(source) || protectsSubmodule(target) ? moduleMessage : null);
   const publish = (paths: Iterable<string>, event: string) => {

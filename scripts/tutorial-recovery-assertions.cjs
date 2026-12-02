@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { practiceCommitHash: hash } = require('../dist-electron/src/shared/tutorial/exampleGitIds.js');
 const { recoveryName } = require('../dist-electron/src/shared/tutorial/recoveryLessonHelpers.js');
-const readme = require('../src/tutorial/fixtures/history-readme.json');
+const readme = require('./tutorial-localized-fixtures.cjs')('history-readme');
 const field = (name) => '[data-tutorial="recovery-' + name + '"]';
 const query = (selector) => 'document.querySelector(' + JSON.stringify(selector) + ')';
 module.exports = async function verifyRecovery({ chapter, step, run, waitFor, tutorial, languageIndex }) {

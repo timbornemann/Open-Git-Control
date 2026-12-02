@@ -1,9 +1,10 @@
+import type { AppLanguage } from '@/shared/languages';
+import { tutorialUiText } from '@/shared/tutorial/messages';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react';
 import App from '@/App';
 import { useGitStore, useSettingsContext, useUIContext, useRepositoryContext } from '@/contexts/AppStateContext';
-import { useI18n } from '@/i18n';
 import { TUTORIAL_CHAPTERS, resolveTutorialRequest } from '@/shared/tutorial/catalog';
 import { tutorialText, type TutorialLaunchContext, type TutorialLaunchRequest, type TutorialStep } from '@/shared/tutorial/types';
 import { setIsolatedElectronApi } from '@/services/electronApi';
@@ -54,7 +55,6 @@ export function TutorialApp({ context, initial }: { context: TutorialLaunchConte
     },
     [],
   );
-  const tr = (de: string, en: string) => (context.language === 'de' ? de : en);
   const enter = async (chapterIndex: number, stepIndex = 0, forward = false) => {
     if (transition.current) return;
     const target = TUTORIAL_CHAPTERS[chapterIndex].steps[stepIndex];
@@ -81,7 +81,7 @@ export function TutorialApp({ context, initial }: { context: TutorialLaunchConte
       prepareTutorialCache(demo.repo);
       if (mounted.current) setCheckpoint((current) => ({ chapterIndex, stepIndex, demo, key: current.key + 1 }));
     } catch {
-      setError(tr('Der Schritt konnte nicht geladen werden. Bitte wiederhole ihn.', 'The step could not be loaded. Please retry.'));
+      setError(tutorialUiText(context.language, 'stepLoadFailed'));
     } finally {
       transition.current = false;
       if (mounted.current) setLoading(false);
@@ -121,7 +121,7 @@ export function TutorialApp({ context, initial }: { context: TutorialLaunchConte
           const progress = await window.tutorialHost!.completeChapter(chapter.id);
           setCompleted(progress.completedChapters);
         } catch {
-          setError(tr('Der Abschluss konnte nicht gespeichert werden. Du kannst es erneut versuchen.', 'Completion could not be saved. You can try again.'));
+          setError(tutorialUiText(context.language, 'saveCompletionFailed'));
           return;
         }
       }
@@ -136,11 +136,11 @@ export function TutorialApp({ context, initial }: { context: TutorialLaunchConte
       <header className="tutorial-banner">
         <span>
           <BookOpen size={16} aria-hidden="true" />
-          {tr('Übungsmodus – Beispieldaten', 'Practice mode – sample data')}
+          {tutorialUiText(context.language, 'practiceMode')}
         </span>
         <button type="button" className="tutorial-button" onClick={() => void window.tutorialHost!.close()}>
           <X size={14} aria-hidden="true" />
-          {tr('Einführung beenden', 'End introduction')}
+          {tutorialUiText(context.language, 'endIntroduction')}
         </button>
       </header>
       <div
@@ -153,7 +153,7 @@ export function TutorialApp({ context, initial }: { context: TutorialLaunchConte
         <TutorialDirectoryPicker sessionKey={checkpoint.key} />
         {loading ? (
           <p role="status" className="tutorial-loading">
-            {tr('Übung wird vorbereitet …', 'Preparing the exercise …')}
+            {tutorialUiText(context.language, 'preparingExercise')}
           </p>
         ) : (
           <App key={checkpoint.key}>
@@ -179,7 +179,7 @@ export function TutorialApp({ context, initial }: { context: TutorialLaunchConte
         <p role="alert" className="tutorial-failure">
           {error}
           <button type="button" onClick={() => void enter(checkpoint.chapterIndex, checkpoint.stepIndex)}>
-            {tr('Wiederholen', 'Retry')}
+            {tutorialUiText(context.language, 'retry')}
           </button>
         </p>
       )}
@@ -211,7 +211,7 @@ function TutorialCoach({
   onRetry,
   onChoose,
 }: {
-  language: 'de' | 'en';
+  language: AppLanguage;
   step: TutorialStep;
   chapterTitle: string;
   index: number;
@@ -224,7 +224,6 @@ function TutorialCoach({
   onRetry: () => void;
   onChoose: () => void;
 }) {
-  const { tr } = useI18n();
   const ui = useUIContext();
   const settings = useSettingsContext();
   const { activeRepo } = useRepositoryContext();
@@ -294,20 +293,18 @@ function TutorialCoach({
               <p id="tutorial-step-description">{tutorialText(step.description, language)}</p>
               <span role="status" className={done ? 'tutorial-status completed' : 'tutorial-status'}>
                 {missing ? (
-                  tr('Das Bedienelement ist gerade nicht sichtbar.', 'The control is currently not visible.')
+                  tutorialUiText(language, 'controlMissing')
                 ) : interactive ? (
                   done ? (
                     <>
                       <CheckCircle2 size={14} aria-hidden="true" />
-                      {autoAdvanceEnabled
-                        ? tr('Geschafft! Es geht gleich automatisch weiter.', 'Done! Continuing automatically in a moment.')
-                        : tr('Geschafft! Du kannst weitergehen.', 'Done! You can continue.')}
+                      {autoAdvanceEnabled ? tutorialUiText(language, 'completedAutoAdvance') : tutorialUiText(language, 'completedContinue')}
                     </>
                   ) : (
-                    tr('Probiere die beschriebene Aktion aus.', 'Try the action described above.')
+                    tutorialUiText(language, 'tryAction')
                   )
                 ) : (
-                  tr('Lies die Erklärung und gehe dann weiter.', 'Read the explanation, then continue.')
+                  tutorialUiText(language, 'readThenContinue')
                 )}
               </span>
             </div>
@@ -319,10 +316,10 @@ function TutorialCoach({
                   disabled={index === 0}
                   onClick={onBack}
                   aria-keyshortcuts="ArrowLeft"
-                  title={tr('Zurück mit ←', 'Go back with ←')}
+                  title={tutorialUiText(language, 'backShortcut')}
                 >
                   <ChevronLeft size={14} aria-hidden="true" />
-                  {tr('Zurück', 'Back')}
+                  {tutorialUiText(language, 'back')}
                 </button>
                 <button
                   type="button"
@@ -330,25 +327,25 @@ function TutorialCoach({
                   disabled={!done}
                   onClick={onNext}
                   aria-keyshortcuts="ArrowRight"
-                  title={tr('Weiter mit →', 'Continue with →')}
+                  title={tutorialUiText(language, 'nextShortcut')}
                 >
-                  {index === total - 1 ? tr('Kapitel abschließen', 'Complete chapter') : tr('Weiter', 'Next')}
+                  {index === total - 1 ? tutorialUiText(language, 'completeChapter') : tutorialUiText(language, 'next')}
                   <ChevronRight size={14} aria-hidden="true" />
                 </button>
               </div>
-              <span className="tutorial-keyboard-hint">{tr('← Zurück · Weiter →', '← Back · Next →')}</span>
+              <span className="tutorial-keyboard-hint">{tutorialUiText(language, 'keyboardHint')}</span>
               <div className="tutorial-action-row">
                 <button type="button" className="tutorial-link" onClick={onSkip}>
-                  {tr('Schritt überspringen', 'Skip step')}
+                  {tutorialUiText(language, 'skipStep')}
                 </button>
                 <button type="button" className="tutorial-link" onClick={onChoose}>
-                  {tr('Kapitel wählen', 'Choose chapter')}
+                  {tutorialUiText(language, 'chooseChapter')}
                 </button>
               </div>
               {missing && (
                 <button type="button" className="tutorial-button" onClick={onRetry}>
                   <RotateCcw size={14} aria-hidden="true" />
-                  {tr('Schritt wiederholen', 'Retry step')}
+                  {tutorialUiText(language, 'repeatStep')}
                 </button>
               )}
             </div>

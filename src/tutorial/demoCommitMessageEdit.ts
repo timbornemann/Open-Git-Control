@@ -1,3 +1,4 @@
+import { practiceText } from './practiceText';
 import type { ElectronGitAPI } from '@/shared/ipc/contracts/git';
 import type { CommitMessageEditPhase, RewordCommitMessageRequest } from '@/shared/ipc/commitMessageEdit';
 import type { GitJobEventDto } from '@/types/aiDtos';
@@ -24,7 +25,7 @@ export function createDemoCommitMessageEditApi(repo: DemoRepository): Partial<El
       timestamp: DEMO_TIME + eventNumber++,
     } satisfies GitJobEventDto);
   const authorize = (path: string) => {
-    if (path !== repo.activeRepo) throw new Error('The practice repository changed.');
+    if (path !== repo.activeRepo) throw new Error(practiceText('thePracticeRepositoryChangedDiagnostic', repo.language));
   };
   const inspect = (input: { repoPath: string; commitHash: string }) => {
     authorize(input.repoPath);
@@ -37,7 +38,7 @@ export function createDemoCommitMessageEditApi(repo: DemoRepository): Partial<El
       !input.expectedBranch.startsWith('refs/heads/') ||
       !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(input.expectedHead)
     )
-      throw new Error('Invalid practice message edit request.');
+      throw new Error(practiceText('invalidPracticeMessageEditRequest', repo.language));
     if (
       typeof input.title !== 'string' ||
       typeof input.description !== 'string' ||
@@ -45,10 +46,11 @@ export function createDemoCommitMessageEditApi(repo: DemoRepository): Partial<El
       /[\r\n\0]/.test(input.title) ||
       input.description.includes('\0')
     )
-      throw new Error('A single-line title and a valid description are required.');
+      throw new Error(practiceText('aSingleLineTitleAndAValidDescription', repo.language));
     const title = input.title.trim(),
       description = input.description.replace(/\r\n/g, '\n');
-    if (new TextEncoder().encode(title + (description ? '\n\n' + description : '') + '\n').byteLength > 100_000) throw new Error('Commit message is too long.');
+    if (new TextEncoder().encode(title + (description ? '\n\n' + description : '') + '\n').byteLength > 100_000)
+      throw new Error(practiceText('commitMessageIsTooLong', repo.language));
     return { title, description };
   };
   return {
@@ -85,12 +87,12 @@ export function createDemoCommitMessageEditApi(repo: DemoRepository): Partial<El
       let operation: Operation | undefined;
       try {
         const message = validate(input);
-        if (writing || used.has(input.operationId)) throw new Error('A practice message edit is already active or this operation ID was used.');
+        if (writing || used.has(input.operationId)) throw new Error(practiceText('aPracticeMessageEditIsAlreadyActiveOr', repo.language));
         const snapshot = inspect(input),
           info = snapshot.inspection;
         if (info.blockReason) throw new Error(info.blockDetail);
         if (info.expectedHead !== input.expectedHead || info.expectedBranch !== input.expectedBranch)
-          throw new Error('The branch or HEAD changed. Close and reopen the commit editor.');
+          throw new Error(practiceText('theBranchOrHeadChangedCloseAndReopen', repo.language));
         if (info.title === message.title && info.description === message.description)
           return { success: true, data: { changed: false, oldHead: info.expectedHead, newHead: info.expectedHead, hashMapping: {}, backupRef: null } };
         const fingerprint = demoRepositoryFingerprint(repo),
@@ -102,10 +104,10 @@ export function createDemoCommitMessageEditApi(repo: DemoRepository): Partial<El
         emit(input.operationId, 'start', 'checking');
         const current = operation;
         const ensure = () => {
-          if (current.cancelled) throw new Error('The practice message edit was cancelled.');
+          if (current.cancelled) throw new Error(practiceText('thePracticeMessageEditWasCancelled', repo.language));
           authorize(input.repoPath);
           if (context !== repo.contextVersion || fingerprint !== demoRepositoryFingerprint(repo))
-            throw new Error('The practice repository changed during message editing.');
+            throw new Error(practiceText('thePracticeRepositoryChangedDuringMessageEditing', repo.language));
         };
         const phases: CommitMessageEditPhase[] = ['checking', 'remotes', 'rewriting', 'verifying', 'remotes'];
         for (const phase of phases) {

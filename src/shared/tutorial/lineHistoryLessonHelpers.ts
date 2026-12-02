@@ -1,3 +1,4 @@
+import { expectedUiText } from './expectedUiText';
 import type { TutorialCompletion, TutorialPreparationAction, TutorialStep, TutorialText } from './types';
 import { forensicState, forensicResult, c, historyViewer } from './forensicLessonHelpers';
 export { forensicStep as s, forensicRecipe, forensicResult as result, c, element, historyViewer as viewer } from './forensicLessonHelpers';
@@ -9,7 +10,10 @@ export const lineHistoryValue = (selector: string, value: string): TutorialCompl
     { kind: 'element', selector: `${c('forensic-search')}[data-active="true"][data-search-mode="line"]` },
   ],
 });
-export const invalidLineRange: TutorialText = ['Ungueltiger Zeilenbereich. Bitte Start/Ende pruefen.', 'Invalid line range. Please check start/end.'];
+export const invalidLineRange: TutorialText = expectedUiText(
+  'common',
+  'generated.components.commit_graph.useforensicsearch.invalid_line_range_please_check_start_end_295dd362',
+);
 export const invalidLineAttempt: TutorialCompletion = { kind: 'feedback', trigger: c('forensic-run'), message: invalidLineRange, error: true };
 export function lineHistoryRecipe(
   options: { path?: string; start?: string; end?: string; run?: number; diff?: number } = {},
