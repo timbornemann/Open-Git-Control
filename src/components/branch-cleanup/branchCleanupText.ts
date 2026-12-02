@@ -26,10 +26,12 @@ export function branchCleanupReasonText(reason: BranchCleanupReason, t: CatalogT
   return reason.detail && reason.code !== 'inactive' ? `${labels[reason.code]}: ${reason.detail}` : labels[reason.code];
 }
 
+export const expiredInspectionCode = 'expired';
+
 export function branchCleanupMessage(message: string, t: CatalogTranslateFn) {
   const labels: Record<string, string> = {
     changed: t('ui.branchCleanupText.theInspectedStateChangedInspectAgain'),
-    expired: t('ui.branchCleanupText.thisInspectionExpiredOrIsNoLonger'),
+    [expiredInspectionCode]: t('ui.branchCleanupText.thisInspectionExpiredOrIsNoLonger'),
     cancelled: t('ui.branchCleanupText.cancelledNoFurtherDeletionsStarted'),
     'server-not-deleted': t('ui.branchCleanupText.theSelectedServerCounterpartWasNotConfirmed'),
     deleted: t('ui.branchCleanupText.branchDeleted'),

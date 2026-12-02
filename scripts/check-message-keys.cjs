@@ -40,24 +40,44 @@ const technicalLabels = new Set([
   'llama3.1:8b',
   'CRLF',
   'LF',
-  'CO',
-  'MG',
-  'NF',
-  'SQ',
-  'FF',
-  'RN',
-  'DEL',
-  'FM',
-  'OP',
-  'OW',
-  'ST',
-  'ALL',
-  'IG',
-  'DIR',
-  'TOP',
-  'EXT',
 ]);
-const visibleAttributes = new Set(['alt', 'aria-label', 'aria-description', 'title', 'placeholder', 'label', 'confirmLabel', 'cancelLabel']);
+const textAttributes = new Set([
+  'alt',
+  'title',
+  'placeholder',
+  'aria-label',
+  'aria-description',
+  'aria-valuetext',
+  'aria-placeholder',
+  'aria-roledescription',
+  'aria-braillelabel',
+  'aria-brailleroledescription',
+]);
+const textProperties = new Set([
+  'alt',
+  'title',
+  'placeholder',
+  'textContent',
+  'innerText',
+  'ariaLabel',
+  'ariaDescription',
+  'ariaValueText',
+  'ariaPlaceholder',
+  'ariaRoleDescription',
+  'ariaBrailleLabel',
+  'ariaBrailleRoleDescription',
+]);
+const visibleAttributes = new Set([
+  ...textAttributes,
+  ...textProperties,
+  'label',
+  'confirmLabel',
+  'cancelLabel',
+  'backLabel',
+  'emptyText',
+  'helpText',
+  'loadingText',
+]);
 
 function visibleLiterals(node) {
   if (!node) return [];
@@ -78,8 +98,25 @@ function checkVisibleText(node, report) {
   if (ts.isJsxText(node)) value = node;
   else if (ts.isJsxAttribute(node) && visibleAttributes.has(node.name.getText())) value = node.initializer;
   else if (ts.isJsxExpression(node) && (ts.isJsxElement(node.parent) || ts.isJsxFragment(node.parent))) value = node.expression;
-  else if (ts.isCallExpression(node)) {
+  else if (
+    ts.isBinaryExpression(node) &&
+    node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+    ts.isPropertyAccessExpression(node.left) &&
+    textProperties.has(node.left.name.text)
+  )
+    value = node.right;
+  else if (ts.isPropertyAssignment(node) && ts.isObjectLiteralExpression(node.parent) && ts.isCallExpression(node.parent.parent)) {
+    const call = node.parent.parent;
+    const name = ts.isIdentifier(call.expression) ? call.expression.text : ts.isPropertyAccessExpression(call.expression) ? call.expression.name.text : '';
+    if (
+      ['setToast', 'setConfirmDialog', 'setInputDialog'].includes(name) &&
+      ['msg', 'message', 'title', 'placeholder', 'confirmLabel', 'cancelLabel'].includes(node.name.text)
+    )
+      value = node.initializer;
+  } else if (ts.isCallExpression(node)) {
     const name = ts.isIdentifier(node.expression) ? node.expression.text : ts.isPropertyAccessExpression(node.expression) ? node.expression.name.text : '';
+    if (name === 'setAttribute' && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0]) && textAttributes.has(node.arguments[0].text))
+      value = node.arguments[1];
     if (['setError', 'showToast', 'onToast', 'onError'].includes(name)) value = node.arguments[0];
   } else if (ts.isNewExpression(node) && node.expression.getText() === 'Error') {
     const argument = node.arguments?.[0];
@@ -88,11 +125,13 @@ function checkVisibleText(node, report) {
   }
 
   for (const literal of visibleLiterals(value)) {
-    const text = ts.isJsxText(literal) ? literal.text.replace(/&(?:#\d+|#x[0-9a-f]+|[a-z]+);/gi, '') : literal.text;
+    let text = literal.text;
+    if ((ts.isJsxText(literal) || ts.isJsxAttribute(literal.parent)) && /&(?:#\d+|#x[0-9a-f]+|[a-z]+);/i.test(text)) {
+      // JSX decodes entities in text and quoted attributes before displaying them.
+      text = require('jsdom').JSDOM.fragment(text.replaceAll('<', '&lt;')).textContent;
+    }
     const label = text.trim().replace(/\s+/g, ' ');
     if (!/\p{L}/u.test(label) || technicalLabels.has(label)) continue;
-    // Some views keep a machine-readable status in state and translate it when rendering.
-    if (ts.isCallExpression(node) && node.expression.getText() === 'setError' && /^[a-z][a-z0-9-]*$/.test(label)) continue;
     if (/^(?:https?:\/\/\S+|[^@\s]+@[^@\s]+\.\w+)$/.test(label)) continue;
     report(literal, 'Move the visible text to a language catalog: ' + label);
   }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { gitClient } from '@/services/gitClient';
 import type { BranchCleanupInspection, BranchCleanupResult } from '@/shared/ipc/branchCleanup';
+import { expiredInspectionCode } from './branchCleanupText';
 
 type Operation = { id: string; kind: 'inspect' | 'execute' };
 export function useBranchCleanup(repoPath: string, onChanged: () => void) {
@@ -122,7 +123,7 @@ export function useBranchCleanup(repoPath: string, onChanged: () => void) {
   const execute = async (confirmedUnmergedIds: string[]) => {
     if (!inspection || operation.current || !selected.size) return;
     if (Date.now() >= inspection.expiresAt) {
-      setError('expired');
+      setError(expiredInspectionCode);
       return;
     }
     const current = generation.current;
