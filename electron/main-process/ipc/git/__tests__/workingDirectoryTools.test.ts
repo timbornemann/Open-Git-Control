@@ -55,6 +55,7 @@ describe('working-directory tool handlers', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     fs.rmSync(repoPath, { recursive: true, force: true });
   });
 
@@ -186,6 +187,84 @@ describe('working-directory tool handlers', () => {
 
     expect(fs.readFileSync(path.join(repoPath, 'source.txt'), 'utf8')).toBe('source');
     expect(fs.existsSync(path.join(repoPath, 'target.txt'))).toBe(false);
+  });
+
+  describe.each([
+    { layout: 'chain', targets: ['b', 'c', 'd'] },
+    { layout: 'swap', targets: ['b', 'a'] },
+  ])('rollback of a $layout', ({ targets }) => {
+    const sources = ['a', 'b', 'c'].slice(0, targets.length);
+    const failures = ['staging', 'publication', 'published access'].flatMap((phase) => sources.map((source, index) => ({ phase, source, index })));
+    it.each(failures)('restores names and contents after $phase fails for $source', async ({ phase, index }) => {
+      const moves = sources.map((sourcePath, i) => ({ sourcePath, targetPath: targets[i] }));
+      const originalFiles = [...sources, 'unrelated'];
+      for (const name of originalFiles) fs.writeFileSync(path.join(repoPath, name), 'content of ' + name);
+
+      const rename = fs.promises.rename;
+      let renames = 0;
+      const failAt = (phase === 'staging' ? 0 : sources.length) + index + 1;
+      vi.spyOn(fs.promises, 'rename').mockImplementation(async (from, to) => {
+        renames++;
+        if (phase !== 'published access' && renames === failAt) throw new Error('Simulated rename failure');
+        await rename(from, to);
+      });
+      assertEntryAccessMock.mockImplementation(() => {
+        if (phase === 'published access' && renames === failAt) throw new Error('Simulated access failure');
+      });
+
+      const result = await handlers.get(IpcChannel.GitApplyWorkingDirectoryMoves)?.({}, { moves }, repoPath);
+      expect(result).toEqual({ success: false, error: phase === 'published access' ? 'Simulated access failure' : 'Simulated rename failure' });
+      expect(fs.readdirSync(repoPath).sort()).toEqual(originalFiles);
+      for (const name of originalFiles) expect(fs.readFileSync(path.join(repoPath, name), 'utf8')).toBe('content of ' + name);
+    });
+  });
+
+  it('restores a folder with its contents and removes the parent created for its destination', async () => {
+    fs.mkdirSync(path.join(repoPath, 'b'));
+    fs.writeFileSync(path.join(repoPath, 'b', 'child'), 'folder content');
+    fs.writeFileSync(path.join(repoPath, 'a'), 'file content');
+    const moves = [
+      { sourcePath: 'a', targetPath: 'b' },
+      { sourcePath: 'b', targetPath: 'created/folder' },
+    ];
+    assertEntryAccessMock.mockImplementation((target: string) => {
+      if (target === path.join(repoPath, 'created', 'folder')) throw new Error('Simulated access failure');
+    });
+
+    await expect(handlers.get(IpcChannel.GitApplyWorkingDirectoryMoves)?.({}, { moves, createParentFolders: true }, repoPath)).resolves.toEqual({
+      success: false,
+      error: 'Simulated access failure',
+    });
+    expect(fs.readdirSync(repoPath).sort()).toEqual(['a', 'b']);
+    expect(fs.readFileSync(path.join(repoPath, 'a'), 'utf8')).toBe('file content');
+    expect(fs.readdirSync(path.join(repoPath, 'b'))).toEqual(['child']);
+    expect(fs.readFileSync(path.join(repoPath, 'b', 'child'), 'utf8')).toBe('folder content');
+  });
+
+  it('preserves new occupants, reports unresolved locations, and restores independent moves', async () => {
+    const moves = ['a', 'b', 'c'].map((sourcePath) => ({ sourcePath, targetPath: sourcePath + '-moved' }));
+    for (const { sourcePath } of moves) fs.writeFileSync(path.join(repoPath, sourcePath), 'original ' + sourcePath);
+    assertEntryAccessMock.mockImplementation((target: string) => {
+      if (target !== path.join(repoPath, 'c-moved')) return;
+      fs.writeFileSync(path.join(repoPath, 'a'), 'new occupant at original path');
+      fs.renameSync(path.join(repoPath, 'b-moved'), path.join(repoPath, 'externally-relocated'));
+      fs.writeFileSync(path.join(repoPath, 'b-moved'), 'replacement at published path');
+      throw new Error('Simulated access failure');
+    });
+
+    const result = await handlers.get(IpcChannel.GitApplyWorkingDirectoryMoves)?.({}, { moves }, repoPath);
+    const savedA = fs.readdirSync(repoPath).find((name) => name.startsWith('.a.ogc-move-'));
+    expect(savedA).toBeDefined();
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('Simulated access failure');
+    expect(result.error).toContain(path.join(repoPath, savedA!));
+    expect(result.error).toContain(path.join(repoPath, 'b-moved'));
+    expect(fs.readdirSync(repoPath).sort()).toEqual([savedA, 'a', 'b-moved', 'c', 'externally-relocated']);
+    expect(fs.readFileSync(path.join(repoPath, savedA!), 'utf8')).toBe('original a');
+    expect(fs.readFileSync(path.join(repoPath, 'a'), 'utf8')).toBe('new occupant at original path');
+    expect(fs.readFileSync(path.join(repoPath, 'b-moved'), 'utf8')).toBe('replacement at published path');
+    expect(fs.readFileSync(path.join(repoPath, 'externally-relocated'), 'utf8')).toBe('original b');
+    expect(fs.readFileSync(path.join(repoPath, 'c'), 'utf8')).toBe('original c');
   });
 
   it('lists repository folders without exposing Git metadata', async () => {

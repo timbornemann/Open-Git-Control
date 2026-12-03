@@ -2092,6 +2092,7 @@
       "replaceAllLimitedMAXCANDIDATEFILESRepositoryFiles": "„Alle ersetzen“ ist auf {MAX_CANDIDATE_FILES} Repository-Dateien begrenzt."
     },
     "workingDirectoryTools": {
+      "rollbackIncomplete": "{error}\nEinige Einträge konnten nicht wiederhergestellt werden. Prüfe ihre zuletzt bekannten Speicherorte:\n{paths}",
       "selectEachArchiveSourceOnlyOnce": "Wähle jede Archivquelle nur einmal aus.",
       "archiveCannotCreatedInsideSelectedFolder": "Das Archiv kann nicht innerhalb eines ausgewählten Ordners erstellt werden.",
       "gitMetadataCannotArchived": "Git-Metadaten können nicht archiviert werden.",

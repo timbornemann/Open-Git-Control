@@ -26,6 +26,8 @@ type ResolvedMove = {
   targetPath: string;
   temporaryPath: string;
   sourceIsDirectory: boolean;
+  identity: Pick<fs.BigIntStats, 'dev' | 'ino'>;
+  location: 'source' | 'temporary' | 'target';
 };
 
 const asPath = (value: unknown): string => (typeof value === 'string' ? value : value == null ? '' : String(value));
@@ -46,15 +48,30 @@ const removeCreatedFolders = async (createdFolders: string[]): Promise<void> => 
   }
 };
 
-const rollbackMoves = async (moves: ResolvedMove[], publishedCount: number): Promise<void> => {
-  for (let index = publishedCount - 1; index >= 0; index -= 1) {
-    const move = moves[index];
-    if ((await pathExists(move.targetPath)) && !(await pathExists(move.sourcePath))) await fs.promises.rename(move.targetPath, move.sourcePath);
+const rollbackMoves = async (moves: ResolvedMove[]): Promise<string[]> => {
+  const unrestored: string[] = [];
+  const undoRename = async (move: ResolvedMove, from: string, to: string): Promise<boolean> => {
+    try {
+      const current = await fs.promises.lstat(from, { bigint: true });
+      if (current.dev === move.identity.dev && current.ino === move.identity.ino && !(await pathExists(to))) {
+        await fs.promises.rename(from, to);
+        return true;
+      }
+    } catch {
+      // Report the last known location and continue restoring the other entries.
+    }
+    unrestored.push(from);
+    return false;
+  };
+
+  // A published target may be another move's source. Vacate all targets first.
+  for (const move of moves) {
+    if (move.location === 'target' && (await undoRename(move, move.targetPath, move.temporaryPath))) move.location = 'temporary';
   }
-  for (let index = moves.length - 1; index >= publishedCount; index -= 1) {
-    const move = moves[index];
-    if ((await pathExists(move.temporaryPath)) && !(await pathExists(move.sourcePath))) await fs.promises.rename(move.temporaryPath, move.sourcePath);
+  for (const move of moves) {
+    if (move.location === 'temporary' && (await undoRename(move, move.temporaryPath, move.sourcePath))) move.location = 'source';
   }
+  return unrestored;
 };
 
 const applyMoves = async (
@@ -71,13 +88,15 @@ const applyMoves = async (
     const candidate = rawMove && typeof rawMove === 'object' ? (rawMove as Record<string, unknown>) : {};
     const sourcePath = await workingDirectoryPath(repoPath, candidate.sourcePath, nativeField('sourcePathAt', { index: index + 1 }));
     const targetPath = await workingDirectoryPath(repoPath, candidate.targetPath, nativeField('targetPathAt', { index: index + 1 }), true);
-    const sourceStats = await fs.promises.lstat(sourcePath);
+    const sourceStats = await fs.promises.lstat(sourcePath, { bigint: true });
     if (sourceStats.isSymbolicLink()) throw new NativeMessageError('backend.workingDirectoryTools.symbolicLinksCannotMovedBatchTools');
     await assertWindowsWorkingDirectoryAccess(sourcePath);
     moves.push({
       sourcePath,
       targetPath,
       sourceIsDirectory: sourceStats.isDirectory(),
+      identity: { dev: sourceStats.dev, ino: sourceStats.ino },
+      location: 'source',
       temporaryPath: temporarySibling(sourcePath, 'move'),
     });
   }
@@ -123,32 +142,27 @@ const applyMoves = async (
       createdFolders.push(parentFolder);
     }
 
-    let stagedCount = 0;
-    try {
-      for (const move of moves) {
-        ensureContext();
-        await fs.promises.rename(move.sourcePath, move.temporaryPath);
-        stagedCount += 1;
-      }
-    } catch (error) {
-      await rollbackMoves(moves.slice(0, stagedCount), 0);
-      throw error;
+    for (const move of moves) {
+      ensureContext();
+      await fs.promises.rename(move.sourcePath, move.temporaryPath);
+      move.location = 'temporary';
     }
 
-    let publishedCount = 0;
-    try {
-      for (const move of moves) {
-        ensureContext();
-        await fs.promises.rename(move.temporaryPath, move.targetPath);
-        publishedCount += 1;
-        await assertWindowsWorkingDirectoryAccess(move.targetPath);
-      }
-    } catch (error) {
-      await rollbackMoves(moves, publishedCount);
-      throw error;
+    for (const move of moves) {
+      ensureContext();
+      await fs.promises.rename(move.temporaryPath, move.targetPath);
+      move.location = 'target';
+      await assertWindowsWorkingDirectoryAccess(move.targetPath);
     }
   } catch (error) {
+    const unrestored = await rollbackMoves(moves);
     await removeCreatedFolders(createdFolders);
+    if (unrestored.length) {
+      throw new NativeMessageError('backend.workingDirectoryTools.rollbackIncomplete', {
+        error: error instanceof Error ? error : String(error),
+        paths: unrestored.join('\n'),
+      });
+    }
     throw error;
   }
 };

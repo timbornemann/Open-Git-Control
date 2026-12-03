@@ -2093,6 +2093,7 @@
       "replaceAllLimitedMAXCANDIDATEFILESRepositoryFiles": "Replace all is limited to {MAX_CANDIDATE_FILES} repository files."
     },
     "workingDirectoryTools": {
+      "rollbackIncomplete": "{error}\nSome entries could not be restored. Check their last known locations:\n{paths}",
       "selectEachArchiveSourceOnlyOnce": "Select each archive source only once.",
       "archiveCannotCreatedInsideSelectedFolder": "The archive cannot be created inside a selected folder.",
       "gitMetadataCannotArchived": "Git metadata cannot be archived.",
