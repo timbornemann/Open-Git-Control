@@ -1,20 +1,11 @@
-import { APP_LANGUAGES, mapLanguages, normalizeAppLanguage } from '../../src/shared/languages';
+import { normalizeAppLanguage } from '../../src/shared/languages';
 import { nativeText, NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { AppSettings } from '../settings';
 import type { AutoCommitChange } from './AutoCommitPlanTypes';
 import type { CommitMessage } from './aiServiceTypes';
-import { buildCommitMessageLanguageInstruction, buildCommitMessageStyleInstruction } from './commitMessageGenerator';
+import { buildCommitMessageLanguageInstruction, buildCommitMessageStyleInstruction, hasMismatchedCommitTitleLanguage } from './commitMessageGenerator';
 
 export type CommitPolicy = Pick<AppSettings, 'aiCommitMessageStyle' | 'aiCommitMessageLanguage' | 'commitSignoffByDefault'>;
-const imperativeVerbs = mapLanguages(
-  (language) =>
-    new Set(
-      nativeText(language, 'commit.imperativeVerbs')
-        .split('|')
-        .map((word) => word.trim().toLowerCase())
-        .filter(Boolean),
-    ),
-);
 const CONVENTIONAL = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore)(\([^\r\n():]+\))?!?: \S.+$/;
 const containsControl = (text: string, multiline = false) => [...text].some((char) => char.charCodeAt(0) < 32 && !(multiline && /[\t\r\n]/.test(char)));
 
@@ -40,15 +31,7 @@ export function validatePlannedMessage(value: unknown, settings: CommitPolicy): 
     throw new NativeMessageError('backend.autoCommitMessagePolicy.useConfiguredConventionalCommitFormat');
   if (settings.aiCommitMessageStyle !== 'conventional' && CONVENTIONAL.test(title.trim()))
     throw new NativeMessageError('backend.autoCommitMessagePolicy.configuredStyleDoesNotUseConventionalCommitPrefix');
-  // Catch clear language violations without rejecting identifiers, proper names
-  // or short neutral titles. The prompt covers cases that cannot be proved locally.
-  const firstWord = title
-    .replace(/^[^:]+:\s*/, '')
-    .trim()
-    .split(/\s+/)[0]
-    .toLowerCase();
-  const language = normalizeAppLanguage(settings.aiCommitMessageLanguage);
-  if (!imperativeVerbs[language].has(firstWord) && APP_LANGUAGES.some((candidate) => imperativeVerbs[candidate].has(firstWord)))
+  if (hasMismatchedCommitTitleLanguage(title, normalizeAppLanguage(settings.aiCommitMessageLanguage)))
     throw new NativeMessageError('backend.autoCommitMessagePolicy.useConfiguredCommitLanguage');
   return { title: title.trim(), description: description.replace(/\r\n/g, '\n').trim() };
 }

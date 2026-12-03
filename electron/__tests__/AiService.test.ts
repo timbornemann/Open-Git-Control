@@ -61,7 +61,7 @@ describe('AiService release notes', () => {
     vi.stubGlobal('fetch', fetchMock as any);
 
     const service = new AiService(fakeGitService);
-    const generated = await service.generateReleaseNotes(baseSettings, () => 'secure-key-123', {
+    const generated = await service.generateReleaseNotes({ ...baseSettings, aiCommitMessageLanguage: 'en' }, () => 'secure-key-123', {
       tagName: 'v2.0.0',
       releaseName: 'Release v2.0.0',
       lastReleaseTag: 'v1.4.2',
@@ -69,7 +69,7 @@ describe('AiService release notes', () => {
         {
           hash: 'abc123',
           shortHash: 'abc123',
-          subject: 'feat: add new workflow',
+          subject: 'feat: neuen Ablauf hinzufügen',
           description: 'BREAKING CHANGE: rename config.json to settings.json.\nPreserve existing values.',
           author: 'Tim',
           date: '2026-06-14',
@@ -87,6 +87,7 @@ describe('AiService release notes', () => {
     const systemPrompt = requestBody.systemInstruction.parts[0].text;
     const userPrompt = requestBody.contents[0].parts[0].text;
 
+    expect(systemPrompt).toContain('Write in English.');
     expect(systemPrompt).toContain('semantic version classification');
     expect(systemPrompt).toContain('Do not invent URLs');
     expect(systemPrompt).toContain('Otherwise omit the entire section');
@@ -141,10 +142,12 @@ describe('AiService release notes', () => {
     });
 
     expect(generated.markdown).toContain('- fix: keep release links real ([abc123](https://github.com/acme/project/commit/abc123))');
+    expect(generated.markdown).toContain('This patch release');
     expect(generated.markdown).toContain('- docs: update changelog (def456)');
     expect(generated.markdown).not.toContain('example.com');
     expect(generated.markdown).toContain('  Use the original repository URL.');
     expect(generated.source).toBe('fallback');
+    expect(generated.warning).toContain('Die KI-Generierung ist fehlgeschlagen.');
     expect(generated.warning).toContain('provider unavailable');
   });
 
@@ -155,11 +158,11 @@ describe('AiService release notes', () => {
       releaseName: 'Release v1.3.0',
       lastReleaseTag: 'v1.2.4',
       commits: [],
-      language: 'de',
+      language: 'en',
       versionBump: 'minor',
     });
 
-    expect(generated.markdown).toContain('Dieses Minor-Release');
+    expect(generated.markdown).toContain('This minor release');
     expect(generated.source).toBe('fallback');
     expect(generated.warning).toContain('keine Commits');
   });

@@ -265,6 +265,7 @@
     "invalidMetadata": "The update was blocked because the release metadata is invalid."
   },
   "autoCommit": {
+    "rationaleInstruction": "Write each group's explanation in English in its rationale field.",
     "planningFailed": "AI planning failed.",
     "planningBudgetExhausted": "AI planning budget exhausted.",
     "contextBudgetExceeded": "Complete change overview exceeds the model context budget.",

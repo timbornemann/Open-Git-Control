@@ -22,6 +22,15 @@ describe('the isolated learning project', () => {
     expect(repo.command('stash', 'push').success).toBe(true);
     expect(repo.stashes[0].subject).toBe('Übungsänderungen');
   });
+  it('uses the selected AI language for the practice commit suggestion', async () => {
+    const { api } = create();
+    await api.settings.setSettings({ aiCommitMessageLanguage: 'en' });
+
+    expect(await api.ai.aiGenerateCommitMessage({ notes: 'Begrüßung ergänzen.' })).toMatchObject({
+      success: true,
+      data: { title: 'docs: improve the welcome in the learning project', description: 'Add a friendly welcome.' },
+    });
+  });
   it('uses the practice language for shared search, replacement and rebase validation', async () => {
     const { api, repo } = create('branch');
     expect(await api.git.searchWorkingDirectory({ query: '', mode: 'content' }, DEMO_REPO)).toEqual({ success: false, error: 'Gib einen Suchtext ein.' });

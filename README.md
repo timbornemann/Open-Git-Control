@@ -662,7 +662,7 @@ Branch/PR associations and workflow history are portable optional `references` i
   - commits groups automatically
   - reports phases such as snapshot, grouping, committing, retry, fallback, done, failed, and cancelled
   - can be cancelled
-- AI release notes from commit history and release context.
+- AI release notes from commit history and release context use the selected AI output language. Auto and locally generated templates use the app language.
 
 ### Security and Safety
 

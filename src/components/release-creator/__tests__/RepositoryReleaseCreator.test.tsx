@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '@/i18n';
+import type { AiCommitMessageLanguageDto } from '@/types/aiDtos';
 import type { HostedRepository, HostingCapabilities } from '@/types/hostingDtos';
 import { RepositoryReleaseCreator } from '../RepositoryReleaseCreator';
 import { releaseDraftKey, useReleaseDraftState } from '../releaseDraftState';
@@ -19,6 +20,7 @@ const mocks = vi.hoisted(() => ({
   openExternal: vi.fn(),
   branch: 'main',
   language: 'en' as 'de' | 'en',
+  aiLanguage: 'auto' as AiCommitMessageLanguageDto,
 }));
 vi.mock('@/hooks/useAppToast', () => ({ useAppToast: () => mocks.toast }));
 vi.mock('../useReleaseTarget', () => ({ useReleaseTarget: () => mocks.target }));
@@ -27,7 +29,7 @@ vi.mock('@/services/aiClient', () => ({ aiClient: { generateReleaseNotes: mocks.
 vi.mock('@/services/appClient', () => ({ appClient: { selectFiles: async () => [], isAvailable: () => true, openExternalUrl: mocks.openExternal } }));
 vi.mock('@/contexts/AppStateContext', () => ({
   useGitStore: (select: (state: unknown) => unknown) => select({ currentBranch: mocks.branch, refreshTrigger: 0, triggerRefresh: vi.fn() }),
-  useSettingsStore: (select: (state: unknown) => unknown) => select({ settings: { language: mocks.language } }),
+  useSettingsStore: (select: (state: unknown) => unknown) => select({ settings: { language: mocks.language, aiCommitMessageLanguage: mocks.aiLanguage } }),
   useUIStore: (select: (state: unknown) => unknown) => select({ onOpenRemoteConfig: mocks.config, setActiveTab: mocks.tab, setConfirmDialog: vi.fn() }),
   useAppStateReader: () => () => ({ repository: { activeRepo: 'C:/repo' } }),
 }));
@@ -71,7 +73,7 @@ let root: Root;
 let host: HTMLDivElement;
 const render = async (repoPath = 'C:/repo') =>
   act(async () => {
-    root.render(createElement(I18nProvider, { language: 'en' }, createElement(RepositoryReleaseCreator, { repoPath, requestedTarget: null })));
+    root.render(createElement(I18nProvider, { language: mocks.language }, createElement(RepositoryReleaseCreator, { repoPath, requestedTarget: null })));
   });
 const click = async (text: string) =>
   act(async () => {
@@ -108,6 +110,7 @@ beforeEach(() => {
   mocks.target = target('forgejo');
   mocks.branch = 'main';
   mocks.language = 'en';
+  mocks.aiLanguage = 'auto';
   mocks.request.mockReset();
   mocks.generate.mockReset();
   mocks.request.mockResolvedValue(history);
@@ -124,7 +127,7 @@ afterEach(() => {
 });
 
 describe('full repository release creator', () => {
-  it('uses the current settings language for templates and AI while keeping the existing draft', async () => {
+  it('uses the app language for templates and for AI set to Auto while keeping the existing draft', async () => {
     await render();
     await notes('Keep this draft while changing settings.');
     await instructions('release', 'Focus on search.');
@@ -133,9 +136,9 @@ describe('full repository release creator', () => {
     expect(host.querySelector<HTMLTextAreaElement>('.release-textarea--editor')!.value).toBe('Keep this draft while changing settings.');
     expect(host.querySelector<HTMLTextAreaElement>('[data-release-instructions="release"]')!.value).toBe('Focus on search.');
 
-    await click('Generate notes from template');
+    await click('Notes aus Vorlage erstellen');
     expect(host.querySelector<HTMLTextAreaElement>('.release-textarea--editor')!.value).toContain('Dieses Patch-Release');
-    await click('Generate release notes with AI');
+    await click('Release Notes mit KI generieren');
     expect(mocks.generate).toHaveBeenLastCalledWith(expect.objectContaining({ language: 'de', releaseInstructions: 'Focus on search.' }));
 
     mocks.language = 'en';
@@ -144,6 +147,38 @@ describe('full repository release creator', () => {
     expect(host.querySelector<HTMLTextAreaElement>('.release-textarea--editor')!.value).toContain('This patch release');
     await click('Generate release notes with AI');
     expect(mocks.generate).toHaveBeenLastCalledWith(expect.objectContaining({ language: 'en' }));
+  });
+
+  it('requests English notes and appends an English changelog when the app is in German and AI is set to English', async () => {
+    mocks.language = 'de';
+    mocks.aiLanguage = 'en';
+    await render();
+    await click('Notes aus Vorlage erstellen');
+    const body = host.querySelector<HTMLTextAreaElement>('.release-textarea--editor')!;
+    expect(body.value).toContain('Dieses Patch-Release');
+
+    await click('Release Notes mit KI generieren');
+    expect(mocks.generate).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ language: 'en', hints: expect.arrayContaining(['Group changes into clear sections like Added, Changed, Fixed.']) }),
+    );
+    expect(body.value).toContain('## Commit List (Automatic)');
+    expect(body.value).not.toContain('## Commit-Liste (automatisch)');
+  });
+
+  it('keeps the draft when the AI language changes before the result arrives', async () => {
+    const pending = deferred<unknown>();
+    mocks.generate.mockReturnValueOnce(pending.promise);
+    await render();
+    await notes('Keep this draft');
+    await click('Generate release notes with AI');
+    mocks.aiLanguage = 'de';
+    await render();
+    await act(async () => pending.resolve({ success: true, data: { markdown: 'Old English result', source: 'ai' } }));
+    expect(host.querySelector<HTMLTextAreaElement>('.release-textarea--editor')!.value).toBe('Keep this draft');
+
+    await click('Generate release notes with AI');
+    expect(mocks.generate).toHaveBeenLastCalledWith(expect.objectContaining({ language: 'de' }));
+    expect(host.querySelector<HTMLTextAreaElement>('.release-textarea--editor')!.value).toContain('## Commit-Liste (automatisch)');
   });
 
   it('saves project instructions durably, combines them with release hints and restores only the project defaults in a fresh session', async () => {

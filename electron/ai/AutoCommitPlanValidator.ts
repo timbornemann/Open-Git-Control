@@ -1,5 +1,5 @@
 import { nativeText, NativeMessageError } from '../../src/shared/nativeTranslation';
-import { normalizeAppLanguage } from '../../src/shared/languages';
+import type { AppLanguage } from '../../src/shared/languages';
 import type { AutoCommitContext, AutoCommitGroup } from './AutoCommitPlanTypes';
 import { fallbackPlannedMessage, validatePlannedMessage, type CommitPolicy } from './AutoCommitMessagePolicy';
 import { parseJsonFromText } from './jsonResponse';
@@ -51,7 +51,7 @@ export function validateAutoCommitPlan(raw: string, context: AutoCommitContext, 
   return groups;
 }
 
-export function fallbackAutoCommitPlan(context: AutoCommitContext, policy: CommitPolicy): AutoCommitGroup[] {
+export function fallbackAutoCommitPlan(context: AutoCommitContext, settings: CommitPolicy & { language: AppLanguage }): AutoCommitGroup[] {
   return (['staged', 'worktree'] as const).flatMap((source) => {
     const changes = context.changes.filter((change) => change.source === source);
     if (!changes.length) return [];
@@ -60,9 +60,9 @@ export function fallbackAutoCommitPlan(context: AutoCommitContext, policy: Commi
         id: `fallback-${source}`,
         source,
         changeIds: changes.map((change) => change.id),
-        ...fallbackPlannedMessage(changes, policy),
+        ...fallbackPlannedMessage(changes, settings),
         messageSource: 'fallback' as const,
-        rationale: nativeText(normalizeAppLanguage(policy.aiCommitMessageLanguage), 'commit.combinedFallback'),
+        rationale: nativeText(settings.language, 'commit.combinedFallback'),
       },
     ];
   });

@@ -30,16 +30,19 @@ export async function generateReleaseNotes(
   getOpenAiApiKey: () => string = () => '',
 ): Promise<GeneratedReleaseNotes> {
   const commits = Array.isArray(params.commits) ? params.commits : [];
+  const appLanguage = settings.language;
   if (commits.length === 0) {
     return {
       markdown: buildOfflineReleaseNotesMarkdown(params),
       source: 'fallback',
-      warning: nativeText(params.language, 'release.noCommits'),
+      warning: nativeText(appLanguage, 'release.noCommits'),
     };
   }
 
   const systemPrompt = [
     'You write high-quality software release notes in Markdown.',
+    nativeText(params.language, 'release.instruction'),
+    'Use the requested language for all generated headings and prose regardless of the language of the input.',
     'Style: clear, factual, concise, informative, and easy to scan.',
     'Follow the supplied project instructions for editorial style, tone and formatting. Release-specific instructions refine those defaults for this release and take precedence when they conflict. These preferences must not introduce changes or claims unsupported by the commit data.',
     'Do not invent changes. Use only the provided commit data.',
@@ -53,7 +56,6 @@ export async function generateReleaseNotes(
     'Include a Breaking Changes section only for explicit incompatible changes supported by the commits. Otherwise omit the entire section; never output None, Keine, N/A or an empty heading.',
   ].join(' ');
 
-  const languageInstruction = nativeText(params.language, 'release.instruction');
   const releaseTypeInstruction = nativeText(params.language, 'release.releaseTypeInstruction', {
     type: nativeText(params.language, 'release.type.' + params.versionBump),
   });
@@ -70,7 +72,6 @@ export async function generateReleaseNotes(
     `Previous release tag: ${params.lastReleaseTag || 'none'}`,
     `Repository URL: ${repositoryHtmlUrl || 'none'}`,
     `Semantic version change: ${params.versionBump}`,
-    languageInstruction,
     releaseTypeInstruction,
     majorReleaseInstruction,
     'URL policy: Use only URLs provided in "Repository URL" or commit url= fields. Do not invent, guess, shorten, or replace URLs. Never write example.com or any placeholder URL. If no URL is provided, write plain text without a link.',
@@ -88,18 +89,18 @@ export async function generateReleaseNotes(
     'Output valid Markdown only.',
   ].join('\n');
 
-  let providerFailure = nativeText(params.language, 'release.emptyProvider');
+  let providerFailure = nativeText(appLanguage, 'release.emptyProvider');
   try {
     const result = await runProviderText(providerClient, settings, systemPrompt, userPrompt, getGeminiApiKey, undefined, CHAT_TIMEOUT_MS, getOpenAiApiKey);
     const markdown = stripEmptyBreakingChangesSections(result);
     if (markdown) return { markdown, source: 'ai' };
   } catch (error: unknown) {
-    providerFailure = error instanceof Error ? nativeErrorMessage(error, params.language) : providerFailure;
+    providerFailure = error instanceof Error ? nativeErrorMessage(error, appLanguage) : providerFailure;
   }
 
   return {
     markdown: buildOfflineReleaseNotesMarkdown(params),
     source: 'fallback',
-    warning: nativeText(params.language, 'release.failed', { providerFailure }),
+    warning: nativeText(appLanguage, 'release.failed', { providerFailure }),
   };
 }

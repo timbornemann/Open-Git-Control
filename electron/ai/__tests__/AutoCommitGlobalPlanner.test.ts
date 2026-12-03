@@ -42,6 +42,15 @@ describe('global AI commit planning', () => {
     expect(provider.mock.calls[1][0].userPrompt).toContain('Related changes');
   });
 
+  it('asks for English commit messages and German plan explanations when the app is in German', async () => {
+    const provider = vi.fn(async (_request: AiTextRequest) => responseFor([['w1']]));
+    await makePlanner(provider, { ...policy, language: 'de', aiCommitMessageLanguage: 'en' }).plan(contextFor(change('w1')));
+
+    const { systemPrompt } = provider.mock.calls[0][0];
+    expect(systemPrompt).toContain('Write title and description in English.');
+    expect(systemPrompt).toContain('Schreibe die Begründung jeder Gruppe auf Deutsch.');
+  });
+
   it('allows independent changes in the same folder to remain separate', () => {
     const context = contextFor(change('w1', 'src/login.ts'), change('w2', 'src/export.ts'));
     expect(validateAutoCommitPlan(responseFor([['w1'], ['w2']]), context, policy)).toHaveLength(2);
@@ -68,6 +77,7 @@ describe('global AI commit planning', () => {
       expect(groups.map((group) => group.changeIds)).toEqual([['s1'], ['w1', 'w2']]);
       groups.forEach((group) => expect(() => validatePlannedMessage(group, settings)).not.toThrow());
       expect(groups[0].title).toContain(language === 'de' ? 'aktualisiere' : 'update');
+      expect(groups[0].rationale).toBe('Combined fallback commit after AI planning failed.');
     }
   });
 

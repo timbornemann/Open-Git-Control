@@ -1,4 +1,4 @@
-import { DEFAULT_LANGUAGE, normalizeAppLanguage, type AppLanguage } from '../../src/shared/languages';
+import { APP_LANGUAGES, DEFAULT_LANGUAGE, mapLanguages, normalizeAppLanguage, type AppLanguage } from '../../src/shared/languages';
 import { nativeText } from '../../src/shared/nativeTranslation';
 import type { AiCommitMessageLanguage, AiCommitMessageStyle, AppSettings } from '../settings';
 import { getTopDirectory, type FileChangeType } from './gitStatusSnapshot';
@@ -9,6 +9,15 @@ import { CHAT_TIMEOUT_MS, runProviderText } from './providerText';
 
 const MAX_USER_COMMIT_NOTES_CHARS = 8_000;
 const MAX_COMMIT_DESCRIPTION_CHARS = 2_000;
+const imperativeVerbs = mapLanguages(
+  (language) =>
+    new Set(
+      nativeText(language, 'commit.imperativeVerbs')
+        .split('|')
+        .map((word) => word.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+);
 
 export function clipCommitTitle(title: string, language: AppLanguage = DEFAULT_LANGUAGE): string {
   const normalized = title.replace(/\s+/g, ' ').trim();
@@ -62,8 +71,18 @@ export function buildCommitMessageStyleInstruction(style: AiCommitMessageStyle, 
 }
 
 export function buildCommitMessageLanguageInstruction(language: AiCommitMessageLanguage): string {
-  if (language !== 'auto') return nativeText(language, 'commit.instruction');
-  return 'Language: auto. Preserve the language of the user notes unless the notes are mixed; then prefer English.';
+  if (language !== 'auto') return `${nativeText(language, 'commit.instruction')} Use that language for the commit message regardless of the input language.`;
+  return 'Language: auto. Preserve the language of the user notes. Prefer English when the notes mix languages.';
+}
+
+export function hasMismatchedCommitTitleLanguage(title: string, language: AppLanguage): boolean {
+  // Only flag known verbs from another language. Identifiers and short neutral titles remain valid.
+  const firstWord = title
+    .replace(/^[^:]+:\s*/, '')
+    .trim()
+    .split(/\s+/)[0]
+    .toLowerCase();
+  return !imperativeVerbs[language].has(firstWord) && APP_LANGUAGES.some((candidate) => imperativeVerbs[candidate].has(firstWord));
 }
 
 export function buildFallbackCommitMessage(
@@ -205,8 +224,11 @@ export async function generateCommitMessageFromUserNotes(
   const raw = await runProviderText(providerClient, settings, systemPrompt, userPrompt, getGeminiApiKey, shouldCancel, CHAT_TIMEOUT_MS, getOpenAiApiKey);
   const parsed = parseJsonFromText(raw) || {};
   const titleRaw = safeString(parsed.title, '').trim();
+  if (commitLanguage !== 'auto' && (!titleRaw || hasMismatchedCommitTitleLanguage(titleRaw, commitLanguage))) {
+    throw new Error(nativeText(settings.language, 'autoCommit.generationFailed'));
+  }
   if (!titleRaw) {
-    return buildFallbackCommitMessageFromNotes(notes, settings.aiCommitMessageStyle, normalizeAppLanguage(commitLanguage));
+    return buildFallbackCommitMessageFromNotes(notes, settings.aiCommitMessageStyle);
   }
 
   return {

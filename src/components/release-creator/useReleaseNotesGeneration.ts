@@ -1,8 +1,10 @@
 import { suggestedReleaseName } from './releaseName';
 import { translateFromCatalog } from '@/i18nCore';
 import { useLayoutEffect, useRef, useState } from 'react';
+import { useSettingsStore } from '@/contexts/AppStateContext';
 import { aiClient } from '@/services/aiClient';
 import { hostingClient } from '@/services/hostingClient';
+import { normalizeAppLanguage } from '@/shared/languages';
 import type { ReleaseCommitDto, ReleaseContext } from '@/types/releaseNotes';
 import {
   buildAlgorithmicChangeListMarkdown,
@@ -41,16 +43,17 @@ export function useReleaseNotesGeneration(
   repoPath: string,
   projectInstructions = '',
 ) {
+  const aiLanguage = useSettingsStore(({ settings }) => normalizeAppLanguage(settings.aiCommitMessageLanguage, settings.language));
   const lifecycle = useRef({ generation: 0 }).current;
   const running = useRef(false);
-  const current = useRef({ scope, session, context, projectInstructions });
+  const current = useRef({ scope, session, context, projectInstructions, aiLanguage });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [isError, setIsError] = useState(false);
   const [mode, setMode] = useState<'ai' | 'offline' | null>(null);
   useLayoutEffect(() => {
-    current.current = { scope, session, context, projectInstructions };
-  }, [scope, session, context, projectInstructions]);
+    current.current = { scope, session, context, projectInstructions, aiLanguage };
+  }, [scope, session, context, projectInstructions, aiLanguage]);
   useLayoutEffect(() => {
     lifecycle.generation++;
     running.current = false;
@@ -72,6 +75,7 @@ export function useReleaseNotesGeneration(
       current.current.scope === scope &&
       current.current.context?.targetOid === context?.targetOid &&
       current.current.projectInstructions === projectInstructions &&
+      (kind === 'offline' || current.current.aiLanguage === aiLanguage) &&
       JSON.stringify(current.current.session) === fingerprint &&
       hostingClient.sessionVersion(connectionId) === authVersion;
     running.current = true;
@@ -86,15 +90,16 @@ export function useReleaseNotesGeneration(
           : null;
       if (!valid()) return;
       const commits = filterCommitsForReleaseNotes(local?.commits || context?.commitsSinceLastRelease || [], session.options);
+      const language = kind === 'ai' ? aiLanguage : session.language;
       const params = {
         tagName: session.form.tagName,
-        releaseName: session.form.releaseName || suggestedReleaseName(session.form.tagName, session.language),
+        releaseName: session.form.releaseName || suggestedReleaseName(session.form.tagName, language),
         lastReleaseTag: session.form.fromRef || context?.lastReleaseTag,
         commits,
         repositoryHtmlUrl: context?.repositoryHtmlUrl,
-        language: session.language,
+        language,
         versionBump,
-        hints: buildReleaseNotesPromptHints(session.options, session.language),
+        hints: buildReleaseNotesPromptHints(session.options, language),
         projectInstructions,
         releaseInstructions: session.releaseInstructions || '',
       };
@@ -113,7 +118,7 @@ export function useReleaseNotesGeneration(
       if (!result.success) throw new Error(result.error);
       const automatic =
         result.data.source === 'ai' && session.options.appendAlgorithmicChangeList
-          ? buildAlgorithmicChangeListMarkdown(commits, session.language, session.options.includeHashesInAlgorithmicList)
+          ? buildAlgorithmicChangeListMarkdown(commits, language, session.options.includeHashesInAlgorithmicList)
           : '';
       const markdown = stripEmptyBreakingChangesSections(result.data.markdown);
       update((previous) => ({ ...previous, form: { ...previous.form, body: [markdown, automatic].filter(Boolean).join('\n\n') } }));

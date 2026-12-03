@@ -1,5 +1,6 @@
 {
   "display": { "noValue": "—", "shortNoValue": "-" },
+  "agentResponseLanguage": "Write your final response in English.",
   "plannerPrompt": {
     "labels": {
       "project": "Project: {name}",

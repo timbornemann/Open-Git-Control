@@ -44,7 +44,8 @@ const formatPromptProjectContext = (project: PlannerProject, copy: PlannerPrompt
 ];
 
 export const buildPlannerAgentPrompt = ({ project, items, language }: PlannerPromptParams): string => {
-  const copy = utilsCatalogs[resolvePlannerPromptLanguage(language)].plannerPrompt;
+  const catalog = utilsCatalogs[resolvePlannerPromptLanguage(language)];
+  const copy = catalog.plannerPrompt;
   return [
     '<agent_role>',
     copy.agentRole,
@@ -65,27 +66,33 @@ export const buildPlannerAgentPrompt = ({ project, items, language }: PlannerPro
     '</definition_of_done>',
     '',
     '<final_response>',
+    ...(language === 'auto' ? [] : [catalog.agentResponseLanguage]),
     ...copy.finalResponse.map((section) => `- ${section}`),
     '</final_response>',
   ].join('\n');
 };
 
 export const buildPlannerCommitNotes = ({ project, items, language }: PlannerPromptParams): string => {
-  const resolved = resolvePlannerPromptLanguage(language);
-  const copy = utilsCatalogs[resolved].plannerPrompt;
+  if (language === 'auto') {
+    return items
+      .map((item) => [item.title.trim(), item.description.trim()].filter(Boolean).join('\n'))
+      .filter(Boolean)
+      .join('\n\n');
+  }
+  const copy = utilsCatalogs[language].plannerPrompt;
   return [
-    utilityText(resolved, 'plannerPrompt.labels.project', { name: project.name }),
-    utilityText(resolved, 'plannerPrompt.labels.projectKind', { kind: project.kind === 'repository' ? copy.repositoryProject : copy.plannedProject }),
-    utilityText(resolved, 'plannerPrompt.labels.repository', { path: project.repoPath || copy.labels.noRepository }),
-    ...(project.description.trim() ? [utilityText(resolved, 'plannerPrompt.labels.projectDescription', { description: project.description.trim() })] : []),
+    utilityText(language, 'plannerPrompt.labels.project', { name: project.name }),
+    utilityText(language, 'plannerPrompt.labels.projectKind', { kind: project.kind === 'repository' ? copy.repositoryProject : copy.plannedProject }),
+    utilityText(language, 'plannerPrompt.labels.repository', { path: project.repoPath || copy.labels.noRepository }),
+    ...(project.description.trim() ? [utilityText(language, 'plannerPrompt.labels.projectDescription', { description: project.description.trim() })] : []),
     '',
     copy.labels.workItems,
     ...items.flatMap((item, index) => [
-      utilityText(resolved, 'plannerPrompt.labels.title', {
-        number: (index + 1).toLocaleString(getLocale(resolved)),
+      utilityText(language, 'plannerPrompt.labels.title', {
+        number: (index + 1).toLocaleString(getLocale(language)),
         title: item.title.trim() || copy.labels.none,
       }),
-      utilityText(resolved, 'plannerPrompt.labels.description', { description: item.description.trim() || copy.labels.none }),
+      utilityText(language, 'plannerPrompt.labels.description', { description: item.description.trim() || copy.labels.none }),
     ]),
   ].join('\n');
 };

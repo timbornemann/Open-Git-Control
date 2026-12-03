@@ -85,6 +85,35 @@ describe('AiService commit message from user notes', () => {
     const requestBody = JSON.parse(String(fetchMock.mock.calls[0][1].body));
     expect(String(requestBody.messages[0].content)).toContain('Language: English');
   });
+
+  it.each(['unusable response', '{"title":"fix: behebe die Suche","description":""}'])(
+    'reports a German error for an unusable or clearly wrong-language English request (%s)',
+    async (content) => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okJsonResponse({ message: { content } })));
+      const service = new AiService(fakeGitService);
+
+      await expect(
+        service.generateCommitMessageFromUserNotes(
+          { ...baseSettings, aiProvider: 'ollama', ollamaModel: 'test-model', aiCommitMessageLanguage: 'en' },
+          () => '',
+          { notes: 'Behebe die Suche.' },
+        ),
+      ).rejects.toThrow('Die KI konnte die Commit-Nachricht nicht erstellen.');
+    },
+  );
+
+  it('preserves the original notes for the Auto fallback regardless of the app language', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okJsonResponse({ message: { content: 'unusable response' } })));
+    const service = new AiService(fakeGitService);
+
+    await expect(
+      service.generateCommitMessageFromUserNotes(
+        { ...baseSettings, language: 'en', aiProvider: 'ollama', ollamaModel: 'test-model', aiCommitMessageLanguage: 'auto' },
+        () => '',
+        { notes: 'Behebe die Suche.\nPrüfe auch das Filtern.' },
+      ),
+    ).resolves.toEqual({ title: 'chore: behebe die Suche', description: 'Behebe die Suche.\nPrüfe auch das Filtern.' });
+  });
 });
 
 it('uses the commit language for fallback summaries, plural forms and descriptions', () => {

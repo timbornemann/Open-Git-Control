@@ -34,6 +34,7 @@ describe('planner AI prompts', () => {
     expect(prompt).not.toContain('history, git');
     expect(prompt).toContain('<definition_of_done>');
     expect(prompt).toContain('<final_response>');
+    expect(prompt).toContain('Write your final response in English.');
   });
 
   it('uses German status guidance when configured', () => {
@@ -41,6 +42,7 @@ describe('planner AI prompts', () => {
 
     expect(prompt).toContain('Du bist ein eigenständig handelnder Senior-Coding-Agent.');
     expect(prompt).toContain('Prüfe die bestehende Umsetzung gegen den Arbeitsauftrag');
+    expect(prompt).toContain('Schreibe deine abschließende Antwort auf Deutsch.');
   });
 
   it.each([
@@ -73,6 +75,14 @@ describe('planner AI prompts', () => {
 
   it('uses English prompt templates for the automatic AI language', () => {
     expect(resolvePlannerPromptLanguage('auto')).toBe('en');
+  });
+
+  it('bases the Auto commit language on the work items without generated labels or unrelated project prose', () => {
+    const german = { ...item, title: 'Suche korrigieren', description: 'Kopierte Pfade in der Suche finden.' };
+    const second = { ...item, title: 'Tests ergänzen', description: 'Auch umbenannte Dateien abdecken.' };
+    expect(buildPlannerCommitNotes({ project, items: [german, second], language: 'auto' })).toBe(
+      'Suche korrigieren\nKopierte Pfade in der Suche finden.\n\nTests ergänzen\nAuch umbenannte Dateien abdecken.',
+    );
   });
 
   it('orders bulk prompt items by descending priority while retaining ties', () => {

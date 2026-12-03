@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, Save } from 'lucide-react';
 import { useI18n } from '@/i18n';
-import { useRepositoryContext, useWorkflowContext } from '@/contexts/AppStateContext';
+import { useRepositoryContext, useSettingsStore, useWorkflowContext } from '@/contexts/AppStateContext';
 import {
   REPOSITORY_RUN_ACTION_IDS,
   createEmptyRepositoryRunConfig,
@@ -12,6 +12,7 @@ import {
 } from '@/types/repositoryRun';
 import { repositoryRunClient } from '@/services/repositoryRunClient';
 import { copyTextToClipboard } from '@/utils/clipboard';
+import { normalizeAppLanguage } from '@/shared/languages';
 import { buildRepositoryRunAgentPrompt } from '@/utils/repositoryRunAgentPrompt';
 import { RepositoryRunActionEditor } from './RepositoryRunActionEditor';
 import { RunPrerequisites } from './RunPrerequisites';
@@ -60,6 +61,7 @@ export const RepositoryRunConfigView: React.FC = () => {
   const { activeRepo: selectedRepo, onToast } = useRepositoryContext();
   const workflow = useWorkflowContext();
   const { language, t } = useI18n();
+  const promptLanguage = useSettingsStore(({ settings }) => normalizeAppLanguage(settings.aiCommitMessageLanguage, language));
   const [config, setConfig] = useState<RepositoryRunConfigDto | null>(null);
   const [persistedConfig, setPersistedConfig] = useState<RepositoryRunConfigDto | null>(null);
   const [configRepositoryPath, setConfigRepositoryPath] = useState<string | null>(null);
@@ -181,7 +183,7 @@ export const RepositoryRunConfigView: React.FC = () => {
     if (!selectedRepo || copyingAgentPrompt) return;
     setCopyingAgentPrompt(true);
     try {
-      const copied = await copyTextToClipboard(buildRepositoryRunAgentPrompt({ language, repositoryPath: selectedRepo }));
+      const copied = await copyTextToClipboard(buildRepositoryRunAgentPrompt({ language: promptLanguage, repositoryPath: selectedRepo }));
       onToast(copied ? t('ui.repositoryRunConfigView.aiAgentPromptCopied') : t('ui.repositoryRunConfigView.couldNotCopyAiAgentPrompt'), !copied);
     } catch (copyError: unknown) {
       onToast(copyError instanceof Error ? copyError.message : t('ui.repositoryRunConfigView.couldNotCopyAiAgentPrompt'), true);

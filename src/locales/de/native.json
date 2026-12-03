@@ -264,6 +264,7 @@
     "invalidMetadata": "Das Update wurde wegen ungültiger Release-Metadaten blockiert."
   },
   "autoCommit": {
+    "rationaleInstruction": "Schreibe die Begründung jeder Gruppe auf Deutsch. Verwende dafür das Feld rationale.",
     "planningFailed": "Die KI-Planung ist fehlgeschlagen.",
     "planningBudgetExhausted": "Das Zeitlimit für die KI-Planung wurde erreicht.",
     "contextBudgetExceeded": "Die vollständige Änderungsübersicht überschreitet das Kontextlimit des Modells.",

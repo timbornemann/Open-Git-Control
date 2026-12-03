@@ -292,7 +292,8 @@ export function registerAiHandlers({
         }
 
         const settings = readSettingsWithMigration();
-        const language = normalizeAppLanguage(params?.language, settings.language);
+        const preferredLanguage = normalizeAppLanguage(settings.aiCommitMessageLanguage, settings.language);
+        const language = normalizeAppLanguage(params?.language, preferredLanguage);
         const generated = await aiService.generateReleaseNotes(
           settings,
           getGeminiApiKeyFromSecureStore,

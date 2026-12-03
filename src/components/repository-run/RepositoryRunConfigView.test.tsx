@@ -4,10 +4,11 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEmptyRepositoryRunConfig } from '@/types/repositoryRun';
-import { I18nProvider } from '@/i18n';
+import { I18nProvider, type AppLanguage } from '@/i18n';
+import type { AiCommitMessageLanguageDto } from '@/types/aiDtos';
 import { RepositoryRunConfigView } from './RepositoryRunConfigView';
 
-const { copyMock, getConfigMock, saveConfigMock, checkMock, refreshMock, toastMock, repository } = vi.hoisted(() => ({
+const { copyMock, getConfigMock, saveConfigMock, checkMock, refreshMock, toastMock, repository, settings } = vi.hoisted(() => ({
   copyMock: vi.fn(),
   getConfigMock: vi.fn(),
   saveConfigMock: vi.fn(),
@@ -15,10 +16,12 @@ const { copyMock, getConfigMock, saveConfigMock, checkMock, refreshMock, toastMo
   refreshMock: vi.fn(),
   toastMock: vi.fn(),
   repository: { activeRepo: 'C:/repos/a' as string | null, onToast: vi.fn() },
+  settings: { aiCommitMessageLanguage: 'auto' as AiCommitMessageLanguageDto },
 }));
 
 vi.mock('@/contexts/AppStateContext', () => ({
   useRepositoryContext: () => repository,
+  useSettingsStore: (select: (state: { settings: typeof settings }) => unknown) => select({ settings }),
   useWorkflowContext: () => ({ onRefreshRunConfig: refreshMock }),
 }));
 vi.mock('@/services/repositoryRunClient', () => ({
@@ -40,9 +43,9 @@ const deferred = <T,>() => {
 
 let root: Root | null = null;
 let host: HTMLDivElement;
-const render = async () => {
+const render = async (language: AppLanguage = 'en') => {
   await act(async () => {
-    root?.render(createElement(I18nProvider, { language: 'en', children: createElement(RepositoryRunConfigView) }));
+    root?.render(createElement(I18nProvider, { language, children: createElement(RepositoryRunConfigView) }));
     await Promise.resolve();
     await Promise.resolve();
   });
@@ -56,6 +59,7 @@ beforeEach(() => {
   root = createRoot(host);
   repository.activeRepo = 'C:/repos/a';
   repository.onToast = toastMock;
+  settings.aiCommitMessageLanguage = 'auto';
   for (const mock of [copyMock, getConfigMock, saveConfigMock, checkMock, refreshMock, toastMock]) mock.mockReset();
   checkMock.mockResolvedValue({ success: true, data: { platform: 'linux', checkedAt: 1, checks: [] } });
   copyMock.mockResolvedValue(true);
@@ -149,6 +153,18 @@ describe('RepositoryRunConfigView', () => {
     expect(host.querySelector('select[value="C:/repos/b"]')).toBeNull();
     await act(async () => button('Copy AI agent prompt')?.click());
     expect(copyMock).toHaveBeenCalledWith(expect.stringContaining('<target_file>C:/repos/a/.Open-Git-Control/run.json</target_file>'));
+  });
+
+  it('copies an English run configuration prompt and shows a German confirmation when the app is in German', async () => {
+    settings.aiCommitMessageLanguage = 'en';
+    getConfigMock.mockResolvedValue(response('C:/repos/a'));
+    await render('de');
+
+    await act(async () => button('KI-Agent-Prompt kopieren')!.click());
+
+    expect(copyMock).toHaveBeenCalledWith(expect.stringContaining('Create or update the Open Git Control run configuration'));
+    expect(copyMock).toHaveBeenCalledWith(expect.stringContaining('Write your final response in English.'));
+    expect(toastMock).toHaveBeenCalledWith(expect.stringContaining('kopiert'), false);
   });
 
   it('does not show a stale config after the active repository changes', async () => {

@@ -4,6 +4,7 @@ import type { TutorialLaunchContext } from '@/shared/tutorial/types';
 import type { SystemToolsStatus } from '@/shared/ipc/systemTools';
 import type { StoredRepoData } from '@/types/appDtos';
 import { DEFAULT_SETTINGS } from '@/app/state/defaultSettings';
+import { normalizeAppLanguage } from '@/shared/languages';
 import { demoAnalytics } from './demoAnalytics';
 import { validateDemoJsonSchema } from './demoSchemaValidation';
 import { reachableDemoCommits } from './demoBranchRefs';
@@ -149,10 +150,11 @@ export function createDemoSystemApi(
     },
     aiGenerateCommitMessage: async () => {
       repo.mark('ai-generated');
-      return ok({ title: practiceText('practiceCommitTitle', repo.language), description: practiceText('practiceCommitDescription', repo.language) });
+      const language = normalizeAppLanguage(settings.aiCommitMessageLanguage, repo.language);
+      return ok({ title: practiceText('practiceCommitTitle', language), description: practiceText('practiceCommitDescription', language) });
     },
     aiListModels: async () => ok(['tutorial-model']),
-    aiGenerateReleaseNotes: async () => ok({ markdown: practiceText('addedAFriendlyWelcome', repo.language), source: 'ai' }),
+    aiGenerateReleaseNotes: async ({ language }) => ok({ markdown: practiceText('addedAFriendlyWelcome', language), source: 'ai' }),
     aiTestConnection: async () => ok({ ok: true, provider: 'ollama', model: 'tutorial-model', detail: practiceText('practiceModel', repo.language) }),
     getAiAutoCommitState: async () => ok(null),
     openExternalUrl: async () => repo.unavailable(),

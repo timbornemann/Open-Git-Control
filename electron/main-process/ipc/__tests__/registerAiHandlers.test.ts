@@ -169,10 +169,11 @@ describe('registerAiHandlers', () => {
   });
 
   it.each([
-    ['de', 'en', 'en'],
-    ['en', undefined, 'en'],
-    ['de', 'unsupported', 'de'],
-  ])('preserves release-note fallback metadata with app language %s and requested language %s', async (appLanguage, requestedLanguage, expectedLanguage) => {
+    ['de', 'de', 'en', 'en'],
+    ['de', 'en', undefined, 'en'],
+    ['en', 'auto', undefined, 'en'],
+    ['de', 'auto', 'unsupported', 'de'],
+  ])('resolves release-note language from app %s, AI %s, and request %s', async (appLanguage, aiLanguage, requestedLanguage, expectedLanguage) => {
     const generated = {
       markdown: '# v1.0.1\n\n## Changelog\n- fix',
       source: 'fallback' as const,
@@ -181,7 +182,7 @@ describe('registerAiHandlers', () => {
     const aiService = { generateReleaseNotes: vi.fn().mockResolvedValue(generated) } as any;
     registerAiHandlers({
       aiService,
-      readSettingsWithMigration: vi.fn(() => ({ language: appLanguage })) as any,
+      readSettingsWithMigration: vi.fn(() => ({ language: appLanguage, aiCommitMessageLanguage: aiLanguage })) as any,
       getGeminiApiKeyFromSecureStore: vi.fn(() => ''),
       getOpenAiApiKeyFromSecureStore: vi.fn(() => ''),
       getActiveRepoPath: () => '/tmp/repo',

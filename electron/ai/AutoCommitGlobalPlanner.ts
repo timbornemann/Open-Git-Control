@@ -42,6 +42,7 @@ export class AutoCommitGlobalPlanner {
         'Do not divide a coherent change by file count, lines, extension or directory. Single-file commits are appropriate only for independent changes.',
         'Generate the final message for EVERY group in this response. Describe only the changes of that group.',
         commitPolicyPrompt(this.settings),
+        nativeText(this.settings.language, 'autoCommit.rationaleInstruction'),
       ].join('\n');
       let correction = '';
       for (let attempt = 0; attempt < 2; attempt += 1) {

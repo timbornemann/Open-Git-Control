@@ -19,7 +19,8 @@ const getConfigPath = (repositoryPath: string): string => {
 };
 
 export const buildRepositoryRunAgentPrompt = ({ language, repositoryPath }: RepositoryRunAgentPromptParams): string => {
-  const copy = utilsCatalogs[language].runPrompt;
+  const catalog = utilsCatalogs[language];
+  const copy = catalog.runPrompt;
   const configPath = getConfigPath(repositoryPath);
   const stepExample = {
     id: 'unique-step-id',
@@ -34,6 +35,7 @@ export const buildRepositoryRunAgentPrompt = ({ language, repositoryPath }: Repo
   return [
     '<task>',
     copy.task,
+    catalog.agentResponseLanguage,
     '</task>',
     '',
     '<repository_context>',
