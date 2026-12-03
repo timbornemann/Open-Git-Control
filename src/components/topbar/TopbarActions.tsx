@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownCircle, ArrowUpCircle, ChevronDown, GitCommitHorizontal, GitMerge, MoreHorizontal, RefreshCw, Rocket } from 'lucide-react';
 import type { BranchInfo, GitMergeMode, GitMergeDirection } from '@/types/git';
-import type { RepositoryRunActionId, RepositoryRunConfigStateDto, RepositoryRunStateDto } from '@/types/repositoryRun';
+import type { RepositoryRunState } from '@/app/state/useRepositoryRun';
 import { useI18n } from '@/i18n';
 import { RepositoryRunMenu } from './RepositoryRunMenu';
 import { TopbarMoreMenu, type TopbarMoreMenuView } from './TopbarMoreMenu';
@@ -26,12 +26,7 @@ type Props = {
   onMergeBranch: (branchName: string, mode: GitMergeMode, direction?: GitMergeDirection) => void;
   onStageCommit: () => void;
   onOpenReleaseCreator: () => void;
-  repositoryRun: RepositoryRunStateDto | null;
-  activeRunConfig: RepositoryRunConfigStateDto | null;
-  hasUnreadRepositoryRunResult: boolean;
-  onStartRepositoryRun: (action: RepositoryRunActionId) => Promise<boolean>;
-  onStopRepositoryRun: () => Promise<boolean>;
-  onOpenRunConsole: () => void;
+  repositoryRun: RepositoryRunState;
   onOpenRunSettings: () => void;
   onOpenSecretScanAllowlist?: () => void;
   onOpenRemoteConfig?: () => void;
@@ -65,11 +60,6 @@ export const TopbarActions: React.FC<Props> = ({
   onStageCommit,
   onOpenReleaseCreator,
   repositoryRun,
-  activeRunConfig,
-  hasUnreadRepositoryRunResult,
-  onStartRepositoryRun,
-  onStopRepositoryRun,
-  onOpenRunConsole,
   onOpenRunSettings,
   onOpenSecretScanAllowlist,
   onOpenRemoteConfig,
@@ -294,14 +284,9 @@ export const TopbarActions: React.FC<Props> = ({
       </div>
       <RepositoryRunMenu
         activeRepo={activeRepo}
-        activeRunConfig={activeRunConfig}
         repositoryRun={repositoryRun}
-        hasUnreadResult={hasUnreadRepositoryRunResult}
         open={openMenu === 'run'}
         setOpen={(open) => setOpenMenu(open ? 'run' : null)}
-        onStart={onStartRepositoryRun}
-        onStop={onStopRepositoryRun}
-        onOpenConsole={onOpenRunConsole}
         onOpenSettings={onOpenRunSettings}
       />
       <button className="icon-btn topbar-action-btn topbar-action-secondary" onClick={onOpenReleaseCreator} disabled={!activeRepo}>
@@ -334,11 +319,7 @@ export const TopbarActions: React.FC<Props> = ({
             renderMergePicker={renderMergePicker}
             onStageCommit={onStageCommit}
             onOpenReleaseCreator={onOpenReleaseCreator}
-            activeRunConfig={activeRunConfig}
             repositoryRun={repositoryRun}
-            onStartRepositoryRun={onStartRepositoryRun}
-            onStopRepositoryRun={onStopRepositoryRun}
-            onOpenRunConsole={onOpenRunConsole}
             onOpenRunSettings={onOpenRunSettings}
             onOpenSecretScanAllowlist={onOpenSecretScanAllowlist}
             onOpenRemoteConfig={onOpenRemoteConfig}

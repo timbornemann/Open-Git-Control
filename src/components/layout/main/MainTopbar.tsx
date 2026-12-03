@@ -1,7 +1,7 @@
 import React from 'react';
 import { BarChart3, FolderGit2, GitBranch, Globe, PanelRightClose, PanelRightOpen, RefreshCw } from 'lucide-react';
 import { TopbarActions } from '@/components/topbar/TopbarActions';
-import { useGitStore, useUIStore, useWorkflowStore } from '@/contexts/AppStateContext';
+import { useGitStore, useRepositoryRunStore, useUIStore, useWorkflowStore } from '@/contexts/AppStateContext';
 import { useI18n } from '@/i18n';
 import { RemoteTransferHost } from '@/components/hosting/RemoteTransferHost';
 import { requestRemoteTransfer, type RemoteTransferDialog } from '@/components/hosting/remoteTransferDialogState';
@@ -44,19 +44,18 @@ export const MainTopbar: React.FC<MainTopbarProps> = ({ canShowInspectorPane, sh
     onCloseRemoteConfig();
     requestRemoteTransfer({ repoPath: activeRepo, mode, ...extra });
   };
-  const repositoryRun = useWorkflowStore((state) => state.repositoryRun);
-  const activeRunConfig = useWorkflowStore((state) => state.activeRunConfig);
-  const hasUnreadRepositoryRunResult = useWorkflowStore((state) => state.hasUnreadRepositoryRunResult);
-  const onStartRepositoryRun = useWorkflowStore((state) => state.onStartRepositoryRun);
-  const onStopRepositoryRun = useWorkflowStore((state) => state.onStopRepositoryRun);
-  const onOpenRunConsole = useWorkflowStore((state) => state.onOpenRunConsole);
+  const repositoryRun = useRepositoryRunStore((state) => state);
+  const showRunWorkspace = () => {
+    if (isRepositoryPublicationOpen) onCloseRepositoryPublication?.();
+    onCloseRunConfig();
+    setActiveTab('repo');
+  };
   const { t } = useI18n();
   const isPlannerView = activeTab === 'planner';
   const isGithubView = activeTab === 'github' || activeTab === 'hosting';
   const isLocalReposView = activeTab === 'localRepos';
   const isAnalyticsView = activeTab === 'analytics';
   const isWorkspaceView = isPlannerView || isGithubView || isLocalReposView || isAnalyticsView;
-  const repositoryRunForActiveRepo = repositoryRun?.repoPath === activeRepo ? repositoryRun : null;
 
   return (
     <>
@@ -147,24 +146,17 @@ export const MainTopbar: React.FC<MainTopbarProps> = ({ canShowInspectorPane, sh
               onOpenReleaseCreator={() => {
                 onOpenReleaseCreator();
               }}
-              repositoryRun={repositoryRunForActiveRepo}
-              activeRunConfig={activeRunConfig}
-              hasUnreadRepositoryRunResult={hasUnreadRepositoryRunResult}
-              onStartRepositoryRun={async (action) => {
-                const started = await onStartRepositoryRun(action);
-                if (started) {
-                  if (isRepositoryPublicationOpen) onCloseRepositoryPublication?.();
-                  onCloseRunConfig();
-                  setActiveTab('repo');
-                }
-                return started;
-              }}
-              onStopRepositoryRun={onStopRepositoryRun}
-              onOpenRunConsole={() => {
-                if (isRepositoryPublicationOpen) onCloseRepositoryPublication?.();
-                onCloseRunConfig();
-                setActiveTab('repo');
-                onOpenRunConsole();
+              repositoryRun={{
+                ...repositoryRun,
+                startRun: async (action) => {
+                  const started = await repositoryRun.startRun(action);
+                  if (started) showRunWorkspace();
+                  return started;
+                },
+                openRunConsole: () => {
+                  showRunWorkspace();
+                  repositoryRun.openRunConsole();
+                },
               }}
               onOpenRunSettings={() => {
                 if (!activeRepo) return;

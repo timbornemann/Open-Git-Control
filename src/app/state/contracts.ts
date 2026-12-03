@@ -1,7 +1,6 @@
 import type { AppSettingsDto, RepoSortByDto } from '@/types/appDtos';
 import type { GitJobEventDto } from '@/types/aiDtos';
 import type { BranchInfo, GitSubmoduleInfo, RemoteSyncState } from '@/types/git';
-import type { RepositoryRunActionId, RepositoryRunConfigStateDto, RepositoryRunStateDto } from '@/types/repositoryRun';
 
 export type AppTabId = 'localRepos' | 'repo' | 'planner' | 'analytics' | 'hosting' | 'github' | 'settings';
 export type SettingsTabId = 'general' | 'shortcuts' | 'integrations' | 'api' | 'security' | 'backups' | 'system' | 'help';
@@ -164,13 +163,4 @@ export type WorkflowStateContract = {
   onPushTags: () => void;
   jobs: GitJobEventDto[];
   onClearJobs: () => void;
-  repositoryRun: RepositoryRunStateDto | null;
-  activeRunConfig: RepositoryRunConfigStateDto | null;
-  isRunConsoleOpen: boolean;
-  hasUnreadRepositoryRunResult: boolean;
-  onStartRepositoryRun: (action: RepositoryRunActionId) => Promise<boolean>;
-  onStopRepositoryRun: () => Promise<boolean>;
-  onOpenRunConsole: () => void;
-  onCloseRunConsole: () => void;
-  onRefreshRunConfig: () => Promise<void>;
 };

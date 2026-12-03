@@ -33,6 +33,7 @@ function Harness({ paths }: { paths: string[] }) {
   const [activeRepo, setActiveRepo] = useState('C:/unrelated');
   const state = {
     settings: {},
+    repositoryRun: {},
     workflow: {},
     ui: { onOpenReleaseCreator: openCreator },
     repository: {

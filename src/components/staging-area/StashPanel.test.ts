@@ -72,7 +72,13 @@ describe('StashPanel operation guards', () => {
     const render = (revision: number) =>
       root.render(
         createElement(AppStateSlicesProvider, {
-          value: { settings: {}, workflow: {}, ui: {}, repository: { activeRepo: 'C:/repos/a', revision, onToast } } as unknown as AppStateSlicesValue,
+          value: {
+            settings: {},
+            workflow: {},
+            ui: {},
+            repositoryRun: {},
+            repository: { activeRepo: 'C:/repos/a', revision, onToast },
+          } as unknown as AppStateSlicesValue,
           children: createElement(StashPanel, { repoPath: 'C:/repos/a' }),
         }),
       );

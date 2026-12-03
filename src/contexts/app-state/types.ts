@@ -11,7 +11,7 @@ import type {
   WorkflowStateContract,
 } from '@/app/state/contracts';
 import type { GitMergeDirection, GitMergeMode } from '@/types/git';
-import type { RepositoryRunActionId } from '@/types/repositoryRun';
+import type { RepositoryRunState } from '@/app/state/useRepositoryRun';
 import type { HostedRepositoryRef } from '@/types/hostingDtos';
 
 export type { CommitNavigationRequest } from '@/app/state/contracts';
@@ -76,7 +76,6 @@ export type WorkflowContextValue = WorkflowStateContract & {
   onConflictRebaseAbort: () => void;
   onConflictCherryPickContinue: () => void;
   onConflictCherryPickAbort: () => void;
-  onStartRepositoryRun: (action: RepositoryRunActionId) => Promise<boolean>;
 };
 
 export type UIContextValue = BaseUIContextValue & {
@@ -103,6 +102,7 @@ export type UIContextValue = BaseUIContextValue & {
 export type AppStateSlicesValue = {
   settings: SettingsContextValue;
   repository: RepositoryContextValue;
+  repositoryRun: RepositoryRunState;
   workflow: WorkflowContextValue;
   ui: UIContextValue;
 };

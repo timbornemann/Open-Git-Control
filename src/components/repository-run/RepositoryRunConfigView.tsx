@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, Save } from 'lucide-react';
 import { useI18n } from '@/i18n';
-import { useRepositoryContext, useSettingsStore, useWorkflowContext } from '@/contexts/AppStateContext';
+import { useRepositoryContext, useRepositoryRunStore, useSettingsStore } from '@/contexts/AppStateContext';
 import {
   REPOSITORY_RUN_ACTION_IDS,
   createEmptyRepositoryRunConfig,
@@ -59,7 +59,7 @@ const clearRunConfigDraft = (repoPath: string): void => {
 
 export const RepositoryRunConfigView: React.FC = () => {
   const { activeRepo: selectedRepo, onToast } = useRepositoryContext();
-  const workflow = useWorkflowContext();
+  const refreshRunConfig = useRepositoryRunStore((state) => state.refreshRunConfig);
   const { language, t } = useI18n();
   const promptLanguage = useSettingsStore(({ settings }) => normalizeAppLanguage(settings.aiCommitMessageLanguage, language));
   const [config, setConfig] = useState<RepositoryRunConfigDto | null>(null);
@@ -171,7 +171,7 @@ export const RepositoryRunConfigView: React.FC = () => {
         setLoadError(null);
         onToast(t('ui.repositoryRunConfigView.runConfigurationSaved'), false);
       }
-      if (result.success) await workflow.onRefreshRunConfig();
+      if (result.success) await refreshRunConfig();
     } catch (saveError: unknown) {
       if (saveRequestIdRef.current !== requestId || selectedRepoRef.current !== repoPath) return;
       setSaving(false);

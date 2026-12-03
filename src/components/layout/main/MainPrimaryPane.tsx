@@ -5,7 +5,7 @@ import React from 'react';
 import { RecoveryCenter } from '@/components/RecoveryCenter';
 import { BranchHeadNotice } from '@/components/recovery-center/BranchHeadNotice';
 import { StagingArea } from '@/components/staging-area';
-import { useRepositoryContext, useSettingsContext, useUIContext, useWorkflowContext } from '@/contexts/AppStateContext';
+import { useRepositoryContext, useRepositoryRunStore, useSettingsContext, useUIContext, useWorkflowContext } from '@/contexts/AppStateContext';
 import { useI18n } from '@/i18n';
 import type { DiffRequest } from '@/types/diff';
 import type { EditorPosition } from '@/types/editor';
@@ -70,6 +70,7 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
   const settingsState = useSettingsContext();
   const repository = useRepositoryContext();
   const workflow = useWorkflowContext();
+  const showRunConsole = useRepositoryRunStore((state) => state.isRunConsoleOpen && state.runState !== null);
   const commitEditor = useCommitMessageEditor(repository.activeRepo, repository.selectedCommit, repository.onNavigateToCommit, repository.triggerRefresh);
   const { t } = useI18n();
   const [workingDirectoryCloseRequest, setWorkingDirectoryCloseRequest] = React.useState<(() => void) | null>(null);
@@ -97,7 +98,7 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
     workingDirectoryFilePath,
     activeTab: ui.activeTab,
     showRecoveryCenter,
-    showRunConsole: workflow.isRunConsoleOpen && workflow.repositoryRun?.repoPath === repository.activeRepo,
+    showRunConsole,
     showRunConfig: ui.isRunConfigOpen,
     showSecretScanAllowlist: ui.isSecretScanAllowlistOpen,
     showRemoteConfig: ui.isRemoteConfigOpen,
@@ -240,17 +241,8 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
               onResetLayout={ui.onResetLayout}
             />
           </React.Suspense>
-        ) : isRunConsoleView && workflow.repositoryRun ? (
-          <RepositoryRunConsole
-            run={workflow.repositoryRun}
-            onStop={() => void workflow.onStopRepositoryRun()}
-            onBack={workflow.onCloseRunConsole}
-            onOpenFile={({ path, line, column }) => {
-              if (workflow.repositoryRun?.repoPath !== repository.activeRepo) return;
-              workflow.onCloseRunConsole();
-              onOpenWorkingDirectoryFile(path, { line: line ?? 1, column });
-            }}
-          />
+        ) : isRunConsoleView ? (
+          <RepositoryRunConsole onOpenFile={({ path, line, column }) => onOpenWorkingDirectoryFile(path, { line: line ?? 1, column })} />
         ) : activeConflictPath && workingTree.headProblem ? (
           <BranchHeadNotice problem={workingTree.headProblem} onOpen={handleToggleRecoveryCenter} />
         ) : activeConflictPath ? (

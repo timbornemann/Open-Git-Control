@@ -132,15 +132,6 @@ const createWorkflowSlice = (state: AppState, t: CatalogTranslateFn): WorkflowCo
   },
   jobs: state.jobs,
   onClearJobs: state.clearJobs,
-  repositoryRun: state.runState,
-  activeRunConfig: state.activeRunConfig,
-  isRunConsoleOpen: state.isRunConsoleOpen,
-  hasUnreadRepositoryRunResult: state.hasUnreadRepositoryRunResult,
-  onStartRepositoryRun: state.startRun,
-  onStopRepositoryRun: state.stopRun,
-  onOpenRunConsole: state.openRunConsole,
-  onCloseRunConsole: state.closeRunConsole,
-  onRefreshRunConfig: () => state.refreshRunConfig(),
   autoOpenConflictResolverPath: state.autoOpenConflictResolverPath,
   onAutoOpenConflictResolverConsumed: state.clearAutoOpenConflictResolverPath,
   onOpenConflictResolverForPath: state.openConflictResolverForPath,
@@ -253,6 +244,7 @@ export const createAppStateSlicesValue = ({
 }: CreateAppStateSlicesValueParams): AppStateSlicesValue => ({
   settings: createSettingsSlice(state, settingsTab, setSettingsTab),
   repository: createRepositorySlice(state, t),
+  repositoryRun: state.repositoryRun,
   workflow: createWorkflowSlice(state, t),
   ui: createUiSlice({
     state,

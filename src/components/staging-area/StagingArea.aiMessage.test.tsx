@@ -46,6 +46,7 @@ function Harness() {
   const value = {
     settings: { onUpdateSettings: vi.fn(), onSelectSettingsTab: vi.fn() },
     repository: { activeRepo: repo, onToast: toast },
+    repositoryRun: {},
     ui: { ...dialogs, setActiveTab: vi.fn() },
     workflow: {},
   } as unknown as AppStateSlicesValue;

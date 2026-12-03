@@ -4,6 +4,7 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { repositoryRunClient } from '@/services/repositoryRunClient';
+import type { RepositoryRunStateDto } from '@/types/repositoryRun';
 import { useRepositoryRun } from './useRepositoryRun';
 import {
   resetWorkingDirectoryNavigationGuardForTests,
@@ -185,6 +186,57 @@ describe('useRepositoryRun configuration binding', () => {
     expect(current!.isRunConsoleOpen).toBe(false);
     act(() => proceed?.());
     expect(current!.isRunConsoleOpen).toBe(true);
+  });
+
+  it('only exposes and controls the active repository run after switching repositories', async () => {
+    const firstRun: RepositoryRunStateDto = {
+      runId: 'run-a',
+      repoPath: 'C:/repo-a',
+      action: 'test',
+      status: 'running',
+      startedAt: 0,
+      activeStepIndex: 0,
+      stepCount: 0,
+      steps: [],
+      output: [],
+    };
+    vi.mocked(repositoryRunClient.getState).mockResolvedValue({ success: true, data: firstRun });
+    vi.spyOn(repositoryRunClient, 'getConfig').mockImplementation(() => new Promise(() => {}));
+    const stop = vi.spyOn(repositoryRunClient, 'stop').mockResolvedValue({ success: true, data: true });
+    let receiveEvent!: Parameters<typeof repositoryRunClient.onEvent>[0];
+    vi.mocked(repositoryRunClient.onEvent).mockImplementation((handler) => {
+      receiveEvent = handler;
+      return () => {};
+    });
+
+    let current!: ReturnType<typeof useRepositoryRun>;
+    const triggerRefresh = vi.fn();
+    const Harness = ({ activeRepo }: { activeRepo: string }) => {
+      current = useRepositoryRun({ activeRepo, triggerRefresh });
+      return null;
+    };
+    await act(async () => root.render(createElement(Harness, { activeRepo: firstRun.repoPath })));
+    expect(current.runState?.runId).toBe(firstRun.runId);
+    let proceed!: () => void;
+    setActiveWorkingDirectoryNavigationGuard((_target, next) => {
+      proceed = next;
+    });
+    act(() => current.openRunConsole());
+    const stopFirstRun = current.stopRun;
+
+    const secondRepo = 'C:/repo-b';
+    await act(async () => root.render(createElement(Harness, { activeRepo: secondRepo })));
+    expect(current.runState).toBeNull();
+    expect(await current.stopRun()).toBe(false);
+    expect(await stopFirstRun()).toBe(false);
+    expect(stop).not.toHaveBeenCalled();
+
+    act(() => receiveEvent({ type: 'state', state: { ...firstRun, repoPath: secondRepo, runId: 'run-b' } }));
+    act(() => proceed());
+    expect(current.isRunConsoleOpen).toBe(false);
+    expect(current.runState?.runId).toBe('run-b');
+    expect(await current.stopRun()).toBe(true);
+    expect(stop.mock.calls).toEqual([['run-b']]);
   });
 
   it('retains batched output in order, applies the log limit and ignores other runs', async () => {

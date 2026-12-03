@@ -1,6 +1,7 @@
 import { createContext, useContext, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
+import type { RepositoryRunState } from '@/app/state/useRepositoryRun';
 import type { AppStateSlicesValue, RepositoryContextValue, SettingsContextValue, UIContextValue, WorkflowContextValue } from './app-state/types';
 
 export type {
@@ -26,11 +27,12 @@ type AppStateFunctionCache = Record<AppStateSliceKey, SliceFunctionCache>;
 
 const AppStateStoreContext = createContext<AppStateStore | null>(null);
 
-const appStateSliceKeys: AppStateSliceKey[] = ['settings', 'repository', 'workflow', 'ui'];
+const appStateSliceKeys: AppStateSliceKey[] = ['settings', 'repository', 'repositoryRun', 'workflow', 'ui'];
 
 const createAppStateFunctionCache = (): AppStateFunctionCache => ({
   settings: { refs: new Map(), wrappers: new Map() },
   repository: { refs: new Map(), wrappers: new Map() },
+  repositoryRun: { refs: new Map(), wrappers: new Map() },
   workflow: { refs: new Map(), wrappers: new Map() },
   ui: { refs: new Map(), wrappers: new Map() },
 });
@@ -64,6 +66,7 @@ const materializeSlice = <T extends Record<string, unknown>>(slice: T, cache: Sl
 const materializeAppStateSlices = (value: AppStateSlicesValue, cache: AppStateFunctionCache): AppStateSlicesValue => ({
   settings: materializeSlice(value.settings as unknown as Record<string, unknown>, cache.settings) as SettingsContextValue,
   repository: materializeSlice(value.repository as unknown as Record<string, unknown>, cache.repository) as RepositoryContextValue,
+  repositoryRun: materializeSlice(value.repositoryRun, cache.repositoryRun),
   workflow: materializeSlice(value.workflow as unknown as Record<string, unknown>, cache.workflow) as WorkflowContextValue,
   ui: materializeSlice(value.ui as unknown as Record<string, unknown>, cache.ui) as UIContextValue,
 });
@@ -112,6 +115,8 @@ export const useSettingsStore = <T,>(selector: (state: SettingsContextValue) => 
 export const useGitStore = <T,>(selector: (state: RepositoryContextValue) => T): T => useAppStateSelector((state) => selector(state.repository), 'useGitStore');
 export const useWorkflowStore = <T,>(selector: (state: WorkflowContextValue) => T): T =>
   useAppStateSelector((state) => selector(state.workflow), 'useWorkflowStore');
+export const useRepositoryRunStore = <T,>(selector: (state: RepositoryRunState) => T): T =>
+  useAppStateSelector((state) => selector(state.repositoryRun), 'useRepositoryRunStore');
 export const useUIStore = <T,>(selector: (state: UIContextValue) => T): T => useAppStateSelector((state) => selector(state.ui), 'useUIStore');
 /** Read the current selection after an asynchronous repository activation. */
 export const useAppStateReader = () => {

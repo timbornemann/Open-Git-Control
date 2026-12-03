@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider, type AppLanguage } from '@/i18n';
+import type { RepositoryRunState } from '@/app/state/useRepositoryRun';
 import { useRepositoryTodoDraftState } from '@/components/project-planner/repositoryTodoDraftState';
 import { sampleRun } from '@/utils/__tests__/repositoryRunFixture';
 import { RepositoryRunConsole } from './RepositoryRunConsole';
@@ -10,16 +11,25 @@ import type { RepositoryRunFileLinkProps } from './RepositoryRunLinkedText';
 
 const mocks = vi.hoisted(() => ({ copy: vi.fn(), toast: vi.fn(), stop: vi.fn(), back: vi.fn(), openFile: vi.fn() }));
 vi.mock('@/utils/clipboard', () => ({ copyTextToClipboard: mocks.copy }));
-vi.mock('@/contexts/AppStateContext', () => ({ useRepositoryContext: () => ({ onToast: mocks.toast }) }));
+let currentRun: ReturnType<typeof sampleRun>;
+let activeRepo: string;
+vi.mock('@/contexts/AppStateContext', () => ({
+  useRepositoryContext: () => ({ onToast: mocks.toast }),
+  useRepositoryRunStore: (select: (state: Pick<RepositoryRunState, 'runState' | 'stopRun' | 'closeRunConsole'>) => unknown) =>
+    select({ runState: currentRun, stopRun: mocks.stop, closeRunConsole: mocks.back }),
+  useAppStateReader: () => () => ({ repository: { activeRepo } }),
+}));
 let host: HTMLDivElement, root: Root;
 const render = (run = sampleRun(), onOpenFile?: RepositoryRunFileLinkProps['onOpenFile'], language: AppLanguage = 'en') =>
-  act(async () =>
+  act(async () => {
+    currentRun = run;
+    activeRepo = run.repoPath;
     root.render(
       <I18nProvider language={language}>
-        <RepositoryRunConsole run={run} onStop={mocks.stop} onBack={mocks.back} onOpenFile={onOpenFile} />
+        <RepositoryRunConsole onOpenFile={onOpenFile} />
       </I18nProvider>,
-    ),
-  );
+    );
+  });
 const click = (label: string) =>
   act(async () => {
     const button = [...host.querySelectorAll('button')].find((item) => item.textContent?.trim() === label);
@@ -112,7 +122,12 @@ describe('repository run console presentation', () => {
     expect(mocks.openFile).toHaveBeenLastCalledWith({ path: 'src/main.ts', line: 7, column: 3 });
     expect(host.querySelector('.repository-run-console__file-link')?.getAttribute('title')).toContain('Open in app editor');
     expect(mocks.stop).not.toHaveBeenCalled();
-    expect(mocks.back).not.toHaveBeenCalled();
+    expect(mocks.back).toHaveBeenCalledTimes(4);
+
+    activeRepo = 'D:/other-repository';
+    await click('src/main.ts:7:3');
+    expect(mocks.back).toHaveBeenCalledTimes(4);
+    expect(mocks.openFile).toHaveBeenCalledTimes(4);
   });
 
   it('keeps external and out-of-repository paths as plain text and copies the original diagnostic', async () => {

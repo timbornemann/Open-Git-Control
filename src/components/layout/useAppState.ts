@@ -416,7 +416,7 @@ export const useAppState = () => {
     plannerRefreshSignal,
     jobs,
     clearJobs,
-    ...repositoryRun,
+    repositoryRun,
 
     confirmDialog,
     setConfirmDialog,

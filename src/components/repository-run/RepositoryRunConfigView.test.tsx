@@ -22,7 +22,7 @@ const { copyMock, getConfigMock, saveConfigMock, checkMock, refreshMock, toastMo
 vi.mock('@/contexts/AppStateContext', () => ({
   useRepositoryContext: () => repository,
   useSettingsStore: (select: (state: { settings: typeof settings }) => unknown) => select({ settings }),
-  useWorkflowContext: () => ({ onRefreshRunConfig: refreshMock }),
+  useRepositoryRunStore: (select: (state: { refreshRunConfig: typeof refreshMock }) => unknown) => select({ refreshRunConfig: refreshMock }),
 }));
 vi.mock('@/services/repositoryRunClient', () => ({
   repositoryRunClient: { isAvailable: () => true, getConfig: getConfigMock, saveConfig: saveConfigMock, checkPrerequisites: checkMock },

@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vitest';
 import { AppStateSlicesProvider, type AppStateSlicesValue } from '@/contexts/AppStateContext';
+import { repositoryRunStateFixture } from '@/app/state/__tests__/repositoryRunStateFixture';
 import { I18nProvider } from '@/i18n';
 import { MainTopbar } from './MainTopbar';
 import { useHostingState } from '@/components/hosting/hostingState';
@@ -24,7 +25,8 @@ describe('local topbar release entry', () => {
         remoteSync: { isFetching: false },
         remoteStatus: { title: 'Up to date' },
       },
-      workflow: { isGitActionRunning: false, repositoryRun: null, activeRunConfig: null },
+      workflow: { isGitActionRunning: false },
+      repositoryRun: repositoryRunStateFixture(),
       ui: {
         activeTab: 'repo',
         setActiveTab: setTab,

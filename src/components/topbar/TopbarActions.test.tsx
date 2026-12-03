@@ -4,6 +4,7 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '@/i18n';
+import { repositoryRunStateFixture } from '@/app/state/__tests__/repositoryRunStateFixture';
 import { TopbarActions } from './TopbarActions';
 import type { BranchInfo } from '@/types/git';
 
@@ -52,18 +53,16 @@ describe('TopbarActions', () => {
             onMergeBranch,
             onStageCommit: vi.fn(),
             onOpenReleaseCreator: vi.fn(),
-            repositoryRun: null,
-            activeRunConfig: {
-              exists: true,
-              config: null,
-              configPath: 'C:/repo/.Open-Git-Control/run.json',
-              availableActions: { run: true, test: false, format: false, start: false, build: false },
-              templates: [],
-            },
-            hasUnreadRepositoryRunResult: false,
-            onStartRepositoryRun,
-            onStopRepositoryRun: vi.fn().mockResolvedValue(true),
-            onOpenRunConsole: vi.fn(),
+            repositoryRun: repositoryRunStateFixture({
+              activeRunConfig: {
+                exists: true,
+                config: null,
+                configPath: 'C:/repo/.Open-Git-Control/run.json',
+                availableActions: { run: true, test: false, format: false, start: false, build: false },
+                templates: [],
+              },
+              startRun: onStartRepositoryRun,
+            }),
             onOpenRunSettings: vi.fn(),
             onOpenRemoteConfig,
           }),

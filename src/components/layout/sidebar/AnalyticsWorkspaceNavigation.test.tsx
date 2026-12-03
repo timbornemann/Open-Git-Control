@@ -41,6 +41,7 @@ function state(repoPath: string | null): AppStateSlicesValue {
     },
     ui: { activeTab: 'analytics', setActiveTab: setTab },
     settings: {},
+    repositoryRun: {},
     workflow: {},
   } as unknown as AppStateSlicesValue;
 }

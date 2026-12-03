@@ -1,5 +1,5 @@
 import React from 'react';
-import type { RepositoryRunActionId, RepositoryRunConfigStateDto, RepositoryRunStateDto } from '@/types/repositoryRun';
+import type { RepositoryRunState } from '@/app/state/useRepositoryRun';
 import { useI18n } from '@/i18n';
 import { RepositoryRunMenuItems } from './RepositoryRunMenu';
 
@@ -22,11 +22,7 @@ type Props = {
   renderMergePicker: () => React.ReactNode;
   onStageCommit: () => void;
   onOpenReleaseCreator: () => void;
-  activeRunConfig: RepositoryRunConfigStateDto | null;
-  repositoryRun: RepositoryRunStateDto | null;
-  onStartRepositoryRun: (action: RepositoryRunActionId) => Promise<boolean>;
-  onStopRepositoryRun: () => Promise<boolean>;
-  onOpenRunConsole: () => void;
+  repositoryRun: RepositoryRunState;
   onOpenRunSettings: () => void;
   onOpenSecretScanAllowlist?: () => void;
   onOpenRemoteConfig?: () => void;
@@ -45,11 +41,7 @@ export const TopbarMoreMenu: React.FC<Props> = ({
   renderMergePicker,
   onStageCommit,
   onOpenReleaseCreator,
-  activeRunConfig,
   repositoryRun,
-  onStartRepositoryRun,
-  onStopRepositoryRun,
-  onOpenRunConsole,
   onOpenRunSettings,
   onOpenSecretScanAllowlist,
   onOpenRemoteConfig,
@@ -83,15 +75,7 @@ export const TopbarMoreMenu: React.FC<Props> = ({
           <span className="topbar-dropdown-item-label">{t('generated.components.topbar.topbaractions.back_to_actions_db752816')}</span>
         </button>
         <div className="topbar-dropdown-sep" />
-        <RepositoryRunMenuItems
-          activeRunConfig={activeRunConfig}
-          repositoryRun={repositoryRun}
-          onStart={onStartRepositoryRun}
-          onStop={onStopRepositoryRun}
-          onOpenConsole={onOpenRunConsole}
-          onOpenSettings={onOpenRunSettings}
-          onClose={() => setView(null)}
-        />
+        <RepositoryRunMenuItems repositoryRun={repositoryRun} onOpenSettings={onOpenRunSettings} onClose={() => setView(null)} />
       </div>
     );
   }

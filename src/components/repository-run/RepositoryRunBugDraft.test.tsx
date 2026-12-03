@@ -4,6 +4,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider, type AppLanguage } from '@/i18n';
+import type { RepositoryRunState } from '@/app/state/useRepositoryRun';
 import type { ProjectPlannerData } from '@/types/projectPlanner';
 import { QuickRepositoryTodoDialog } from '@/components/project-planner/QuickRepositoryTodoDialog';
 import { useRepositoryTodoDraftState } from '@/components/project-planner/repositoryTodoDraftState';
@@ -19,7 +20,12 @@ const planner = vi.hoisted(() => ({
   notify: vi.fn(),
 }));
 vi.mock('@/contexts/ProjectPlannerContext', () => ({ useProjectPlanner: () => planner }));
-vi.mock('@/contexts/AppStateContext', () => ({ useRepositoryContext: () => ({ onToast: vi.fn() }) }));
+vi.mock('@/contexts/AppStateContext', () => ({
+  useRepositoryContext: () => ({ onToast: vi.fn() }),
+  useRepositoryRunStore: (select: (state: Pick<RepositoryRunState, 'runState' | 'stopRun' | 'closeRunConsole'>) => unknown) =>
+    select({ runState: run, stopRun: vi.fn(), closeRunConsole: vi.fn() }),
+  useAppStateReader: () => () => ({ repository: { activeRepo } }),
+}));
 
 const project = {
   id: 'project-1',
@@ -47,19 +53,20 @@ const diagnosticRun = () => {
   return run;
 };
 
+let activeRepo: string | null;
+let run: ReturnType<typeof diagnosticRun>;
+
 describe('console problem to editable planner draft', () => {
   let host: HTMLDivElement;
   let root: Root;
-  let activeRepo: string | null;
   let requestId: number;
-  let run: ReturnType<typeof diagnosticRun>;
 
   const render = (language: AppLanguage = 'en') =>
     act(async () => {
       root.render(
         <I18nProvider language={language}>
           <QuickRepositoryTodoDialog requestId={requestId} activeRepo={activeRepo} />
-          <RepositoryRunConsole run={run} onStop={vi.fn()} onBack={vi.fn()} />
+          <RepositoryRunConsole />
         </I18nProvider>,
       );
     });

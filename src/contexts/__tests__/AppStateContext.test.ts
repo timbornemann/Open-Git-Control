@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import React from 'react';
+import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { act } from 'react-dom/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AppStateSlicesProvider, useSettingsStore, useWorkflowStore, type AppStateSlicesValue } from '../AppStateContext';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AppStateSlicesProvider, useRepositoryRunStore, useSettingsStore, useWorkflowStore, type AppStateSlicesValue } from '../AppStateContext';
 
-const createAppStateValue = (params: { language?: 'de' | 'en'; onFetch?: () => void } = {}): AppStateSlicesValue =>
+const createAppStateValue = (
+  params: { language?: 'de' | 'en'; onFetch?: () => void; repositoryRun?: Partial<AppStateSlicesValue['repositoryRun']> } = {},
+): AppStateSlicesValue =>
   ({
     settings: {
       settings: { language: params.language ?? 'de' },
@@ -16,6 +17,7 @@ const createAppStateValue = (params: { language?: 'de' | 'en'; onFetch?: () => v
     repository: {
       activeRepo: 'D:/repo',
     },
+    repositoryRun: params.repositoryRun ?? {},
     workflow: {
       isGitActionRunning: false,
       activeGitActionLabel: null,
@@ -32,16 +34,19 @@ const renderAppState = (root: Root, value: AppStateSlicesValue, children: React.
 };
 
 describe('AppStateSlicesProvider', () => {
-  let container: HTMLDivElement | null = null;
-  let root: Root | null = null;
+  let container: HTMLDivElement;
+  let root: Root;
 
+  beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
   afterEach(() => {
-    if (root) {
-      act(() => root?.unmount());
-    }
-    container?.remove();
-    container = null;
-    root = null;
+    act(() => root.unmount());
+    container.remove();
+    vi.unstubAllGlobals();
   });
 
   it('keeps selector subscribers stable when only action closures change', () => {
@@ -67,16 +72,12 @@ describe('AppStateSlicesProvider', () => {
 
     const children = React.createElement(React.Fragment, null, React.createElement(LanguageProbe), React.createElement(FetchProbe));
 
-    container = document.createElement('div');
-    document.body.appendChild(container);
-    root = createRoot(container);
-
-    act(() => renderAppState(root as Root, createAppStateValue({ language: 'de', onFetch: firstFetch }), children));
+    act(() => renderAppState(root, createAppStateValue({ language: 'de', onFetch: firstFetch }), children));
 
     expect(languageRenderCount).toBe(1);
     expect(fetchRenderCount).toBe(1);
 
-    act(() => renderAppState(root as Root, createAppStateValue({ language: 'de', onFetch: secondFetch }), children));
+    act(() => renderAppState(root, createAppStateValue({ language: 'de', onFetch: secondFetch }), children));
 
     expect(languageRenderCount).toBe(1);
     expect(fetchRenderCount).toBe(1);
@@ -85,9 +86,46 @@ describe('AppStateSlicesProvider', () => {
     expect(firstFetch).not.toHaveBeenCalled();
     expect(secondFetch).toHaveBeenCalledTimes(1);
 
-    act(() => renderAppState(root as Root, createAppStateValue({ language: 'en', onFetch: secondFetch }), children));
+    act(() => renderAppState(root, createAppStateValue({ language: 'en', onFetch: secondFetch }), children));
 
     expect(languageRenderCount).toBe(2);
     expect(fetchRenderCount).toBe(1);
+  });
+
+  it('updates repository run subscribers independently and keeps saved actions current', async () => {
+    const consoleStates: boolean[] = [];
+    const startActions: AppStateSlicesValue['repositoryRun']['startRun'][] = [];
+    let workflowRenders = 0;
+    function ConsoleProbe() {
+      consoleStates.push(useRepositoryRunStore((state) => state.isRunConsoleOpen));
+      return null;
+    }
+    function StartProbe() {
+      startActions.push(useRepositoryRunStore((state) => state.startRun));
+      return null;
+    }
+    function WorkflowProbe() {
+      useWorkflowStore((state) => state);
+      workflowRenders += 1;
+      return null;
+    }
+    const children = React.createElement(
+      React.Fragment,
+      null,
+      React.createElement(ConsoleProbe),
+      React.createElement(StartProbe),
+      React.createElement(WorkflowProbe),
+    );
+    const firstStart = vi.fn().mockResolvedValue(false);
+    const secondStart = vi.fn().mockResolvedValue(true);
+    act(() => renderAppState(root, createAppStateValue({ repositoryRun: { isRunConsoleOpen: false, startRun: firstStart } }), children));
+    act(() => renderAppState(root, createAppStateValue({ repositoryRun: { isRunConsoleOpen: true, startRun: secondStart } }), children));
+
+    expect(consoleStates).toEqual([false, true]);
+    expect(workflowRenders).toBe(1);
+    expect(startActions).toHaveLength(1);
+    await expect(startActions[0]('test')).resolves.toBe(true);
+    expect(secondStart).toHaveBeenCalledWith('test');
+    expect(firstStart).not.toHaveBeenCalled();
   });
 });

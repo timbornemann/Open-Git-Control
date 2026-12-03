@@ -6,7 +6,7 @@ import { cleanRepositoryRunLines } from '@/utils/repositoryRunMessages';
 import { createRunConsoleEntries } from '@/utils/repositoryRunPresentation';
 import { copyTextToClipboard } from '@/utils/clipboard';
 import { useI18n } from '@/i18n';
-import { useRepositoryContext } from '@/contexts/AppStateContext';
+import { useAppStateReader, useRepositoryContext, useRepositoryRunStore } from '@/contexts/AppStateContext';
 import { requestRepositoryTodoDraft } from '@/components/project-planner/repositoryTodoDraftState';
 import { buildRepositoryRunBugDraft } from '@/utils/repositoryRunBugDraft';
 import { buildRepositoryRunBugInfo } from '@/utils/repositoryRunBugInfo';
@@ -15,12 +15,27 @@ import { RepositoryRunProblemHint, RepositoryRunProblems } from './RepositoryRun
 import { RepositoryRunLinkedText, type RepositoryRunFileLinkProps } from './RepositoryRunLinkedText';
 import '@/styles/repository-run.css';
 
-type Props = { run: RepositoryRunStateDto; onStop: () => void; onBack: () => void; onOpenFile?: RepositoryRunFileLinkProps['onOpenFile'] };
+type Props = Pick<RepositoryRunFileLinkProps, 'onOpenFile'>;
 type ConsoleTab = 'output' | 'problems' | 'summary';
 
-export const RepositoryRunConsole: React.FC<Props> = ({ run, onStop, onBack, onOpenFile }) => {
+export const RepositoryRunConsole: React.FC<Props> = ({ onOpenFile }) => {
+  const run = useRepositoryRunStore((state) => state.runState);
+  return run && <RunConsoleContent run={run} onOpenFile={onOpenFile} />;
+};
+
+const RunConsoleContent: React.FC<Props & { run: RepositoryRunStateDto }> = ({ run, onOpenFile: navigateToFile }) => {
   const { t, locale, language } = useI18n();
   const { onToast } = useRepositoryContext();
+  const onStop = useRepositoryRunStore((state) => state.stopRun);
+  const onBack = useRepositoryRunStore((state) => state.closeRunConsole);
+  const readState = useAppStateReader();
+  const onOpenFile: Props['onOpenFile'] =
+    navigateToFile &&
+    ((target) => {
+      if (readState().repository.activeRepo !== run.repoPath) return;
+      onBack();
+      navigateToFile(target);
+    });
   const tabId = useId();
   const [tab, setTab] = useState<ConsoleTab>('output');
   const [focusSequence, setFocusSequence] = useState<number>();

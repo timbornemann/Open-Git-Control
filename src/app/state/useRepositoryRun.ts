@@ -260,29 +260,35 @@ export const useRepositoryRun = ({
     [activeRepo, notify, t, refreshConfig],
   );
 
+  const activeRun = runState?.repoPath === activeRepo ? runState : null;
+  const runId = activeRun?.runId;
+  const status = activeRun?.status;
+
   const stopRun = useCallback(async (): Promise<boolean> => {
-    const result = await repositoryRunClient.stop(runState?.runId);
+    if (!runId || activeRepo !== activeRepoRef.current) return false;
+    const result = await repositoryRunClient.stop(runId);
     return result.success && result.data;
-  }, [runState?.runId]);
+  }, [activeRepo, runId]);
 
   const openRunConsole = useCallback(() => {
-    if (!runState || runState.repoPath !== activeRepo) return;
+    if (!runId || activeRepo !== activeRepoRef.current) return;
     requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useRepositoryRun.runConsole') }, () => {
-      if (runState.status !== 'running') setLastViewedRunId(runState.runId);
+      if (activeRepo !== activeRepoRef.current) return;
+      if (status !== 'running') setLastViewedRunId(runId);
       isConsoleOpenRef.current = true;
       setConsoleOpen(true);
     });
-  }, [activeRepo, runState, t]);
+  }, [activeRepo, runId, status, t]);
 
   const closeRunConsole = useCallback(() => {
     isConsoleOpenRef.current = false;
     setConsoleOpen(false);
   }, []);
 
-  const hasUnreadResult = Boolean(runState && runState.status !== 'running' && runState.repoPath === activeRepo && runState.runId !== lastViewedRunId);
+  const hasUnreadResult = Boolean(activeRun && status !== 'running' && runId !== lastViewedRunId);
 
   return {
-    runState,
+    runState: activeRun,
     activeRunConfig: activeConfig,
     isRunConsoleOpen: isConsoleOpen,
     hasUnreadRepositoryRunResult: hasUnreadResult,
@@ -290,6 +296,8 @@ export const useRepositoryRun = ({
     stopRun,
     openRunConsole,
     closeRunConsole,
-    refreshRunConfig: refreshConfig,
+    refreshRunConfig: () => refreshConfig(),
   };
 };
+
+export type RepositoryRunState = ReturnType<typeof useRepositoryRun>;

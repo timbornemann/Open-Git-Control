@@ -1,41 +1,30 @@
 import React from 'react';
 import { ChevronDown, Play, Square } from 'lucide-react';
 import { useI18n } from '@/i18n';
-import { REPOSITORY_RUN_ACTION_IDS, type RepositoryRunActionId, type RepositoryRunConfigStateDto, type RepositoryRunStateDto } from '@/types/repositoryRun';
+import type { RepositoryRunState } from '@/app/state/useRepositoryRun';
+import { REPOSITORY_RUN_ACTION_IDS, type RepositoryRunActionId } from '@/types/repositoryRun';
 import { runProgramLabel, getRepositoryRunPrerequisiteIssues } from '@/shared/repositoryRunPrerequisites';
 
 type Props = {
   activeRepo: string | null;
-  activeRunConfig: RepositoryRunConfigStateDto | null;
-  repositoryRun: RepositoryRunStateDto | null;
-  hasUnreadResult: boolean;
+  repositoryRun: RepositoryRunState;
   open: boolean;
   setOpen: (open: boolean) => void;
-  onStart: (action: RepositoryRunActionId) => Promise<boolean>;
-  onStop: () => Promise<boolean>;
-  onOpenConsole: () => void;
   onOpenSettings: () => void;
 };
 
-type MenuItemsProps = Pick<Props, 'activeRunConfig' | 'repositoryRun' | 'onStart' | 'onStop' | 'onOpenConsole' | 'onOpenSettings'> & {
+type MenuItemsProps = Pick<Props, 'repositoryRun' | 'onOpenSettings'> & {
   onClose: () => void;
 };
 
-export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
-  activeRunConfig,
-  repositoryRun,
-  onStart,
-  onStop,
-  onOpenConsole,
-  onOpenSettings,
-  onClose,
-}) => {
+export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({ repositoryRun, onOpenSettings, onClose }) => {
   const { t, locale } = useI18n();
-  const isRunning = repositoryRun?.status === 'running';
-  const hasCompletedRun = Boolean(repositoryRun && !isRunning);
+  const { activeRunConfig, runState, startRun, stopRun, openRunConsole } = repositoryRun;
+  const isRunning = runState?.status === 'running';
+  const hasCompletedRun = Boolean(runState && !isRunning);
   const runAction = (action: RepositoryRunActionId) => {
     onClose();
-    void onStart(action);
+    void startRun(action);
   };
 
   if (isRunning) {
@@ -46,17 +35,17 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
           className="topbar-dropdown-item"
           onClick={() => {
             onClose();
-            onOpenConsole();
+            openRunConsole();
           }}
         >
           <span className="topbar-dropdown-item-label">{t('ui.repositoryRunMenu.openConsole')}</span>
-          <span className="topbar-dropdown-item-hint">{repositoryRun?.repoPath}</span>
+          <span className="topbar-dropdown-item-hint">{runState?.repoPath}</span>
         </button>
         <button
           className="topbar-dropdown-item danger"
           onClick={() => {
             onClose();
-            void onStop();
+            void stopRun();
           }}
         >
           <Square size={13} />
@@ -74,13 +63,13 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
           className="topbar-dropdown-item"
           onClick={() => {
             onClose();
-            onOpenConsole();
+            openRunConsole();
           }}
         >
           <span className="topbar-dropdown-item-label">{t('ui.repositoryRunMenu.openLatestRun')}</span>
           <span className="topbar-dropdown-item-hint">
-            {repositoryRun && t('ui.runActions.' + repositoryRun.action).toLocaleUpperCase(locale)} •{' '}
-            {repositoryRun?.status === 'succeeded' ? t('ui.repositoryRunMenu.succeeded') : t('ui.common.failed')}
+            {runState && t('ui.runActions.' + runState.action).toLocaleUpperCase(locale)} •{' '}
+            {runState?.status === 'succeeded' ? t('ui.repositoryRunMenu.succeeded') : t('ui.common.failed')}
           </span>
         </button>
       )}
@@ -118,36 +107,26 @@ export const RepositoryRunMenuItems: React.FC<MenuItemsProps> = ({
   );
 };
 
-export const RepositoryRunMenu: React.FC<Props> = ({
-  activeRepo,
-  activeRunConfig,
-  repositoryRun,
-  hasUnreadResult,
-  open,
-  setOpen,
-  onStart,
-  onStop,
-  onOpenConsole,
-  onOpenSettings,
-}) => {
+export const RepositoryRunMenu: React.FC<Props> = ({ activeRepo, repositoryRun, open, setOpen, onOpenSettings }) => {
   const { t } = useI18n();
-  const isRunning = repositoryRun?.status === 'running';
-  const resultStatus = hasUnreadResult ? repositoryRun?.status : null;
+  const { activeRunConfig, runState, hasUnreadRepositoryRunResult, startRun, openRunConsole } = repositoryRun;
+  const isRunning = runState?.status === 'running';
+  const resultStatus = hasUnreadRepositoryRunResult ? runState?.status : null;
   const runAction = (action: RepositoryRunActionId) => {
     setOpen(false);
-    void onStart(action);
+    void startRun(action);
   };
 
   return (
     <div className="topbar-split-wrap topbar-action-secondary topbar-run-wrap">
       <button
         className={`icon-btn topbar-action-btn topbar-action-btn-sync topbar-split-main${resultStatus ? ` topbar-run-result--${resultStatus}` : ''}`}
-        onClick={() => (isRunning || hasUnreadResult ? onOpenConsole() : runAction('run'))}
-        disabled={!activeRepo || (!isRunning && !hasUnreadResult && !activeRunConfig?.availableActions?.run)}
+        onClick={() => (isRunning || hasUnreadRepositoryRunResult ? openRunConsole() : runAction('run'))}
+        disabled={!activeRepo || (!isRunning && !hasUnreadRepositoryRunResult && !activeRunConfig?.availableActions?.run)}
         title={
           isRunning
             ? t('ui.repositoryRunMenu.openRunningConsole')
-            : hasUnreadResult
+            : hasUnreadRepositoryRunResult
               ? t('ui.repositoryRunMenu.openLatestResult')
               : t('ui.repositoryRunMenu.runDefaultCommand')
         }
@@ -166,15 +145,7 @@ export const RepositoryRunMenu: React.FC<Props> = ({
       </button>
       {open && (
         <div className="topbar-dropdown">
-          <RepositoryRunMenuItems
-            activeRunConfig={activeRunConfig}
-            repositoryRun={repositoryRun}
-            onStart={onStart}
-            onStop={onStop}
-            onOpenConsole={onOpenConsole}
-            onOpenSettings={onOpenSettings}
-            onClose={() => setOpen(false)}
-          />
+          <RepositoryRunMenuItems repositoryRun={repositoryRun} onOpenSettings={onOpenSettings} onClose={() => setOpen(false)} />
         </div>
       )}
     </div>
