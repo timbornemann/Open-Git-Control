@@ -94,30 +94,30 @@ export function registerGitHandlers({
     const requestedRepoPath = String(repoPath || '').trim();
     if (!requestedRepoPath) throw new NativeMessageError('backend.git.repositoryPathRequired');
     commitStatsService.interruptBackgroundWork();
-    await gitService.setRepoPathAsync(requestedRepoPath);
+    const { repoPath: activeRepoPath, ensureCurrent } = await gitService.setRepoPathAsync(requestedRepoPath);
+    ensureCurrent();
     resetWorkingTreeWatches();
     workingTreeService.setActiveRepo();
-    const activeRepoPath = gitService.getRepoPath() || requestedRepoPath;
     repoJobRegistry.cancelForRepoChange(activeRepoPath);
     await commitMessageEdits.recover(activeRepoPath);
+    ensureCurrent();
+    let recoveryEvent: { status: 'done' | 'failed'; message: string } | undefined;
     try {
       const recovered = await recoverAutoCommitAtPath(gitService, activeRepoPath);
-      if (recovered)
-        emitJobEvent(_event.sender, {
-          id: createJobId('ai-recovery'),
-          operation: IpcChannel.GitAiAutoCommit,
-          status: 'done',
-          message: nativeMessage('backend.git.interruptedAICommitRecoveredNoAdditionalCommitCreated'),
-          details: { repoPath: activeRepoPath, phase: 'done' },
-          timestamp: Date.now(),
-        });
+      if (recovered) recoveryEvent = { status: 'done', message: nativeMessage('backend.git.interruptedAICommitRecoveredNoAdditionalCommitCreated') };
     } catch (error) {
+      recoveryEvent = {
+        status: 'failed',
+        message: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.git.aiCommitRecoveryNeedsInspection'),
+      };
+    }
+    ensureCurrent();
+    if (recoveryEvent) {
       emitJobEvent(_event.sender, {
         id: createJobId('ai-recovery'),
         operation: IpcChannel.GitAiAutoCommit,
-        status: 'failed',
-        message: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.git.aiCommitRecoveryNeedsInspection'),
-        details: { repoPath: activeRepoPath, phase: 'failed' },
+        ...recoveryEvent,
+        details: { repoPath: activeRepoPath, phase: recoveryEvent.status },
         timestamp: Date.now(),
       });
     }

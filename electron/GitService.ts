@@ -88,13 +88,17 @@ export class GitService {
     this.bareState.setActive(resolvedRepoPath, this.gitRunner.detectIsBareRepositorySync(resolvedRepoPath));
   }
 
-  async setRepoPathAsync(newPath: string): Promise<void> {
+  async setRepoPathAsync(newPath: string): Promise<{ repoPath: string; ensureCurrent: () => void }> {
     const generation = ++this.repoSelectionGeneration;
+    const ensureCurrent = () => {
+      if (generation !== this.repoSelectionGeneration) throw new NativeMessageError('backend.git.repositorySelectionChanged');
+    };
     const resolvedRepoPath = await this.resolveRepositoryPathAsync(newPath);
     const isBare = await this.gitRunner.detectIsBareRepository(resolvedRepoPath);
-    if (generation !== this.repoSelectionGeneration) throw new NativeMessageError('backend.git.repositorySelectionChanged');
+    ensureCurrent();
     this.repoPath = resolvedRepoPath;
     this.bareState.setActive(resolvedRepoPath, isBare);
+    return { repoPath: resolvedRepoPath, ensureCurrent };
   }
 
   clearRepoPath() {

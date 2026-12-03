@@ -701,12 +701,8 @@ describe('registerGitHandlers', () => {
   });
 
   it('returns the canonical repository root selected by GitSetRepo', async () => {
-    let activeRepo = 'C:/old-repo';
     const gitService = {
-      setRepoPathAsync: vi.fn(async () => {
-        activeRepo = 'C:/work/repo';
-      }),
-      getRepoPath: vi.fn(() => activeRepo),
+      setRepoPathAsync: vi.fn().mockResolvedValue({ repoPath: 'C:/work/repo', ensureCurrent: vi.fn() }),
     } as any;
     const cancelForRepoChange = vi.fn();
     const setActiveRepo = vi.fn();
