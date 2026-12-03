@@ -338,11 +338,11 @@ describe('platform IPC handlers', () => {
 
     await expect(handlers.get(IpcChannel.SettingsSetGeminiApiKey)?.({}, '  key  ')).resolves.toEqual(expect.objectContaining({ hasGeminiApiKey: true }));
     expect(saveGeminiApiKeySecurelyMock).toHaveBeenCalledWith('key');
-    expect(writeSettingsMock).toHaveBeenCalledWith(expect.objectContaining({ hasGeminiApiKey: true }));
+    expect(writeSettingsMock).toHaveBeenCalledWith(expect.objectContaining({ hasGeminiApiKey: true }), 'remove');
 
     await expect(handlers.get(IpcChannel.SettingsClearGeminiApiKey)?.({})).resolves.toEqual(expect.objectContaining({ hasGeminiApiKey: false }));
     expect(clearSavedGeminiApiKeySecurelyMock).toHaveBeenCalled();
-    expect(writeSettingsMock).toHaveBeenCalledWith(expect.objectContaining({ hasGeminiApiKey: false }));
+    expect(writeSettingsMock).toHaveBeenCalledWith(expect.objectContaining({ hasGeminiApiKey: false }), 'remove');
   });
 
   it('does not claim API-key persistence when OS-backed encryption is unavailable', async () => {

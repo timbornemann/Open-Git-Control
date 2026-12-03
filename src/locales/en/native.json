@@ -2165,6 +2165,7 @@
       "projectNotFound": "Project not found."
     },
     "repoSettings": {
+      "settingsFileUnreadable": "Settings could not be saved because {path} could not be read as a settings file. Check access to the file or restore it from a backup, then try again.",
       "osBackedEncryptionNotAvailableOpenAIAPIKey": "OS-backed encryption is not available. The OpenAI API key was not saved.",
       "osBackedEncryptionNotAvailableGeminiAPIKey": "OS-backed encryption is not available. The Gemini API key was not saved.",
       "invalidConflictingKeyboardShortcuts": "Invalid or conflicting keyboard shortcuts.",

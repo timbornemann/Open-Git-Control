@@ -5,27 +5,26 @@ import { normalizeGeminiApiKey, readSavedGeminiApiKey, readSavedOpenAiApiKey, sa
 import { writeTextFileAtomically } from './atomicFile';
 import { secretScanAllowlistMigration } from './repositorySecretScanAllowlist';
 import { readStoreData } from './repoStore';
-import { getSettingsPath, readRawSettings, rememberNativeLanguage, type RawSettingsWithLegacyKey } from './settingsFile';
-
-export { readRawSettings, type RawSettingsWithLegacyKey } from './settingsFile';
+import { getSettingsPath, readSettingsFile, rememberNativeLanguage, type RawSettingsWithLegacyKey } from './settingsFile';
 
 export function readSettings(): AppSettings {
-  const raw = readRawSettings();
-  if (!raw) {
-    return { ...DEFAULT_SETTINGS };
-  }
-  return normalizeSettings(raw);
+  return normalizeSettings(readSettingsFile().settings);
 }
 
-export function writeSettings(settings: AppSettings): void {
-  captureLegacyAllowlist(readRawSettings());
+export function writeSettings(settings: AppSettings, legacyGeminiKey: 'preserve' | 'remove' = 'preserve'): void {
+  const raw = readSettingsFile('update').settings;
+  captureLegacyAllowlist(raw);
   const normalized = normalizeSettings(settings);
-  writeTextFileAtomically(getSettingsPath(), JSON.stringify(normalized, null, 2));
+  // Only an existing legacy file can supply a plaintext key. Keep it until migration succeeds or the user explicitly changes it.
+  const stored = legacyGeminiKey === 'preserve' && normalizeGeminiApiKey(raw?.geminiApiKey) ? { ...normalized, geminiApiKey: raw?.geminiApiKey } : normalized;
+  writeTextFileAtomically(getSettingsPath(), JSON.stringify(stored, null, 2));
   rememberNativeLanguage(normalized.language);
 }
 
-export function readSettingsWithMigration(): AppSettings {
-  const rawSettings = readRawSettings();
+export function readSettingsWithMigration(access: 'read' | 'update' = 'read'): AppSettings {
+  const file = readSettingsFile(access);
+  if (file.status === 'unreadable') return { ...DEFAULT_SETTINGS };
+  const rawSettings = file.settings;
   captureLegacyAllowlist(rawSettings);
   let settings = normalizeSettings(rawSettings);
   const legacyGeminiApiKey = normalizeGeminiApiKey(rawSettings?.geminiApiKey);
@@ -69,7 +68,7 @@ export function readSettingsWithMigration(): AppSettings {
   }
 
   if (dirty && !retainLegacyGeminiApiKey) {
-    writeSettings(settings);
+    writeSettings(settings, legacyGeminiApiKey ? 'remove' : 'preserve');
   }
 
   return settings;

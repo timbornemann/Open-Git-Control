@@ -2164,6 +2164,7 @@
       "projectNotFound": "Projekt nicht gefunden."
     },
     "repoSettings": {
+      "settingsFileUnreadable": "Die Einstellungen konnten nicht gespeichert werden, weil {path} nicht als Einstellungsdatei gelesen werden konnte. Prüfe den Dateizugriff oder stelle die Datei aus einer Sicherung wieder her und versuche es erneut.",
       "osBackedEncryptionNotAvailableOpenAIAPIKey": "OS-gestützte Verschlüsselung nicht verfügbar. Der OpenAI-API-Schlüssel wurde nicht gespeichert.",
       "osBackedEncryptionNotAvailableGeminiAPIKey": "OS-gestützte Verschlüsselung nicht verfügbar. Der Gemini-API-Schlüssel wurde nicht gespeichert.",
       "invalidConflictingKeyboardShortcuts": "Ungültige oder kollidierende Tastenkombinationen.",
