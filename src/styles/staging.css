@@ -119,8 +119,39 @@
   display: none;
 }
 
-.staging-change-list > .staging-section {
+.staging-section-stack > .staging-section {
   border-bottom: 0;
+}
+
+.staging-change-list--split {
+  overflow: clip;
+  scrollbar-gutter: auto;
+}
+
+.staging-change-list--split .staging-section-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.staging-change-list--split .staging-section-stack > .staging-section {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  min-height: 0;
+}
+
+.staging-change-list--split .staging-change-header {
+  flex-shrink: 0;
+  position: static;
+}
+
+.staging-change-list--split .staging-section-viewport {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden auto;
+  overflow-anchor: none;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
 }
 
 .staging-section-list {

@@ -21,6 +21,8 @@ describe('StagingFileSections file previews', () => {
   afterEach(() => {
     act(() => root.unmount());
     host.remove();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   type ListOverrides = Partial<Omit<ComponentProps<typeof StagingFileSections>, 'fileOps' | 'onSelectFileInspect'>>;
@@ -197,5 +199,66 @@ describe('StagingFileSections file previews', () => {
     expect(list.scrollTop).toBeGreaterThan(4_000);
     move('ArrowUp');
     expect(document.activeElement).toBe(row('src/file-99.ts'));
+  });
+
+  it('switches scroll containers at the combined minimum height while retaining a focused virtual row', () => {
+    let height = 216;
+    const observers = new Set<() => void>();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private readonly callback: () => void) {}
+        observe() {
+          observers.add(this.callback);
+        }
+        disconnect() {
+          observers.delete(this.callback);
+        }
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('staging-change-list')) return height;
+      return this.classList.contains('staging-section-viewport') && !this.hidden ? 40 : 0;
+    });
+    const resize = (next: number) => {
+      height = next;
+      act(() => [...observers].forEach((measure) => measure()));
+    };
+    const row = (path: string) => host.querySelector<HTMLElement>(`.staging-file-row[aria-label="${path}"]`);
+    const move = (key: string) => act(() => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })));
+    const visibleUnstaged = Array.from({ length: 100 }, (_, index) => ({ path: `src/file-${index}.ts`, x: ' ', y: 'M' }));
+    render(undefined, true, { visibleUnstaged });
+    const shared = host.querySelector<HTMLElement>('.staging-change-list')!;
+    const unstaged = host.querySelector<HTMLDivElement>('[data-tutorial="unstaged-files"] .staging-section-viewport')!;
+
+    expect(shared.classList.contains('staging-change-list--split')).toBe(true);
+    expect(row('src/file-99.ts')).toBeNull();
+    act(() => row('staged.txt')!.focus());
+    move('ArrowDown');
+    expect(document.activeElement).toBe(row('src/file-0.ts'));
+    act(() => {
+      unstaged.scrollTop = 3_960;
+      unstaged.dispatchEvent(new Event('scroll'));
+    });
+    expect(shared.scrollTop).toBe(0);
+    const lastRow = row('src/file-99.ts')!;
+    act(() => lastRow.focus());
+
+    resize(215);
+    expect(shared.classList.contains('staging-change-list--split')).toBe(false);
+    expect(document.activeElement).toBe(lastRow);
+    expect(shared.scrollTop).toBeGreaterThan(unstaged.scrollTop);
+    move('ArrowDown');
+    expect(document.activeElement).toBe(row('new/file.txt'));
+    move('ArrowUp');
+    expect(document.activeElement).toBe(lastRow);
+
+    resize(216);
+    expect(shared.classList.contains('staging-change-list--split')).toBe(true);
+    expect(document.activeElement).toBe(lastRow);
+    expect(unstaged.scrollTop).toBe(3_960);
+    expect(row('src/file-50.ts')).toBeNull();
+    resize(0);
+    expect(shared.classList.contains('staging-change-list--split')).toBe(true);
   });
 });

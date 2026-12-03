@@ -219,6 +219,19 @@
       "tags": [],
       "createdAt": 1792502701083,
       "updatedAt": 1792502701083
+    },
+    {
+      "id": "497af1c3-7c28-4136-9c6b-f741c58a1f25",
+      "projectId": "cb105c0a-6524-485d-8378-4d4e354634d4",
+      "title": "ki ausgabe sprache ist jetzt gleich wie system sprache",
+      "description": "",
+      "priority": "medium",
+      "status": "bug",
+      "tags": [
+        "Bug"
+      ],
+      "createdAt": 1796259016607,
+      "updatedAt": 1796259016607
     }
   ]
 }

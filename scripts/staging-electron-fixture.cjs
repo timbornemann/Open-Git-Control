@@ -113,9 +113,17 @@ async function verifyStagingLayout() {
   const previous = 'src/settings/legacy.ts';
   const renamed = 'src/settings/current.ts';
   const deep = 'src/settings/internationalization/component-rendering/highlighted-messages/dialogs/config.ts';
+  const extraStaged = Array.from({ length: 8 }, (_, index) => `src/settings/list-staged-${index}.txt`);
+  const extraUnstaged = Array.from({ length: 2 }, (_, index) => `src/settings/list-unstaged-${index}.txt`);
   const git = (...args) => execFileSync('git', args, { cwd: repo, windowsHide: true });
   const read = (source) => parent.webContents.executeJavaScript(source);
   const row = (section, file) => `[data-tutorial="${section}-files"] .staging-file-row[aria-label="${file}"]`;
+  const setFileListHeight = (height) =>
+    read(`(() => {
+      const files = document.querySelector('.staging-files');
+      files.style.flex = '0 0 ${height}px';
+      files.style.minHeight = '0';
+    })()`);
 
   fs.appendFileSync(path.join(repo, partial), 'export const staged = true;\n');
   git('add', '--', partial);
@@ -124,6 +132,14 @@ async function verifyStagingLayout() {
   git('mv', '--', previous, renamed);
   fs.mkdirSync(path.dirname(path.join(repo, deep)), { recursive: true });
   fs.writeFileSync(path.join(repo, deep), 'export const config = {};\n');
+  for (const file of [...extraStaged, ...extraUnstaged]) fs.writeFileSync(path.join(repo, file), 'layout fixture\n');
+  git('add', '--', ...extraStaged);
+  git('add', '--intent-to-add', '--', ...extraUnstaged);
+
+  const ready = new Promise((resolve) => parent.webContents.once('did-finish-load', resolve));
+  parent.webContents.reload();
+  await ready;
+  await until(() => read("Boolean(document.querySelector('.staging-search-input'))"), 'Staging after the layout fixture changes');
 
   await fill('.staging-search-input', 'settings/');
   await until(() => read(`Boolean(document.querySelector(${JSON.stringify(row('untracked', deep))}))`), 'Mixed staging groups');
@@ -152,7 +168,7 @@ async function verifyStagingLayout() {
       };
     })()`);
     assert.ok(Math.abs(geometry.width - width) < 1, `Verify actual inspector width ${width}.`);
-    assert.deepEqual(geometry.heights, [40, 40, 40, 40, 40]);
+    assert.deepEqual(geometry.heights, Array(15).fill(40));
     assert.deepEqual(geometry.directories, ['src/settings/', 'src/settings/', 'tests/settings/']);
     assert.equal(geometry.partial, 2);
     assert.ok(geometry.pathFits && geometry.suffixVisible && geometry.actionsFit, 'The path and buttons fit in the pane.');
@@ -160,12 +176,54 @@ async function verifyStagingLayout() {
     assert.equal(geometry.renamedTitle, `${renamed}\nPreviously ${previous}`);
   }
 
+  await setFileListHeight(276);
+  await until(
+    () =>
+      read(`(() => {
+      const groups = document.querySelectorAll('.staging-change-list--split .staging-count');
+      return [...groups].map(group => group.textContent.split('/')[0]).join('/') === '10/4/1';
+    })()`),
+    'Three separately scrollable groups for 10 staged, 4 unstaged and 1 untracked files',
+  );
+  const split = await read(`(() => {
+    const list = document.querySelector('.staging-change-list--split');
+    const viewports = [...list.querySelectorAll('.staging-section-viewport')];
+    const headers = [...list.querySelectorAll('.staging-change-header')];
+    const headerTops = headers.map(header => header.getBoundingClientRect().top);
+    viewports[0].scrollTop = 80;
+    return {
+      heights: viewports.map(viewport => viewport.clientHeight),
+      positions: viewports.map(viewport => viewport.scrollTop),
+      allHeadersVisible: headers.every(header => header.getBoundingClientRect().bottom <= list.getBoundingClientRect().bottom),
+      headersStayedPut: headers.every((header, index) => header.getBoundingClientRect().top === headerTops[index])
+    };
+  })()`);
+  assert.ok(split.heights[0] > split.heights[1] && split.heights[1] > split.heights[2], 'File counts determine the order of the allocated list heights.');
+  assert.equal(split.heights[2], 40, 'A complete one-file list gives its spare height to the larger lists.');
+  assert.deepEqual(split.positions, [80, 0, 0], 'Only the chosen group scrolls.');
+  assert.ok(split.allHeadersVisible && split.headersStayedPut, 'Every group heading stays visible while one list scrolls.');
+
   await fill('[data-tutorial="commit-message"]', 'Keep the staging draft');
   for (const section of ['staged', 'unstaged']) {
-    await read(`document.querySelector(${JSON.stringify(row(section, partial))}).click()`);
+    await read(`(() => {
+      const row = document.querySelector(${JSON.stringify(row(section, partial))});
+      row.focus({ preventScroll: true });
+      row.click();
+    })()`);
+    await setFileListHeight(215);
     await until(
-      () => read(`document.querySelector('.commit-file-details__revision')?.textContent.trim().toLowerCase() === '${section} changes'`),
-      `${section} file inspector`,
+      () =>
+        read(`document.querySelector('.commit-file-details__revision')?.textContent.trim().toLowerCase() === '${section} changes'
+        && Boolean(document.querySelector('.staging-change-list:not(.staging-change-list--split)'))`),
+      `${section} file inspector with a shared list at a short height`,
+    );
+    assert.ok(
+      await read(`document.activeElement === document.querySelector(${JSON.stringify(row(section, partial))})`),
+      'The focused file survives the switch.',
+    );
+    assert.ok(
+      await read(`document.querySelector(${JSON.stringify(row(section, partial))}).getAttribute('aria-current') === 'true'`),
+      'The selected file survives the switch.',
     );
     assert.equal(await read("document.querySelector('.staging-search-input').value"), 'settings/');
     assert.equal(await read("document.querySelector('[data-tutorial=commit-message]').value"), 'Keep the staging draft');
@@ -174,13 +232,8 @@ async function verifyStagingLayout() {
   await fill('.staging-search-input', 'never-matches-this-fixture');
   await until(() => read("document.querySelector('.staging-empty-search')?.textContent === 'No matching files'"), 'No search results');
   await fill('.staging-search-input', '');
-  await read(`(() => {
-    document.querySelector('[aria-label="Close file details"]').click();
-    const pane = document.querySelector('.inspector-pane');
-    pane.style.removeProperty('width');
-    pane.style.removeProperty('flex');
-    pane.querySelector('.staging-change-list').scrollTop = 320;
-  })()`);
+  await until(() => read(`document.querySelector('[data-tutorial="staged-files"] .staging-count')?.textContent === '410'`), 'Large unfiltered list');
+  await read("document.querySelector('.staging-change-list').scrollTop = 320");
   assert.ok(
     await read(`(() => {
     const viewport = document.querySelector('.staging-change-list');
@@ -190,7 +243,25 @@ async function verifyStagingLayout() {
     'The active group header stays visible while its file rows scroll.',
   );
 
-  git('restore', '--source=HEAD', '--staged', '--worktree', '--', partial, namesake, previous, renamed);
+  await read(`(() => {
+    document.querySelector('[aria-label="Close file details"]').click();
+    const pane = document.querySelector('.inspector-pane');
+    pane.style.removeProperty('width');
+    pane.style.removeProperty('flex');
+  })()`);
+  await setFileListHeight(276);
+  await until(() => read("Boolean(document.querySelector('.staging-change-list--split'))"), 'Independent lists return when height is available');
+  await read(`(() => {
+    const viewport = document.querySelector('[data-tutorial="staged-files"] .staging-section-viewport');
+    viewport.scrollTop = viewport.scrollHeight;
+  })()`);
+  await until(
+    () => read(`Boolean(document.querySelector('[data-tutorial="staged-files"] [data-staging-row="409"]'))`),
+    'Last row reachable in an independently scrolling virtual list',
+  );
+  assert.ok(await read(`document.querySelectorAll('[data-tutorial="staged-files"] .staging-file-row').length < 40`), 'Large lists mount just a row range.');
+
+  git('restore', '--source=HEAD', '--staged', '--worktree', '--', partial, namesake, previous, renamed, ...extraStaged, ...extraUnstaged);
   fs.unlinkSync(path.join(repo, deep));
   // Start the recovery scenario with the restored repository and an empty file viewer.
   const reloaded = new Promise((resolve) => parent.webContents.once('did-finish-load', resolve));
