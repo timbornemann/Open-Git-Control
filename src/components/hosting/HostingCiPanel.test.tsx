@@ -149,10 +149,160 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   host.remove();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
 describe('hosting CI workspace', () => {
+  it('keeps older runs and their continuation when a poll shifts the first page', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const active = runs[1];
+    const displaced = runs[0];
+    const older = { ...displaced, id: '90', name: 'Older' };
+    const arriving = { ...displaced, id: '110', name: 'New run' };
+    const finished = { ...active, status: 'completed', conclusion: 'success' };
+    const more = deferred<ReturnType<typeof page<HostingRun>>>();
+    mocks.request
+      .mockResolvedValueOnce(page([active, displaced], 'second'))
+      .mockReturnValueOnce(more.promise)
+      .mockResolvedValueOnce(page([arriving, finished], 'new-second'))
+      .mockResolvedValueOnce(page([older, { ...older, id: '70', name: 'Oldest' }]));
+    await render();
+    await click(buttons('Load more')[0]);
+    await act(async () => vi.advanceTimersByTime(15000));
+    expect(mocks.request).toHaveBeenCalledTimes(2);
+    await act(async () => more.resolve(page([displaced, older], 'third')));
+    const names = () => [...host.querySelectorAll('.hosting-run__title strong')].map((node) => node.textContent);
+    expect(names()).toEqual([active.name, displaced.name, older.name]);
+    await act(async () => vi.advanceTimersByTime(15000));
+    expect(names()).toEqual([arriving.name, active.name, displaced.name, older.name]);
+    expect(host.querySelectorAll('.hosting-run')[1].textContent).toContain('Success');
+    await click(buttons('Load more')[0]);
+    expect(mocks.request).toHaveBeenLastCalledWith('runs', { repository: repository.ref, branch: 'main', cursor: 'third' });
+    expect(names()).toEqual([arriving.name, active.name, displaced.name, older.name, 'Oldest']);
+    expect(buttons('Load more')).toHaveLength(0);
+    await act(async () => vi.advanceTimersByTime(30000));
+    expect(mocks.request).toHaveBeenCalledTimes(4);
+  });
+
+  it('keeps selection and pagination when an older run finishes and is retried in place', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const finished = { ...runs[1], status: 'completed', conclusion: 'success' };
+    let reads = 0;
+    let retried = false;
+    mocks.request.mockImplementation(async (operation: string, input: { cursor?: string }) => {
+      if (operation === 'retryRun') {
+        retried = true;
+        return true;
+      }
+      if (operation !== 'runs') return page([]);
+      if (!input.cursor) return page([runs[0]], 'second');
+      return page([++reads === 1 || retried ? runs[1] : finished]);
+    });
+    await render();
+    await click(buttons('Load more')[0]);
+    await click(host.querySelectorAll('.hosting-run')[1]);
+    await act(async () => vi.advanceTimersByTime(15000));
+    expect(host.querySelector('.hosting-run[aria-pressed="true"]')?.textContent).toContain('Success');
+    expect(buttons('Retry')).toHaveLength(1);
+    expect(buttons('Load more')).toHaveLength(0);
+    await act(async () => vi.advanceTimersByTime(30000));
+    expect(reads).toBe(2);
+    await click(buttons('Retry')[0]);
+    expect(reads).toBe(3);
+    expect(buttons('Cancel')).toHaveLength(1);
+    expect(host.querySelectorAll('.hosting-run')).toHaveLength(2);
+    expect(buttons('Load more')).toHaveLength(0);
+  });
+
+  it('updates displaced run statuses without implicitly loading the next page', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    let shifted = false;
+    const arriving = { ...runs[0], id: '98', name: 'Another run' };
+    const unseen = { ...runs[0], id: '70', name: 'Not loaded yet' };
+    const finished = { ...runs[1], status: 'completed', conclusion: 'success' };
+    mocks.request.mockImplementation(async (_operation: string, input: { cursor?: string }) => {
+      if (!input.cursor) return page([runs[0]], 'second');
+      if (input.cursor === 'second') return page([shifted ? arriving : runs[1]], 'third');
+      return page([finished, unseen]);
+    });
+    await render();
+    await click(buttons('Load more')[0]);
+    shifted = true;
+    await click(buttons('Refresh')[0]);
+    await click(buttons('Refresh')[0]);
+    expect(mocks.request.mock.calls.map(([, input]) => input.cursor)).toEqual([undefined, 'second', undefined, 'second', undefined, 'second']);
+    await act(async () => vi.advanceTimersByTime(15000));
+    expect(host.querySelectorAll('.hosting-run')).toHaveLength(3);
+    expect(host.querySelectorAll('.hosting-run')[2].textContent).toContain('Success');
+    expect(host.textContent).not.toContain(unseen.name);
+    await click(buttons('Load more')[0]);
+    expect(host.querySelectorAll('.hosting-run')).toHaveLength(4);
+    expect(host.textContent).toContain(unseen.name);
+    expect(buttons('Load more')).toHaveLength(0);
+  });
+
+  it('reconciles shifted pages in provider order even when their responses arrive in reverse', async () => {
+    const records = (...ids: string[]) => ids.map((id) => ({ ...runs[0], id, name: id }));
+    const head = deferred<ReturnType<typeof page<HostingRun>>>();
+    const second = deferred<ReturnType<typeof page<HostingRun>>>();
+    mocks.request
+      .mockResolvedValueOnce(page(records('100', '99'), 'second'))
+      .mockResolvedValueOnce(page(records('98', '97'), 'third'))
+      .mockReturnValueOnce(head.promise)
+      .mockReturnValueOnce(second.promise);
+    await render();
+    await click(buttons('Load more')[0]);
+    await click(buttons('Refresh')[0]);
+    await act(async () => second.resolve(page(records('101', '100'), 'third')));
+    await act(async () => head.resolve(page(records('103', '102'), 'second')));
+    expect([...host.querySelectorAll('.hosting-run__title strong')].map((node) => node.textContent)).toEqual(['103', '102', '101', '100', '99', '98', '97']);
+
+    mocks.request.mockResolvedValueOnce(page([])).mockResolvedValueOnce(page(records('98'), 'obsolete'));
+    await click(buttons('Refresh')[0]);
+    expect(host.querySelectorAll('.hosting-run')).toHaveLength(0);
+    expect(buttons('Load more')).toHaveLength(0);
+  });
+
+  it('does not walk unloaded pages searching for an active run which disappeared', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    let shifted = false;
+    const second = { ...runs[0], id: '90' };
+    mocks.request.mockImplementation(async (_operation: string, input: { cursor?: string }) => {
+      if (!input.cursor) return page([runs[0]], 'second');
+      if (input.cursor === 'second') return page([shifted ? second : runs[1]], 'third');
+      return page([], 'fourth');
+    });
+    await render();
+    await click(buttons('Load more')[0]);
+    shifted = true;
+    await click(buttons('Refresh')[0]);
+    await act(async () => vi.advanceTimersByTime(15000));
+    await act(async () => vi.advanceTimersByTime(45000));
+    expect(mocks.request.mock.calls.map(([, input]) => input.cursor)).toEqual([undefined, 'second', undefined, 'second', undefined, 'third']);
+    expect(host.querySelectorAll('.hosting-run')).toHaveLength(3);
+    expect(buttons('Load more')).toHaveLength(1);
+  });
+
+  it('discards an old branch page and cursor after changing the filter during pagination', async () => {
+    const more = deferred<ReturnType<typeof page<HostingRun>>>();
+    mocks.request
+      .mockResolvedValueOnce(page([runs[0]], 'old-branch'))
+      .mockReturnValueOnce(more.promise)
+      .mockResolvedValueOnce(page([runs[1]]));
+    await render();
+    await click(buttons('Load more')[0]);
+    await change(host.querySelector<HTMLInputElement>('.hosting-ci-filter input')!, 'release/v2');
+    await act(async () => more.resolve(page([runs[0]], 'old-tail')));
+    expect(host.querySelectorAll('.hosting-run')).toHaveLength(1);
+    expect(host.querySelector('.hosting-run')?.textContent).toContain(runs[1].name);
+    expect(buttons('Load more')).toHaveLength(0);
+  });
+
   it('shows known event and state labels in the selected language and retains provider-specific events', async () => {
     const show = (language: 'de' | 'en') =>
       act(() =>

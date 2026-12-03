@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { Loader2, Play, RefreshCw, Workflow } from 'lucide-react';
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { hostingClient } from '@/services/hostingClient';
 import { useGitStore } from '@/contexts/AppStateContext';
 import { useI18n } from '@/i18n';
@@ -20,10 +20,12 @@ import { useHostingTask } from './useHostingTask';
 import { HostingCiRunList, HostingCiBuildStatus, isHostingRunActive } from './HostingCiRunList';
 import { HostingCiRunDetails } from './HostingCiRunDetails';
 import { HostingCiStartRun } from './HostingCiStartRun';
+import { updateRunPage, visibleRunPages, type RunHistory, type RunPage } from './hostingCiPages';
 import './hosting-ci.css';
 
 // eslint-disable-next-line no-control-regex -- strip terminal ANSI escapes before rendering text logs.
 const cleanLog = (text: string) => text.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '');
+const needsPolling = (page: RunPage) => page.items.some((run) => isHostingRunActive(run) && !page.missing?.has(run.id));
 
 export function HostingCiPanel({
   repository,
@@ -41,9 +43,15 @@ export function HostingCiPanel({
   const startId = useId();
   const [branch, setBranch] = useState(repository.defaultBranch);
   const [startOpen, setStartOpen] = useState(false);
-  const task = useHostingTask(`${hostedRepositoryKey(repository)}/${branch}`);
+  const scope = `${hostedRepositoryKey(repository)}/${branch}/${capabilities.runs}`;
+  const task = useHostingTask(scope);
   const { run: runTask } = task;
-  const [page, setPage] = useState<HostingPage<HostingRun>>({ items: [], nextCursor: null });
+  const [history, setHistory] = useState<RunHistory>({ pages: [], nextCursor: null });
+  const visiblePages = useMemo(() => visibleRunPages(history.pages), [history.pages]);
+  const runs = useMemo(() => visiblePages.flatMap((page) => page.items), [visiblePages]);
+  const { nextCursor } = history;
+  const loadedCursors = useRef<(string | null)[]>([]);
+  const latestPageRequest = useRef(new Map<string | null, symbol>());
   const [run, setRun] = useState<HostingRun | null>(null);
   const detailTask = useHostingTask(`${hostedRepositoryKey(repository)}/${run?.id ?? ''}`);
   const { run: runDetail, setError: setDetailError } = detailTask;
@@ -52,34 +60,66 @@ export function HostingCiPanel({
   const [log, setLog] = useState<HostingLog | null>(null);
   const [logJob, setLogJob] = useState<string | undefined>();
   const [status, setStatus] = useState<HostingStatus | null>(null);
-  const reload = useCallback(() => hostingClient.request('runs', { repository: repository.ref, branch: branch || undefined }), [repository, branch]);
-  const applyPage = useCallback((next: HostingPage<HostingRun>) => {
-    setPage(next);
+  const loadPages = useCallback(
+    (cursors: (string | null)[], append = false) => {
+      const request = Symbol();
+      for (const cursor of cursors) latestPageRequest.current.set(cursor, request);
+      return runTask(
+        () =>
+          Promise.allSettled(
+            cursors.map((cursor) => hostingClient.request('runs', { repository: repository.ref, branch: branch || undefined, ...(cursor && { cursor }) })),
+          ),
+        (results) => {
+          // A later page may arrive first, but page boundaries always move from the head towards the tail.
+          const current = results
+            .map((result, index) => ({ result, cursor: cursors[index] }))
+            .filter(({ cursor }) => latestPageRequest.current.get(cursor) === request);
+          for (const { cursor } of current) latestPageRequest.current.delete(cursor);
+          setHistory((previous) =>
+            current.reduce(
+              (state, { cursor, result }) => (result.status === 'fulfilled' ? updateRunPage(state, cursor, result.value, append) : state),
+              previous,
+            ),
+          );
+          for (const { result } of current) if (result.status === 'rejected') throw result.reason;
+        },
+      );
+    },
+    [repository, branch, runTask],
+  );
+  useEffect(() => {
+    loadedCursors.current = visiblePages.filter((page) => !page.retained).map((page) => page.cursor);
     setRun((selected) => {
-      const updated = next.items.find((item) => item.id === selected?.id);
-      return updated && (updated.status !== selected?.status || updated.conclusion !== selected?.conclusion) ? updated : selected;
+      if (!selected) return selected;
+      const updated = runs.find((item) => item.id === selected.id);
+      if (!updated) return null;
+      return updated.status !== selected.status || updated.conclusion !== selected.conclusion ? updated : selected;
     });
-  }, []);
+  }, [visiblePages, runs]);
   useEffect(() => {
     setRun(null);
-    setPage({ items: [], nextCursor: null });
+    loadedCursors.current = [];
+    latestPageRequest.current.clear();
+    setHistory({ pages: [], nextCursor: null });
     setStatus(null);
-  }, [branch]);
+  }, [scope]);
   const refreshCi = useCallback(() => {
     useHostingState.getState().refresh();
     setRun((selected) => (selected ? { ...selected } : null));
   }, []);
   useEffect(() => {
-    if (capabilities.runs) void runTask(reload, applyPage);
-    else void runTask(() => hostingClient.request('status', { repository: repository.ref, ref: branch || repository.defaultBranch }), setStatus);
-  }, [repository, branch, revision, capabilities.runs, reload, runTask, applyPage]);
+    if (capabilities.runs) {
+      void loadPages(loadedCursors.current.length ? loadedCursors.current : [null]);
+    } else void runTask(() => hostingClient.request('status', { repository: repository.ref, ref: branch || repository.defaultBranch }), setStatus);
+  }, [repository, branch, revision, capabilities.runs, loadPages, runTask]);
   useEffect(() => {
-    if (!page.items.some(isHostingRunActive)) return;
+    if (task.busy || !visiblePages.some(needsPolling)) return;
     const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void runTask(reload, applyPage);
+      if (document.visibilityState !== 'visible') return;
+      void loadPages(visiblePages.filter((page) => page.cursor === null || needsPolling(page)).map((page) => page.cursor));
     }, 15000);
     return () => window.clearInterval(timer);
-  }, [page, reload, runTask, applyPage]);
+  }, [visiblePages, loadPages, task.busy]);
   useEffect(() => {
     let active = true;
     setJobs({ items: [], nextCursor: null });
@@ -116,12 +156,7 @@ export function HostingCiPanel({
       );
   };
   const changeRun = (operation: 'cancelRun' | 'retryRun') => {
-    if (run)
-      void task.run(async () => {
-        await hostingClient.request(operation, { repository: repository.ref, runId: run.id });
-        useHostingState.getState().refresh();
-        return reload();
-      }, applyPage);
+    if (run) void task.run(() => hostingClient.request(operation, { repository: repository.ref, runId: run.id }), refreshCi);
   };
   return (
     <div className="hosting-ci">
@@ -129,7 +164,7 @@ export function HostingCiPanel({
         <div className="hosting-ci-toolbar__title">
           <Workflow size={17} aria-hidden="true" />
           <h2>{capabilities.runs ? t('ui.hostingCiPanel.runHistory') : t('ui.hostingCiPanel.buildStatus')}</h2>
-          {page.items.length > 0 && <span title={t('ui.hostingCiPanel.loadedRuns')}>{page.items.length.toLocaleString(locale)}</span>}
+          {runs.length > 0 && <span title={t('ui.hostingCiPanel.loadedRuns')}>{runs.length.toLocaleString(locale)}</span>}
         </div>
         <div className="hosting-ci-toolbar__actions">
           <Button icon={<RefreshCw size={14} />} disabled={task.busy} onClick={refreshCi}>
@@ -170,31 +205,23 @@ export function HostingCiPanel({
         {task.busy && <Loader2 size={14} className="spin" aria-label={t('ui.common.loading')} />}
       </div>
       {!capabilities.runs && <HostingCiBuildStatus status={status} busy={task.busy} error={task.error} />}
-      {page.items.length > 0 && <HostingCiRunList runs={page.items} selected={run?.id} onSelect={setRun} />}
-      {capabilities.runs && !page.items.length && !task.busy && !task.error && (
+      {runs.length > 0 && <HostingCiRunList runs={runs} selected={run?.id} onSelect={setRun} />}
+      {capabilities.runs && !runs.length && !task.busy && !task.error && (
         <div className="hosting-empty hosting-ci-empty">
           <Workflow size={28} aria-hidden="true" />
           <h3>{t('ui.hostingCiPanel.noRunsForThisRef')}</h3>
           <p>{t('ui.hostingCiPanel.chooseAnotherBranchOrStartANew')}</p>
         </div>
       )}
-      {task.busy && !page.items.length && (
+      {task.busy && !runs.length && (
         <p className="hosting-ci-loading" role="status">
           <Loader2 size={15} className="spin" aria-hidden="true" />
           {t('ui.hostingCiPanel.loadingRuns')}
         </p>
       )}
-      {page.nextCursor && (
+      {nextCursor && (
         <div className="hosting-ci-pagination">
-          <Button
-            disabled={task.busy}
-            onClick={() =>
-              void task.run(
-                () => hostingClient.request('runs', { repository: repository.ref, branch: branch || undefined, cursor: page.nextCursor! }),
-                (next) => setPage((previous) => ({ ...next, items: [...previous.items, ...next.items] })),
-              )
-            }
-          >
+          <Button disabled={task.busy} onClick={() => void loadPages([nextCursor], true)}>
             {t('ui.hostingCiPanel.loadMore')}
           </Button>
         </div>
