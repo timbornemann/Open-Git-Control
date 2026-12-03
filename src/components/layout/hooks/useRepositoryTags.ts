@@ -175,6 +175,7 @@ export const useRepositoryTags = ({
           setGitActionToast({
             msg: result.error || t('ui.useRepositoryTags.couldNotFindTheCommitForTag', { tagName }),
             isError: true,
+            gitError: result.success ? undefined : result.gitError,
           });
           return;
         }

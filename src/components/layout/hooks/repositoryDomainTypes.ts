@@ -1,8 +1,9 @@
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { ConfirmDialogState, InputDialogState } from '@/components/layout/layoutTypes';
 import type { AppLanguage, CatalogTranslateFn } from '@/i18n';
+import type { ToastMessage } from '@/types/git';
 
-export type GitActionToast = { msg: string; isError: boolean };
+export type GitActionToast = ToastMessage;
 
 export type RepositoryRemote = {
   name: string;

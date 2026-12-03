@@ -1,5 +1,8 @@
-import { createMessageError } from '@/i18nCore';
+import { createLanguageTranslations, createMessageError, getDocumentLanguage } from '@/i18nCore';
+import type { GitDiagnostic } from '@/shared/git/gitDiagnostic';
+import { formatGitFailureMessage } from '@/utils/gitFailure';
 import { requireElectronApi } from './electronApi';
+import { GitIpcError } from './gitIpcError';
 import type { HostingOperation, HostingOperations } from '@/shared/ipc/contracts/hosting';
 import type { RemoteTransferOperation, RemoteTransferOperations } from '@/types/remoteTransfers';
 import { queryClient } from '@/data/queryClient';
@@ -36,8 +39,13 @@ const authChanges = new Set<HostingOperation>([
 export type HostingFailureKind = 'unsupported' | 'disabled' | 'permission' | 'unavailable' | 'invalid';
 export class HostingRequestError extends Error {
   readonly kind: HostingFailureKind;
-  constructor(message: string, status?: number, code?: string) {
-    super(message);
+  constructor(
+    message: string,
+    status?: number,
+    code?: string,
+    readonly gitError?: GitDiagnostic,
+  ) {
+    super(gitError ? formatGitFailureMessage(gitError, createLanguageTranslations(getDocumentLanguage()).t, message) : message);
     this.kind =
       status === 501 || status === 405
         ? 'unsupported'
@@ -75,7 +83,8 @@ export const hostingClient = {
     const request = async () => {
       const result = await requireElectronApi().hosting.hostingRequest(operation, input);
       if (generation !== (sessions.get(connectionId) ?? 0)) throw createMessageError('ui.failures.accountChanged');
-      if (!result.success) throw new HostingRequestError(result.error, (result as { status?: number }).status, (result as { code?: string }).code);
+      if (!result.success)
+        throw new HostingRequestError(result.error, (result as { status?: number }).status, (result as { code?: string }).code, result.gitError);
       return result.data;
     };
     // A cache-only URL lookup can be a miss just before the online catalog is
@@ -107,7 +116,7 @@ export const hostingClient = {
 export const transferClient = {
   async request<K extends RemoteTransferOperation>(operation: K, input: RemoteTransferOperations[K]['input']): Promise<RemoteTransferOperations[K]['output']> {
     const result = await requireElectronApi().transfers.remoteTransferRequest(operation, input);
-    if (!result.success) throw new Error(result.error);
+    if (!result.success) throw new GitIpcError(result);
     return result.data;
   },
 };

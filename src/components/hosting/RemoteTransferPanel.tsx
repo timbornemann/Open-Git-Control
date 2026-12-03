@@ -58,7 +58,7 @@ export function RemoteTransferPanel({
           switchToDefault={switchPullToDefault}
         />
       )}
-      {state.error && <GitFailureMessage message={state.error} context={transferFailureContext(state)} detailsOnly={reviewingPull} />}
+      {state.error && <GitFailureMessage message={state.error} gitError={state.gitError} context={transferFailureContext(state)} detailsOnly={reviewingPull} />}
       <Button className="transfer-configuration" variant="ghost" icon={<Settings2 size={13} aria-hidden="true" />} onClick={openConfiguration}>
         {t('ui.remoteTransferPanel.openRemoteConfiguration')}
       </Button>

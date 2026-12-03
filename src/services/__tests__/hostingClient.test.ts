@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hostingClient, HostingRequestError, transferClient } from '../hostingClient';
 import { queryClient } from '@/data/queryClient';
+import { createLanguageTranslations } from '@/i18nCore';
 
 const hostingRequest = vi.fn();
 const remoteTransferRequest = vi.fn();
@@ -149,6 +150,18 @@ describe('hosting client identity and lifecycle', () => {
     hostingRequest.mockResolvedValue({ success: false, error: 'specific failure', status });
     await expect(hostingClient.request('capabilities', { connectionId: `error-${status}` })).rejects.toMatchObject({ message: 'specific failure', kind });
     expect(new HostingRequestError('test', status as number | undefined)).toBeInstanceOf(Error);
+  });
+  it('preserves local Git failures from hosting operations and displays the diagnostic in the renderer language', async () => {
+    const gitError = { kind: 'identity', output: 'fatal: sample', exitCode: 128 };
+    const { t } = createLanguageTranslations('de');
+    vi.stubGlobal('document', { documentElement: { lang: 'de' } });
+    hostingRequest.mockResolvedValueOnce({ success: false, error: 'unrelated preformatted text', gitError });
+    await expect(
+      hostingClient.request('releaseContext', { repository: repository('typed-hosting'), repoPath: '/repo', remoteName: 'origin', target: 'main' }),
+    ).rejects.toMatchObject({
+      message: [t('utils.gitFailure.identity'), t('utils.gitFailure.exitCode', { code: 128 }), t('utils.gitFailure.outputLabel') + ' fatal: sample'].join('\n'),
+      gitError,
+    });
   });
   it('delegates typed transfers and exposes failures', async () => {
     remoteTransferRequest.mockResolvedValueOnce({ success: true, data: { output: 'done' } }).mockResolvedValueOnce({ success: false, error: 'rejected' });

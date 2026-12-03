@@ -1,7 +1,17 @@
 import type { CatalogTranslateFn } from '@/i18n';
+import type { GitDiagnostic } from '@/shared/git/gitDiagnostic';
+import { redactGitCredentials } from '@/shared/git/redaction';
+import { formatGitFailureMessage } from '@/utils/gitFailure';
 import type { validateGithubReleaseInput } from '@/utils/githubReleaseValidation';
 
 type ReleaseValidation = ReturnType<typeof validateGithubReleaseInput>;
+
+/** Once the push succeeds, a failed release still leaves commits on the remote. */
+export function formatReleaseGitFailure(gitError: GitDiagnostic, t: CatalogTranslateFn, message: string | undefined, code: unknown): string {
+  if (code !== 'RELEASE_PUSHED_UNCONFIRMED') return formatGitFailureMessage(gitError, t, message);
+  if (gitError.kind === 'unknown' && !gitError.output && gitError.exitCode === null && message) return redactGitCredentials(message);
+  return t('native.github.release.pushedUnconfirmed', { message: formatGitFailureMessage(gitError, t) });
+}
 
 export const getReleaseValidationErrorMessage = (validation: ReleaseValidation, t: (key: string) => string): string | null => {
   if (validation.valid) return null;

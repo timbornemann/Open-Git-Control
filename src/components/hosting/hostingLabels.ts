@@ -1,5 +1,21 @@
 import type { CatalogTranslateFn } from '@/i18n';
 import type { HostingCapabilities, HostingProvider } from '@/types/hostingDtos';
+import type { GitPushBatchDto } from '@/types/remoteTransfers';
+
+export function pushBatchMessageKey(batch: GitPushBatchDto) {
+  switch (batch.state) {
+    case 'success':
+      return batch.targets.length > 0 && batch.targets.every((target) => target.status === 'up-to-date')
+        ? 'ui.remoteTransferCoordinator.allSelectedPushTargetsAreAlreadyUp'
+        : 'ui.remoteTransferCoordinator.pushCompleted';
+    case 'cancelled':
+      return 'ui.remoteTransferCoordinator.pushCancelled';
+    case 'partial':
+      return 'ui.remoteTransferCoordinator.pushPartiallyCompletedSomeTargetsWereNot';
+    case 'failed':
+      return 'ui.remoteTransferCoordinator.pushFailed';
+  }
+}
 
 const ciLabels: Record<HostingProvider, string> = {
   github: 'GitHub Actions',

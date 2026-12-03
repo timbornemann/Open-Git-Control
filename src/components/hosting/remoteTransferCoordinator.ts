@@ -2,6 +2,7 @@ import { localizeError } from '@/shared/utilityMessages';
 import type { CatalogTranslateFn } from '@/i18n';
 import { addSecretScanFindingPaths } from '@/services/repositorySecretScanAllowlistClient';
 import { transferClient } from '@/services/hostingClient';
+import { GitIpcError } from '@/services/gitIpcError';
 import { gitClient } from '@/services/gitClient';
 import { createRemoteSelectionSnapshot, rememberRemoteTransferSelection, resolveRemoteTransferSelection } from '@/utils/remoteTransferSelection';
 import type { GitPullRecoveryDto, RemoteSelectionMode, RemoteTransferAction, RemoteTransferOperations } from '@/types/remoteTransfers';
@@ -11,6 +12,7 @@ import { syncRemoteTags } from './syncRemoteTags';
 import { notifyRemoteSyncSuccess } from '@/data/remoteSyncEvents';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
 import { isMissingRemoteBranchError } from '@/shared/git/pullErrors';
+import { pushBatchMessageKey } from './hostingLabels';
 
 export interface RemoteTransferContext {
   repoPath: string | null;
@@ -40,7 +42,7 @@ export class RemoteTransferCoordinator {
     return useRemoteTransferState.getState();
   }
   private set(update: Partial<RemoteTransferState>) {
-    useRemoteTransferState.setState(update);
+    useRemoteTransferState.setState('error' in update ? { gitError: undefined, ...update } : update);
   }
   private assertContext(generation: number) {
     if (generation !== this.generation || this.context !== remoteTransferContextKey(this.environment.getContext()))
@@ -66,6 +68,7 @@ export class RemoteTransferCoordinator {
         cancelling: false,
         resultVisible: !this.cancelled && Boolean(this.state.pullRecovery),
         error,
+        gitError: !this.cancelled && reason instanceof GitIpcError ? reason.gitError : undefined,
       });
       this.environment.toast(error, !this.cancelled);
     }
@@ -211,7 +214,8 @@ export class RemoteTransferCoordinator {
       if (generation === this.generation && this.context === remoteTransferContextKey(this.environment.getContext())) {
         if (!this.cancelled) {
           this.set({ failedPull: input, pullRecovery: null });
-          if (isMissingRemoteBranchError(error instanceof Error ? error.message : String(error))) await this.inspectFailedPull();
+          const diagnostic = (error instanceof GitIpcError && error.gitError) || (error instanceof Error ? error.message : String(error));
+          if (isMissingRemoteBranchError(diagnostic)) await this.inspectFailedPull();
         }
         this.environment.refresh();
       }
@@ -224,7 +228,7 @@ export class RemoteTransferCoordinator {
     const progressId = crypto.randomUUID();
     this.set({ transferStage: 'scanning', scanProgressId: progressId });
     const result = await this.scoped(() => gitClient.scanPushSecrets({ repoPath: intent.repoPath, pushArgs: plan.secretScanArgs, progressId }));
-    if (!result.success) throw new Error(result.error);
+    if (!result.success) throw new GitIpcError(result);
     this.set({ scan: result.data });
   }
   private async preparePush() {
@@ -328,16 +332,7 @@ export class RemoteTransferCoordinator {
     if (generation !== this.generation || this.context !== remoteTransferContextKey(this.environment.getContext())) return;
     this.set({ batch: next, busy: false, cancelling: false, resultVisible: false, phase: next.state === 'success' ? 'idle' : 'result' });
     this.environment.refresh();
-    const message =
-      next.state === 'success'
-        ? next.targets.length > 0 && next.targets.every((target) => target.status === 'up-to-date')
-          ? this.environment.t('ui.remoteTransferCoordinator.allSelectedPushTargetsAreAlreadyUp')
-          : this.environment.t('ui.remoteTransferCoordinator.pushCompleted')
-        : next.state === 'cancelled'
-          ? this.environment.t('ui.remoteTransferCoordinator.pushCancelled')
-          : next.state === 'partial'
-            ? this.environment.t('ui.remoteTransferCoordinator.pushPartiallyCompletedSomeTargetsWereNot')
-            : this.environment.t('ui.remoteTransferCoordinator.pushFailed');
+    const message = this.environment.t(pushBatchMessageKey(next));
     this.environment.toast(message, next.state === 'failed' || next.state === 'partial');
   }
   async retryPush() {
@@ -365,7 +360,7 @@ export class RemoteTransferCoordinator {
     const input = this.state.failedPull;
     const target = this.state.pullRecovery?.defaultBranch;
     if (this.state.busy || !input || !target) return;
-    const originalError = this.state.error;
+    const { error: originalError, gitError } = this.state;
     this.cancelled = false;
     this.set({ busy: true, phase: 'running', transferStage: 'transferring', error: '' });
     const generation = this.generation;
@@ -386,7 +381,7 @@ export class RemoteTransferCoordinator {
       this.set({ busy: false, phase: 'result', resultVisible: false });
       const switched = await changeBranch(input.repoPath, input.remote, recovery.defaultBranch);
       if (!switched && generation === this.generation && this.context === remoteTransferContextKey(this.environment.getContext()))
-        this.set({ resultVisible: true, error: originalError });
+        this.set({ resultVisible: true, error: originalError, gitError });
     });
   }
   private finish(message: string) {

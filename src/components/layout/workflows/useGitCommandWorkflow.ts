@@ -2,6 +2,9 @@ import { localizeError } from '@/shared/utilityMessages';
 import { useCallback, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { AppSettingsDto } from '@/types/appDtos';
 import type { GitCommandNameDto } from '@/types/gitDtos';
+import type { IpcErrorResult } from '@/types/ipc';
+import type { ToastMessage } from '@/types/git';
+import { gitErrorToast } from '@/utils/gitErrorToast';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
 import { appClient } from '@/services/appClient';
@@ -19,8 +22,6 @@ import { awaitPullTransfer, pullIntentFromArguments } from '@/components/hosting
 import { executeGuidedBranchChange, guidedBranchTarget } from './executeGuidedBranchChange';
 import { prepareForcePushCommand } from './prepareForcePushCommand';
 
-type Toast = { msg: string; isError: boolean };
-
 const needsCommitIdentity = (args: string[]) => args[0] === 'commit' || (args[0] === 'mergeIntoBranch' && ['default', 'noFf'].includes(args[3]));
 const matchesExpectedRepository = (repo: string, options?: RunGitCommandOptions) => !options?.expectedRepoPath || repo === options.expectedRepoPath;
 
@@ -36,7 +37,7 @@ type Params = {
   onUpdateSettings: (partial: Partial<AppSettingsDto>) => Promise<void>;
   triggerRefresh: () => void;
   setConfirmDialog: Dispatch<SetStateAction<ConfirmDialogState | null>>;
-  setGitActionToast: (toast: Toast) => void;
+  setGitActionToast: (toast: ToastMessage) => void;
   setConflictResolverPath: (path: string) => void;
 };
 
@@ -139,11 +140,9 @@ export const useGitCommandWorkflow = ({
       }
       // This central recovery path deliberately routes every known Git failure.
       // eslint-disable-next-line complexity
-      const recoverFromGitCommandFailure = async (failureMessage: unknown, fallbackErrorMessage?: string): Promise<boolean> => {
-        const errorMessage =
-          typeof failureMessage === 'string' && failureMessage.trim()
-            ? failureMessage
-            : fallbackErrorMessage || t('generated.components.layout.workflows.usegitcommandworkflow.error_while_running_git_69219c3a');
+      const recoverFromGitCommandFailure = async (failure: IpcErrorResult): Promise<boolean> => {
+        const { error, gitError } = failure;
+        const errorMessage = gitError?.output ?? (error || t('generated.components.layout.workflows.usegitcommandworkflow.error_while_running_git_69219c3a'));
 
         if (command === 'push' && isNoLocalCommitPushError(errorMessage)) {
           if (options?.skipAutoInitialCommitOnPushFailure) {
@@ -253,7 +252,7 @@ export const useGitCommandWorkflow = ({
           });
           return false;
         }
-        if (await maybeRecoverRemoteSetup({ command, options, failureMessage: errorMessage })) {
+        if (await maybeRecoverRemoteSetup({ command, options, failureMessage: errorMessage, gitError })) {
           return false;
         }
         if (!isStillActiveRepo()) return false;
@@ -261,15 +260,16 @@ export const useGitCommandWorkflow = ({
           return false;
         }
 
-        const mergeInProgress = isMergeInProgressError(errorMessage);
-        const cherryPickInProgress = isCherryPickInProgressError(errorMessage);
+        const diagnostic = gitError ?? errorMessage;
+        const mergeInProgress = isMergeInProgressError(diagnostic);
+        const cherryPickInProgress = isCherryPickInProgressError(diagnostic);
         if (!isStillActiveRepo()) return false;
         triggerRefresh();
         try {
           const statusAfter = await gitClient.runGitCommandForRepo(repoAtStart, 'statusPorcelain');
           if (!isStillActiveRepo()) return false;
           const porcelain = statusAfter.success && typeof statusAfter.data === 'string' ? statusAfter.data : null;
-          const conflictPath = resolveConflictPathAfterGitFailure(porcelain, errorMessage);
+          const conflictPath = resolveConflictPathAfterGitFailure(porcelain, diagnostic);
           if (conflictPath) {
             workspace.setActiveTab('repo');
             setConflictResolverPath(conflictPath);
@@ -306,7 +306,7 @@ export const useGitCommandWorkflow = ({
           return false;
         }
 
-        setGitActionToast({ msg: errorMessage, isError: true });
+        setGitActionToast(gitErrorToast(failure, t('generated.components.layout.workflows.usegitcommandworkflow.error_while_running_git_69219c3a')));
         return false;
       };
 
@@ -378,13 +378,10 @@ export const useGitCommandWorkflow = ({
           triggerRefresh();
           return true;
         }
-        return recoverFromGitCommandFailure(r.error, t('generated.components.layout.workflows.usegitcommandworkflow.error_while_running_git_69219c3a'));
+        return recoverFromGitCommandFailure(r);
       } catch (e: any) {
         if (!isStillActiveRepo()) return false;
-        return recoverFromGitCommandFailure(
-          e?.message,
-          e?.message ? localizeError(e, t) : t('generated.components.layout.workflows.usegitcommandworkflow.error_while_running_git_69219c3a'),
-        );
+        return recoverFromGitCommandFailure({ success: false, error: e?.message ? localizeError(e, t) : '' });
       } finally {
         // Always clear the run lock (refs + UI state). Previously only React state was
         // reset here, which left isGitActionRunningRef/activeGitWorkflowRunRef stuck and

@@ -4,6 +4,7 @@ import type { AppSettingsDto } from '@/types/appDtos';
 import type { ToastMessage } from '@/types/git';
 import { useI18n } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
+import { gitErrorToast } from '@/utils/gitErrorToast';
 import { addSecretScanFindingPaths } from '@/services/repositorySecretScanAllowlistClient';
 import { SECRET_SCAN_ALLOWLIST_PATH } from '@/types/repositorySecretScanAllowlist';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
@@ -113,7 +114,7 @@ export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChang
         await refresh();
       } else {
         if (isCurrentOperation()) {
-          setToast({ msg: r.error || t('generated.components.staging_area.usecommitform.commit_failed_5c16676c'), isError: true });
+          setToast(gitErrorToast(r, t('generated.components.staging_area.usecommitform.commit_failed_5c16676c')));
         }
       }
     } catch (e: any) {
@@ -180,10 +181,7 @@ export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChang
       const scan = await gitClient.scanCommitSecrets({ repoPath: repoAtStart });
       if (!isCurrentScan()) return;
       if (!scan.success) {
-        setToast({
-          msg: scan.error || t('ui.useCommitForm.theSecretScanBeforeTheCommitFailed'),
-          isError: true,
-        });
+        setToast(gitErrorToast(scan, t('ui.useCommitForm.theSecretScanBeforeTheCommitFailed')));
         return;
       }
 

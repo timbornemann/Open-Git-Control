@@ -1,6 +1,8 @@
 import { useCallback, useRef } from 'react';
 import type { CatalogTranslateFn } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
+import { gitErrorToast } from '@/utils/gitErrorToast';
+import { GitIpcError } from '@/services/gitIpcError';
 import type { ToastMessage } from '@/types/git';
 import type { FileEntry } from '@/utils/gitParsing';
 import type { FileSection } from './types';
@@ -31,11 +33,11 @@ export const useIgnoreRule = ({ repoPath, setToast, t, onRepoChanged, refresh }:
       try {
         const removesStagedAddition = section === 'staged' && entry.x === 'A';
         const head = removesStagedAddition ? await gitClient.getRepositoryHead(repoAtStart) : null;
-        if (head && !head.success) throw new Error(head.error);
+        if (head && !head.success) throw new GitIpcError(head);
         if (activeRepoRef.current !== repoAtStart) return;
         const result = await gitClient.addIgnoreRule(normalizedPattern, repoAtStart);
         if (!result.success) {
-          setToast({ msg: result.error || t('generated.components.staging_area.usefileoperations.could_not_update_gitignore_074773f8'), isError: true });
+          setToast(gitErrorToast(result, t('generated.components.staging_area.usefileoperations.could_not_update_gitignore_074773f8')));
           return;
         }
         if (head?.success) {
@@ -44,7 +46,7 @@ export const useIgnoreRule = ({ repoPath, setToast, t, onRepoChanged, refresh }:
               ? await gitClient.runGitCommandForRepo(repoAtStart, 'rm', '--cached', '-f', '--', entry.path)
               : await gitClient.runGitCommandForRepo(repoAtStart, 'reset', 'HEAD', '--', entry.path);
           if (!unstageResult.success) {
-            throw new Error(unstageResult.error || t('generated.components.layout.cloneprogressmodal.error_7d62310f'));
+            throw new GitIpcError(unstageResult, t('generated.components.layout.cloneprogressmodal.error_7d62310f'));
           }
         }
         if (activeRepoRef.current !== repoAtStart) return;
@@ -58,7 +60,11 @@ export const useIgnoreRule = ({ repoPath, setToast, t, onRepoChanged, refresh }:
         await refresh();
       } catch (e: any) {
         if (activeRepoRef.current !== repoAtStart) return;
-        setToast({ msg: e.message || t('generated.components.staging_area.usefileoperations.could_not_update_gitignore_074773f8'), isError: true });
+        setToast({
+          msg: e.message || t('generated.components.staging_area.usefileoperations.could_not_update_gitignore_074773f8'),
+          isError: true,
+          gitError: e instanceof GitIpcError ? e.gitError : undefined,
+        });
       }
     },
     [repoPath, setToast, onRepoChanged, refresh, t],

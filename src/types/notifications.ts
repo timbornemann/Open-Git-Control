@@ -1,4 +1,5 @@
 import type { ToastMessage } from './git';
+import type { CatalogTranslateFn } from '../shared/catalogTranslation';
 
 export type GitErrorContext = {
   repoPath: string;
@@ -13,6 +14,8 @@ export type NotificationMessage = ToastMessage & {
   title?: string;
   detail?: string;
   technicalDetails?: string;
+  /** Partial transfers keep their overall result and the diagnostics for each failed target. */
+  gitErrorSummary?: { messageKey: string; details: (t: CatalogTranslateFn) => string };
   gitContext?: GitErrorContext;
   /** Presentation has already captured the operation context and its remedies. */
   errorExplained?: boolean;

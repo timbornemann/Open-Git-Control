@@ -3,6 +3,7 @@ import type { CatalogTranslateFn } from '@/i18n';
 import type { AppTabId } from '@/app/state/contracts';
 import { appClient } from '@/services/appClient';
 import { gitClient } from '@/services/gitClient';
+import { formatGitFailureMessage } from '@/utils/gitFailure';
 import { hostingClient } from '@/services/hostingClient';
 import { deriveRepoNameFromCloneSource } from '../workflows/repoWorkflowUtils';
 
@@ -46,7 +47,12 @@ export const useRepositoryCloneWorkflow = ({ onRepoCloned, setActiveTab, t }: Pa
           path = result.path;
         } else {
           const result = await gitClient.gitClone(cloneSource, targetDir, options.targetName);
-          if (!result.success) throw new Error(result.error || t('generated.components.layout.hooks.usegithubdomain.unknown_error_2e5d0f05'));
+          if (!result.success)
+            throw new Error(
+              result.gitError
+                ? formatGitFailureMessage(result.gitError, t, result.error)
+                : result.error || t('generated.components.layout.hooks.usegithubdomain.unknown_error_2e5d0f05'),
+            );
           path = result.repoPath;
         }
         setCloneFinished(true);

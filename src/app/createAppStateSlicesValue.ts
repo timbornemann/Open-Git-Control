@@ -84,7 +84,7 @@ const createRepositorySlice = (state: AppState, t: CatalogTranslateFn): Reposito
   triggerRefresh: state.triggerRefresh,
   commitRefreshTrigger: state.commitRefreshTrigger,
   triggerCommitRefresh: state.triggerCommitRefresh,
-  onToast: (message, isError) => state.setGitActionToast({ msg: message, isError }),
+  onToast: (message, isError, gitError) => state.setGitActionToast({ msg: message, isError, gitError }),
   showSecondaryHistory: state.settings.showSecondaryHistory,
   onMergeBranch: state.handleMergeBranch,
   onOpenRepoWorkspace: () => {

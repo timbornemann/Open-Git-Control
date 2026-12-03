@@ -1,11 +1,8 @@
 import { useCallback } from 'react';
 import { useOptionalRepositoryContext } from '@/contexts/AppStateContext';
 import { emitTutorialFeedback } from '@/shared/tutorial/feedback';
-
-export type AppToast = {
-  msg: string;
-  isError: boolean;
-};
+import type { ToastMessage as AppToast } from '@/types/git';
+export type { ToastMessage as AppToast } from '@/types/git';
 
 /**
  * Publishes operation feedback to the single application-wide toast viewport.
@@ -16,9 +13,10 @@ export const useAppToast = () => {
   const onToast = useOptionalRepositoryContext()?.onToast;
 
   return useCallback(
-    (message: string, isError: boolean) => {
+    (message: string, isError: boolean, gitError?: AppToast['gitError']) => {
       if (message) {
-        onToast?.(message, isError);
+        if (gitError) onToast?.(message, isError, gitError);
+        else onToast?.(message, isError);
         if (onToast) emitTutorialFeedback(message, isError);
       }
     },
@@ -31,7 +29,7 @@ export const useAppToastSetter = () => {
 
   return useCallback(
     (toast: AppToast | null) => {
-      if (toast) showToast(toast.msg, toast.isError);
+      if (toast) showToast(toast.msg, toast.isError, toast.gitError);
     },
     [showToast],
   );

@@ -114,4 +114,16 @@ describe('cross-branch merge workflow', () => {
     expect(input.workspace.setActiveTab).toHaveBeenCalledWith('repo');
     expect(current.isGitActionRunningRef.current).toBe(false);
   });
+
+  it('uses the structured diagnostic for recovery and forwards it to the error notification', async () => {
+    await render();
+    const error = 'Command failed: git merge main\nGit output: CONFLICT (content): Merge conflict in misleading.txt';
+    const gitError = { kind: 'locked', exitCode: 128, output: 'fatal: index.lock exists' } as const;
+    vi.mocked(gitClient.runGitCommandForRepo).mockImplementation(async (_repo, command) =>
+      command === 'statusPorcelain' ? { success: true, data: '' } : { success: false, error, gitError },
+    );
+    expect(await run()).toBe(false);
+    expect(input.setConflictResolverPath).not.toHaveBeenCalled();
+    expect(input.setGitActionToast).toHaveBeenCalledWith({ msg: error, isError: true, gitError });
+  });
 });

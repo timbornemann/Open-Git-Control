@@ -22,9 +22,11 @@ export const useCommitGraphWorkingTreeStatus = ({ repoPath, externalWorkingTreeS
     }
     if (!repoPath || !gitClient.isAvailable()) return;
     try {
-      const { success, data } = await gitClient.runGitCommandForRepo(repoPath, 'status', '-s');
-      if (success) {
-        setInternalWorkingTreeStatus(parseGitStatusDetailed(data || ''));
+      const result = await gitClient.runGitCommandForRepo(repoPath, 'status', '-s');
+      if (result.success) {
+        setInternalWorkingTreeStatus(parseGitStatusDetailed(result.data || ''));
+      } else if (isRepoUnavailableError(result.gitError ?? result.error)) {
+        setInternalWorkingTreeStatus(null);
       }
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error || '');

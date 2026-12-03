@@ -48,6 +48,16 @@ beforeEach(() => {
   );
 });
 describe('repository-bound Git remedies', () => {
+  it('chooses the remedy by diagnostic kind even with a conflicting translated command message', async () => {
+    const gitError = { kind: 'authentication', exitCode: 128, output: 'remote: access denied' } as const;
+    const result = prepareGitErrorNotification({ msg: 'spawn git ENOENT', isError: true, gitError, gitContext: context }, () => environment);
+    expect(result.actions?.[0].label).toBe('Sign in');
+    expect(result.technicalDetails).toContain(gitError.output);
+    expect(result.technicalDetails).not.toContain('ENOENT');
+    result.actions![0].onClick();
+    await settle();
+    expect(environment.openAccounts).toHaveBeenCalledWith(context.connectionId);
+  });
   it('opens the tool manager without installing software or running Git', async () => {
     useRemoteTransferState.setState({ phase: 'result', resultVisible: true });
     const notification = prepare('spawn git ENOENT');

@@ -1,5 +1,7 @@
 import { useCallback } from 'react';
 import type { GitCommandNameDto } from '@/types/gitDtos';
+import type { GitDiagnostic } from '@/shared/git/gitDiagnostic';
+import { gitErrorToast } from '@/utils/gitErrorToast';
 import type { CatalogTranslateFn } from '@/i18n';
 import type { ToastMessage } from '@/types/git';
 import { isCherryPickInProgressError, isMergeInProgressError, resolveConflictPathAfterGitFailure } from '@/utils/gitParsing';
@@ -26,7 +28,7 @@ export const useCommitGraphGitActions = ({
   t,
 }: UseCommitGraphGitActionsParams) => {
   const openConflictResolverFromFailure = useCallback(
-    async (message: string | undefined) => {
+    async (message: string | GitDiagnostic | undefined) => {
       try {
         if (!repoPath) return false;
         const statusAfter = await gitClient.runGitCommandForRepo(repoPath, 'statusPorcelain');
@@ -65,11 +67,12 @@ export const useCommitGraphGitActions = ({
           return;
         }
 
-        const mergeInProgress = isMergeInProgressError(result.error);
-        const cherryPickInProgress = isCherryPickInProgressError(result.error);
+        const diagnostic = result.gitError ?? result.error;
+        const mergeInProgress = isMergeInProgressError(diagnostic);
+        const cherryPickInProgress = isCherryPickInProgressError(diagnostic);
         refreshCommits();
         void refreshWorkingTreeStatus();
-        if (await openConflictResolverFromFailure(result.error)) return;
+        if (await openConflictResolverFromFailure(diagnostic)) return;
 
         if (mergeInProgress) {
           setToast({
@@ -85,7 +88,7 @@ export const useCommitGraphGitActions = ({
           });
           return;
         }
-        setToast({ msg: result.error || t('ui.useCommitGraphGitActions.unbekannterFehler'), isError: true });
+        setToast(gitErrorToast(result, t('ui.useCommitGraphGitActions.unbekannterFehler')));
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : String(error || '');
         const mergeInProgress = isMergeInProgressError(message);

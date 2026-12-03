@@ -216,13 +216,13 @@ export const useRepositoryBranches = ({
             return;
           }
 
-          if (result.error.includes(PROTECTED_BRANCH_ERROR)) {
+          if (result.gitError ? result.gitError.kind === 'protected-branch' : result.error.includes(PROTECTED_BRANCH_ERROR)) {
             setGitActionToast({ msg: protectedMessage, isError: false });
             triggerRefresh();
             return;
           }
 
-          if (isNotFullyMergedBranchDeleteError(result.error)) {
+          if (isNotFullyMergedBranchDeleteError(result.gitError?.output ?? result.error)) {
             setConfirmDialog(
               buildForceDeleteBranchDialog({
                 branchName,
@@ -243,6 +243,7 @@ export const useRepositoryBranches = ({
           setGitActionToast({
             msg: compactGitError(result.error) || t('ui.useRepositoryBranches.couldNotDeleteBranchBranchName', { branchName }),
             isError: true,
+            gitError: result.gitError,
           });
         },
       }),

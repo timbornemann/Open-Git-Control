@@ -1,6 +1,7 @@
 import { useCallback, useRef, type Dispatch, type SetStateAction } from 'react';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
+import { gitErrorToast } from '@/utils/gitErrorToast';
 import { githubClient } from '@/legacy/github/githubClient';
 import { parsePrOwnerRepoFromRemote } from '@/hooks/usePullRequests';
 import type { RepoOwnerRef } from '@/types/git';
@@ -105,10 +106,7 @@ export const usePullRequestWorkflow = ({
           const authorization = await gitClient.getRepoOriginUrl(repoAtStart);
           if (activeRepoRef.current !== repoAtStart || ownerRepoScopeRef.current !== scopeAtStart) return;
           if (!authorization.success) {
-            setGitActionToast({
-              msg: authorization.error || t('ui.usePullRequestWorkflow.theAssociatedRepositoryIsNoLongerActive'),
-              isError: true,
-            });
+            setGitActionToast(gitErrorToast(authorization, t('ui.usePullRequestWorkflow.theAssociatedRepositoryIsNoLongerActive')));
             return;
           }
           const result = await githubClient.mergePullRequest({
@@ -125,6 +123,7 @@ export const usePullRequestWorkflow = ({
                 (!result.success ? result.error : result.data.message) ||
                 t('generated.components.layout.workflows.usepullrequestworkflow.could_not_merge_pr_964a5a04'),
               isError: true,
+              ...(!result.success && result.gitError && { gitError: result.gitError }),
             });
             return;
           }
@@ -181,10 +180,7 @@ export const usePullRequestWorkflow = ({
         const remotesResult = await gitClient.runGitCommandForRepo(repoAtStart, 'remote', '-v');
         if (activeRepoRef.current !== repoAtStart || ownerRepoScopeRef.current !== scopeAtStart) return;
         if (!remotesResult.success) {
-          setGitActionToast({
-            msg: remotesResult.error || t('ui.usePullRequestWorkflow.couldNotLoadRemotes'),
-            isError: true,
-          });
+          setGitActionToast(gitErrorToast(remotesResult, t('ui.usePullRequestWorkflow.couldNotLoadRemotes')));
           return;
         }
         const matchingRemote = String(remotesResult.data || '')
@@ -212,10 +208,7 @@ export const usePullRequestWorkflow = ({
       const localBranchResult = await gitClient.runGitCommandForRepo(repoAtStart, 'branch', '--list', targetBranch);
       if (activeRepoRef.current !== repoAtStart || ownerRepoScopeRef.current !== scopeAtStart) return;
       if (!localBranchResult.success) {
-        setGitActionToast({
-          msg: localBranchResult.error || t('ui.usePullRequestWorkflow.couldNotInspectTheLocalPrBranch'),
-          isError: true,
-        });
+        setGitActionToast(gitErrorToast(localBranchResult, t('ui.usePullRequestWorkflow.couldNotInspectTheLocalPrBranch')));
         return;
       }
       const localBranchExists = String(localBranchResult.data || '')
@@ -231,19 +224,13 @@ export const usePullRequestWorkflow = ({
       const remoteResult = await gitClient.runGitCommandForRepo(repoAtStart, setRemoteArgs[0], ...setRemoteArgs.slice(1));
       if (activeRepoRef.current !== repoAtStart || ownerRepoScopeRef.current !== scopeAtStart) return;
       if (!remoteResult.success) {
-        setGitActionToast({
-          msg: remoteResult.error || t('ui.usePullRequestWorkflow.couldNotConfigureThePrUpstream'),
-          isError: true,
-        });
+        setGitActionToast(gitErrorToast(remoteResult, t('ui.usePullRequestWorkflow.couldNotConfigureThePrUpstream')));
         return;
       }
       const mergeResult = await gitClient.runGitCommandForRepo(repoAtStart, setMergeArgs[0], ...setMergeArgs.slice(1));
       if (activeRepoRef.current !== repoAtStart || ownerRepoScopeRef.current !== scopeAtStart) return;
       if (!mergeResult.success) {
-        setGitActionToast({
-          msg: mergeResult.error || t('ui.usePullRequestWorkflow.couldNotConfigureThePrUpstream'),
-          isError: true,
-        });
+        setGitActionToast(gitErrorToast(mergeResult, t('ui.usePullRequestWorkflow.couldNotConfigureThePrUpstream')));
       }
     },
     [activeRepo, githubHost, ownerRepo, ownerRepoScope, runGitCommand, setGitActionToast, t],

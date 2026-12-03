@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import type { GitJobEventDto } from '@/types/aiDtos';
 import { useI18n } from '@/i18n';
 import { useNotifications } from '@/contexts/NotificationContext';
+import { formatGitFailureMessage } from '@/utils/gitFailure';
 
 /** Legacy Git recovery transfers also use the central notification viewport. */
 export function GitTransferProgressNotification({ open, title, events }: { open: boolean; title: string | null; events: GitJobEventDto[] }) {
@@ -9,9 +10,10 @@ export function GitTransferProgressNotification({ open, title, events }: { open:
   const notifications = useNotifications();
   const id = useRef<number | null>(null);
   const heading = title || t('generated.components.layout.gittransferprogressoverlay.github_update_running_3a747d60');
-  const message =
-    events.filter((event) => event.message?.trim()).at(-1)?.message ||
-    t('generated.components.layout.gittransferprogressoverlay.waiting_for_git_progress_66cb9173');
+  const latest = events.filter((event) => event.gitError || event.message?.trim()).at(-1);
+  const message = latest?.gitError
+    ? formatGitFailureMessage(latest.gitError, t, latest.message)
+    : latest?.message || t('generated.components.layout.gittransferprogressoverlay.waiting_for_git_progress_66cb9173');
   useLayoutEffect(() => {
     if (!open) {
       if (id.current !== null) notifications.dismiss(id.current);

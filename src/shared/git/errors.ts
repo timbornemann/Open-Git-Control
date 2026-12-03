@@ -6,9 +6,10 @@ export { isRepoUnavailableError, REPO_UNAVAILABLE_ERROR_PATTERNS, REPO_UNAVAILAB
 
 export const formatGitOutput = (details: string, language: AppLanguage): string => `${utilityText(language, 'gitFailure.outputLabel')} ${details}`;
 
-const outputLabels = APP_LANGUAGES.map((language) => utilityText(language, 'gitFailure.outputLabel'));
+// Previously emitted headings must remain readable after a catalog is reworded.
+const outputLabels = new Set(['Git Output:', 'Git-Ausgabe:', ...APP_LANGUAGES.map((language) => utilityText(language, 'gitFailure.outputLabel'))]);
 
-/** Git failures can be received or copied after the app language has changed. */
+/** Read legacy or copied messages, which may have been produced in another language. */
 export function extractGitOutput(message: string): string | undefined {
   let outputStart = -1;
   for (const label of outputLabels) {

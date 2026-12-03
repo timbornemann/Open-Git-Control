@@ -1,4 +1,6 @@
 import { useI18n } from '@/i18n';
+import type { GitDiagnostic } from '@/shared/git/gitDiagnostic';
+import { formatGitFailureMessage } from '@/utils/gitFailure';
 import { errorMessage, isGitOperationAborted, requestDeferredFrame, cancelDeferredFrame, cancelDeferredRetry } from './commitGraphRequestUtils';
 import { useCachedResult } from '@/data/resourceHooks';
 import type { BranchHeadProblem } from '@/shared/ipc/branchRecovery';
@@ -62,7 +64,7 @@ export const useCommitGraphData = ({
   const [commitCount, setCommitCount] = useState(() => cachedAtMount?.commits.length || 0);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<{ message: string; gitError?: GitDiagnostic } | null>(null);
   const [headProblem, setHeadProblem] = useState<BranchHeadProblem | null>(null);
   const [hasMoreCommits, setHasMoreCommits] = useState(cachedAtMount?.hasMore ?? true);
   // A restored/worker layout can arrive while the live request is still pending.
@@ -157,8 +159,8 @@ export const useCommitGraphData = ({
         pendingScrollModeRef.current = 'reset';
       }
 
-      const handleFailure = (error: unknown) => {
-        if (isGitOperationAborted(error) && retryAttempt < 2) {
+      const handleFailure = (error: unknown, gitError?: GitDiagnostic) => {
+        if (isGitOperationAborted(gitError ?? error) && retryAttempt < 2) {
           retryScheduled = true;
           abortRetryTimeoutRef.current = window.setTimeout(
             () => {
@@ -170,8 +172,8 @@ export const useCommitGraphData = ({
           return;
         }
         const message = errorMessage(error);
-        setLoadError(message);
-        if (isRepoUnavailableError(message)) {
+        setLoadError({ message, gitError });
+        if (isRepoUnavailableError(gitError ?? message)) {
           setLayout(null);
           layoutRef.current = null;
           setCommitCount(0);
@@ -231,7 +233,7 @@ export const useCommitGraphData = ({
           commitCountRef.current = 0;
           setHasMoreCommits(false);
         } else {
-          handleFailure(result.error);
+          handleFailure(result.error, result.gitError);
         }
       } catch (e: unknown) {
         if (!isCurrent()) return;
@@ -474,7 +476,8 @@ export const useCommitGraphData = ({
     workingTreeStatus,
     loading: isInitialLoading,
     loadingMore,
-    loadError: loadError === '' ? t('ui.failures.commitsRead') : loadError,
+    loadError:
+      loadError && (loadError.gitError ? formatGitFailureMessage(loadError.gitError, t, loadError.message) : loadError.message || t('ui.failures.commitsRead')),
     headProblem,
     hasMoreCommits,
     refreshCommits,

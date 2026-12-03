@@ -64,6 +64,7 @@ export function PushTransferResults({
           <ul className="remote-transfer-results">
             {batch.targets.map((target) => {
               const failed = ['failed', 'rejected', 'unknown'].includes(target.status);
+              const failureDetails = failed ? pushFailureDetails(target, t) : '';
               const details = [
                 target.message,
                 ...(target.refResults?.map((ref) => `${ref.destinationRef} · ${hostingResultLabel(ref.status, t)}\n${ref.message}`) ?? []),
@@ -78,7 +79,12 @@ export function PushTransferResults({
                   </div>
                   <code>{redactGitCredentials(target.url)}</code>
                   {failed ? (
-                    <GitFailureMessage message={pushFailureDetails(target)} context={transferFailureContext(state, target)} />
+                    <GitFailureMessage
+                      message={failureDetails}
+                      gitError={target.gitError}
+                      technicalDetails={target.gitError ? failureDetails : undefined}
+                      context={transferFailureContext(state, target)}
+                    />
                   ) : (
                     <TechnicalDetails>{[...new Set(details.filter(Boolean))].join('\n\n')}</TechnicalDetails>
                   )}
@@ -92,7 +98,7 @@ export function PushTransferResults({
         <DialogMessage>{t('ui.pushTransferResults.useSeparateRemotesForUnsuccessfulGroupedEndpoints')}</DialogMessage>
       )}
       {scan?.pushScope?.fallbackReasons.length ? <TechnicalDetails>{scan.notes.join('\n')}</TechnicalDetails> : null}
-      {error && <GitFailureMessage message={error} context={transferFailureContext(state)} />}
+      {error && <GitFailureMessage message={error} gitError={state.gitError} context={transferFailureContext(state)} />}
       <div className="hosting-header-actions">
         <Button variant="ghost" icon={<Settings2 size={13} aria-hidden="true" />} onClick={openConfiguration}>
           {t('ui.remoteTransferPanel.openRemoteConfiguration')}

@@ -1,6 +1,8 @@
 import type { GitHubCreateReleaseParamsDto, GitHubReleaseDto, GitHubReleaseTargetDto } from '@/types/githubDtos';
 import type { IpcResult } from '@/types/ipc';
-import { getCreateReleaseErrorMessage } from './releaseWorkflowMessages';
+import type { CatalogTranslateFn } from '@/i18nCore';
+import { formatGitFailureMessage } from '@/utils/gitFailure';
+import { formatReleaseGitFailure, getCreateReleaseErrorMessage } from './releaseWorkflowMessages';
 
 export type ReleaseSubmissionInput = {
   generation: number;
@@ -21,7 +23,7 @@ type Dependencies = {
   create: (params: GitHubCreateReleaseParamsDto) => Promise<IpcResult<GitHubReleaseDto>>;
   invalidate: (repoPath: string) => void;
   refresh: () => void;
-  t: (key: string) => string;
+  t: CatalogTranslateFn;
 };
 
 const fingerprint = (input: ReleaseSubmissionInput) => JSON.stringify([input.params, input.pendingAssets]);
@@ -52,7 +54,12 @@ export function createReleaseSubmission(input: ReleaseSubmissionInput, deps: Dep
       const authorization = await deps.authorize(params.repoPath);
       if (!isCurrentDraft()) return { kind: 'stale' };
       if (!authorization.success) {
-        return { kind: 'failed', message: authorization.error || deps.t('ui.useReleaseWorkflow.theAssociatedRepositoryIsNoLongerActive') };
+        return {
+          kind: 'failed',
+          message: authorization.gitError
+            ? formatGitFailureMessage(authorization.gitError, deps.t, authorization.error)
+            : authorization.error || deps.t('ui.useReleaseWorkflow.theAssociatedRepositoryIsNoLongerActive'),
+        };
       }
 
       if (!decision) {
@@ -61,7 +68,9 @@ export function createReleaseSubmission(input: ReleaseSubmissionInput, deps: Dep
         if (!inspection.success)
           return {
             kind: 'failed',
-            message: inspection.error || deps.t('generated.components.layout.workflows.usereleaseworkflow.could_not_create_release_7ed5aef0'),
+            message: inspection.gitError
+              ? formatGitFailureMessage(inspection.gitError, deps.t, inspection.error)
+              : inspection.error || deps.t('generated.components.layout.workflows.usereleaseworkflow.could_not_create_release_7ed5aef0'),
           };
         const target = inspection.data;
         inspectionId = target.inspectionId;
@@ -79,7 +88,15 @@ export function createReleaseSubmission(input: ReleaseSubmissionInput, deps: Dep
       if (!isCurrentScope()) return { kind: 'stale' };
       // A push may have succeeded even when release creation failed.
       deps.refresh();
-      return result.success ? { kind: 'created', release: result.data } : { kind: 'failed', message: getCreateReleaseErrorMessage(result.error || '', deps.t) };
+      if (result.success) return { kind: 'created', release: result.data };
+      return {
+        kind: 'failed',
+        message: result.gitError
+          ? formatReleaseGitFailure(result.gitError, deps.t, result.error, result.code)
+          : result.code === 'RELEASE_PUSHED_UNCONFIRMED'
+            ? result.error
+            : getCreateReleaseErrorMessage(result.error || '', deps.t),
+      };
     } catch (error) {
       if (!isCurrentScope()) return { kind: 'stale' };
       return {

@@ -1,12 +1,69 @@
 import { describe, expect, it } from 'vitest';
 import { createLanguageTranslations } from '@/i18nCore';
-import { describeGitFailure, explainGitNotification, notificationCopyText } from './gitFailure';
-import { createRepoUnavailableErrorMessage, formatGitOutput } from '@/shared/git/errors';
+import { describeGitFailure, explainGitNotification, formatGitDiagnostic, notificationCopyText } from './gitFailure';
+import { createRepoUnavailableErrorMessage, formatGitOutput, isRepoUnavailableError } from '@/shared/git/errors';
+import { classifyGitDiagnostic, type GitDiagnostic } from '@/shared/git/gitDiagnostic';
+import { isGitCancellation } from './gitCancellation';
 import { isMissingRemoteBranchError } from '@/shared/git/pullErrors';
 import { parseFirstConflictPathFromGitError } from './gitParsing/conflicts';
 
 const { t: en } = createLanguageTranslations('en');
 describe('Git failure explanations', () => {
+  it('uses the transported kind and preserves the whole diagnostic when output headings change', () => {
+    const output = 'fatal: Authentication failed for https://example.test/repo\nGit-Ausgabe: fatal: index.lock\nGit Output: other detail';
+    const gitError: GitDiagnostic = { kind: classifyGitDiagnostic(output), output, exitCode: 128 };
+    const tr: typeof en = (key, variables) => (key === 'utils.gitFailure.outputLabel' ? 'Renamed heading:' : en(key, variables));
+    const original = { msg: '[REPO_UNAVAILABLE] Git operation was aborted.', isError: true, gitError };
+    const translated = explainGitNotification(original, tr);
+    expect(translated.msg).toBe(en('utils.gitFailure.authentication'));
+    expect(translated.technicalDetails).toBe('Exit code: 128\nRenamed heading: ' + output);
+    expect(isRepoUnavailableError(gitError)).toBe(false);
+    expect(isGitCancellation(gitError)).toBe(false);
+    const { t: de } = createLanguageTranslations('de');
+    const switched = explainGitNotification(translated, de);
+    expect(switched.msg).toBe(de('utils.gitFailure.authentication'));
+    expect(notificationCopyText(switched)).toContain('Exit-Code: 128\nGit-Ausgabe: ' + output);
+  });
+
+  it('can explain a process failure without output and does not infer a cause from the fallback message', () => {
+    const empty: GitDiagnostic = { kind: 'unknown', exitCode: 9, output: '' };
+    const message = { msg: 'fatal: Authentication failed', isError: true, gitError: empty };
+    expect(explainGitNotification(message, en)).toMatchObject({ msg: en('utils.gitFailure.unknown'), technicalDetails: 'Exit code: 9' });
+    const launchError = { msg: 'spawn git EACCES', isError: true, gitError: { ...empty, exitCode: null } };
+    expect(explainGitNotification(launchError, en)).toMatchObject({ msg: en('utils.gitFailure.unknown'), technicalDetails: 'spawn git EACCES' });
+    const aborted = { ...empty, kind: 'cancelled', exitCode: null } as const;
+    expect(isGitCancellation(aborted)).toBe(true);
+    expect(formatGitDiagnostic(aborted, en)).toBe('');
+    expect(explainGitNotification({ ...message, gitError: aborted }, en)).toMatchObject({ kind: 'info', isError: false });
+  });
+
+  it('keeps a partial push summary and formats each endpoint in the current language', () => {
+    const first: GitDiagnostic = { kind: 'authentication', exitCode: 128, output: 'fatal: Authentication failed' };
+    const second: GitDiagnostic = { kind: 'connection', exitCode: 1, output: 'Connection refused' };
+    const gitErrorSummary = {
+      messageKey: 'ui.remoteTransferCoordinator.pushPartiallyCompletedSomeTargetsWereNot',
+      details: (t: typeof en) => [formatGitDiagnostic(first, t), formatGitDiagnostic(second, t)].join('\n\n'),
+    };
+    const notification = explainGitNotification({ msg: 'previous presentation', isError: true, kind: 'warning', gitErrorSummary }, en);
+    expect(notification.msg).toBe(en(gitErrorSummary.messageKey));
+    expect(notification.technicalDetails).toContain('Exit code: 1\nGit Output: Connection refused');
+    const { t: de } = createLanguageTranslations('de');
+    const switched = explainGitNotification(notification, de);
+    expect(switched.msg).toBe(de(gitErrorSummary.messageKey));
+    expect(switched.msg).not.toBe(notification.msg);
+    expect(switched.technicalDetails).toContain('Exit-Code: 128\nGit-Ausgabe: fatal: Authentication failed');
+  });
+
+  it('reads conflict paths directly from Git output and uses the reported kind for a missing remote branch', () => {
+    const conflict: GitDiagnostic = {
+      kind: 'conflict',
+      exitCode: 1,
+      output: 'CONFLICT (content): Merge conflict in notes Git Output: May.md\nGit Output: other',
+    };
+    expect(parseFirstConflictPathFromGitError(conflict)).toBe('notes Git Output: May.md');
+    expect(isMissingRemoteBranchError({ ...conflict, output: "fatal: couldn't find remote ref main" })).toBe(false);
+    expect(isMissingRemoteBranchError({ ...conflict, kind: 'remote-branch-missing', output: '' })).toBe(true);
+  });
   it('classifies German diagnostic headings even after a language change', () => {
     const raw = 'Befehl fehlgeschlagen: git add "Authentication failed"\n' + formatGitOutput('custom Git error', 'de');
     expect(raw).toContain('\nGit-Ausgabe: custom Git error');

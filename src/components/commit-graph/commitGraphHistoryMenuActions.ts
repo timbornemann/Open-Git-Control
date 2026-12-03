@@ -3,6 +3,7 @@ import type { CatalogTranslateFn } from '@/i18n';
 import type { ToastMessage } from '@/types/git';
 import type { GraphLayout, GraphNode } from '@/utils/graphLayout';
 import { gitClient } from '@/services/gitClient';
+import { gitErrorToast } from '@/utils/gitErrorToast';
 import { copyTextToClipboard } from '@/utils/clipboard';
 import { isFullGitObjectId } from '@/utils/gitObjectId';
 import type { MenuAction } from './CommitContextMenu';
@@ -225,7 +226,7 @@ export const buildCommitHistoryMenuActions = ({
             refreshCommits();
             refreshWorkingTreeStatus();
             if (!result.success) {
-              setToast({ msg: result.error || t('ui.commitGraphHistoryMenuActions.interactiveRebaseFailed'), isError: true });
+              setToast(gitErrorToast(result, t('ui.commitGraphHistoryMenuActions.interactiveRebaseFailed')));
               return;
             }
 

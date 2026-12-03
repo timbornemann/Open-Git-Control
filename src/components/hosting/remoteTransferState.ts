@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { GitDiagnostic } from '@/shared/git/gitDiagnostic';
 import type {
   GitPullRecoveryDto,
   GitPushBatchDto,
@@ -35,6 +36,7 @@ export interface RemoteTransferState {
   pullRecovery: GitPullRecoveryDto | null;
   retrying: boolean;
   error: string;
+  gitError?: GitDiagnostic;
   resultVisible: boolean;
 }
 export const initialRemoteTransferState = (): RemoteTransferState => ({
@@ -55,6 +57,7 @@ export const initialRemoteTransferState = (): RemoteTransferState => ({
   pullRecovery: null,
   retrying: false,
   error: '',
+  gitError: undefined,
   resultVisible: true,
 });
 export const useRemoteTransferState = create<RemoteTransferState>(() => initialRemoteTransferState());

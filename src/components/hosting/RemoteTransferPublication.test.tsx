@@ -5,7 +5,9 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotificationProvider } from '@/contexts/NotificationContext';
 import { useToastQueue } from '@/hooks/useToastQueue';
-import { notificationCopyText } from '@/utils/gitFailure';
+import { explainGitNotification, notificationCopyText } from '@/utils/gitFailure';
+import { createLanguageTranslations } from '@/i18nCore';
+import { GitIpcError } from '@/services/gitIpcError';
 import { RemoteTransferHost } from './RemoteTransferHost';
 import { requestRemoteTransfer, useRemoteTransferDialogState } from './remoteTransferDialogState';
 import { initialRemoteTransferState, useRemoteTransferState } from './remoteTransferState';
@@ -129,6 +131,55 @@ describe('publishing planner branches through the transfer host', () => {
     expect(queue.toasts[0]).toMatchObject({ isError: false, msg: 'All selected push targets are already up to date.' });
     expect(host.querySelector('[role="dialog"]')).toBeNull();
   });
+  it('retains the IPC diagnostic when a transfer request throws', async () => {
+    const gitError = { kind: 'connection', exitCode: 128, output: 'fatal: Connection reset' } as const;
+    mocks.request.mockRejectedValue(new GitIpcError({ success: false, error: 'older command text', gitError }));
+    await render();
+    await start(mocks.repoPath);
+    expect(useRemoteTransferState.getState().gitError).toEqual(gitError);
+    expect(queue.toasts[0].gitError).toEqual(gitError);
+    const { t } = createLanguageTranslations('de');
+    const rendered = explainGitNotification(queue.toasts[0], t);
+    expect(rendered.msg).toBe(t('utils.gitFailure.connection'));
+    expect(rendered.technicalDetails).toContain(t('utils.gitFailure.outputLabel'));
+  });
+
+  it('retains both endpoint diagnostics in a failed push without assigning one global cause', async () => {
+    const request = mocks.request.getMockImplementation()!;
+    const first = { kind: 'connection', exitCode: 128, output: 'fatal: Connection reset' };
+    const second = { kind: 'authentication', exitCode: 128, output: 'remote: Permission denied' };
+    mocks.request.mockImplementation(async (operation, input) =>
+      operation !== 'executePush'
+        ? request(operation, input)
+        : {
+            id: 'batch',
+            planId: plan.id,
+            repoPath: input.repoPath,
+            sourceOid: oid,
+            state: 'failed',
+            targets: [
+              { ...target, status: 'failed', message: 'obsolete first message', gitError: first },
+              { ...target, id: 'second', remoteName: 'backup', status: 'rejected', message: 'obsolete second message', gitError: second },
+            ],
+          },
+    );
+    await render();
+    await start(mocks.repoPath);
+    const toast = queue.toasts[0];
+    expect(toast.gitError).toBeUndefined();
+    const { t: en } = createLanguageTranslations('en');
+    const { t } = createLanguageTranslations('de');
+    const initial = explainGitNotification(toast, en);
+    const rendered = explainGitNotification(initial, t);
+    expect(initial.msg).toBe(en('ui.remoteTransferCoordinator.pushFailed'));
+    expect(rendered.msg).toBe(t('ui.remoteTransferCoordinator.pushFailed'));
+    expect(rendered.msg).not.toBe(initial.msg);
+    expect(rendered.technicalDetails).toContain(first.output);
+    expect(rendered.technicalDetails).toContain(second.output);
+    expect(rendered.technicalDetails).toContain(t('utils.gitFailure.outputLabel'));
+    expect(rendered.technicalDetails).not.toContain('obsolete');
+  });
+
   it('keeps an in-flight publication when only the spelling of the active Windows path changes', async () => {
     const original = mocks.request.getMockImplementation()!;
     let finish!: (result: typeof plan) => void;

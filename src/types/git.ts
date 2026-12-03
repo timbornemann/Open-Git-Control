@@ -1,3 +1,5 @@
+import type { GitDiagnostic } from '../shared/git/gitDiagnostic';
+
 export type GitMergeMode = 'default' | 'noFf' | 'squash' | 'ffOnly';
 export type GitMergeDirection = 'intoCurrent' | 'intoSelected';
 
@@ -34,6 +36,7 @@ export type RepoOwnerRef = {
 export type ToastMessage = {
   msg: string;
   isError: boolean;
+  gitError?: GitDiagnostic;
 };
 
 export type GitFileHistoryEntryDto = {

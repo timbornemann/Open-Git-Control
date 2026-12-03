@@ -3,10 +3,11 @@ import type { AppSettingsDto } from '@/types/appDtos';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { getElectronApi } from '@/services/electronApi';
 import { gitClient } from '@/services/gitClient';
+import type { ToastMessage } from '@/types/git';
 import type { AppTabId } from '@/app/state/contracts';
 import { normalizeRepoPointer, splitRepoPath, stripGitSuffix } from './repoWorkflowUtils';
 
-type Toast = { msg: string; isError: boolean };
+type CloneResult = Awaited<ReturnType<typeof gitClient.gitClone>>;
 
 type WorkspaceBridge = {
   activeRepo: string | null;
@@ -18,7 +19,7 @@ type Params = {
   workspace: WorkspaceBridge;
   settings: Pick<AppSettingsDto, 'defaultBranch' | 'language'>;
   triggerRefresh: () => void;
-  setGitActionToast: (toast: Toast) => void;
+  setGitActionToast: (toast: ToastMessage) => void;
 };
 
 export const useBareRepoRecoveryWorkflow = ({ workspace, settings, triggerRefresh, setGitActionToast }: Params) => {
@@ -49,30 +50,28 @@ export const useBareRepoRecoveryWorkflow = ({ workspace, settings, triggerRefres
       existingOriginUrl = null;
     }
 
-    let cloneResult: { success: boolean; repoPath: string; error?: string } | null = null;
-    let lastCloneError = '';
+    let cloneResult: CloneResult | undefined;
 
     for (const candidateName of candidateNames) {
       const nextResult = await electronApi.gitClone(sourceRepoPath, parentDir, candidateName);
-      if (nextResult.success) {
-        cloneResult = nextResult;
-        break;
-      }
+      cloneResult = nextResult;
+      if (nextResult.success) break;
 
-      lastCloneError = String(nextResult.error || '').trim();
+      const lastCloneError = nextResult.gitError?.output ?? nextResult.error ?? '';
       const alreadyExists = /destination path.*already exists/i.test(lastCloneError) || /already exists and is not an empty directory/i.test(lastCloneError);
       if (!alreadyExists) {
         break;
       }
     }
 
-    if (!cloneResult) {
+    if (!cloneResult?.success) {
       workspace.setActiveTab('repo');
       setGitActionToast({
         msg:
-          lastCloneError ||
+          cloneResult?.error ||
           t('generated.components.layout.workflows.usebarereporecoveryworkflow.could_not_automatically_convert_bare_repository_into_a_w_ebc84e9d'),
         isError: true,
+        gitError: cloneResult?.gitError,
       });
       return false;
     }
@@ -118,6 +117,7 @@ export const useBareRepoRecoveryWorkflow = ({ workspace, settings, triggerRefres
                 checkoutTracked.error ||
                 t('generated.components.layout.workflows.usebarereporecoveryworkflow.working_directory_was_created_but_a_starter_branch_could_ae6fb2c4'),
               isError: true,
+              gitError: checkoutForced.gitError,
             });
             return false;
           }
@@ -138,6 +138,7 @@ export const useBareRepoRecoveryWorkflow = ({ workspace, settings, triggerRefres
             removeOriginResult.error ||
             t('generated.components.layout.workflows.usebarereporecoveryworkflow.working_directory_was_created_but_local_origin_remote_co_c12936a4'),
           isError: true,
+          gitError: removeOriginResult.gitError,
         });
         return false;
       }
@@ -150,6 +151,7 @@ export const useBareRepoRecoveryWorkflow = ({ workspace, settings, triggerRefres
             setUrlResult.error ||
             t('generated.components.layout.workflows.usebarereporecoveryworkflow.working_directory_was_created_but_origin_remote_could_no_a615df20'),
           isError: true,
+          gitError: setUrlResult.gitError,
         });
         return false;
       }

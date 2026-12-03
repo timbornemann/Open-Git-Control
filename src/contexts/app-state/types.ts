@@ -12,6 +12,7 @@ import type {
 } from '@/app/state/contracts';
 import type { GitMergeDirection, GitMergeMode } from '@/types/git';
 import type { RepositoryRunState } from '@/app/state/useRepositoryRun';
+import type { GitDiagnostic } from '@/shared/git/gitDiagnostic';
 import type { HostedRepositoryRef } from '@/types/hostingDtos';
 
 export type { CommitNavigationRequest } from '@/app/state/contracts';
@@ -50,7 +51,7 @@ export type RepositoryContextValue = RepositoryStateContract & {
   triggerRefresh: () => void;
   commitRefreshTrigger: number;
   triggerCommitRefresh: () => void;
-  onToast: (message: string, isError: boolean) => void;
+  onToast: (message: string, isError: boolean, gitError?: GitDiagnostic) => void;
   showSecondaryHistory: boolean;
   onMergeBranch: (branchName: string, mode: GitMergeMode, direction?: GitMergeDirection) => void;
   onOpenRepoWorkspace: () => void;

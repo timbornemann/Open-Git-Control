@@ -7,6 +7,7 @@ import type { GitSubmoduleInfo } from '@/types/git';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { parseGitSubmoduleStatus } from '@/utils/gitParsing';
 import { gitClient } from '@/services/gitClient';
+import { gitErrorToast } from '@/utils/gitErrorToast';
 import type { GitActionToast } from './repositoryDomainTypes';
 import type { RunGitCommandOptions } from '@/app/state/contracts';
 
@@ -46,10 +47,7 @@ export const useRepositorySubmodules = ({ activeRepo, refreshTrigger, language, 
         if (!response) return;
         if (!response.success) {
           setSubmodules([]);
-          setGitActionToast({
-            msg: response.error || t('generated.components.layout.hooks.userepositorydomain.could_not_load_submodules_a1b2c3d4'),
-            isError: true,
-          });
+          setGitActionToast(gitErrorToast(response, t('generated.components.layout.hooks.userepositorydomain.could_not_load_submodules_a1b2c3d4')));
           return;
         }
 

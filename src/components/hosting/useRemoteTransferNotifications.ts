@@ -7,8 +7,9 @@ import { normalizeRepoPathKey } from '@/utils/repoPath';
 import { useRemoteTransferState, type RemoteTransferState } from './remoteTransferState';
 import type { RemoteTransferCoordinator } from './remoteTransferCoordinator';
 import { secretScanNotification, secretScanFallbackDetail } from './secretScanNotification';
-import { pushFailureDetails, transferFailureContext } from './transferFailureContext';
+import { transferErrorNotificationFields } from './transferFailureContext';
 import { remoteTransferProgressNotification } from './remoteTransferProgressNotification';
+import { formatGitFailureMessage } from '@/utils/gitFailure';
 
 const pushOperations = new Set(['git:executePush', 'git:retryPush', 'git:planPush']);
 const notificationTitle = (current: RemoteTransferState, t: CatalogTranslateFn) =>
@@ -40,7 +41,7 @@ export function useRemoteTransferNotifications(coordinator: RemoteTransferCoordi
       matchesRepository(job.details?.repoPath) &&
       job.timestamp >= (entry.current?.progress && entry.current.intent === state.intent ? entry.current.startedAt : Date.now()),
   );
-  const progress = latest?.message?.trim() ?? '';
+  const progress = latest?.gitError ? formatGitFailureMessage(latest.gitError, t, latest.message) : (latest?.message?.trim() ?? '');
   const transferProgress = state.transferStage === 'transferring' ? latest?.details?.remoteTransfer : undefined;
   const scanProgress =
     state.transferStage === 'scanning' && state.scanProgressId
@@ -56,22 +57,12 @@ export function useRemoteTransferNotifications(coordinator: RemoteTransferCoordi
       const cancelled = batch?.state === 'cancelled' || (!isError && Boolean(current.error));
       const completed = batch?.targets.filter((target) => ['success', 'up-to-date'].includes(target.status)).length ?? 0;
       const canOpen = Boolean(batch || current.failedPull);
-      const failedTargets = current.error ? [] : (batch?.targets.filter((target) => ['failed', 'rejected', 'unknown'].includes(target.status)) ?? []);
       const notification: NotificationMessage = {
         title: notificationTitle(current, translate.current),
         msg: message,
         isError,
         kind: cancelled ? (completed ? 'warning' : 'info') : batch?.state === 'partial' ? 'warning' : isError ? 'error' : 'success',
-        ...(isError && !cancelled
-          ? {
-              gitContext: transferFailureContext(current, failedTargets.length === 1 ? failedTargets[0] : undefined),
-              technicalDetails: failedTargets.length
-                ? failedTargets.map((target) => `${target.remoteName} (${target.url})\n${pushFailureDetails(target)}`).join('\n\n')
-                : current.error !== message
-                  ? current.error || undefined
-                  : undefined,
-            }
-          : {}),
+        ...(isError && !cancelled && transferErrorNotificationFields(current, message, translate.current)),
         detail:
           [
             batch && batch.targets.length

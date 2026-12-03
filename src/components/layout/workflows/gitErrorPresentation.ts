@@ -4,6 +4,7 @@ import { ensureCommitIdentity } from '@/app/state/gitIdentityStore';
 import { useHostingState } from '@/components/hosting/hostingState';
 import { hideRemoteTransferResult } from '@/components/hosting/remoteTransferState';
 import { gitClient } from '@/services/gitClient';
+import { GitIpcError } from '@/services/gitIpcError';
 import { hostingClient, transferClient } from '@/services/hostingClient';
 import type { GitErrorContext, NotificationMessage } from '@/types/notifications';
 import { describeGitFailure, explainGitNotification } from '@/utils/gitFailure';
@@ -24,14 +25,20 @@ type EnvironmentReader = () => GitErrorEnvironment | null;
 const notificationContext = (message: NotificationMessage, repoPath: string | null): GitErrorContext | undefined =>
   message.gitContext ?? (repoPath ? { repoPath } : undefined);
 
+function notificationFailureKind(message: NotificationMessage, t: CatalogTranslateFn) {
+  if (message.gitError) return message.gitError.kind;
+  if (message.gitErrorSummary) return null;
+  return describeGitFailure(message.technicalDetails || message.msg, t, Boolean(message.gitContext))?.kind;
+}
+
 /** Every remedy retains the repository/account of the failed operation. */
 export function prepareGitErrorNotification(message: NotificationMessage, read: EnvironmentReader): NotificationMessage {
   const environment = read();
   if (!environment || message.errorExplained) return message;
   const prepared = explainGitNotification(message, environment.t);
   if (!prepared.errorExplained) return message;
-  const failure = describeGitFailure(message.technicalDetails || message.msg, environment.t, Boolean(message.gitContext))!;
-  if (failure.kind === 'cancelled') return prepared;
+  const kind = notificationFailureKind(message, environment.t);
+  if (!kind || kind === 'cancelled') return prepared;
   const context = notificationContext(message, environment.repoPath);
   const connectionId = context?.connectionId;
   const account = () => {
@@ -82,19 +89,25 @@ export function prepareGitErrorNotification(message: NotificationMessage, read: 
           if (!needsContext || current()) return work();
         })
         .catch((error: unknown) => {
-          if (current()) read()?.notify({ msg: error instanceof Error ? error.message : String(error), isError: true, gitContext: context });
+          if (current())
+            read()?.notify({
+              msg: error instanceof Error ? error.message : String(error),
+              isError: true,
+              gitError: error instanceof GitIpcError ? error.gitError : undefined,
+              gitContext: context,
+            });
         });
     };
   let action: NonNullable<NotificationMessage['actions']>[number] | undefined;
   const { t } = environment;
-  switch (failure.kind) {
+  switch (kind) {
     case 'git-missing':
     case 'lfs-missing':
       action = {
-        label: failure.kind === 'git-missing' ? t('ui.gitErrorPresentation.installGit') : t('ui.gitErrorPresentation.installGitLfs'),
+        label: kind === 'git-missing' ? t('ui.gitErrorPresentation.installGit') : t('ui.gitErrorPresentation.installGitLfs'),
         onClick: run(() => {
           hideRemoteTransferResult();
-          openSystemTools(failure.kind === 'git-missing' ? 'git' : 'git-lfs');
+          openSystemTools(kind === 'git-missing' ? 'git' : 'git-lfs');
         }, false),
       };
       break;
@@ -134,7 +147,7 @@ export function prepareGitErrorNotification(message: NotificationMessage, read: 
           onClick: run(async () => {
             const status = await gitClient.runGitCommandForRepo(context.repoPath, 'statusPorcelain');
             if (!current()) return;
-            if (!status.success) throw new Error(status.error);
+            if (!status.success) throw new GitIpcError(status);
             const path = parseFirstConflictPathFromPorcelain(String(status.data ?? ''));
             if (path) environment.openConflict(path);
             else

@@ -1,4 +1,5 @@
 import { extractGitOutput } from '../../shared/git/errors';
+import type { GitDiagnostic } from '../../shared/git/gitDiagnostic';
 import { parsePorcelainPath } from './status';
 
 const CONFLICT_PORCELAIN_CODES = new Set(['UU', 'AA', 'DD', 'AU', 'UA', 'DU', 'UD']);
@@ -30,8 +31,9 @@ export function parseFirstConflictPathFromPorcelain(statusOutput: string): strin
   return null;
 }
 
-export function parseFirstConflictPathFromGitError(errorText: string | null | undefined): string | null {
+export function parseFirstConflictPathFromGitError(errorText: string | GitDiagnostic | null | undefined): string | null {
   if (!errorText) return null;
+  if (typeof errorText !== 'string') return errorText.output.match(/Merge conflict in ([^\r\n]+)/i)?.[1].trim() || null;
   const output = extractGitOutput(errorText);
   const pattern = /Merge conflict in\s+([^\r\n]+?)(?:\s*Automatic|\s*Git Output:|$)/im;
   const match = output?.match(pattern) ?? errorText.match(pattern);
@@ -39,17 +41,22 @@ export function parseFirstConflictPathFromGitError(errorText: string | null | un
   return match[1].trim().replace(/\s+$/, '');
 }
 
-export function isMergeInProgressError(errorText: string | null | undefined): boolean {
+export function isMergeInProgressError(errorText: string | GitDiagnostic | null | undefined): boolean {
   if (!errorText) return false;
-  return MERGE_IN_PROGRESS_PATTERNS.some((pattern) => pattern.test(errorText));
+  const output = typeof errorText === 'string' ? errorText : errorText.output;
+  return MERGE_IN_PROGRESS_PATTERNS.some((pattern) => pattern.test(output));
 }
 
-export function isCherryPickInProgressError(errorText: string | null | undefined): boolean {
+export function isCherryPickInProgressError(errorText: string | GitDiagnostic | null | undefined): boolean {
   if (!errorText) return false;
-  return CHERRY_PICK_IN_PROGRESS_PATTERNS.some((pattern) => pattern.test(errorText));
+  const output = typeof errorText === 'string' ? errorText : errorText.output;
+  return CHERRY_PICK_IN_PROGRESS_PATTERNS.some((pattern) => pattern.test(output));
 }
 
-export function resolveConflictPathAfterGitFailure(porcelainData: string | null | undefined, errorText: string | null | undefined): string | null {
+export function resolveConflictPathAfterGitFailure(
+  porcelainData: string | null | undefined,
+  errorText: string | GitDiagnostic | null | undefined,
+): string | null {
   const fromPorcelain = porcelainData ? parseFirstConflictPathFromPorcelain(porcelainData) : null;
   if (fromPorcelain) return fromPorcelain;
   return parseFirstConflictPathFromGitError(errorText);

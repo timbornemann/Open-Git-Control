@@ -6,6 +6,8 @@ import type { ToastMessage } from '@/types/git';
 import { localizeError } from '@/shared/utilityMessages';
 import { useI18n } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
+import { gitErrorToast } from '@/utils/gitErrorToast';
+import type { IpcErrorResult } from '@/types/ipc';
 import type { RepositoryPathOpenActionDto } from '@/shared/ipc/contracts/git';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
 import { EMPTY_DIFF_STATS, basename, parseConflictEntries } from './utils';
@@ -202,7 +204,7 @@ export const useFileOperations = ({
       mutationInFlightRef.current = true;
       setMutationStartedAt(Date.now());
       try {
-        let failure: string | null = null;
+        let failure: IpcErrorResult | null = null;
         let changed = false;
         for (const command of commands) {
           if (!isCurrentRepoGeneration(generation, repoAtStart)) return false;
@@ -212,13 +214,13 @@ export const useFileOperations = ({
           }));
           if (!isCurrentRepoGeneration(generation, repoAtStart)) return false;
           if (!result.success) {
-            failure = result.error || t('generated.components.layout.cloneprogressmodal.error_7d62310f');
+            failure = result;
             break;
           }
           changed = true;
         }
-        const message = failure ?? msg;
-        if (message) setToast({ msg: message, isError: failure !== null });
+        if (failure) setToast(gitErrorToast(failure, t('generated.components.layout.cloneprogressmodal.error_7d62310f')));
+        else if (msg) setToast({ msg, isError: false });
         // A failed checkout can already have restored some selected files.
         // Reconcile the status once, while retaining the shared mutation lock.
         if (changed || isBatch || commands.some((command) => command[0] === 'add')) {
@@ -259,7 +261,7 @@ export const useFileOperations = ({
           .catch((error: unknown) => ({ success: false as const, error: error instanceof Error ? error.message : String(error) }));
         if (!isCurrentRepoGeneration(generation, repoAtStart)) return false;
         if (!result.success) {
-          setToast({ msg: result.error || t('generated.components.layout.cloneprogressmodal.error_7d62310f'), isError: true });
+          setToast(gitErrorToast(result, t('generated.components.layout.cloneprogressmodal.error_7d62310f')));
           await reconcileMutation(generation, repoAtStart, false);
           return false;
         }
@@ -299,7 +301,7 @@ export const useFileOperations = ({
         const statusResult = await gitClient.getRepositoryHead(repoAtStart);
         if (!isCurrentRepoGeneration(generation, repoAtStart)) return false;
         if (!statusResult.success) {
-          setToast({ msg: statusResult.error || t('generated.components.layout.cloneprogressmodal.error_7d62310f'), isError: true });
+          setToast(gitErrorToast(statusResult, t('generated.components.layout.cloneprogressmodal.error_7d62310f')));
           return false;
         }
         const isUnbornBranch = statusResult.data.kind === 'unborn';
@@ -307,7 +309,7 @@ export const useFileOperations = ({
           const resetResult = await gitClient.runGitCommandForRepo(repoAtStart, 'reset', 'HEAD');
           if (!isCurrentRepoGeneration(generation, repoAtStart)) return false;
           if (!resetResult.success) {
-            setToast({ msg: resetResult.error || t('generated.components.layout.cloneprogressmodal.error_7d62310f'), isError: true });
+            setToast(gitErrorToast(resetResult, t('generated.components.layout.cloneprogressmodal.error_7d62310f')));
             return false;
           }
           await refresh();
@@ -320,7 +322,7 @@ export const useFileOperations = ({
             : await gitClient.runGitCommandForRepo(repoAtStart, 'reset', '--', ...paths.slice(offset, offset + batchSize));
           if (!isCurrentRepoGeneration(generation, repoAtStart)) return false;
           if (!result.success) {
-            setToast({ msg: result.error || t('generated.components.layout.cloneprogressmodal.error_7d62310f'), isError: true });
+            setToast(gitErrorToast(result, t('generated.components.layout.cloneprogressmodal.error_7d62310f')));
             return false;
           }
         }
@@ -380,7 +382,10 @@ export const useFileOperations = ({
       try {
         const result = await gitClient.trackWithGitLfs(request);
         if (!isCurrentRepoGeneration(generation, request.repoPath)) return false;
-        if (!result.success) throw new Error(result.error || t('ui.useFileOperations.gitLfsConversionFailed'));
+        if (!result.success) {
+          setToast(gitErrorToast(result, t('ui.useFileOperations.gitLfsConversionFailed')));
+          return false;
+        }
         const message =
           request.staging === 'none'
             ? t('ui.useFileOperations.lfsRuleAddedStagingUnchanged')

@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import type { CatalogTranslateFn } from '@/i18n';
 import { appClient } from '@/services/appClient';
 import { gitClient } from '@/services/gitClient';
+import { formatGitFailureMessage } from '@/utils/gitFailure';
 import { deriveRepoNameFromCloneSource } from './githubCloneHelpers';
 
 type Params = {
@@ -63,7 +64,9 @@ export const useGithubCloneWorkflow = ({ onRepoCloned, setActiveTab, t }: Params
           return true;
         }
 
-        const errorMessage = result.error || t('generated.components.layout.hooks.usegithubdomain.unknown_error_2e5d0f05');
+        const errorMessage = result.gitError
+          ? formatGitFailureMessage(result.gitError, t, result.error)
+          : result.error || t('generated.components.layout.hooks.usegithubdomain.unknown_error_2e5d0f05');
         setCloneError(errorMessage);
         setCloneLog((prev) => [...prev, t('ui.useRepositoryCloneWorkflow.failureLog', { message: errorMessage })]);
         return false;

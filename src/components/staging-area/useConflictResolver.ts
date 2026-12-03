@@ -2,6 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { ToastMessage } from '@/types/git';
 import { useI18n } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
+import { gitErrorToast } from '@/utils/gitErrorToast';
+import { GitIpcError } from '@/services/gitIpcError';
 import {
   basename,
   buildConflictResolution,
@@ -90,7 +92,7 @@ export const useConflictResolver = ({
         const result = await gitClient.readRepoFile(filePath, repoPath);
         if (!isCurrentRequest()) return;
         if (!result.success || typeof result.data !== 'string') {
-          setToast({ msg: result.error || t('ui.useConflictResolver.couldNotLoadFileFilePath', { filePath }), isError: true });
+          setToast(gitErrorToast(result, t('ui.useConflictResolver.couldNotLoadFileFilePath', { filePath })));
           return;
         }
         const content = result.data;
@@ -305,7 +307,7 @@ export const useConflictResolver = ({
           const stageResult = await gitClient.runGitCommandForRepo(repoPath, 'conflictMarkResolved', targetPath);
           if (!isCurrentAction()) return;
           if (!stageResult.success)
-            throw new Error(stageResult.error || t('generated.components.staging_area.useconflictresolver.could_not_mark_file_as_resolved_f7ee9c12'));
+            throw new GitIpcError(stageResult, t('generated.components.staging_area.useconflictresolver.could_not_mark_file_as_resolved_f7ee9c12'));
         }
         setConflictEditor((prev) => (prev?.filePath === targetPath ? { ...prev, isSaving: false } : prev));
         setToast({
@@ -326,7 +328,11 @@ export const useConflictResolver = ({
           if (!prev || prev.filePath !== targetPath) return prev;
           return { ...prev, isSaving: false };
         });
-        setToast({ msg: error?.message || t('generated.components.staging_area.useconflictresolver.could_not_save_conflict_file_e9930739'), isError: true });
+        setToast({
+          msg: error?.message || t('generated.components.staging_area.useconflictresolver.could_not_save_conflict_file_e9930739'),
+          isError: true,
+          gitError: error instanceof GitIpcError ? error.gitError : undefined,
+        });
       } finally {
         if (activeConflictActionRef.current === actionId) activeConflictActionRef.current = null;
       }

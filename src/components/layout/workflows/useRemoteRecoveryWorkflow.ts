@@ -1,5 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import type { AppSettingsDto } from '@/types/appDtos';
+import type { ToastMessage } from '@/types/git';
+import type { GitDiagnostic } from '@/shared/git/gitDiagnostic';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
 import { compactGitError, isMissingRemotePushError, isPushAuthOrPermissionError } from '@/utils/gitPushRecovery';
@@ -9,8 +11,6 @@ import type { RunGitCommandOptions } from '@/components/layout/state/appStateSha
 import { useBareRepoRecoveryWorkflow } from './useBareRepoRecoveryWorkflow';
 import { useInitialCommitRecoveryWorkflow } from './useInitialCommitRecoveryWorkflow';
 import { requestRemoteTransfer } from '@/components/hosting/remoteTransferDialogState';
-
-type Toast = { msg: string; isError: boolean };
 
 type WorkspaceBridge = {
   activeRepo: string | null;
@@ -23,13 +23,14 @@ type Params = {
   settings: Pick<AppSettingsDto, 'defaultBranch' | 'language'>;
   triggerRefresh: () => void;
   setConfirmDialog: Dispatch<SetStateAction<ConfirmDialogState | null>>;
-  setGitActionToast: (toast: Toast) => void;
+  setGitActionToast: (toast: ToastMessage) => void;
 };
 
 type RemoteSetupRecoveryParams = {
   command: string;
   options?: RunGitCommandOptions;
   failureMessage: unknown;
+  gitError?: GitDiagnostic;
 };
 
 type PushWithoutOriginParams = {
@@ -61,12 +62,13 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
     language: settings.language,
   });
   const openRemoteSetupRecovery = useCallback(
-    (failureMessage: unknown) => {
+    (failureMessage: unknown, gitError?: GitDiagnostic) => {
       const repoPath = activeRepoRef.current;
       if (!repoPath) return;
       setGitActionToast({
         msg: String(failureMessage instanceof Error ? failureMessage.message : failureMessage || t('ui.failures.setupRemote')),
         isError: true,
+        gitError,
       });
       workspace.setActiveTab('repo');
       requestRemoteTransfer({ repoPath, mode: 'remotes' });
@@ -75,7 +77,7 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
   );
 
   const requestRemoteSetupRecovery = useCallback(
-    (failureMessage: unknown): boolean => {
+    (failureMessage: unknown, gitError?: GitDiagnostic): boolean => {
       const repoAtRequest = activeRepoRef.current;
       if (!repoAtRequest) return false;
       const shortError = compactGitError(failureMessage);
@@ -92,7 +94,7 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
         confirmLabel: t('generated.components.layout.workflows.useremoterecoveryworkflow.open_recovery_options_3d3a5d62'),
         onConfirm: async () => {
           if (!isStillActiveRepo(repoAtRequest)) return;
-          openRemoteSetupRecovery(failureMessage);
+          openRemoteSetupRecovery(failureMessage, gitError);
         },
       });
       return true;
@@ -101,7 +103,7 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
   );
 
   const maybeRecoverRemoteSetup = useCallback(
-    async ({ command, options, failureMessage }: RemoteSetupRecoveryParams): Promise<boolean> => {
+    async ({ command, options, failureMessage, gitError }: RemoteSetupRecoveryParams): Promise<boolean> => {
       const repoAtStart = activeRepoRef.current;
       if (!repoAtStart) return false;
       const supportsRecovery = command === 'push' || command === 'pull' || command === 'fetch';
@@ -112,7 +114,7 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
       ) {
         return false;
       }
-      return requestRemoteSetupRecovery(failureMessage);
+      return requestRemoteSetupRecovery(failureMessage, gitError);
     },
     [requestRemoteSetupRecovery],
   );

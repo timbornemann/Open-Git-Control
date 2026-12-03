@@ -2,15 +2,16 @@ import { freshRead } from '@/data/clientCache';
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
+import { gitErrorToast } from '@/utils/gitErrorToast';
+import { GitIpcError } from '@/services/gitIpcError';
+import type { ToastMessage } from '@/types/git';
 import { isWorkTreeRequiredError } from '@/utils/gitPushRecovery';
 import type { AppTabId } from '@/app/state/contracts';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
 
-type Toast = { msg: string; isError: boolean };
-
 async function isInitialBranch(repoPath: string): Promise<boolean> {
   const head = await gitClient.getRepositoryHead(repoPath);
-  if (!head.success) throw new Error(head.error);
+  if (!head.success) throw new GitIpcError(head);
   return head.data.kind === 'unborn';
 }
 
@@ -19,7 +20,7 @@ type Params = {
   recoverBareRepoForPush: () => Promise<boolean>;
   setActiveTab: (tab: AppTabId) => void;
   setConfirmDialog: Dispatch<SetStateAction<ConfirmDialogState | null>>;
-  setGitActionToast: (toast: Toast) => void;
+  setGitActionToast: (toast: ToastMessage) => void;
   language: AppLanguage;
 };
 
@@ -45,6 +46,7 @@ export const useInitialCommitRecoveryWorkflow = ({
         setGitActionToast({
           msg: error instanceof Error ? error.message : t('ui.useInitialCommitRecoveryWorkflow.couldNotCheckGitIdentity'),
           isError: true,
+          gitError: error instanceof GitIpcError ? error.gitError : undefined,
         });
         return false;
       }
@@ -62,10 +64,12 @@ export const useInitialCommitRecoveryWorkflow = ({
       if (hasChanges) {
         const addResult = await gitClient.runGitCommandForRepo(repoPath, 'add', '-A');
         if (!addResult.success) {
-          setGitActionToast({
-            msg: addResult.error || t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.could_not_stage_changes_automatically_b576daaf'),
-            isError: true,
-          });
+          setGitActionToast(
+            gitErrorToast(
+              addResult,
+              t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.could_not_stage_changes_automatically_b576daaf'),
+            ),
+          );
           return false;
         }
       }
@@ -77,13 +81,13 @@ export const useInitialCommitRecoveryWorkflow = ({
         return true;
       }
 
-      const commitError = String(commitResult.error || '');
+      const commitError = commitResult.gitError?.output ?? commitResult.error;
       if (isNothingToCommitError(commitError)) {
         const emptyCommitResult = await gitClient.runGitCommandForRepo(repoPath, 'commit', '--allow-empty', '-m', commitMessage);
         if (emptyCommitResult.success) {
           return true;
         }
-        const emptyCommitError = String(emptyCommitResult.error || '');
+        const emptyCommitError = emptyCommitResult.gitError?.output ?? emptyCommitResult.error;
         if (!options.skipBareRepoRecovery && isWorkTreeRequiredError(emptyCommitError)) {
           const recovered = await recoverBareRepoForPush();
           if (!recovered) {
@@ -91,7 +95,7 @@ export const useInitialCommitRecoveryWorkflow = ({
           }
           return ensureInitialCommitForPush({ skipBareRepoRecovery: true, expectedRepoPath: getActiveRepo() || undefined });
         }
-        if (isIdentityMissingError(String(emptyCommitResult.error || ''))) {
+        if (isIdentityMissingError(emptyCommitError)) {
           setActiveTab('repo');
           setGitActionToast({
             msg: t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.could_not_auto_prepare_push_missing_git_user_name_user_e_bb15207e'),
@@ -99,10 +103,12 @@ export const useInitialCommitRecoveryWorkflow = ({
           });
           return false;
         }
-        setGitActionToast({
-          msg: emptyCommitResult.error || t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.automatic_initial_commit_failed_04edc3ad'),
-          isError: true,
-        });
+        setGitActionToast(
+          gitErrorToast(
+            emptyCommitResult,
+            t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.automatic_initial_commit_failed_04edc3ad'),
+          ),
+        );
         return false;
       }
 
@@ -123,10 +129,9 @@ export const useInitialCommitRecoveryWorkflow = ({
         return false;
       }
 
-      setGitActionToast({
-        msg: commitResult.error || t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.automatic_initial_commit_failed_04edc3ad'),
-        isError: true,
-      });
+      setGitActionToast(
+        gitErrorToast(commitResult, t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.automatic_initial_commit_failed_04edc3ad')),
+      );
       return false;
     },
     [commitMessage, getActiveRepo, recoverBareRepoForPush, setActiveTab, setGitActionToast, t],

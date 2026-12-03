@@ -3,6 +3,7 @@ import type { RepoSortByDto, StoredRepoData } from '@/types/appDtos';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { appClient } from '@/services/appClient';
 import { gitClient } from '@/services/gitClient';
+import { gitErrorToast } from '@/utils/gitErrorToast';
 import { toRepositoryRemoteIdentity } from '@/utils/repositoryRemoteIdentity';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
 import type { AppTabId, InputDialogState } from '@/app/state/contracts';
@@ -650,10 +651,7 @@ export const useWorkspaceDomain = ({
               triggerRefresh();
               setActiveTab('repo');
             } else {
-              setGitActionToast({
-                msg: initResult.error || t('generated.components.layout.hooks.useworkspacedomain.error_during_git_init_0313550f'),
-                isError: true,
-              });
+              setGitActionToast(gitErrorToast(initResult, t('generated.components.layout.hooks.useworkspacedomain.error_during_git_init_0313550f')));
             }
           },
         });

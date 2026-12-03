@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { GitHubCreateReleaseParamsDto, GitHubReleaseDto, GitHubReleaseTargetDto } from '@/types/githubDtos';
 import type { IpcResult } from '@/types/ipc';
 import { createReleaseSubmission } from '../releaseSubmission';
+import { createLanguageTranslations, type CatalogTranslateFn } from '@/i18nCore';
 
 type Input = Parameters<typeof createReleaseSubmission>[0];
 
@@ -19,7 +20,7 @@ const target: GitHubReleaseTargetDto = {
 };
 const release: GitHubReleaseDto = { id: 8, tagName: 'v1', name: 'Release v1', draft: false, prerelease: false, htmlUrl: '', publishedAt: null };
 
-function fixture(inspection = target) {
+function fixture(inspection = target, t: CatalogTranslateFn = (key) => key) {
   const input: Input = {
     generation: 1,
     githubEpoch: 0,
@@ -34,7 +35,7 @@ function fixture(inspection = target) {
     create: vi.fn<(params: GitHubCreateReleaseParamsDto) => Promise<IpcResult<GitHubReleaseDto>>>().mockResolvedValue({ success: true, data: release }),
     invalidate: vi.fn(),
     refresh: vi.fn(),
-    t: (key: string) => key,
+    t,
   };
   return { input, current, ...deps, submission: createReleaseSubmission(input, deps) };
 }
@@ -63,6 +64,26 @@ function pausedRequest<T>() {
 }
 
 describe('GitHub release submission', () => {
+  it('keeps the successful push visible when creation fails and translates the structured cause in the renderer', async () => {
+    const { t } = createLanguageTranslations('de');
+    const app = fixture(target, t);
+    app.create.mockResolvedValue({
+      success: false,
+      code: 'RELEASE_PUSHED_UNCONFIRMED',
+      gitError: { kind: 'connection', output: 'fatal: sample', exitCode: 128 },
+      error: 'unknown old message',
+    });
+    await app.submission.start();
+    const result = await app.submission.confirmTarget('push-local');
+    expect(result).toEqual({
+      kind: 'failed',
+      message: t('native.github.release.pushedUnconfirmed', {
+        message: [t('utils.gitFailure.connection'), t('utils.gitFailure.exitCode', { code: 128 }), t('utils.gitFailure.outputLabel') + ' fatal: sample'].join(
+          '\n',
+        ),
+      }),
+    });
+  });
   it('creates a synchronized release directly with the inspected target', async () => {
     const app = fixture({ ...target, localSha: target.remoteSha, ahead: 0 });
     await expect(app.submission.start()).resolves.toEqual({ kind: 'created', release });

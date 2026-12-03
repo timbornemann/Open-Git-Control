@@ -2,6 +2,7 @@ import { isSuggestedReleaseName, suggestedReleaseName } from '@/components/relea
 import { preload, peekResource, getGithubCacheEpoch, subscribeGithubScope, invalidateResources } from '@/data/clientCache';
 import { gitMutationAffects } from '@/data/mutationEffects';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
+import { formatGitFailureMessage } from '@/utils/gitFailure';
 import type { IpcResult } from '@/types/ipc';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { GitHubCreateReleaseParamsDto, GitHubReleaseContextDto, GitHubReleaseDto, ReleaseSubmissionPhase } from '@/types/githubDtos';
@@ -302,7 +303,11 @@ export const useReleaseWorkflow = ({
         if (!isCurrentRefresh()) return;
 
         if (!result.success) {
-          setReleaseContextError(result.error || t('generated.components.layout.workflows.usereleaseworkflow.could_not_load_release_context_410f4bdf'));
+          setReleaseContextError(
+            result.gitError
+              ? formatGitFailureMessage(result.gitError, t, result.error)
+              : result.error || t('generated.components.layout.workflows.usereleaseworkflow.could_not_load_release_context_410f4bdf'),
+          );
           return;
         }
 
@@ -573,7 +578,11 @@ export const useReleaseWorkflow = ({
         const authorization = await gitClient.getRepoOriginUrl(repoPath);
         if (!isCurrentGeneration(generation, repoPath)) return;
         if (!authorization.success) {
-          setReleaseError(authorization.error || t('ui.useReleaseWorkflow.theAssociatedRepositoryIsNoLongerActive'));
+          setReleaseError(
+            authorization.gitError
+              ? formatGitFailureMessage(authorization.gitError, t, authorization.error)
+              : authorization.error || t('ui.useReleaseWorkflow.theAssociatedRepositoryIsNoLongerActive'),
+          );
           return;
         }
 

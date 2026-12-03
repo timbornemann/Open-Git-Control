@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import type { GitJobEventDto } from '@/types/aiDtos';
 import { useI18n } from '@/i18n';
+import { formatReleaseGitFailure } from '../workflows/releaseWorkflowMessages';
 import { useState } from 'react';
 import { appClient } from '@/services/appClient';
 import { ReleaseNotesContent } from '../ReleaseNotesContent';
@@ -180,14 +181,15 @@ export const SettingsJobsSection = ({
   const content = (
     <>
       {jobs.length === 0 && <p className={hintClass(variant)}>{t('generated.components.layout.settingsmaincontent.no_jobs_available_87989fb1')}</p>}
-      {jobs.map((job) =>
-        variant === 'sidebar' ? (
+      {jobs.map((job) => {
+        const message = job.gitError ? formatReleaseGitFailure(job.gitError, t, job.message, job.details?.code) : job.message;
+        return variant === 'sidebar' ? (
           <div key={job.eventId ?? `${job.id}-${job.timestamp}-${job.status}-${job.message ?? ''}`} className="ssc-job-item">
             <div className="ssc-job-header">
               <span className="ssc-job-op">{job.operation}</span>
               <StatusBadge tone={job.status === 'failed' ? 'danger' : job.status === 'done' ? 'success' : 'neutral'}>{statusLabels[job.status]}</StatusBadge>
             </div>
-            {job.message && <div className="ssc-job-msg">{job.message}</div>}
+            {message && <div className="ssc-job-msg">{message}</div>}
             <div className="ssc-job-time">{new Date(job.timestamp).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</div>
           </div>
         ) : (
@@ -196,13 +198,13 @@ export const SettingsJobsSection = ({
               <span>{job.operation}</span>
               <StatusBadge tone={job.status === 'failed' ? 'danger' : job.status === 'done' ? 'success' : 'neutral'}>{statusLabels[job.status]}</StatusBadge>
             </div>
-            {job.message && <div className="settings-job-message">{job.message}</div>}
+            {message && <div className="settings-job-message">{message}</div>}
             <div className="settings-job-time">
               {new Date(job.timestamp).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
             </div>
           </article>
-        ),
-      )}
+        );
+      })}
     </>
   );
 

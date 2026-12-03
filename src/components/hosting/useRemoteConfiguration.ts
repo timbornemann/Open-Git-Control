@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { hostingClient, transferClient } from '@/services/hostingClient';
+import { GitIpcError } from '@/services/gitIpcError';
 import { useI18n } from '@/i18n';
 import type { HostingConnection } from '@/types/hostingDtos';
 import type {
@@ -57,13 +58,16 @@ export function useRemoteConfiguration(repoPath: string | null) {
     try {
       return await request('getPullConfiguration', { repoPath });
     } catch (error) {
-      if (generation === lifecycle.current)
+      if (generation === lifecycle.current) {
+        const message = t('ui.useRemoteConfiguration.couldNotReadTheGitPullConfiguration');
         notifications?.publish({
-          msg: t('ui.useRemoteConfiguration.couldNotReadTheGitPullConfiguration'),
+          msg: message,
           isError: true,
+          ...(error instanceof GitIpcError && error.gitError && { title: message, gitError: error.gitError }),
           technicalDetails: error instanceof Error ? error.message : String(error),
           gitContext: { repoPath },
         });
+      }
       return null;
     }
   };

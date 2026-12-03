@@ -1,6 +1,11 @@
-import { useI18n } from '@/i18n';
+import { useI18n, type CatalogTranslateFn } from '@/i18n';
+import { GitIpcError } from '@/services/gitIpcError';
+import { formatGitFailureMessage } from '@/utils/gitFailure';
 import { localizeError } from '@/shared/utilityMessages';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+
+const taskErrorMessage = (error: Error | string, t: CatalogTranslateFn) =>
+  error instanceof GitIpcError && error.gitError ? formatGitFailureMessage(error.gitError, t, error.message) : localizeError(error, t);
 
 /** Each pane pins async results to the account/repository that initiated them. */
 export function useHostingTask(scope: string, onError?: (message: string) => void) {
@@ -15,7 +20,7 @@ export function useHostingTask(scope: string, onError?: (message: string) => voi
   }, [onError]);
   const setError = useCallback((message: string | Error | null) => {
     setTaskError(message);
-    if (message) errorHandler.current?.(localizeError(message, translate.current));
+    if (message) errorHandler.current?.(taskErrorMessage(message, translate.current));
   }, []);
   const lifecycle = useRef({ generation: 0, pending: 0 }).current;
   useLayoutEffect(() => {
@@ -58,5 +63,5 @@ export function useHostingTask(scope: string, onError?: (message: string) => voi
     setBusy(false);
     setError(null);
   }, [lifecycle, setError]);
-  return { busy, error: error ? localizeError(error, t) : null, run, setError, cancel };
+  return { busy, error: error ? taskErrorMessage(error, t) : null, run, setError, cancel };
 }
