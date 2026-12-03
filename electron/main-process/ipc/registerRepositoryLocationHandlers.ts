@@ -1,5 +1,5 @@
 import { handleNativeRequest } from '../handleNativeRequest';
-import { nativeErrorMessage } from '../nativeMessage';
+import { gitFailureResult } from '../gitFailureResult';
 import { NativeMessageError } from '../../../src/shared/nativeTranslation';
 import { BrowserWindow, dialog } from 'electron';
 import * as path from 'path';
@@ -10,7 +10,6 @@ import { RepositoryLocationService } from '../RepositoryLocationService';
 import { repositoryPathKey } from '../activeRepositoryAuthorization';
 import { repoJobRegistry } from '../repoJobRegistry';
 import { isAllowedAppNavigation, isDevelopmentRuntime } from '../security';
-import { redactGitSensitiveText } from '../../git/GitErrorFormatter';
 import { ensureCommitProtectionIsIdle } from '../RepositoryCommitProtection';
 
 export function registerRepositoryLocationHandlers(
@@ -47,7 +46,7 @@ export function registerRepositoryLocationHandlers(
           await relocated?.(request.repoPath).catch((error) => console.warn('[storage-maintenance] Relocation cache invalidation:', error));
         return { success: true, data: root };
       } catch (error) {
-        return { success: false, error: redactGitSensitiveText(nativeErrorMessage(error)) };
+        return gitFailureResult(error);
       }
     });
   };

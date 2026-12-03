@@ -1,3 +1,4 @@
+import { gitFailureResult } from '../../gitFailureResult';
 import { handleNativeRequest } from '../../handleNativeRequest';
 import { nativeErrorMessage, nativeMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
@@ -7,7 +8,6 @@ import type { ApplyDiffLineSelectionRequest } from '../../../../src/shared/ipc/d
 import { IpcChannel } from '../../../../src/types/ipcContract';
 import { requireActiveRepositoryPath } from '../../activeRepositoryAuthorization';
 import { ensureCommitProtectionIsIdle } from '../../RepositoryCommitProtection';
-import { redactGitSensitiveText } from '../../../git/GitErrorFormatter';
 
 export function registerDiffLineSelectionHandler(gitService: GitService) {
   const service = new DiffLineStagingService(gitService.runner);
@@ -21,12 +21,10 @@ export function registerDiffLineSelectionHandler(gitService: GitService) {
       ensureActive();
       return { success: true, data: await service.apply(request, ensureActive) };
     } catch (error) {
-      return {
-        success: false,
-        error: redactGitSensitiveText(
-          error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.diffLineSelectionHandler.applyingSelectedLinesFailed'),
-        ),
-      };
+      return gitFailureResult(
+        error,
+        error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.diffLineSelectionHandler.applyingSelectedLinesFailed'),
+      );
     }
   });
 }

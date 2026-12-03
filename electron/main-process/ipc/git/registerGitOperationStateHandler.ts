@@ -1,3 +1,4 @@
+import { gitFailureResult } from '../../gitFailureResult';
 import { handleNativeRequest } from '../../handleNativeRequest';
 import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
@@ -38,10 +39,10 @@ export const registerGitOperationStateHandler = ({ gitService, readOperation = r
       const operation = await readOperation(gitService, repoPath);
       return { success: true, data: { operation } };
     } catch (error: unknown) {
-      return {
-        success: false,
-        error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.gitOperationStateHandler.couldNotDetermineActiveGitOperation'),
-      };
+      return gitFailureResult(
+        error,
+        error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.gitOperationStateHandler.couldNotDetermineActiveGitOperation'),
+      );
     }
   });
 };

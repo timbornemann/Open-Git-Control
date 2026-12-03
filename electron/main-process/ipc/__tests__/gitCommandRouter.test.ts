@@ -1,6 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
 import { handleGitCommand } from '../gitCommandRouter';
+import { gitExitError } from '../../../git/GitProcessFailure';
 vi.mock('../../../git/GitWorkingTreePathGuard', () => ({ assertGitWorkingTreePaths: vi.fn().mockResolvedValue(undefined) }));
+
+it('preserves the redacted process diagnostic in the command result and failed job event', async () => {
+  const failure = gitExitError("fatal: Authentication failed for 'https://user:test-password@host/repo'", 128, 'git reset failed');
+  const gitService = { runCommandAtPath: vi.fn().mockRejectedValue(failure) } as any;
+  const sender = { send: vi.fn() };
+  const result = await handleGitCommand({ sender }, gitService, 'reset', ['HEAD', '--', 'file.txt'], '/repo');
+  const gitError = { kind: 'authentication', exitCode: 128, output: failure.message };
+  expect(result).toEqual({ success: false, error: failure.message, gitError });
+  expect(sender.send.mock.lastCall?.[1]).toMatchObject({ status: 'failed', message: failure.message, gitError });
+  expect(JSON.stringify([result, sender.send.mock.calls])).not.toContain('test-password');
+});
 
 describe('gitCommandRouter conflict resolution', () => {
   it('honors conflict-marker-size before staging through the IPC route', async () => {

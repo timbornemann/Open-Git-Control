@@ -1,5 +1,6 @@
+import { gitFailureResult } from '../../gitFailureResult';
 import { handleNativeRequest } from '../../handleNativeRequest';
-import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
+import { nativeMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import { beginReadRequest } from '../../readRequests';
 import type { ReadRequest } from '../../../../src/shared/cache/resource';
@@ -120,7 +121,7 @@ export function registerGitHistoryHandlers({
         const data = await commitStatsService.requestStats(normalizedHashes, priority, repoPath);
         return { success: true, data };
       } catch (error: unknown) {
-        return { success: false, error: nativeErrorMessage(error) };
+        return gitFailureResult(error);
       }
     },
   );
@@ -200,7 +201,7 @@ export function registerGitHistoryHandlers({
             : await gitService.history.getFileBlameRange(normalizedPath, normalizedCommitHash, Number(startLine), Number(lineCount), repoPath);
         return { success: true, data: parseFileBlame(raw) };
       } catch (error: unknown) {
-        return { success: false, error: nativeErrorMessage(error) };
+        return gitFailureResult(error);
       }
     },
   );
@@ -211,7 +212,7 @@ export function registerGitHistoryHandlers({
       const raw = await gitService.runCommandAtPath(repoPath, ['stash', 'list', '--format=%gd%x1f%H%x1f%gs%x00', '--max-count=200']);
       return { success: true, data: parseStashList(raw) };
     } catch (error: unknown) {
-      return { success: false, error: nativeErrorMessage(error) };
+      return gitFailureResult(error);
     }
   });
 
@@ -234,7 +235,7 @@ export function registerGitHistoryHandlers({
         const raw = await gitService.history.getFileHistory(normalizedPath, limit, commitHash, repoPath, ...(options ? [options] : []));
         return { success: true, data: parseFileHistory(raw) };
       } catch (error: unknown) {
-        return { success: false, error: nativeErrorMessage(error) };
+        return gitFailureResult(error);
       }
     },
   );
@@ -259,7 +260,7 @@ export function registerGitHistoryHandlers({
             : await gitService.history.getFileBlame(normalizedPath, commitHash, repoPath);
         return { success: true, data: parseFileBlame(raw) };
       } catch (error: unknown) {
-        return { success: false, error: nativeErrorMessage(error) };
+        return gitFailureResult(error);
       }
     },
   );
@@ -272,7 +273,7 @@ export function registerGitHistoryHandlers({
       const commits = await gitService.history.getFileTimelineData(limit, repoPath, ...(commitHash === undefined ? [] : [commitHash as string]));
       return { success: true, data: commits };
     } catch (error: unknown) {
-      return { success: false, error: nativeErrorMessage(error) };
+      return gitFailureResult(error);
     }
   });
   return resetWatches;

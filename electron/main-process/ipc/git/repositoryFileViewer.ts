@@ -1,5 +1,5 @@
+import { gitFailureResult } from '../../gitFailureResult';
 import { handleNativeRequest } from '../../handleNativeRequest';
-import { nativeErrorMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import type { GitService, RepositoryFileSource } from '../../../GitService';
 import { RepositoryFileViewerService } from '../../../git/RepositoryFileViewerService';
@@ -27,7 +27,7 @@ export function registerRepositoryFileViewerHandlers(gitService: GitService, ens
       try {
         return { success: true, data: await action(request) };
       } catch (error) {
-        return { success: false, error: nativeErrorMessage(error) };
+        return gitFailureResult(error);
       }
     });
   };

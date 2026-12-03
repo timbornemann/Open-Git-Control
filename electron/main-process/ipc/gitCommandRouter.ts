@@ -347,15 +347,17 @@ export const handleGitCommand = async (
 
     return { success: true, data };
   } catch (error: any) {
+    const failure = branchGitFailure(error);
     if (jobId && typeof commandName === 'string') {
       emitJobEvent(event.sender, {
         id: jobId,
         operation: `git:${commandName}`,
         status: 'failed',
-        message: nativeErrorMessage(error),
+        message: failure.error,
+        gitError: failure.gitError,
         timestamp: Date.now(),
       });
     }
-    return branchGitFailure(error);
+    return failure;
   }
 };

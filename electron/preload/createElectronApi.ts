@@ -18,6 +18,7 @@ import type { PreviewSnapshot, ReadRequest } from '../../src/shared/cache/resour
 import type { FileHistoryOptionsDto } from '../../src/shared/ipc/fileHistory';
 import type { IpcRenderer, IpcRendererEvent } from 'electron';
 import { IpcChannel } from '../../src/types/ipcContract';
+import type { IpcErrorResult } from '../../src/types/ipc';
 import type { ElectronAPI, ElectronFlatAPI } from '../../src/shared/ipc/contracts/electronApi';
 import type {
   AppSettingsDto,
@@ -54,8 +55,9 @@ export const createElectronApi = (ipcRenderer: PreloadIpcRenderer): ElectronAPI 
   const notifyRepoUnavailableIfNeeded = (result: unknown, command: string, repoPath: string | null): void => {
     if (!result || typeof result !== 'object') return;
 
-    const candidate = result as { success?: unknown; error?: unknown };
-    if (candidate.success !== false || typeof candidate.error !== 'string' || !isRepoUnavailableError(candidate.error) || !repoPath) return;
+    const candidate = result as Partial<IpcErrorResult>;
+    if (candidate.success !== false || typeof candidate.error !== 'string' || !repoPath) return;
+    if (candidate.gitError ? candidate.gitError.kind !== 'repository' : !isRepoUnavailableError(candidate.error)) return;
 
     const payload = { repoPath, command, error: candidate.error };
     for (const listener of preloadRepoUnavailableListeners) {

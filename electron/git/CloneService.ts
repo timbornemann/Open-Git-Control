@@ -3,13 +3,12 @@ import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { GitRunner } from './GitRunner';
-import type { GitTransferOptions } from './GitProcessTypes';
+import type { GitCloneProgressResult, GitTransferOptions } from './GitProcessTypes';
 import { assertSafeGitRemoteTransport } from './GitRemoteTransportSafety';
+import { getGitDiagnostic, redactGitSensitiveText } from './GitProcessFailure';
 
-export type CloneRepositoryResult = {
-  success: boolean;
+export type CloneRepositoryResult = GitCloneProgressResult & {
   repoPath: string;
-  error?: string;
 };
 
 export class CloneService {
@@ -104,14 +103,15 @@ export class CloneService {
       void this.gitRunner
         .cloneWithProgress(normalizedCloneUrl, repoPath, onProgress, options)
         .then((result) => {
-          resolve({
-            success: result.success,
-            repoPath,
-            error: result.error,
-          });
+          resolve({ ...result, repoPath });
         })
         .catch((error: unknown) =>
-          resolve({ success: false, repoPath, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.clone.cloneFailed') }),
+          resolve({
+            success: false,
+            repoPath,
+            error: redactGitSensitiveText(error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.clone.cloneFailed')),
+            gitError: getGitDiagnostic(error),
+          }),
         );
     });
   }

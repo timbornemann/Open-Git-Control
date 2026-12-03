@@ -1,4 +1,5 @@
 import type { AppLanguage } from '../shared/languages';
+import type { GitDiagnostic } from '../shared/git/gitDiagnostic';
 import type { SecretScanProgressDto } from './secretScan';
 import type { RemoteTransferProgressDto } from './remoteTransferProgress';
 import type { BranchChangeProgress } from '../shared/ipc/branchChange';
@@ -18,6 +19,7 @@ export interface GitJobEventDto {
   operation: string;
   status: GitJobStatus;
   message?: string;
+  gitError?: GitDiagnostic;
   progress?: number;
   details?: {
     branchChangeId?: string;

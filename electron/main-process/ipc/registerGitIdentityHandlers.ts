@@ -1,11 +1,10 @@
+import { gitFailureResult } from '../gitFailureResult';
 import { handleNativeRequest } from '../handleNativeRequest';
-import { nativeErrorMessage } from '../nativeMessage';
 import { NativeMessageError } from '../../../src/shared/nativeTranslation';
 import { BrowserWindow } from 'electron';
 import * as path from 'path';
 import type { GitService } from '../../GitService';
 import { GitIdentityService } from '../../git/GitIdentityService';
-import { redactGitSensitiveText } from '../../git/GitErrorFormatter';
 import { IpcChannel } from '../../../src/types/ipcContract';
 import type { GitIdentityRequest, SaveGitIdentityRequest } from '../../../src/shared/ipc/gitIdentity';
 import { requireActiveRepositoryPath } from '../activeRepositoryAuthorization';
@@ -41,7 +40,7 @@ export function registerGitIdentityHandlers(gitService: GitService) {
       if (generation !== repoJobRegistry.getGeneration()) throw new NativeMessageError('backend.gitIdentity.repositoryChangedWhileCheckingGitIdentity');
       return { success: true, data };
     } catch (error) {
-      return { success: false, error: redactGitSensitiveText(nativeErrorMessage(error)) };
+      return gitFailureResult(error);
     }
   });
   handleNativeRequest(IpcChannel.GitSaveIdentity, async (event, request: SaveGitIdentityRequest) => {
@@ -56,7 +55,7 @@ export function registerGitIdentityHandlers(gitService: GitService) {
       });
       return { success: true, data };
     } catch (error) {
-      return { success: false, error: redactGitSensitiveText(nativeErrorMessage(error)) };
+      return gitFailureResult(error);
     }
   });
 }

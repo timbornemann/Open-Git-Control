@@ -19,7 +19,7 @@ import { remoteUrl } from '../git/remoteTransferValidation';
 import { beginCommitProtection } from '../main-process/RepositoryCommitProtection';
 import { repoJobRegistry } from '../main-process/repoJobRegistry';
 import { emitJobEvent } from '../main-process/ipc/jobEvents';
-import { redactGitSensitiveText } from '../git/GitErrorFormatter';
+import { errorFromGitFailure, gitFailureResult } from '../main-process/gitFailureResult';
 import { hostingService, type HostingService } from './HostingService';
 import { HostingReleaseSafety } from './HostingReleaseSafety';
 import { getHostingReleaseContext } from './HostingReleaseContext';
@@ -171,7 +171,7 @@ async function clone(event: IpcMainInvokeEvent, input: HostingOperations['clone'
       input.targetName || repository.name,
       { signal: credential?.signal || lifecycle, envOverrides: credential?.envOverrides },
     );
-    if (!result.success) throw new Error(result.error || nativeMessage('backend.clone.cloneFailed'));
+    if (!result.success) throw errorFromGitFailure({ error: result.error || nativeMessage('backend.clone.cloneFailed'), gitError: result.gitError });
     lifecycle.throwIfAborted();
     if (service.generation(input.repository.connectionId) !== generation)
       throw new NativeMessageError('backend.hosting.accountChangedDuringCloneBindRepositoryAccountAgain');
@@ -294,8 +294,7 @@ export function registerHostingHandlers({ gitService, pushGuard, hostingService:
       const status = typeof (error as { status?: unknown })?.status === 'number' ? (error as { status: number }).status : undefined;
       const code = (error as { code?: unknown })?.code;
       return {
-        success: false,
-        error: redactGitSensitiveText(error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.hosting.hostingRequestFailed')),
+        ...gitFailureResult(error, error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.hosting.hostingRequestFailed')),
         ...(status ? { status } : {}),
         ...(typeof code === 'string' && /^[a-z\d_-]{1,100}$/i.test(code) ? { code } : {}),
       };

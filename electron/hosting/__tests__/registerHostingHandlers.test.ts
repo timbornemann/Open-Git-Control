@@ -8,6 +8,7 @@ import type { HostingAdapter } from '../HostingAdapter';
 import { HostingService } from '../HostingService';
 import { registerHostingHandlers } from '../registerHostingHandlers';
 import { RemotePreferencesStore } from '../../git/RemotePreferencesStore';
+import { gitExitError } from '../../git/GitProcessFailure';
 import { releaseRepository, cleanReleaseRepositories } from '../../github/__tests__/releaseTargetFixture';
 import { clearSelectedFileGrants, grantSelectedProjectParentDirectory } from '../../main-process/fileAccessGrant';
 
@@ -110,6 +111,27 @@ async function fixture(usePathAlias = false, useShortPath = false) {
 }
 
 describe('hosting clone authorization and account continuity', { timeout: 30_000 }, () => {
+  it('passes a failed clone diagnostic through the hosting response', async () => {
+    const f = await fixture();
+    const gitError = { kind: 'authentication' as const, exitCode: 128, output: 'fatal: Authentication failed' };
+    f.cloneSpy.mockResolvedValueOnce({ success: false, error: 'clone failed', gitError });
+    expect(await f.request()).toEqual({ success: false, error: 'clone failed', gitError });
+  });
+
+  it('preserves provider fields alongside a sanitized local Git diagnostic', async () => {
+    const f = await fixture();
+    const error = gitExitError('fatal: Authentication failed for https://tester:private-token@example.org/acme.git', 128, '');
+    vi.spyOn(f.git.gitService, 'runCommandAtPath').mockRejectedValueOnce(Object.assign(error, { status: 403, code: 'AUTH_REQUIRED' }));
+    const result = await state.handlers.get('hosting:request')!(f.event, 'releaseNotesCommits', { repoPath: f.git.repo, toRef: 'main' });
+    expect(result).toMatchObject({
+      success: false,
+      status: 403,
+      code: 'AUTH_REQUIRED',
+      gitError: { kind: 'authentication', exitCode: 128, output: expect.stringContaining('example.org/acme.git') },
+    });
+    expect(JSON.stringify(result)).not.toContain('private-token');
+  });
+
   it('reads local workflow choices through IPC without using the hosting network adapter', async () => {
     const f = await fixture();
     fs.mkdirSync(path.join(f.git.repo, '.github/workflows'), { recursive: true });

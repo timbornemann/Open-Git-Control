@@ -17,6 +17,7 @@ import {
 } from './branchRecoveryRepository';
 import { cleanupPrivateTempDirAsync, createPrivateTempDir } from './PrivateTempFiles';
 import { runCommitEditProcess } from './CommitEditProcess';
+import { gitExitError } from './GitProcessFailure';
 import type { GitRunner } from './GitRunner';
 
 const manifestName = 'manifest.json';
@@ -80,7 +81,8 @@ export async function readBranchTips(git: Pick<GitRunner, 'runResult'>, repo: Br
     ['for-each-ref', '--format=%(objectname) %(refname)%00%(objecttype)', 'refs/heads/'],
     branchReadOptions({ requestedKind: 'preflight', signal }),
   );
-  if (result.exitCode !== 0 || result.stderr.trim()) throw new Error(result.stderr.trim() || nativeMessage('backend.branchBundles.localBranchesCouldNotRead'));
+  if (result.exitCode !== 0 || result.stderr.trim())
+    throw gitExitError(result.stderr.trim(), result.exitCode, nativeMessage('backend.branchBundles.localBranchesCouldNotRead'));
   const lines = result.stdout.trimEnd().split(/\r?\n/).filter(Boolean);
   if (lines.some((line) => !line.endsWith('\0commit'))) throw new NativeMessageError('backend.branchBundles.localBranchDoesNotPointCommit');
   return parseBundleRefs(lines.map((line) => line.slice(0, -7)).join('\n'), repo);
@@ -177,7 +179,7 @@ export class BranchBundleStore {
       const run = (args: string[]) => runCommitEditProcess(verification, args, signal, envOverrides);
       await run(['init', '--bare', '--template=', ...(repo.format === 'sha256' ? ['--object-format=sha256'] : [])]);
       const listed = await this.git.runResult(verification, ['bundle', 'list-heads', file], { signal, envOverrides });
-      if (listed.exitCode !== 0) throw new Error(listed.stderr.trim() || nativeMessage('backend.branchBundles.couldNotReadBundleBranchList'));
+      if (listed.exitCode !== 0) throw gitExitError(listed.stderr.trim(), listed.exitCode, nativeMessage('backend.branchBundles.couldNotReadBundleBranchList'));
       const refs = parseBundleRefs(listed.stdout, repo);
       if (!sameBranchTips(refs, bundle.refs) || !Object.keys(refs).length)
         throw new NativeMessageError('backend.branchBundles.bundleBranchTipsDoNotMatchManifest');

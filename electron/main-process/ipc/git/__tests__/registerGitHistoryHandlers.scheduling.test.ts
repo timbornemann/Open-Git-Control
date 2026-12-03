@@ -91,7 +91,7 @@ describe('commit history request scheduling', () => {
     const background = read(priority);
     await vi.waitFor(() => expect(logs).toHaveLength(1));
     await service.runCommandAtPath(repoPath, ['diff', '--', 'file.txt']);
-    expect(await background).toEqual({ success: false, error: 'Git operation was aborted.' });
+    expect(await background).toEqual({ success: false, error: 'Git operation was aborted.', gitError: { kind: 'cancelled', exitCode: null, output: '' } });
     expect(logs[0].signal.aborted).toBe(true);
 
     const foreground = read('visible', 'visible-retry');
@@ -107,7 +107,7 @@ describe('commit history request scheduling', () => {
     await handlers.get(IpcChannel.AppCancelRead)!(event(2), 'history');
     expect(logs[0].signal.aborted).toBe(false);
     await handlers.get(IpcChannel.AppCancelRead)!(event(), 'history');
-    expect(await result).toEqual({ success: false, error: 'Git operation was aborted.' });
+    expect(await result).toEqual({ success: false, error: 'Git operation was aborted.', gitError: { kind: 'cancelled', exitCode: null, output: '' } });
     expect(logs[0].signal.aborted).toBe(true);
   });
 

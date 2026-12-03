@@ -1,5 +1,6 @@
+import type { GitDiagnostic } from '../../../src/shared/git/gitDiagnostic';
+import { gitFailureResult } from '../gitFailureResult';
 import { handleNativeRequest } from '../handleNativeRequest';
-import { nativeErrorMessage } from '../nativeMessage';
 import { NativeMessageError } from '../../../src/shared/nativeTranslation';
 import { app } from 'electron';
 import type { GitService } from '../../GitService';
@@ -13,7 +14,6 @@ import { PlannerWorkHosting } from '../PlannerWorkHosting';
 import { requireActiveRepositoryPath } from '../activeRepositoryAuthorization';
 import { repoJobRegistry } from '../repoJobRegistry';
 import { beginCommitProtection, ensureCommitProtectionIsIdle } from '../RepositoryCommitProtection';
-import { redactGitSensitiveText } from '../../git/GitErrorFormatter';
 import { emitJobEvent } from './jobEvents';
 import { randomUUID } from 'node:crypto';
 import { registerPlannerBranchRename, registerPlannerWorkDetach } from '../plannerWorkEvents';
@@ -40,8 +40,16 @@ export function registerPlannerWorkHandlers(gitService: GitService, injected?: P
       let release: (() => void) | null | undefined;
       let job: ReturnType<typeof repoJobRegistry.begin> | undefined;
       const operationId = randomUUID();
-      const emit = (status: 'start' | 'progress' | 'done' | 'failed', message?: string) =>
-        emitJobEvent(event.sender, { id: operationId, operation: channel, status, timestamp: Date.now(), message, details: { repoPath: request?.repoPath } });
+      const emit = (status: 'start' | 'progress' | 'done' | 'failed', message?: string, gitError?: GitDiagnostic) =>
+        emitJobEvent(event.sender, {
+          id: operationId,
+          operation: channel,
+          status,
+          timestamp: Date.now(),
+          message,
+          gitError,
+          details: { repoPath: request?.repoPath },
+        });
       try {
         if (!request || typeof request.itemId !== 'string' || !request.itemId || request.itemId.length > 100)
           throw new NativeMessageError('backend.plannerWork.invalidPlannerTask');
@@ -86,9 +94,9 @@ export function registerPlannerWorkHandlers(gitService: GitService, injected?: P
           event.sender.removeListener('destroyed', destroyed);
         }
       } catch (error) {
-        const message = redactGitSensitiveText(nativeErrorMessage(error));
-        emit('failed', message);
-        return { success: false as const, error: message };
+        const result = gitFailureResult(error);
+        emit('failed', result.error, result.gitError);
+        return result;
       } finally {
         release?.();
         job?.complete();

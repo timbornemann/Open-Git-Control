@@ -7,6 +7,7 @@ import { pullStrategyArguments } from './GitPullConfiguration';
 import { lfsEndpoint, lfsTransferEnvironment } from './GitLfsTransfers';
 import { refName, remoteName } from './remoteTransferValidation';
 import { isMissingRemoteBranchError } from '../../src/shared/git/pullErrors';
+import { getGitDiagnostic, gitExitError } from './GitProcessFailure';
 
 type Credentials = <T>(
   environment: NodeJS.ProcessEnv,
@@ -72,8 +73,7 @@ export async function inspectPullRecovery(
     git.runResult(repoPath, ['show-ref', '--verify', '--quiet', defaultRef], { signal }),
   ]);
   for (const result of [current, local])
-    if (![0, 1].includes(result.exitCode))
-      throw new Error(redactGitSensitiveText(result.stderr || nativeMessage('output.remotePull.couldNotInspectLocalBranches')));
+    if (![0, 1].includes(result.exitCode)) throw gitExitError(result.stderr, result.exitCode, nativeMessage('output.remotePull.couldNotInspectLocalBranches'));
   context.ensureActive();
   return {
     branchExists,
@@ -107,7 +107,7 @@ export async function preparePullRecovery(
     );
   } catch (error) {
     // A single-branch clone can still explicitly fetch the now-deleted branch.
-    if (!isMissingRemoteBranchError(error instanceof Error ? error.message : String(error))) throw error;
+    if (!isMissingRemoteBranchError(getGitDiagnostic(error) ?? (error instanceof Error ? error.message : String(error)))) throw error;
     context.ensureActive();
   }
   const trackingRef = `refs/remotes/${remoteName(input.remote)}/${expected}`;

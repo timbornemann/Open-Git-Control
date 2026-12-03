@@ -4,7 +4,7 @@ import { createHash } from 'crypto';
 import { homedir } from 'os';
 import type { GitRunner } from './GitRunner';
 import type { GitProcessResult } from './GitProcessTypes';
-import { redactGitSensitiveText } from './GitErrorFormatter';
+import { getGitDiagnostic, gitExitError } from './GitProcessFailure';
 import {
   validGitIdentityName,
   validGitIdentityEmail,
@@ -27,7 +27,7 @@ export class GitIdentityService {
   private async config(repoPath: string, global: boolean, run: (cwd: string, args: string[]) => Promise<GitProcessResult>) {
     const result = await run(repoPath, ['config', ...(global ? ['--global'] : []), '--includes', '--null', '--get-regexp', identityKeys]);
     if (result.exitCode !== 0 && result.exitCode !== 1)
-      throw new Error(redactGitSensitiveText(result.stderr || nativeMessage('output.gitIdentity.gitConfigurationCouldNotRead')));
+      throw gitExitError(result.stderr, result.exitCode, nativeMessage('output.gitIdentity.gitConfigurationCouldNotRead'));
     return result.stdout;
   }
 
@@ -102,6 +102,11 @@ export class GitIdentityService {
             return { stdout: await git.run(cwd, args), stderr: '', exitCode: 0 };
           } catch (error) {
             git.signal?.throwIfAborted();
+            const diagnostic = getGitDiagnostic(error);
+            if (diagnostic) {
+              if (diagnostic.exitCode === null || (args[0] === 'config' && diagnostic.exitCode === 1 && diagnostic.output)) throw error;
+              return { stdout: '', stderr: diagnostic.output, exitCode: diagnostic.exitCode };
+            }
             const message = nativeErrorMessage(error);
             return { stdout: '', stderr: message, exitCode: message === nativeMessage('output.gitIdentity.gitExitedCode1') ? 1 : 128 };
           }

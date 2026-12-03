@@ -1,4 +1,5 @@
 import type { HostedRepositoryRef, RepositoryEndpoint } from './hostingDtos';
+import type { GitDiagnostic } from '../shared/git/gitDiagnostic';
 
 export interface GitRemoteDto {
   name: string;
@@ -88,6 +89,7 @@ export interface GitPushPlanDto {
 }
 export type GitPushTargetStatus = 'success' | 'up-to-date' | 'rejected' | 'failed' | 'unknown' | 'skipped';
 export interface GitPushTargetResultDto extends GitPushTargetDto {
+  gitError?: GitDiagnostic;
   status: GitPushTargetStatus;
   message: string;
   refResults?: Array<{ destinationRef: string; sourceOid: string; status: GitPushTargetStatus; message: string }>;

@@ -171,6 +171,30 @@ describe('createElectronApi', () => {
     expect(invoke).toHaveBeenCalledExactlyOnceWith(IpcChannel.GitRepositoryChangeSummary, 'C:/inactive', request);
     expect(listener).not.toHaveBeenCalled();
   });
+
+  it('uses the structured failure kind to detect unavailable repositories independently of the fallback text', async () => {
+    const invoke = vi
+      .fn()
+      .mockResolvedValueOnce('C:/repo')
+      .mockResolvedValueOnce({
+        success: false,
+        error: 'fatal: not a git repository',
+        gitError: { kind: 'locked', exitCode: 128, output: 'index.lock' },
+      })
+      .mockResolvedValueOnce({
+        success: false,
+        error: 'diagnostic in another language',
+        gitError: { kind: 'repository', exitCode: 128, output: '' },
+      });
+    const api = createElectronApi({ invoke, on: vi.fn(), removeListener: vi.fn() } as any);
+    const listener = vi.fn();
+    api.git.onRepoUnavailable(listener);
+    await api.repos.setRepoPath('C:/repo');
+    await api.git.runGitCommand('status');
+    expect(listener).not.toHaveBeenCalled();
+    await api.git.runGitCommand('status');
+    expect(listener).toHaveBeenCalledExactlyOnceWith({ repoPath: 'C:/repo', command: 'status', error: 'diagnostic in another language' });
+  });
   it('resolves a repository path without changing the tracked selection', async () => {
     const invoke = vi.fn((channel: IpcChannel) => {
       if (channel === IpcChannel.GitSetRepo) return Promise.resolve('C:/repo-a');

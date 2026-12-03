@@ -311,6 +311,12 @@ app
       'Initial working tree',
     );
     await until(() => waiting > 0, 'Full snapshot held in flight');
+    // Exercise Electron's real main/preload/renderer boundary with a read-only Git failure.
+    const failure = await parent.webContents.executeJavaScript("window.electronAPI.git.runGitCommand('show', '-s', 'f'.repeat(40))");
+    assert.equal(failure.success, false);
+    assert.equal(failure.gitError.kind, 'unknown');
+    assert.equal(failure.gitError.exitCode, 128);
+    assert.match(failure.gitError.output, /f{40}/);
     const results = [];
     results.push(await measure('single', '.staging-file-row .staging-btn[title="Stage"]', 1));
     await fill('.staging-search-input', 'file-1');

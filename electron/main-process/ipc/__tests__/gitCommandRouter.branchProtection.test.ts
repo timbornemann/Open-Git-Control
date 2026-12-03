@@ -42,7 +42,11 @@ describe('local primary branch deletion through Git IPC', () => {
     const config = git(f.repo, 'config', '--null', '--list');
     for (const name of ['main', 'master', 'MAIN', 'MASTER']) {
       for (const flag of ['-d', '-D']) {
-        expect(await f.command([flag, name])).toMatchObject({ success: false, error: expect.stringContaining('[PROTECTED_BRANCH]') });
+        expect(await f.command([flag, name])).toMatchObject({
+          success: false,
+          error: expect.stringContaining('[PROTECTED_BRANCH]'),
+          gitError: { kind: 'protected-branch', exitCode: null, output: '' },
+        });
       }
     }
     expect(git(f.repo, 'rev-parse', 'refs/heads/main')).toBe(f.initial);
@@ -85,7 +89,11 @@ describe('local primary branch deletion through Git IPC', () => {
     git(f.repo, 'checkout', '-b', 'unfinished');
     f.commit('feature-only work');
     git(f.repo, 'checkout', 'main');
-    expect(await f.command(['-d', 'unfinished'])).toMatchObject({ success: false, error: expect.stringMatching(/not fully merged/) });
+    expect(await f.command(['-d', 'unfinished'])).toMatchObject({
+      success: false,
+      error: expect.stringMatching(/not fully merged/),
+      gitError: { exitCode: 1, output: expect.stringMatching(/not fully merged/) },
+    });
     expect(await f.command(['-D', 'unfinished'])).toMatchObject({ success: true });
     expect(git(f.repo, 'rev-parse', 'refs/heads/main')).toBe(f.initial);
   }, 30_000);

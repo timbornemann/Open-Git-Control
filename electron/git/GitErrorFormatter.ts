@@ -1,28 +1,29 @@
 import { nativeErrorMessage, nativeMessage, readNativeLanguage } from '../main-process/nativeMessage';
-import { createRepoUnavailableErrorMessage, formatGitOutput, isRepoUnavailableError } from '../../src/shared/git/errors';
+import { createRepoUnavailableErrorMessage, formatGitOutput } from '../../src/shared/git/errors';
+import { isRepositoryUnavailableDiagnostic } from '../../src/shared/git/gitDiagnostic';
 import { readGitProcessErrorText } from './GitProcessTypes';
-import { redactHostingSecrets } from '../hosting/hostingRedaction';
-import { redactGitCredentials } from '../../src/shared/git/redaction';
+import { getGitDiagnostic, gitProcessDiagnostic, redactGitSensitiveText, withGitDiagnostic } from './GitProcessFailure';
+
+export { redactGitSensitiveText } from './GitProcessFailure';
 
 export const EXPECTED_NON_FATAL_GIT_ERROR_NAME = 'ExpectedNonFatalGitError';
 
 export const isMissingOriginGitError = (error: unknown): boolean =>
-  /(?:no such remote ['"]?origin['"]?|remote ['"]?origin['"]? not found)/i.test(error instanceof Error ? error.message : String(error));
-
-/** Redacts credentials before a Git failure reaches logs or the renderer. */
-export const redactGitSensitiveText = (value: unknown): string => {
-  return redactHostingSecrets(redactGitCredentials(redactHostingSecrets(String(value ?? ''))));
-};
+  /(?:no such remote ['"]?origin['"]?|remote ['"]?origin['"]? not found)/i.test(
+    getGitDiagnostic(error)?.output ?? (error instanceof Error ? error.message : String(error)),
+  );
 
 export class GitErrorFormatter {
   normalizeGitError(error: unknown, args: string[]): Error {
+    if (error instanceof Error && getGitDiagnostic(error)) return error;
     const gitOut = readGitProcessErrorText(error, 'stderr').trim() || readGitProcessErrorText(error, 'stdout').trim();
     const fallbackMessage =
       (error instanceof Error ? nativeErrorMessage(error) : readGitProcessErrorText(error, 'message')) || nativeMessage('gitError.unknown');
     const detailedMessage = gitOut ? `${fallbackMessage}\n${formatGitOutput(gitOut, readNativeLanguage())}` : fallbackMessage;
     const diagnosticText = [readGitProcessErrorText(error, 'message'), gitOut].filter(Boolean).join('\n');
-    const isRepoUnavailable = isRepoUnavailableError(diagnosticText);
-    const isExpectedNonFatal = this.isExpectedNonFatalGitError(args, diagnosticText, gitOut, readGitProcessErrorText(error, 'code'));
+    const processCode = readGitProcessErrorText(error, 'code');
+    const isRepoUnavailable = isRepositoryUnavailableDiagnostic(gitOut);
+    const isExpectedNonFatal = this.isExpectedNonFatalGitError(args, diagnosticText, gitOut, processCode);
     const finalMessage = isRepoUnavailable ? createRepoUnavailableErrorMessage(gitOut || fallbackMessage, readNativeLanguage()) : detailedMessage;
     const safeFinalMessage = redactGitSensitiveText(finalMessage);
 
@@ -34,7 +35,10 @@ export class GitErrorFormatter {
     if (isExpectedNonFatal) {
       normalizedError.name = EXPECTED_NON_FATAL_GIT_ERROR_NAME;
     }
-    return normalizedError;
+    const kind = isRepoUnavailable ? 'repository' : processCode === 'ENOENT' ? 'git-missing' : undefined;
+    const code = error && typeof error === 'object' && 'code' in error ? error.code : null;
+    const exitCode = typeof code === 'number' && Number.isInteger(code) ? code : null;
+    return withGitDiagnostic(normalizedError, gitProcessDiagnostic(gitOut, exitCode, kind));
   }
 
   private isExpectedNonFatalGitError(args: string[], errorText: string, gitOutput: string, exitCode: string): boolean {
@@ -63,7 +67,7 @@ export class GitErrorFormatter {
       // Git uses exit code 1 without stderr when an optional configuration key
       // does not exist. Several callers intentionally probe these values before
       // falling back to Git's defaults.
-      return !gitOutput && /^command failed:\s*git\s+config\s+--get(?:-all)?\s+\S+/i.test(errorText);
+      return !gitOutput && (exitCode === '1' || (!exitCode && /^command failed:\s*git\s+config\s+--get(?:-all)?\s+\S+/i.test(errorText)));
     }
     if (primary === 'submodule' && secondary === 'status') {
       return /no submodule mapping found in \.gitmodules for path/i.test(errorText);

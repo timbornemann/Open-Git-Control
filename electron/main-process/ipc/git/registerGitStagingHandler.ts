@@ -1,4 +1,3 @@
-import { nativeErrorMessage } from '../../nativeMessage';
 import { handleNativeRequest } from '../../handleNativeRequest';
 import type { GitService } from '../../../GitService';
 import type { CommitStatsService } from '../../../CommitStatsService';
@@ -27,8 +26,16 @@ export function registerGitStagingHandler(gitService: GitService, commitStatsSer
       emitJobEvent(event.sender, { id: jobId, operation: 'git:add', status: 'done', details: { pathCount: normalizedPaths.length }, timestamp: Date.now() });
       return { success: true, data };
     } catch (error: any) {
-      emitJobEvent(event.sender, { id: jobId, operation: 'git:add', status: 'failed', message: nativeErrorMessage(error), timestamp: Date.now() });
-      return branchGitFailure(error);
+      const failure = branchGitFailure(error);
+      emitJobEvent(event.sender, {
+        id: jobId,
+        operation: 'git:add',
+        status: 'failed',
+        message: failure.error,
+        gitError: failure.gitError,
+        timestamp: Date.now(),
+      });
+      return failure;
     }
   });
 }

@@ -1,6 +1,7 @@
 import { readNativeLanguage } from '../main-process/nativeMessage';
 import * as fs from 'fs';
 import { createRepoUnavailableErrorMessage } from '../../src/shared/git/errors';
+import { withGitDiagnostic } from './GitProcessFailure';
 
 export const isRepoPathAccessible = (repoPath: string): boolean => {
   try {
@@ -20,6 +21,12 @@ export const isRepoPathAccessible = (repoPath: string): boolean => {
 
 export const assertRepoPathAvailable = (repoPath: string): void => {
   if (!isRepoPathAccessible(repoPath)) {
-    throw new Error(createRepoUnavailableErrorMessage(undefined, readNativeLanguage()));
+    throw withGitDiagnostic(new Error(createRepoUnavailableErrorMessage(undefined, readNativeLanguage())), 'repository');
   }
 };
+
+/** ENOENT from spawn can refer to either its executable or its working directory. */
+export function gitSpawnError(error: NodeJS.ErrnoException, repoPath: string): Error {
+  const kind = error.code === 'ENOENT' ? (isRepoPathAccessible(repoPath) ? 'git-missing' : 'repository') : 'unknown';
+  return withGitDiagnostic(error, kind);
+}

@@ -1,6 +1,7 @@
+import { gitFailureResult } from '../../gitFailureResult';
 import { nativeField, type NativeField } from '../../../nativeField';
 import { handleNativeRequest } from '../../handleNativeRequest';
-import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
+import { nativeMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import { spawn } from 'child_process';
 import { randomUUID } from 'crypto';
@@ -191,7 +192,7 @@ export function registerGitFileHandlers({
       }
       return { success: true, data: entries };
     } catch (error: unknown) {
-      return { success: false, error: nativeErrorMessage(error) };
+      return gitFailureResult(error);
     }
   });
 
@@ -252,7 +253,7 @@ export function registerGitFileHandlers({
           return { success: true, targetPath: String(params.targetPath) };
         });
       } catch (error: unknown) {
-        return { success: false, error: nativeErrorMessage(error) };
+        return gitFailureResult(error);
       }
     };
   handleNativeRequest(IpcChannel.GitMoveWorkingDirectoryEntry, mutateWorkingDirectory('move'));
@@ -268,7 +269,7 @@ export function registerGitFileHandlers({
       });
       return { success: true };
     } catch (error: unknown) {
-      return { success: false, error: nativeErrorMessage(error) };
+      return gitFailureResult(error);
     }
   });
   handleNativeRequest(IpcChannel.GitReadRepoFile, async (_event: unknown, filePath: unknown, requestedRepoPath?: unknown) => {
@@ -282,7 +283,7 @@ export function registerGitFileHandlers({
       const data = await gitService.files.readRepoFileAtPath(repoPath, repositoryFilePath);
       return { success: true, data };
     } catch (error: unknown) {
-      return { success: false, error: nativeErrorMessage(error) };
+      return gitFailureResult(error);
     }
   });
 
@@ -305,7 +306,7 @@ export function registerGitFileHandlers({
         );
         return { success: true, data: { text } };
       } catch (error: unknown) {
-        return { success: false, error: nativeErrorMessage(error) };
+        return gitFailureResult(error);
       }
     },
   );
@@ -329,7 +330,7 @@ export function registerGitFileHandlers({
         );
         return { success: true, data };
       } catch (error: unknown) {
-        return { success: false, error: nativeErrorMessage(error) };
+        return gitFailureResult(error);
       }
     },
   );
@@ -353,7 +354,7 @@ export function registerGitFileHandlers({
         await gitService.files.writeRepoFileAtPath(repoPath, repositoryFilePath, typeof content === 'string' ? content : String(content ?? ''), encoding);
         return { success: true };
       } catch (error: unknown) {
-        return { success: false, error: nativeErrorMessage(error) };
+        return gitFailureResult(error);
       }
     },
   );
@@ -370,7 +371,7 @@ export function registerGitFileHandlers({
       await gitService.files.deleteRepoFileAtPath(repoPath, repositoryFilePath);
       return { success: true };
     } catch (error: unknown) {
-      return { success: false, error: nativeErrorMessage(error) };
+      return gitFailureResult(error);
     }
   });
 
@@ -427,7 +428,7 @@ export function registerGitFileHandlers({
           // failures are never masked by the fallback.
         }
       }
-      return { success: false, error: nativeErrorMessage(error) };
+      return gitFailureResult(error);
     }
   });
 
@@ -451,7 +452,7 @@ export function registerGitFileHandlers({
 
       return { success: true };
     } catch (error: unknown) {
-      return { success: false, error: nativeErrorMessage(error) };
+      return gitFailureResult(error);
     }
   });
 

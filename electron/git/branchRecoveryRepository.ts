@@ -7,6 +7,7 @@ import { assertManagedPathAsync } from '../main-process/storageSafety';
 import type { GitRunOptions } from './GitProcessTypes';
 import type { GitRunner } from './GitRunner';
 import { readRepositoryFileBytes } from './RepositoryFileRead';
+import { gitExitError, redactGitSensitiveText } from './GitProcessFailure';
 
 export type BranchGitReader = Pick<GitRunner, 'runResult'>;
 export type BranchRepository = {
@@ -56,8 +57,9 @@ export async function describeBranchRepository(git: BranchGitReader, repoPath: s
   const query = (args: string[]) => git.runResult(repoPath, args, branchReadOptions(options));
   const result = await query(['rev-parse', '--absolute-git-dir', '--git-common-dir', '--show-object-format', '--show-ref-format', '--is-bare-repository']);
   const fields = result.stdout.trimEnd().split(/\r?\n/);
-  if (result.exitCode !== 0 || fields.length !== 5 || !path.isAbsolute(fields[0]))
-    throw new Error(result.stderr || nativeMessage('backend.branchRecoveryRepository.gitMetadataCouldNotLocated'));
+  if (result.exitCode !== 0) throw gitExitError(result.stderr, result.exitCode, nativeMessage('backend.branchRecoveryRepository.gitMetadataCouldNotLocated'));
+  if (fields.length !== 5 || !path.isAbsolute(fields[0]))
+    throw new Error(redactGitSensitiveText(result.stderr) || nativeMessage('backend.branchRecoveryRepository.gitMetadataCouldNotLocated'));
   const [gitDirectory, commonDirectory, objectFormat, storage, bare] = fields;
   const format = objectFormat === '--show-object-format' ? 'sha1' : objectFormat;
   if ((format !== 'sha1' && format !== 'sha256') || (bare !== 'true' && bare !== 'false'))
@@ -67,7 +69,7 @@ export async function describeBranchRepository(git: BranchGitReader, repoPath: s
     const configured = await query(['config', '--local', '--get', 'extensions.refStorage']);
     if (configured.exitCode === 1 && !configured.stderr) refStorage = 'files';
     else if (configured.exitCode === 0) refStorage = configured.stdout.trim();
-    else throw new Error(configured.stderr || nativeMessage('backend.branchRecoveryRepository.gitRefStorageCouldNotDetermined'));
+    else throw gitExitError(configured.stderr, configured.exitCode, nativeMessage('backend.branchRecoveryRepository.gitRefStorageCouldNotDetermined'));
   }
   const [gitDir, commonDir] = await Promise.all([fs.realpath(gitDirectory), fs.realpath(path.resolve(repoPath, commonDirectory))]);
   return { repoPath, gitDir, commonDir, key: await recoveryDirectoryKey(commonDir), format, refStorage, bare: bare === 'true' };

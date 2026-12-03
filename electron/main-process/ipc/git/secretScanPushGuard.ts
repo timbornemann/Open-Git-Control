@@ -6,7 +6,8 @@ import { repositorySecretScanAllowlistService, type RepositorySecretScanAllowlis
 import { createHash } from 'crypto';
 import type { GitService } from '../../../GitService';
 import type { SecretScanService, SecretScanResult } from '../../../SecretScanService';
-import { redactGitSensitiveText } from '../../../git/GitErrorFormatter';
+import { gitFailureResult } from '../../gitFailureResult';
+import type { IpcErrorResult } from '../../../../src/types/ipc';
 import type { AppSettings } from '../../../settings';
 import { IpcChannel } from '../../../../src/types/ipcContract';
 import { createJobId } from '../../gitCommandPolicy';
@@ -46,7 +47,7 @@ export type SecretScanPushGuard = {
    * For a `push`, returns `null` to allow the push, or an error result to block
    * it. Runs (or bypasses via a bound approval) the secret scan first.
    */
-  requirePushSecretScanApproval: (event: any, rawArgs: unknown[], expectedRepoPath: string) => Promise<{ success: false; error: string } | null>;
+  requirePushSecretScanApproval: (event: any, rawArgs: unknown[], expectedRepoPath: string) => Promise<IpcErrorResult | null>;
   /** Aborts any in-flight scan, e.g. when the active repository changes. */
   abortActiveScan: () => void;
   setActiveRepository?: (repoPath: string) => void;
@@ -309,25 +310,25 @@ export function registerSecretScanPushGuard({
       return { success: true as const, data: result, stateFingerprint: stateFingerprintAfter };
     } catch (error: any) {
       const cancelled = controller.signal.aborted;
-      const safeError =
+      const message =
         error instanceof NativeMessageError && (error.nativeKey === PUSH_STATE_CHANGED_ERROR || error.nativeKey === PUSH_STATE_VERIFICATION_ERROR)
           ? nativeErrorMessage(error)
           : cancelled
             ? nativeMessage('output.secretScanPushGuard.secretScanCancelled')
             : error?.name === 'AbortError'
               ? nativeMessage('output.secretScanPushGuard.secretScanFailedBecauseRequiredGitReadInterrupted')
-              : redactGitSensitiveText(
-                  (error instanceof Error ? nativeErrorMessage(error) : error?.message) || nativeMessage('output.secretScanCommitGuard.secretScanFailed'),
-                );
+              : (error instanceof Error ? nativeErrorMessage(error) : error?.message) || nativeMessage('output.secretScanCommitGuard.secretScanFailed');
+      const failure = gitFailureResult(error, message);
       emitJobEvent(event.sender, {
         id: jobId,
         operation,
         status: cancelled ? 'cancelled' : 'failed',
-        message: safeError,
+        message: failure.error,
+        gitError: failure.gitError,
         details: progressContext,
         timestamp: Date.now(),
       });
-      return { success: false as const, error: safeError };
+      return failure;
     } finally {
       repoJob.complete();
       resumePreflight();
@@ -365,10 +366,7 @@ export function registerSecretScanPushGuard({
         }
         return { success: false, error: nativeMessage(PUSH_STATE_CHANGED_ERROR) };
       } catch (error) {
-        return {
-          success: false,
-          error: error instanceof Error ? redactGitSensitiveText(nativeErrorMessage(error)) : nativeMessage(PUSH_STATE_VERIFICATION_ERROR),
-        };
+        return gitFailureResult(error, error instanceof Error ? nativeErrorMessage(error) : nativeMessage(PUSH_STATE_VERIFICATION_ERROR));
       }
     }
 
@@ -377,7 +375,7 @@ export function registerSecretScanPushGuard({
       repoPath: expectedRepoPath,
       pushArgs: rawArgs,
     });
-    if (!scanResult.success || !scanResult.data) return scanResult as { success: false; error: string };
+    if (!scanResult.success || !scanResult.data) return scanResult as IpcErrorResult;
     if (scanResult.data.historyScanIncomplete)
       return { success: false, error: nativeMessage('backend.secretScanPushGuard.pushHistoryCouldNotFullyScannedRunSecret') };
     if (scanResult.data.findings.length === 0) return null;

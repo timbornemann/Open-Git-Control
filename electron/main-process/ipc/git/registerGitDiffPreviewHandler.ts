@@ -1,3 +1,4 @@
+import { gitFailureResult } from '../../gitFailureResult';
 import { handleNativeRequest } from '../../handleNativeRequest';
 import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
 import { type IpcMainInvokeEvent } from 'electron';
@@ -36,10 +37,10 @@ export function registerGitDiffPreviewHandler({ gitService, commitStatsService }
         );
         return { success: true, data };
       } catch (error: unknown) {
-        return {
-          success: false,
-          error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.gitDiffPreviewHandler.gitDiffPreviewFailed'),
-        };
+        return gitFailureResult(
+          error,
+          error instanceof Error ? nativeErrorMessage(error) : nativeMessage('backend.gitDiffPreviewHandler.gitDiffPreviewFailed'),
+        );
       } finally {
         read.finish();
       }

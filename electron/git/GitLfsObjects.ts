@@ -7,7 +7,8 @@ import { spawn } from 'node:child_process';
 import { pipeline } from 'node:stream/promises';
 import type { Readable } from 'node:stream';
 import { parseGitLfsPointer, type GitLfsPointer } from '../../src/shared/ipc/gitLfs';
-import { redactGitSensitiveText } from './GitErrorFormatter';
+import { gitExitError } from './GitProcessFailure';
+import { gitSpawnError } from './GitRepositoryPath';
 import type { CommitEditGit } from './CommitEditGit';
 
 /** Called under a scheduler-owned job. Input is streamed; only the small pointer is buffered. */
@@ -37,10 +38,8 @@ export async function cleanLfsContent(repoPath: string, filePath: string, input:
     proc.stderr.on('data', (chunk: Buffer) => {
       if (error.length < 65536) error += chunk.toString();
     });
-    proc.on('error', reject);
-    proc.on('close', (code) =>
-      code === 0 ? resolve() : reject(new Error(redactGitSensitiveText(error || nativeMessage('output.gitLfsObjects.gitLFSConversionFailed')))),
-    );
+    proc.on('error', (error) => reject(gitSpawnError(error, repoPath)));
+    proc.on('close', (code) => (code === 0 ? resolve() : reject(gitExitError(error, code, nativeMessage('output.gitLfsObjects.gitLFSConversionFailed')))));
   });
   try {
     await Promise.all([completion, pipeline(input, proc.stdin)]);
@@ -70,10 +69,8 @@ export async function exportGitBlob(repoPath: string, oid: string, outputPath: s
     proc.stderr.on('data', (chunk: Buffer) => {
       if (error.length < 65536) error += chunk.toString();
     });
-    proc.on('error', reject);
-    proc.on('close', (code) =>
-      code === 0 ? resolve() : reject(new Error(redactGitSensitiveText(error || nativeMessage('output.gitLfsObjects.couldNotReadSelectedBlob')))),
-    );
+    proc.on('error', (error) => reject(gitSpawnError(error, repoPath)));
+    proc.on('close', (code) => (code === 0 ? resolve() : reject(gitExitError(error, code, nativeMessage('output.gitLfsObjects.couldNotReadSelectedBlob')))));
   });
   try {
     await Promise.all([completion, pipeline(proc.stdout, fs.createWriteStream(outputPath, { flags: 'wx', mode: 0o600 }))]);

@@ -3,6 +3,7 @@ import type { ElectronBranchRecoveryAPI } from '../branchRecovery';
 import type { RepositoryAnalyticsApi } from '../repositoryAnalytics';
 import type { WorkingTreeWatchApi } from '../workingTreeWatch';
 import type { ReadRequest } from '../../cache/resource';
+import type { GitDiagnostic } from '../../git/gitDiagnostic';
 import type { FileHistoryOptionsDto } from '../fileHistory';
 import type { GitLfsApi } from '../gitLfs';
 import type { BranchCleanupApi } from '../branchCleanup';
@@ -103,24 +104,20 @@ export type RepositoryFileRequestDto = {
   repoPath?: string;
 };
 
-export type AddIgnoreRuleResultDto = {
-  success: boolean;
+type GitOperationStatus = { success: boolean; error?: string; gitError?: GitDiagnostic };
+
+export type AddIgnoreRuleResultDto = GitOperationStatus & {
   added?: boolean;
   pattern?: string;
-  error?: string;
 };
 
-export type GitCloneResultDto = {
-  success: boolean;
+export type GitCloneResultDto = GitOperationStatus & {
   repoPath: string;
-  error?: string;
 };
 
-export type GitInitResultDto = {
-  success: boolean;
+export type GitInitResultDto = GitOperationStatus & {
   data?: string;
   createdFiles?: string[];
-  error?: string;
 };
 
 export type RepositoryInitializationOptionsDto = {
@@ -131,21 +128,13 @@ export type RepositoryInitializationOptionsDto = {
   programDescription?: string;
 };
 
-export type RepoFileReadResultDto = {
-  success: boolean;
+export type RepoFileReadResultDto = GitOperationStatus & {
   data?: string;
-  error?: string;
 };
 
-export type RepoFileWriteResultDto = {
-  success: boolean;
-  error?: string;
-};
+export type RepoFileWriteResultDto = GitOperationStatus;
 
-export type RepoFileDeleteResultDto = {
-  success: boolean;
-  error?: string;
-};
+export type RepoFileDeleteResultDto = GitOperationStatus;
 
 export type TextFileEncodingDto = 'utf8' | 'utf8-bom' | 'utf16le' | 'utf16be' | 'latin1';
 
@@ -177,9 +166,9 @@ export type WorkingDirectoryPreviewDto =
   | { kind: 'text'; text: string; bytes: number; isMarkdown: boolean; encoding: TextFileEncodingDto; modifiedAt: string }
   | { kind: 'image'; dataUrl: string; mimeType: string; bytes: number; modifiedAt: string }
   | { kind: 'binary'; bytes: number; mimeType: string | null; reason: 'binary' | 'tooLarge'; canLoadImage?: boolean; modifiedAt: string };
-export type WorkingDirectoryMutationResultDto = { success: boolean; error?: string; targetPath?: string };
+export type WorkingDirectoryMutationResultDto = GitOperationStatus & { targetPath?: string };
 export type WorkingDirectoryMoveDto = { sourcePath: string; targetPath: string };
-export type WorkingDirectoryEmptyFoldersResultDto = { success: boolean; data?: string[]; error?: string };
+export type WorkingDirectoryEmptyFoldersResultDto = GitOperationStatus & { data?: string[] };
 export type WorkingDirectorySearchModeDto = 'filename' | 'content';
 export type WorkingDirectorySearchMatchDto = {
   line: number;
@@ -222,10 +211,7 @@ export type WorkingDirectoryReplaceResultDto = {
   paths: string[];
 };
 
-export type OpenSubmoduleResultDto = {
-  success: boolean;
-  error?: string;
-};
+export type OpenSubmoduleResultDto = GitOperationStatus;
 
 export type RepositoryPathOpenActionDto = 'reveal' | 'open' | 'openWith';
 
@@ -235,10 +221,7 @@ export type OpenRepositoryPathParamsDto = {
   repoPath?: string;
 };
 
-export type OpenRepositoryPathResultDto = {
-  success: boolean;
-  error?: string;
-};
+export type OpenRepositoryPathResultDto = GitOperationStatus;
 
 export interface ElectronGitAPI
   extends

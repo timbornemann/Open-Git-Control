@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { registerGithubHandlers } from '../registerGithubHandlers';
+import { ReleasePushedUnconfirmedError } from '../../../github/ReleaseTargetWorkflow';
+import { withGitDiagnostic } from '../../../git/GitProcessFailure';
 
 const { handleMock } = vi.hoisted(() => ({
   handleMock: vi.fn(),
@@ -38,7 +40,8 @@ vi.mock('../../fileAccessGrant', () => ({
 
 // Target inspection/publication has its own real-Git integration suite. These
 // tests keep the IPC input, origin authorization, and asset grants isolated.
-vi.mock('../../../github/ReleaseTargetWorkflow', () => ({
+vi.mock('../../../github/ReleaseTargetWorkflow', async (importOriginal) => ({
+  ...(await importOriginal<{ ReleasePushedUnconfirmedError: typeof ReleasePushedUnconfirmedError }>()),
   ReleaseTargetWorkflow: class {
     constructor(private readonly deps: any) {}
     async create(_event: unknown, params: any) {
@@ -388,6 +391,21 @@ describe('registerGithubHandlers fork flow', () => {
       draft: true,
       prerelease: false,
     });
+  });
+
+  it('carries completed-push context alongside a release Git diagnostic', async () => {
+    const gitError = { kind: 'connection' as const, exitCode: 128, output: 'fatal: Connection timed out' };
+    const error = withGitDiagnostic(new ReleasePushedUnconfirmedError('Push completed; release unconfirmed'), gitError);
+    registerGithubHandlers({
+      gitService: { getRepoPath: () => 'C:/repos/project', getRepoOriginUrl: vi.fn().mockResolvedValue('https://github.com/acme/project.git') } as any,
+      githubService: { isAuthenticated: () => true, normalizeHost: () => 'github.com', createRelease: vi.fn().mockRejectedValue(error) } as any,
+      readSettingsWithMigration: vi.fn().mockReturnValue({ githubHost: 'github.com', githubOauthClientId: '' }),
+    });
+    const result = await handlers.get('github:createRelease')!(
+      {},
+      { repoPath: 'C:/repos/project', owner: 'acme', repo: 'project', tagName: 'v1', releaseName: 'Release' },
+    );
+    expect(result).toEqual({ success: false, code: 'RELEASE_PUSHED_UNCONFIRMED', error: error.message, gitError });
   });
 
   it('accepts the fork origin itself as the release target', async () => {

@@ -1,9 +1,10 @@
 import { nativeField } from '../../../nativeField';
 import { handleNativeRequest } from '../../handleNativeRequest';
 import { nativeMessage, nativeErrorMessage } from '../../nativeMessage';
+import { gitFailureResult } from '../../gitFailureResult';
 import { parseGithubRemoteTarget } from '../../../github/releaseTargetIdentity';
 import { normalizeReleaseRevision } from '../../../github/releaseTargetInspection';
-import { ReleaseTargetWorkflow } from '../../../github/ReleaseTargetWorkflow';
+import { ReleasePushedUnconfirmedError, ReleaseTargetWorkflow } from '../../../github/ReleaseTargetWorkflow';
 import type { GitHubCreateReleaseParamsDto, GitHubInspectReleaseTargetParamsDto } from '../../../../src/types/githubDtos';
 import type { SecretScanPushGuard } from '../git/secretScanPushGuard';
 import { type IpcMainInvokeEvent } from 'electron';
@@ -84,7 +85,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
         throw new Error(nativeMessage('github.release.invalidTarget'));
       return { success: true, data: await targets.inspect(event, { ...params, owner: params.owner.trim(), repo: params.repo.trim() }) };
     } catch (error) {
-      return { success: false, error: toErrorMessage(error, nativeMessage('github.release.inspectFailed')) };
+      return gitFailureResult(error, toErrorMessage(error, nativeMessage('github.release.inspectFailed')));
     }
   });
   const releaseAuthorizationsBySender = new Map<number, Map<number, ReleaseAssetAuthorization>>();
@@ -201,7 +202,8 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
       rememberReleaseAuthorization(event, release.id, originTarget, authorizedRepoPath);
       return { success: true, data: release };
     } catch (error: unknown) {
-      return { success: false, error: toErrorMessage(error, nativeMessage('github.release.createFailed')) };
+      const failure = gitFailureResult(error, toErrorMessage(error, nativeMessage('github.release.createFailed')));
+      return error instanceof ReleasePushedUnconfirmedError ? { ...failure, code: ReleasePushedUnconfirmedError.code } : failure;
     }
   });
 
@@ -358,7 +360,7 @@ export function registerGithubReleaseHandlers({ gitService, githubService, readS
           },
         };
       } catch (error: unknown) {
-        return { success: false, error: toErrorMessage(error, nativeMessage('github.release.loadFailed')) };
+        return gitFailureResult(error, toErrorMessage(error, nativeMessage('github.release.loadFailed')));
       }
     },
   );

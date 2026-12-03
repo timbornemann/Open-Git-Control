@@ -1,6 +1,6 @@
-import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { runGitExecFile } from './GitExecFileProcess';
 import type { GitJobKind } from '../GitScheduler';
+import type { GitDiagnostic } from '../../src/shared/git/gitDiagnostic';
 
 export type ExecFileAsyncResult = { stdout: string; stderr: string };
 
@@ -75,6 +75,7 @@ export type DiffPreviewResult = {
 export type GitCloneProgressResult = {
   success: boolean;
   error?: string;
+  gitError?: GitDiagnostic;
 };
 
 export const readGitProcessErrorText = (error: unknown, key: 'stdout' | 'stderr' | 'message' | 'name' | 'code'): string => {
@@ -83,8 +84,4 @@ export const readGitProcessErrorText = (error: unknown, key: 'stdout' | 'stderr'
   return typeof value === 'string' ? value : String(value ?? '');
 };
 
-export const createAbortError = (messageKey: string): Error => {
-  const error = new NativeMessageError(messageKey);
-  error.name = 'AbortError';
-  return error;
-};
+export { createAbortError } from './GitProcessFailure';

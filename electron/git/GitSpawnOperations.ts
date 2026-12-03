@@ -14,6 +14,8 @@ import type {
 } from './GitProcessTypes';
 import { createAbortError } from './GitProcessTypes';
 import { redactGitSensitiveText } from './GitErrorFormatter';
+import { gitExitError, gitProcessDiagnostic } from './GitProcessFailure';
+import { gitSpawnError } from './GitRepositoryPath';
 import { gitProcessTree } from './GitProcessTree';
 import { runGitLineConsumer } from './GitLineConsumer';
 
@@ -22,6 +24,12 @@ const MAX_STREAM_OUTPUT_BYTES = 8 * 1024 * 1024;
 
 const commandExitMessage = (args: string[], code: number | null): string =>
   nativeMessage('gitError.commandExit', { args: args.join(' '), code: code ?? nativeMessage('unknownValue') });
+
+const cloneAborted = (): GitCloneProgressResult => ({
+  success: false,
+  error: nativeMessage('backend.gitSpawnOperations.gitCloneAborted'),
+  gitError: gitProcessDiagnostic('', null, 'cancelled'),
+});
 
 export class GitSpawnOperations {
   runBuffer(repoPath: string, args: string[], options: GitBufferRunOptions, signal: AbortSignal): Promise<Buffer> {
@@ -63,7 +71,7 @@ export class GitSpawnOperations {
       });
       proc.once('error', (error) => {
         signal.removeEventListener('abort', abort);
-        reject(error);
+        reject(gitSpawnError(error, repoPath));
       });
       proc.once('close', (code, closeSignal) => {
         signal.removeEventListener('abort', abort);
@@ -85,7 +93,7 @@ export class GitSpawnOperations {
             return;
           }
           if (code !== 0) {
-            reject(new Error(redactGitSensitiveText((stderr || commandExitMessage(args, code)).trim())));
+            reject(gitExitError(stderr.trim(), code, commandExitMessage(args, code)));
             return;
           }
           resolve(Buffer.concat(chunks));
@@ -124,7 +132,7 @@ export class GitSpawnOperations {
 
       proc.once('error', (error) => {
         signal.removeEventListener('abort', abort);
-        reject(error);
+        reject(gitSpawnError(error, repoPath));
       });
 
       proc.once('close', (code) => {
@@ -139,8 +147,7 @@ export class GitSpawnOperations {
             return;
           }
 
-          const message = redactGitSensitiveText((stderr || stdout || commandExitMessage(args, code)).trim());
-          reject(new Error(message));
+          reject(gitExitError((stderr || stdout).trim(), code, commandExitMessage(args, code)));
         });
       });
 
@@ -189,7 +196,7 @@ export class GitSpawnOperations {
       });
       proc.once('error', (error) => {
         signal.removeEventListener('abort', abort);
-        reject(error);
+        reject(gitSpawnError(error, repoPath));
       });
       proc.once('close', (code, closeSignal) => {
         signal.removeEventListener('abort', abort);
@@ -201,7 +208,7 @@ export class GitSpawnOperations {
           // --no-index uses exit code 1 for a successful diff with changes.
           const hasNoIndexChanges = code === 1 && args[0] === 'diff' && args.includes('--no-index');
           if (code !== 0 && !hasNoIndexChanges && !truncated && closeSignal == null) {
-            reject(new Error(redactGitSensitiveText((stderr || commandExitMessage(args, code)).trim())));
+            reject(gitExitError(stderr.trim(), code, commandExitMessage(args, code)));
             return;
           }
           let text = Buffer.concat(chunks).toString('utf8');
@@ -225,7 +232,7 @@ export class GitSpawnOperations {
 
   async streamOutput(repoPath: string, args: string[], onLine: (line: string) => void, signal: AbortSignal, envOverrides?: NodeJS.ProcessEnv): Promise<string> {
     const result = await this.streamResult(repoPath, args, onLine, signal, envOverrides);
-    if (result.exitCode !== 0) throw new Error((result.stderr || result.stdout || commandExitMessage(args, result.exitCode)).trim());
+    if (result.exitCode !== 0) throw gitExitError((result.stderr || result.stdout).trim(), result.exitCode, commandExitMessage(args, result.exitCode));
     return result.stdout.trimEnd();
   }
 
@@ -295,7 +302,7 @@ export class GitSpawnOperations {
           stderr = (stderr + stderrDecoder.write(data)).slice(-256 * 1024);
         });
       });
-      proc.on('error', (error) => fail(error));
+      proc.on('error', (error) => fail(gitSpawnError(error, repoPath)));
       proc.on('close', async (code, closeSignal) => {
         if (settled) return;
         cleanup();
@@ -318,7 +325,7 @@ export class GitSpawnOperations {
   }
 
   cloneWithProgress(cloneUrl: string, repoPath: string, onProgress: (line: string) => void, options: GitTransferOptions = {}): Promise<GitCloneProgressResult> {
-    if (options.signal?.aborted) return Promise.resolve({ success: false, error: nativeMessage('backend.gitSpawnOperations.gitCloneAborted') });
+    if (options.signal?.aborted) return Promise.resolve(cloneAborted());
     return new Promise((resolve) => {
       const progressTail: string[] = [];
       let settled = false;
@@ -372,7 +379,7 @@ export class GitSpawnOperations {
         stdoutProgress.end();
         await waitForStop();
         if (options.signal?.aborted) {
-          resolve({ success: false, error: nativeMessage('backend.gitSpawnOperations.gitCloneAborted') });
+          resolve(cloneAborted());
           return;
         }
         if (code === 0) {
@@ -380,11 +387,12 @@ export class GitSpawnOperations {
           return;
         }
 
-        const details = progressTail.slice(-4).join('\n').trim();
+        const gitError = gitProcessDiagnostic(progressTail.slice(-4).join('\n').trim(), code);
         resolve({
           success: false,
+          gitError,
           error:
-            details ||
+            gitError.output ||
             redactGitSensitiveText(
               nativeMessage('output.gitSpawnOperations.gitCloneExitedCodeCodeSourceCloneUrlTarget', {
                 code: code ?? nativeMessage('unknownValue'),
@@ -401,7 +409,11 @@ export class GitSpawnOperations {
         settled = true;
         stderrProgress.end();
         stdoutProgress.end();
-        resolve({ success: false, error: redactGitSensitiveText(err.message) });
+        resolve({
+          success: false,
+          error: redactGitSensitiveText(err.message),
+          gitError: gitProcessDiagnostic('', null, (err as NodeJS.ErrnoException).code === 'ENOENT' ? 'git-missing' : 'unknown'),
+        });
       });
     });
   }

@@ -1,4 +1,6 @@
 import { nativeMessage, readNativeLanguage, nativeErrorMessage } from '../main-process/nativeMessage';
+import { errorFromGitFailure, gitFailureResult } from '../main-process/gitFailureResult';
+import type { GitDiagnostic } from '../../src/shared/git/gitDiagnostic';
 import type { AppLanguage } from '../../src/shared/languages';
 import { randomUUID } from 'crypto';
 import type { IpcMainInvokeEvent } from 'electron';
@@ -40,6 +42,10 @@ type Dependencies = {
 const requestKey = (params: GitHubInspectReleaseTargetParamsDto) =>
   JSON.stringify([params.repoPath, params.owner.toLowerCase(), params.repo.toLowerCase(), params.tagName.trim(), (params.targetCommitish || '').trim()]);
 const changed = () => new Error(nativeMessage('github.release.inspectionExpired'));
+
+export class ReleasePushedUnconfirmedError extends Error {
+  static readonly code = 'RELEASE_PUSHED_UNCONFIRMED';
+}
 
 export class ReleaseTargetWorkflow {
   private readonly inspections = new Map<number, Inspection>();
@@ -162,13 +168,19 @@ export class ReleaseTargetWorkflow {
     if (!releaseProtection) throw new Error(nativeMessage('github.release.writeBusy'));
     const job = repoJobRegistry.begin(inspection.repoPath);
     let pushed = false;
-    const notify = (status: 'start' | 'progress' | 'done' | 'failed', phase: string, message: string) =>
+    const notify = (status: 'start' | 'progress' | 'done' | 'failed', phase: string, message: string, gitError?: GitDiagnostic) =>
       emitJobEvent(event.sender, {
         id: inspection.id,
         operation: 'github:createRelease',
         status,
         message,
-        details: { repoPath: inspection.repoPath, releasePhase: phase, inspectionId: inspection.id },
+        ...(gitError && { gitError }),
+        details: {
+          repoPath: inspection.repoPath,
+          releasePhase: phase,
+          inspectionId: inspection.id,
+          ...(pushed && status === 'failed' && { code: ReleasePushedUnconfirmedError.code }),
+        },
         timestamp: Date.now(),
       });
     try {
@@ -176,7 +188,7 @@ export class ReleaseTargetWorkflow {
       if (mode === 'push-local') {
         if (!this.deps.pushGuard) throw new Error(nativeMessage('github.release.guardUnavailable'));
         const block = await this.deps.pushGuard.requirePushSecretScanApproval(event, releasePushArgs(state), inspection.repoPath);
-        if (block) throw new Error(block.error);
+        if (block) throw errorFromGitFailure(block);
         this.assertCurrent(inspection);
       }
       const result = await this.deps.gitService.runner.withExclusiveWrite(
@@ -226,8 +238,9 @@ export class ReleaseTargetWorkflow {
     } catch (error) {
       const message = error instanceof Error ? nativeErrorMessage(error) : nativeMessage('github.release.failed');
       const detail = pushed ? nativeMessage('github.release.pushedUnconfirmed', { message }) : message;
-      notify('failed', 'failed', detail);
-      throw new Error(detail);
+      const failure = gitFailureResult(error, detail);
+      notify('failed', 'failed', failure.error, failure.gitError);
+      throw errorFromGitFailure(failure, pushed ? ReleasePushedUnconfirmedError : Error);
     } finally {
       job.complete();
       releaseProtection();

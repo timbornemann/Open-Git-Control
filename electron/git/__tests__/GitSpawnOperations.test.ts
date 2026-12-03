@@ -1,6 +1,7 @@
 import { EventEmitter } from 'events';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GitSpawnOperations } from '../GitSpawnOperations';
+import { getGitDiagnostic } from '../GitProcessFailure';
 import { windowsSystemExecutable } from '../../system-tools/windowsSystemExecutable';
 
 const { execFileMock, spawnMock } = vi.hoisted(() => ({ execFileMock: vi.fn(), spawnMock: vi.fn() }));
@@ -22,6 +23,19 @@ describe('GitSpawnOperations stream limits', () => {
   afterEach(() => {
     spawnMock.mockReset();
     Object.defineProperty(process, 'platform', originalPlatform);
+  });
+
+  it('returns the process diagnostic for failed streamed transfers, without including the command', async () => {
+    const child = new FakeGitProcess();
+    spawnMock.mockReturnValue(child);
+    const operation = new GitSpawnOperations().streamOutput('/repo', ['fetch', 'private-operand'], vi.fn(), new AbortController().signal);
+    child.stderr.emit('data', Buffer.from('fatal: Could not resolve host: example.test\n'));
+    child.emit('close', 128);
+    await expect(operation.catch(getGitDiagnostic)).resolves.toEqual({
+      kind: 'connection',
+      exitCode: 128,
+      output: 'fatal: Could not resolve host: example.test',
+    });
   });
 
   it('streams CR-delimited push diagnostics before exit while preserving partial porcelain results and a final error', async () => {
@@ -313,6 +327,7 @@ describe('GitSpawnOperations stream limits', () => {
     await expect(operation).resolves.toEqual({
       success: false,
       error: 'fatal: remote end hung up unexpectedly',
+      gitError: { kind: 'connection', exitCode: 128, output: 'fatal: remote end hung up unexpectedly' },
     });
   });
 
@@ -325,7 +340,7 @@ describe('GitSpawnOperations stream limits', () => {
     process.stderr.emit('data', Buffer.from('clone setup before spawn failure'));
     process.emit('error', new Error('spawn failed'));
 
-    await expect(operation).resolves.toEqual({ success: false, error: 'spawn failed' });
+    await expect(operation).resolves.toEqual({ success: false, error: 'spawn failed', gitError: { kind: 'unknown', exitCode: null, output: '' } });
     expect(progress).toHaveBeenCalledWith('clone setup before spawn failure');
   });
 
@@ -358,7 +373,7 @@ describe('GitSpawnOperations stream limits', () => {
     signal.abort();
     expect(cloneProcess.kill).toHaveBeenCalledTimes(1);
     cloneProcess.emit('close', 0);
-    await expect(clone).resolves.toEqual({ success: false, error: 'Git clone was aborted.' });
+    await expect(clone).resolves.toEqual({ success: false, error: 'Git clone was aborted.', gitError: { kind: 'cancelled', exitCode: null, output: '' } });
   });
 
   it('does not start a clone when the account or operation was already cancelled', async () => {
@@ -366,7 +381,7 @@ describe('GitSpawnOperations stream limits', () => {
     controller.abort();
     await expect(
       new GitSpawnOperations().cloneWithProgress('https://example.test/repo.git', '/target', vi.fn(), { signal: controller.signal }),
-    ).resolves.toEqual({ success: false, error: 'Git clone was aborted.' });
+    ).resolves.toEqual({ success: false, error: 'Git clone was aborted.', gitError: { kind: 'cancelled', exitCode: null, output: '' } });
     expect(spawnMock).not.toHaveBeenCalled();
   });
 
@@ -400,7 +415,8 @@ describe('GitSpawnOperations stream limits', () => {
 
     killer.emit('close', 0);
 
-    if (kind === 'clone') expect(await outcome).toEqual({ success: false, error: 'Git clone was aborted.' });
+    if (kind === 'clone')
+      expect(await outcome).toEqual({ success: false, error: 'Git clone was aborted.', gitError: { kind: 'cancelled', exitCode: null, output: '' } });
     else expect(await outcome).toMatchObject({ name: 'AbortError' });
     expect(git.stdout.destroy).toHaveBeenCalledOnce();
     expect(git.stderr.destroy).toHaveBeenCalledOnce();

@@ -1,6 +1,7 @@
 import * as path from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GitService } from '../../../GitService';
+import { gitExitError } from '../../../git/GitProcessFailure';
 import type { RepositoryLocationService } from '../../RepositoryLocationService';
 import { repoJobRegistry } from '../../repoJobRegistry';
 import { IpcChannel } from '../../../../src/types/ipcContract';
@@ -46,6 +47,12 @@ afterEach(() => {
 });
 
 describe('trusted repository recovery IPC', () => {
+  it('carries Git diagnostics when the selected location cannot be verified', async () => {
+    const output = 'fatal: not a git repository';
+    service.relocate.mockRejectedValueOnce(gitExitError(output, 128, ''));
+    expect(await invoke(IpcChannel.ReposSelectLocation)).toEqual({ success: false, error: output, gitError: { kind: 'repository', exitCode: 128, output } });
+  });
+
   it('rechecks the captured active repository without opening the folder picker', async () => {
     expect(await invoke(IpcChannel.ReposRecheck)).toEqual({ success: true, data: repoPath });
     expect(service.recheck).toHaveBeenCalledWith(repoPath, expect.any(Function));

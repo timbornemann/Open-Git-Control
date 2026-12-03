@@ -240,6 +240,10 @@ describe('RemoteTransferService with real Git', () => {
     expect(batch.state).toBe('partial');
     expect(batch.targets[0].status).toBe('success');
     expect(batch.targets[1].status).toBe('unknown');
+    expect(batch).not.toHaveProperty('gitError');
+    expect(batch.targets[0].gitError).toBeUndefined();
+    expect(batch.targets[1].gitError?.exitCode).toBeGreaterThan(0);
+    expect(batch.targets[1].gitError?.output).toContain('offline.git');
     fs.mkdirSync(b);
     git(b, 'init', '--bare');
     f.commit('newer snapshot');

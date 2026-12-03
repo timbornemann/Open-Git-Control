@@ -1,4 +1,4 @@
-import { NativeMessageError } from '../src/shared/nativeTranslation';
+import { createAbortError } from './git/GitProcessFailure';
 import * as fs from 'fs';
 import * as path from 'path';
 import { repositoryCommonDirectory, physicalPathKey } from './git/RepositoryCommonDirectory';
@@ -53,11 +53,7 @@ const PRIORITY: Record<GitJobKind, number> = {
 const MAX_CONCURRENT_READS = 4;
 const MAX_BACKGROUND_READS = 3;
 
-const abortError = (): Error => {
-  const error = new NativeMessageError('backend.gitScheduler.gitOperationAborted');
-  error.name = 'AbortError';
-  return error;
-};
+const abortError = (): Error => createAbortError('backend.gitScheduler.gitOperationAborted');
 
 export class GitScheduler {
   private readonly repos = new Map<string, RepoState>();

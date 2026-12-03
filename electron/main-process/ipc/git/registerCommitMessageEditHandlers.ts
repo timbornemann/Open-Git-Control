@@ -1,3 +1,5 @@
+import type { GitDiagnostic } from '../../../../src/shared/git/gitDiagnostic';
+import { gitFailureResult } from '../../gitFailureResult';
 import { handleNativeRequest } from '../../handleNativeRequest';
 import { nativeErrorMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
@@ -22,7 +24,6 @@ type Dependencies = {
 export function registerCommitMessageEditHandlers(deps: Dependencies) {
   const service = new CommitMessageEditService(deps.gitService.runner);
   const active = new Map<string, { senderId: number; controller: AbortController }>();
-  const failure = (error: unknown) => ({ success: false as const, error: redactGitSensitiveText(nativeErrorMessage(error)) });
   const authorize = (repo: unknown, channel: string) => requireActiveRepositoryPath(repo, deps.gitService.getRepoPath(), channel);
 
   handleNativeRequest(IpcChannel.GitInspectCommitMessageEdit, async (_event, request: { repoPath?: unknown; commitHash?: unknown } = {}) => {
@@ -34,7 +35,7 @@ export function registerCommitMessageEditHandlers(deps: Dependencies) {
       authorize(repoPath, IpcChannel.GitInspectCommitMessageEdit);
       return { success: true, data };
     } catch (error) {
-      return failure(error);
+      return gitFailureResult(error);
     }
   });
 
@@ -58,13 +59,14 @@ export function registerCommitMessageEditHandlers(deps: Dependencies) {
         job.complete();
         active.delete(request.operationId);
       };
-      const emit = (status: 'start' | 'progress' | 'done' | 'failed' | 'cancelled', message?: string) =>
+      const emit = (status: 'start' | 'progress' | 'done' | 'failed' | 'cancelled', message?: string, gitError?: GitDiagnostic) =>
         emitJobEvent(event.sender, {
           id: request.operationId,
           operation: IpcChannel.GitRewordCommitMessage,
           status,
           timestamp: Date.now(),
           message,
+          gitError,
         });
       emit('start');
       try {
@@ -85,17 +87,17 @@ export function registerCommitMessageEditHandlers(deps: Dependencies) {
       } catch (error) {
         const cancelled = controller.signal.aborted;
         const result = {
-          ...failure(error),
+          ...gitFailureResult(error),
           ...(cancelled ? { cancelled: true } : {}),
           ...(error instanceof CommitEditBlockedError
             ? { block: { reason: error.reason, detail: redactGitSensitiveText(nativeErrorMessage(error.detail)) } }
             : {}),
         };
-        emit(cancelled ? 'cancelled' : 'failed', result.error);
+        emit(cancelled ? 'cancelled' : 'failed', result.error, result.gitError);
         return result;
       }
     } catch (error) {
-      return failure(error);
+      return gitFailureResult(error);
     } finally {
       finish?.();
       release?.();
@@ -115,7 +117,7 @@ export function registerCommitMessageEditHandlers(deps: Dependencies) {
       const repoPath = authorize(requestedRepo, IpcChannel.GitCommitMessageEditBackups);
       return { success: true, data: await service.backups(repoPath) };
     } catch (error) {
-      return failure(error);
+      return gitFailureResult(error);
     }
   });
   return service;

@@ -1,6 +1,7 @@
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { PRIMARY_BRANCH_NAMES, PROTECTED_BRANCH_ERROR, isPrimaryBranchName } from '../../src/shared/git/branchProtection';
 import { gitConfigurationEntries } from './GitConfigurationEntries';
+import { withGitDiagnostic } from './GitProcessFailure';
 import type { CommitEditGit } from './CommitEditGit';
 
 /** Local protection also works offline, using the recorded remote HEAD refs and effective Git configuration. */
@@ -30,5 +31,8 @@ export function assertLocalBranchDeletionAllowed(name: string, protectedNames: R
     isPrimaryBranchName(name) ||
     (process.platform === 'win32' && [...protectedNames].some((primary) => primary.toLowerCase() === name.toLowerCase()));
   if (protectedName)
-    throw new NativeMessageError('backend.localBranchProtection.protectedBRANCHERRORLocalPrimaryBranchNameCannot', { PROTECTED_BRANCH_ERROR, name });
+    throw withGitDiagnostic(
+      new NativeMessageError('backend.localBranchProtection.protectedBRANCHERRORLocalPrimaryBranchNameCannot', { PROTECTED_BRANCH_ERROR, name }),
+      'protected-branch',
+    );
 }

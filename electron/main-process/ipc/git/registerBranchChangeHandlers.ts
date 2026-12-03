@@ -1,5 +1,6 @@
+import type { GitDiagnostic } from '../../../../src/shared/git/gitDiagnostic';
+import { gitFailureResult } from '../../gitFailureResult';
 import { handleNativeRequest } from '../../handleNativeRequest';
-import { nativeErrorMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import { app } from 'electron';
 import { randomUUID } from 'node:crypto';
@@ -16,7 +17,6 @@ import { PlannerWorkCache } from '../../PlannerWorkCache';
 import { repoJobRegistry } from '../../repoJobRegistry';
 import { requireActiveRepositoryPath } from '../../activeRepositoryAuthorization';
 import { beginCommitProtection, ensureCommitProtectionIsIdle } from '../../RepositoryCommitProtection';
-import { redactGitSensitiveText } from '../../../git/GitErrorFormatter';
 import { emitJobEvent } from '../jobEvents';
 
 export function registerBranchChangeHandlers(git: GitService, injected?: BranchChangeService) {
@@ -31,13 +31,14 @@ export function registerBranchChangeHandlers(git: GitService, injected?: BranchC
       const key = `${event.sender.id}:${request?.repoPath}`;
       const controller = new AbortController();
       const destroyed = () => controller.abort();
-      const emit = (status: 'start' | 'progress' | 'done' | 'failed', message?: string, progress?: BranchChangeProgress) =>
+      const emit = (status: 'start' | 'progress' | 'done' | 'failed', message?: string, progress?: BranchChangeProgress, gitError?: GitDiagnostic) =>
         emitJobEvent(event.sender, {
           id,
           operation: channel,
           status,
           timestamp: Date.now(),
           message,
+          gitError,
           details: {
             repoPath: request?.repoPath,
             branchChangeId: typeof request?.progressId === 'string' ? request.progressId.slice(0, 128) : undefined,
@@ -77,9 +78,9 @@ export function registerBranchChangeHandlers(git: GitService, injected?: BranchC
         emit('done');
         return { success: true as const, data };
       } catch (error) {
-        const errorText = redactGitSensitiveText(nativeErrorMessage(error));
-        emit('failed', errorText);
-        return { success: false as const, error: errorText };
+        const result = gitFailureResult(error);
+        emit('failed', result.error, undefined, result.gitError);
+        return result;
       } finally {
         if (active.get(key) === controller) active.delete(key);
         event.sender.removeListener('destroyed', destroyed);
@@ -91,7 +92,7 @@ export function registerBranchChangeHandlers(git: GitService, injected?: BranchC
     try {
       return { success: true as const, data: await service.list(requireActiveRepositoryPath(repo, git.getRepoPath(), IpcChannel.GitListParkedBranchChanges)) };
     } catch (error) {
-      return { success: false as const, error: redactGitSensitiveText(nativeErrorMessage(error)) };
+      return gitFailureResult(error);
     }
   });
   handleNativeRequest(IpcChannel.GitCancelBranchChange, (event, repo: string) => {

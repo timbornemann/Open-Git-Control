@@ -1,10 +1,10 @@
+import type { GitDiagnostic } from '../../../../src/shared/git/gitDiagnostic';
+import { gitFailureResult } from '../../gitFailureResult';
 import { handleNativeRequest } from '../../handleNativeRequest';
-import { nativeErrorMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import type { GitService } from '../../../GitService';
 import { UntrackFilesService } from '../../../git/UntrackFilesService';
 import { UNTRACK_OPERATION_ID, type UntrackContext } from '../../../git/untrackFilesSnapshot';
-import { redactGitSensitiveText } from '../../../git/GitErrorFormatter';
 import type { ExecuteUntrackFilesRequest, InspectUntrackFilesRequest } from '../../../../src/shared/ipc/untrackFiles';
 import { IpcChannel } from '../../../../src/types/ipcContract';
 import { requireActiveRepositoryPath } from '../../activeRepositoryAuthorization';
@@ -20,7 +20,6 @@ export function registerUntrackFilesHandlers(
   const active = new Map<string, { ownerId: number; controller: AbortController }>();
   const owners = new Set<number>();
   const authorize = (repo: unknown) => requireActiveRepositoryPath(repo, gitService.getRepoPath(), 'git:untrackFiles');
-  const failure = (error: unknown) => ({ success: false as const, error: redactGitSensitiveText(nativeErrorMessage(error)) });
   for (const channel of [IpcChannel.GitInspectUntrackFiles, IpcChannel.GitExecuteUntrackFiles] as const) {
     handleNativeRequest(channel, async (event, request: InspectUntrackFilesRequest | ExecuteUntrackFilesRequest) => {
       let release: (() => void) | null | undefined;
@@ -53,13 +52,14 @@ export function registerUntrackFilesHandlers(
           job.signal.removeEventListener('abort', abort);
           job.complete();
         };
-        const emit = (status: 'start' | 'progress' | 'done' | 'failed' | 'cancelled', message?: string) =>
+        const emit = (status: 'start' | 'progress' | 'done' | 'failed' | 'cancelled', message?: string, gitError?: GitDiagnostic) =>
           emitJobEvent(event.sender, {
             id: request.operationId,
             operation: channel,
             status,
             timestamp: Date.now(),
             message,
+            gitError,
             details: { repoPath },
           });
         const context: UntrackContext = {
@@ -82,12 +82,12 @@ export function registerUntrackFilesHandlers(
           emit('done');
           return { success: true, data };
         } catch (error) {
-          const result = failure(error);
-          emit(controller.signal.aborted ? 'cancelled' : 'failed', result.error);
+          const result = gitFailureResult(error);
+          emit(controller.signal.aborted ? 'cancelled' : 'failed', result.error, result.gitError);
           return result;
         }
       } catch (error) {
-        return failure(error);
+        return gitFailureResult(error);
       } finally {
         finish?.();
         release?.();

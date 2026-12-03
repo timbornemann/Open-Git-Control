@@ -2,7 +2,8 @@ import { nativeMessage } from '../main-process/nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { toolExecutable, toolEnvironment } from '../system-tools/toolRuntime';
 import { spawn } from 'node:child_process';
-import { redactGitSensitiveText } from './GitErrorFormatter';
+import { createAbortError, gitExitError } from './GitProcessFailure';
+import { gitSpawnError } from './GitRepositoryPath';
 import { gitProcessTree } from './GitProcessTree';
 
 /** Wait for the owned process tree to exit before cleaning an isolated worktree. */
@@ -31,22 +32,17 @@ export function runCommitEditProcess(cwd: string, args: string[], signal?: Abort
     child.stdout.on('data', collect(stdout));
     child.stderr.on('data', collect(stderr));
     child.once('error', (error) => {
-      failure = error;
+      failure = gitSpawnError(error, cwd);
     });
     signal?.addEventListener('abort', stop, { once: true });
     if (signal?.aborted) stop();
     child.once('close', (code) => {
       signal?.removeEventListener('abort', stop);
       void waitForStop().then(() => {
-        if (signal?.aborted) {
-          const error = new NativeMessageError('backend.gitScheduler.gitOperationAborted');
-          error.name = 'AbortError';
-          reject(error);
-        } else if (failure) reject(failure);
+        if (signal?.aborted) reject(createAbortError('backend.gitScheduler.gitOperationAborted'));
+        else if (failure) reject(failure);
         else if (code !== 0)
-          reject(
-            new Error(redactGitSensitiveText(Buffer.concat(stderr).toString('utf8') || nativeMessage('output.commitEditProcess.gitExitedCodeCode', { code }))),
-          );
+          reject(gitExitError(Buffer.concat(stderr).toString('utf8'), code, nativeMessage('output.commitEditProcess.gitExitedCodeCode', { code })));
         else resolve(Buffer.concat(stdout).toString('utf8').trimEnd());
       });
     });

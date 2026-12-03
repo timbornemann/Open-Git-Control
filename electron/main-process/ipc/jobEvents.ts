@@ -1,5 +1,6 @@
 import { nativeErrorMessage } from '../nativeMessage';
 import { IpcChannel } from '../../../src/types/ipcContract';
+import type { GitDiagnostic } from '../../../src/shared/git/gitDiagnostic';
 export type JobEventStatus = 'start' | 'progress' | 'done' | 'failed' | 'cancelled';
 
 export type JobEventPayload = {
@@ -7,6 +8,7 @@ export type JobEventPayload = {
   operation: string;
   status: JobEventStatus;
   message?: string;
+  gitError?: GitDiagnostic;
   progress?: number;
   details?: Record<string, unknown>;
   timestamp: number;

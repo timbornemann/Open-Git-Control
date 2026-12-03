@@ -2,7 +2,7 @@ import { nativeMessage } from '../main-process/nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitPullConfigurationDto, PullMode } from '../../src/types/remoteTransfers';
 import type { Runner } from './remoteTransferModels';
-import { redactGitSensitiveText } from './GitErrorFormatter';
+import { gitExitError } from './GitProcessFailure';
 
 export function pullStrategyArguments(mode: PullMode, autostash?: boolean): string[] {
   const flags: Record<PullMode, string[]> = {
@@ -25,7 +25,7 @@ export async function readGitPullConfiguration(repoPath: string, git: Pick<Runne
   ]);
   for (const result of [head, config]) {
     if (result.exitCode !== 0 && result.exitCode !== 1)
-      throw new Error(redactGitSensitiveText(result.stderr || nativeMessage('output.gitPullConfiguration.couldNotReadGitPullConfiguration')));
+      throw gitExitError(result.stderr, result.exitCode, nativeMessage('output.gitPullConfiguration.couldNotReadGitPullConfiguration'));
   }
   const branch = head.exitCode === 0 ? head.stdout.trim() : '';
   const values = new Map<string, string | null>();
@@ -35,7 +35,7 @@ export async function readGitPullConfiguration(repoPath: string, git: Pick<Runne
   }
   const boolean = async (key: string): Promise<'true' | 'false'> => {
     const result = await git.runResult(repoPath, ['config', '--type=bool', '--get', key], { signal });
-    if (result.exitCode !== 0) throw new Error(redactGitSensitiveText(result.stderr || nativeMessage('output.gitPullConfiguration.couldNotReadKey', { key })));
+    if (result.exitCode !== 0) throw gitExitError(result.stderr, result.exitCode, nativeMessage('output.gitPullConfiguration.couldNotReadKey', { key }));
     return result.stdout.trim() === 'true' ? 'true' : 'false';
   };
   const branchKey = `branch.${branch}.rebase`;

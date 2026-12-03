@@ -5,6 +5,7 @@ import { registerRemoteTransferHandlers } from '../registerRemoteTransferHandler
 import type { GitService } from '../../../GitService';
 import type { SecretScanPushGuard } from '../git/secretScanPushGuard';
 import { BackgroundFetchPreemptedError } from '../../../git/BackgroundFetchPreemptedError';
+import { gitExitError } from '../../../git/GitProcessFailure';
 import { beginCommitProtection, COMMIT_PROTECTION_BUSY_ERROR } from '../../RepositoryCommitProtection';
 
 const mocked = vi.hoisted(() => ({
@@ -201,11 +202,15 @@ describe('repository authority for structured remote transfers', () => {
     await expect(invoke('fetch', input)).resolves.toMatchObject({ data: { refsChanged: false } });
   });
   it('does not silently classify a failed reference read as unchanged', async () => {
-    mocked.refVersion.mockRejectedValueOnce(new Error('Unable to read references'));
+    const output = 'fatal: Unable to read references';
+    const gitError = { kind: 'unknown', exitCode: 128, output };
+    mocked.refVersion.mockRejectedValueOnce(gitExitError(output, 128, ''));
     await expect(invoke('fetch', { repoPath: activeRepo, remote: 'origin', includeTags: true })).resolves.toMatchObject({
       success: false,
-      error: 'Unable to read references',
+      error: output,
+      gitError,
     });
+    expect(event.sender.send.mock.lastCall?.[1]).toMatchObject({ status: 'failed', gitError });
     expect(mocked.fetch).not.toHaveBeenCalled();
   });
   it('keeps separate reference baselines for each window observing the same repository', async () => {

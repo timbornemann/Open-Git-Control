@@ -1,10 +1,9 @@
-import { readNativeLanguage } from '../main-process/nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { toolExecutable, toolEnvironment } from '../system-tools/toolRuntime';
-import { createRepoUnavailableErrorMessage } from '../../src/shared/git/errors';
 import { GitErrorFormatter, redactGitSensitiveText } from './GitErrorFormatter';
+import { withGitDiagnostic } from './GitProcessFailure';
 import { GitIndexLockRecovery, INDEX_LOCK_RETRY_MAX_ATTEMPTS } from './GitIndexLockRecovery';
-import { isRepoPathAccessible } from './GitRepositoryPath';
+import { assertRepoPathAvailable } from './GitRepositoryPath';
 import type { ExecFileAsyncRunner, GitExecFileOptions, GitProcessResult } from './GitProcessTypes';
 import { createAbortError, readGitProcessErrorText } from './GitProcessTypes';
 
@@ -23,6 +22,7 @@ export class GitProcessExecutor {
       if (options.signal?.aborted || readGitProcessErrorText(error, 'name') === 'AbortError')
         throw createAbortError('backend.gitScheduler.gitOperationAborted');
       const code = error && typeof error === 'object' ? (error as { code?: unknown }).code : undefined;
+      if (code === 'ENOENT') assertRepoPathAvailable(repoPath);
       if (typeof code !== 'number') throw this.errorFormatter.normalizeGitError(error, args);
       return {
         exitCode: code,
@@ -53,12 +53,10 @@ export class GitProcessExecutor {
           throw createAbortError('backend.gitScheduler.gitOperationAborted');
         }
 
-        if (errorCode === 'ENOENT' && !isRepoPathAccessible(repoPath)) {
-          throw new Error(createRepoUnavailableErrorMessage(undefined, readNativeLanguage()));
-        }
-
-        if (errorCode === 'ENOENT' && /spawn\s+git\s+enoent/i.test(readGitProcessErrorText(error, 'message'))) {
-          throw new NativeMessageError('backend.gitProcessExecutor.gitExecutableNotFoundInPATHSpawnGit');
+        if (errorCode === 'ENOENT') {
+          assertRepoPathAvailable(repoPath);
+          if (/spawn\s+git\s+enoent/i.test(readGitProcessErrorText(error, 'message')))
+            throw withGitDiagnostic(new NativeMessageError('backend.gitProcessExecutor.gitExecutableNotFoundInPATHSpawnGit'), 'git-missing');
         }
 
         if (!this.lockRecovery.isIndexLockError(error)) {

@@ -3,7 +3,8 @@ import { spawn } from 'node:child_process';
 import { toolExecutable, toolEnvironment } from '../system-tools/toolRuntime';
 import { gitProcessTree } from './GitProcessTree';
 import { createAbortError } from './GitProcessTypes';
-import { redactGitSensitiveText } from './GitErrorFormatter';
+import { gitExitError } from './GitProcessFailure';
+import { gitSpawnError } from './GitRepositoryPath';
 
 /** Raw, bounded-memory output: unlike line streams this preserves NUL paths and binary objects. */
 export function runGitChunkStream(
@@ -51,7 +52,7 @@ export function runGitChunkStream(
       if (stderr.length < 64 * 1024) stderr += chunk.toString('utf8');
     });
     child.once('error', (error) => {
-      failure = error;
+      failure = gitSpawnError(error, repoPath);
     });
     child.once('close', async (code) => {
       signal.removeEventListener('abort', tree.stop);
@@ -59,8 +60,7 @@ export function runGitChunkStream(
       await tree.waitForStop();
       if (failure) reject(failure);
       else if (signal.aborted) reject(createAbortError('output.gitChunkStream.gitReadAborted'));
-      else if (code !== 0)
-        reject(new Error(redactGitSensitiveText(stderr.trim() || nativeMessage('output.gitChunkStream.gitValueFailedCode', { value: args[0], code }))));
+      else if (code !== 0) reject(gitExitError(stderr.trim(), code, nativeMessage('output.gitChunkStream.gitValueFailedCode', { value: args[0], code })));
       else resolve();
     });
     if (input !== undefined) {

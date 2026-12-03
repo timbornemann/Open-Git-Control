@@ -2,6 +2,7 @@ import { nativeMessage, nativeErrorMessage } from '../main-process/nativeMessage
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitPushTargetDto, GitPushTargetResultDto } from '../../src/types/remoteTransfers';
 import { redactGitSensitiveText } from './GitErrorFormatter';
+import { getGitDiagnostic } from './GitProcessFailure';
 import type { CredentialEnvironmentFactory, RemoteTransferContext, Runner, StoredPlan } from './remoteTransferModels';
 import { lines } from './remoteTransferModels';
 import { gitConfigurationEnvironment } from './remoteTransferValidation';
@@ -108,8 +109,10 @@ export async function runGroupedRemotePush(
         refResults,
       });
     } catch (error) {
+      const gitError = getGitDiagnostic(error);
       outcomes.push({
         ...target,
+        ...(gitError && { gitError }),
         status: 'unknown',
         message: redactGitSensitiveText(
           error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.groupedRemotePush.groupedEndpointPublicationUnknown'),

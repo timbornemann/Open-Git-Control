@@ -125,6 +125,12 @@ describe('release target publication with real Git', { timeout: 30_000 }, () => 
     const reason = { secret: 'Secret detected', hook: 'release-test-hook-rejected', busy: 'A write operation' }[failure];
     try {
       await expect(r.create('push-local')).rejects.toThrow(reason);
+      if (failure === 'hook') {
+        expect(r.event.sender.send).toHaveBeenCalledWith(
+          'job:event',
+          expect.objectContaining({ status: 'failed', gitError: expect.objectContaining({ exitCode: 1, output: expect.stringContaining(reason!) }) }),
+        );
+      }
     } finally {
       release?.();
     }
@@ -137,6 +143,10 @@ describe('release target publication with real Git', { timeout: 30_000 }, () => 
     const sha = await r.commit('unpublished');
     r.createRelease.mockRejectedValue(new Error('GitHub unavailable'));
     await expect(r.create('push-local')).rejects.toThrow('The commits were pushed');
+    expect(r.event.sender.send).toHaveBeenCalledWith(
+      'job:event',
+      expect.objectContaining({ status: 'failed', details: expect.objectContaining({ code: 'RELEASE_PUSHED_UNCONFIRMED' }) }),
+    );
     expect(await r.run(['rev-parse', 'main'], r.remote)).toBe(sha);
   });
 

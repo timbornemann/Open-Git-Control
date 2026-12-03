@@ -2,6 +2,7 @@ import { nativeMessage } from '../main-process/nativeMessage';
 import type { GitPushBatchDto, GitPushTargetDto, GitPushTargetResultDto, GitPushTargetStatus } from '../../src/types/remoteTransfers';
 import type { GitProcessResult } from './GitProcessTypes';
 import { redactGitSensitiveText } from './GitErrorFormatter';
+import { gitProcessDiagnostic } from './GitProcessFailure';
 
 export type PublishedRef = { sourceOid: string; destinationRef: string };
 
@@ -48,7 +49,15 @@ export function pushResult(target: GitPushTargetDto, result: GitProcessResult): 
     (result.exitCode === 0
       ? nativeMessage('output.remotePushResults.gitCompletedWithoutRefStatusRecordsVerifyEndpoint')
       : nativeMessage('output.remotePushResults.gitCouldNotConfirmPublication'));
-  return { ...target, status, message: redactGitSensitiveText(message).slice(0, 16_384), refResults };
+  // A grouped push can report several endpoints in the same process output.
+  const gitError = !target.grouped && result.exitCode !== 0 ? gitProcessDiagnostic(result.stderr.trim(), result.exitCode) : undefined;
+  return {
+    ...target,
+    status,
+    message: redactGitSensitiveText(message).slice(0, 16_384),
+    refResults,
+    ...(gitError && { gitError: { ...gitError, output: gitError.output.slice(-16_384) } }),
+  };
 }
 
 export function batchState(targets: GitPushTargetResultDto[], cancelled: boolean): GitPushBatchDto['state'] {

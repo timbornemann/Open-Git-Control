@@ -1,5 +1,6 @@
+import type { GitDiagnostic } from '../../../../src/shared/git/gitDiagnostic';
+import { gitFailureResult } from '../../gitFailureResult';
 import { handleNativeRequest } from '../../handleNativeRequest';
-import { nativeErrorMessage } from '../../nativeMessage';
 import { NativeMessageError } from '../../../../src/shared/nativeTranslation';
 import { app } from 'electron';
 import * as path from 'node:path';
@@ -45,7 +46,6 @@ export function registerBranchCleanupHandlers(deps: Dependencies) {
   const service = deps.service ?? new BranchCleanupService({ git: deps.gitService.runner, remotes, preferences, taskBranches: deps.taskBranches });
   const active = new Map<string, { ownerId: number; controller: AbortController }>();
   const authorize = (repo: unknown) => requireActiveRepositoryPath(repo, deps.gitService.getRepoPath(), 'git:branchCleanup');
-  const failure = (error: unknown) => ({ success: false as const, error: redactGitSensitiveText(nativeErrorMessage(error)) });
   const register = (channel: IpcChannel.GitInspectBranchCleanup | IpcChannel.GitExecuteBranchCleanup) => {
     handleNativeRequest(channel, async (event, request: InspectBranchCleanupRequest | ExecuteBranchCleanupRequest) => {
       let release: (() => void) | null | undefined;
@@ -70,13 +70,14 @@ export function registerBranchCleanupHandlers(deps: Dependencies) {
           job.signal.removeEventListener('abort', abort);
           job.complete();
         };
-        const emit = (status: 'start' | 'progress' | 'done' | 'failed' | 'cancelled', message?: string) =>
+        const emit = (status: 'start' | 'progress' | 'done' | 'failed' | 'cancelled', message?: string, gitError?: GitDiagnostic) =>
           emitJobEvent(event.sender, {
             id: request.operationId,
             operation: channel,
             status,
             timestamp: Date.now(),
             message: message ? redactGitSensitiveText(message) : undefined,
+            gitError,
             details: { repoPath },
           });
         const context: CleanupContext = {
@@ -99,12 +100,12 @@ export function registerBranchCleanupHandlers(deps: Dependencies) {
           emit(controller.signal.aborted ? 'cancelled' : 'done');
           return { success: true, data };
         } catch (error) {
-          const result = failure(error);
-          emit(controller.signal.aborted ? 'cancelled' : 'failed', result.error);
+          const result = gitFailureResult(error);
+          emit(controller.signal.aborted ? 'cancelled' : 'failed', result.error, result.gitError);
           return result;
         }
       } catch (error) {
-        return failure(error);
+        return gitFailureResult(error);
       } finally {
         finish?.();
         release?.();
@@ -122,7 +123,7 @@ export function registerBranchCleanupHandlers(deps: Dependencies) {
     try {
       return { success: true, data: preferences.read(authorize(requestedRepo)) };
     } catch (error) {
-      return failure(error);
+      return gitFailureResult(error);
     }
   });
   handleNativeRequest(IpcChannel.GitBranchCleanupPreferencesSave, (_event, requestedRepo: unknown, value: BranchCleanupPreferences) => {
@@ -131,7 +132,7 @@ export function registerBranchCleanupHandlers(deps: Dependencies) {
       ensureCommitProtectionIsIdle(repo);
       return { success: true, data: preferences.write(repo, value) };
     } catch (error) {
-      return failure(error);
+      return gitFailureResult(error);
     }
   });
   return service;

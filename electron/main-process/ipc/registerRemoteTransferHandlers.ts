@@ -9,7 +9,7 @@ import { GitLfsInventoryStore } from '../../git/GitLfsInventoryStore';
 import type { GitService } from '../../GitService';
 import { RemoteTransferService, type CredentialEnvironmentFactory, type RemoteTransferContext } from '../../git/RemoteTransferService';
 import type { RemotePreferencesStore } from '../../git/RemotePreferencesStore';
-import { redactGitSensitiveText } from '../../git/GitErrorFormatter';
+import { errorFromGitFailure, gitFailureResult } from '../gitFailureResult';
 import { IpcChannel } from '../../../src/types/ipcContract';
 import type { RemoteTransferOperation, RemoteTransferOperations } from '../../../src/types/remoteTransfers';
 import { repositoryPathKey, requireActiveRepositoryPath } from '../activeRepositoryAuthorization';
@@ -161,7 +161,7 @@ export function registerRemoteTransferHandlers({
           authorizePush: async (args) => {
             const verifyPolicy = await pushGuard.createPushPolicyVerifier?.(repoPath);
             const blocked = await pushGuard.requirePushSecretScanApproval(event, args, repoPath);
-            if (blocked) throw new Error(blocked.error);
+            if (blocked) throw errorFromGitFailure(blocked);
             verifyPolicy?.();
             verifyPushPolicy = verifyPolicy;
           },
@@ -254,9 +254,6 @@ export function registerRemoteTransferHandlers({
         job.signal.removeEventListener('abort', abort);
         return { success: true, data };
       } catch (error) {
-        const message = redactGitSensitiveText(
-          error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.remoteTransfer.remoteTransferFailed'),
-        );
         const deferred =
           operation === 'fetch' &&
           (input as RemoteTransferOperations['fetch']['input'])?.background === true &&
@@ -276,16 +273,21 @@ export function registerRemoteTransferHandlers({
             });
           return { success: true, data: { output: '', deferred: true } };
         }
+        const failure = gitFailureResult(
+          error,
+          error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.remoteTransfer.remoteTransferFailed'),
+        );
         if (transfers.has(operation))
           emitJobEvent(event.sender, {
             id: jobId,
             operation: jobOperation,
             status: controller?.signal.aborted ? 'cancelled' : 'failed',
-            message,
+            message: failure.error,
+            gitError: failure.gitError,
             details: { repoPath: job?.repoPath },
             timestamp: Date.now(),
           });
-        return { success: false, error: message };
+        return failure;
       } finally {
         job?.complete();
         if (controller) running.get(key)?.delete(controller);

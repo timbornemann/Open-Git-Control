@@ -5,7 +5,8 @@ import { createHash } from 'crypto';
 import type { GitService } from '../../../GitService';
 import type { SecretScanResult, SecretScanService } from '../../../SecretScanService';
 import type { AppSettings } from '../../../settings';
-import { redactGitSensitiveText } from '../../../git/GitErrorFormatter';
+import { gitFailureResult } from '../../gitFailureResult';
+import type { IpcErrorResult, IpcResult } from '../../../../src/types/ipc';
 import { createJobId } from '../../gitCommandPolicy';
 import type { RepoJobRegistry } from '../../repoJobRegistry';
 import { repositoryPathKey, requireActiveRepositoryPath } from '../../activeRepositoryAuthorization';
@@ -28,12 +29,12 @@ type CommitScanRecord = {
   hasFindings: boolean;
 };
 
-type ScanCommitResult = { success: true; data: SecretScanResult } | { success: false; error: string };
+type ScanCommitResult = IpcResult<SecretScanResult>;
 
 export type SecretScanCommitGuard = {
   scanCommitSecrets: (event: any, params: { repoPath?: unknown; recordRendererScan?: boolean }) => Promise<ScanCommitResult>;
   approveSecretScanCommit: (event: any, requestedRepoPath?: unknown) => Promise<{ success: boolean }>;
-  requireCommitSecretScanApproval: (event: any, expectedRepoPath: string) => Promise<{ success: false; error: string } | null>;
+  requireCommitSecretScanApproval: (event: any, expectedRepoPath: string) => Promise<IpcErrorResult | null>;
   clearApprovals: () => void;
 };
 
@@ -162,9 +163,9 @@ export function registerSecretScanCommitGuard({
       return { success: true, data: result };
     } catch (error: unknown) {
       const message = error instanceof Error ? nativeErrorMessage(error) : nativeMessage('output.secretScanCommitGuard.secretScanFailed');
-      const safeError = redactGitSensitiveText(message);
-      emitJobEvent(event.sender, { id: jobId, operation, status: 'failed', message: safeError, timestamp: Date.now() });
-      return { success: false, error: safeError };
+      const failure = gitFailureResult(error, message);
+      emitJobEvent(event.sender, { id: jobId, operation, status: 'failed', message: failure.error, gitError: failure.gitError, timestamp: Date.now() });
+      return failure;
     } finally {
       repoJob.complete();
     }

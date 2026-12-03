@@ -21,6 +21,7 @@ import type {
 } from '../../src/types/remoteTransfers';
 import type { GitProcessResult } from './GitProcessTypes';
 import { redactGitSensitiveText } from './GitErrorFormatter';
+import { getGitDiagnostic } from './GitProcessFailure';
 import { RemotePreferencesStore } from './RemotePreferencesStore';
 import { reconcileRemotePreferences } from './reconcileRemotePreferences';
 import { runGroupedRemotePush } from './groupedRemotePush';
@@ -466,8 +467,10 @@ export class RemoteTransferService {
         } else targets.push(await this.pushTarget(repoPath, plan, target, context, Boolean(selected)));
       } catch (error) {
         cancelled = !contextValidated || context.signal?.aborted === true;
+        const gitError = contextValidated && !target.grouped ? getGitDiagnostic(error) : undefined;
         const failed = {
           ...target,
+          ...(gitError && { gitError }),
           status: !contextValidated
             ? ('skipped' as const)
             : cancelled || (error instanceof Error && error.name === 'AbortError')
