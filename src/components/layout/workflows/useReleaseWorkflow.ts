@@ -3,9 +3,10 @@ import { preload, peekResource, getGithubCacheEpoch, subscribeGithubScope, inval
 import { gitMutationAffects } from '@/data/mutationEffects';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
 import type { IpcResult } from '@/types/ipc';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { GitHubCreateReleaseParamsDto, GitHubReleaseContextDto, GitHubReleaseDto, ReleaseSubmissionPhase } from '@/types/githubDtos';
-import { releaseTargetDialog } from './releaseTargetDialog';
+import { emptyReleaseNotesDialog, releaseTargetDialog } from './releaseTargetDialog';
+import { createReleaseSubmission, type ReleasePublicationResult, type ReleaseSubmissionInput } from './releaseSubmission';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { appClient } from '@/services/appClient';
 import { gitClient } from '@/services/gitClient';
@@ -23,26 +24,16 @@ import { type ReleaseVersionBump, suggestNextReleaseTag } from '@/utils/releaseT
 import type { AppTabId } from '@/app/state/contracts';
 import { requestWorkingDirectoryNavigation } from '@/components/working-directory/workingDirectoryNavigationGuard';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
-import { getCreateReleaseErrorMessage, getReleaseAssetErrorMessage, getReleaseValidationErrorMessage } from './releaseWorkflowMessages';
+import { getReleaseAssetErrorMessage, getReleaseValidationErrorMessage } from './releaseWorkflowMessages';
 
 type Toast = { msg: string; isError: boolean };
-
-type ReleaseSubmissionSnapshot = {
-  generation: number;
-  repoPath: string;
-  createParams: GitHubCreateReleaseParamsDto;
-  pendingAssets: string[];
-  fingerprint: string;
-  githubEpoch: number;
-  targetInspection?: GitHubCreateReleaseParamsDto['targetInspection'];
-};
 
 const buildReleaseCreateParams = (
   form: GitHubCreateReleaseParamsDto,
   ownerRepo: RepoOwnerRef,
   currentBranch: string,
   repoPath: string,
-): GitHubCreateReleaseParamsDto => ({
+): ReleaseSubmissionInput['params'] => ({
   owner: ownerRepo.owner,
   repo: ownerRepo.repo,
   repoPath,
@@ -53,9 +44,6 @@ const buildReleaseCreateParams = (
   draft: Boolean(form.draft),
   prerelease: Boolean(form.prerelease),
 });
-
-const getReleaseSubmissionFingerprint = (params: GitHubCreateReleaseParamsDto, pendingAssets: readonly string[]): string =>
-  JSON.stringify({ params, pendingAssets });
 
 type Params = {
   activeRepo: string | null;
@@ -113,10 +101,7 @@ export const useReleaseWorkflow = ({
   const { t } = useLanguageTranslations(language);
   const generationRef = useRef(0);
   const activeRepoRef = useRef<string | null>(activeRepo);
-  const ownerRepoRef = useRef<RepoOwnerRef | null>(ownerRepo);
-  const currentBranchRef = useRef(currentBranch);
-  const releaseFormRef = useRef(releaseForm);
-  const releasePendingAssetsRef = useRef<string[]>([]);
+  const draftRef = useRef<Pick<ReleaseSubmissionInput, 'params' | 'pendingAssets'> | null>(null);
   // Distinguishes successive refreshReleaseContext calls (e.g. while typing
   // targetCommitish) within one repo/branch generation, so a slower earlier
   // request cannot overwrite the context produced by a newer one.
@@ -125,13 +110,16 @@ export const useReleaseWorkflow = ({
   const releaseContextLoadingRef = useRef(false);
   const [releasePendingAssets, setReleasePendingAssets] = useState<string[]>([]);
   const [releasePhase, setReleasePhase] = useState<ReleaseSubmissionPhase>('idle');
-  const submissionBusyRef = useRef(false);
-  const inspectionIdRef = useRef<string | null>(null);
+  const submissionRef = useRef<ReturnType<typeof createReleaseSubmission> | null>(null);
+  const cancelSubmission = useCallback(() => {
+    submissionRef.current?.cancel();
+    submissionRef.current = null;
+  }, []);
 
   useEffect(() => {
     if (!gitClient.isAvailable()) return;
     return gitClient.onJobEvent((event) => {
-      if (event.operation !== 'github:createRelease' || event.id !== inspectionIdRef.current) return;
+      if (event.operation !== 'github:createRelease' || event.id !== submissionRef.current?.inspectionId) return;
       const phase = event.details?.releasePhase;
       if (phase === 'checking' || phase === 'pushing' || phase === 'creating') setReleasePhase(phase);
     });
@@ -141,13 +129,12 @@ export const useReleaseWorkflow = ({
     () =>
       subscribeGithubScope(() => {
         generationRef.current++;
-        submissionBusyRef.current = false;
-        inspectionIdRef.current = null;
+        cancelSubmission();
         setReleasePhase('idle');
         setReleaseSubmitting(false);
         setConfirmDialog(null);
       }),
-    [setConfirmDialog, setReleaseSubmitting],
+    [cancelSubmission, setConfirmDialog, setReleaseSubmitting],
   );
 
   const setReleaseContextError = useCallback(
@@ -170,17 +157,23 @@ export const useReleaseWorkflow = ({
     releaseNotesGeneratingRef.current = releaseNotesGenerating;
   }, [releaseNotesGenerating]);
 
+  const renderedDraft = useMemo(
+    () =>
+      activeRepo && ownerRepo && isGithubAuthenticated
+        ? { params: buildReleaseCreateParams(releaseForm, ownerRepo, currentBranch, activeRepo), pendingAssets: releasePendingAssets }
+        : null,
+    [activeRepo, ownerRepo, isGithubAuthenticated, currentBranch, releaseForm, releasePendingAssets],
+  );
   useLayoutEffect(() => {
-    ownerRepoRef.current = ownerRepo;
-    currentBranchRef.current = currentBranch;
-    releaseFormRef.current = releaseForm;
-    releasePendingAssetsRef.current = releasePendingAssets;
-  }, [currentBranch, ownerRepo, releaseForm, releasePendingAssets]);
+    draftRef.current = renderedDraft;
+    return () => {
+      draftRef.current = null;
+    };
+  }, [renderedDraft]);
 
   useLayoutEffect(() => {
     activeRepoRef.current = activeRepo;
-    submissionBusyRef.current = false;
-    inspectionIdRef.current = null;
+    cancelSubmission();
     setReleasePhase('idle');
     generationRef.current += 1;
     refreshContextRequestRef.current += 1;
@@ -191,8 +184,10 @@ export const useReleaseWorkflow = ({
     setReleaseSubmitting(false);
     setReleasePendingAssets([]);
     setConfirmDialog(null);
+    return cancelSubmission;
   }, [
     activeRepo,
+    cancelSubmission,
     currentBranch,
     ownerRepo?.owner,
     ownerRepo?.repo,
@@ -206,16 +201,10 @@ export const useReleaseWorkflow = ({
     return generation === generationRef.current && activeRepoRef.current === repoPath;
   }, []);
 
-  const isCurrentSubmission = useCallback(
-    (snapshot: ReleaseSubmissionSnapshot) => {
-      const owner = ownerRepoRef.current;
-      const repoPath = activeRepoRef.current;
-      if (!owner || !repoPath || !isCurrentGeneration(snapshot.generation, snapshot.repoPath) || snapshot.githubEpoch !== getGithubCacheEpoch()) return false;
-      const params = buildReleaseCreateParams(releaseFormRef.current, owner, currentBranchRef.current, repoPath);
-      return getReleaseSubmissionFingerprint(params, releasePendingAssetsRef.current) === snapshot.fingerprint;
-    },
-    [isCurrentGeneration],
-  );
+  const readCurrentSubmission = useCallback((): ReleaseSubmissionInput | null => {
+    const draft = draftRef.current;
+    return draft && { ...draft, generation: generationRef.current, githubEpoch: getGithubCacheEpoch() };
+  }, []);
 
   const setReleaseForm = useCallback(
     (updater: (prev: GitHubCreateReleaseParamsDto) => GitHubCreateReleaseParamsDto) => {
@@ -363,241 +352,155 @@ export const useReleaseWorkflow = ({
   );
 
   const handleCreateRelease = useCallback(
-    async (confirmedEmptyReleaseNotes = false, confirmedSnapshot?: ReleaseSubmissionSnapshot) => {
-      if (submissionBusyRef.current) return;
-      if (confirmedSnapshot && !isCurrentSubmission(confirmedSnapshot)) {
-        setConfirmDialog(null);
-        setReleaseSubmitting(false);
-        setReleasePhase('idle');
-        return;
-      }
-
+    async (confirmedEmptyReleaseNotes = false) => {
+      if (submissionRef.current || draftRef.current !== renderedDraft) return;
       if (!githubClient.isAvailable() || !isGithubAuthenticated || !ownerRepo) {
         setReleaseError(t('generated.components.layout.workflows.usereleaseworkflow.github_connection_or_repository_mapping_is_missing_58d8b5a1'));
         return;
       }
-
       if (releaseNotesGeneratingRef.current) {
         setReleaseError(t('ui.useReleaseWorkflow.pleaseWaitUntilReleaseNoteGenerationHas'));
         return;
       }
-
-      const repoPath = confirmedSnapshot?.repoPath || activeRepoRef.current;
-      if (!repoPath) {
+      const input = readCurrentSubmission();
+      if (!input) {
         setReleaseError(t('ui.useReleaseWorkflow.theAssociatedRepositoryIsNoLongerActive'));
         return;
       }
-      const createParams = confirmedSnapshot?.createParams || buildReleaseCreateParams(releaseForm, ownerRepo, currentBranch, repoPath);
-      const validation = validateGithubReleaseInput({
-        tagName: createParams.tagName,
-        releaseName: createParams.releaseName,
-      });
-      const normalizedTag = (createParams.tagName || '').trim().toLowerCase();
-      const existingTags = new Set((releaseContext?.existingTags || []).map((tag) => tag.toLowerCase()));
-      const validationError = getReleaseValidationErrorMessage(validation, t);
-
+      const { params, pendingAssets } = input;
+      const validationError = getReleaseValidationErrorMessage(validateGithubReleaseInput(params), t);
       if (validationError) {
         setReleaseError(validationError);
         return;
       }
-
-      if (normalizedTag && existingTags.has(normalizedTag)) {
+      if (releaseContext?.existingTags.some((tag) => tag.toLowerCase() === params.tagName.toLowerCase())) {
         setReleaseError(t('generated.components.layout.workflows.usereleaseworkflow.this_tag_already_exists_choose_a_different_tag_d5563f8a'));
         return;
       }
 
-      const showEmptyReleaseNotesConfirm = (snapshot: ReleaseSubmissionSnapshot) => {
-        submissionBusyRef.current = true;
-        let answered = false;
-        const releaseMode = createParams.draft
-          ? t('generated.components.layout.sidebar.repogithubactionscontent.draft_4fc4eecc')
-          : t('generated.components.layout.workflows.usereleaseworkflow.published_adbe9c8a');
+      const submission = createReleaseSubmission(input, {
+        readCurrent: readCurrentSubmission,
+        authorize: async (repoPath) => {
+          if (releaseNotesGeneratingRef.current) return { success: false, error: t('ui.useReleaseWorkflow.pleaseWaitUntilReleaseNoteGenerationHas') };
+          if (!gitClient.isAvailable()) return { success: false, error: t('ui.useReleaseWorkflow.theAssociatedRepositoryIsNoLongerActive') };
+          return gitClient.getRepoOriginUrl(repoPath);
+        },
+        inspect: githubClient.inspectReleaseTarget,
+        create: githubClient.createRelease,
+        invalidate: (repoPath) => invalidateResources('git', normalizeRepoPathKey(repoPath), undefined, (key) => gitMutationAffects('push', [], key)),
+        refresh: triggerRefresh,
+        t,
+      });
+      submissionRef.current = submission;
 
-        setConfirmDialog({
-          variant: 'confirm',
-          title: createParams.draft
-            ? t('generated.components.layout.workflows.usereleaseworkflow.create_draft_release_without_notes_248f5d5f')
-            : t('generated.components.layout.workflows.usereleaseworkflow.publish_release_without_notes_280a3a1c'),
-          message: createParams.draft
-            ? t('generated.components.layout.workflows.usereleaseworkflow.this_draft_release_has_no_release_notes_do_you_still_wan_6a9f65c2')
-            : t('generated.components.layout.workflows.usereleaseworkflow.this_release_has_no_release_notes_do_you_really_want_to_43efa5f1'),
-          contextItems: [
-            { label: t('generated.components.layout.cloneprogressmodal.repository_3c2e75cb'), value: `${createParams.owner}/${createParams.repo}` },
-            { label: t('generated.components.layout.hooks.userepositorydomain.tag_d509084a'), value: createParams.tagName.trim() },
-            { label: t('generated.components.layout.workflows.usereleaseworkflow.name_605563c5'), value: createParams.releaseName.trim() },
-            { label: t('generated.components.layout.apimcpsettingspanel.status_b853ab43'), value: releaseMode },
-          ],
-          irreversible: false,
-          consequences: t('generated.components.layout.workflows.usereleaseworkflow.the_github_release_will_be_created_without_a_description_0c5b5547'),
-          confirmLabel: createParams.draft
-            ? t('generated.components.layout.workflows.usereleaseworkflow.create_without_notes_b0c349a2')
-            : t('generated.components.layout.workflows.usereleaseworkflow.publish_without_notes_7e45885a'),
-          onConfirm: async () => {
-            if (answered || !isCurrentGeneration(snapshot.generation, snapshot.repoPath)) return;
-            answered = true;
-            submissionBusyRef.current = false;
-            await handleCreateRelease(true, snapshot);
-          },
-          onCancel: () => {
-            answered = true;
-            if (isCurrentGeneration(snapshot.generation, snapshot.repoPath)) submissionBusyRef.current = false;
-          },
-        });
+      const finish = () => {
+        if (submissionRef.current !== submission) return;
+        cancelSubmission();
+        setReleasePhase('idle');
+        setReleaseSubmitting(false);
       };
-
-      const releaseNotes = (createParams.body || '').trim();
-      if (!releaseNotes && !confirmedEmptyReleaseNotes) {
-        const snapshot: ReleaseSubmissionSnapshot = {
-          generation: generationRef.current,
-          repoPath,
-          createParams,
-          pendingAssets: [...releasePendingAssets],
-          fingerprint: getReleaseSubmissionFingerprint(createParams, releasePendingAssets),
-          githubEpoch: getGithubCacheEpoch(),
-        };
-        showEmptyReleaseNotesConfirm(snapshot);
-        return;
-      }
-
-      submissionBusyRef.current = true;
-      setReleasePhase('checking');
-      setReleaseSubmitting(true);
-      setReleaseError(null);
-      setReleaseSuccess(null);
-      const generation = confirmedSnapshot?.generation ?? generationRef.current;
-      const pendingAssets = confirmedSnapshot?.pendingAssets || [...releasePendingAssets];
-      let awaitingDecision = false;
-      const snapshot: ReleaseSubmissionSnapshot = confirmedSnapshot || {
-        generation,
-        repoPath,
-        createParams,
-        pendingAssets,
-        fingerprint: getReleaseSubmissionFingerprint(createParams, pendingAssets),
-        githubEpoch: getGithubCacheEpoch(),
-      };
-
-      // Uploads every pending asset to the created release. Returns false when
-      // the repository switched mid-upload or an upload failed (both cases stop
-      // the success path without overwriting the error already surfaced here).
-      const uploadPendingAssets = async (releaseData: GitHubReleaseDto): Promise<boolean> => {
-        for (const filePath of pendingAssets) {
-          const uploadResult = await githubClient.uploadReleaseAsset({
-            owner: createParams.owner,
-            repo: createParams.repo,
-            repoPath,
-            releaseId: releaseData.id,
-            filePath,
-          });
-          if (!isCurrentGeneration(generation, repoPath)) return false;
-          if (!uploadResult.success) {
-            setReleaseError(getReleaseAssetErrorMessage(uploadResult.error || '', t));
-            setReleaseSuccess(releaseData);
-            return false;
-          }
-        }
-        return true;
-      };
-
-      const performReleaseCreation = async (): Promise<void> => {
-        if (!repoPath || !gitClient.isAvailable()) {
-          throw new Error(t('ui.useReleaseWorkflow.theAssociatedRepositoryIsNoLongerActive'));
-        }
-        // GitHub writes do not inherently carry a local repository path. Use a
-        // cheap main-process authorization barrier immediately before the
-        // irreversible request so a confirmation from repo A cannot publish a
-        // release after a concurrent switch has already activated repo B.
-        const authorization = await gitClient.getRepoOriginUrl(repoPath);
-        if (!isCurrentGeneration(generation, repoPath)) return;
-        if (!authorization.success) {
-          throw new Error(authorization.error || t('ui.useReleaseWorkflow.theAssociatedRepositoryIsNoLongerActive'));
-        }
-
-        let targetInspection = snapshot.targetInspection;
-        if (!targetInspection) {
-          const inspection = await githubClient.inspectReleaseTarget({ ...createParams, repoPath });
-          if (!isCurrentSubmission(snapshot)) return;
-          if (!inspection.success) throw new Error(inspection.error);
-          const target = inspection.data;
-          inspectionIdRef.current = target.inspectionId;
-          if (target.ahead > 0) {
-            if (!target.canPush && !target.canReleaseRemote)
-              throw new Error(target.pushBlockedReason || t('ui.useReleaseWorkflow.noValidReleaseTargetIsAvailable'));
-            awaitingDecision = true;
-            setReleasePhase('awaiting-decision');
-            let answered = false;
-            const continueWith = async (mode: 'remote' | 'push-local') => {
-              if (answered || !isCurrentGeneration(generation, repoPath)) return;
-              answered = true;
-              submissionBusyRef.current = false;
-              await handleCreateRelease(true, { ...snapshot, targetInspection: { id: target.inspectionId, mode } });
-            };
-            setConfirmDialog(
-              releaseTargetDialog(target, `${createParams.owner}/${createParams.repo}`, t, continueWith, () => {
-                if (answered) return;
-                answered = true;
-                if (!isCurrentGeneration(generation, repoPath)) return;
-                submissionBusyRef.current = false;
-                inspectionIdRef.current = null;
-                setReleasePhase('idle');
-                setReleaseSubmitting(false);
-              }),
-            );
+      const complete = async (result: ReleasePublicationResult) => {
+        if (submissionRef.current !== submission || result.kind === 'ignored') return;
+        try {
+          if (result.kind === 'stale') {
+            setConfirmDialog(null);
             return;
           }
-          targetInspection = { id: target.inspectionId, mode: 'remote' };
+          if (!submission.isCurrentScope()) return;
+          if (result.kind === 'failed') {
+            setReleaseError(result.message);
+            return;
+          }
+
+          const { release } = result;
+          for (const filePath of pendingAssets) {
+            const upload = await githubClient.uploadReleaseAsset({
+              owner: params.owner,
+              repo: params.repo,
+              repoPath: params.repoPath,
+              releaseId: release.id,
+              filePath,
+            });
+            if (!submission.isCurrentScope()) return;
+            if (!upload.success) {
+              setReleaseError(getReleaseAssetErrorMessage(upload.error || '', t));
+              setReleaseSuccess(release);
+              return;
+            }
+          }
+          setReleaseSuccess(release);
+          setGitActionToast({ msg: t('ui.useReleaseWorkflow.releaseTagNameCreated', { tagName: release.tagName }), isError: false });
+          resetReleaseDraft({ clearContext: true, clearSuccess: false });
+          await refreshReleaseContext(currentBranch || undefined);
+        } catch (error) {
+          if (submission.isCurrentScope())
+            setReleaseError(
+              (error instanceof Error && error.message) || t('generated.components.layout.workflows.usereleaseworkflow.could_not_create_release_7ed5aef0'),
+            );
+        } finally {
+          finish();
         }
-        inspectionIdRef.current = targetInspection.id;
-        if (!isCurrentSubmission(snapshot)) return;
-        const result = await githubClient.createRelease({ ...createParams, targetInspection }).finally(() => {
-          // The backend may have pushed even if release creation fails or this
-          // view closes. Invalidate the captured repo before refreshing its UI.
-          invalidateResources('git', normalizeRepoPathKey(repoPath), undefined, (key) => gitMutationAffects('push', [], key));
-        });
-        if (!isCurrentGeneration(generation, repoPath)) return;
-        // A successful push remains published even when creating the release
-        // fails, so refresh repository state for both outcomes.
-        triggerRefresh();
-
-        if (!result.success) {
-          setReleaseError(getCreateReleaseErrorMessage(result.error || '', t));
-          return;
-        }
-
-        if (!(await uploadPendingAssets(result.data))) return;
-
-        setReleaseSuccess(result.data);
-        setGitActionToast({
-          msg: t('ui.useReleaseWorkflow.releaseTagNameCreated', { tagName: result.data.tagName }),
-          isError: false,
-        });
-        resetReleaseDraft({ clearContext: true, clearSuccess: false });
-        await refreshReleaseContext(currentBranch || undefined);
+      };
+      const checkTarget = async () => {
+        if (submissionRef.current !== submission) return;
+        if (!submission.isCurrentDraft()) return complete({ kind: 'stale' });
+        setReleasePhase('checking');
+        setReleaseSubmitting(true);
+        setReleaseError(null);
+        setReleaseSuccess(null);
+        const result = await submission.start();
+        if (result.kind !== 'needs-confirmation') return complete(result);
+        if (submissionRef.current !== submission) return;
+        if (!submission.isCurrentDraft()) return complete({ kind: 'stale' });
+        setReleasePhase('awaiting-decision');
+        setConfirmDialog(
+          releaseTargetDialog(
+            result.target,
+            `${params.owner}/${params.repo}`,
+            t,
+            async (mode) => {
+              if (!submission.awaitingTarget) return;
+              if (!submission.isCurrentDraft()) return complete({ kind: 'stale' });
+              setReleasePhase('checking');
+              await complete(await submission.confirmTarget(mode));
+            },
+            () => {
+              if (submission.awaitingTarget) finish();
+            },
+          ),
+        );
       };
 
-      try {
-        await performReleaseCreation();
-      } catch (error: any) {
-        if (!isCurrentGeneration(generation, repoPath)) return;
-        setReleaseError(error?.message || t('generated.components.layout.workflows.usereleaseworkflow.could_not_create_release_7ed5aef0'));
-      } finally {
-        if (isCurrentGeneration(generation, repoPath) && !awaitingDecision) {
-          submissionBusyRef.current = false;
-          inspectionIdRef.current = null;
-          setReleasePhase('idle');
-          setReleaseSubmitting(false);
-        }
+      if (!params.body && !confirmedEmptyReleaseNotes) {
+        let answered = false;
+        setConfirmDialog(
+          emptyReleaseNotesDialog(
+            params,
+            t,
+            async () => {
+              if (answered) return;
+              answered = true;
+              await checkTarget();
+            },
+            () => {
+              if (!answered) finish();
+              answered = true;
+            },
+          ),
+        );
+        return;
       }
+      await checkTarget();
     },
     [
-      isCurrentSubmission,
-      isCurrentGeneration,
+      cancelSubmission,
       currentBranch,
       isGithubAuthenticated,
       ownerRepo,
+      readCurrentSubmission,
       refreshReleaseContext,
+      renderedDraft,
       releaseContext?.existingTags,
-      releaseForm,
-      releasePendingAssets,
       resetReleaseDraft,
       setConfirmDialog,
       setGitActionToast,
@@ -753,8 +656,7 @@ export const useReleaseWorkflow = ({
   }, [resetReleaseDraft, setActiveTab, setReleaseSubmitting, setShowReleaseCreator, t]);
 
   const closeReleaseCreator = useCallback(() => {
-    submissionBusyRef.current = false;
-    inspectionIdRef.current = null;
+    cancelSubmission();
     setReleasePhase('idle');
     setConfirmDialog(null);
     generationRef.current += 1;
@@ -765,7 +667,7 @@ export const useReleaseWorkflow = ({
     setReleaseNotesGenerating(false);
     setReleaseSubmitting(false);
     setShowReleaseCreator(false);
-  }, [setConfirmDialog, setReleaseContextLoading, setReleaseNotesGenerating, setReleaseSubmitting, setShowReleaseCreator]);
+  }, [cancelSubmission, setConfirmDialog, setReleaseContextLoading, setReleaseNotesGenerating, setReleaseSubmitting, setShowReleaseCreator]);
 
   useEffect(() => {
     if (!showReleaseCreator) return;

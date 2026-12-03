@@ -83,6 +83,57 @@ describe('release target confirmation', () => {
     expect(fixture.create).not.toHaveBeenCalled();
   });
 
+  it('ignores a submit handler from the previous repository and accepts a fresh submit in the active one', async () => {
+    fixture = await releaseWorkflowFixture({ ahead: 0 });
+    const submitPrevious = fixture.workflow.handleCreateRelease;
+    await fixture.update({ activeRepo: 'C:/repos/other', ownerRepo: { owner: 'acme', repo: 'other' } });
+
+    await act(async () => submitPrevious());
+    expect(fixture.inspect).not.toHaveBeenCalled();
+    expect(fixture.create).not.toHaveBeenCalled();
+    expect(fixture.dialog).toBeNull();
+
+    await act(async () => fixture.workflow.handleCreateRelease());
+    expect(fixture.create).toHaveBeenCalledOnce();
+    expect(fixture.create).toHaveBeenCalledWith(expect.objectContaining({ repoPath: 'C:/repos/other', owner: 'acme', repo: 'other' }));
+  });
+
+  it('preserves the active confirmation when an inspection from the previous repository finishes', async () => {
+    fixture = await releaseWorkflowFixture();
+    const inspect = fixture.inspect.getMockImplementation()!;
+    let resumeInspection!: () => void;
+    const waiting = new Promise<void>((resolve) => {
+      resumeInspection = resolve;
+    });
+    fixture.inspect.mockImplementationOnce(async (params) => {
+      await waiting;
+      return inspect(params);
+    });
+    let previousSubmission!: Promise<void>;
+    await act(async () => {
+      previousSubmission = fixture.workflow.handleCreateRelease();
+    });
+    expect(fixture.inspect).toHaveBeenCalledWith(expect.objectContaining({ repoPath: 'C:/repos/project' }));
+
+    await fixture.update({ activeRepo: 'C:/repos/other', ownerRepo: { owner: 'acme', repo: 'other' } });
+    await act(async () => fixture.workflow.handleCreateRelease());
+    const activeDialog = fixture.dialog!;
+    expect(activeDialog).toBeTruthy();
+
+    await act(async () => {
+      resumeInspection();
+      await previousSubmission;
+    });
+    expect(fixture.dialog).toBe(activeDialog);
+    expect(fixture.workflow.releasePhase).toBe('awaiting-decision');
+    expect(fixture.setReleaseSubmitting).toHaveBeenLastCalledWith(true);
+    expect(fixture.create).not.toHaveBeenCalled();
+
+    await act(async () => activeDialog.onConfirm());
+    expect(fixture.create).toHaveBeenCalledOnce();
+    expect(fixture.create).toHaveBeenCalledWith(expect.objectContaining({ repoPath: 'C:/repos/other', owner: 'acme', repo: 'other' }));
+  });
+
   it('keeps the empty-notes confirmation before the target inspection', async () => {
     fixture = await releaseWorkflowFixture({}, '');
     await act(async () => fixture.workflow.handleCreateRelease());
