@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
   git: { activeRepo: 'C:/Code/mirrored' as string | null, openRepos: ['C:/Code/mirrored'], currentBranch: 'main' },
 }));
 vi.mock('@/services/hostingClient', () => ({
-  hostingClient: { request: mocks.request, cachedRepositories: () => undefined },
+  hostingClient: { request: mocks.request, cachedRepositories: () => undefined, sessionVersion: () => 0 },
   transferClient: { request: mocks.transfer },
 }));
 vi.mock('@/contexts/AppStateContext', () => ({

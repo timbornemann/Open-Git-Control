@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { BookOpen, ChevronRight, GitPullRequest, RefreshCw, Server, Settings2, Tag, Workflow, UploadCloud } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useGitStore, useUIStore } from '@/contexts/AppStateContext';
 import { RepoCard, RepoCardContent, RepoCardHeader } from '@/components/sidebar/RepoCard';
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
-import { hostingClient } from '@/services/hostingClient';
 import { useI18n } from '@/i18n';
 import { useHostingState, type HostingSection } from './hostingState';
 import { useRepositoryHosting } from './useRepositoryHosting';
@@ -19,7 +18,6 @@ export function HostingSidebar({ local = false }: { local?: boolean }) {
   useHostingConnections();
   const { t } = useI18n();
   const state = useHostingState();
-  const { revision, setConnections } = state;
   const activeRepo = useGitStore((s) => s.activeRepo);
   const onToast = useGitStore((s) => s.onToast);
   const activeTab = useUIStore((s) => s.activeTab);
@@ -28,18 +26,6 @@ export function HostingSidebar({ local = false }: { local?: boolean }) {
   const onPublish = useUIStore((s) => s.onOpenRepositoryPublication);
   const [collapsed, setCollapsed] = useState(false);
   const target = useRepositoryHosting(activeRepo);
-  useEffect(() => {
-    let active = true;
-    void hostingClient
-      .request('connections', undefined)
-      .then((connections) => {
-        if (active) setConnections(connections);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [revision, setConnections]);
   const open = (section: HostingSection) => {
     if (local) state.select(target.repository);
     state.navigate(section);

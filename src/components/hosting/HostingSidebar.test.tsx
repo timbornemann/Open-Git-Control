@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, createElement } from 'react';
+import { act, createElement, StrictMode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HostedRepository, HostingConnection } from '@/types/hostingDtos';
@@ -15,8 +15,12 @@ const mocks = vi.hoisted(() => ({
   openRemotes: vi.fn(),
   toast: vi.fn(),
   activeTab: 'repo',
+  session: 0,
 }));
-vi.mock('@/services/hostingClient', () => ({ hostingClient: { request: mocks.request }, transferClient: { request: mocks.transfer } }));
+vi.mock('@/services/hostingClient', () => ({
+  hostingClient: { request: mocks.request, sessionVersion: () => mocks.session },
+  transferClient: { request: mocks.transfer },
+}));
 vi.mock('@/contexts/AppStateContext', () => ({
   useGitStore: (selector: (value: unknown) => unknown) => selector({ activeRepo: 'C:/Code/project', onToast: mocks.toast }),
   useUIStore: (selector: (value: unknown) => unknown) =>
@@ -55,6 +59,7 @@ describe('hosting sidebar navigation', () => {
   let saveError: Error | undefined;
   const button = (label: string) => [...host.querySelectorAll<HTMLButtonElement>('button')].find((element) => element.textContent?.trim() === label)!;
   const render = (local = true) => act(async () => root.render(createElement(HostingSidebar, { local })));
+  const accountReads = () => mocks.request.mock.calls.filter(([operation]) => operation === 'connections').length;
   const click = async (label: string) => {
     expect(button(label)).toBeTruthy();
     await act(async () => button(label).click());
@@ -78,6 +83,7 @@ describe('hosting sidebar navigation', () => {
     root = createRoot(host);
     vi.clearAllMocks();
     mocks.activeTab = 'repo';
+    mocks.session = 0;
     accounts = [connection('personal', 'github', 'https://github.com')];
     repos = accounts.map(repository);
     preferences = {};
@@ -131,6 +137,88 @@ describe('hosting sidebar navigation', () => {
     expect(mocks.openRemotes).toHaveBeenCalledOnce();
     expect(mocks.setTab).not.toHaveBeenCalled();
     expectNoTransfers();
+  });
+
+  it('shares one account read across mounted consumers on startup and each refresh', async () => {
+    await act(async () =>
+      root.render(
+        <StrictMode>
+          <HostingSidebar local />
+          <HostingSidebar />
+        </StrictMode>,
+      ),
+    );
+    expect(accountReads()).toBe(1);
+    expect(host.textContent).toContain('@personal');
+    accounts = [{ ...accounts[0], username: 'renamed' }];
+    await act(async () => useHostingState.getState().refresh());
+    expect(accountReads()).toBe(2);
+    expect(host.textContent).toContain('@renamed');
+    await act(async () => root.render(null));
+    await render();
+    expect(accountReads()).toBe(3);
+  });
+
+  it.each(['refresh', 'session change'])('ignores a previous account list that arrives after a %s', async (change) => {
+    let finish!: (value: HostingConnection[]) => void;
+    const old = new Promise<HostingConnection[]>((resolve) => {
+      finish = resolve;
+    });
+    const previous = accounts;
+    const normalRequest = mocks.request.getMockImplementation()!;
+    let firstRead = true;
+    mocks.request.mockImplementation(async (operation, input) => {
+      if (operation === 'connections' && firstRead) {
+        firstRead = false;
+        return old;
+      }
+      return normalRequest(operation, input);
+    });
+    await render();
+    accounts = [{ ...accounts[0], username: 'current' }];
+    if (change === 'refresh') await act(async () => useHostingState.getState().refresh());
+    else {
+      mocks.session++;
+      await render();
+    }
+    expect(host.textContent).toContain('@current');
+    await act(async () => finish(previous));
+    expect(accountReads()).toBe(2);
+    expect(useHostingState.getState().connections).toEqual(accounts);
+    expect(host.textContent).toContain('@current');
+  });
+
+  it('reads the authenticated account once after a saved session has been restored', async () => {
+    accounts = [{ ...connection('saved', 'github', 'https://github.com'), authenticated: false }];
+    repos = accounts.map(repository);
+    const normalRequest = mocks.request.getMockImplementation()!;
+    let restored!: () => void;
+    const restoration = new Promise<void>((resolve) => {
+      restored = resolve;
+    });
+    mocks.request.mockImplementation(async (operation, input) => {
+      if (operation !== 'capabilities') return normalRequest(operation, input);
+      await restoration;
+      accounts = [{ ...accounts[0], authenticated: true }];
+      return {};
+    });
+
+    await render();
+    expect(accountReads()).toBe(1);
+    expect(useHostingState.getState().connections[0].authenticated).toBe(false);
+    await act(async () =>
+      root.render(
+        <>
+          <HostingSidebar local />
+          <HostingSidebar />
+        </>,
+      ),
+    );
+    expect(accountReads()).toBe(1);
+    await act(async () => restored());
+    expect(mocks.request.mock.calls.filter(([operation]) => operation === 'capabilities')).toHaveLength(1);
+    expect(accountReads()).toBe(2);
+    expect(host.textContent).toContain('@saved');
   });
 
   it('recovers a failed hosting target after a successful sync, and keeps a healthy target mounted on later syncs', async () => {
