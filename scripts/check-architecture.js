@@ -59,7 +59,7 @@ const maxLineExceptions = new Map([
 const sharedForbiddenPrefixes = ['src/components/', 'src/hooks/', 'src/contexts/', 'src/app/', 'src/services/'];
 const allowedElectronSrcPrefixes = ['src/shared/', 'src/types/'];
 const uiSourcePrefixes = ['src/components/', 'src/hooks/', 'src/contexts/', 'src/app/'];
-const gitCommandArrayGateFiles = ['src/components/layout/useAppState.ts'];
+const gitCommandArrayGateFiles = ['src/App.tsx', 'src/components/layout/useAppState.ts'];
 const gitCommandArrayGatePrefixes = ['src/app/', 'src/components/commit-graph/', 'src/components/layout/hooks/', 'src/components/layout/workflows/'];
 const gitCommandArrayAllowedFiles = new Set(['src/components/layout/workflows/gitWorkflowCommands.ts']);
 

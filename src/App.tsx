@@ -4,6 +4,7 @@ import { AppSidebar } from './components/layout/AppSidebar';
 import { MainView } from './components/layout/MainView';
 import { OverlayManager } from './components/layout/OverlayManager';
 import { useAppState } from './components/layout/useAppState';
+import { gitWorkflowCommands } from './components/layout/workflows/gitWorkflowCommands';
 import type { SettingsTabId } from './app/state/contracts';
 import { I18nProvider } from './i18n';
 import { translateFromCatalog, type TranslationVariables } from './i18nCore';
@@ -109,7 +110,7 @@ const App: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
         void state.handleCheckoutRemoteBranch(branch);
         return;
       }
-      void state.runGitCommand(['checkout', branch], t('ui.app.checkedOutBranch', { branch }));
+      void state.runGitCommand(gitWorkflowCommands.checkoutBranch(branch), t('ui.app.checkedOutBranch', { branch }));
     },
     [state, t],
   );
