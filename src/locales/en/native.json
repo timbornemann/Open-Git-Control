@@ -740,6 +740,7 @@
       "analyticsRequiresTrustedAppWindow": "Analytics requires the trusted app window."
     },
     "branchBackup": {
+      "preferencesFileUnreadable": "Backup settings could not be saved. Check that {path} can be read and contains valid backup settings.",
       "invalidGitObjectDirectory": "Invalid Git object directory.",
       "invalidGitDirectoryPointer": "Invalid Git directory pointer.",
       "backupDirectoryChanged": "The backup directory changed.",

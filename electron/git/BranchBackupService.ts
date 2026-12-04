@@ -23,6 +23,7 @@ import {
 } from './branchBundles';
 import { branchReadOptions, describeBranchRepository, isMissing, recoveryDirectoryKey, type BranchRepository } from './branchRecoveryRepository';
 import { readRepositoryFileBytes } from './RepositoryFileRead';
+import { defaultBackupPreferences, readBackupPreferences, writeBackupPreferences, type BackupPreferences } from './BranchBackupPreferences';
 import type { BranchTipJournal } from './BranchTipJournal';
 import type { GitRunner } from './GitRunner';
 import type { RepositoryHeadService } from './RepositoryHeadService';
@@ -30,7 +31,6 @@ import type { RepositoryHeadService } from './RepositoryHeadService';
 const intervalMs = 15 * 60_000;
 const interruptedRetryMs = 5_000;
 const retainedVersions = 3;
-type Preferences = { enabled: boolean; directory: string | null; automatic: string[] };
 type CheckStatus = { checkedAt: number } & Pick<BranchBackupStatus, 'verifiedAt' | 'lastError'>;
 type RemovalPreview = {
   selection: BranchBackupRemoval;
@@ -43,7 +43,7 @@ type RemovalPreview = {
 };
 
 export class BranchBackupService {
-  private preferences: Preferences = { enabled: false, directory: null, automatic: [] };
+  private preferences = defaultBackupPreferences();
   private readonly statuses = new Map<string, CheckStatus>();
   private readonly due = new Map<string, number>();
   private readonly verifiedTimes = new Map<string, number>();
@@ -77,19 +77,11 @@ export class BranchBackupService {
 
   private async loadPreferences() {
     try {
-      const value = (await readStorageJsonAsync(this.profile, this.preferencesFile)) as Partial<Preferences> | null;
-      if (!value || typeof value !== 'object') return;
-      const enabled = value.enabled === true;
-      const directory = typeof value.directory === 'string' && path.isAbsolute(value.directory) ? value.directory : null;
-      const legacy = !Array.isArray(value.automatic);
-      const automatic = legacy
-        ? enabled
-          ? [...this.localRepositories()]
-          : []
-        : value.automatic!.filter((entry) => typeof entry === 'string' && path.isAbsolute(entry));
-      this.preferences = { enabled, directory, automatic };
-      if (legacy) await writeTextFileAtomicallyAsync(this.preferencesFile, JSON.stringify(this.preferences), this.profile);
-      await this.loadVerificationTimes(directory ?? this.defaultDirectory);
+      const source = await readBackupPreferences(this.preferencesFile, this.localRepositories);
+      if (source.identity === null) return;
+      if (source.raw.automatic === undefined) await writeBackupPreferences(this.preferencesFile, source, source.preferences);
+      this.preferences = source.preferences;
+      await this.loadVerificationTimes(this.preferences.directory ?? this.defaultDirectory);
     } catch (error) {
       if (!isMissing(error)) console.warn('[branch-backups] Could not read backup preferences.');
     }
@@ -116,7 +108,7 @@ export class BranchBackupService {
     });
   }
 
-  private async target(preferences: Preferences, createDefault = false): Promise<string> {
+  private async target(preferences: BackupPreferences, createDefault = false): Promise<string> {
     if (preferences.directory) return preferences.directory;
     await assertManagedPathAsync(this.profile, this.defaultDirectory);
     if (createDefault) await fs.mkdir(this.defaultDirectory, { recursive: true, mode: 0o700 });
@@ -221,12 +213,13 @@ export class BranchBackupService {
 
   setSelection(selection: BranchBackupSelection): Promise<BranchBackupOverview> {
     return this.change((current) => {
-      if (selection.repoPath === undefined) return { ...current, automatic: selection.automatic ? [...this.localRepositories()] : [] };
-      const repoPath = this.requireRepository(selection.repoPath);
-      const repoKey = repositoryPathKey(repoPath);
-      const automatic = current.automatic.filter((entry) => repositoryPathKey(entry) !== repoKey);
-      if (selection.automatic) automatic.push(repoPath);
-      return { ...current, automatic };
+      const targets = selection.repoPath === undefined ? this.localRepositories() : [this.requireRepository(selection.repoPath)];
+      if (selection.automatic) {
+        const selected = new Set(current.automatic.map(repositoryPathKey));
+        return { ...current, automatic: [...current.automatic, ...targets.filter((repo) => !selected.has(repositoryPathKey(repo)))] };
+      }
+      const removed = new Set(targets.map(repositoryPathKey));
+      return { ...current, automatic: current.automatic.filter((repo) => !removed.has(repositoryPathKey(repo))) };
     });
   }
 
@@ -242,12 +235,13 @@ export class BranchBackupService {
     return result;
   }
 
-  private async change(update: (value: Preferences) => Preferences): Promise<BranchBackupOverview> {
+  private async change(update: (value: BackupPreferences) => BackupPreferences): Promise<BranchBackupOverview> {
     await this.ready;
     await this.enqueue(async () => {
       const previous = this.preferences;
-      const next = update(previous);
-      await writeTextFileAtomicallyAsync(this.preferencesFile, JSON.stringify(next), this.profile);
+      const source = await readBackupPreferences(this.preferencesFile, this.localRepositories);
+      const next = update(source.preferences);
+      await writeBackupPreferences(this.preferencesFile, source, next);
       this.preferences = next;
       if (next.directory !== previous.directory) {
         this.due.clear();

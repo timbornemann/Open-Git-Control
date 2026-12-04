@@ -51,12 +51,16 @@ describe('storage cleanup integrity and bounded growth', { timeout: 30_000 }, ()
     const unknown = fixture.file('unknown/data.json', '{"user":"needed"}'),
       credentials = fixture.file('credentials.bin', 'secret');
     const mapping = fixture.file('repository-remotes.json', '{broken');
+    const backups = fixture.file('branch-backups.json', '{damaged-backups');
+    const hosting = fixture.file('hosting-connections.json', '{damaged-accounts');
     await fixture.service.run({ mode: 'all-caches' });
     for (const [file, content] of [
       [preview, '{"version":999}'],
       [unknown, '{"user":"needed"}'],
       [credentials, 'secret'],
       [mapping, '{broken'],
+      [backups, '{damaged-backups'],
+      [hosting, '{damaged-accounts'],
     ])
       expect(fs.readFileSync(file, 'utf8')).toBe(content);
     expect((await fixture.service.inspect()).groups.find((group) => group.category === 'unknown')?.files).toBeGreaterThan(0);

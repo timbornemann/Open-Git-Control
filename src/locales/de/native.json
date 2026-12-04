@@ -739,6 +739,7 @@
       "analyticsRequiresTrustedAppWindow": "Analytics erfordert das vertrauenswürdige App-Fenster."
     },
     "branchBackup": {
+      "preferencesFileUnreadable": "Die Backup-Einstellungen konnten nicht gespeichert werden. Prüfe, ob {path} lesbar ist und gültige Backup-Einstellungen enthält.",
       "invalidGitObjectDirectory": "Ungültiges Git-Objektverzeichnis.",
       "invalidGitDirectoryPointer": "Ungültiger Git-Verzeichniszeiger.",
       "backupDirectoryChanged": "Das Backup-Verzeichnis wurde geändert.",
