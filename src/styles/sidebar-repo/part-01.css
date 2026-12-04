@@ -93,6 +93,7 @@
 
 .repo-card-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -111,7 +112,7 @@
 
 .repo-card-header-main {
   min-width: 0;
-  flex: 1;
+  flex: 1 1 auto;
 }
 
 .repo-card-header-btn {
@@ -160,9 +161,10 @@
 
 .repo-card-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  flex-shrink: 0;
+  max-width: 100%;
 }
 
 .repo-card-toolbar {
