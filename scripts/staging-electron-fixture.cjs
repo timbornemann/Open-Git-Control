@@ -345,6 +345,7 @@ app
       .filter(Boolean);
     assert.equal(staged.length, 400);
     release();
+    await require('./repository-navigation-electron.cjs').verifyRepositoryNavigation(parent.webContents, repo, until, clickButton);
     await verifyStagingLayout();
     const sameSecond = { ...process.env, GIT_COMMITTER_DATE: '2026-10-18T19:09:26+02:00' };
     for (let repeat = 0; repeat < 2; repeat++) execFileSync('git', ['reset', '--soft', 'HEAD'], { cwd: repo, windowsHide: true, env: sameSecond });
@@ -378,7 +379,7 @@ app
     fs.writeFileSync(path.resolve(__dirname, '../build/staging-ui.json'), JSON.stringify(results, null, 2) + '\n');
     fs.writeFileSync(path.join(profile, 'verified'), 'yes');
     clearTimeout(timeout);
-    console.log('Native staging, branch recovery and backup settings checks passed.');
+    console.log('Native staging, editor navigation, branch recovery and backup settings checks passed.');
     app.quit();
   })
   .catch(fail);

@@ -3,6 +3,7 @@ const os = require('node:os');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
+const { prepareRepositoryNavigationFiles } = require('./repository-navigation-electron.cjs');
 const root = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), 'ogc-staging-ui-'));
 const repo = path.join(root, 'repository');
 const profile = path.join(root, 'profile');
@@ -24,6 +25,7 @@ try {
     git(['config', '--local', key, value]);
   fs.writeFileSync(path.join(repo, '.git/info/attributes'), '* -filter -text\n');
   for (let i = 0; i < 400; i++) fs.writeFileSync(path.join(repo, `file-${i}.txt`), 'initial\n');
+  prepareRepositoryNavigationFiles(repo);
   for (const relative of ['src/settings/index.ts', 'tests/settings/index.ts', 'src/settings/legacy.ts']) {
     const file = path.join(repo, relative);
     fs.mkdirSync(path.dirname(file), { recursive: true });

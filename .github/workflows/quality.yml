@@ -149,7 +149,7 @@ jobs:
         run: npm run test:coverage:merge
 
   native:
-    name: Native Windows startup and schema
+    name: Native Windows startup, schema and repository UI
     if: inputs.native-checks
     needs: build
     runs-on: windows-latest
@@ -169,6 +169,7 @@ jobs:
           name: ${{ inputs.artifact-name }}
       - run: npm run test:startup:electron
       - run: npm run test:schema:electron
+      - run: npm run test:staging:electron
 
   tutorial:
     name: Native tutorials (${{ matrix.shard }}/6)
