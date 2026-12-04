@@ -37,8 +37,9 @@ export const useCommitGraphViewport = ({
   loading,
   loadMoreCommits,
 }: UseCommitGraphViewportParams) => {
-  const [scrollTop, setScrollTop] = useState(0);
-  const [containerHeight, setContainerHeight] = useState(800);
+  const measuredHeight = useRef(800);
+  const [viewportRows, setViewportRows] = useState({ start: 0, end: Math.ceil(measuredHeight.current / ROW_HEIGHT) });
+  const lastViewportRows = useRef(viewportRows);
   const navigationAttemptRef = useRef<{ requestId: number; attempts: number } | null>(null);
   const completedNavigationRequestIdRef = useRef<number | null>(null);
   const navigationRetryFrameRef = useRef<number | null>(null);
@@ -71,13 +72,14 @@ export const useCommitGraphViewport = ({
     [],
   );
 
-  const syncViewportMetrics = useCallback((container: HTMLElement, measuredHeight?: number) => {
-    const nextTop = container.scrollTop;
-    const nextHeight = measuredHeight ?? container.clientHeight;
-    setScrollTop((previous) => (previous === nextTop ? previous : nextTop));
-    if (nextHeight > 0) {
-      setContainerHeight((previous) => (previous === nextHeight ? previous : nextHeight));
-    }
+  const syncViewportRows = useCallback((scrollTop: number, height: number) => {
+    if (height > 0) measuredHeight.current = height;
+    const start = Math.floor(scrollTop / ROW_HEIGHT);
+    const end = Math.ceil((scrollTop + measuredHeight.current) / ROW_HEIGHT);
+    // Scrolling and resizing within the same rows only move existing DOM.
+    if (start === lastViewportRows.current.start && end === lastViewportRows.current.end) return;
+    lastViewportRows.current = { start, end };
+    setViewportRows(lastViewportRows.current);
   }, []);
 
   const scrollToCommitIndex = useCallback(
@@ -87,11 +89,12 @@ export const useCommitGraphViewport = ({
       const workingTreeRowOffset =
         workingTreeStatus && (workingTreeStatus.staged.length > 0 || workingTreeStatus.unstaged.length > 0 || workingTreeStatus.untracked.length > 0) ? 1 : 0;
       const rowTop = (nodeIndex + workingTreeRowOffset) * ROW_HEIGHT;
-      const targetTop = Math.max(0, rowTop - Math.max(0, (container.clientHeight - ROW_HEIGHT) / 2));
+      const height = container.clientHeight;
+      const targetTop = Math.max(0, rowTop - Math.max(0, (height - ROW_HEIGHT) / 2));
       container.scrollTo({ top: targetTop, behavior: 'smooth' });
-      setScrollTop(targetTop);
+      syncViewportRows(targetTop, height);
     },
-    [logContainerRef, workingTreeStatus],
+    [logContainerRef, syncViewportRows, workingTreeStatus],
   );
 
   useEffect(() => {
@@ -100,7 +103,7 @@ export const useCommitGraphViewport = ({
     if (!container) return;
 
     const onScroll = () => {
-      syncViewportMetrics(container);
+      syncViewportRows(container.scrollTop, container.clientHeight);
     };
     let resizeObserver: ResizeObserver | null = null;
     let initialFrameId: number | null = null;
@@ -108,14 +111,14 @@ export const useCommitGraphViewport = ({
     if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver((entries) => {
         const entry = entries.find((candidate) => candidate.target === container);
-        if (entry) syncViewportMetrics(container, entry.contentRect.height);
+        if (entry) syncViewportRows(container.scrollTop, entry.contentRect.height);
       });
       resizeObserver.observe(container);
     } else {
       if (typeof window.requestAnimationFrame === 'function') {
-        initialFrameId = window.requestAnimationFrame(() => syncViewportMetrics(container));
+        initialFrameId = window.requestAnimationFrame(onScroll);
       } else {
-        initialTimeoutId = window.setTimeout(() => syncViewportMetrics(container), 0);
+        initialTimeoutId = window.setTimeout(onScroll, 0);
       }
     }
 
@@ -127,7 +130,7 @@ export const useCommitGraphViewport = ({
       container.removeEventListener('scroll', onScroll);
       resizeObserver?.disconnect();
     };
-  }, [layout, logContainerRef, repoPath, syncViewportMetrics]);
+  }, [layout, logContainerRef, repoPath, syncViewportRows]);
 
   useEffect(() => {
     if (!navigationRequest || !layout) return;
@@ -186,8 +189,7 @@ export const useCommitGraphViewport = ({
   ]);
 
   return {
-    scrollTop,
-    containerHeight,
+    viewportRows,
     scrollToCommitIndex,
   };
 };

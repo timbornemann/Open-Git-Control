@@ -123,7 +123,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
     externalWorkingTreeStatus,
     onRefreshWorkingTree,
   });
-  const { scrollTop, containerHeight, scrollToCommitIndex } = useCommitGraphViewport({
+  const { viewportRows, scrollToCommitIndex } = useCommitGraphViewport({
     logContainerRef,
     layout,
     repoPath,
@@ -200,14 +200,14 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
 
   useEffect(() => {
     if (!layout) return;
-    const start = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - 20);
-    const end = Math.min(layout.nodes.length, Math.ceil((scrollTop + containerHeight) / ROW_HEIGHT) + 20);
+    const start = Math.max(0, viewportRows.start - 20);
+    const end = Math.min(layout.nodes.length, viewportRows.end + 20);
     const hashes = layout.nodes
       .slice(start, end)
       .filter((node) => node.commit.statsState === 'missing' || node.commit.statsState === 'error')
       .map((node) => node.commit.hash);
     if (hashes.length > 0) void requestCommitStats(hashes, 'visible');
-  }, [containerHeight, layout, requestCommitStats, scrollTop]);
+  }, [layout, requestCommitStats, viewportRows]);
 
   useEffect(() => {
     setHighlightedBranchRef(null);
@@ -240,15 +240,15 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
     }
 
     const overscan = 8;
-    const visibleStartIdx = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT - workingTreeRowOffset) - overscan);
-    const visibleEndIdx = Math.min(layout.nodes.length, Math.ceil((scrollTop + containerHeight) / ROW_HEIGHT - workingTreeRowOffset) + overscan);
+    const visibleStartIdx = Math.max(0, viewportRows.start - workingTreeRowOffset - overscan);
+    const visibleEndIdx = Math.min(layout.nodes.length, viewportRows.end - workingTreeRowOffset + overscan);
     return {
       visibleStartIdx,
       visibleEndIdx,
       visibleNodes: layout.nodes.slice(visibleStartIdx, visibleEndIdx),
       visibleEdges: layout.edges.filter((edge) => Math.min(edge.fromRow, edge.toRow) <= visibleEndIdx && Math.max(edge.fromRow, edge.toRow) >= visibleStartIdx),
     };
-  }, [containerHeight, layout, scrollTop, workingTreeRowOffset]);
+  }, [layout, viewportRows, workingTreeRowOffset]);
   const highlightData = useMemo(
     () => buildGraphHighlightData(layout, currentBranch, selectedHash, highlightedBranchRef),
     [currentBranch, highlightedBranchRef, layout, selectedHash],
