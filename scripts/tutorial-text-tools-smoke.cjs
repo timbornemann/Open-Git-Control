@@ -418,7 +418,12 @@ module.exports = async function verifyTextTools({
       await stepReady(stepId);
       await waitFor(getTutorial(), `document.querySelector(${JSON.stringify(chapter.steps.find((step) => step.id === stepId).target)})`);
       if (require('./tutorial-rebase-pause-assertions.cjs').isPause(chapter.id))
-        await require('./tutorial-rebase-pause-assertions.cjs').verifyFeedback({ chapter, step: chapter.steps.find((entry) => entry.id === stepId), run });
+        await require('./tutorial-rebase-pause-assertions.cjs').verifyFeedback({
+          chapter,
+          step: chapter.steps.find((entry) => entry.id === stepId),
+          run,
+          languageIndex,
+        });
       else if (require('./tutorial-rebase-guard-assertions.cjs').isGuard(chapter.id))
         await require('./tutorial-rebase-guard-assertions.cjs').verifyFeedback({
           chapter,

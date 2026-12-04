@@ -12,17 +12,18 @@ const { REWORD_ORIGINAL_TITLE, REWORD_ORIGINAL_DESCRIPTION } = require('../dist-
 const { AMEND_ORIGINAL_SUBJECT, AMEND_ORIGINAL_DESCRIPTION } = require('../dist-electron/src/shared/tutorial/amendLessonExamples.js');
 const { rebaseField, rebaseConfirm } = require('../dist-electron/src/shared/tutorial/rebaseLessonHelpers.js');
 const readme = require('./tutorial-localized-fixtures.cjs')('history-readme');
+const practiceMessages = [require('../src/locales/de/practice.json').messages, require('../src/locales/en/practice.json').messages];
 const control = (name) => '[data-tutorial="rebase-' + name + '"]';
 const query = (selector) => 'document.querySelector(' + JSON.stringify(selector) + ')';
 const pauseKinds = ['edit', 'staged', 'conflict', 'abort'];
 module.exports.isPause = (id) => pauseKinds.includes(id.slice('rebase-'.length)) && id.startsWith('rebase-');
-module.exports.verifyFeedback = async ({ chapter, step, run }) => {
+module.exports.verifyFeedback = async ({ chapter, step, run, languageIndex }) => {
   const started = step.prepare.actions.some((action) => action.click === rebaseConfirm);
   const dismissed = step.prepare.actions.some((action) => action.click === '.action-toast.error .toast-action-btn-close');
   const expected = started && !dismissed && ['rebase-conflict', 'rebase-abort'].includes(chapter.id);
-  const errors = await run('Array.from(document.querySelectorAll(".action-toast.error"),node=>node.textContent)');
+  const errors = await run('Array.from(document.querySelectorAll(".action-toast.error"),node=>node.querySelector(".toast-msg > span")?.textContent)');
   assert.ok(errors.length <= (expected ? 1 : 0), 'Only the deliberate initial rebase conflict may report an error.');
-  for (const error of errors) assert.ok(error.includes('The practice rebase stopped at a conflict.'), 'Unexpected operation failure: ' + error);
+  for (const error of errors) assert.equal(error, practiceMessages[languageIndex].thePracticeRebaseStoppedAtAConflictResolve);
 };
 module.exports.verify = async function verifyPause({ chapter, step, run, waitFor, tutorial, languageIndex }) {
   const kind = chapter.id.slice('rebase-'.length),
@@ -124,5 +125,5 @@ module.exports.verify = async function verifyPause({ chapter, step, run, waitFor
     );
   if (actions.some((action) => action.click === control('abort')) && (await run('Boolean(document.querySelector(".dialog-modal"))')))
     assert.equal(await run('document.querySelector(".dialog-context-list dd").textContent'), 'git rebase --abort');
-  await module.exports.verifyFeedback({ chapter, step, run });
+  await module.exports.verifyFeedback({ chapter, step, run, languageIndex });
 };

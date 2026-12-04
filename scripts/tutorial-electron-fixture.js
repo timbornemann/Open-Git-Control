@@ -699,7 +699,12 @@ app
           await waitFor(tutorial, visibleDialogField(step.target), 'The control is visible inside its dialog or menu: ' + chapter.id + '/' + step.id);
         const expectedErrors = chapter.id.startsWith('merge-') ? require('./tutorial-merge-assertions.cjs').expectedErrors(step) : 0;
         if (require('./tutorial-rebase-pause-assertions.cjs').isPause(chapter.id))
-          await require('./tutorial-rebase-pause-assertions.cjs').verifyFeedback({ chapter, step, run: (code) => tutorial.executeJavaScript(code) });
+          await require('./tutorial-rebase-pause-assertions.cjs').verifyFeedback({
+            chapter,
+            step,
+            run: (code) => tutorial.executeJavaScript(code),
+            languageIndex,
+          });
         else if (require('./tutorial-rebase-guard-assertions.cjs').isGuard(chapter.id))
           await require('./tutorial-rebase-guard-assertions.cjs').verifyFeedback({
             chapter,
