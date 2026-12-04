@@ -6,7 +6,7 @@ import { assertManagedPath, assertManagedPathAsync } from './storageSafety';
 import { cacheFileIdentityAsync, identityFromStat } from './cacheFileIdentity';
 
 /** Writes a complete replacement beside the destination and publishes it with rename. */
-export function writeTextFileAtomically(filePath: string, contents: string, root = path.dirname(filePath)): void {
+export function writeTextFileAtomically(filePath: string, contents: string, root = path.dirname(filePath), mayPublish?: () => boolean): void {
   assertManagedPath(root, filePath);
   const directory = path.dirname(filePath);
   fs.mkdirSync(directory, { recursive: true });
@@ -22,6 +22,7 @@ export function writeTextFileAtomically(filePath: string, contents: string, root
     descriptor = null;
     assertManagedPath(root, filePath);
     assertManagedPath(root, temporaryPath);
+    if (mayPublish && !mayPublish()) throw new NativeMessageError('backend.atomicFile.destinationChangedWhilePreparingReplacement');
     fs.renameSync(temporaryPath, filePath);
   } finally {
     if (descriptor !== null) {

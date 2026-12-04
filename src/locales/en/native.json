@@ -2352,6 +2352,7 @@
       "invalidProbe": "Invalid probe."
     },
     "storageSafety": {
+      "parentMustBeDirectory": "The parent storage path must be a directory.",
       "redirectedStoragePathsProtected": "Redirected storage paths are protected.",
       "storagePathOutsideManagedRoot": "Storage path is outside its managed root.",
       "storageMetadataExceedsReadLimit": "Storage metadata exceeds its read limit."

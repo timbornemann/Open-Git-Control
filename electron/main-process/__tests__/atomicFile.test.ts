@@ -43,6 +43,21 @@ describe('writeTextFileAtomically', () => {
     expect(fs.readdirSync(directory)).toEqual(['settings.json']);
   });
 
+  it('keeps an intervening change when synchronous publication is refused', () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ogc-atomic-file-'));
+    temporaryDirectories.push(directory);
+    const target = path.join(directory, 'hosting-connections.json');
+    fs.writeFileSync(target, '{"old":true}');
+    expect(() =>
+      writeTextFileAtomically(target, '{"new":true}', directory, () => {
+        fs.writeFileSync(target, '{"external":true}');
+        return false;
+      }),
+    ).toThrow(/destination changed/);
+    expect(fs.readFileSync(target, 'utf8')).toBe('{"external":true}');
+    expect(fs.readdirSync(directory)).toEqual(['hosting-connections.json']);
+  });
+
   it('writes the complete asynchronous replacement without exposing a temporary file', async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ogc-atomic-file-'));
     temporaryDirectories.push(directory);

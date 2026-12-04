@@ -59,6 +59,10 @@ Unbekannte Dateien, unbekannte Versionen, beschädigte Verwaltungsdateien und um
 
 ## Entwicklung und Prüfung
 
+Wer einen Speicher für Benutzerdaten einführt oder überarbeitet, prüft vor dem gewöhnlichen Speichern oder einer Migration die aktuelle Datei. Fehlt sie, darf der Speicher sie aus Standardwerten anlegen. Eine vorhandene Datei muss als UTF-8-JSON in einem unterstützten Format lesbar sein. Schlägt die Prüfung fehl, bleibt das Original bytegetreu erhalten und der Speicherversuch meldet einen Fehler. Ersatzwerte dienen in diesem Fall nur der Anzeige.
+
+Die gewünschte Änderung wird auf das gespeicherte Dokument angewendet. Andere Felder und Einträge bleiben erhalten, auch wenn sie aus einer neueren Version stammen. So bleibt beim Umbenennen eines Hosting-Kontos ein unbekanntes Konto in derselben Liste erhalten. Beim Aktivieren automatischer Backups bleiben Sicherungsziel und Repository-Auswahl erhalten. Lässt sich die Änderung nicht verlustfrei anwenden, bleibt das Original bestehen. Ein Cache, dessen Inhalt aus einer bekannten Quelle neu erzeugt werden kann, darf einen beschädigten Eintrag wie einen fehlenden behandeln und neu aufbauen.
+
 Neue Persistenz muss in `electron/main-process/storageCatalogue.ts` registriert werden: Kategorie, Eigentümer, unterstütztes Format, tatsächliche Nutzung, Budget, Frist und sichere Bereinigung. Der Katalog allein erlaubt keine beliebigen Löschungen. Passende Format- und Eigentümerprüfungen gehören in den jeweiligen Adapter und seine Tests. Nicht registrierte Inhalte bleiben geschützt.
 
 Gezielte Tests prüfen kontrollierte Fristen, Neustarts, Rückkehr, Umzüge, Offline-Zustände, konkurrierende Nutzung, beschädigte Dateien, zukünftige Versionen, Junctions, Wiederherstellung und Wachstum. `npm run test:storage:electron` verwendet ausschließlich isolierte temporäre Profile für tatsächliche Electron-Cache-Operationen und prüft den Erhalt von Anmeldungen und Einstellungen. `npm run test:ci` führt die vollständigen Projektprüfungen aus.

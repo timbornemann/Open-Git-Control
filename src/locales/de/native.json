@@ -2351,6 +2351,7 @@
       "invalidProbe": "Ungültiges Ergebnis der Repository-Prüfung."
     },
     "storageSafety": {
+      "parentMustBeDirectory": "Der übergeordnete Speicherpfad muss ein Verzeichnis sein.",
       "redirectedStoragePathsProtected": "Umgeleitete Speicherpfade sind geschützt.",
       "storagePathOutsideManagedRoot": "Der Speicherpfad liegt außerhalb des verwalteten Roots.",
       "storageMetadataExceedsReadLimit": "Die Speichermetadaten überschreiten das Leselimit."

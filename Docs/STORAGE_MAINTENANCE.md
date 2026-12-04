@@ -59,6 +59,10 @@ Unknown files, unsupported versions, damaged administrative files and redirected
 
 ## Extending and testing
 
+When adding or changing a store for user data, check the current file before an ordinary save or migration. A missing file can be created from defaults. An existing file must be readable as UTF-8 JSON in a supported format. If the check fails, keep the original bytes and report the failed save. Defaults used to display the application are only a reading aid.
+
+Apply the requested change to the stored document and preserve unrelated fields and entries, including records from newer versions. For example, renaming a hosting account must preserve an unrecognized account in the same list. Enabling automatic backups must preserve the backup destination and repository selection. If the change cannot be applied without losing data, leave the original in place. A cache whose contents can be rebuilt from a known source may treat a damaged entry as a cache miss and regenerate it.
+
 New persistence must be registered in `electron/main-process/storageCatalogue.ts` with classification, owner verification, supported formats, meaningful use, retention, budgets and safe cleanup. Registering a path alone does not authorize arbitrary deletion. Implement matching validation and tests; unregistered contents remain protected.
 
 Focused tests cover controlled clocks, restarts, return periods, relocation, offline states, concurrent usage, corrupt files, future formats, junctions, recovery and bounded growth. `npm run test:storage:electron` exercises actual Electron cache operations using isolated temporary profiles and verifies preserved logins and settings. `npm run test:ci` runs all project checks.
