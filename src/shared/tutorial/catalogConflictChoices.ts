@@ -9,14 +9,14 @@ import {
   conflictResolvedFor,
   conflictStage,
 } from './conflictLessonHelpers';
-import { mergeHead, element } from './mergeLessonHelpers';
+import { mergeHead, mergeConfirm, element } from './mergeLessonHelpers';
 import { graphRow, commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
 import { fileControl } from './fileLessonHelpers';
 const open = () => seed({ stage: 'open' });
 const ours = () => seed({ stage: 'chosen', choice: 'ours' });
 const both = () => seed({ stage: 'chosen', choice: 'both' });
 const restored = (choice: 'ours' | 'both' | 'all-ours' | 'all-theirs', action: 'reload' | 'discard-draft' = 'discard-draft') =>
-  seed({ stage: 'chosen', choice, restored: action });
+  seed({ stage: 'chosen', choice, restore: action });
 const resolved = () => seed({ stage: 'resolved', choice: 'both', saveResolved: true });
 const result = (options: { commit?: boolean; diff?: boolean } = {}) => seed({ stage: 'continued', choice: 'both', saveResolved: true, ...options });
 const original = element(conflictStage('false') + '[data-conflict-blocks="1"]');
@@ -57,6 +57,10 @@ export const TUTORIAL_CONFLICT_CHOICES: TutorialChapter = {
     s('both-draft', lessonText('conflictChoices', 'bothDraftTitle'), lessonText('conflictChoices', 'bothDraftDescription'), c('content'), { prepare: both() }),
     s('reload', lessonText('conflictChoices', 'reloadTitle'), lessonText('conflictChoices', 'reloadDescription'), c('reload'), {
       prepare: both(),
+      completion: element(mergeConfirm),
+    }),
+    s('confirm-reload', lessonText('conflictChoices', 'confirmReloadTitle'), lessonText('conflictChoices', 'confirmReloadDescription'), mergeConfirm, {
+      prepare: seed({ stage: 'chosen', choice: 'both', restore: 'request-reload' }),
       completion: original,
     }),
     s('reload-result', lessonText('conflictChoices', 'reloadResultTitle'), lessonText('conflictChoices', 'reloadResultDescription'), c('content'), {

@@ -15,7 +15,7 @@ import { graphRow, commitPanel, commitFile, historyViewer } from './historyLesso
 import { fileControl } from './fileLessonHelpers';
 const open = () => seed({ stage: 'open' });
 const unfinished = () => seed({ stage: 'chosen', choice: 'incomplete' });
-const original = () => seed({ stage: 'chosen', choice: 'incomplete', restored: 'discard-draft' });
+const original = () => seed({ stage: 'chosen', choice: 'incomplete', restore: 'discard-draft' });
 const chosen = () => seed({ stage: 'chosen', choice: 'manual' });
 const saved = () => seed({ stage: 'saved', choice: 'manual' });
 const resolved = () => seed({ stage: 'resolved', choice: 'manual' });

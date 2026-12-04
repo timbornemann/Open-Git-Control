@@ -13,7 +13,7 @@ module.exports = async function verifyConflict({ chapter, step, run, waitFor, tu
     resolved = used('mark') || used('save-resolved'),
     saved = used('save'),
     aborted = used('abort') && actions.some((action) => action.click === '[data-dialog-action="confirm"]'),
-    restored = used('reload') || used('discard-draft');
+    restored = used('discard-draft') || (used('reload') && actions.some((action) => action.click === '[data-dialog-action="confirm"]'));
   const selection = actions.find((action) => /conflict-(take-|all-)/.test(action.click || ''))?.click.match(/conflict-(?:take-)?([^\"]+)/)?.[1];
   const fill = actions.find((action) => action.fill?.selector === control('content'))?.fill.value;
   const choice = selection || (Array.isArray(fill) && fill[0].includes('<<<<<<<') ? 'incomplete' : fill ? 'manual' : 'theirs');

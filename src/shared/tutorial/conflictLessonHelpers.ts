@@ -1,5 +1,5 @@
 import type { TutorialCompletion, TutorialFileContent, TutorialPreparationAction, TutorialStep, TutorialText } from './types';
-import { mergeStep, mergeHead, mergeSource } from './mergeLessonHelpers';
+import { mergeStep, mergeHead, mergeSource, mergeConfirm } from './mergeLessonHelpers';
 import { branchRecipe, branchRow } from './branchLessonHelpers';
 import { graphRow, commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
 import { fileTab } from './fileLessonHelpers';
@@ -51,9 +51,16 @@ export const conflictResolved: TutorialCompletion = {
   ],
 };
 type Stage = 'start' | 'open' | 'chosen' | 'saved' | 'resolved' | 'continued';
-type Options = { stage?: Stage; commit?: boolean; diff?: boolean; choice?: ConflictChoice; restored?: 'discard-draft' | 'reload'; saveResolved?: boolean };
+type Options = {
+  stage?: Stage;
+  commit?: boolean;
+  diff?: boolean;
+  choice?: ConflictChoice;
+  restore?: 'discard-draft' | 'request-reload' | 'reload';
+  saveResolved?: boolean;
+};
 /** Direct entry replays the actual editor and sequencer actions in order. */
-export function conflictRecipe({ stage = 'start', commit, diff, choice = 'theirs', restored, saveResolved }: Options = {}): NonNullable<
+export function conflictRecipe({ stage = 'start', commit, diff, choice = 'theirs', restore, saveResolved }: Options = {}): NonNullable<
   TutorialStep['prepare']
 > {
   const base = branchRecipe();
@@ -69,8 +76,12 @@ export function conflictRecipe({ stage = 'start', commit, diff, choice = 'theirs
     actions.push({ waitValue: { selector: conflictControl('content'), value: conflictChoiceContent(choice) } });
     ready = conflictStage('true');
   }
-  if (restored) {
-    actions.push({ click: conflictControl(restored) }, { waitFor: conflictStage('false') + '[data-conflict-blocks="1"]' });
+  if (restore === 'request-reload' || restore === 'reload') {
+    actions.push({ click: conflictControl('reload') }, { waitFor: mergeConfirm });
+    ready = mergeConfirm;
+  }
+  if (restore === 'discard-draft' || restore === 'reload') {
+    actions.push({ click: restore === 'reload' ? mergeConfirm : conflictControl(restore) }, { waitFor: conflictStage('false') + '[data-conflict-blocks="1"]' });
     ready = conflictControl('take-theirs');
   }
   if (stage === 'saved' || (!saveResolved && (stage === 'resolved' || stage === 'continued'))) {
