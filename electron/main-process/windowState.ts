@@ -2,6 +2,7 @@ import { app, screen } from 'electron';
 import type { BrowserWindow, Rectangle } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
+import { writeTextFileAtomicallyAsync } from './atomicFile';
 
 export type MainWindowBounds = {
   x?: number;
@@ -22,6 +23,7 @@ const MIN_WINDOW_HEIGHT = 640;
 const MIN_VISIBLE_WIDTH = 120;
 const MIN_VISIBLE_HEIGHT = 80;
 const SAVE_DEBOUNCE_MS = 250;
+const pendingWrites = new Map<string, { state: MainWindowState; done: Promise<void> }>();
 
 const isFiniteNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 
@@ -84,6 +86,9 @@ export const sanitizeMainWindowBounds = (
 };
 
 export const readMainWindowState = (statePath = getMainWindowStatePath()): MainWindowState => {
+  // macOS can reopen the main window while the previous window's close save is pending.
+  const pending = pendingWrites.get(statePath);
+  if (pending) return pending.state;
   try {
     const raw = JSON.parse(fs.readFileSync(statePath, 'utf8')) as Partial<MainWindowState>;
     return {
@@ -98,19 +103,27 @@ export const readMainWindowState = (statePath = getMainWindowStatePath()): MainW
   }
 };
 
-export const writeMainWindowState = (state: MainWindowState, statePath = getMainWindowStatePath()): void => {
+export const writeMainWindowState = (state: MainWindowState, statePath = getMainWindowStatePath()): Promise<void> => {
   const normalizedState: MainWindowState = {
     bounds: sanitizeMainWindowBounds(state.bounds) || DEFAULT_MAIN_WINDOW_BOUNDS,
     isMaximized: state.isMaximized === true,
   };
-  fs.mkdirSync(path.dirname(statePath), { recursive: true });
-  fs.writeFileSync(statePath, JSON.stringify(normalizedState, null, 2), 'utf8');
+  const previous = pendingWrites.get(statePath)?.done;
+  const done = (previous ?? Promise.resolve())
+    .catch(() => undefined)
+    .then(() => {
+      if (pendingWrites.get(statePath)?.state === normalizedState) return writeTextFileAtomicallyAsync(statePath, JSON.stringify(normalizedState, null, 2));
+    })
+    .finally(() => {
+      if (pendingWrites.get(statePath)?.state === normalizedState) pendingWrites.delete(statePath);
+    });
+  pendingWrites.set(statePath, { state: normalizedState, done });
+  return done;
 };
 
-const getPersistableBounds = (win: BrowserWindow): MainWindowBounds => {
-  const bounds = win.isMaximized() ? win.getNormalBounds() : win.getBounds();
-  return sanitizeMainWindowBounds(bounds) || DEFAULT_MAIN_WINDOW_BOUNDS;
-};
+export async function flushMainWindowState(): Promise<void> {
+  await Promise.allSettled([...pendingWrites.values()].map(({ done }) => done));
+}
 
 export const installMainWindowStatePersistence = (win: BrowserWindow, statePath = getMainWindowStatePath()): void => {
   let saveTimer: NodeJS.Timeout | null = null;
@@ -121,18 +134,19 @@ export const installMainWindowStatePersistence = (win: BrowserWindow, statePath 
       saveTimer = null;
     }
     if (win.isDestroyed()) return;
-    writeMainWindowState(
+    const isMaximized = win.isMaximized();
+    void writeMainWindowState(
       {
-        bounds: getPersistableBounds(win),
-        isMaximized: win.isMaximized(),
+        bounds: isMaximized ? win.getNormalBounds() : win.getBounds(),
+        isMaximized,
       },
       statePath,
-    );
+    ).catch((error) => console.warn('[window-state] Could not save window geometry.', error));
   };
 
   const scheduleSave = () => {
-    if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(saveNow, SAVE_DEBOUNCE_MS);
+    if (saveTimer) saveTimer.refresh();
+    else saveTimer = setTimeout(saveNow, SAVE_DEBOUNCE_MS);
   };
 
   win.on('resize', scheduleSave);

@@ -15,6 +15,7 @@ import { UpdaterManager } from './main-process/updaterManager';
 import { UserNotesManager } from './main-process/UserNotesManager';
 import { prepareRecoveryUpdater, registerRecoveryShortcuts } from './main-process/recoveryUpdater';
 import { createMainWindow } from './main-process/windowFactory';
+import { flushMainWindowState } from './main-process/windowState';
 import type { PlanningApiServerHandle } from './main-process/planningApiServer';
 import { startPlanningApiServer } from './main-process/planningApiServer';
 import { enforceProductionCommandLineSecurity, installAppSecurity, isDevelopmentRuntime } from './main-process/security';
@@ -205,6 +206,7 @@ if (isPrimaryInstance) {
 
   finishBeforeQuit(app, async () => {
     recordStartup('shutdown-cleanup-start');
+    await flushMainWindowState();
     stopStartupDiagnostics();
     disposeSecretScans?.();
     await disposeStorageMaintenance?.();
