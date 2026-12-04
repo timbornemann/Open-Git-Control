@@ -192,7 +192,9 @@ describe('standalone analytics navigation', () => {
       (button) => button.getAttribute('aria-label') === 'Statistics & analytics',
     )!;
     await act(async () => icon.click());
-    expect(setTab).toHaveBeenCalledWith('analytics');
+    expect(setTab).toHaveBeenCalledExactlyOnceWith('analytics', toggleSidebar);
+    expect(toggleSidebar).not.toHaveBeenCalled();
+    act(() => setTab.mock.calls[0][1]());
     expect(toggleSidebar).toHaveBeenCalledOnce();
   });
 });

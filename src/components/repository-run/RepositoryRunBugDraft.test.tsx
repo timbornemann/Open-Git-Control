@@ -21,9 +21,8 @@ const planner = vi.hoisted(() => ({
 }));
 vi.mock('@/contexts/ProjectPlannerContext', () => ({ useProjectPlanner: () => planner }));
 vi.mock('@/contexts/AppStateContext', () => ({
-  useRepositoryContext: () => ({ onToast: vi.fn() }),
-  useRepositoryRunStore: (select: (state: Pick<RepositoryRunState, 'runState' | 'stopRun' | 'closeRunConsole'>) => unknown) =>
-    select({ runState: run, stopRun: vi.fn(), closeRunConsole: vi.fn() }),
+  useRepositoryContext: () => ({ onToast: vi.fn(), onOpenRepoWorkspace: vi.fn() }),
+  useRepositoryRunStore: (select: (state: Pick<RepositoryRunState, 'runState' | 'stopRun'>) => unknown) => select({ runState: run, stopRun: vi.fn() }),
   useAppStateReader: () => () => ({ repository: { activeRepo } }),
 }));
 

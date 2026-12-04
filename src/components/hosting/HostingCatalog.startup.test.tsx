@@ -21,8 +21,8 @@ const mocks = vi.hoisted(() => ({
   icon: vi.fn(),
 }));
 vi.mock('@/contexts/AppStateContext', () => ({
-  useGitStore: (selector: (value: unknown) => unknown) => selector({ ...mocks.git, onSwitchRepo: mocks.switchRepo, onAddRepo: vi.fn() }),
-  useUIStore: (selector: (value: unknown) => unknown) => selector({ setActiveTab: vi.fn() }),
+  useGitStore: (selector: (value: unknown) => unknown) =>
+    selector({ ...mocks.git, onSwitchRepo: mocks.switchRepo, onAddRepo: vi.fn(), onOpenRepoWorkspace: vi.fn() }),
 }));
 
 type Page = HostingPage<HostedRepository>;

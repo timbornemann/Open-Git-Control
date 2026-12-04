@@ -17,17 +17,15 @@ type MainTopbarProps = {
 
 export const MainTopbar: React.FC<MainTopbarProps> = ({ canShowInspectorPane, showInspectorPane, onToggleInspectorPane, onStageCommit }) => {
   const activeTab = useUIStore((state) => state.activeTab);
-  const setActiveTab = useUIStore((state) => state.setActiveTab);
   const onOpenRunConfig = useUIStore((state) => state.onOpenRunConfig);
-  const onCloseRunConfig = useUIStore((state) => state.onCloseRunConfig);
+  const isRunConfigOpen = useUIStore((state) => state.isRunConfigOpen);
   const onOpenSecretScanAllowlist = useUIStore((state) => state.onOpenSecretScanAllowlist);
   const onOpenRemoteConfig = useUIStore((state) => state.onOpenRemoteConfig);
   const onOpenRepositoryAnalytics = useUIStore((state) => state.onOpenRepositoryAnalytics);
-  const onCloseRemoteConfig = useUIStore((state) => state.onCloseRemoteConfig);
+  const isRemoteConfigOpen = useUIStore((state) => state.isRemoteConfigOpen);
   const onOpenReleaseCreator = useUIStore((state) => state.onOpenReleaseCreator);
   const onPublishRepository = useUIStore((state) => state.onOpenRepositoryPublication);
-  const onCloseRepositoryPublication = useUIStore((state) => state.onCloseRepositoryPublication);
-  const isRepositoryPublicationOpen = useUIStore((state) => state.isRepositoryPublicationOpen);
+  const onOpenRepoWorkspace = useGitStore((state) => state.onOpenRepoWorkspace);
   const activeRepo = useGitStore((state) => state.activeRepo);
   const branches = useGitStore((state) => state.branches);
   const tags = useGitStore((state) => state.tags);
@@ -40,16 +38,11 @@ export const MainTopbar: React.FC<MainTopbarProps> = ({ canShowInspectorPane, sh
   const activeGitActionLabel = useWorkflowStore((state) => state.activeGitActionLabel);
   const showTransfer = (mode: RemoteTransferDialog['mode'], extra: Partial<RemoteTransferDialog> = {}) => {
     if (!activeRepo) return;
-    onCloseRunConfig();
-    onCloseRemoteConfig();
-    requestRemoteTransfer({ repoPath: activeRepo, mode, ...extra });
+    const open = () => requestRemoteTransfer({ repoPath: activeRepo, mode, ...extra });
+    if (isRunConfigOpen || isRemoteConfigOpen) onOpenRepoWorkspace(open);
+    else open();
   };
   const repositoryRun = useRepositoryRunStore((state) => state);
-  const showRunWorkspace = () => {
-    if (isRepositoryPublicationOpen) onCloseRepositoryPublication?.();
-    onCloseRunConfig();
-    setActiveTab('repo');
-  };
   const { t } = useI18n();
   const isPlannerView = activeTab === 'planner';
   const isGithubView = activeTab === 'github' || activeTab === 'hosting';
@@ -136,31 +129,17 @@ export const MainTopbar: React.FC<MainTopbarProps> = ({ canShowInspectorPane, sh
               onPush={() => showTransfer('push')}
               onPushForceWithLease={() => showTransfer('push', { force: true })}
               onPushTags={() => showTransfer('push', { tagNames: tags, selectTags: true })}
-              onPushSetUpstream={() => showTransfer('remotes')}
-              onMergeBranch={onMergeBranch}
-              onStageCommit={() => {
-                onCloseRunConfig();
-                onCloseRemoteConfig();
-                onStageCommit();
+              onPushSetUpstream={() => {
+                if (activeRepo) onOpenRemoteConfig();
               }}
+              onMergeBranch={onMergeBranch}
+              onStageCommit={onStageCommit}
               onOpenReleaseCreator={() => {
                 onOpenReleaseCreator();
               }}
-              repositoryRun={{
-                ...repositoryRun,
-                startRun: async (action) => {
-                  const started = await repositoryRun.startRun(action);
-                  if (started) showRunWorkspace();
-                  return started;
-                },
-                openRunConsole: () => {
-                  showRunWorkspace();
-                  repositoryRun.openRunConsole();
-                },
-              }}
+              repositoryRun={repositoryRun}
               onOpenRunSettings={() => {
                 if (!activeRepo) return;
-                setActiveTab('repo');
                 onOpenRunConfig();
               }}
               onOpenSecretScanAllowlist={onOpenSecretScanAllowlist}
@@ -191,11 +170,7 @@ export const MainTopbar: React.FC<MainTopbarProps> = ({ canShowInspectorPane, sh
           )}
         </div>
       </div>
-      <RemoteTransferHost
-        onOpenConfiguration={(repoPath) => {
-          if (repoPath === activeRepo) onOpenRemoteConfig();
-        }}
-      />
+      <RemoteTransferHost />
     </>
   );
 };

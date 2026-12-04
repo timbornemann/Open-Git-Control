@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getActiveWorkingDirectoryFilePath, useMainViewInspector } from './useMainViewInspector';
+import { requestWorkingDirectoryNavigation, type WorkingDirectoryNavigationTarget } from '@/components/working-directory/workingDirectoryNavigationGuard';
 
 type Inspector = ReturnType<typeof useMainViewInspector>;
 
@@ -13,13 +14,19 @@ const renderInspector = (initialRepo: string | null) => {
   const root: Root = createRoot(document.createElement('div'));
   const setSelectedCommit = vi.fn();
   const onAutoOpenConflictResolverConsumed = vi.fn();
+  const closeConsole = vi.fn();
+  const openWorkspace = (afterNavigation?: () => void, target: WorkingDirectoryNavigationTarget = { kind: 'view', label: 'workspace' }) =>
+    requestWorkingDirectoryNavigation(target, () => {
+      closeConsole();
+      afterNavigation?.();
+    });
   const Harness = () => {
     current = useMainViewInspector({
       activeRepo: currentRepo,
       autoOpenConflictResolverPath,
       onAutoOpenConflictResolverConsumed,
       setSelectedCommit,
-      onOpenRepoWorkspace: vi.fn(),
+      onOpenRepoWorkspace: openWorkspace,
     });
     return null;
   };
@@ -42,6 +49,7 @@ const renderInspector = (initialRepo: string | null) => {
       render();
     },
     onAutoOpenConflictResolverConsumed,
+    closeConsole,
     setSelectedCommit,
     unmount: () => act(() => root.unmount()),
   };
@@ -61,6 +69,34 @@ afterEach(() => {
 });
 
 describe('useMainViewInspector working-directory viewer binding', () => {
+  it.each([
+    ['file', (view: Inspector) => view.handleOpenWorkingDirectoryFile('draft.ts'), (view: Inspector) => view.workingDirectoryFilePath === 'draft.ts'],
+    [
+      'diff',
+      (view: Inspector) => view.handleOpenDiff({ path: 'draft.ts', source: 'unstaged' }),
+      (view: Inspector) => view.activeDiffRequest?.path === 'draft.ts',
+    ],
+    [
+      'staging file',
+      (view: Inspector) => view.handleSelectWorkingTreeFile('draft.ts', 'staged'),
+      (view: Inspector) => view.activeDiffRequest?.source === 'staged',
+    ],
+    ['conflict', (view: Inspector) => view.handleOpenConflictResolver('draft.ts'), (view: Inspector) => view.activeConflictPath === 'draft.ts'],
+    ['recovery', (view: Inspector) => view.handleToggleRecoveryCenter(), (view: Inspector) => view.showRecoveryCenter],
+  ] as const)('leaves the run console for the chosen %s only after the editor releases navigation', (_name, select, isSelected) => {
+    const hook = renderInspector('C:/repositories/a');
+    const guard = vi.fn();
+    act(() => hook.current.setWorkingDirectoryNavigationGuard(guard));
+    act(() => select(hook.current));
+    expect(guard).toHaveBeenCalledOnce();
+    expect(hook.closeConsole).not.toHaveBeenCalled();
+    expect(isSelected(hook.current)).toBe(false);
+    act(() => guard.mock.calls[0][1]());
+    expect(hook.closeConsole).toHaveBeenCalledOnce();
+    expect(isSelected(hook.current)).toBe(true);
+    hook.unmount();
+  });
+
   it.each(['staged', 'unstaged'] as const)('opens one %s diff and restores it after visiting file history', (source) => {
     const hook = renderInspector('C:/repositories/a');
     const hash = 'a'.repeat(40);
@@ -194,6 +230,17 @@ describe('useMainViewInspector working-directory viewer binding', () => {
     hook.unmount();
   });
 
+  it.each(['src/next.ts', 'src/original.ts'])('keeps a later selection of %s when an earlier folder mutation finishes', (newPath) => {
+    const hook = renderInspector('C:/repositories/a');
+    act(() => hook.current.handleOpenWorkingDirectoryFile('src/original.ts'));
+    const invalidateOriginal = hook.current.handleWorkingDirectoryEntryInvalidated;
+    act(() => hook.current.handleOpenWorkingDirectoryFile(newPath, { line: 42, column: 1 }));
+    act(() => invalidateOriginal('src'));
+    expect(hook.current.workingDirectoryFilePath).toBe(newPath);
+    expect(hook.current.workingDirectoryFilePosition).toEqual({ line: 42, column: 1 });
+    hook.unmount();
+  });
+
   it('keeps the working file open until guarded staging navigation proceeds', () => {
     const hook = renderInspector('C:/repositories/a');
     let proceed: (() => void) | undefined;
@@ -221,17 +268,14 @@ describe('useMainViewInspector working-directory viewer binding', () => {
     hook.unmount();
   });
 
-  it('closes the working-file editor when guarded automatic conflict navigation proceeds', () => {
+  it('consumes an approved conflict request without asking the editor twice', () => {
     const hook = renderInspector('C:/repositories/a');
-    let proceed: (() => void) | undefined;
+    const guard = vi.fn();
     act(() => hook.current.handleOpenWorkingDirectoryFile('src/index.ts'));
-    act(() => hook.current.setWorkingDirectoryNavigationGuard((_target, next) => (proceed = next)));
+    act(() => hook.current.setWorkingDirectoryNavigationGuard(guard));
 
     hook.autoOpenConflict('src/conflicted.ts');
-    expect(hook.current.activeConflictPath).toBeNull();
-    expect(hook.current.workingDirectoryFilePath).toBe('src/index.ts');
-
-    act(() => proceed?.());
+    expect(guard).not.toHaveBeenCalled();
     expect(hook.current.activeConflictPath).toBe('src/conflicted.ts');
     expect(hook.current.workingDirectoryFilePath).toBeNull();
     expect(hook.onAutoOpenConflictResolverConsumed).toHaveBeenCalledTimes(1);
@@ -252,6 +296,22 @@ describe('useMainViewInspector working-directory viewer binding', () => {
     expect(hook.current.workingDirectoryFilePath).toBeNull();
     hook.unmount();
   });
+
+  it('keeps the active conflict editor open until closing it has been approved', () => {
+    const hook = renderInspector('C:/repositories/a');
+    let approve!: () => void;
+    act(() => hook.current.handleOpenConflictResolver('conflict.ts'));
+    act(() =>
+      hook.current.setWorkingDirectoryNavigationGuard((_target, proceed) => {
+        approve = proceed;
+      }),
+    );
+    act(() => hook.current.closeConflictResolver());
+    expect(hook.current.activeConflictPath).toBe('conflict.ts');
+    act(() => approve());
+    expect(hook.current.activeConflictPath).toBeNull();
+    hook.unmount();
+  });
   it('runs a commit shortcut only after accepting the working-file navigation guard', () => {
     const hook = renderInspector('C:/repositories/a');
     let proceed: (() => void) | undefined;
@@ -262,16 +322,26 @@ describe('useMainViewInspector working-directory viewer binding', () => {
       }),
     );
     const opened = vi.fn();
-    const beforeOpen = vi.fn();
-    act(() => hook.current.handleStageCommitOpen(opened, beforeOpen));
+    act(() => hook.current.handleStageCommitOpen(opened));
     expect(opened).not.toHaveBeenCalled();
-    expect(beforeOpen).not.toHaveBeenCalled();
     expect(hook.current.workingDirectoryFilePath).toBe('src/index.ts');
     act(() => proceed?.());
     expect(opened).toHaveBeenCalledOnce();
-    expect(beforeOpen).toHaveBeenCalledOnce();
-    expect(beforeOpen.mock.invocationCallOrder[0]).toBeLessThan(opened.mock.invocationCallOrder[0]);
     expect(hook.current.workingDirectoryFilePath).toBeNull();
+    hook.unmount();
+  });
+
+  it('drops a replaced file navigation when its save dialog finishes late', () => {
+    const hook = renderInspector('C:/repositories/a');
+    const approvals: Array<() => void> = [];
+    act(() => hook.current.handleOpenWorkingDirectoryFile('draft.ts'));
+    act(() => hook.current.setWorkingDirectoryNavigationGuard((_target, proceed) => approvals.push(proceed)));
+    act(() => hook.current.handleOpenWorkingDirectoryFile('older.ts'));
+    act(() => hook.current.handleOpenWorkingDirectoryFile('newer.ts'));
+    act(() => approvals[0]());
+    expect(hook.current.workingDirectoryFilePath).toBe('draft.ts');
+    act(() => approvals[1]());
+    expect(hook.current.workingDirectoryFilePath).toBe('newer.ts');
     hook.unmount();
   });
 });

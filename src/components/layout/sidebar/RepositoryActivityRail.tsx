@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useGitStore, useUIStore } from '@/contexts/AppStateContext';
+import { useGitStore } from '@/contexts/AppStateContext';
 import { useRepositoryActivity } from '@/hooks/useRepositoryActivity';
 import { useRepositoryActivityVisibility } from '@/hooks/useRepositoryActivityVisibility';
 import { useAppToast } from '@/hooks/useAppToast';
@@ -14,8 +14,7 @@ export function RepositoryActivityRail() {
   const restoring = useGitStore((state) => state.isRestoringRepos);
   const metadata = useGitStore((state) => state.repoMeta);
   const switchRepo = useGitStore((state) => state.onSwitchRepo);
-  const setActiveTab = useUIStore((state) => state.setActiveTab);
-  const closeRunConfig = useUIStore((state) => state.onCloseRunConfig);
+  const openWorkspace = useGitStore((state) => state.onOpenRepoWorkspace);
   const entries = useRepositoryActivity(repositories, activeRepo, restoring, metadata);
   const visibilityRef = useRepositoryActivityVisibility<HTMLDivElement>(entries.map((entry) => entry.path));
   const { t, locale } = useI18n();
@@ -29,10 +28,7 @@ export function RepositoryActivityRail() {
     switching.current = true;
     setBusy(true);
     try {
-      if (await switchRepo(path)) {
-        setActiveTab('repo');
-        closeRunConfig();
-      }
+      if (await switchRepo(path)) openWorkspace();
     } catch (error) {
       toast(error instanceof Error ? error.message : t('ui.repositoryActivityRail.couldNotOpenTheRepository'), true);
     } finally {

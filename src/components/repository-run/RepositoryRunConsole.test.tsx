@@ -14,9 +14,9 @@ vi.mock('@/utils/clipboard', () => ({ copyTextToClipboard: mocks.copy }));
 let currentRun: ReturnType<typeof sampleRun>;
 let activeRepo: string;
 vi.mock('@/contexts/AppStateContext', () => ({
-  useRepositoryContext: () => ({ onToast: mocks.toast }),
-  useRepositoryRunStore: (select: (state: Pick<RepositoryRunState, 'runState' | 'stopRun' | 'closeRunConsole'>) => unknown) =>
-    select({ runState: currentRun, stopRun: mocks.stop, closeRunConsole: mocks.back }),
+  useRepositoryContext: () => ({ onToast: mocks.toast, onOpenRepoWorkspace: mocks.back }),
+  useRepositoryRunStore: (select: (state: Pick<RepositoryRunState, 'runState' | 'stopRun'>) => unknown) =>
+    select({ runState: currentRun, stopRun: mocks.stop }),
   useAppStateReader: () => () => ({ repository: { activeRepo } }),
 }));
 let host: HTMLDivElement, root: Root;
@@ -122,11 +122,10 @@ describe('repository run console presentation', () => {
     expect(mocks.openFile).toHaveBeenLastCalledWith({ path: 'src/main.ts', line: 7, column: 3 });
     expect(host.querySelector('.repository-run-console__file-link')?.getAttribute('title')).toContain('Open in app editor');
     expect(mocks.stop).not.toHaveBeenCalled();
-    expect(mocks.back).toHaveBeenCalledTimes(4);
+    expect(mocks.back).not.toHaveBeenCalled();
 
     activeRepo = 'D:/other-repository';
     await click('src/main.ts:7:3');
-    expect(mocks.back).toHaveBeenCalledTimes(4);
     expect(mocks.openFile).toHaveBeenCalledTimes(4);
   });
 

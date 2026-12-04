@@ -7,9 +7,12 @@ import { repositoryRunClient } from '@/services/repositoryRunClient';
 import type { RepositoryRunStateDto } from '@/types/repositoryRun';
 import { useRepositoryRun } from './useRepositoryRun';
 import {
+  requestWorkingDirectoryNavigation,
   resetWorkingDirectoryNavigationGuardForTests,
   setActiveWorkingDirectoryNavigationGuard,
 } from '@/components/working-directory/workingDirectoryNavigationGuard';
+
+const onShowConsole = (show: () => void) => requestWorkingDirectoryNavigation({ kind: 'view', label: 'Run console' }, show);
 
 describe('useRepositoryRun configuration binding', () => {
   let host: HTMLDivElement;
@@ -45,7 +48,7 @@ describe('useRepositoryRun configuration binding', () => {
     );
     let current: ReturnType<typeof useRepositoryRun> | null = null;
     const Harness = ({ activeRepo }: { activeRepo: string | null }) => {
-      current = useRepositoryRun({ activeRepo, triggerRefresh: vi.fn() });
+      current = useRepositoryRun({ onShowConsole, activeRepo, triggerRefresh: vi.fn() });
       return null;
     };
 
@@ -69,7 +72,7 @@ describe('useRepositoryRun configuration binding', () => {
       .mockResolvedValue({ success: true, data: { configPath: 'C:/repo-a/.Open-Git-Control/run.json' } } as any);
     let current: ReturnType<typeof useRepositoryRun> | null = null;
     const Harness = () => {
-      current = useRepositoryRun({ activeRepo: 'C:/repo-a', triggerRefresh: vi.fn() });
+      current = useRepositoryRun({ onShowConsole, activeRepo: 'C:/repo-a', triggerRefresh: vi.fn() });
       return null;
     };
 
@@ -99,7 +102,7 @@ describe('useRepositoryRun configuration binding', () => {
       .spyOn(repositoryRunClient, 'getConfig')
       .mockResolvedValue({ success: true, data: { configPath: 'C:/repo-b/.Open-Git-Control/run.json' } } as any);
     const Harness = ({ activeRepo }: { activeRepo: string }) => {
-      useRepositoryRun({ activeRepo, triggerRefresh: vi.fn() });
+      useRepositoryRun({ onShowConsole, activeRepo, triggerRefresh: vi.fn() });
       return null;
     };
 
@@ -149,7 +152,7 @@ describe('useRepositoryRun configuration binding', () => {
     let current: ReturnType<typeof useRepositoryRun> | null = null;
     const triggerRefresh = vi.fn();
     const Harness = () => {
-      current = useRepositoryRun({ activeRepo: 'C:/repo-a', triggerRefresh });
+      current = useRepositoryRun({ onShowConsole, activeRepo: 'C:/repo-a', triggerRefresh });
       return null;
     };
 
@@ -174,7 +177,7 @@ describe('useRepositoryRun configuration binding', () => {
     let current: ReturnType<typeof useRepositoryRun> | null = null;
     const triggerRefresh = vi.fn();
     const Harness = () => {
-      current = useRepositoryRun({ activeRepo: 'C:/repo-a', triggerRefresh });
+      current = useRepositoryRun({ onShowConsole, activeRepo: 'C:/repo-a', triggerRefresh });
       return null;
     };
     await act(async () => root.render(createElement(Harness)));
@@ -186,6 +189,45 @@ describe('useRepositoryRun configuration binding', () => {
     expect(current!.isRunConsoleOpen).toBe(false);
     act(() => proceed?.());
     expect(current!.isRunConsoleOpen).toBe(true);
+  });
+
+  it('preserves edits begun while a successful run is starting until console navigation is approved', async () => {
+    const repoPath = 'C:/repo-a';
+    const run = { runId: 'run-1', repoPath, status: 'running', output: [] } as unknown as RepositoryRunStateDto;
+    let started!: () => void;
+    const start = vi.spyOn(repositoryRunClient, 'start').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          started = () => resolve({ success: true, data: run });
+        }),
+    );
+    vi.spyOn(repositoryRunClient, 'getConfig').mockImplementation(() => new Promise(() => {}));
+    const triggerRefresh = vi.fn();
+    let current!: ReturnType<typeof useRepositoryRun>;
+    const Harness = () => {
+      current = useRepositoryRun({ activeRepo: repoPath, triggerRefresh, onShowConsole });
+      return null;
+    };
+    await act(async () => root.render(createElement(Harness)));
+    let pending!: Promise<boolean>;
+    await act(async () => {
+      pending = current.startRun('test');
+    });
+    expect(start).toHaveBeenCalledOnce();
+    const guard = vi.fn();
+    setActiveWorkingDirectoryNavigationGuard(guard);
+    await act(async () => {
+      started();
+      expect(await pending).toBe(true);
+    });
+    expect(current.runState?.runId).toBe(run.runId);
+    expect(current.isRunConsoleOpen).toBe(false);
+    act(() => guard.mock.calls[0][2]());
+    expect(current.isRunConsoleOpen).toBe(false);
+    act(() => current.openRunConsole());
+    act(() => guard.mock.calls[1][1]());
+    expect(current.isRunConsoleOpen).toBe(true);
+    expect(start).toHaveBeenCalledOnce();
   });
 
   it('only exposes and controls the active repository run after switching repositories', async () => {
@@ -212,7 +254,7 @@ describe('useRepositoryRun configuration binding', () => {
     let current!: ReturnType<typeof useRepositoryRun>;
     const triggerRefresh = vi.fn();
     const Harness = ({ activeRepo }: { activeRepo: string }) => {
-      current = useRepositoryRun({ activeRepo, triggerRefresh });
+      current = useRepositoryRun({ onShowConsole, activeRepo, triggerRefresh });
       return null;
     };
     await act(async () => root.render(createElement(Harness, { activeRepo: firstRun.repoPath })));
@@ -249,7 +291,7 @@ describe('useRepositoryRun configuration binding', () => {
     let current: ReturnType<typeof useRepositoryRun> | null = null;
     const triggerRefresh = vi.fn();
     const Harness = () => {
-      current = useRepositoryRun({ activeRepo: 'C:/repo-a', triggerRefresh });
+      current = useRepositoryRun({ onShowConsole, activeRepo: 'C:/repo-a', triggerRefresh });
       return null;
     };
     await act(async () => root.render(createElement(Harness)));
@@ -289,7 +331,7 @@ describe('useRepositoryRun configuration binding', () => {
     let current: ReturnType<typeof useRepositoryRun> | null = null;
     const triggerRefresh = vi.fn();
     const Harness = () => {
-      current = useRepositoryRun({ activeRepo: 'C:/repo-a', triggerRefresh });
+      current = useRepositoryRun({ onShowConsole, activeRepo: 'C:/repo-a', triggerRefresh });
       return null;
     };
     await act(async () => root.render(createElement(Harness)));
@@ -319,7 +361,7 @@ describe('useRepositoryRun configuration binding', () => {
     let current: ReturnType<typeof useRepositoryRun> | null = null;
     const triggerRefresh = vi.fn();
     const Harness = () => {
-      current = useRepositoryRun({ activeRepo: 'C:/repo-a', triggerRefresh });
+      current = useRepositoryRun({ onShowConsole, activeRepo: 'C:/repo-a', triggerRefresh });
       return null;
     };
     await act(async () => root.render(createElement(Harness)));
@@ -347,7 +389,7 @@ describe('useRepositoryRun configuration binding', () => {
     let current: ReturnType<typeof useRepositoryRun> | null = null;
     const triggerRefresh = vi.fn();
     const Harness = () => {
-      current = useRepositoryRun({ activeRepo: 'C:/repo-a', triggerRefresh });
+      current = useRepositoryRun({ onShowConsole, activeRepo: 'C:/repo-a', triggerRefresh });
       return null;
     };
     await act(async () => root.render(createElement(Harness)));
@@ -375,7 +417,7 @@ describe('useRepositoryRun configuration binding', () => {
     const notify = vi.fn().mockReturnValue(1);
     let current: ReturnType<typeof useRepositoryRun> | null = null;
     const Harness = () => {
-      current = useRepositoryRun({ activeRepo: 'C:/repo-a', triggerRefresh: vi.fn(), notify });
+      current = useRepositoryRun({ onShowConsole, activeRepo: 'C:/repo-a', triggerRefresh: vi.fn(), notify });
       return null;
     };
     await act(async () => root.render(createElement(Harness)));
@@ -407,7 +449,7 @@ describe('useRepositoryRun configuration binding', () => {
     const notify = vi.fn().mockReturnValue(1);
     let current: ReturnType<typeof useRepositoryRun> | null = null;
     const Harness = ({ activeRepo }: { activeRepo: string }) => {
-      current = useRepositoryRun({ activeRepo, triggerRefresh: vi.fn(), notify });
+      current = useRepositoryRun({ onShowConsole, activeRepo, triggerRefresh: vi.fn(), notify });
       return null;
     };
     await act(async () => root.render(createElement(Harness, { activeRepo: 'C:/repo-a' })));

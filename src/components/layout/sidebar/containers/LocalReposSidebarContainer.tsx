@@ -1,9 +1,8 @@
 import React from 'react';
-import { useRepositoryContext, useUIContext } from '@/contexts/AppStateContext';
+import { useRepositoryContext } from '@/contexts/AppStateContext';
 import { LocalReposSidebarContent } from '@/components/layout/sidebar/LocalReposSidebarContent';
 
 export const LocalReposSidebarContainer: React.FC = React.memo(() => {
-  const ui = useUIContext();
   const repository = useRepositoryContext();
 
   return (
@@ -13,7 +12,7 @@ export const LocalReposSidebarContainer: React.FC = React.memo(() => {
       activeRepo={repository.activeRepo}
       onOpenFolder={repository.onOpenFolder}
       onCloneByUrl={repository.onCloneByUrl}
-      onOpenRepoTab={() => ui.setActiveTab('repo')}
+      onOpenRepoTab={() => repository.onOpenRepoWorkspace()}
     />
   );
 });

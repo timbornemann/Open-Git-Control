@@ -3,6 +3,7 @@ import type { GitJobEventDto } from '@/types/aiDtos';
 import type { BranchInfo, GitSubmoduleInfo, RemoteSyncState } from '@/types/git';
 
 export type AppTabId = 'localRepos' | 'repo' | 'planner' | 'analytics' | 'hosting' | 'github' | 'settings';
+export type NavigateToTab = (tab: AppTabId, afterNavigation?: () => void) => void;
 export type SettingsTabId = 'general' | 'shortcuts' | 'integrations' | 'api' | 'security' | 'backups' | 'system' | 'help';
 export type SettingsUpdateResult = { success: true; settings: AppSettingsDto } | { success: false; error: string };
 export type GithubAuthHelpMethod = 'pat' | 'device' | 'web' | null;
@@ -94,7 +95,7 @@ export type CommitNavigationRequest = {
 
 export type SidebarCoreState = {
   activeTab: AppTabId;
-  setActiveTab: (tab: AppTabId) => void;
+  setActiveTab: NavigateToTab;
   isRepoPanelCollapsed: boolean;
   onToggleRepoPanelCollapsed: () => void;
   isBranchPanelCollapsed: boolean;

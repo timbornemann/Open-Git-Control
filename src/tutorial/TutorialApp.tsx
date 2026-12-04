@@ -237,12 +237,14 @@ function TutorialCoach({
   const inspect = useTutorialViewCompletion(step.action);
   const completedControl = useTutorialCompletion(step, language, prepared, demo.repo);
   useEffect(() => {
-    if (ui.activeTab !== step.area) ui.setActiveTab(step.area);
-    if (step.settingsTab) settings.onSelectSettingsTab(step.settingsTab);
     if (step.openView === 'runConfig') ui.onOpenRunConfig();
-    if (step.openView === 'remoteConfig') ui.onOpenRemoteConfig();
-    if (step.openView === 'secretScanAllowlist') ui.onOpenSecretScanAllowlist();
-    if (step.openView === 'repositoryPublication') ui.onOpenRepositoryPublication?.();
+    else if (step.openView === 'remoteConfig') ui.onOpenRemoteConfig();
+    else if (step.openView === 'secretScanAllowlist') ui.onOpenSecretScanAllowlist();
+    else if (step.openView === 'repositoryPublication') ui.onOpenRepositoryPublication?.();
+    else if (step.settingsTab) {
+      const tab = step.settingsTab;
+      ui.setActiveTab(step.area, () => settings.onSelectSettingsTab(tab));
+    } else if (ui.activeTab !== step.area) ui.setActiveTab(step.area);
     heading.current?.focus();
     void window.tutorialHost!.ready();
     // One entry action per checkpoint, never push the user back after navigation.

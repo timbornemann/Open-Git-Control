@@ -110,8 +110,10 @@ describe('cross-branch merge workflow', () => {
         : { success: false, error: 'Merge into "main" did not finish. This target branch remains active.' },
     );
     expect(await run()).toBe(false);
+    expect(input.setConflictResolverPath).not.toHaveBeenCalled();
+    expect(input.workspace.setActiveTab).toHaveBeenCalledWith('repo', expect.any(Function));
+    act(() => vi.mocked(input.workspace.setActiveTab).mock.calls[0][1]?.());
     expect(input.setConflictResolverPath).toHaveBeenCalledWith('shared.txt');
-    expect(input.workspace.setActiveTab).toHaveBeenCalledWith('repo');
     expect(current.isGitActionRunningRef.current).toBe(false);
   });
 

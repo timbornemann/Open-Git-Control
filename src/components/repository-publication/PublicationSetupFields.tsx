@@ -59,12 +59,7 @@ export function PublicationSetupFields({ step, context, selection, connection, c
           {!connection ? (
             <div className="publication-prerequisite">
               <p>{t('ui.publicationSetupFields.connectAHostingAccountToCreateA')}</p>
-              <Button
-                onClick={() => {
-                  useHostingState.getState().navigate('connections');
-                  setActiveTab('hosting');
-                }}
-              >
+              <Button onClick={() => setActiveTab('hosting', () => useHostingState.getState().navigate('connections'))}>
                 {t('ui.publicationSetupFields.accountsServers')}
               </Button>
             </div>

@@ -39,8 +39,8 @@ type MainPrimaryPaneProps = {
   onOpenWorkingDirectoryFile: (path: string, position?: EditorPosition) => void;
   activeConflictPath: string | null;
   showRecoveryCenter: boolean;
-  setActiveConflictPath: (path: string | null) => void;
-  setShowRecoveryCenter: (value: boolean) => void;
+  closeConflictResolver: () => void;
+  closeRecoveryCenter: () => void;
   closeInspector: () => void;
   handleOpenDiff: (request: DiffRequest) => void;
   handleToggleRecoveryCenter: () => void;
@@ -58,8 +58,8 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
   onOpenWorkingDirectoryFile,
   activeConflictPath,
   showRecoveryCenter,
-  setActiveConflictPath,
-  setShowRecoveryCenter,
+  closeConflictResolver,
+  closeRecoveryCenter,
   closeInspector,
   handleOpenDiff,
   handleToggleRecoveryCenter,
@@ -176,7 +176,7 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
               {t('ui.mainPrimaryPane.backToRepository')}
             </button>
           ) : showRecoveryCenter ? (
-            <button data-tutorial="close-recovery" className="icon-btn pane-header-nav-btn" onClick={() => setShowRecoveryCenter(false)}>
+            <button data-tutorial="close-recovery" className="icon-btn pane-header-nav-btn" onClick={closeRecoveryCenter}>
               {t('generated.components.layout.main.mainprimarypane.back_to_graph_07687079')}
             </button>
           ) : fileViewerRequest ? (
@@ -184,7 +184,7 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
               {t('generated.components.layout.main.mainprimarypane.back_to_graph_07687079')}
             </button>
           ) : activeConflictPath ? (
-            <button data-tutorial="conflict-close" className="icon-btn pane-header-nav-btn" onClick={() => setActiveConflictPath(null)}>
+            <button data-tutorial="conflict-close" className="icon-btn pane-header-nav-btn" onClick={closeConflictResolver}>
               {t('generated.components.layout.main.mainprimarypane.back_to_graph_07687079')}
             </button>
           ) : null}
@@ -203,10 +203,7 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
               repoPath={repository.activeRepo}
               refreshTrigger={repository.refreshTrigger}
               busy={workflow.isGitActionRunning}
-              onOpenFile={(path, hash) => {
-                repository.onOpenRepoWorkspace();
-                handleOpenDiff({ path, source: 'commit', commitHash: hash });
-              }}
+              onOpenFile={(path, hash) => handleOpenDiff({ path, source: 'commit', commitHash: hash })}
             />
           </React.Suspense>
         ) : isRepositoryPublicationView ? (
@@ -251,7 +248,7 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
             onRepoChanged={repository.triggerRefresh}
             onCommitsCreated={repository.triggerCommitRefresh}
             onOpenDiff={handleOpenDiff}
-            onCloseConflictResolver={() => setActiveConflictPath(null)}
+            onCloseConflictResolver={closeConflictResolver}
             viewMode="conflictOnly"
             initialConflictPath={activeConflictPath}
             settings={settingsState.settings}
@@ -309,10 +306,7 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
                 onRequestChange={({ path, source, commitHash }) => handleOpenDiff({ path, source, commitHash })}
                 onCloseRequestChange={handleWorkingDirectoryCloseRequestChange}
                 onNavigationGuardChange={onWorkingDirectoryNavigationGuardChange}
-                onNavigateToCommit={(hash) => {
-                  repository.onNavigateToCommit(hash);
-                  closeInspector();
-                }}
+                onNavigateToCommit={repository.onNavigateToCommit}
               />
             )}
           </React.Suspense>

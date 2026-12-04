@@ -74,7 +74,7 @@ beforeEach(() => {
   files.set(thirdHash, 'A\0unrelated.ts\0');
   readCommit.mockReset().mockImplementation(async (hash) => ({ success: true, data: files.get(hash) || '' }));
   openDiff.mockReset();
-  openWorkspace.mockReset();
+  openWorkspace.mockReset().mockImplementation((afterNavigation?: () => void) => afterNavigation?.());
   vi.spyOn(gitClient, 'isAvailable').mockReturnValue(true);
   vi.spyOn(gitClient, 'runGitCommandForRepo').mockImplementation(async (_repo, command, ...args) => {
     if (command === 'commitDetails') return readCommit(args[0]);

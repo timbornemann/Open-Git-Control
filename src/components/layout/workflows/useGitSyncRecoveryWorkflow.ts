@@ -3,7 +3,7 @@ import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { isNonFastForwardPushError, isPullBlockedByLocalChangesError } from '@/utils/gitPushRecovery';
 import type { RunGitCommandOptions } from '@/components/layout/state/appStateShared';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
-import type { AppTabId } from '@/app/state/contracts';
+import type { NavigateToTab } from '@/app/state/contracts';
 import { gitWorkflowCommands } from './gitWorkflowCommands';
 
 type Toast = { msg: string; isError: boolean };
@@ -19,7 +19,7 @@ export type GitCommandRunner = (
 
 type Params = {
   runGitCommandRef: MutableRefObject<GitCommandRunner | null>;
-  setActiveTab: (tab: AppTabId) => void;
+  setActiveTab: NavigateToTab;
   setConfirmDialog: Dispatch<SetStateAction<ConfirmDialogState | null>>;
   setGitActionToast: (toast: Toast) => void;
   language: AppLanguage;
@@ -184,25 +184,28 @@ export const useGitSyncRecoveryWorkflow = ({ runGitCommandRef, setActiveTab, set
       }
 
       if (command === 'pull' && isPullBlockedByLocalChangesError(failureMessage)) {
-        setActiveTab('repo');
-        setConfirmDialog({
-          variant: 'danger',
-          title: t('generated.components.layout.workflows.usegitsyncrecoveryworkflow.pull_blocked_by_uncommitted_changes_5d82ef95'),
-          message: t('generated.components.layout.workflows.usegitsyncrecoveryworkflow.the_pull_was_aborted_because_uncommitted_changes_would_b_b29d9079'),
-          contextItems: [
-            { label: t('generated.components.commit_graph.commitgraph.command_26cfbea8'), value: `git ${args.join(' ')}` },
-            {
-              label: t('generated.components.layout.workflows.usegitcommandguardworkflow.hint_5628c320'),
-              value: t('generated.components.layout.workflows.usegitsyncrecoveryworkflow.your_local_uncommitted_changes_will_be_stashed_temporari_315cb6b7'),
+        setActiveTab('repo', () =>
+          setConfirmDialog({
+            variant: 'danger',
+            title: t('generated.components.layout.workflows.usegitsyncrecoveryworkflow.pull_blocked_by_uncommitted_changes_5d82ef95'),
+            message: t('generated.components.layout.workflows.usegitsyncrecoveryworkflow.the_pull_was_aborted_because_uncommitted_changes_would_b_b29d9079'),
+            contextItems: [
+              { label: t('generated.components.commit_graph.commitgraph.command_26cfbea8'), value: `git ${args.join(' ')}` },
+              {
+                label: t('generated.components.layout.workflows.usegitcommandguardworkflow.hint_5628c320'),
+                value: t('generated.components.layout.workflows.usegitsyncrecoveryworkflow.your_local_uncommitted_changes_will_be_stashed_temporari_315cb6b7'),
+              },
+            ],
+            irreversible: false,
+            consequences: t(
+              'generated.components.layout.workflows.usegitsyncrecoveryworkflow.if_conflicts_occur_when_reapplying_the_stash_the_conflic_7a3c5c90',
+            ),
+            confirmLabel: t('generated.components.layout.workflows.usegitsyncrecoveryworkflow.run_with_autostash_8a0fb6ae'),
+            onConfirm: async () => {
+              await runAutostashPullFlow({ args, successMsg, actionLabel, options });
             },
-          ],
-          irreversible: false,
-          consequences: t('generated.components.layout.workflows.usegitsyncrecoveryworkflow.if_conflicts_occur_when_reapplying_the_stash_the_conflic_7a3c5c90'),
-          confirmLabel: t('generated.components.layout.workflows.usegitsyncrecoveryworkflow.run_with_autostash_8a0fb6ae'),
-          onConfirm: async () => {
-            await runAutostashPullFlow({ args, successMsg, actionLabel, options });
-          },
-        });
+          }),
+        );
         return true;
       }
 

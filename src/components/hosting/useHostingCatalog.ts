@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { hostingClient } from '@/services/hostingClient';
 import { appClient } from '@/services/appClient';
-import { useGitStore, useUIStore } from '@/contexts/AppStateContext';
+import { useGitStore } from '@/contexts/AppStateContext';
 import type { HostedRepository, HostingProvider } from '@/types/hostingDtos';
 import { hostedRepositoryKey, useHostingState } from './hostingState';
 import { migrateHostingPins, readHostingPins, writeHostingPins } from './hostingPinStore';
@@ -15,7 +15,7 @@ export function useHostingCatalog() {
   const openRepos = useGitStore((s) => s.openRepos);
   const onSwitchRepo = useGitStore((s) => s.onSwitchRepo);
   const onOpenRepo = useGitStore((s) => s.onAddRepo);
-  const setActiveTab = useUIStore((s) => s.setActiveTab);
+  const openWorkspace = useGitStore((s) => s.onOpenRepoWorkspace);
   const task = useHostingTask(`${connectionFilter}/${revision}/${activeRepo ?? ''}`);
   const { setError } = task;
   const { pages, refreshing, error: catalogError, loadMore } = useHostingCatalogPages(connections, connectionFilter, revision);
@@ -67,7 +67,7 @@ export function useHostingCatalog() {
     void task.run(
       () => onSwitchRepo(path),
       (opened) => {
-        if (opened) setActiveTab('repo');
+        if (opened) openWorkspace();
       },
     );
   const clone = (repo: HostedRepository, useSsh = false) =>
@@ -81,7 +81,7 @@ export function useHostingCatalog() {
         if (result)
           void onOpenRepo(result.path)
             .then((opened) => {
-              if (opened) setActiveTab('repo');
+              if (opened) openWorkspace();
             })
             .catch((error: Error) => setError(error.message));
       },

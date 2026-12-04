@@ -8,7 +8,7 @@ import { CancelledError } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RepositoryRunActionId, RepositoryRunConfigStateDto, RepositoryRunStateDto } from '@/types/repositoryRun';
 import { repositoryRunClient } from '@/services/repositoryRunClient';
-import { confirmWorkingDirectoryNavigation, requestWorkingDirectoryNavigation } from '@/components/working-directory/workingDirectoryNavigationGuard';
+import { confirmWorkingDirectoryNavigation } from '@/components/working-directory/workingDirectoryNavigationGuard';
 import { describeRunPrerequisiteError } from '@/shared/repositoryRunPrerequisites';
 import type { NotificationController } from '@/types/notifications';
 
@@ -61,11 +61,13 @@ const defaultTranslate: CatalogTranslateFn = (key, variables) => translateFromCa
 export const useRepositoryRun = ({
   activeRepo,
   triggerRefresh,
+  onShowConsole,
   notify,
   t = defaultTranslate,
 }: {
   activeRepo: string | null;
   triggerRefresh: () => void;
+  onShowConsole: (show: () => void) => void;
   notify?: NotificationController['publish'];
   t?: CatalogTranslateFn;
 }) => {
@@ -208,6 +210,19 @@ export const useRepositoryRun = ({
     };
   }, [refreshConfig, triggerRefresh]);
 
+  const showConsole = useCallback(
+    (repoPath: string, viewedRunId?: string) => {
+      if (repoPath !== activeRepoRef.current) return;
+      onShowConsole(() => {
+        if (repoPath !== activeRepoRef.current) return;
+        if (viewedRunId) setLastViewedRunId(viewedRunId);
+        isConsoleOpenRef.current = true;
+        setConsoleOpen(true);
+      });
+    },
+    [onShowConsole],
+  );
+
   const startRun = useCallback(
     async function startRun(action: RepositoryRunActionId): Promise<boolean> {
       if (!activeRepo || !repositoryRunClient.isAvailable() || startingRef.current) return false;
@@ -242,8 +257,7 @@ export const useRepositoryRun = ({
         }
         setRunState((previous) => (previous?.runId === result.data.runId ? previous : trimRepositoryRunOutput(result.data)));
         if (activeRepo !== activeRepoRef.current) return false;
-        isConsoleOpenRef.current = true;
-        setConsoleOpen(true);
+        showConsole(activeRepo);
         return true;
       } catch (error) {
         if (activeRepo === activeRepoRef.current)
@@ -257,7 +271,7 @@ export const useRepositoryRun = ({
         startingRef.current = false;
       }
     },
-    [activeRepo, notify, t, refreshConfig],
+    [activeRepo, notify, t, refreshConfig, showConsole],
   );
 
   const activeRun = runState?.repoPath === activeRepo ? runState : null;
@@ -271,14 +285,8 @@ export const useRepositoryRun = ({
   }, [activeRepo, runId]);
 
   const openRunConsole = useCallback(() => {
-    if (!runId || activeRepo !== activeRepoRef.current) return;
-    requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useRepositoryRun.runConsole') }, () => {
-      if (activeRepo !== activeRepoRef.current) return;
-      if (status !== 'running') setLastViewedRunId(runId);
-      isConsoleOpenRef.current = true;
-      setConsoleOpen(true);
-    });
-  }, [activeRepo, runId, status, t]);
+    if (activeRepo && runId) showConsole(activeRepo, status !== 'running' ? runId : undefined);
+  }, [activeRepo, runId, status, showConsole]);
 
   const closeRunConsole = useCallback(() => {
     isConsoleOpenRef.current = false;

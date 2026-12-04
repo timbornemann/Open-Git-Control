@@ -14,6 +14,7 @@ import type { GitMergeDirection, GitMergeMode } from '@/types/git';
 import type { RepositoryRunState } from '@/app/state/useRepositoryRun';
 import type { GitDiagnostic } from '@/shared/git/gitDiagnostic';
 import type { HostedRepositoryRef } from '@/types/hostingDtos';
+import type { WorkingDirectoryNavigationTarget } from '@/components/working-directory/workingDirectoryNavigationGuard';
 
 export type { CommitNavigationRequest } from '@/app/state/contracts';
 
@@ -23,10 +24,10 @@ export type BaseUIContextValue = SidebarCoreState & {
   onOpenRunConfig: () => void;
   onCloseRunConfig: () => void;
   isSecretScanAllowlistOpen: boolean;
-  onOpenSecretScanAllowlist: () => void;
+  onOpenSecretScanAllowlist: (afterNavigation?: () => void) => void;
   onCloseSecretScanAllowlist: () => void;
   isRemoteConfigOpen: boolean;
-  onOpenRemoteConfig: () => void;
+  onOpenRemoteConfig: (afterNavigation?: () => void) => void;
   onOpenRepositoryAnalytics?: () => void;
   onCloseRemoteConfig: () => void;
   isReleaseCreatorOpen: boolean;
@@ -54,7 +55,7 @@ export type RepositoryContextValue = RepositoryStateContract & {
   onToast: (message: string, isError: boolean, gitError?: GitDiagnostic) => void;
   showSecondaryHistory: boolean;
   onMergeBranch: (branchName: string, mode: GitMergeMode, direction?: GitMergeDirection) => void;
-  onOpenRepoWorkspace: () => void;
+  onOpenRepoWorkspace: (afterNavigation?: () => void, target?: WorkingDirectoryNavigationTarget) => void;
 };
 
 export type WorkflowContextValue = WorkflowStateContract & {

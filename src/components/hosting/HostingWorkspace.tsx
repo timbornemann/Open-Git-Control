@@ -116,7 +116,7 @@ export function HostingWorkspace() {
                   </Button>
                 )}
                 {activeRepo && (
-                  <Button variant="ghost" icon={<Settings2 size={14} />} onClick={onOpenRemoteConfig}>
+                  <Button variant="ghost" icon={<Settings2 size={14} />} onClick={() => onOpenRemoteConfig()}>
                     {t('ui.hostingWorkspace.remoteConfiguration')}
                   </Button>
                 )}
@@ -128,7 +128,7 @@ export function HostingWorkspace() {
               <section className="hosting-empty">
                 <Settings2 size={28} />
                 <p>{t('ui.hostingWorkspace.remoteSettingsBelongToTheLocalRepository')}</p>
-                <Button onClick={onOpenRemoteConfig}>{t('ui.hostingWorkspace.openRemoteConfiguration')}</Button>
+                <Button onClick={() => onOpenRemoteConfig()}>{t('ui.hostingWorkspace.openRemoteConfiguration')}</Button>
               </section>
             ) : (
               <HostingCatalog catalog={catalog} />

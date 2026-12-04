@@ -27,9 +27,10 @@ export function HostingSidebar({ local = false }: { local?: boolean }) {
   const [collapsed, setCollapsed] = useState(false);
   const target = useRepositoryHosting(activeRepo);
   const open = (section: HostingSection) => {
-    if (local) state.select(target.repository);
-    state.navigate(section);
-    setActiveTab('hosting');
+    setActiveTab('hosting', () => {
+      if (local) state.select(target.repository);
+      state.navigate(section);
+    });
   };
   const unique = target.endpoints.filter(
     (endpoint, index, all) =>
@@ -95,7 +96,7 @@ export function HostingSidebar({ local = false }: { local?: boolean }) {
           <nav className="hosting-sidebar__navigation hosting-sidebar__management" aria-label={t('ui.hostingSidebar.hostingManagement')}>
             <span className="hosting-sidebar__group-label">{t('ui.hostingSidebar.manage')}</span>
             {activeRepo && link('repositories', t('ui.hostingSidebar.publishRepository'), <UploadCloud size={14} />, () => onPublish?.())}
-            {activeRepo && link('remotes', t('ui.hostingSidebar.remoteConfiguration'), <Settings2 size={14} />, onOpenRemoteConfig)}
+            {activeRepo && link('remotes', t('ui.hostingSidebar.remoteConfiguration'), <Settings2 size={14} />, () => onOpenRemoteConfig())}
             {link('repositories', t('ui.hostingSidebar.repositoryCatalog'), <BookOpen size={14} />)}
             {!local && link('connections', t('ui.hostingSidebar.accountsServers'), <Server size={14} />)}
           </nav>

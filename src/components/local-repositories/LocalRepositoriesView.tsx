@@ -40,20 +40,13 @@ export const LocalRepositoriesView: React.FC = () => {
     setSwitchingPath(path);
     try {
       const activated = await repository.onSwitchRepo(path);
-      if (activated && config === 'analytics') {
-        ui.onOpenRepositoryAnalytics?.();
-      } else if (activated) {
-        ui.setActiveTab('repo');
-        if (config === 'run') ui.onOpenRunConfig();
-        else if (config === 'remote') ui.onOpenRemoteConfig();
-        else if (config === 'allowlist') ui.onOpenSecretScanAllowlist();
-        else if (config === 'publish') ui.onOpenRepositoryPublication?.();
-        else {
-          ui.onCloseRunConfig();
-          ui.onCloseRemoteConfig();
-          ui.onCloseSecretScanAllowlist?.();
-        }
-      }
+      if (!activated) return;
+      if (config === 'analytics') ui.onOpenRepositoryAnalytics?.();
+      else if (config === 'run') ui.onOpenRunConfig();
+      else if (config === 'remote') ui.onOpenRemoteConfig();
+      else if (config === 'allowlist') ui.onOpenSecretScanAllowlist();
+      else if (config === 'publish') ui.onOpenRepositoryPublication?.();
+      else repository.onOpenRepoWorkspace();
     } catch (error) {
       showToast(error instanceof Error ? error.message : t('ui.localRepositoriesView.couldNotOpenTheRepository'), true);
     } finally {

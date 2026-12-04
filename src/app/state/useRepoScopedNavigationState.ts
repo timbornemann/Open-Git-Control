@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import type { AppTabId, CommitNavigationRequest, ConfirmDialogState, InputDialogState } from './contracts';
+import type { CommitNavigationRequest, ConfirmDialogState, InputDialogState, NavigateToTab } from './contracts';
 
 type UseRepoScopedNavigationStateParams = {
   setConfirmDialog: Dispatch<SetStateAction<ConfirmDialogState | null>>;
@@ -42,16 +42,14 @@ export const useRepoScopedNavigationState = ({ setConfirmDialog, setInputDialog 
     setInputDialog(null);
   }, [setConfirmDialog, setInputDialog]);
 
-  const navigateToCommit = useCallback((hash: string, setActiveTab: (tab: AppTabId) => void) => {
+  const navigateToCommit = useCallback((hash: string, setActiveTab: NavigateToTab) => {
     const normalizedHash = String(hash || '').trim();
     if (!/^[0-9a-f]{7,64}$/i.test(normalizedHash)) return;
 
-    setActiveTab('repo');
-    setSelectedCommit(normalizedHash);
-    commitNavigationSequenceRef.current += 1;
-    setCommitNavigationRequest({
-      hash: normalizedHash,
-      requestId: commitNavigationSequenceRef.current,
+    setActiveTab('repo', () => {
+      setSelectedCommit(normalizedHash);
+      commitNavigationSequenceRef.current += 1;
+      setCommitNavigationRequest({ hash: normalizedHash, requestId: commitNavigationSequenceRef.current });
     });
   }, []);
 

@@ -13,15 +13,10 @@ import { clearCommitShortcutRequest, requestCommitShortcut } from '@/components/
 const MainViewComponent: React.FC = () => {
   const activeTab = useUIStore((state) => state.activeTab);
   const isRunConfigOpen = useUIStore((state) => state.isRunConfigOpen);
-  const onCloseRunConfig = useUIStore((state) => state.onCloseRunConfig);
   const isSecretScanAllowlistOpen = useUIStore((state) => state.isSecretScanAllowlistOpen);
-  const onCloseSecretScanAllowlist = useUIStore((state) => state.onCloseSecretScanAllowlist);
   const isRemoteConfigOpen = useUIStore((state) => state.isRemoteConfigOpen);
-  const onCloseRemoteConfig = useUIStore((state) => state.onCloseRemoteConfig);
   const isReleaseCreatorOpen = useUIStore((state) => state.isReleaseCreatorOpen);
   const isRepositoryPublicationOpen = useUIStore((state) => state.isRepositoryPublicationOpen);
-  const onCloseRepositoryPublication = useUIStore((state) => state.onCloseRepositoryPublication);
-  const onCloseReleaseCreator = useUIStore((state) => state.onCloseReleaseCreator);
   const activeRepo = useGitStore((state) => state.activeRepo);
   const activeRepoRef = React.useRef(activeRepo);
   activeRepoRef.current = activeRepo;
@@ -38,9 +33,9 @@ const MainViewComponent: React.FC = () => {
   const {
     activeDiffRequest,
     activeConflictPath,
-    setActiveConflictPath,
+    closeConflictResolver,
     showRecoveryCenter,
-    setShowRecoveryCenter,
+    closeRecoveryCenter,
     commitHistoryStack,
     workingTreeSelection,
     workingDirectoryFilePath,
@@ -86,32 +81,13 @@ const MainViewComponent: React.FC = () => {
 
   const handleRepositoryStagingOpen = React.useCallback(
     (onOpened?: () => void) => {
-      handleStageCommitOpen(
-        () => {
-          setDirectoryMode('staging');
-          revealInspectorPane();
-          onOpened?.();
-        },
-        () => {
-          onCloseRunConfig();
-          onCloseRemoteConfig();
-          onCloseSecretScanAllowlist();
-          if (isReleaseCreatorOpen) onCloseReleaseCreator();
-          if (isRepositoryPublicationOpen) onCloseRepositoryPublication?.();
-        },
-      );
+      handleStageCommitOpen(() => {
+        setDirectoryMode('staging');
+        revealInspectorPane();
+        onOpened?.();
+      });
     },
-    [
-      handleStageCommitOpen,
-      onCloseRunConfig,
-      onCloseRemoteConfig,
-      onCloseSecretScanAllowlist,
-      onCloseReleaseCreator,
-      isReleaseCreatorOpen,
-      isRepositoryPublicationOpen,
-      onCloseRepositoryPublication,
-      revealInspectorPane,
-    ],
+    [handleStageCommitOpen, revealInspectorPane],
   );
 
   React.useEffect(() => {
@@ -179,8 +155,8 @@ const MainViewComponent: React.FC = () => {
           onOpenWorkingDirectoryFile={handleOpenWorkingDirectoryFile}
           activeConflictPath={activeConflictPath}
           showRecoveryCenter={showRecoveryCenter}
-          setActiveConflictPath={setActiveConflictPath}
-          setShowRecoveryCenter={setShowRecoveryCenter}
+          closeConflictResolver={closeConflictResolver}
+          closeRecoveryCenter={closeRecoveryCenter}
           closeInspector={closeInspector}
           handleOpenDiff={handleOpenDiff}
           handleToggleRecoveryCenter={handleToggleRecoveryCenter}

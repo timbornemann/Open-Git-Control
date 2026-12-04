@@ -206,6 +206,21 @@ describe('unavailable repository recovery actions', () => {
     expect(plannerRefresh).not.toHaveBeenCalled();
     expect(hook.setDialog).toHaveBeenCalledTimes(1);
   });
+  it('preserves planning data and omits the removal notification when the editor cancels closing', async () => {
+    vi.spyOn(plannerClient, 'isAvailable').mockReturnValue(true);
+    remove.mockResolvedValue(false);
+    const hook = renderWorkflow();
+    unavailable();
+    act(() => hook.dialog.contextAction?.onClick());
+    await act(async () => {
+      await hook.dialog.onConfirm();
+    });
+    expect(remove).toHaveBeenCalledWith(missing);
+    expect(plannerClient.deleteRepositoryProjectByPath).not.toHaveBeenCalled();
+    expect(plannerRefresh).not.toHaveBeenCalled();
+    expect(toast).not.toHaveBeenCalled();
+    hook.unmount();
+  });
   it('refuses a stale removal confirmation and releases the removal guard after completion', async () => {
     const cleanups: Array<() => void> = [];
     vi.spyOn(window, 'setTimeout').mockImplementation((callback) => {

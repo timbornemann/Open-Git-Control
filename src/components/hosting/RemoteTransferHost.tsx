@@ -1,4 +1,3 @@
-import { requestSecretScanAllowlistEditor } from '@/components/repository-security/secretScanAllowlistNavigation';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useGitStore, useSettingsStore, useUIStore, useWorkflowStore } from '@/contexts/AppStateContext';
 import { DialogFrame } from '@/components/DialogFrame';
@@ -17,14 +16,16 @@ import './remoteTransferDialogs.css';
 import { gitWorkflowCommands } from '@/components/layout/workflows/gitWorkflowCommands';
 
 /** Mounted once regardless of the selected repository subpage. */
-export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguration: (repoPath: string) => void }) {
+export function RemoteTransferHost() {
   const { t, locale } = useI18n();
   const repoPath = useGitStore((state) => state.activeRepo);
   const branch = useGitStore((state) => state.currentBranch);
   const tags = useGitStore((state) => state.tags);
   const refresh = useGitStore((state) => state.triggerRefresh);
   const scanEnabled = useSettingsStore((state) => state.settings.secretScanBeforePushEnabled);
-  const setActiveTab = useUIStore((state) => state.setActiveTab);
+  const openRepoWorkspace = useGitStore((state) => state.onOpenRepoWorkspace);
+  const onOpenConfiguration = useUIStore((state) => state.onOpenRemoteConfig);
+  const onOpenAllowlist = useUIStore((state) => state.onOpenSecretScanAllowlist);
   const runGitCommand = useWorkflowStore((state) => state.runGitCommand);
   const connections = useHostingState((state) => state.connections);
   const accounts = JSON.stringify(connections.map(({ id, authenticated, username, userId, apiBaseUrl }) => [id, authenticated, username, userId, apiBaseUrl]));
@@ -42,7 +43,9 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
       refresh: () => environment.current.refresh(),
       toast: (message, error) => complete.current(message, error),
       t: (key, variables) => environment.current.t(key, variables),
-      openConfiguration: (path) => environment.current.onOpenConfiguration(path),
+      openConfiguration: (path) => {
+        if (path === environment.current.context.repoPath) environment.current.onOpenConfiguration();
+      },
     });
   const coordinator = coordinatorRef.current;
   complete.current = useRemoteTransferNotifications(coordinator, contextRevision, t, locale);
@@ -68,22 +71,18 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
   const reviewingSecrets = state.phase === 'review' && Boolean(state.scan?.findings.length);
   const reviewingPull = state.phase === 'result' && Boolean(state.failedPull);
   const close = () => coordinator.close();
-  const openWorkspace = () => {
-    close();
-    setActiveTab('repo');
+  const navigateFromTransfer = (navigate: (afterNavigation: () => void) => void) => {
+    const transfer = state.intent;
+    if (!transfer || transfer.repoPath !== repoPath) return;
+    navigate(() => {
+      if (useRemoteTransferState.getState().intent === transfer) close();
+    });
   };
+  const openWorkspace = () => navigateFromTransfer(openRepoWorkspace);
+  const openAllowlist = () => navigateFromTransfer(onOpenAllowlist);
+  const openConfiguration = () => navigateFromTransfer(onOpenConfiguration);
   const approve = () => void coordinator.approve();
   const retryScan = () => void coordinator.retryScan();
-  const openAllowlist = () => {
-    const path = state.intent?.repoPath;
-    close();
-    if (path) requestSecretScanAllowlistEditor(path);
-  };
-  const openConfiguration = () => {
-    const path = state.intent?.repoPath;
-    close();
-    if (path) onOpenConfiguration(path);
-  };
 
   if (state.phase === 'selection') {
     const title =
@@ -141,10 +140,7 @@ export function RemoteTransferHost({ onOpenConfiguration }: { onOpenConfiguratio
         className={reviewingSecrets ? 'push-secret-dialog' : reviewingPull ? 'pull-recovery-dialog' : undefined}
         focusCancel={reviewingSecrets}
         closeOnBackdrop={false}
-        onClose={() => {
-          close();
-          if (reviewingSecrets) setActiveTab('repo');
-        }}
+        onClose={reviewingSecrets ? openWorkspace : close}
         cancelLabel={reviewingSecrets ? t('ui.remoteTransferHost.cancelAndFix') : t('ui.common.close')}
       >
         <RemoteTransferPanel

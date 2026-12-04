@@ -9,7 +9,7 @@ type Toast = { msg: string; isError: boolean };
 
 type Params = {
   activeRepo: string | null;
-  handleCloseRepo: (repoPath: string) => Promise<void>;
+  handleCloseRepo: (repoPath: string) => Promise<boolean>;
   handleRecoverRepo: (repoPath: string, selectNewLocation: boolean) => Promise<boolean>;
   setPlannerRefreshSignal: Dispatch<SetStateAction<number>>;
   setConfirmDialog: Dispatch<SetStateAction<ConfirmDialogState | null>>;
@@ -70,6 +70,7 @@ export const useRepoUnavailableWorkflow = ({
           let deletedPlanningItems = 0;
           let plannerCleanupError = '';
           try {
+            if (!(await handleCloseRepo(repoPath))) return;
             if (plannerClient.isAvailable()) {
               const plannerResult = await plannerClient.deleteRepositoryProjectByPath(repoPath);
               if (plannerResult.success) {
@@ -82,7 +83,6 @@ export const useRepoUnavailableWorkflow = ({
               }
             }
 
-            await handleCloseRepo(repoPath);
             setGitActionToast({
               msg: plannerCleanupError
                 ? t('ui.useRepoUnavailableWorkflow.repositoryWasRemovedButPlanningDataCould', { plannerCleanupError })

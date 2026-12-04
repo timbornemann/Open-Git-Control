@@ -65,10 +65,10 @@ beforeEach(() => {
   state.defer = false;
   state.deferTab = false;
   state.proceed = undefined;
-  state.open.mockReset().mockImplementation((onOpened?: () => void, beforeOpen?: () => void) => {
+  state.open.mockReset().mockImplementation((onOpened?: () => void) => {
     const proceed = () => {
-      beforeOpen?.();
       if (!state.deferTab) state.ui.activeTab = 'repo';
+      state.ui.isReleaseCreatorOpen = false;
       onOpened?.();
     };
     if (state.defer) state.proceed = proceed;
@@ -143,7 +143,7 @@ describe('commit shortcut opens the repository workspace', () => {
     expect(host.querySelector('[data-testid="inspector"]')?.textContent).toContain('staging');
     expect(useCommitShortcutRequest.getState().request?.repoPath).toBe('C:/repo');
   });
-  it('closes views that restore a return tab before navigating to the repository', async () => {
+  it('opens staging from a release without separately closing the release and restoring its return tab', async () => {
     state.ui.isReleaseCreatorOpen = true;
     state.ui.onCloseReleaseCreator = vi.fn(() => {
       state.ui.isReleaseCreatorOpen = false;
@@ -151,6 +151,7 @@ describe('commit shortcut opens the repository workspace', () => {
     });
     await render();
     await act(async () => openStagingCommitArea({ repoPath: 'C:/repo', submit: true }));
+    expect(state.ui.onCloseReleaseCreator).not.toHaveBeenCalled();
     expect(state.ui.activeTab).toBe('repo');
     expect(host.querySelector('[data-testid="inspector"]')?.textContent).toContain('staging');
     expect(useCommitShortcutRequest.getState().request?.repoPath).toBe('C:/repo');

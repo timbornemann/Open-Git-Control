@@ -10,7 +10,7 @@ import type { AppTabId, InputDialogState } from '@/app/state/contracts';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
 import { getLicenseTemplateRequirements, LICENSE_TEMPLATE_OPTIONS, isLicenseTemplateId } from '@/shared/licenseTemplates';
 import type { Dispatch, SetStateAction } from 'react';
-import { confirmWorkingDirectoryNavigation, requestWorkingDirectoryNavigation } from '@/components/working-directory/workingDirectoryNavigationGuard';
+import { confirmWorkingDirectoryNavigation } from '@/components/working-directory/workingDirectoryNavigationGuard';
 import { openSystemTools, useGitAvailable } from '@/app/state/systemToolsStore';
 import { notifyRepositoryLocationChanged } from '@/services/repositoryLocationBus';
 import { useRepositoryRegistry } from './useRepositoryRegistry';
@@ -146,12 +146,10 @@ export const useWorkspaceDomain = ({
     activeTabRef.current = activeTab;
   }, [activeRepo, activeTab, openRepos, repoMeta, repoSortBy]);
 
-  const setActiveTab = useCallback((tab: AppTabId) => {
+  const commitActiveTab = useCallback((tab: AppTabId) => {
     if (activeTabRef.current === tab) return;
-    requestWorkingDirectoryNavigation({ kind: 'view', label: tab }, () => {
-      activeTabRef.current = tab;
-      setActiveTabState(tab);
-    });
+    activeTabRef.current = tab;
+    setActiveTabState(tab);
   }, []);
 
   const { t } = useLanguageTranslations(language);
@@ -440,12 +438,14 @@ export const useWorkspaceDomain = ({
     return true;
   };
 
-  const handleCloseRepo = async (repoPath: string) => {
+  const handleCloseRepo = async (repoPath: string): Promise<boolean> => {
     const repoKey = normalizeRepoPathKey(repoPath);
+    const isActive = () => normalizeRepoPathKey(activeRepoRef.current || '') === repoKey;
+    const closesActiveRepo = isActive();
+    if (closesActiveRepo && (!(await confirmWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useWorkspaceDomain.repositoryList') })) || !isActive()))
+      return false;
     const currentOpenRepos = openReposRef.current;
-    if (!currentOpenRepos.some((candidate) => normalizeRepoPathKey(candidate) === repoKey)) return;
-    const closesActiveRepo = Boolean(activeRepoRef.current && normalizeRepoPathKey(activeRepoRef.current) === repoKey);
-    if (closesActiveRepo && !(await confirmWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useWorkspaceDomain.repositoryList') }))) return;
+    if (!currentOpenRepos.some((candidate) => normalizeRepoPathKey(candidate) === repoKey)) return false;
 
     const next = currentOpenRepos.filter((candidate) => normalizeRepoPathKey(candidate) !== repoKey);
     mutateRegistry({ kind: 'remove', path: repoPath });
@@ -466,7 +466,7 @@ export const useWorkspaceDomain = ({
     // process operates on another.
     if (!closesActiveRepo) {
       setReposLoaded(true);
-      return;
+      return true;
     }
 
     const operationId = ++repoOperationSequenceRef.current;
@@ -476,14 +476,14 @@ export const useWorkspaceDomain = ({
       const newActive = sortedNext[0];
       if (appClient.isAvailable()) {
         const canonicalRepoPath = await appClient.setRepoPath(newActive);
-        if (repoOperationSequenceRef.current !== operationId) return;
+        if (repoOperationSequenceRef.current !== operationId) return true;
         migrateRepoPathToCanonical(newActive, canonicalRepoPath);
         activeRepoRef.current = canonicalRepoPath;
         setActiveRepo(canonicalRepoPath);
         setReposLoaded(true);
         touchRepo(canonicalRepoPath);
       } else {
-        if (repoOperationSequenceRef.current !== operationId) return;
+        if (repoOperationSequenceRef.current !== operationId) return true;
         activeRepoRef.current = newActive;
         setActiveRepo(newActive);
         setReposLoaded(true);
@@ -495,13 +495,14 @@ export const useWorkspaceDomain = ({
       if (appClient.isAvailable()) {
         await appClient.clearRepoPath();
       }
-      if (repoOperationSequenceRef.current !== operationId) return;
+      if (repoOperationSequenceRef.current !== operationId) return true;
       activeRepoRef.current = null;
       mutateRegistry({ kind: 'activate', path: null });
       setActiveRepo(null);
       setReposLoaded(true);
       onNoActiveRepo();
     }
+    return true;
   };
 
   const ensureRepoPresent = (repoPath: string) => {
@@ -554,7 +555,7 @@ export const useWorkspaceDomain = ({
         setReposLoaded(true);
         onRepoActivated();
         triggerRefresh();
-        setActiveTab('repo');
+        commitActiveTab('repo');
       } else if (result && !result.isRepo) {
         const repositoryName = getRepositoryNameFromPath(result.path) || t('ui.inputExamples.programName');
         setInputDialog({
@@ -621,6 +622,7 @@ export const useWorkspaceDomain = ({
           confirmLabel: t('generated.components.layout.hooks.useworkspacedomain.initialize_repository_540255ad'),
           onSubmit: async (values) => {
             if (!(await confirmWorkingDirectoryNavigation({ kind: 'repository', path: result.path }))) return;
+            const operationId = ++repoOperationSequenceRef.current;
             const license = isLicenseTemplateId(values.license) ? values.license : 'none';
             const initResult = await gitClient.gitInit(result.path, {
               createReadme: values.createReadme === 'true',
@@ -629,8 +631,8 @@ export const useWorkspaceDomain = ({
               programName: values.programName || '',
               programDescription: values.programDescription || '',
             });
+            if (repoOperationSequenceRef.current !== operationId) return;
             if (initResult.success) {
-              const operationId = ++repoOperationSequenceRef.current;
               setInputDialog(null);
               const canonicalRepoPath = await appClient.setRepoPath(result.path);
               if (repoOperationSequenceRef.current !== operationId) return;
@@ -649,7 +651,7 @@ export const useWorkspaceDomain = ({
                 isError: false,
               });
               triggerRefresh();
-              setActiveTab('repo');
+              commitActiveTab('repo');
             } else {
               setGitActionToast(gitErrorToast(initResult, t('generated.components.layout.hooks.useworkspacedomain.error_during_git_init_0313550f')));
             }
@@ -671,11 +673,7 @@ export const useWorkspaceDomain = ({
       return false;
     }
     if (!appClient.isAvailable()) return false;
-    if (
-      normalizeRepoPathKey(repoPath) !== normalizeRepoPathKey(activeRepoRef.current || '') &&
-      !(await confirmWorkingDirectoryNavigation({ kind: 'repository', path: repoPath }))
-    )
-      return false;
+    if (!(await confirmWorkingDirectoryNavigation({ kind: 'repository', path: repoPath }))) return false;
     const operationId = ++repoOperationSequenceRef.current;
     setConfirmDialog(null);
     const canonicalRepoPath = await appClient.setRepoPath(repoPath);
@@ -747,7 +745,7 @@ export const useWorkspaceDomain = ({
 
   return {
     activeTab,
-    setActiveTab,
+    commitActiveTab,
     openRepos: sortedOpenRepos,
     repoMeta,
     setOpenRepos,

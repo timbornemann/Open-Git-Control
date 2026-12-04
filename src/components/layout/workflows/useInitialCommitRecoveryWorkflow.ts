@@ -6,7 +6,7 @@ import { gitErrorToast } from '@/utils/gitErrorToast';
 import { GitIpcError } from '@/services/gitIpcError';
 import type { ToastMessage } from '@/types/git';
 import { isWorkTreeRequiredError } from '@/utils/gitPushRecovery';
-import type { AppTabId } from '@/app/state/contracts';
+import type { NavigateToTab } from '@/app/state/contracts';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
 
 async function isInitialBranch(repoPath: string): Promise<boolean> {
@@ -18,7 +18,7 @@ async function isInitialBranch(repoPath: string): Promise<boolean> {
 type Params = {
   getActiveRepo: () => string | null;
   recoverBareRepoForPush: () => Promise<boolean>;
-  setActiveTab: (tab: AppTabId) => void;
+  setActiveTab: NavigateToTab;
   setConfirmDialog: Dispatch<SetStateAction<ConfirmDialogState | null>>;
   setGitActionToast: (toast: ToastMessage) => void;
   language: AppLanguage;
@@ -158,38 +158,42 @@ export const useInitialCommitRecoveryWorkflow = ({
         changedFiles = null;
       }
 
-      if (changedFiles === 0) {
+      if (changedFiles === 0 || getActiveRepo() !== repoPath) {
         return false;
       }
 
-      setActiveTab('repo');
-      setConfirmDialog({
-        variant: 'danger',
-        title: t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.initial_commit_with_all_local_changes_0bd00588'),
-        message: t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.this_repository_has_no_local_commit_yet_to_push_it_now_a_aa3b8ab1'),
-        contextItems: [
-          { label: t('generated.components.commit_graph.commitgraph.command_26cfbea8'), value: params.commandLabel },
-          {
-            label: t('generated.components.layout.workflows.usegitcommandguardworkflow.local_changes_fc4435ff'),
-            value:
-              changedFiles === null
-                ? t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.status_could_not_be_read_69bd4231')
-                : t('ui.useInitialCommitRecoveryWorkflow.affectedFiles', { count: changedFiles }),
+      setActiveTab('repo', () => {
+        if (getActiveRepo() !== repoPath) return;
+        setConfirmDialog({
+          variant: 'danger',
+          title: t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.initial_commit_with_all_local_changes_0bd00588'),
+          message: t(
+            'generated.components.layout.workflows.useinitialcommitrecoveryworkflow.this_repository_has_no_local_commit_yet_to_push_it_now_a_aa3b8ab1',
+          ),
+          contextItems: [
+            { label: t('generated.components.commit_graph.commitgraph.command_26cfbea8'), value: params.commandLabel },
+            {
+              label: t('generated.components.layout.workflows.usegitcommandguardworkflow.local_changes_fc4435ff'),
+              value:
+                changedFiles === null
+                  ? t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.status_could_not_be_read_69bd4231')
+                  : t('ui.useInitialCommitRecoveryWorkflow.affectedFiles', { count: changedFiles }),
+            },
+            {
+              label: t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.automatic_step_54ebc5e4'),
+              value: `git add -A && git commit -m ${JSON.stringify(commitMessage)}`,
+            },
+          ],
+          irreversible: false,
+          consequences: t(
+            'generated.components.layout.workflows.useinitialcommitrecoveryworkflow.please_check_first_that_the_working_tree_does_not_contai_a7038b17',
+          ),
+          confirmLabel: params.confirmLabel,
+          onConfirm: async () => {
+            if (getActiveRepo() !== repoPath) return;
+            await params.onConfirm();
           },
-          {
-            label: t('generated.components.layout.workflows.useinitialcommitrecoveryworkflow.automatic_step_54ebc5e4'),
-            value: `git add -A && git commit -m ${JSON.stringify(commitMessage)}`,
-          },
-        ],
-        irreversible: false,
-        consequences: t(
-          'generated.components.layout.workflows.useinitialcommitrecoveryworkflow.please_check_first_that_the_working_tree_does_not_contai_a7038b17',
-        ),
-        confirmLabel: params.confirmLabel,
-        onConfirm: async () => {
-          if (getActiveRepo() !== repoPath) return;
-          await params.onConfirm();
-        },
+        });
       });
       return true;
     },

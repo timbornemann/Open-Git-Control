@@ -153,17 +153,11 @@ function ReleaseSessionView({ draftKey, repoPath, target }: { draftKey: string; 
             </span>
           )}
         </div>
-        <Button variant="ghost" disabled={locked} onClick={onOpenRemoteConfig}>
+        <Button variant="ghost" disabled={locked} onClick={() => onOpenRemoteConfig()}>
           {t('ui.repositoryReleaseCreator.remoteConfiguration')}
         </Button>
         {!target.loading && !target.repository && (
-          <Button
-            variant="ghost"
-            onClick={() => {
-              useHostingState.getState().navigate('connections');
-              setActiveTab('hosting');
-            }}
-          >
+          <Button variant="ghost" onClick={() => setActiveTab('hosting', () => useHostingState.getState().navigate('connections'))}>
             {t('ui.repositoryReleaseCreator.accountsServers')}
           </Button>
         )}

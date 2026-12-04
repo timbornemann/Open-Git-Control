@@ -25,8 +25,8 @@ export const SidebarActivityBar: React.FC<SidebarActivityBarProps> = ({ activeTa
       onToggleSidebar();
       return;
     }
-    setActiveTab(tab);
-    if (isSidebarCollapsed) onToggleSidebar();
+    if (isSidebarCollapsed) setActiveTab(tab, onToggleSidebar);
+    else setActiveTab(tab);
   };
   return (
     <div className="activity-bar">

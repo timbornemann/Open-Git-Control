@@ -54,7 +54,7 @@ const App: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
     openRepos: state.openRepos,
     activeRepo: state.activeRepo,
     onSwitchRepo: state.handleSwitchRepo,
-    onRepositoryCommitted: () => state.setActiveTab('repo'),
+    onRepositoryCommitted: () => state.onOpenRepoWorkspace(),
   });
 
   const repositoryActions = createAppRepositoryActions({
@@ -162,12 +162,13 @@ const App: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
                 await state.addOpenRepo(repoPath);
               }}
               onRepositoryMaterialized={async (repoPath) => {
-                await state.addOpenRepo(repoPath);
-                state.setActiveTab('planner');
-                state.setGitActionToast({
-                  msg: t('generated.app.created_project_folder_and_initialized_git_repository_1d314004'),
-                  isError: false,
-                });
+                if (!(await state.addOpenRepo(repoPath))) return;
+                state.setActiveTab('planner', () =>
+                  state.setGitActionToast({
+                    msg: t('generated.app.created_project_folder_and_initialized_git_repository_1d314004'),
+                    isError: false,
+                  }),
+                );
               }}
               onToast={(message, isError) => state.setGitActionToast({ msg: message, isError })}
               setConfirmDialog={state.setConfirmDialog}

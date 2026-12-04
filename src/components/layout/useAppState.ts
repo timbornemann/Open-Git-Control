@@ -17,23 +17,20 @@ import { useSettingsState } from '@/app/state/useSettingsState';
 import { useRepositoryRun } from '@/app/state/useRepositoryRun';
 import type { HostedRepositoryRef } from '@/types/hostingDtos';
 import type { AppTabId } from '@/app/state/contracts';
-import { requestWorkingDirectoryNavigation } from '@/components/working-directory/workingDirectoryNavigationGuard';
+import { requestWorkingDirectoryNavigation, type WorkingDirectoryNavigationTarget } from '@/components/working-directory/workingDirectoryNavigationGuard';
 import { prepareGitErrorNotification, type GitErrorEnvironment } from './workflows/gitErrorPresentation';
 import type { NotificationMessage } from '@/types/notifications';
 import { useHostingState } from '@/components/hosting/hostingState';
 import { hideRemoteTransferResult } from '@/components/hosting/remoteTransferState';
 
+type RepositorySubview =
+  | { kind: 'runConfig' | 'remoteConfig' | 'secretScanAllowlist' }
+  | { kind: 'releaseCreator'; target?: HostedRepositoryRef }
+  | { kind: 'publication'; connectionId?: string; returnTab: 'repo' | 'hosting' };
+
 export const useAppState = () => {
   const [plannerRefreshSignal, setPlannerRefreshSignal] = useState(0);
-  const [isRunConfigOpen, setRunConfigOpen] = useState(false);
-  const [isRemoteConfigOpen, setRemoteConfigOpen] = useState(false);
-  const [isSecretScanAllowlistOpen, setSecretScanAllowlistOpen] = useState(false);
-  const [isReleaseCreatorOpen, setReleaseCreatorOpen] = useState(false);
-  const [isRepositoryPublicationOpen, setRepositoryPublicationOpen] = useState(false);
-  const [publicationConnectionId, setPublicationConnectionId] = useState<string | undefined>();
-  const [publicationReturnTab, setPublicationReturnTab] = useState<'repo' | 'hosting'>('repo');
-  const [releaseCreatorTarget, setReleaseCreatorTarget] = useState<HostedRepositoryRef | null>(null);
-  const [releaseReturnTab, setReleaseReturnTab] = useState<'repo' | 'hosting'>('repo');
+  const [subview, setSubview] = useState<RepositorySubview | null>(null);
   const errorEnvironment = useRef<GitErrorEnvironment | null>(null);
   const prepareNotification = useCallback((message: NotificationMessage) => prepareGitErrorNotification(message, () => errorEnvironment.current), []);
 
@@ -84,12 +81,7 @@ export const useAppState = () => {
 
   const resetRepositoryView = useCallback(() => {
     resetRepoScopedUi();
-    setSecretScanAllowlistOpen(false);
-    setRunConfigOpen(false);
-    setRemoteConfigOpen(false);
-    setReleaseCreatorOpen(false);
-    setRepositoryPublicationOpen(false);
-    setReleaseCreatorTarget(null);
+    setSubview(null);
   }, [resetRepoScopedUi]);
 
   const { jobs, clearJobs } = useGitJobEvents();
@@ -103,24 +95,63 @@ export const useAppState = () => {
     onNoActiveRepo: resetRepositoryView,
     language: settings.language,
   });
-  const setWorkspaceTab = workspace.setActiveTab;
-  const onOpenSecretScanAllowlist = useCallback(() => {
-    requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.secretScanAllowlist') }, () => {
-      setRunConfigOpen(false);
-      setRemoteConfigOpen(false);
-      setReleaseCreatorOpen(false);
-      setRepositoryPublicationOpen(false);
-      setWorkspaceTab('repo');
-      setSecretScanAllowlistOpen(true);
-    });
-  }, [setWorkspaceTab, t]);
+  const { commitActiveTab } = workspace;
+  // Commit the tab, its exclusive subview and any destination-specific work only after the editor releases navigation.
+  const navigate = useCallback(
+    (destination: AppTabId | RepositorySubview, target: string | WorkingDirectoryNavigationTarget, afterNavigation?: () => void) => {
+      requestWorkingDirectoryNavigation(typeof target === 'string' ? { kind: 'view', label: target } : target, () => {
+        setSubview(typeof destination === 'string' ? null : destination);
+        commitActiveTab(typeof destination === 'string' ? destination : 'repo');
+        afterNavigation?.();
+      });
+    },
+    [commitActiveTab],
+  );
+  const onShowConsole = useCallback((show: () => void) => navigate('repo', t('ui.useRepositoryRun.runConsole'), show), [navigate, t]);
+  const repositoryRun = useRepositoryRun({ activeRepo: workspace.activeRepo, triggerRefresh, notify: notifications.publish, t, onShowConsole });
+  const { closeRunConsole, isRunConsoleOpen } = repositoryRun;
+  const currentView = useRef({ tab: workspace.activeTab, subview, isRunConsoleOpen });
+  useLayoutEffect(() => {
+    currentView.current = { tab: workspace.activeTab, subview, isRunConsoleOpen };
+  }, [workspace.activeTab, subview, isRunConsoleOpen]);
+  const onOpenRepoWorkspace = useCallback(
+    (afterNavigation?: () => void, target?: WorkingDirectoryNavigationTarget) => {
+      const current = currentView.current;
+      if (current.tab === 'repo' && !current.subview && !current.isRunConsoleOpen && !afterNavigation) return;
+      navigate('repo', target ?? t('ui.useAppState.repositoryWorkspace'), () => {
+        closeRunConsole();
+        afterNavigation?.();
+      });
+    },
+    [navigate, closeRunConsole, t],
+  );
+  const setActiveTab = useCallback(
+    (tab: AppTabId, afterNavigation?: () => void) => {
+      if (tab === 'repo') return onOpenRepoWorkspace(afterNavigation);
+      if (tab === currentView.current.tab && !afterNavigation) return;
+      navigate(tab, tab === 'analytics' ? t('ui.useAppState.repositoryAnalytics') : tab, () => {
+        if (tab === 'analytics') closeRunConsole();
+        afterNavigation?.();
+      });
+    },
+    [onOpenRepoWorkspace, navigate, closeRunConsole, t],
+  );
+  const openRemoteConfig = useCallback(
+    (afterNavigation?: () => void) => navigate({ kind: 'remoteConfig' }, t('ui.useAppState.remoteConfiguration'), afterNavigation),
+    [navigate, t],
+  );
+  const onOpenSecretScanAllowlist = useCallback(
+    (afterNavigation?: () => void) => {
+      navigate({ kind: 'secretScanAllowlist' }, t('ui.useAppState.secretScanAllowlist'), afterNavigation);
+    },
+    [navigate, t],
+  );
   useRepositorySecretScanAllowlist(workspace.activeRepo, settings.language, setGitActionToast, onOpenSecretScanAllowlist);
-  const repositoryRun = useRepositoryRun({ activeRepo: workspace.activeRepo, triggerRefresh, notify: notifications.publish, t });
   const { activeGitActionLabel, activeGitCommand, isGitActionRunning, isGitActionRunningRef, runGitCommand, setActiveGitActionLabel } = useGitCommandWorkflow({
     workspace: {
       activeRepo: workspace.activeRepo,
       addOpenRepo: workspace.addOpenRepo,
-      setActiveTab: workspace.setActiveTab,
+      setActiveTab,
     },
     settings,
     onUpdateSettings: handleUpdateSettings,
@@ -153,17 +184,14 @@ export const useAppState = () => {
   });
 
   const { openConflictResolverForPath } = useConflictResolverWorkflow({
-    setActiveTab: workspace.setActiveTab,
+    setActiveTab,
     setConflictResolverPath: setAutoOpenConflictResolverPath,
     setGitActionToast,
     triggerRefresh,
     language: settings.language,
   });
 
-  const navigateToCommit = useCallback(
-    (hash: string) => navigateToCommitRequest(hash, workspace.setActiveTab),
-    [navigateToCommitRequest, workspace.setActiveTab],
-  );
+  const navigateToCommit = useCallback((hash: string) => navigateToCommitRequest(hash, setActiveTab), [navigateToCommitRequest, setActiveTab]);
 
   const repository = useRepositoryDomain({
     activeRepo: workspace.activeRepo,
@@ -181,47 +209,34 @@ export const useAppState = () => {
   });
 
   useLayoutEffect(() => {
-    const openWorkspace = () =>
-      requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.repositoryWorkspace') }, () => {
-        hideRemoteTransferResult();
-        resetRepositoryView();
-        workspace.setActiveTab('repo');
-      });
     errorEnvironment.current = {
       repoPath: workspace.activeRepo,
       t,
       notify: notifications.publish,
-      openWorkspace,
-      openRepositories: () =>
-        requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.repositoryList') }, () => {
+      openWorkspace: () =>
+        onOpenRepoWorkspace(() => {
           hideRemoteTransferResult();
-          workspace.setActiveTab('localRepos');
+          resetRepoScopedUi();
         }),
+      openRepositories: () => navigate('localRepos', t('ui.useAppState.repositoryList'), hideRemoteTransferResult),
       openAccounts: (connectionId) =>
-        requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.hostingAccounts') }, () => {
+        navigate('hosting', t('ui.useAppState.hostingAccounts'), () => {
           hideRemoteTransferResult();
           useHostingState.getState().navigate('connections');
           if (connectionId) useHostingState.getState().requestConnectionEditor(connectionId);
-          workspace.setActiveTab('hosting');
         }),
       openRemoteConfiguration: () =>
-        requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.remoteConfiguration') }, () => {
+        openRemoteConfig(() => {
           hideRemoteTransferResult();
-          resetRepositoryView();
-          setRemoteConfigOpen(true);
-          workspace.setActiveTab('repo');
+          resetRepoScopedUi();
         }),
-      openConflict: (path) =>
-        requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.conflictResolver') }, () => {
-          hideRemoteTransferResult();
-          openConflictResolverForPath(path);
-        }),
+      openConflict: (path) => openConflictResolverForPath(path, hideRemoteTransferResult),
     };
-  }, [workspace, t, notifications, resetRepositoryView, openConflictResolverForPath]);
+  }, [workspace.activeRepo, t, notifications, navigate, onOpenRepoWorkspace, resetRepoScopedUi, openRemoteConfig, openConflictResolverForPath]);
 
   const clone = useRepositoryCloneWorkflow({
     onRepoCloned: workspace.addOpenRepo,
-    setActiveTab: workspace.setActiveTab,
+    setActiveTab,
     t,
   });
   const { handleCloneByUrl } = useRepositoryCreationWorkflow({
@@ -239,89 +254,39 @@ export const useAppState = () => {
     language: settings.language,
   });
 
-  const closeRunConsole = repositoryRun.closeRunConsole;
-  const onOpenRepositoryAnalytics = useCallback(() => {
-    requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.repositoryAnalytics') }, () => {
-      setRunConfigOpen(false);
-      setRemoteConfigOpen(false);
-      setSecretScanAllowlistOpen(false);
-      setReleaseCreatorOpen(false);
-      setRepositoryPublicationOpen(false);
-      closeRunConsole();
-      setWorkspaceTab('analytics');
-    });
-  }, [t, closeRunConsole, setWorkspaceTab]);
-  const setActiveTab = useCallback(
-    (tab: AppTabId) => {
-      if (tab === 'analytics') onOpenRepositoryAnalytics();
-      else setWorkspaceTab(tab);
-    },
-    [onOpenRepositoryAnalytics, setWorkspaceTab],
-  );
+  const closeSubview = (kind: RepositorySubview['kind']) => {
+    if (subview?.kind !== kind) return;
+    const tab = subview.kind === 'publication' ? subview.returnTab : subview.kind === 'releaseCreator' && subview.target ? 'hosting' : 'repo';
+    navigate(tab, tab);
+  };
 
   return {
     activeTab: workspace.activeTab,
     setActiveTab,
-    isRunConfigOpen,
-    onOpenRepositoryAnalytics,
-    onOpenRunConfig: () => {
-      setRepositoryPublicationOpen(false);
-      setSecretScanAllowlistOpen(false);
-      setReleaseCreatorOpen(false);
-      setRemoteConfigOpen(false);
-      setRunConfigOpen(true);
-    },
-    onCloseRunConfig: () => setRunConfigOpen(false),
-    isRemoteConfigOpen,
-    onOpenRemoteConfig: () => {
-      setRepositoryPublicationOpen(false);
-      setSecretScanAllowlistOpen(false);
-      setReleaseCreatorOpen(false);
-      setRunConfigOpen(false);
-      setRemoteConfigOpen(true);
-      workspace.setActiveTab('repo');
-    },
-    onCloseRemoteConfig: () => setRemoteConfigOpen(false),
-    isSecretScanAllowlistOpen,
-    onCloseSecretScanAllowlist: () => setSecretScanAllowlistOpen(false),
+    onOpenRepoWorkspace,
+    isRunConfigOpen: subview?.kind === 'runConfig',
+    onOpenRepositoryAnalytics: () => setActiveTab('analytics'),
+    onOpenRunConfig: () => navigate({ kind: 'runConfig' }, t('ui.mainPrimaryRoute.runConfiguration')),
+    onCloseRunConfig: () => closeSubview('runConfig'),
+    isRemoteConfigOpen: subview?.kind === 'remoteConfig',
+    onOpenRemoteConfig: openRemoteConfig,
+    onCloseRemoteConfig: () => closeSubview('remoteConfig'),
+    isSecretScanAllowlistOpen: subview?.kind === 'secretScanAllowlist',
+    onCloseSecretScanAllowlist: () => closeSubview('secretScanAllowlist'),
     onOpenSecretScanAllowlist,
-    isReleaseCreatorOpen,
-    releaseCreatorTarget,
-    onOpenReleaseCreator: (target?: HostedRepositoryRef) => {
-      requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.release') }, () => {
-        setSecretScanAllowlistOpen(false);
-        setRepositoryPublicationOpen(false);
-        setRunConfigOpen(false);
-        setRemoteConfigOpen(false);
-        setReleaseCreatorTarget(target ?? null);
-        setReleaseReturnTab(target ? 'hosting' : 'repo');
-        workspace.setActiveTab('repo');
-        setReleaseCreatorOpen(true);
-      });
-    },
-    onCloseReleaseCreator: () => {
-      setReleaseCreatorOpen(false);
-      workspace.setActiveTab(releaseReturnTab);
-    },
-    isRepositoryPublicationOpen,
-    publicationConnectionId,
-    onOpenRepositoryPublication: (connectionId?: string) => {
-      requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useAppState.repositoryPublication') }, () => {
-        setSecretScanAllowlistOpen(false);
-        setRunConfigOpen(false);
-        setRemoteConfigOpen(false);
-        setReleaseCreatorOpen(false);
-        repositoryRun.closeRunConsole();
-        setPublicationConnectionId(connectionId);
-        setPublicationReturnTab(workspace.activeTab === 'hosting' || workspace.activeTab === 'github' ? 'hosting' : 'repo');
-        workspace.setActiveTab('repo');
-        setRepositoryPublicationOpen(true);
-      });
-    },
-    onCloseRepositoryPublication: () => {
-      setRepositoryPublicationOpen(false);
-      workspace.setActiveTab(publicationReturnTab);
-    },
+    isReleaseCreatorOpen: subview?.kind === 'releaseCreator',
+    releaseCreatorTarget: subview?.kind === 'releaseCreator' ? (subview.target ?? null) : null,
+    onOpenReleaseCreator: (target?: HostedRepositoryRef) => navigate({ kind: 'releaseCreator', target }, t('ui.useAppState.release')),
+    onCloseReleaseCreator: () => closeSubview('releaseCreator'),
+    isRepositoryPublicationOpen: subview?.kind === 'publication',
+    publicationConnectionId: subview?.kind === 'publication' ? subview.connectionId : undefined,
+    onOpenRepositoryPublication: (connectionId?: string) =>
+      navigate(
+        { kind: 'publication', connectionId, returnTab: workspace.activeTab === 'hosting' || workspace.activeTab === 'github' ? 'hosting' : 'repo' },
+        t('ui.useAppState.repositoryPublication'),
+        closeRunConsole,
+      ),
+    onCloseRepositoryPublication: () => closeSubview('publication'),
     openRepos: workspace.openRepos,
     isRestoringRepos: workspace.isRestoringRepos,
     repoMeta: workspace.repoMeta,

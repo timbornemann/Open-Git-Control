@@ -7,8 +7,9 @@ import { fileViewerIdentity, fileViewerRequestFromDiff, fileViewerRequestFromWor
 import {
   requestWorkingDirectoryNavigation,
   setActiveWorkingDirectoryNavigationGuard,
-  type WorkingDirectoryNavigationGuard,
+  type WorkingDirectoryNavigationTarget,
 } from '@/components/working-directory/workingDirectoryNavigationGuard';
+import type { RepositoryContextValue } from '@/contexts/app-state/types';
 
 type WorkingTreeSelection = {
   path: string;
@@ -30,7 +31,7 @@ type Params = {
   onAutoOpenConflictResolverConsumed?: () => void;
   setSelectedCommit: (hash: string | null) => void;
   activeRepo: string | null;
-  onOpenRepoWorkspace: () => void;
+  onOpenRepoWorkspace: RepositoryContextValue['onOpenRepoWorkspace'];
   commitNavigationRequest?: { hash: string; requestId: number } | null;
   onNavigateToCommit?: (hash: string) => void;
 };
@@ -70,22 +71,19 @@ export const useMainViewInspector = ({
   const handledNavigationRequestIdRef = useRef<number | null>(null);
   const preserveNextNavigationHistoryRef = useRef(false);
   const pendingWorkingTreeCommitRef = useRef<{ repoPath: string; hash: string; path: string } | null>(null);
-  const workingDirectoryNavigationGuardRef = useRef<WorkingDirectoryNavigationGuard | null>(null);
-
+  // Commit and conflict requests are published only after the workspace navigation was accepted.
   useEffect(() => {
     if (!autoOpenConflictResolverPath) return;
-    requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useMainViewInspector.conflictResolver') }, () => {
-      setActiveConflictPath(autoOpenConflictResolverPath);
-      setActiveDiffRequest(null);
-      setShowRecoveryCenter(false);
-      setWorkingTreeSelection(null);
-      setWorkingDirectoryFile(null);
-      setIsCommitInspectorOpen(false);
-      setCommitHistoryStack([]);
-      setSelectedCommit(null);
-      onAutoOpenConflictResolverConsumed?.();
-    });
-  }, [autoOpenConflictResolverPath, onAutoOpenConflictResolverConsumed, setSelectedCommit, setActiveDiffRequest, t]);
+    setActiveConflictPath(autoOpenConflictResolverPath);
+    setActiveDiffRequest(null);
+    setShowRecoveryCenter(false);
+    setWorkingTreeSelection(null);
+    setWorkingDirectoryFile(null);
+    setIsCommitInspectorOpen(false);
+    setCommitHistoryStack([]);
+    setSelectedCommit(null);
+    onAutoOpenConflictResolverConsumed?.();
+  }, [autoOpenConflictResolverPath, onAutoOpenConflictResolverConsumed, setSelectedCommit, setActiveDiffRequest]);
 
   useLayoutEffect(() => {
     pendingWorkingTreeCommitRef.current = null;
@@ -111,7 +109,6 @@ export const useMainViewInspector = ({
     if (handledNavigationRequestIdRef.current === request.requestId) return;
     handledNavigationRequestIdRef.current = request.requestId;
 
-    onOpenRepoWorkspace();
     const pendingFile = pendingWorkingTreeCommitRef.current;
     pendingWorkingTreeCommitRef.current = null;
     setActiveDiffRequest(
@@ -128,23 +125,33 @@ export const useMainViewInspector = ({
       setCommitHistoryStack([]);
     }
     setSelectedCommit(request.hash);
-  }, [activeRepo, commitNavigationRequest, onOpenRepoWorkspace, setSelectedCommit, setActiveDiffRequest]);
+  }, [activeRepo, commitNavigationRequest, setSelectedCommit, setActiveDiffRequest]);
+
+  const openWorkspaceTarget = useCallback(
+    (target: WorkingDirectoryNavigationTarget, select: () => void) => {
+      onOpenRepoWorkspace(() => {
+        if (activeRepoRef.current === activeRepo) select();
+      }, target);
+    },
+    [activeRepo, onOpenRepoWorkspace],
+  );
 
   const handleToggleRecoveryCenter = useCallback(() => {
-    requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useMainViewInspector.recoveryCenter') }, () => {
+    openWorkspaceTarget({ kind: 'view', label: t('ui.useMainViewInspector.recoveryCenter') }, () => {
       setActiveDiffRequest(null);
       setActiveConflictPath(null);
       setWorkingDirectoryFile(null);
       setShowRecoveryCenter((prev) => !prev);
     });
-  }, [setActiveDiffRequest, t]);
+  }, [openWorkspaceTarget, setActiveDiffRequest, t]);
 
   const handleOpenDiff = useCallback(
     (diffRequest: DiffRequest) => {
       if (!activeRepo) return;
-      requestWorkingDirectoryNavigation(
+      openWorkspaceTarget(
         { kind: 'file', path: diffRequest.path, identity: fileViewerIdentity(fileViewerRequestFromDiff(activeRepo, diffRequest)), view: 'diff' },
         () => {
+          setShowRecoveryCenter(false);
           setActiveConflictPath(null);
           setWorkingDirectoryFile(null);
           setWorkingTreeSelection(diffRequest.source === 'commit' ? null : { path: diffRequest.path, source: diffRequest.source });
@@ -152,12 +159,12 @@ export const useMainViewInspector = ({
         },
       );
     },
-    [activeRepo, setActiveDiffRequest],
+    [activeRepo, openWorkspaceTarget, setActiveDiffRequest],
   );
 
   const handleOpenConflictResolver = useCallback(
     (filePath: string) => {
-      requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useMainViewInspector.conflictResolverForFilePath', { filePath }) }, () => {
+      openWorkspaceTarget({ kind: 'view', label: t('ui.useMainViewInspector.conflictResolverForFilePath', { filePath }) }, () => {
         setActiveDiffRequest(null);
         setShowRecoveryCenter(false);
         setActiveConflictPath(filePath);
@@ -167,7 +174,7 @@ export const useMainViewInspector = ({
         setSelectedCommit(null);
       });
     },
-    [t, setActiveDiffRequest, setSelectedCommit],
+    [openWorkspaceTarget, t, setActiveDiffRequest, setSelectedCommit],
   );
 
   const handleSelectCommitDirect = useCallback(
@@ -185,60 +192,46 @@ export const useMainViewInspector = ({
   const handleSelectCommitFromHistory = useCallback(
     (hash: string, selectedCommit: string | null) => {
       const normalized = normalizeCommitHash(hash);
-      if (!normalized) return;
+      if (!normalized || selectedCommit === normalized) return;
 
-      if (!selectedCommit) {
-        setIsCommitInspectorOpen(true);
-        if (onNavigateToCommit) {
-          onNavigateToCommit(normalized);
-        } else {
-          setSelectedCommit(normalized);
+      requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useMainViewInspector.commitHistory') }, () => {
+        if (selectedCommit) {
+          const previousDiff =
+            activeDiffRequest?.source === 'commit' && normalizeCommitHash(activeDiffRequest.commitHash) === normalizeCommitHash(selectedCommit)
+              ? activeDiffRequest
+              : null;
+          setCommitHistoryStack((prev) => [...prev, { hash: selectedCommit, diffRequest: previousDiff }]);
+          preserveNextNavigationHistoryRef.current = Boolean(onNavigateToCommit);
         }
-        return;
-      }
-
-      if (selectedCommit === normalized) return;
-
-      const previousDiff =
-        activeDiffRequest?.source === 'commit' && normalizeCommitHash(activeDiffRequest.commitHash) === normalizeCommitHash(selectedCommit)
-          ? activeDiffRequest
-          : null;
-      setCommitHistoryStack((prev) => [...prev, { hash: selectedCommit, diffRequest: previousDiff }]);
-      setIsCommitInspectorOpen(true);
-      if (onNavigateToCommit) {
-        preserveNextNavigationHistoryRef.current = true;
-        onNavigateToCommit(normalized);
-      } else {
-        setSelectedCommit(normalized);
-      }
+        setIsCommitInspectorOpen(true);
+        if (onNavigateToCommit) onNavigateToCommit(normalized);
+        else setSelectedCommit(normalized);
+      });
     },
-    [activeDiffRequest, onNavigateToCommit, setSelectedCommit],
+    [activeDiffRequest, onNavigateToCommit, setSelectedCommit, t],
   );
 
   const handleSelectWorkingTreeFile = useCallback(
     (path: string, source: 'staged' | 'unstaged') => {
       if (!activeRepo) return;
-      requestWorkingDirectoryNavigation(
-        { kind: 'file', path, identity: fileViewerIdentity(fileViewerRequestFromDiff(activeRepo, { path, source })), view: 'diff' },
-        () => {
-          setCommitHistoryStack([]);
-          setActiveConflictPath(null);
-          setIsCommitInspectorOpen(false);
-          setSelectedCommit(null);
-          setWorkingTreeSelection({ path, source });
-          setWorkingDirectoryFile(null);
-          setShowRecoveryCenter(false);
-          setActiveDiffRequest({ path, source });
-        },
-      );
+      openWorkspaceTarget({ kind: 'file', path, identity: fileViewerIdentity(fileViewerRequestFromDiff(activeRepo, { path, source })), view: 'diff' }, () => {
+        setCommitHistoryStack([]);
+        setActiveConflictPath(null);
+        setIsCommitInspectorOpen(false);
+        setSelectedCommit(null);
+        setWorkingTreeSelection({ path, source });
+        setWorkingDirectoryFile(null);
+        setShowRecoveryCenter(false);
+        setActiveDiffRequest({ path, source });
+      });
     },
-    [activeRepo, setSelectedCommit, setActiveDiffRequest],
+    [activeRepo, openWorkspaceTarget, setSelectedCommit, setActiveDiffRequest],
   );
 
   const handleOpenWorkingDirectoryFile = useCallback(
     (path: string, position?: EditorPosition) => {
       if (!activeRepo) return;
-      const proceed = () => {
+      openWorkspaceTarget({ kind: 'file', path, identity: fileViewerIdentity(fileViewerRequestFromWorkingFile(activeRepo, path)), view: 'text' }, () => {
         setActiveDiffRequest(null);
         setActiveConflictPath(null);
         setShowRecoveryCenter(false);
@@ -246,25 +239,18 @@ export const useMainViewInspector = ({
         setIsCommitInspectorOpen(false);
         setSelectedCommit(null);
         setWorkingDirectoryFile({ path, repoPath: activeRepo, position });
-      };
-      const guard = workingDirectoryNavigationGuardRef.current;
-      if (guard) guard({ kind: 'file', path, identity: fileViewerIdentity(fileViewerRequestFromWorkingFile(activeRepo, path)), view: 'text' }, proceed);
-      else proceed();
+      });
     },
-    [activeRepo, setSelectedCommit, setActiveDiffRequest],
+    [activeRepo, openWorkspaceTarget, setSelectedCommit, setActiveDiffRequest],
   );
 
-  const handleWorkingDirectoryEntryInvalidated = useCallback((entryPath: string) => {
-    setWorkingDirectoryFile((current) => {
-      if (!current || (current.path !== entryPath && !current.path.startsWith(`${entryPath}/`))) return current;
-      return null;
-    });
-  }, []);
-
-  const setWorkingDirectoryNavigationGuard = useCallback((guard: WorkingDirectoryNavigationGuard | null) => {
-    workingDirectoryNavigationGuardRef.current = guard;
-    setActiveWorkingDirectoryNavigationGuard(guard);
-  }, []);
+  const handleWorkingDirectoryEntryInvalidated = useCallback(
+    (entryPath: string) => {
+      if (!workingDirectoryFile || (workingDirectoryFile.path !== entryPath && !workingDirectoryFile.path.startsWith(`${entryPath}/`))) return;
+      setWorkingDirectoryFile((current) => (current === workingDirectoryFile ? null : current));
+    },
+    [workingDirectoryFile],
+  );
 
   useEffect(
     () => () => {
@@ -314,8 +300,7 @@ export const useMainViewInspector = ({
             view: 'diff' as const,
           }
         : { kind: 'view' as const, label: t('ui.useMainViewInspector.commitHistory') };
-    requestWorkingDirectoryNavigation(target, () => {
-      if (activeRepoRef.current !== activeRepo) return;
+    openWorkspaceTarget(target, () => {
       setCommitHistoryStack((stack) => stack.slice(0, -1));
       setActiveConflictPath(null);
       setWorkingDirectoryFile(null);
@@ -327,9 +312,17 @@ export const useMainViewInspector = ({
       setSelectedCommit(normalizeCommitHash(previous.hash));
       setActiveDiffRequest(previous.diffRequest);
     });
-  }, [activeRepo, commitHistoryStack, setActiveDiffRequest, setSelectedCommit, t]);
+  }, [activeRepo, commitHistoryStack, openWorkspaceTarget, setActiveDiffRequest, setSelectedCommit, t]);
 
   const closeWorkingTreeFileDetails = useCallback(() => setWorkingTreeSelection(null), []);
+
+  const closeConflictResolver = useCallback(() => {
+    requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useMainViewInspector.graph') }, () => setActiveConflictPath(null));
+  }, [t]);
+
+  const closeRecoveryCenter = useCallback(() => {
+    requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useMainViewInspector.graph') }, () => setShowRecoveryCenter(false));
+  }, [t]);
 
   const closeInspector = useCallback(() => {
     requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useMainViewInspector.graph') }, () => {
@@ -343,10 +336,8 @@ export const useMainViewInspector = ({
   }, [setActiveDiffRequest, t]);
 
   const handleStageCommitOpen = useCallback(
-    (onOpened?: () => void, beforeOpen?: () => void) => {
-      requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useMainViewInspector.stagingAndCommit') }, () => {
-        beforeOpen?.();
-        onOpenRepoWorkspace();
+    (onOpened?: () => void) => {
+      onOpenRepoWorkspace(() => {
         setActiveDiffRequest(null);
         setActiveConflictPath(null);
         setShowRecoveryCenter(false);
@@ -355,16 +346,15 @@ export const useMainViewInspector = ({
         onOpened?.();
       });
     },
-    [handleSelectCommitDirect, onOpenRepoWorkspace, setActiveDiffRequest, t],
+    [handleSelectCommitDirect, onOpenRepoWorkspace, setActiveDiffRequest],
   );
 
   return {
     activeDiffRequest,
-    setActiveDiffRequest,
     activeConflictPath,
-    setActiveConflictPath,
+    closeConflictResolver,
     showRecoveryCenter,
-    setShowRecoveryCenter,
+    closeRecoveryCenter,
     commitHistoryStack,
     workingTreeSelection,
     workingDirectoryFilePath,
@@ -378,7 +368,7 @@ export const useMainViewInspector = ({
     handleSelectWorkingTreeFile,
     handleOpenWorkingDirectoryFile,
     handleWorkingDirectoryEntryInvalidated,
-    setWorkingDirectoryNavigationGuard,
+    setWorkingDirectoryNavigationGuard: setActiveWorkingDirectoryNavigationGuard,
     handleSelectCommitFromWorkingTree,
     handleCommitBack,
     closeInspector,

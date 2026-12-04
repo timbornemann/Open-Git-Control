@@ -11,6 +11,8 @@ import { type GitCommandRunner, useGitSyncRecoveryWorkflow } from '@/components/
 import { useInitialCommitRecoveryWorkflow } from '@/components/layout/workflows/useInitialCommitRecoveryWorkflow';
 import { useRepoUnavailableWorkflow } from '@/components/layout/workflows/useRepoUnavailableWorkflow';
 import { useRemoteRecoveryWorkflow } from '@/components/layout/workflows/useRemoteRecoveryWorkflow';
+import { useBareRepoRecoveryWorkflow } from '@/components/layout/workflows/useBareRepoRecoveryWorkflow';
+import * as electronApi from '@/services/electronApi';
 import { gitClient } from '@/services/gitClient';
 import { useRemoteTransferDialogState } from '@/components/hosting/remoteTransferDialogState';
 import { plannerClient } from '@/services/plannerClient';
@@ -65,6 +67,31 @@ afterEach(() => {
 });
 
 describe('workflow hooks', () => {
+  it('stops bare repository recovery when the user declines opening its working copy', async () => {
+    const activeRepo = '/repos/demo.git';
+    const cloned = '/repos/demo';
+    const gitClone = vi.fn().mockResolvedValue({ success: true, repoPath: cloned });
+    vi.spyOn(electronApi, 'getElectronApi').mockReturnValue({ gitClone } as unknown as ReturnType<typeof electronApi.getElectronApi>);
+    vi.spyOn(gitClient, 'isAvailable').mockReturnValue(true);
+    const run = vi.spyOn(gitClient, 'runGitCommandForRepo').mockResolvedValue({ success: true, data: '' });
+    const workspace = { activeRepo, addOpenRepo: vi.fn().mockResolvedValue(false), setActiveTab: vi.fn() };
+    const triggerRefresh = vi.fn();
+    const hook = renderHook(() =>
+      useBareRepoRecoveryWorkflow({
+        workspace,
+        isStillActiveRepo: (path) => path === activeRepo,
+        settings: { language: 'en', defaultBranch: 'main' },
+        triggerRefresh,
+        setGitActionToast: vi.fn(),
+      }),
+    );
+    expect(await hook.current.recoverBareRepoForPush()).toBe(false);
+    expect(workspace.addOpenRepo).toHaveBeenCalledWith(cloned);
+    expect(run).toHaveBeenCalledExactlyOnceWith(activeRepo, 'remote', 'get-url', 'origin');
+    expect(workspace.setActiveTab).not.toHaveBeenCalled();
+    expect(triggerRefresh).not.toHaveBeenCalled();
+    hook.unmount();
+  });
   it('keeps origin unchanged and requires confirmation before opening 404 recovery', async () => {
     const removeRemote = vi.spyOn(gitClient, 'removeRemote').mockResolvedValue({ success: true, data: '' });
     const setActiveTab = vi.fn();
@@ -112,7 +139,7 @@ describe('workflow hooks', () => {
 
     expect(removeRemote).not.toHaveBeenCalled();
     expect(useRemoteTransferDialogState.getState().dialog).toEqual({ repoPath: workspace.activeRepo, mode: 'remotes' });
-    expect(setActiveTab).toHaveBeenCalledWith('repo');
+    expect(setActiveTab).not.toHaveBeenCalled();
     hook.unmount();
   });
 
@@ -168,7 +195,7 @@ describe('workflow hooks', () => {
     const hook = renderHook(() =>
       useGitSyncRecoveryWorkflow({
         runGitCommandRef: { current: runGitCommand },
-        setActiveTab: vi.fn(),
+        setActiveTab: (_tab, proceed) => proceed?.(),
         setConfirmDialog,
         setGitActionToast,
         language: 'de',
@@ -318,7 +345,9 @@ remote: https://github.com/acme/repo/security/secret-scanning/unblock-secret/tok
     });
 
     expect(handled).toBe(true);
-    expect(setActiveTab).toHaveBeenCalledWith('repo');
+    expect(setActiveTab).toHaveBeenCalledWith('repo', expect.any(Function));
+    expect(setConfirmDialog).not.toHaveBeenCalled();
+    act(() => setActiveTab.mock.calls[0][1]());
     expect(setConfirmDialog).toHaveBeenCalledWith(
       expect.objectContaining({
         variant: 'danger',
@@ -469,7 +498,9 @@ remote: https://github.com/acme/repo/security/secret-scanning/unblock-secret/tok
     });
 
     expect(opened).toBe(true);
-    expect(setActiveTab).toHaveBeenCalledWith('repo');
+    expect(setActiveTab).toHaveBeenCalledWith('repo', expect.any(Function));
+    expect(setConfirmDialog).not.toHaveBeenCalled();
+    act(() => setActiveTab.mock.calls[0][1]());
     expect(setConfirmDialog).toHaveBeenCalledWith(
       expect.objectContaining({
         variant: 'danger',
@@ -496,7 +527,7 @@ remote: https://github.com/acme/repo/security/secret-scanning/unblock-secret/tok
       data: { deletedItemCount: 2, deletedProjectCount: 1 },
     });
 
-    const handleCloseRepo = vi.fn().mockResolvedValue(undefined);
+    const handleCloseRepo = vi.fn().mockResolvedValue(true);
     const setPlannerRefreshSignal = vi.fn();
     const setConfirmDialog = vi.fn();
     const setGitActionToast = vi.fn();
@@ -597,7 +628,7 @@ remote: https://github.com/acme/repo/security/secret-scanning/unblock-secret/tok
     vi.spyOn(plannerClient, 'isAvailable').mockReturnValue(false);
     const deleteRepositoryProjectByPath = vi.spyOn(plannerClient, 'deleteRepositoryProjectByPath');
 
-    const handleCloseRepo = vi.fn().mockResolvedValue(undefined);
+    const handleCloseRepo = vi.fn().mockResolvedValue(true);
     const setConfirmDialog = vi.fn();
     const setGitActionToast = vi.fn();
     const hook = renderHook(() =>
@@ -654,7 +685,7 @@ remote: https://github.com/acme/repo/security/secret-scanning/unblock-secret/tok
       useRepoUnavailableWorkflow({
         handleRecoverRepo: vi.fn().mockResolvedValue(false),
         activeRepo: 'C:\\repos\\demo',
-        handleCloseRepo: vi.fn().mockResolvedValue(undefined),
+        handleCloseRepo: vi.fn().mockResolvedValue(true),
         setPlannerRefreshSignal: vi.fn(),
         setConfirmDialog,
         setGitActionToast,

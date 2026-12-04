@@ -42,7 +42,7 @@ describe('run configuration cancellation through the real resource cache', () =>
   const triggerRefresh = vi.fn();
 
   const Harness = ({ activeRepo }: { activeRepo: string }) => {
-    current = useRepositoryRun({ activeRepo, triggerRefresh });
+    current = useRepositoryRun({ onShowConsole: vi.fn(), activeRepo, triggerRefresh });
     return null;
   };
   const render = async (activeRepo = repo, strict = false) => {

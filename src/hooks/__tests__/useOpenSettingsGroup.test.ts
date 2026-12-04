@@ -20,7 +20,10 @@ it('uses the existing guarded navigation and carries a focus destination without
   };
   act(() => root.render(createElement(Harness)));
   act(() => open!({ tab: 'api', id: 'ai-automation' }));
-  expect(mocks.navigate).toHaveBeenCalledExactlyOnceWith('settings');
+  expect(mocks.navigate).toHaveBeenCalledExactlyOnceWith('settings', expect.any(Function));
+  expect(mocks.select).not.toHaveBeenCalled();
+  expect(useSettingsNavigation.getState().destination).toBeNull();
+  act(() => mocks.navigate.mock.calls[0][1]());
   expect(mocks.select).toHaveBeenCalledExactlyOnceWith('api');
   expect(useSettingsNavigation.getState().destination).toEqual({ tab: 'api', id: 'ai-automation' });
   act(() => root.unmount());

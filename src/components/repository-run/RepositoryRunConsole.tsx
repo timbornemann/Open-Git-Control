@@ -25,15 +25,13 @@ export const RepositoryRunConsole: React.FC<Props> = ({ onOpenFile }) => {
 
 const RunConsoleContent: React.FC<Props & { run: RepositoryRunStateDto }> = ({ run, onOpenFile: navigateToFile }) => {
   const { t, locale, language } = useI18n();
-  const { onToast } = useRepositoryContext();
+  const { onToast, onOpenRepoWorkspace } = useRepositoryContext();
   const onStop = useRepositoryRunStore((state) => state.stopRun);
-  const onBack = useRepositoryRunStore((state) => state.closeRunConsole);
   const readState = useAppStateReader();
   const onOpenFile: Props['onOpenFile'] =
     navigateToFile &&
     ((target) => {
       if (readState().repository.activeRepo !== run.repoPath) return;
-      onBack();
       navigateToFile(target);
     });
   const tabId = useId();
@@ -113,7 +111,7 @@ const RunConsoleContent: React.FC<Props & { run: RepositoryRunStateDto }> = ({ r
               {t('ui.repositoryRunConsole.stop')}
             </button>
           )}
-          <button className="staging-tool-btn" onClick={onBack}>
+          <button className="staging-tool-btn" onClick={() => onOpenRepoWorkspace()}>
             {t('ui.repositoryRunConsole.backToRepository')}
           </button>
         </div>

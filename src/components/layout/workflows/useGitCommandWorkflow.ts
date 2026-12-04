@@ -11,7 +11,7 @@ import { appClient } from '@/services/appClient';
 import { isMergeInProgressError, isCherryPickInProgressError, resolveConflictPathAfterGitFailure } from '@/utils/gitParsing';
 import { isMissingUpstreamPushError, isNoLocalCommitPushError } from '@/utils/gitPushRecovery';
 import { parseGitHubPushProtectionFailure } from '@/utils/githubPushProtection';
-import type { AppTabId } from '@/app/state/contracts';
+import type { NavigateToTab } from '@/app/state/contracts';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
 import { type RunGitCommandOptions } from '@/components/layout/state/appStateShared';
 import { useGitCommandGuardWorkflow } from './useGitCommandGuardWorkflow';
@@ -28,7 +28,7 @@ const matchesExpectedRepository = (repo: string, options?: RunGitCommandOptions)
 type WorkspaceBridge = {
   activeRepo: string | null;
   addOpenRepo: (repoPath: string) => Promise<boolean | void>;
-  setActiveTab: (tab: AppTabId) => void;
+  setActiveTab: NavigateToTab;
 };
 
 type Params = {
@@ -271,17 +271,19 @@ export const useGitCommandWorkflow = ({
           const porcelain = statusAfter.success && typeof statusAfter.data === 'string' ? statusAfter.data : null;
           const conflictPath = resolveConflictPathAfterGitFailure(porcelain, diagnostic);
           if (conflictPath) {
-            workspace.setActiveTab('repo');
-            setConflictResolverPath(conflictPath);
-            setGitActionToast({
-              msg: mergeInProgress
-                ? t('ui.useGitCommandWorkflow.aMergeIsAlreadyInProgressAnd')
-                : cherryPickInProgress
-                  ? t('ui.useGitCommandWorkflow.aCherryPickIsAlreadyInProgress')
-                  : t('ui.useGitCommandWorkflow.mergeConflictOpeningTheConflictResolver'),
-              isError: false,
+            workspace.setActiveTab('repo', () => {
+              if (!isStillActiveRepo()) return;
+              setConflictResolverPath(conflictPath);
+              setGitActionToast({
+                msg: mergeInProgress
+                  ? t('ui.useGitCommandWorkflow.aMergeIsAlreadyInProgressAnd')
+                  : cherryPickInProgress
+                    ? t('ui.useGitCommandWorkflow.aCherryPickIsAlreadyInProgress')
+                    : t('ui.useGitCommandWorkflow.mergeConflictOpeningTheConflictResolver'),
+                isError: false,
+              });
+              triggerRefresh();
             });
-            triggerRefresh();
             return false;
           }
         } catch {
@@ -337,8 +339,9 @@ export const useGitCommandWorkflow = ({
               current: isStillActiveRepo,
               refresh: triggerRefresh,
               conflict: (file) => {
-                workspace.setActiveTab('repo');
-                setConflictResolverPath(file);
+                workspace.setActiveTab('repo', () => {
+                  if (isStillActiveRepo()) setConflictResolverPath(file);
+                });
               },
               toast: setGitActionToast,
               success: successMsg,

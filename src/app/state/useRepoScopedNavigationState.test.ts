@@ -18,6 +18,28 @@ afterEach(() => {
 });
 
 describe('useRepoScopedNavigationState', () => {
+  it('publishes the selected commit and its navigation request together after editor approval', () => {
+    const root = createRoot(document.createElement('div'));
+    const navigate = vi.fn();
+    const setters = { setConfirmDialog: vi.fn(), setInputDialog: vi.fn() };
+    let hook!: ReturnType<typeof useRepoScopedNavigationState>;
+    function Harness() {
+      hook = useRepoScopedNavigationState(setters);
+      return null;
+    }
+    act(() => root.render(createElement(Harness)));
+    act(() => hook.navigateToCommit('invalid', navigate));
+    expect(navigate).not.toHaveBeenCalled();
+    const hash = 'a'.repeat(40);
+    act(() => hook.navigateToCommit(hash, navigate));
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('repo', expect.any(Function));
+    expect(hook.selectedCommit).toBeNull();
+    expect(hook.commitNavigationRequest).toBeNull();
+    act(() => navigate.mock.calls[0][1]());
+    expect(hook.selectedCommit).toBe(hash);
+    expect(hook.commitNavigationRequest).toEqual({ hash, requestId: 1 });
+    act(() => root.unmount());
+  });
   it('clears repository-bound dialogs when resetting repository navigation', () => {
     const setters = {
       setConfirmDialog: vi.fn(),

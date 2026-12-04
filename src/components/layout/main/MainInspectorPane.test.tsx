@@ -84,7 +84,7 @@ function Harness({ language = 'en' }: { language?: 'en' | 'de' }) {
   const inspector = useMainViewInspector({
     activeRepo: repoPath,
     setSelectedCommit,
-    onOpenRepoWorkspace: () => {},
+    onOpenRepoWorkspace: (afterNavigation) => afterNavigation?.(),
     commitNavigationRequest: request,
     onNavigateToCommit: navigate,
   });

@@ -17,8 +17,7 @@ describe('repository activity rail', () => {
   let root: Root;
   let repository: RepositoryContextValue;
   const switchRepo = vi.fn();
-  const setActiveTab = vi.fn();
-  const closeRunConfig = vi.fn();
+  const openWorkspace = vi.fn();
   const toggleSidebar = vi.fn();
   const toast = vi.fn();
   const render = () => act(async () => root.render(createElement(I18nProvider, { language: 'de', children: createElement(RepositoryActivityRail) })));
@@ -31,8 +30,7 @@ describe('repository activity rail', () => {
     document.body.appendChild(host);
     root = createRoot(host);
     switchRepo.mockReset().mockResolvedValue(true);
-    setActiveTab.mockReset();
-    closeRunConfig.mockReset();
+    openWorkspace.mockReset();
     toggleSidebar.mockReset();
     toast.mockReset();
     repository = {
@@ -40,11 +38,10 @@ describe('repository activity rail', () => {
       activeRepo: '/work/Alpha',
       isRestoringRepos: true,
       onSwitchRepo: switchRepo,
+      onOpenRepoWorkspace: openWorkspace,
     } as unknown as RepositoryContextValue;
     vi.mocked(useGitStore).mockImplementation((selector) => selector(repository));
-    vi.mocked(useUIStore).mockImplementation((selector) =>
-      selector({ setActiveTab, onCloseRunConfig: closeRunConfig, onToggleSidebar: toggleSidebar } as unknown as UIContextValue),
-    );
+    vi.mocked(useUIStore).mockImplementation((selector) => selector({ onToggleSidebar: toggleSidebar } as unknown as UIContextValue));
     vi.mocked(useAppToast).mockReturnValue(toast);
   });
   afterEach(() => {
@@ -101,14 +98,12 @@ describe('repository activity rail', () => {
     switchRepo.mockResolvedValueOnce(false).mockRejectedValueOnce(new Error('Unavailable')).mockResolvedValueOnce(true);
     await render();
     await click();
-    expect(setActiveTab).not.toHaveBeenCalled();
-    expect(closeRunConfig).not.toHaveBeenCalled();
+    expect(openWorkspace).not.toHaveBeenCalled();
     await click();
     expect(toast).toHaveBeenCalledWith('Unavailable', true);
-    expect(setActiveTab).not.toHaveBeenCalled();
+    expect(openWorkspace).not.toHaveBeenCalled();
     await click();
-    expect(setActiveTab).toHaveBeenCalledExactlyOnceWith('repo');
-    expect(closeRunConfig).toHaveBeenCalledOnce();
+    expect(openWorkspace).toHaveBeenCalledOnce();
     expect(toggleSidebar).not.toHaveBeenCalled();
   });
 

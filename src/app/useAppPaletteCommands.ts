@@ -44,7 +44,7 @@ export const useAppPaletteCommands = ({ state, t, repositoryActions }: Params): 
         id: 'tab-repo',
         label: t('generated.app.repository_view_400eb999'),
         keywords: t('ui.paletteKeywords.tab-repo').split('|'),
-        action: () => state.setActiveTab('repo'),
+        action: () => state.onOpenRepoWorkspace(),
       },
       {
         id: 'tab-planner',
@@ -70,7 +70,6 @@ export const useAppPaletteCommands = ({ state, t, repositoryActions }: Params): 
         keywords: t('ui.paletteKeywords.remote-configuration').split('|'),
         action: () => {
           if (!state.activeRepo) return;
-          state.setActiveTab('repo');
           state.onOpenRemoteConfig();
         },
       },
@@ -222,10 +221,7 @@ export const useAppPaletteCommands = ({ state, t, repositoryActions }: Params): 
         id: 'fork-url',
         label: t('ui.useAppPaletteCommands.forkHosting'),
         keywords: t('ui.paletteKeywords.fork-url').split('|'),
-        action: () => {
-          useHostingState.getState().navigate('repositories');
-          state.setActiveTab('hosting');
-        },
+        action: () => state.setActiveTab('hosting', () => useHostingState.getState().navigate('repositories')),
       },
       {
         id: 'add-remote',
@@ -233,7 +229,6 @@ export const useAppPaletteCommands = ({ state, t, repositoryActions }: Params): 
         keywords: t('ui.paletteKeywords.add-remote').split('|'),
         action: () => {
           if (!state.activeRepo) return;
-          state.setActiveTab('repo');
           state.onOpenRemoteConfig();
         },
       },

@@ -5,7 +5,7 @@ import type { GitDiagnostic } from '@/shared/git/gitDiagnostic';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
 import { compactGitError, isMissingRemotePushError, isPushAuthOrPermissionError } from '@/utils/gitPushRecovery';
-import type { AppTabId } from '@/app/state/contracts';
+import type { NavigateToTab } from '@/app/state/contracts';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
 import type { RunGitCommandOptions } from '@/components/layout/state/appStateShared';
 import { useBareRepoRecoveryWorkflow } from './useBareRepoRecoveryWorkflow';
@@ -15,7 +15,7 @@ import { requestRemoteTransfer } from '@/components/hosting/remoteTransferDialog
 type WorkspaceBridge = {
   activeRepo: string | null;
   addOpenRepo: (repoPath: string) => Promise<boolean | void>;
-  setActiveTab: (tab: AppTabId) => void;
+  setActiveTab: NavigateToTab;
 };
 
 type Params = {
@@ -48,6 +48,7 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
 
   const { recoverBareRepoForPush } = useBareRepoRecoveryWorkflow({
     workspace,
+    isStillActiveRepo,
     settings,
     triggerRefresh,
     setGitActionToast,
@@ -70,10 +71,9 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
         isError: true,
         gitError,
       });
-      workspace.setActiveTab('repo');
       requestRemoteTransfer({ repoPath, mode: 'remotes' });
     },
-    [setGitActionToast, t, workspace],
+    [setGitActionToast, t],
   );
 
   const requestRemoteSetupRecovery = useCallback(
@@ -145,7 +145,6 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
         return false;
       }
 
-      workspace.setActiveTab('repo');
       requestRemoteTransfer({ repoPath: repoAtStart, mode: 'remotes' });
       setGitActionToast({
         msg: t('ui.useRemoteRecoveryWorkflow.noRemoteIsConfiguredAddAGit'),
@@ -153,7 +152,7 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
       });
       return true;
     },
-    [isStillActiveRepo, setGitActionToast, t, workspace],
+    [isStillActiveRepo, setGitActionToast, t],
   );
 
   return {

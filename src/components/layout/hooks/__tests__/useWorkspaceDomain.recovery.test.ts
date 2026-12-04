@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useWorkspaceDomain } from '@/components/layout/hooks/useWorkspaceDomain';
 import { appClient } from '@/services/appClient';
+import { gitClient } from '@/services/gitClient';
 import { installRepositoryRegistryHarness } from './repositoryRegistryHarness';
 import {
   resetWorkingDirectoryNavigationGuardForTests,
@@ -224,6 +225,54 @@ describe('useWorkspaceDomain repository recovery', () => {
       expect(await hook.current.handleRecoverRepo('C:/unrelated', false)).toBe(false);
     });
     expect(appClient.recheckRepository).not.toHaveBeenCalled();
+    hook.unmount();
+  });
+});
+
+describe('workspace navigation after editor approval', () => {
+  it('keeps a later repository selection when initialization completes in the background', async () => {
+    vi.spyOn(appClient, 'openDirectory').mockResolvedValue({ path: 'C:/initializing', isRepo: false });
+    const setRepoPath = vi.spyOn(appClient, 'setRepoPath').mockImplementation(async (path) => path);
+    let finish!: (value: { success: true; createdFiles: string[] }) => void;
+    vi.spyOn(gitClient, 'gitInit').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const hook = renderWorkspace();
+    await flushEffects();
+    await act(async () => hook.current.handleOpenFolder());
+    const dialog = hook.setInputDialog.mock.lastCall?.[0];
+    let init!: Promise<void>;
+    await act(async () => {
+      init = dialog.onSubmit({ createReadme: 'false', license: 'none' });
+    });
+    await act(async () => {
+      await hook.current.addOpenRepo('C:/later');
+    });
+    await act(async () => {
+      finish({ success: true, createdFiles: [] });
+      await init;
+    });
+    expect(setRepoPath).toHaveBeenCalledExactlyOnceWith('C:/later');
+    expect(hook.current.activeRepo).toBe('C:/later');
+    hook.unmount();
+  });
+
+  it('preserves the current workspace when closing or re-opening its repository is declined', async () => {
+    const setRepoPath = vi.spyOn(appClient, 'setRepoPath').mockImplementation(async (path) => path);
+    const hook = renderWorkspace();
+    await flushEffects();
+    await act(async () => {
+      await hook.current.addOpenRepo('C:/current');
+    });
+    setActiveWorkingDirectoryNavigationGuard((_target, _proceed, cancel) => cancel?.());
+    expect(await hook.current.addOpenRepo('C:/current')).toBe(false);
+    expect(await hook.current.handleCloseRepo('C:/current')).toBe(false);
+    expect(setRepoPath).toHaveBeenCalledExactlyOnceWith('C:/current');
+    expect(hook.current.activeRepo).toBe('C:/current');
+    expect(hook.current.openRepos).toEqual(['C:/current']);
     hook.unmount();
   });
 });

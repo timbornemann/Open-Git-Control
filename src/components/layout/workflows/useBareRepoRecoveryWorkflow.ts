@@ -17,12 +17,13 @@ type WorkspaceBridge = {
 
 type Params = {
   workspace: WorkspaceBridge;
+  isStillActiveRepo: (repoPath: string) => boolean;
   settings: Pick<AppSettingsDto, 'defaultBranch' | 'language'>;
   triggerRefresh: () => void;
   setGitActionToast: (toast: ToastMessage) => void;
 };
 
-export const useBareRepoRecoveryWorkflow = ({ workspace, settings, triggerRefresh, setGitActionToast }: Params) => {
+export const useBareRepoRecoveryWorkflow = ({ workspace, isStillActiveRepo, settings, triggerRefresh, setGitActionToast }: Params) => {
   const { t } = useLanguageTranslations(settings.language as AppLanguage);
   const recoverBareRepoForPush = useCallback(async (): Promise<boolean> => {
     const electronApi = getElectronApi();
@@ -64,6 +65,7 @@ export const useBareRepoRecoveryWorkflow = ({ workspace, settings, triggerRefres
       }
     }
 
+    if (!isStillActiveRepo(sourceRepoPath)) return false;
     if (!cloneResult?.success) {
       workspace.setActiveTab('repo');
       setGitActionToast({
@@ -81,7 +83,7 @@ export const useBareRepoRecoveryWorkflow = ({ workspace, settings, triggerRefres
     // Re-selecting the path before every follow-up command used to bypass the
     // workspace transition guard and could switch back after the user had
     // deliberately selected another repository.
-    await workspace.addOpenRepo(switchedPath);
+    if ((await workspace.addOpenRepo(switchedPath)) === false) return false;
     // Keep the original bare repo open to avoid a close/switch race that could
     // accidentally redirect follow-up commands to an unrelated repository.
     triggerRefresh();
@@ -164,7 +166,7 @@ export const useBareRepoRecoveryWorkflow = ({ workspace, settings, triggerRefres
     });
     triggerRefresh();
     return true;
-  }, [setGitActionToast, settings.defaultBranch, t, triggerRefresh, workspace]);
+  }, [isStillActiveRepo, setGitActionToast, settings.defaultBranch, t, triggerRefresh, workspace]);
 
   return { recoverBareRepoForPush };
 };

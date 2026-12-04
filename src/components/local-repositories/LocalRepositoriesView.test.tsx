@@ -63,6 +63,7 @@ describe('LocalRepositoriesView', () => {
       },
       repoSortBy: 'lastOpenedDesc',
       onSwitchRepo: vi.fn().mockResolvedValue(true),
+      onOpenRepoWorkspace: vi.fn(),
       onCloseRepo: vi.fn(),
       onToggleRepoPin: vi.fn(),
       onSetRepoSortBy: vi.fn(),
@@ -117,8 +118,8 @@ describe('LocalRepositoriesView', () => {
     expect(setActiveTab).not.toHaveBeenCalled();
     expect(toast).toHaveBeenCalledWith('Unavailable', true);
     await click(row);
-    expect(setActiveTab).toHaveBeenCalledWith('repo');
-    expect(onCloseRunConfig).toHaveBeenCalledOnce();
+    expect(repository.onOpenRepoWorkspace).toHaveBeenCalledOnce();
+    expect(onCloseRunConfig).not.toHaveBeenCalled();
   });
 
   it('opens run configuration only after the selected repository is activated', async () => {
@@ -137,7 +138,7 @@ describe('LocalRepositoriesView', () => {
     expect(onOpenRunConfig).not.toHaveBeenCalled();
     expect(setActiveTab).not.toHaveBeenCalled();
     await openRunConfig();
-    expect(setActiveTab).toHaveBeenCalledWith('repo');
+    expect(setActiveTab).not.toHaveBeenCalled();
     expect(onOpenRunConfig).toHaveBeenCalledOnce();
   });
 
@@ -256,7 +257,7 @@ describe('LocalRepositoriesView', () => {
       ) ?? null,
     );
     expect(repository.onSwitchRepo).toHaveBeenCalledWith(second);
-    expect(setActiveTab).toHaveBeenCalledWith('repo');
+    expect(setActiveTab).not.toHaveBeenCalled();
     expect(onOpenRemoteConfig).toHaveBeenCalledOnce();
     expect(onOpenRunConfig).not.toHaveBeenCalled();
   });

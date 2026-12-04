@@ -11,8 +11,21 @@ import type { SecretScanProgressDto } from '@/types/secretScan';
 import { RemoteTransferHost } from './RemoteTransferHost';
 import { requestRemoteTransfer, useRemoteTransferDialogState } from './remoteTransferDialogState';
 import { initialRemoteTransferState, useRemoteTransferState } from './remoteTransferState';
+import {
+  requestWorkingDirectoryNavigation,
+  resetWorkingDirectoryNavigationGuardForTests,
+  setActiveWorkingDirectoryNavigationGuard,
+} from '@/components/working-directory/workingDirectoryNavigationGuard';
 
-const mocked = vi.hoisted(() => ({ request: vi.fn(), scan: vi.fn(), cancelScan: vi.fn(), command: vi.fn(), refresh: vi.fn() }));
+const mocked = vi.hoisted(() => ({
+  request: vi.fn(),
+  scan: vi.fn(),
+  cancelScan: vi.fn(),
+  command: vi.fn(),
+  refresh: vi.fn(),
+  openAllowlist: vi.fn(),
+  openConfiguration: vi.fn(),
+}));
 vi.mock('@/services/hostingClient', () => ({ transferClient: { request: mocked.request } }));
 vi.mock('@/services/gitClient', () => ({
   gitClient: {
@@ -24,7 +37,8 @@ vi.mock('@/services/gitClient', () => ({
 vi.mock('@/contexts/AppStateContext', () => ({
   useGitStore: (select: (state: unknown) => unknown) => select(repository),
   useSettingsStore: (select: (state: unknown) => unknown) => select({ settings: { secretScanBeforePushEnabled: true } }),
-  useUIStore: (select: (state: unknown) => unknown) => select({ setActiveTab: vi.fn() }),
+  useUIStore: (select: (state: unknown) => unknown) =>
+    select({ onOpenSecretScanAllowlist: mocked.openAllowlist, onOpenRemoteConfig: mocked.openConfiguration }),
   useWorkflowStore: (select: (state: unknown) => unknown) => select({ jobs }),
 }));
 vi.mock('./hostingState', () => ({ useHostingState: (select: (state: unknown) => unknown) => select({ connections: [] }) }));
@@ -58,7 +72,7 @@ function Harness() {
   return (
     <NotificationProvider value={queue.notifications}>
       <Fragment>
-        <RemoteTransferHost onOpenConfiguration={() => {}} />
+        <RemoteTransferHost />
         <ActionToastViewport toasts={queue.toasts} onDismiss={queue.dismiss} />
       </Fragment>
     </NotificationProvider>
@@ -126,12 +140,44 @@ beforeEach(() => {
   root = createRoot(container);
 });
 afterEach(() => {
+  resetWorkingDirectoryNavigationGuardForTests();
   act(() => root.unmount());
   container.remove();
   vi.useRealTimers();
 });
 
 describe('push secret-scan notification progress', () => {
+  it.each([
+    ['Edit allowlist', mocked.openAllowlist],
+    ['Open remote configuration', mocked.openConfiguration],
+  ] as const)('keeps the active transfer review when navigation to "%s" is cancelled', async (label, navigate) => {
+    await start();
+    const scan: SecretScanResultDto = {
+      ...cleanScan,
+      findings: [{ id: 'finding', ruleId: 'test', severity: 'high', source: 'to-push', filePath: 'fixture.txt', lineNumber: 1, contextLine: 'fixture' }],
+    };
+    await flush(() => completeScan({ success: true, data: scan }));
+    const review = useRemoteTransferState.getState();
+    expect(review.phase).toBe('review');
+    const button = [...document.querySelectorAll<HTMLButtonElement>('.push-secret-dialog button')].find((item) => item.textContent?.trim() === label);
+    expect(button).toBeTruthy();
+    navigate.mockImplementation((accepted: () => void) => requestWorkingDirectoryNavigation({ kind: 'view', label }, accepted));
+    const guard = vi.fn();
+    setActiveWorkingDirectoryNavigationGuard(guard);
+    await flush(() => button!.click());
+    expect(guard).toHaveBeenCalledOnce();
+    expect(useRemoteTransferState.getState()).toBe(review);
+    await flush(() => guard.mock.calls[0][2]());
+    expect(useRemoteTransferState.getState()).toBe(review);
+    expect(button!.isConnected).toBe(true);
+
+    await flush(() => button!.click());
+    await flush(() => guard.mock.calls[1][1]());
+    expect(useRemoteTransferState.getState().phase).toBe('idle');
+    expect(button!.isConnected).toBe(false);
+    expect(executeCalls()).toHaveLength(0);
+  });
+
   it('keeps one running notification through measured LFS bytes, native 100% and Git publication until the result is confirmed', async () => {
     await start();
     const id = queue.toast!.id;

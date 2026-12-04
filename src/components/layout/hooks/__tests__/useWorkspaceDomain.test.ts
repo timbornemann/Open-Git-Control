@@ -135,7 +135,7 @@ describe('useWorkspaceDomain repository canonicalization', () => {
     hook.unmount();
   });
 
-  it.each(['settings', 'analytics'] as const)('defers %s and repository switches until the working-file guard proceeds', async (tab) => {
+  it.each(['settings', 'analytics'] as const)('defers repository switches from %s until the working-file guard proceeds', async (tab) => {
     vi.spyOn(appClient, 'getStoredRepos').mockResolvedValue({
       repos: [
         { path: 'C:/repo-a', lastOpened: 2, pinned: false, createdAt: 1 },
@@ -151,12 +151,10 @@ describe('useWorkspaceDomain repository canonicalization', () => {
     await flushEffects();
     await vi.waitFor(() => expect(hook.current.activeRepo).toBe('C:/repo-a'));
 
-    act(() => hook.current.setActiveTab(tab));
-    expect(hook.current.activeTab).toBe('repo');
-    act(() => pending.shift()?.());
+    act(() => hook.current.commitActiveTab(tab));
     expect(hook.current.activeTab).toBe(tab);
 
-    let switchPromise!: Promise<void>;
+    let switchPromise!: Promise<boolean>;
     act(() => {
       switchPromise = hook.current.handleSwitchRepo('C:/repo-b');
     });
@@ -201,7 +199,7 @@ describe('useWorkspaceDomain repository canonicalization', () => {
     const setRepoPath = vi.spyOn(appClient, 'setRepoPath').mockResolvedValue('C:/other-repository');
     const hook = renderWorkspace();
     await flushEffects();
-    act(() => hook.current.setActiveTab('localRepos'));
+    act(() => hook.current.commitActiveTab('localRepos'));
 
     await act(async () => hook.current.handleOpenFolder());
     expect(hook.current.activeTab).toBe('localRepos');
@@ -220,13 +218,13 @@ describe('useWorkspaceDomain repository canonicalization', () => {
     vi.spyOn(gitClient, 'gitInit').mockResolvedValue({ success: true, createdFiles: [] });
     const hook = renderWorkspace();
     await flushEffects();
-    act(() => hook.current.setActiveTab('localRepos'));
+    act(() => hook.current.commitActiveTab('localRepos'));
 
     await act(async () => hook.current.handleOpenFolder());
     expect(hook.current.activeTab).toBe('repo');
     expect(hook.current.activeRepo).toBe('C:/existing-repository');
 
-    act(() => hook.current.setActiveTab('localRepos'));
+    act(() => hook.current.commitActiveTab('localRepos'));
     await act(async () => hook.current.handleOpenFolder());
     expect(hook.current.activeTab).toBe('localRepos');
     const dialog = hook.setInputDialog.mock.lastCall?.[0];
@@ -242,7 +240,7 @@ describe('useWorkspaceDomain repository canonicalization', () => {
     vi.spyOn(gitClient, 'gitInit').mockResolvedValue({ success: false, error: 'Git init failed' });
     const hook = renderWorkspace();
     await flushEffects();
-    act(() => hook.current.setActiveTab('localRepos'));
+    act(() => hook.current.commitActiveTab('localRepos'));
 
     await act(async () => hook.current.handleOpenFolder());
     const dialog = hook.setInputDialog.mock.lastCall?.[0];

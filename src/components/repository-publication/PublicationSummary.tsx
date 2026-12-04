@@ -112,7 +112,7 @@ export function PublicationSummary({ record, selection, connection, busy, publis
           {t('ui.publicationSummary.openHostedRepository')}
         </Button>
       )}
-      <Button variant="ghost" disabled={busy} onClick={onOpenRemoteConfig}>
+      <Button variant="ghost" disabled={busy} onClick={() => onOpenRemoteConfig()}>
         {t('ui.publicationSummary.remoteConfiguration')}
       </Button>
     </section>

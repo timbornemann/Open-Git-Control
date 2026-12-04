@@ -4,6 +4,7 @@ import { createAppRepositoryActions } from './createAppRepositoryActions';
 import { requestRemoteTransfer } from '@/components/hosting/remoteTransferDialogState';
 import { invalidateResources } from '@/data/clientCache';
 import {
+  requestWorkingDirectoryNavigation,
   resetWorkingDirectoryNavigationGuardForTests,
   setActiveWorkingDirectoryNavigationGuard,
 } from '@/components/working-directory/workingDirectoryNavigationGuard';
@@ -19,7 +20,9 @@ function setup(activeRepo: string | null = 'C:/project') {
     handleCloneByUrl: vi.fn(),
     setGitActionToast: vi.fn(),
     triggerRefresh: vi.fn(),
-    setActiveTab: vi.fn(),
+    onOpenRepoWorkspace: vi.fn((afterNavigation?: () => void) =>
+      requestWorkingDirectoryNavigation({ kind: 'view', label: 'Repository' }, () => afterNavigation?.()),
+    ),
     isBranchPanelCollapsed: true,
     toggleBranchPanelCollapsed: vi.fn(),
     setIsCreatingBranch: vi.fn(),
@@ -53,7 +56,7 @@ describe('repository commands shared by shortcuts and palette', () => {
     expect(invalidateResources).toHaveBeenCalledExactlyOnceWith('git', normalizeRepoPathKey('C:/project'));
     expect(state.triggerRefresh).toHaveBeenCalledOnce();
     expect(requestRemoteTransfer).not.toHaveBeenCalled();
-    expect(state.setActiveTab).not.toHaveBeenCalled();
+    expect(state.onOpenRepoWorkspace).not.toHaveBeenCalled();
   });
   it.each(['refresh', 'createBranch', 'fetch', 'pull', 'push'] as const)('explains the missing repository for %s', (id) => {
     const { state, actions, revealSidebar } = setup(null);
@@ -72,7 +75,7 @@ describe('repository commands shared by shortcuts and palette', () => {
     expect(state.setIsCreatingBranch).not.toHaveBeenCalled();
     expect(revealSidebar).not.toHaveBeenCalled();
     guard.mock.calls[0][1]();
-    expect(state.setActiveTab).toHaveBeenCalledExactlyOnceWith('repo');
+    expect(state.onOpenRepoWorkspace).toHaveBeenCalledOnce();
     expect(revealSidebar).toHaveBeenCalledOnce();
     expect(state.toggleBranchPanelCollapsed).toHaveBeenCalledOnce();
     expect(state.setIsCreatingBranch).toHaveBeenCalledExactlyOnceWith(true);
@@ -81,7 +84,7 @@ describe('repository commands shared by shortcuts and palette', () => {
     setActiveWorkingDirectoryNavigationGuard((_target, _proceed, cancel) => cancel?.());
     const { state, actions, revealSidebar } = setup();
     actions.createBranch();
-    expect(state.setActiveTab).not.toHaveBeenCalled();
+    expect(state.onOpenRepoWorkspace).toHaveBeenCalledOnce();
     expect(state.setIsCreatingBranch).not.toHaveBeenCalled();
     expect(revealSidebar).not.toHaveBeenCalled();
   });

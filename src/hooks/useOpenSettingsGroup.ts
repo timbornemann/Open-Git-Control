@@ -6,10 +6,10 @@ export function useOpenSettingsGroup() {
   const settings = useOptionalSettingsContext();
   return ui && settings
     ? (destination: SettingsDestination) => {
-        requestSettingsDestination(destination);
-        settings.onSelectSettingsTab(destination.tab);
-        // Use the normal navigation path, including the unsaved-editor guard.
-        ui.setActiveTab('settings');
+        ui.setActiveTab('settings', () => {
+          requestSettingsDestination(destination);
+          settings.onSelectSettingsTab(destination.tab);
+        });
       }
     : undefined;
 }

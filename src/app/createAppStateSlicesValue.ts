@@ -13,7 +13,6 @@ import type {
 import { buildCherryPickAbortDialog, buildMergeAbortDialog, buildRebaseAbortDialog } from '@/components/staging-area/conflictAbortDialogs';
 import { gitClient } from '@/services/gitClient';
 import { requestRemoteTransfer } from '@/components/hosting/remoteTransferDialogState';
-import { requestWorkingDirectoryNavigation } from '@/components/working-directory/workingDirectoryNavigationGuard';
 
 type AppState = ReturnType<typeof useAppState>;
 
@@ -87,12 +86,7 @@ const createRepositorySlice = (state: AppState, t: CatalogTranslateFn): Reposito
   onToast: (message, isError, gitError) => state.setGitActionToast({ msg: message, isError, gitError }),
   showSecondaryHistory: state.settings.showSecondaryHistory,
   onMergeBranch: state.handleMergeBranch,
-  onOpenRepoWorkspace: () => {
-    if (state.isRepositoryPublicationOpen) state.onCloseRepositoryPublication();
-    state.onCloseRunConfig();
-    state.onCloseRemoteConfig();
-    state.setActiveTab('repo');
-  },
+  onOpenRepoWorkspace: state.onOpenRepoWorkspace,
 });
 
 const createWorkflowSlice = (state: AppState, t: CatalogTranslateFn): WorkflowContextValue => ({
@@ -186,22 +180,7 @@ const createWorkflowSlice = (state: AppState, t: CatalogTranslateFn): WorkflowCo
 
 const createUiSlice = ({ state, resetLayout, uiState }: Pick<CreateAppStateSlicesValueParams, 'state' | 'resetLayout' | 'uiState'>): UIContextValue => ({
   activeTab: state.activeTab,
-  setActiveTab: (tab) => {
-    if (tab === 'analytics') {
-      state.onOpenRepositoryAnalytics();
-      return;
-    }
-    requestWorkingDirectoryNavigation({ kind: 'view', label: tab }, () => {
-      if (tab !== 'repo') {
-        state.onCloseRunConfig();
-        state.onCloseRemoteConfig();
-        state.onCloseSecretScanAllowlist();
-        if (state.isReleaseCreatorOpen) state.onCloseReleaseCreator();
-        if (state.isRepositoryPublicationOpen) state.onCloseRepositoryPublication();
-      }
-      state.setActiveTab(tab);
-    });
-  },
+  setActiveTab: state.setActiveTab,
   isRunConfigOpen: state.isRunConfigOpen,
   onOpenRepositoryAnalytics: state.onOpenRepositoryAnalytics,
   onOpenRunConfig: state.onOpenRunConfig,

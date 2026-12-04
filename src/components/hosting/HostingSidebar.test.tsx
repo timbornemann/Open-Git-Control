@@ -82,6 +82,7 @@ describe('hosting sidebar navigation', () => {
     document.body.appendChild(host);
     root = createRoot(host);
     vi.clearAllMocks();
+    mocks.setTab.mockImplementation((_tab: string, afterNavigation: () => void) => afterNavigation());
     mocks.activeTab = 'repo';
     mocks.session = 0;
     accounts = [connection('personal', 'github', 'https://github.com')];
@@ -128,10 +129,14 @@ describe('hosting sidebar navigation', () => {
     expect(host.textContent).toContain('team/project');
     expect(host.textContent).toContain('github.com');
     expect(host.textContent).toContain('@personal');
+    mocks.setTab.mockImplementationOnce(() => {});
     await click('GitHub Actions');
+    expect(mocks.setTab).toHaveBeenCalledExactlyOnceWith('hosting', expect.any(Function));
+    expect(useHostingState.getState().selected).toBeNull();
+    expect(useHostingState.getState().section).toBe('repositories');
+    act(() => mocks.setTab.mock.calls[0][1]());
     expect(useHostingState.getState().selected?.ref).toEqual(repos[0].ref);
     expect(useHostingState.getState().section).toBe('ci');
-    expect(mocks.setTab).toHaveBeenCalledWith('hosting');
     mocks.setTab.mockClear();
     await click('Remote configuration');
     expect(mocks.openRemotes).toHaveBeenCalledOnce();

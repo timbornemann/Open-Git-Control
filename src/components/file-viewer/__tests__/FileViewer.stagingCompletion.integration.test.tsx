@@ -19,6 +19,7 @@ import { I18nProvider } from '@/i18n';
 import { useMainViewInspector } from '@/components/layout/hooks/useMainViewInspector';
 import { FileViewer } from '../FileViewer';
 import { fileViewerRequestFromDiff } from '../fileViewerRequest';
+import { requestWorkingDirectoryNavigation, type WorkingDirectoryNavigationTarget } from '@/components/working-directory/workingDirectoryNavigationGuard';
 
 const repositories: string[] = [];
 const git = (repo: string, ...args: string[]) => execFileSync('git', args, { cwd: repo, encoding: 'utf8', windowsHide: true });
@@ -44,7 +45,8 @@ async function renderRepositoryViewer(repoPath: string) {
   const root = createRoot(document.getElementById('viewer-test')!);
   const onRepoChanged = vi.fn();
   const setSelectedCommit = vi.fn();
-  const onOpenRepoWorkspace = vi.fn();
+  const onOpenRepoWorkspace = (afterNavigation?: () => void, target: WorkingDirectoryNavigationTarget = { kind: 'view', label: 'workspace' }) =>
+    requestWorkingDirectoryNavigation(target, () => afterNavigation?.());
   function RepositoryView() {
     const [refreshTrigger, setRefreshTrigger] = useState(0);
     const inspector = useMainViewInspector({ activeRepo: repoPath, setSelectedCommit, onOpenRepoWorkspace });

@@ -1,7 +1,6 @@
 import type { CatalogTranslateFn } from '@/i18n';
 import type { useAppState } from '@/components/layout/useAppState';
 import { requestRemoteTransfer } from '@/components/hosting/remoteTransferDialogState';
-import { requestWorkingDirectoryNavigation } from '@/components/working-directory/workingDirectoryNavigationGuard';
 import { invalidateResources } from '@/data/clientCache';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
 
@@ -12,7 +11,7 @@ type State = Pick<
   | 'handleCloneByUrl'
   | 'setGitActionToast'
   | 'triggerRefresh'
-  | 'setActiveTab'
+  | 'onOpenRepoWorkspace'
   | 'isBranchPanelCollapsed'
   | 'toggleBranchPanelCollapsed'
   | 'setIsCreatingBranch'
@@ -34,8 +33,7 @@ export function createAppRepositoryActions({ state, revealSidebar, t }: { state:
       }),
     createBranch: () =>
       requireRepository(() => {
-        requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.createAppRepositoryActions.createBranch') }, () => {
-          state.setActiveTab('repo');
+        state.onOpenRepoWorkspace(() => {
           revealSidebar();
           if (state.isBranchPanelCollapsed) state.toggleBranchPanelCollapsed();
           state.setIsCreatingBranch(true);
