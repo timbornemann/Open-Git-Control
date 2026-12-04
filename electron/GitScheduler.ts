@@ -67,9 +67,19 @@ export class GitScheduler {
   private readonly queuesByPath = new Map<string, RepoState>();
   private readonly provisionalQueues = new Map<string, RepoState>();
   private readonly coalesced = new Map<string, Promise<unknown>>();
+  private readonly backgroundReadHolds = new Set<() => void>();
   private nextSequence = 0;
   private readonly diagnostics: GitSchedulerDiagnostic[] = [];
   private closing: Promise<void> | undefined;
+
+  /** Prevent new polling and background reads from starting until all holders release. */
+  deferBackgroundReads(): () => void {
+    const release = () => {
+      if (this.backgroundReadHolds.delete(release) && this.backgroundReadHolds.size === 0) this.pumpQueuedRepositories();
+    };
+    if (!this.closing) this.backgroundReadHolds.add(release);
+    return release;
+  }
 
   /** Stop accepting work and finish accepted jobs before Electron exits. */
   close(): Promise<void> {
@@ -82,6 +92,10 @@ export class GitScheduler {
     // In-flight reads must settle too: quitting during Windows process
     // creation can otherwise leave an inherited, suspended Git child behind.
     this.closing = Promise.allSettled(pending).then(() => undefined);
+    if (this.backgroundReadHolds.size) {
+      this.backgroundReadHolds.clear();
+      this.pumpQueuedRepositories();
+    }
     return this.closing;
   }
 
@@ -249,6 +263,12 @@ export class GitScheduler {
     }
   }
 
+  private pumpQueuedRepositories(): void {
+    for (const state of new Set(this.queuesByPath.values())) {
+      if (state.queue.length) this.pump(state);
+    }
+  }
+
   private pump(state: RepoState): void {
     state.queue = state.queue.filter((entry) => {
       if (!entry.controller.signal.aborted) return true;
@@ -292,6 +312,7 @@ export class GitScheduler {
     const hasInteractive = reads.some((entry) => entry.kind === 'interactive');
     return state.queue.findIndex((entry) => {
       if (entry.kind === 'write' || isNetwork(entry)) return false;
+      if (this.backgroundReadHolds.size && (entry.kind === 'polling' || entry.kind === 'background')) return false;
       if (entry.kind === 'background' || entry.kind === 'preflight') return !hasInteractive && backgroundCount < MAX_BACKGROUND_READS;
       return true;
     });

@@ -174,6 +174,10 @@ export class GitRunner {
     return this.scheduler.isRepositoryBusy(repoPath, commonDirectory);
   }
 
+  deferBackgroundReads(): () => void {
+    return this.scheduler.deferBackgroundReads();
+  }
+
   close(): Promise<void> {
     return this.scheduler.close();
   }
@@ -465,7 +469,7 @@ export class GitRunner {
     if (primary === 'ls-remote') return 'network-read';
     if (primary === 'lfs') return this.classifyLfsCommand(secondary);
     if (primary === 'fetch' || primary === 'push') return 'network';
-    if (this.shouldSerializeCommand(commandArgs)) return 'write';
+    if (SERIALIZED_GIT_COMMANDS.has(primary)) return 'write';
     if (primary === 'status') return 'polling';
     if (['rev-parse', 'for-each-ref', 'symbolic-ref'].includes(primary)) return 'polling';
     if (primary === 'diff' && commandArgs.includes('--numstat')) return 'background';
@@ -483,14 +487,5 @@ export class GitRunner {
 
   assertRepoPathAvailable(repoPath: string): void {
     assertRepoPathAvailable(repoPath);
-  }
-
-  private shouldSerializeCommand(args: string[]): boolean {
-    const commandArgs = commandArguments(args);
-    const firstToken = String(commandArgs?.[0] || '')
-      .trim()
-      .toLowerCase();
-    if (!firstToken) return false;
-    return SERIALIZED_GIT_COMMANDS.has(firstToken);
   }
 }

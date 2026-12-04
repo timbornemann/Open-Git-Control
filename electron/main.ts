@@ -43,7 +43,7 @@ const WINDOWS_APP_ID = 'com.opengitcontrol.app';
 
 const openMainWindowIfReady = () => {
   if (app.isReady() && BrowserWindow.getAllWindows().length === 0) {
-    createMainWindow(isDev, APP_DISPLAY_NAME, __dirname);
+    createMainWindow(isDev, APP_DISPLAY_NAME, __dirname, () => gitService.runner.deferBackgroundReads());
   }
 };
 

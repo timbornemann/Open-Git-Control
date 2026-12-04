@@ -5,6 +5,7 @@ import { installExternalWindowHandler } from './externalLinks';
 import { readSettings } from './settingsStore';
 import { installTextContextMenu } from './textContextMenu';
 import { installMainWindowStatePersistence, readMainWindowState } from './windowState';
+import { deferReadsDuringWindowMoveResize } from './windowMoveResize';
 import { watchStartupWindow } from './startupDiagnostics';
 
 function resolveExistingFile(candidates: string[]): string | undefined {
@@ -30,7 +31,7 @@ function getWindowIconPath(mainProcessDir: string): string | undefined {
   ]);
 }
 
-export function createMainWindow(isDev: boolean, appDisplayName: string, mainProcessDir: string): void {
+export function createMainWindow(isDev: boolean, appDisplayName: string, mainProcessDir: string, deferBackgroundReads: () => () => void): void {
   const windowIconPath = getWindowIconPath(mainProcessDir);
   const savedWindowState = readMainWindowState();
 
@@ -56,6 +57,7 @@ export function createMainWindow(isDev: boolean, appDisplayName: string, mainPro
   });
   watchStartupWindow(win);
   installMainWindowStatePersistence(win);
+  deferReadsDuringWindowMoveResize(win, deferBackgroundReads);
   if (savedWindowState.isMaximized) {
     win.maximize();
   }
