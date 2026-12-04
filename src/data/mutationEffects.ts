@@ -1,4 +1,5 @@
 import type { ResourceKey } from '@/shared/cache/resource';
+import { isFullGitObjectId } from '@/utils/gitObjectId';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
 
 const workingTree = new Set([
@@ -32,7 +33,9 @@ const historyCommands = new Set([
   'protectedBranches',
   'tag',
   'stash',
+  'show',
   'show-ref',
+  'commitDetails',
   'rev-parse',
   'forensicHistory',
 ]);
@@ -98,11 +101,29 @@ export function githubMutationAffects(method: string, args: unknown[], key: read
   return ['getWorkflowRuns', 'getWorkflowRunsPage', 'getWorkflowJobsPage', 'getStatusChecks'].includes(operation);
 }
 
+// Only these metadata-only show formats depend entirely on the commit object.
+// The default format and placeholders such as %D can include current refs.
+const commitObjectFormats = new Set(['--format=%B', '--format=%s', '--format=%P', '--format=%H']);
+const isObjectIdArgument = (arg: unknown) => typeof arg === 'string' && arg === arg.trim() && isFullGitObjectId(arg);
+
+function isImmutableGitCommand([command, ...args]: unknown[]): boolean {
+  if (command === 'commitDetails') return args.length === 1 && isObjectIdArgument(args[0]);
+  // Match a single revision, a format and a patch-suppression flag in any
+  // order. Extra arguments (including paths after --) stay refreshable.
+  return (
+    command === 'show' &&
+    args.length === 3 &&
+    args.some(isObjectIdArgument) &&
+    args.some((arg) => arg === '-s' || arg === '--quiet') &&
+    args.some((arg) => typeof arg === 'string' && commitObjectFormats.has(arg))
+  );
+}
+
 export function isImmutableGitRead(method: string, args: unknown[]): boolean {
-  const sha = (value: unknown) => typeof value === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(value);
+  if (method === 'command') return isImmutableGitCommand(args);
   if (['getRepositoryFilePreview', 'getRepositoryFileInfo', 'getMarkdownPreviewFile', 'getRepoFileDataUrl'].includes(method)) {
     const request = args[0] as { source?: string; commitHash?: string } | undefined;
-    return request?.source === 'commit' && sha(request.commitHash);
+    return request?.source === 'commit' && isObjectIdArgument(request.commitHash);
   }
   if (method === 'getDiffPreview') {
     const command = args[0];
@@ -113,13 +134,11 @@ export function isImmutableGitRead(method: string, args: unknown[]): boolean {
       command[1] === '--format=' &&
       command[2] === '--binary' &&
       command[4] === '--' &&
-      sha(command[3])
+      isObjectIdArgument(command[3])
     );
   }
   if (method === 'getFileHistory' && (args[4] as { includeFuture?: boolean } | undefined)?.includeFuture) return false;
-  if (['getFileHistory', 'getFileBlame', 'getFileBlameRange'].includes(method)) return sha(args[1]);
-  const commandIndex = method === 'runGitCommandForRepo' ? 1 : 0;
-  return ['show', 'commitDetails'].includes(String(args[commandIndex])) && args.slice(commandIndex + 1).some(sha);
+  return ['getFileHistory', 'getFileBlame', 'getFileBlameRange'].includes(method) && isObjectIdArgument(args[1]);
 }
 
 export const workingTreeResource = (key: ResourceKey) => workingTree.has(key[3]) || (key[3] === 'command' && treeCommands.has(String(key[4])));

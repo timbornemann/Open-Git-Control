@@ -174,7 +174,7 @@ export function cachedClient<T extends object>(domain: ResourceDomain, client: T
         const key = resourceKey(domain, property, args);
         const requestedPriority = priority;
         const force = requireFreshRead;
-        const immutable = domain === 'git' && isImmutableGitRead(property, args);
+        const immutable = domain === 'git' && isImmutableGitRead(key[3], key.slice(4));
         if (force) void queryClient.cancelQueries({ queryKey: key, exact: true });
         const branchPages = domain === 'github' && property === 'getBranches' && supportsBranchPages();
         return readResource(
