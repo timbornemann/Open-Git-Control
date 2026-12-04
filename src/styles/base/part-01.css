@@ -357,7 +357,6 @@ pre {
   overflow: hidden;
 }
 
-/* Glassmorphism Topbar */
 .topbar {
   min-height: 64px;
   background: var(--glass-bg);
@@ -371,6 +370,13 @@ pre {
   z-index: 10;
   min-width: 0;
   overflow: visible;
+}
+
+/* Only open menus extend over page content. Above the flat main-view
+   background the same composited text needs no backdrop blur. */
+.topbar:not(:has(.topbar-dropdown)) {
+  backdrop-filter: none;
+  transform: translateZ(0);
 }
 
 .topbar-left {
