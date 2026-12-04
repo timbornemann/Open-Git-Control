@@ -19,6 +19,7 @@ describe('workingDirectoryNavigationGuard', () => {
     requestWorkingDirectoryNavigation({ kind: 'view', label: 'settings' }, navigate);
     expect(navigate).not.toHaveBeenCalled();
     allow?.();
+    allow?.();
     expect(navigate).toHaveBeenCalledTimes(1);
   });
 

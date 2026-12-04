@@ -14,6 +14,7 @@ import { getAvailableWorkingDirectoryCopyPath } from '@/utils/workingDirectoryCo
 import { WorkingDirectoryFileInfoDialog } from './WorkingDirectoryFileInfoDialog';
 import { WorkingDirectorySearchPanel } from './WorkingDirectorySearchPanel';
 import { createWorkingDirectoryToolActions } from './workingDirectoryToolActions';
+import { confirmWorkingDirectoryNavigation, invalidateCleanWorkingDirectoryEntries } from './workingDirectoryNavigationGuard';
 import { basename, getTopLevelEntries, isEntryName, isSameOrDescendantPath } from './workingDirectoryToolTransforms';
 import { WorkingDirectoryContextMenu } from './WorkingDirectoryContextMenu';
 import { useWorkingDirectoryMenuPlacement } from './useWorkingDirectoryMenuPlacement';
@@ -62,10 +63,9 @@ const WorkingDirectoryTreeContent: React.FC<{
   renderTree: () => React.ReactNode;
   onOpenFile: (path: string) => void;
   onFilesChanged: (paths: string[]) => Promise<void>;
-  activeFilePath: string | null;
-}> = ({ searchOpen, repoPath, renderTree, onOpenFile, onFilesChanged, activeFilePath }) => {
+}> = ({ searchOpen, repoPath, renderTree, onOpenFile, onFilesChanged }) => {
   if (searchOpen && repoPath) {
-    return <WorkingDirectorySearchPanel repoPath={repoPath} onOpenFile={onOpenFile} onFilesChanged={onFilesChanged} activeFilePath={activeFilePath} />;
+    return <WorkingDirectorySearchPanel repoPath={repoPath} onOpenFile={onOpenFile} onFilesChanged={onFilesChanged} />;
   }
   return <>{renderTree()}</>;
 };
@@ -98,21 +98,22 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
   const [fileInfoPath, setFileInfoPath] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [selectedPaths, setSelectedPaths] = useState<Set<string>>(() => new Set());
-  const activeRepoPathRef = useRef(repoPath);
+  const treeScope = useMemo(() => ({ repoPath, active: false }), [repoPath]);
   const directoryReadGenerationRef = useRef(0);
   const loadedDirectoryPathsRef = useRef(new Set<string>());
   const initializedRepoPathRef = useRef<string | null>(null);
   const expandedPathsRef = useRef(expandedPaths);
   const selectionAnchorPathRef = useRef<string | null>(null);
-  activeRepoPathRef.current = repoPath;
   expandedPathsRef.current = expandedPaths;
   useLayoutEffect(() => {
+    treeScope.active = true;
     const generation = directoryReadGenerationRef.current + 1;
     directoryReadGenerationRef.current = generation;
     return () => {
+      treeScope.active = false;
       directoryReadGenerationRef.current = generation + 1;
     };
-  }, [repoPath]);
+  }, [treeScope]);
   const clearSelectedPaths = useCallback((paths: string[]) => {
     if (paths.length === 0) return;
     setSelectedPaths((current) => {
@@ -137,7 +138,7 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
       if (!repoPath || !gitClient.isAvailable()) return [];
       const repoAtStart = repoPath;
       const generation = directoryReadGenerationRef.current;
-      const isCurrent = () => generation === directoryReadGenerationRef.current && activeRepoPathRef.current === repoAtStart;
+      const isCurrent = () => generation === directoryReadGenerationRef.current && treeScope.active;
       setLoadingDirectories((current) => new Set(current).add(parentPath));
       try {
         const result = await readCurrentResource(() => gitClient.listWorkingDirectory(repoAtStart, parentPath), isCurrent);
@@ -170,7 +171,7 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
           });
       }
     },
-    [removeDirectoryFromTreeCache, repoPath, setToast, t],
+    [removeDirectoryFromTreeCache, repoPath, setToast, t, treeScope],
   );
 
   const refreshLoadedDirectories = useCallback(async () => {
@@ -219,22 +220,34 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
     return () => window.removeEventListener('click', close);
   }, []);
 
+  const applyMutationImpact = (paths: string[]) => {
+    if (!treeScope.active || !treeScope.repoPath) return;
+    invalidateCleanWorkingDirectoryEntries(treeScope.repoPath, paths, onEntryInvalidated);
+    clearSelectedPaths(paths);
+  };
   const runMutation = async (
     action: () => Promise<{ success: boolean; error?: string }>,
     removedDirectories: string[] = [],
     invalidatedEntries: string[] = [],
   ) => {
+    if (!treeScope.active || !treeScope.repoPath) return false;
+    if (
+      invalidatedEntries.length &&
+      !(await confirmWorkingDirectoryNavigation({ kind: 'mutation', repoPath: treeScope.repoPath, paths: invalidatedEntries }))
+    ) {
+      return false;
+    }
+    if (!treeScope.active) return false;
     const result = await action();
+    if (!treeScope.active) return false;
     if (!result.success) {
       setToast({ msg: result.error || t('ui.workingDirectoryTree.fileOperationFailed'), isError: true });
       return false;
     }
-    invalidatedEntries.forEach((entryPath) => {
-      onEntryInvalidated(entryPath);
-      clearSelectedPaths([entryPath]);
-    });
+    applyMutationImpact(invalidatedEntries);
     removedDirectories.forEach(removeDirectoryFromTreeCache);
     await refreshLoadedDirectories();
+    if (!treeScope.active) return false;
     onRepoChanged();
     return true;
   };
@@ -523,12 +536,10 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
         ? context.entry.path.slice(0, context.entry.path.lastIndexOf('/'))
         : '';
   const handleSearchFilesChanged = async (paths: string[]) => {
-    paths.forEach((entryPath) => {
-      onEntryInvalidated(entryPath);
-      clearSelectedPaths([entryPath]);
-    });
+    if (!treeScope.active) return;
+    applyMutationImpact(paths);
     await refreshLoadedDirectories();
-    onRepoChanged();
+    if (treeScope.active) onRepoChanged();
   };
   return (
     <div className="working-directory-tree">
@@ -585,7 +596,6 @@ export const WorkingDirectoryTree: React.FC<Props> = ({
         )}
         onOpenFile={onOpenFile}
         onFilesChanged={handleSearchFilesChanged}
-        activeFilePath={activeFilePath}
       />
       {context && (
         <WorkingDirectoryContextMenu

@@ -64,7 +64,7 @@ export function FileViewer({
   const { tab, setTab, hasPreview } = useFileViewerTab(activeRequest, document.preview);
   const navigation = useFileNavigation({
     context,
-    dirty: document.dirty,
+    isDirty: document.isDirty,
     save: document.save,
     discard: document.discard,
     onClose,

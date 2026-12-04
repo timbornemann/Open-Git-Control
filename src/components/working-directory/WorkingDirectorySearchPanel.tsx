@@ -18,7 +18,6 @@ type Props = {
   repoPath: string;
   onOpenFile: (path: string) => void;
   onFilesChanged: (paths: string[]) => Promise<void>;
-  activeFilePath?: string | null;
 };
 
 const EMPTY_RESULT: WorkingDirectorySearchResultDto = {
@@ -39,7 +38,7 @@ const HighlightedPreview: React.FC<{ match: WorkingDirectorySearchMatchDto }> = 
   );
 };
 
-export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenFile, onFilesChanged, activeFilePath = null }) => {
+export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenFile, onFilesChanged }) => {
   const { t, locale } = useI18n();
   const { setConfirmDialog } = useUIContext();
   const setToast = useAppToastSetter();
@@ -107,18 +106,7 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
       if (!query || replacing || !searchIsCurrent) return;
       setReplacing(true);
       try {
-        if (
-          activeFilePath &&
-          (!target || target.path === activeFilePath) &&
-          !(await confirmWorkingDirectoryNavigation({
-            kind: 'view',
-            label: target
-              ? t('ui.workingDirectorySearchPanel.replaceAResultInPath', { path: target.path })
-              : t('ui.workingDirectorySearchPanel.replaceAllSearchResults'),
-          }))
-        ) {
-          return;
-        }
+        if (!(await confirmWorkingDirectoryNavigation({ kind: 'mutation', repoPath, paths: target ? [target.path] : 'all' }))) return;
         const response = await gitClient.replaceWorkingDirectory(
           {
             query,
@@ -145,7 +133,7 @@ export const WorkingDirectorySearchPanel: React.FC<Props> = ({ repoPath, onOpenF
         setReplacing(false);
       }
     },
-    [activeFilePath, caseSensitive, executeSearch, mode, onFilesChanged, query, replacement, replacing, repoPath, searchIsCurrent, setToast, t],
+    [caseSensitive, executeSearch, mode, onFilesChanged, query, replacement, replacing, repoPath, searchIsCurrent, setToast, t],
   );
 
   const confirmReplaceAll = () => {

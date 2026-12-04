@@ -2,6 +2,7 @@
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { gitClient } from '@/services/gitClient';
+import { requestWorkingDirectoryNavigation, setActiveWorkingDirectoryNavigationGuard } from '@/components/working-directory/workingDirectoryNavigationGuard';
 import {
   getDiffPreview,
   button,
@@ -20,6 +21,22 @@ import { fileViewerIdentity } from '../fileViewerRequest';
 beforeEach(initializeViewerMocks);
 afterEach(resetViewerMocks);
 describe('file viewer draft protection', () => {
+  it('ignores save and discard from a navigation dialog replaced by a newer request', async () => {
+    const view = await renderViewer(viewerRequest(), { onNavigationGuardChange: setActiveWorkingDirectoryNavigationGuard });
+    await edit('keep this draft');
+    const leave = vi.fn();
+    requestWorkingDirectoryNavigation({ kind: 'view', label: 'settings' }, leave);
+    const replaced = dialogs.confirm.mock.calls.at(-1)![0];
+    requestWorkingDirectoryNavigation({ kind: 'view', label: 'remoteConfig' }, leave);
+    await act(async () => {
+      replaced.onConfirm();
+      await replaced.onSecondaryAction();
+    });
+    expect(leave).not.toHaveBeenCalled();
+    expect(gitClient.saveRepositoryFile).not.toHaveBeenCalled();
+    expect(editor.value).toBe('keep this draft');
+    view.unmount();
+  });
   it.each(['save', 'discard', 'cancel'])('handles %s before switching a dirty editor to Diff', async (action) => {
     const view = await renderViewer();
     await edit('draft\n');

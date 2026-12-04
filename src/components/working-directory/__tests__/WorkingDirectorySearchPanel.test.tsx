@@ -43,7 +43,7 @@ describe('WorkingDirectorySearchPanel', () => {
     document.body.innerHTML = '';
   });
 
-  const renderPanel = (onOpenFile = vi.fn(), onFilesChanged = vi.fn().mockResolvedValue(undefined), activeFilePath?: string) => {
+  const renderPanel = (onOpenFile = vi.fn(), onFilesChanged = vi.fn().mockResolvedValue(undefined)) => {
     const container = document.getElementById('root');
     if (!container) throw new Error('Missing test root.');
     root = createRoot(container);
@@ -53,7 +53,6 @@ describe('WorkingDirectorySearchPanel', () => {
           repoPath: 'C:/repos/demo',
           onOpenFile,
           onFilesChanged,
-          activeFilePath,
         }),
       ),
     );
@@ -234,10 +233,11 @@ describe('WorkingDirectorySearchPanel', () => {
       data: { replacements: 1, paths: ['src/app.ts'] },
     });
     let proceed: (() => void) | null = null;
-    setActiveWorkingDirectoryNavigationGuard((_target, allow) => {
+    setActiveWorkingDirectoryNavigationGuard((target, allow) => {
+      expect(target).toEqual({ kind: 'mutation', repoPath: 'C:/repos/demo', paths: ['src/app.ts'] });
       proceed = allow;
     });
-    const { container } = renderPanel(vi.fn(), vi.fn().mockResolvedValue(undefined), 'src/app.ts');
+    const { container } = renderPanel();
     const contentTab = Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find((button) =>
       button.textContent?.includes('File contents'),
     );
@@ -291,10 +291,13 @@ describe('WorkingDirectorySearchPanel', () => {
     act(() => replaceAllButton.click());
     const dialog = setConfirmDialogMock.mock.calls.at(-1)?.[0];
     expect(dialog).toMatchObject({ title: 'Replace all occurrences?', confirmLabel: 'Replace all' });
+    const guard = vi.fn((_target, proceed: () => void) => proceed());
+    setActiveWorkingDirectoryNavigationGuard(guard);
     await act(async () => {
       await dialog.onConfirm();
     });
 
+    expect(guard.mock.calls.map(([target]) => target)).toEqual([{ kind: 'mutation', repoPath: 'C:/repos/demo', paths: 'all' }]);
     expect(gitClient.replaceWorkingDirectory).toHaveBeenCalledWith({ query: 'app', replacement: '', caseSensitive: false, all: true }, 'C:/repos/demo');
   });
 });

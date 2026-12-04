@@ -3,12 +3,13 @@ import { useUIContext } from '@/contexts/AppStateContext';
 import { useI18n } from '@/i18n';
 import type { RepositoryFileContextDto } from '@/shared/ipc/repositoryFiles';
 import type { WorkingDirectoryNavigationGuard, WorkingDirectoryNavigationTarget } from '@/components/working-directory/workingDirectoryNavigationGuard';
-import { runWorkingDirectoryNavigationAction } from '@/components/working-directory/workingDirectoryNavigationGuard';
+import { runWorkingDirectoryNavigationAction, workingDirectoryMutationAffectsFile } from '@/components/working-directory/workingDirectoryNavigationGuard';
+import { editorDraftNavigationDialog } from '@/components/working-directory/editorDraftNavigationDialog';
 import { fileViewerIdentity } from './fileViewerRequest';
 
 export function useFileNavigation({
   context,
-  dirty,
+  isDirty,
   save,
   discard,
   onClose,
@@ -16,7 +17,7 @@ export function useFileNavigation({
   onNavigationGuardChange,
 }: {
   context: RepositoryFileContextDto;
-  dirty: boolean;
+  isDirty: () => boolean;
   save: () => Promise<boolean>;
   discard: () => void;
   onClose: () => void;
@@ -36,48 +37,40 @@ export function useFileNavigation({
     };
   }, [currentIdentity]);
   const guardRef = useRef<WorkingDirectoryNavigationGuard>(() => {});
-  const protect = (proceed: () => void, cancel?: () => void, toDiff = false) => {
+  const protect = (proceed: () => void, cancel?: () => void, toDiff = false, isCurrentRequest?: () => boolean) => {
     const advance = () => runWorkingDirectoryNavigationAction(proceed);
-    if (!dirty) {
+    if (!isDirty()) {
       advance();
       return;
     }
-    setConfirmDialog({
-      variant: 'danger',
-      title: t('ui.useFileNavigation.unsavedChanges'),
-      message: toDiff ? t('ui.useFileNavigation.saveOrDiscardTheDraftBeforeSwitching') : t('ui.useFileNavigation.saveOrDiscardTheDraftBeforeLeaving'),
-      contextItems: [
-        { label: t('ui.useFileNavigation.file'), value: context.path },
-        { label: t('ui.useFileNavigation.source'), value: context.source },
-      ],
-      irreversible: false,
-      consequences: t('ui.useFileNavigation.discardingOnlyLosesUnsavedEditorChanges'),
-      confirmLabel: toDiff ? t('ui.useFileNavigation.discardDraftAndOpenDiff') : t('ui.useFileNavigation.discardDraft'),
-      secondaryActionLabel: toDiff ? t('ui.useFileNavigation.saveAndOpenDiff') : t('ui.useFileNavigation.saveAndContinue'),
-      secondaryActionVariant: 'default',
-      onCancel: cancel,
-      onConfirm: () => {
-        if (identityRef.current === currentIdentity) {
-          discard();
-          advance();
-        }
-      },
-      onSecondaryAction: async () => {
-        if (identityRef.current !== currentIdentity) return;
-        if (await save()) {
-          if (identityRef.current === currentIdentity) advance();
-        } else cancel?.();
-      },
-    });
+    setConfirmDialog(
+      editorDraftNavigationDialog({
+        t,
+        toDiff,
+        contextItems: [
+          { label: t('ui.useFileNavigation.file'), value: context.path },
+          { label: t('ui.useFileNavigation.source'), value: context.source },
+        ],
+        isCurrent: () => identityRef.current === currentIdentity && (isCurrentRequest?.() ?? true),
+        save,
+        discard,
+        proceed: advance,
+        cancel,
+      }),
+    );
   };
   const close = () => protect(onClose);
   const isSameFile = (target: WorkingDirectoryNavigationTarget) =>
     target.kind === 'file' && target.path === context.path && (!target.identity || target.identity === identity);
-  guardRef.current = (target, proceed, cancel) => {
-    if (isSameFile(target)) {
-      if (target.kind === 'file' && target.view === 'diff') protect(proceed, cancel, true);
+  guardRef.current = (target, proceed, cancel, isCurrentRequest) => {
+    if (target.kind === 'mutation' || target.kind === 'invalidation') {
+      if (!isDirty() || context.source !== 'unstaged' || !workingDirectoryMutationAffectsFile(target, context.repoPath, context.path)) proceed();
+      else if (target.kind === 'mutation') protect(proceed, cancel, false, isCurrentRequest);
+      else cancel?.();
+    } else if (isSameFile(target)) {
+      if (target.kind === 'file' && target.view === 'diff') protect(proceed, cancel, true, isCurrentRequest);
       else proceed();
-    } else protect(proceed, cancel);
+    } else protect(proceed, cancel, false, isCurrentRequest);
   };
   const closeRef = useRef(close);
   closeRef.current = close;

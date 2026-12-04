@@ -152,5 +152,16 @@ export function useFileDocument(context: RepositoryFileContextDto, refreshTrigge
     saveRef.current = promise;
     return promise;
   }, [key, context, onSaved, onError]);
-  return { ...state, dirty: dirtyDocument(state), loading, saving, error: error ? localizeError(error, t) : null, update, discard, save, reload: load };
+  return {
+    ...state,
+    dirty: dirtyDocument(state),
+    isDirty: () => dirtyDocument(stateRef.current),
+    loading,
+    saving,
+    error: error ? localizeError(error, t) : null,
+    update,
+    discard,
+    save,
+    reload: load,
+  };
 }
