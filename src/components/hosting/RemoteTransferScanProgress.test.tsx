@@ -25,6 +25,7 @@ const mocked = vi.hoisted(() => ({
   refresh: vi.fn(),
   openAllowlist: vi.fn(),
   openConfiguration: vi.fn(),
+  openWorkspace: vi.fn((afterNavigation?: () => void) => afterNavigation?.()),
 }));
 vi.mock('@/services/hostingClient', () => ({ transferClient: { request: mocked.request } }));
 vi.mock('@/services/gitClient', () => ({
@@ -35,7 +36,7 @@ vi.mock('@/services/gitClient', () => ({
   },
 }));
 vi.mock('@/contexts/AppStateContext', () => ({
-  useGitStore: (select: (state: unknown) => unknown) => select(repository),
+  useGitStore: (select: (state: unknown) => unknown) => select({ ...repository, onOpenRepoWorkspace: mocked.openWorkspace }),
   useSettingsStore: (select: (state: unknown) => unknown) => select({ settings: { secretScanBeforePushEnabled: true } }),
   useUIStore: (select: (state: unknown) => unknown) =>
     select({ onOpenSecretScanAllowlist: mocked.openAllowlist, onOpenRemoteConfig: mocked.openConfiguration }),

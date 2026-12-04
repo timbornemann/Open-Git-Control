@@ -11,19 +11,20 @@ const mocked = vi.hoisted(() => ({
   scan: vi.fn(),
   approve: vi.fn(),
   allowlist: vi.fn(),
-  editor: vi.fn(),
-  setTab: vi.fn(),
+  editor: vi.fn((afterNavigation?: () => void) => afterNavigation?.()),
+  openConfig: vi.fn((afterNavigation?: () => void) => afterNavigation?.()),
+  openWorkspace: vi.fn((afterNavigation?: () => void) => afterNavigation?.()),
   refresh: vi.fn(),
 }));
 vi.mock('@/services/hostingClient', () => ({ transferClient: { request: mocked.request } }));
 vi.mock('@/services/gitClient', () => ({ gitClient: { scanPushSecrets: mocked.scan, approveSecretScanPush: mocked.approve, cancelSecretScan: vi.fn() } }));
 vi.mock('@/services/repositorySecretScanAllowlistClient', () => ({ addSecretScanFindingPaths: mocked.allowlist }));
-vi.mock('@/components/repository-security/secretScanAllowlistNavigation', () => ({ requestSecretScanAllowlistEditor: mocked.editor }));
 vi.mock('./useRemoteTransferNotifications', () => ({ useRemoteTransferNotifications: () => vi.fn() }));
 vi.mock('@/contexts/AppStateContext', () => ({
-  useGitStore: (select: (state: unknown) => unknown) => select({ activeRepo: '/repo', currentBranch: 'main', tags: [], triggerRefresh: mocked.refresh }),
+  useGitStore: (select: (state: unknown) => unknown) =>
+    select({ activeRepo: '/repo', currentBranch: 'main', tags: [], triggerRefresh: mocked.refresh, onOpenRepoWorkspace: mocked.openWorkspace }),
   useSettingsStore: (select: (state: unknown) => unknown) => select({ settings: { secretScanBeforePushEnabled: true } }),
-  useUIStore: (select: (state: unknown) => unknown) => select({ setActiveTab: mocked.setTab }),
+  useUIStore: (select: (state: unknown) => unknown) => select({ onOpenRemoteConfig: mocked.openConfig, onOpenSecretScanAllowlist: mocked.editor }),
   useWorkflowStore: (select: (state: unknown) => unknown) => select({ runGitCommand: vi.fn() }),
 }));
 vi.mock('./hostingState', () => ({ useHostingState: (select: (state: unknown) => unknown) => select({ connections: [] }) }));
@@ -62,7 +63,7 @@ async function settle() {
 }
 async function start() {
   await act(async () => {
-    root.render(createElement(RemoteTransferHost, { onOpenConfiguration: vi.fn() }));
+    root.render(createElement(RemoteTransferHost));
     await settle();
   });
   await act(async () => {
@@ -121,7 +122,7 @@ describe('secret findings dialog workflow', () => {
     expect(executed()).toHaveLength(0);
     await click('Cancel and fix');
     expect(container.querySelector('[role="dialog"]')).toBeNull();
-    expect(mocked.setTab).toHaveBeenCalledExactlyOnceWith('repo');
+    expect(mocked.openWorkspace).toHaveBeenCalledExactlyOnceWith(expect.any(Function));
     expect(mocked.approve).not.toHaveBeenCalled();
     expect(mocked.allowlist).not.toHaveBeenCalled();
     expect(executed()).toHaveLength(0);
@@ -148,7 +149,7 @@ describe('secret findings dialog workflow', () => {
   it('opens the allowlist editor without saving an exception or pushing', async () => {
     await start();
     await click('Edit allowlist');
-    expect(mocked.editor).toHaveBeenCalledExactlyOnceWith('/repo');
+    expect(mocked.editor).toHaveBeenCalledExactlyOnceWith(expect.any(Function));
     expect(container.querySelector('[role="dialog"]')).toBeNull();
     expect(mocked.allowlist).not.toHaveBeenCalled();
     expect(executed()).toHaveLength(0);

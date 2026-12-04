@@ -21,8 +21,9 @@ const mocked = vi.hoisted(() => ({
   scan: vi.fn(),
   approve: vi.fn(),
   scanEnabled: false,
-  openConfig: vi.fn(),
-  setTab: vi.fn(),
+  openConfig: vi.fn((afterNavigation?: () => void) => afterNavigation?.()),
+  openAllowlist: vi.fn((afterNavigation?: () => void) => afterNavigation?.()),
+  openWorkspace: vi.fn((afterNavigation?: () => void) => afterNavigation?.()),
   connections: [],
 }));
 vi.mock('@/services/hostingClient', () => ({ transferClient: { request: mocked.request } }));
@@ -36,9 +37,9 @@ vi.mock('@/services/gitClient', async (importOriginal) => ({
   },
 }));
 vi.mock('@/contexts/AppStateContext', () => ({
-  useGitStore: (select: (state: unknown) => unknown) => select(repository),
+  useGitStore: (select: (state: unknown) => unknown) => select({ ...repository, onOpenRepoWorkspace: mocked.openWorkspace }),
   useSettingsStore: (select: (state: unknown) => unknown) => select({ settings: { secretScanBeforePushEnabled: mocked.scanEnabled } }),
-  useUIStore: (select: (state: unknown) => unknown) => select({ setActiveTab: mocked.setTab }),
+  useUIStore: (select: (state: unknown) => unknown) => select({ onOpenRemoteConfig: mocked.openConfig, onOpenSecretScanAllowlist: mocked.openAllowlist }),
   useWorkflowStore: (select: (state: unknown) => unknown) => select({ jobs, runGitCommand: mocked.runGit }),
 }));
 vi.mock('./hostingState', () => ({ useHostingState: (select: (state: unknown) => unknown) => select({ connections: mocked.connections }) }));
@@ -54,12 +55,7 @@ function Harness() {
   return createElement(
     NotificationProvider,
     { value: queue.notifications },
-    createElement(
-      Fragment,
-      null,
-      createElement(RemoteTransferHost, { onOpenConfiguration: mocked.openConfig }),
-      createElement(ActionToastViewport, { toasts: queue.toasts, onDismiss: queue.dismiss }),
-    ),
+    createElement(Fragment, null, createElement(RemoteTransferHost), createElement(ActionToastViewport, { toasts: queue.toasts, onDismiss: queue.dismiss })),
   );
 }
 async function settle() {
@@ -235,11 +231,11 @@ describe('remote transfer host and selection UI', () => {
     await start('pull');
     expect(container.textContent).toContain('Execute once');
   });
-  it('opens configuration without initiating a transfer from its link', async () => {
+  it.each(['/repo', '/repo/'])('opens configuration without initiating a transfer for the active repository at %s', async (repoPath) => {
     await render();
-    await start('push');
+    await start('push', { repoPath });
     await click('Open remote configuration');
-    expect(mocked.openConfig).toHaveBeenCalledWith('/repo');
+    expect(mocked.openConfig).toHaveBeenCalledExactlyOnceWith(expect.any(Function));
     expect(mocked.request.mock.calls.some(([operation]) => operation === 'planPush')).toBe(false);
     expect(container.querySelector('[role="dialog"]')).toBeNull();
   });
@@ -327,7 +323,7 @@ describe('remote transfer host and selection UI', () => {
     await start('pull', { pullMode: 'rebase' });
     await click('Resume pull');
     await click('Open workspace');
-    expect(mocked.setTab).toHaveBeenCalledWith('repo');
+    expect(mocked.openWorkspace).toHaveBeenCalledExactlyOnceWith(expect.any(Function));
     expect(container.querySelector('[role="dialog"]')).toBeNull();
     await click('Resume pull');
     await click('Retry this pull source');
@@ -371,7 +367,7 @@ describe('remote transfer host and selection UI', () => {
     await start('push');
     expect(container.textContent).toContain('Check out a local branch');
     await click('Open workspace');
-    expect(mocked.setTab).toHaveBeenCalledWith('repo');
+    expect(mocked.openWorkspace).toHaveBeenCalledExactlyOnceWith(expect.any(Function));
     expect(mocked.request.mock.calls.some(([operation]) => operation === 'planPush')).toBe(false);
   });
   it('stores the selected profile with its branch targets before executing it', async () => {

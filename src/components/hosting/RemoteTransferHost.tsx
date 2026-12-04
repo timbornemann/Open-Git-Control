@@ -14,6 +14,10 @@ import { useRemoteTransferNotifications } from './useRemoteTransferNotifications
 import './hosting.css';
 import './remoteTransferDialogs.css';
 import { gitWorkflowCommands } from '@/components/layout/workflows/gitWorkflowCommands';
+import { normalizeRepoPathKey } from '@/utils/repoPath';
+
+const isTransferRepository = (path: string, activeRepo: string | null) =>
+  activeRepo !== null && normalizeRepoPathKey(path) === normalizeRepoPathKey(activeRepo);
 
 /** Mounted once regardless of the selected repository subpage. */
 export function RemoteTransferHost() {
@@ -44,7 +48,7 @@ export function RemoteTransferHost() {
       toast: (message, error) => complete.current(message, error),
       t: (key, variables) => environment.current.t(key, variables),
       openConfiguration: (path) => {
-        if (path === environment.current.context.repoPath) environment.current.onOpenConfiguration();
+        if (isTransferRepository(path, environment.current.context.repoPath)) environment.current.onOpenConfiguration();
       },
     });
   const coordinator = coordinatorRef.current;
@@ -73,7 +77,7 @@ export function RemoteTransferHost() {
   const close = () => coordinator.close();
   const navigateFromTransfer = (navigate: (afterNavigation: () => void) => void) => {
     const transfer = state.intent;
-    if (!transfer || transfer.repoPath !== repoPath) return;
+    if (!transfer || !isTransferRepository(transfer.repoPath, repoPath)) return;
     navigate(() => {
       if (useRemoteTransferState.getState().intent === transfer) close();
     });

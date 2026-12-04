@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { I18nProvider, type AppLanguage } from '@/i18n';
-import { act, createElement, Fragment } from 'react';
+import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotificationProvider } from '@/contexts/NotificationContext';
@@ -19,16 +19,18 @@ const mocks = vi.hoisted(() => ({
   scan: vi.fn(),
   refresh: vi.fn(),
   cancel: vi.fn(),
-  open: vi.fn(),
+  openConfig: vi.fn((afterNavigation?: () => void) => afterNavigation?.()),
+  openWorkspace: vi.fn((afterNavigation?: () => void) => afterNavigation?.()),
+  openAllowlist: vi.fn((afterNavigation?: () => void) => afterNavigation?.()),
 }));
 vi.mock('@/services/hostingClient', () => ({ transferClient: { request: mocks.request } }));
 vi.mock('@/services/gitClient', () => ({ gitClient: { scanPushSecrets: mocks.scan, cancelSecretScan: mocks.cancel } }));
 vi.mock('./hostingState', () => ({ useHostingState: (select: (state: unknown) => unknown) => select({ connections: [] }) }));
 vi.mock('@/contexts/AppStateContext', () => ({
   useGitStore: (select: (state: unknown) => unknown) =>
-    select({ activeRepo: mocks.repoPath, currentBranch: 'task/fix', tags: [], triggerRefresh: mocks.refresh }),
+    select({ activeRepo: mocks.repoPath, currentBranch: 'task/fix', tags: [], triggerRefresh: mocks.refresh, onOpenRepoWorkspace: mocks.openWorkspace }),
   useSettingsStore: (select: (state: unknown) => unknown) => select({ settings: { secretScanBeforePushEnabled: false } }),
-  useUIStore: (select: (state: unknown) => unknown) => select({ setActiveTab: vi.fn() }),
+  useUIStore: (select: (state: unknown) => unknown) => select({ onOpenRemoteConfig: mocks.openConfig, onOpenSecretScanAllowlist: mocks.openAllowlist }),
   useWorkflowStore: (select: (state: unknown) => unknown) => select({ jobs: [] }),
 }));
 
@@ -48,11 +50,7 @@ const plan = {
 let queue: ReturnType<typeof useToastQueue>;
 function Harness() {
   queue = useToastQueue();
-  return createElement(
-    NotificationProvider,
-    { value: queue.notifications },
-    createElement(Fragment, null, createElement(RemoteTransferHost, { onOpenConfiguration: mocks.open })),
-  );
+  return createElement(NotificationProvider, { value: queue.notifications }, createElement(RemoteTransferHost));
 }
 
 describe('publishing planner branches through the transfer host', () => {
