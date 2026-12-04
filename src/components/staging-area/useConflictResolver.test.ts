@@ -150,6 +150,7 @@ describe('useConflictResolver persistence safety', () => {
 
     expect(readRepoFile).toHaveBeenCalledTimes(readsBeforeNavigation);
     expect(harness.getCurrent().conflictEditor?.filePath).toBe(firstPath);
+    expect(harness.getConfirmDialog()?.contextItems?.map((item) => item.value)).toEqual([firstPath, secondPath]);
     expect(harness.getConfirmDialog()?.onSecondaryAction).toBeTypeOf('function');
 
     await act(async () => {

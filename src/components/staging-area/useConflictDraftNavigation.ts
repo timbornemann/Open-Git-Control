@@ -41,10 +41,12 @@ export function useConflictDraftNavigation(
       cancel?.();
       return;
     }
+    const contextItems = [{ label: t('ui.useConflictResolver.currentFile'), value: editor.filePath }];
+    if (target.kind === 'file' && target.path !== editor.filePath) contextItems.push({ label: t('ui.useConflictResolver.targetFile'), value: target.path });
     setConfirmDialog(
       editorDraftNavigationDialog({
         t,
-        contextItems: [{ label: t('ui.useConflictResolver.currentFile'), value: editor.filePath }],
+        contextItems,
         isCurrent: isCurrentRequest ?? (() => true),
         save: () => saveLatestDraft.current(),
         discard,
