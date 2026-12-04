@@ -152,7 +152,7 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
         isRepositoryPublicationView ||
         !showInspectorPane
           ? { minWidth: 0 }
-          : { flex: `0 0 ${primaryPaneBasis}`, minWidth: `${PRIMARY_PANE_MIN_WIDTH}px` }
+          : { flex: `0 1 ${primaryPaneBasis}`, minWidth: `${PRIMARY_PANE_MIN_WIDTH}px` }
       }
     >
       {commitEditor.dialog}

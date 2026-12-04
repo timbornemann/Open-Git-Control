@@ -99,7 +99,7 @@ describe('layout preferences', () => {
 
     expect(hook.current.sidebar.sidebarWidth).toBe(420);
     expect(hook.current.sidebar.isSidebarCollapsed).toBe(true);
-    expect(hook.current.panes.primaryPaneBasis).toBe('42.00%');
+    expect(hook.current.panes.primaryPaneBasis).toBe('calc(100% - 418px)');
     expect(hook.current.inspector.isInspectorPaneVisible).toBe(false);
 
     act(() => hook.current.sidebar.resetLayout());
@@ -112,6 +112,13 @@ describe('layout preferences', () => {
     expect(window.localStorage.getItem('open-git-control.sidebar-manually-collapsed')).toBeNull();
     expect(window.localStorage.getItem('open-git-control.inspector-manually-collapsed')).toBeNull();
 
+    hook.unmount();
+  });
+
+  it('uses the saved percentage when no inspector width has been chosen', () => {
+    window.localStorage.setItem('open-git-control.content-pane-ratio', '0.42');
+    const hook = renderLayoutHooks();
+    expect(hook.current.panes.primaryPaneBasis).toBe('42.00%');
     hook.unmount();
   });
 
@@ -130,12 +137,14 @@ describe('layout preferences', () => {
       window.dispatchEvent(move);
     });
 
-    expect(hook.current.panes.primaryPaneBasis).toBe('60.00%');
+    expect(hook.current.panes.primaryPaneBasis).toBe('calc(100% - 400px)');
+    expect(window.localStorage.getItem('open-git-control.content-pane-ratio')).toBeNull();
     expect(window.localStorage.getItem('open-git-control.inspector-pane-width')).toBeNull();
 
     act(() => window.dispatchEvent(new window.Event('pointerup')));
 
     expect(window.localStorage.getItem('open-git-control.inspector-pane-width')).toBe('392');
+    expect(window.localStorage.getItem('open-git-control.content-pane-ratio')).toBe('0.6');
     hook.unmount();
   });
 
@@ -163,6 +172,34 @@ describe('layout preferences', () => {
 
     act(() => frameCallback?.(0));
     expect(hook.current.sidebar.sidebarWidth).toBe(500);
+    hook.unmount();
+  });
+
+  it('keeps the preferred sidebar width through a window resize and begins dragging at its visible edge', () => {
+    window.localStorage.setItem('open-git-control.sidebar-width', '500');
+    let renders = 0;
+    const hook = renderHook(() => {
+      renders++;
+      return useResizableSidebar();
+    });
+    const writes = vi.spyOn(Object.getPrototypeOf(window.localStorage), 'setItem');
+    const initialRenders = renders;
+    for (let width = 1100; width >= 1000; width -= 2) {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      act(() => window.dispatchEvent(new window.Event('resize')));
+    }
+    expect(renders).toBe(initialRenders);
+    expect(writes).not.toHaveBeenCalled();
+    expect(hook.current.sidebarWidth).toBe(500);
+    act(() => {
+      hook.current.handleSidebarResizeStart({ preventDefault: vi.fn(), clientX: 384 } as any);
+      const move = new window.MouseEvent('pointermove', { clientX: 374 });
+      window.dispatchEvent(move);
+    });
+    expect(hook.current.sidebarWidth).toBe(374);
+    expect(writes).not.toHaveBeenCalled();
+    act(() => window.dispatchEvent(new window.Event('pointerup')));
+    expect(window.localStorage.getItem('open-git-control.sidebar-width')).toBe('374');
     hook.unmount();
   });
 
@@ -194,11 +231,11 @@ describe('layout preferences', () => {
     expect(hook.current.panes.primaryPaneBasis).toBe('70.00%');
 
     act(() => frameCallback?.(0));
-    expect(hook.current.panes.primaryPaneBasis).toBe('60.00%');
+    expect(hook.current.panes.primaryPaneBasis).toBe('calc(100% - 400px)');
     hook.unmount();
   });
 
-  it('clamps the initial pane split from ResizeObserver without forcing a bounding-box read', () => {
+  it('keeps the preferred inspector width without rerendering MainView or writing preferences during a window resize', () => {
     let resizeCallback: ResizeObserverCallback | undefined;
     let observedElement: Element | undefined;
     vi.stubGlobal(
@@ -217,17 +254,27 @@ describe('layout preferences', () => {
     const boundingRect = vi.spyOn(window.HTMLElement.prototype, 'getBoundingClientRect');
     let panes: ReturnType<typeof useMainViewPaneResizer> | null = null;
     const root = createRoot(document.createElement('div'));
+    let renders = 0;
     const Harness = () => {
+      renders++;
       panes = useMainViewPaneResizer();
       return createElement('div', { ref: panes.contentAreaRef });
     };
 
     act(() => root.render(createElement(Harness)));
     expect(boundingRect).not.toHaveBeenCalled();
-    act(() => {
-      resizeCallback?.([{ target: observedElement!, contentRect: { width: 1000 } } as ResizeObserverEntry], {} as ResizeObserver);
-    });
-    expect(panes!.primaryPaneBasis).toBe('59.20%');
+    const initialRenders = renders;
+    const save = vi.spyOn(Object.getPrototypeOf(window.localStorage), 'setItem');
+    for (let width = 1000; width < 1044; width++) {
+      act(() => {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+        window.dispatchEvent(new window.Event('resize'));
+        resizeCallback?.([{ target: observedElement!, contentRect: { width } } as ResizeObserverEntry], {} as ResizeObserver);
+      });
+    }
+    expect({ renders: renders - initialRenders, writes: save.mock.calls.length }).toEqual({ renders: 0, writes: 0 });
+    expect(panes!.primaryPaneBasis).toBe('calc(100% - 408px)');
+    expect(boundingRect).not.toHaveBeenCalled();
     act(() => root.unmount());
   });
 });

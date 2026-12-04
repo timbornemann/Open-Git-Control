@@ -7,15 +7,6 @@ export const INSPECTOR_PANE_MIN_WIDTH = 280;
 const CONTENT_RESIZER_WIDTH = 8;
 const MAIN_CONTENT_MIN_WIDTH = PRIMARY_PANE_MIN_WIDTH + INSPECTOR_PANE_MIN_WIDTH + CONTENT_RESIZER_WIDTH;
 
-const clampPrimaryPaneRatio = (ratio: number, containerWidth: number): number => {
-  const effectiveWidth = Math.max(containerWidth, MAIN_CONTENT_MIN_WIDTH);
-  const minRatio = PRIMARY_PANE_MIN_WIDTH / effectiveWidth;
-  const maxRatio = (effectiveWidth - INSPECTOR_PANE_MIN_WIDTH - CONTENT_RESIZER_WIDTH) / effectiveWidth;
-  const lower = Math.min(minRatio, maxRatio);
-  const upper = Math.max(minRatio, maxRatio);
-  return Math.min(upper, Math.max(lower, ratio));
-};
-
 export const useMainViewPaneResizer = () => {
   const [primaryPaneRatio, setPrimaryPaneRatio] = useState(() => {
     const storedRatioRaw = window.localStorage.getItem(CONTENT_PANE_RATIO_STORAGE_KEY);
@@ -31,11 +22,12 @@ export const useMainViewPaneResizer = () => {
   const contentAreaRef = useRef<HTMLDivElement | null>(null);
   const contentResizeActiveRef = useRef(false);
   const contentResizeRectRef = useRef<{ left: number; width: number } | null>(null);
-  const preferredInspectorWidthRef = useRef<number | null>(preferredInspectorWidth);
   const pendingResizeRef = useRef<{ ratio: number; inspectorWidth: number } | null>(null);
   const resizeFrameRef = useRef<number | null>(null);
 
-  const primaryPaneBasis = `${(primaryPaneRatio * 100).toFixed(2)}%`;
+  // Flexbox keeps the chosen inspector width as the window changes size.
+  const primaryPaneBasis =
+    preferredInspectorWidth === null ? `${(primaryPaneRatio * 100).toFixed(2)}%` : `calc(100% - ${preferredInspectorWidth + CONTENT_RESIZER_WIDTH}px)`;
 
   const handleContentResizeStart = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -50,7 +42,6 @@ export const useMainViewPaneResizer = () => {
   useEffect(() => {
     const handleLayoutReset = () => {
       contentResizeActiveRef.current = false;
-      preferredInspectorWidthRef.current = null;
       pendingResizeRef.current = null;
       if (resizeFrameRef.current !== null) {
         window.cancelAnimationFrame(resizeFrameRef.current);
@@ -71,11 +62,8 @@ export const useMainViewPaneResizer = () => {
     const applyPendingResize = () => {
       resizeFrameRef.current = null;
       const pending = pendingResizeRef.current;
-      pendingResizeRef.current = null;
       if (!pending) return;
-
-      preferredInspectorWidthRef.current = pending.inspectorWidth;
-      setPrimaryPaneRatio((previous) => (Math.abs(previous - pending.ratio) < 0.000_001 ? previous : pending.ratio));
+      setPreferredInspectorWidth(pending.inspectorWidth);
     };
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -88,11 +76,10 @@ export const useMainViewPaneResizer = () => {
       const maxPrimaryPx = Math.max(minPrimaryPx, rect.width - INSPECTOR_PANE_MIN_WIDTH - CONTENT_RESIZER_WIDTH);
       const rawPrimaryPx = event.clientX - rect.left;
       const clampedPrimaryPx = Math.min(maxPrimaryPx, Math.max(minPrimaryPx, rawPrimaryPx));
-      const nextRatio = clampedPrimaryPx / rect.width;
+      const nextRatio = clampedPrimaryPx / Math.max(rect.width, MAIN_CONTENT_MIN_WIDTH);
       const nextInspectorWidth = Math.max(INSPECTOR_PANE_MIN_WIDTH, Math.round(rect.width - clampedPrimaryPx - CONTENT_RESIZER_WIDTH));
 
-      const clampedRatio = clampPrimaryPaneRatio(nextRatio, rect.width);
-      pendingResizeRef.current = { ratio: clampedRatio, inspectorWidth: nextInspectorWidth };
+      pendingResizeRef.current = { ratio: nextRatio, inspectorWidth: nextInspectorWidth };
       if (resizeFrameRef.current !== null) return;
 
       // The graph lives in this pane. Pointer events can arrive much faster
@@ -113,9 +100,11 @@ export const useMainViewPaneResizer = () => {
         resizeFrameRef.current = null;
       }
       applyPendingResize();
-      const nextPreferredInspectorWidth = preferredInspectorWidthRef.current;
-      if (nextPreferredInspectorWidth !== null) {
-        setPreferredInspectorWidth((previous) => (previous === nextPreferredInspectorWidth ? previous : nextPreferredInspectorWidth));
+      const split = pendingResizeRef.current;
+      if (split) {
+        window.localStorage.setItem(CONTENT_PANE_RATIO_STORAGE_KEY, String(split.ratio));
+        window.localStorage.setItem(INSPECTOR_PANE_WIDTH_STORAGE_KEY, String(split.inspectorWidth));
+        pendingResizeRef.current = null;
       }
       setIsContentResizing(false);
       document.body.style.cursor = '';
@@ -139,49 +128,6 @@ export const useMainViewPaneResizer = () => {
       document.body.style.userSelect = '';
     };
   }, []);
-
-  useEffect(() => {
-    window.localStorage.setItem(CONTENT_PANE_RATIO_STORAGE_KEY, String(primaryPaneRatio));
-  }, [primaryPaneRatio]);
-
-  useEffect(() => {
-    if (!Number.isFinite(preferredInspectorWidth ?? NaN) || preferredInspectorWidth === null) return;
-    window.localStorage.setItem(INSPECTOR_PANE_WIDTH_STORAGE_KEY, String(preferredInspectorWidth));
-  }, [preferredInspectorWidth]);
-
-  useEffect(() => {
-    const clampToCurrentWidth = (containerWidth: number) => {
-      if (containerWidth <= 0) return;
-      setPrimaryPaneRatio((previous) => {
-        if (Number.isFinite(preferredInspectorWidth ?? NaN) && preferredInspectorWidth !== null) {
-          const desiredPrimaryPx = containerWidth - preferredInspectorWidth - CONTENT_RESIZER_WIDTH;
-          const desiredRatio = desiredPrimaryPx / containerWidth;
-          const clamped = clampPrimaryPaneRatio(desiredRatio, containerWidth);
-          return Math.abs(previous - clamped) < 0.000_001 ? previous : clamped;
-        }
-        const clamped = clampPrimaryPaneRatio(previous, containerWidth);
-        return Math.abs(previous - clamped) < 0.000_001 ? previous : clamped;
-      });
-    };
-
-    const contentArea = contentAreaRef.current;
-    if (!contentArea) return;
-    if (typeof ResizeObserver !== 'undefined') {
-      const observer = new ResizeObserver((entries) => {
-        const entry = entries.find((candidate) => candidate.target === contentArea);
-        if (entry) clampToCurrentWidth(entry.contentRect.width);
-      });
-      observer.observe(contentArea);
-      return () => observer.disconnect();
-    }
-
-    if (typeof window.requestAnimationFrame === 'function') {
-      const frameId = window.requestAnimationFrame(() => clampToCurrentWidth(contentArea.getBoundingClientRect().width));
-      return () => window.cancelAnimationFrame(frameId);
-    }
-    const timeoutId = window.setTimeout(() => clampToCurrentWidth(contentArea.getBoundingClientRect().width), 0);
-    return () => window.clearTimeout(timeoutId);
-  }, [preferredInspectorWidth]);
 
   return {
     primaryPaneBasis,

@@ -28,30 +28,22 @@ const readInitialSidebarWidth = (): number => {
   const storedWidthRaw = window.localStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY);
   const storedWidthValue = storedWidthRaw === null ? Number.NaN : Number(storedWidthRaw);
   const width = Number.isFinite(storedWidthValue) && storedWidthValue > 0 ? Math.round(storedWidthValue) : SIDEBAR_DEFAULT_WIDTH;
-  return clampSidebarWidthForViewport(width, window.innerWidth);
+  return Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, width));
 };
 
 export const useResizableSidebar = () => {
   const [sidebarWidth, setSidebarWidth] = useState(readInitialSidebarWidth);
-  const sidebarManuallyCollapsedRef = useRef(window.localStorage.getItem(SIDEBAR_MANUAL_COLLAPSED_STORAGE_KEY) === 'true');
+  const sidebarManuallyCollapsedRef = useRef<boolean | null>(null);
+  if (sidebarManuallyCollapsedRef.current === null) {
+    sidebarManuallyCollapsedRef.current = window.localStorage.getItem(SIDEBAR_MANUAL_COLLAPSED_STORAGE_KEY) === 'true';
+  }
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
-    return window.innerWidth <= COMPACT_LAYOUT_MAX_WIDTH || sidebarManuallyCollapsedRef.current;
+    return window.innerWidth <= COMPACT_LAYOUT_MAX_WIDTH || sidebarManuallyCollapsedRef.current === true;
   });
   const [isSidebarResizing, setIsSidebarResizing] = useState(false);
   const sidebarResizeStateRef = useRef<{ startX: number; startWidth: number } | null>(null);
   const pendingSidebarWidthRef = useRef<number | null>(null);
   const resizeFrameRef = useRef<number | null>(null);
-
-  const getSidebarMaxWidth = useCallback(() => {
-    return getSidebarMaxWidthForViewport(window.innerWidth);
-  }, []);
-
-  const clampSidebarWidth = useCallback(
-    (width: number) => {
-      return Math.max(SIDEBAR_MIN_WIDTH, Math.min(getSidebarMaxWidth(), width));
-    },
-    [getSidebarMaxWidth],
-  );
 
   const resetLayout = useCallback(() => {
     resetStoredLayoutPreferences();
@@ -60,13 +52,13 @@ export const useResizableSidebar = () => {
   useEffect(() => {
     const handleLayoutReset = () => {
       sidebarManuallyCollapsedRef.current = false;
-      setSidebarWidth(clampSidebarWidth(SIDEBAR_DEFAULT_WIDTH));
+      setSidebarWidth(SIDEBAR_DEFAULT_WIDTH);
       setIsSidebarCollapsed(window.innerWidth <= COMPACT_LAYOUT_MAX_WIDTH);
     };
 
     window.addEventListener(APPLICATION_LAYOUT_RESET_EVENT, handleLayoutReset);
     return () => window.removeEventListener(APPLICATION_LAYOUT_RESET_EVENT, handleLayoutReset);
-  }, [clampSidebarWidth]);
+  }, []);
 
   const handleToggleSidebar = useCallback(() => {
     setIsSidebarCollapsed((previous) => {
@@ -80,7 +72,7 @@ export const useResizableSidebar = () => {
   const handleSidebarResizeStart = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
       event.preventDefault();
-      sidebarResizeStateRef.current = { startX: event.clientX, startWidth: sidebarWidth };
+      sidebarResizeStateRef.current = { startX: event.clientX, startWidth: clampSidebarWidthForViewport(sidebarWidth, window.innerWidth) };
       setIsSidebarResizing(true);
       document.body.style.cursor = 'col-resize';
       document.body.style.userSelect = 'none';
@@ -103,7 +95,7 @@ export const useResizableSidebar = () => {
 
       const delta = event.clientX - dragState.startX;
       const nextWidth = Math.round(dragState.startWidth + delta);
-      const clampedWidth = Math.max(SIDEBAR_MIN_WIDTH, Math.min(getSidebarMaxWidth(), nextWidth));
+      const clampedWidth = clampSidebarWidthForViewport(nextWidth, window.innerWidth);
       pendingSidebarWidthRef.current = clampedWidth;
       if (resizeFrameRef.current !== null) return;
 
@@ -146,33 +138,22 @@ export const useResizableSidebar = () => {
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
     };
-  }, [getSidebarMaxWidth]);
+  }, []);
 
   useEffect(() => {
-    window.localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, String(sidebarWidth));
-  }, [sidebarWidth]);
+    if (!isSidebarResizing) window.localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, String(sidebarWidth));
+  }, [isSidebarResizing, sidebarWidth]);
 
   useEffect(() => {
     const compactViewport = window.matchMedia(`(max-width: ${COMPACT_LAYOUT_MAX_WIDTH}px)`);
     const syncSidebarWithViewport = (event: MediaQueryListEvent | MediaQueryList) => {
-      setIsSidebarCollapsed(event.matches || sidebarManuallyCollapsedRef.current);
+      setIsSidebarCollapsed(event.matches || sidebarManuallyCollapsedRef.current === true);
     };
 
     syncSidebarWithViewport(compactViewport);
     compactViewport.addEventListener('change', syncSidebarWithViewport);
     return () => compactViewport.removeEventListener('change', syncSidebarWithViewport);
   }, []);
-
-  useEffect(() => {
-    const clampToViewport = () => {
-      const maxWidth = getSidebarMaxWidth();
-      setSidebarWidth((previous) => Math.max(SIDEBAR_MIN_WIDTH, Math.min(previous, maxWidth)));
-    };
-
-    clampToViewport();
-    window.addEventListener('resize', clampToViewport);
-    return () => window.removeEventListener('resize', clampToViewport);
-  }, [getSidebarMaxWidth]);
 
   return {
     sidebarWidth,

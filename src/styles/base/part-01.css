@@ -320,7 +320,7 @@ pre {
 .sidebar {
   width: var(--sidebar-width);
   min-width: 0;
-  max-width: 65vw;
+  max-width: calc(100vw - var(--main-view-min-width) - var(--pane-resizer-width));
   flex-shrink: 0;
   background-color: var(--bg-dark);
   border-right: 1px solid var(--border-color);
