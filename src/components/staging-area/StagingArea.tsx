@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useAppToastSetter } from '@/hooks/useAppToast';
 import { useI18n } from '@/i18n';
 import { useSettingsContext, useUIContext } from '@/contexts/AppStateContext';
@@ -54,10 +54,21 @@ const sharedWorkingTreeMatchesRepository = ({
 const canStageAllChanges = (status: GitStatusWithConflicts, isBareRepository: boolean, isStagingDisabled: boolean): boolean =>
   !isBareRepository && !isStagingDisabled && status.unstaged.length + status.untracked.length > 0;
 
-const sharedDetailInputs = (shared: boolean, snapshot: StagingAreaProps['workingTreeSnapshot'], raw?: string) => ({
-  externalStatusRaw: shared ? (raw ?? snapshot?.statusRaw) : undefined,
-  externalSnapshotId: shared ? (snapshot?.snapshotId ?? null) : undefined,
-});
+function sharedWorkingTreeInputs(props: StagingAreaProps) {
+  const matches = sharedWorkingTreeMatchesRepository(props);
+  const snapshot = matches ? props.workingTreeSnapshot : null;
+  const isBareRepository = Boolean(snapshot?.isBare);
+  if (!props.onRefreshWorkingTree) return { isBareRepository };
+  return {
+    isBareRepository,
+    externalRepoPath: matches ? props.repoPath : null,
+    externalStatus: matches ? (props.workingTreeStatus ?? null) : null,
+    externalStats: matches ? (props.workingTreeStats ?? null) : null,
+    externalStatusRaw: props.workingTreeStatusRaw ?? snapshot?.statusRaw,
+    externalSnapshotId: snapshot?.snapshotId ?? null,
+    externalRefresh: props.onRefreshWorkingTree,
+  };
+}
 
 function StagingEmptyState({
   status,
@@ -89,25 +100,21 @@ function StagingEmptyState({
   );
 }
 
-export const StagingArea: React.FC<StagingAreaProps> = ({
-  repoPath,
-  onRepoChanged,
-  onCommitsCreated,
-  onOpenDiff,
-  onSelectFileInspect,
-  selectedFile,
-  onOpenConflictResolver,
-  onCloseConflictResolver,
-  viewMode = 'default',
-  initialConflictPath = null,
-  settings,
-  workingTreeRepoPath,
-  workingTreeSnapshot,
-  workingTreeStatus,
-  workingTreeStats,
-  workingTreeStatusRaw,
-  onRefreshWorkingTree,
-}) => {
+export const StagingArea: React.FC<StagingAreaProps> = (props) => {
+  const {
+    repoPath,
+    onRepoChanged,
+    onCommitsCreated,
+    onOpenDiff,
+    onSelectFileInspect,
+    selectedFile,
+    onOpenConflictResolver,
+    onCloseConflictResolver,
+    headProblemNotice,
+    viewMode = 'default',
+    initialConflictPath = null,
+    settings,
+  } = props;
   const { t } = useI18n();
   const { setConfirmDialog, setInputDialog } = useUIContext();
   const { onUpdateSettings } = useSettingsContext();
@@ -119,10 +126,7 @@ export const StagingArea: React.FC<StagingAreaProps> = ({
     setStashRefreshTrigger((value) => value + 1);
   }, []);
 
-  const hasSharedWorkingTree = onRefreshWorkingTree !== undefined;
-  const sharedWorkingTreeMatchesRepo = sharedWorkingTreeMatchesRepository({ repoPath, workingTreeRepoPath, workingTreeSnapshot, workingTreeStatus });
-  const sharedStatus = sharedWorkingTreeMatchesRepo ? (workingTreeStatus ?? null) : null;
-  const sharedSnapshot = sharedWorkingTreeMatchesRepo ? (workingTreeSnapshot ?? null) : null;
+  const { isBareRepository, ...sharedInputs } = sharedWorkingTreeInputs(props);
 
   const baseFileOps = useFileOperations({
     repoPath,
@@ -132,11 +136,7 @@ export const StagingArea: React.FC<StagingAreaProps> = ({
     onRepoChanged,
     onStashChanged: triggerStashRefresh,
     onOpenDiff,
-    externalRepoPath: hasSharedWorkingTree ? (sharedWorkingTreeMatchesRepo ? repoPath : null) : undefined,
-    externalStatus: hasSharedWorkingTree ? sharedStatus : undefined,
-    ...sharedDetailInputs(hasSharedWorkingTree, sharedSnapshot, workingTreeStatusRaw),
-    externalStats: hasSharedWorkingTree ? (sharedWorkingTreeMatchesRepo ? (workingTreeStats ?? null) : null) : undefined,
-    externalRefresh: onRefreshWorkingTree,
+    ...sharedInputs,
   });
   const untrack = useUntrackFiles({
     repoPath,
@@ -171,7 +171,7 @@ export const StagingArea: React.FC<StagingAreaProps> = ({
 
   const conflicts = useConflictResolver({
     repoPath,
-    status: fileOps.status,
+    status: headProblemNotice ? null : fileOps.status,
     setToast,
     setConfirmDialog,
     git: fileOps.git,
@@ -180,6 +180,7 @@ export const StagingArea: React.FC<StagingAreaProps> = ({
     initialConflictPath,
     isConflictOnly,
     onOpenConflictResolver,
+    onCloseConflictResolver,
   });
 
   const aiCommitMessageStyleLabel = useMemo(() => {
@@ -194,14 +195,11 @@ export const StagingArea: React.FC<StagingAreaProps> = ({
 
   const { visibleFiles } = fileOps;
 
-  useEffect(() => {
-    if (!isConflictOnly || !fileOps.status) return;
-    if (fileOps.status.conflicts.length > 0) return;
-    onCloseConflictResolver?.();
-  }, [fileOps.status, isConflictOnly, onCloseConflictResolver]);
-
+  const keepConflictDraft = isConflictOnly && (conflicts.isConflictEditorDirty || conflicts.conflictEditor?.isSaving);
   if (!repoPath) return null;
-  if (!fileOps.status) {
+  if (headProblemNotice && !keepConflictDraft) return headProblemNotice;
+  const status = fileOps.status ?? (keepConflictDraft ? visibleFiles : null);
+  if (!status) {
     return (
       <>
         <div style={{ color: 'var(--text-secondary)', padding: '16px' }}>{t('generated.components.staging_area.stagingarea.loading_status_bff97099')}</div>
@@ -210,8 +208,6 @@ export const StagingArea: React.FC<StagingAreaProps> = ({
     );
   }
 
-  const status = fileOps.status;
-  const isBareRepository = Boolean(sharedSnapshot?.isBare);
   const hasOpenConflicts = status.conflicts.length > 0;
   // Generating text from notes does not change the Git index. Only the commit
   // fields need to wait for that result; staging can continue independently.

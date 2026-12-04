@@ -5,6 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { gitClient } from '@/services/gitClient';
 import type { ConfirmDialogState, GitStatusWithConflicts } from './types';
 import { useConflictResolver } from './useConflictResolver';
+import {
+  confirmWorkingDirectoryNavigation,
+  requestWorkingDirectoryNavigation,
+  resetWorkingDirectoryNavigationGuardForTests,
+} from '@/components/working-directory/workingDirectoryNavigationGuard';
 
 const repoPath = 'C:\\repos\\conflicted';
 const firstPath = 'src/first.txt';
@@ -61,6 +66,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  resetWorkingDirectoryNavigationGuardForTests();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -144,13 +150,52 @@ describe('useConflictResolver persistence safety', () => {
 
     expect(readRepoFile).toHaveBeenCalledTimes(readsBeforeNavigation);
     expect(harness.getCurrent().conflictEditor?.filePath).toBe(firstPath);
-    expect(harness.getConfirmDialog()).toMatchObject({ irreversible: true });
+    expect(harness.getConfirmDialog()?.onSecondaryAction).toBeTypeOf('function');
 
     await act(async () => {
       await harness.getConfirmDialog()!.onConfirm?.();
     });
     expect(readRepoFile).toHaveBeenCalledTimes(readsBeforeNavigation + 1);
     expect(harness.getCurrent().conflictEditor?.filePath).toBe(secondPath);
+    act(() => harness.root.unmount());
+  });
+
+  it('keeps the active conflict draft on cancel or write failure and saves without staging before leaving', async () => {
+    vi.spyOn(gitClient, 'readRepoFile').mockResolvedValue({ success: true, data: conflictContent });
+    const write = vi.spyOn(gitClient, 'writeRepoFile').mockResolvedValueOnce({ success: false }).mockResolvedValue({ success: true });
+    const harness = renderConflictResolver();
+    await act(async () => {
+      await harness.getCurrent().openConflictEditor(firstPath);
+    });
+    act(() => harness.getCurrent().onConflictEditorContentChange(firstPath, 'manual draft'));
+
+    const target = { kind: 'view' as const, label: 'remoteConfig' };
+    const cancelled = confirmWorkingDirectoryNavigation(target);
+    await harness.getConfirmDialog()!.onCancel?.();
+    expect(await cancelled).toBe(false);
+    expect(harness.getCurrent().conflictEditor?.content).toBe('manual draft');
+    expect(write).not.toHaveBeenCalled();
+
+    const failed = confirmWorkingDirectoryNavigation(target);
+    await act(async () => {
+      await harness.getConfirmDialog()!.onSecondaryAction?.();
+    });
+    expect(await failed).toBe(false);
+    expect(harness.getCurrent().isConflictEditorDirty).toBe(true);
+
+    const navigate = vi.fn();
+    requestWorkingDirectoryNavigation(target, navigate);
+    const dialog = harness.getConfirmDialog()!;
+    await act(async () => {
+      await dialog.onSecondaryAction?.();
+    });
+    await act(async () => {
+      await dialog.onSecondaryAction?.();
+    });
+    expect(write).toHaveBeenCalledTimes(2);
+    expect(write).toHaveBeenLastCalledWith(firstPath, 'manual draft', repoPath);
+    expect(gitClient.runGitCommandForRepo).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledTimes(1);
     act(() => harness.root.unmount());
   });
 });

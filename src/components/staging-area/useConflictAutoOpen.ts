@@ -10,6 +10,7 @@ type Params = {
   initialConflictPath?: string | null;
   isConflictOnly: boolean;
   onOpenConflictResolver?: (filePath: string) => void;
+  onCloseConflictResolver?: () => void;
 };
 
 export const useConflictAutoOpen = ({
@@ -21,16 +22,19 @@ export const useConflictAutoOpen = ({
   initialConflictPath,
   isConflictOnly,
   onOpenConflictResolver,
+  onCloseConflictResolver,
 }: Params) => {
   const autoOpenedConflictPathRef = useRef<string | null>(null);
   const appliedInitialConflictPathRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (onOpenConflictResolver && !isConflictOnly) return;
+    if (conflictEditor && (conflictEditor.isSaving || conflictEditor.content !== conflictEditor.originalContent)) return;
     if (!status || status.conflicts.length === 0) {
       autoOpenedConflictPathRef.current = null;
       setConflictEditor(null);
       setSelectedConflictBlockIndex(0);
+      if (status && isConflictOnly) onCloseConflictResolver?.();
       return;
     }
     const activePath = conflictEditor?.filePath || null;
@@ -44,7 +48,16 @@ export const useConflictAutoOpen = ({
     if (!activePath && autoOpenedConflictPathRef.current === nextPath) return;
     autoOpenedConflictPathRef.current = nextPath;
     void openConflictEditor(nextPath);
-  }, [status, conflictEditor, openConflictEditor, onOpenConflictResolver, isConflictOnly, setConflictEditor, setSelectedConflictBlockIndex]);
+  }, [
+    status,
+    conflictEditor,
+    openConflictEditor,
+    onOpenConflictResolver,
+    onCloseConflictResolver,
+    isConflictOnly,
+    setConflictEditor,
+    setSelectedConflictBlockIndex,
+  ]);
 
   useEffect(() => {
     if (!isConflictOnly) {

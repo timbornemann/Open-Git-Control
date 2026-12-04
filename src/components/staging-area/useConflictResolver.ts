@@ -18,6 +18,8 @@ import type { ConfirmDialogState, ConflictEditorState, ConflictResolutionChoice,
 import { useConflictAutoOpen } from './useConflictAutoOpen';
 import { useConflictBlockCounts } from './useConflictBlockCounts';
 import { useConflictNavigation } from './useConflictNavigation';
+import { useConflictDraftNavigation } from './useConflictDraftNavigation';
+import { requestWorkingDirectoryNavigation } from '@/components/working-directory/workingDirectoryNavigationGuard';
 import { useSequencerOperation } from './useSequencerOperation';
 import { buildCherryPickAbortDialog, buildMergeAbortDialog, buildRebaseAbortDialog } from './conflictAbortDialogs';
 
@@ -32,6 +34,7 @@ type Params = {
   initialConflictPath?: string | null;
   isConflictOnly: boolean;
   onOpenConflictResolver?: (filePath: string) => void;
+  onCloseConflictResolver?: () => void;
 };
 
 export const useConflictResolver = ({
@@ -45,6 +48,7 @@ export const useConflictResolver = ({
   initialConflictPath,
   isConflictOnly,
   onOpenConflictResolver,
+  onCloseConflictResolver,
 }: Params) => {
   const { t } = useI18n();
   const [conflictEditor, setConflictEditor] = useState<ConflictEditorState | null>(null);
@@ -73,7 +77,7 @@ export const useConflictResolver = ({
   }, [repoPath]);
 
   useEffect(() => {
-    if ((status?.conflicts || []).length === 0) {
+    if (!conflictEditorRef.current && (status?.conflicts || []).length === 0) {
       editorRequestRef.current += 1;
       editorSessionRef.current += 1;
     }
@@ -112,36 +116,20 @@ export const useConflictResolver = ({
   );
 
   const openConflictEditor = useCallback(
-    async (filePath: string, initialBlockIndex = 0) => {
-      if (conflictEditor && conflictEditor.filePath !== filePath && conflictEditor.content !== conflictEditor.originalContent) {
-        const sourcePath = conflictEditor.filePath;
-        const repoGeneration = repoGenerationRef.current;
-        setConfirmDialog({
-          variant: 'confirm',
-          title: t('ui.useConflictResolver.discardUnsavedConflictResolution'),
-          message: t('ui.useConflictResolver.theVisibleConflictDraftHasNotBeen'),
-          contextItems: [
-            { label: t('ui.useConflictResolver.currentFile'), value: sourcePath },
-            { label: t('ui.useConflictResolver.targetFile'), value: filePath },
-          ],
-          irreversible: true,
-          consequences: t('ui.useConflictResolver.unsavedEditorChangesWillBeDiscarded'),
-          confirmLabel: t('ui.useConflictResolver.discardDraft'),
-          onConfirm: async () => {
-            if (repoGenerationRef.current !== repoGeneration || conflictEditorRef.current?.filePath !== sourcePath) return;
-            await loadConflictEditor(filePath, initialBlockIndex);
-          },
-        });
+    async (filePath: string, initialBlockIndex = 0, reload = false) => {
+      if (conflictEditor?.filePath === filePath && !reload) return;
+      if (conflictEditor && (conflictEditor.isSaving || conflictEditor.content !== conflictEditor.originalContent)) {
+        requestWorkingDirectoryNavigation({ kind: 'file', path: filePath }, () => void loadConflictEditor(filePath, initialBlockIndex));
         return;
       }
       await loadConflictEditor(filePath, initialBlockIndex);
     },
-    [conflictEditor, loadConflictEditor, setConfirmDialog, t],
+    [conflictEditor, loadConflictEditor],
   );
 
   const reloadActiveConflictEditor = useCallback(async () => {
     if (!conflictEditor) return;
-    await openConflictEditor(conflictEditor.filePath);
+    await openConflictEditor(conflictEditor.filePath, 0, true);
   }, [conflictEditor, openConflictEditor]);
 
   const conflictBlocks = useMemo(() => {
@@ -177,6 +165,7 @@ export const useConflictResolver = ({
     initialConflictPath,
     isConflictOnly,
     onOpenConflictResolver,
+    onCloseConflictResolver,
   });
 
   const applyConflictChoiceToSelected = useCallback(
@@ -274,14 +263,14 @@ export const useConflictResolver = ({
   }, [conflictEditor, setToast, t]);
 
   const saveConflictEditor = useCallback(
-    async (markResolvedAfterSave: boolean) => {
-      if (!repoPath || !gitClient.isAvailable() || !conflictEditor || activeConflictActionRef.current !== null) return;
+    async (markResolvedAfterSave: boolean): Promise<boolean> => {
+      if (!repoPath || !gitClient.isAvailable() || !conflictEditor || activeConflictActionRef.current !== null) return false;
       if (markResolvedAfterSave && hasConflictMarkerLines(conflictEditor.content)) {
         setToast({
           msg: t('generated.components.staging_area.useconflictresolver.before_save_mark_as_resolved_all_conflict_markers_must_b_f4e68eaf'),
           isError: true,
         });
-        return;
+        return false;
       }
       const targetPath = conflictEditor.filePath;
       const targetContent = convertLineEndings(conflictEditor.content, conflictEditor.lineEnding);
@@ -297,19 +286,18 @@ export const useConflictResolver = ({
       });
       try {
         const writeResult = await gitClient.writeRepoFile(targetPath, targetContent, repoPath);
-        if (!isCurrentAction()) return;
+        if (!isCurrentAction()) return false;
         if (!writeResult.success) throw new Error(writeResult.error || t('generated.components.staging_area.useconflictresolver.could_not_save_file_6d41241a'));
         setConflictEditor((prev) => {
           if (!prev || prev.filePath !== targetPath) return prev;
-          return { ...prev, content: targetContent, originalContent: targetContent, isSaving: markResolvedAfterSave };
+          return { ...prev, content: prev.content === conflictEditor.content ? targetContent : prev.content, originalContent: targetContent };
         });
         if (markResolvedAfterSave) {
           const stageResult = await gitClient.runGitCommandForRepo(repoPath, 'conflictMarkResolved', targetPath);
-          if (!isCurrentAction()) return;
+          if (!isCurrentAction()) return false;
           if (!stageResult.success)
             throw new GitIpcError(stageResult, t('generated.components.staging_area.useconflictresolver.could_not_mark_file_as_resolved_f7ee9c12'));
         }
-        setConflictEditor((prev) => (prev?.filePath === targetPath ? { ...prev, isSaving: false } : prev));
         setToast({
           msg: markResolvedAfterSave
             ? t('ui.useConflictResolver.savedBasenameResolved', { basename: basename(targetPath) })
@@ -321,9 +309,13 @@ export const useConflictResolver = ({
         if (markResolvedAfterSave && isCurrentAction()) {
           setConflictEditor(null);
           setSelectedConflictBlockIndex(0);
+        } else if (isCurrentAction()) {
+          setConflictEditor((prev) => (prev?.filePath === targetPath ? { ...prev, isSaving: false } : prev));
         }
+        const latest = conflictEditorRef.current;
+        return isCurrentAction() && latest?.filePath === targetPath && convertLineEndings(latest.content, conflictEditor.lineEnding) === targetContent;
       } catch (error: any) {
-        if (!isCurrentAction()) return;
+        if (!isCurrentAction()) return false;
         setConflictEditor((prev) => {
           if (!prev || prev.filePath !== targetPath) return prev;
           return { ...prev, isSaving: false };
@@ -333,12 +325,15 @@ export const useConflictResolver = ({
           isError: true,
           gitError: error instanceof GitIpcError ? error.gitError : undefined,
         });
+        return false;
       } finally {
         if (activeConflictActionRef.current === actionId) activeConflictActionRef.current = null;
       }
     },
     [conflictEditor, onRepoChanged, refresh, repoPath, setToast, t],
   );
+
+  useConflictDraftNavigation(repoPath, conflictEditor, setConfirmDialog, () => saveConflictEditor(false), resetConflictEditorDraft);
 
   const markConflictResolvedAndSync = useCallback(
     async (filePath: string) => {

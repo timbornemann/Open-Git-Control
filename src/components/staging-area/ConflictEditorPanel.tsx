@@ -20,7 +20,7 @@ type ConflictEditorPanelProps = {
   safeSelectedConflictBlockIndex: number;
   applyConflictChoiceToSelected: (choice: ConflictResolutionChoice) => void;
   resetConflictEditorDraft: () => void;
-  saveConflictEditor: (markResolvedAfterSave: boolean) => Promise<void> | void;
+  saveConflictEditor: (markResolvedAfterSave: boolean) => void;
   isConflictEditorDirty: boolean;
   conflictManualScrollRef: React.RefObject<HTMLDivElement>;
   onConflictEditorContentChange: (filePath: string, nextContent: string) => void;

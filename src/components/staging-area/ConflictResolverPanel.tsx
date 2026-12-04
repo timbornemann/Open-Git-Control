@@ -31,7 +31,7 @@ type ConflictResolverPanelProps = {
   safeSelectedConflictBlockIndex: number;
   applyConflictChoiceToSelected: (choice: ConflictResolutionChoice) => void;
   resetConflictEditorDraft: () => void;
-  saveConflictEditor: (markResolvedAfterSave: boolean) => Promise<void> | void;
+  saveConflictEditor: (markResolvedAfterSave: boolean) => void;
   isConflictEditorDirty: boolean;
   conflictManualScrollRef: React.RefObject<HTMLDivElement>;
   onConflictEditorContentChange: (filePath: string, nextContent: string) => void;
@@ -86,7 +86,8 @@ export const ConflictResolverPanel: React.FC<ConflictResolverPanelProps> = ({
   onCherryPickAbort,
   sectionFlex,
 }) => {
-  if (visibleConflicts.length === 0 && !showOperationActions) {
+  const showFileEditor = visibleConflicts.length > 0 || (isConflictOnly && (isConflictEditorDirty || conflictEditor?.isSaving));
+  if (!showFileEditor && !showOperationActions) {
     return null;
   }
 
@@ -126,7 +127,7 @@ export const ConflictResolverPanel: React.FC<ConflictResolverPanelProps> = ({
         onCherryPickAbort={onCherryPickAbort}
       />
 
-      {visibleConflicts.length === 0 ? null : isCompact ? (
+      {!showFileEditor ? null : isCompact ? (
         <ConflictFileList
           visibleConflicts={visibleConflicts}
           conflictEditor={conflictEditor}

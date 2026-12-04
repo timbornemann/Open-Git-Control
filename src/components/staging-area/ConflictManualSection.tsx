@@ -10,7 +10,7 @@ type ConflictManualSectionProps = {
   isConflictEditorDirty: boolean;
   conflictManualScrollRef: React.RefObject<HTMLDivElement>;
   resetConflictEditorDraft: () => void;
-  saveConflictEditor: (markResolvedAfterSave: boolean) => Promise<void> | void;
+  saveConflictEditor: (markResolvedAfterSave: boolean) => void;
   onConflictEditorContentChange: (filePath: string, nextContent: string) => void;
 };
 

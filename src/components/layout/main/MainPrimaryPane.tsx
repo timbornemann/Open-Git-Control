@@ -240,11 +240,10 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
           </React.Suspense>
         ) : isRunConsoleView ? (
           <RepositoryRunConsole onOpenFile={({ path, line, column }) => onOpenWorkingDirectoryFile(path, { line: line ?? 1, column })} />
-        ) : activeConflictPath && workingTree.headProblem ? (
-          <BranchHeadNotice problem={workingTree.headProblem} onOpen={handleToggleRecoveryCenter} />
         ) : activeConflictPath ? (
           <StagingArea
             repoPath={repository.activeRepo}
+            headProblemNotice={workingTree.headProblem ? <BranchHeadNotice problem={workingTree.headProblem} onOpen={handleToggleRecoveryCenter} /> : undefined}
             onRepoChanged={repository.triggerRefresh}
             onCommitsCreated={repository.triggerCommitRefresh}
             onOpenDiff={handleOpenDiff}

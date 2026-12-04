@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import type { AppSettingsDto } from '@/types/appDtos';
 import type { WorkingTreeSnapshotDto, WorkingTreeStatsDto } from '@/types/gitDtos';
 import type { FileEntry, GitStatusDetailed } from '@/utils/gitParsing';
@@ -15,6 +16,7 @@ export interface StagingAreaProps {
   selectedFile?: { path: string; source: 'staged' | 'unstaged' } | null;
   onOpenConflictResolver?: (filePath: string) => void;
   onCloseConflictResolver?: () => void;
+  headProblemNotice?: ReactElement;
   viewMode?: 'default' | 'conflictOnly';
   initialConflictPath?: string | null;
   settings: AppSettingsDto;
