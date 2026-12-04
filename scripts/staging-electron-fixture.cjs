@@ -409,7 +409,9 @@ app
     await verifyBackupSettings();
     assert.equal(execFileSync('git', ['diff', '--cached', '--name-only'], { cwd: repo, encoding: 'utf8', windowsHide: true }).trim().split('\n').length, 400);
     assert.deepEqual(errors, [], 'No unhandled renderer failures.');
-    fs.writeFileSync(path.resolve(__dirname, '../build/staging-ui.json'), JSON.stringify(results, null, 2) + '\n');
+    const reportPath = path.resolve(__dirname, '../build/staging-ui.json');
+    fs.mkdirSync(path.dirname(reportPath), { recursive: true });
+    fs.writeFileSync(reportPath, JSON.stringify(results, null, 2) + '\n');
     fs.writeFileSync(path.join(profile, 'verified'), 'yes');
     clearTimeout(timeout);
     console.log('Native staging, Amend after checkout, editor navigation, branch recovery and backup settings checks passed.');
