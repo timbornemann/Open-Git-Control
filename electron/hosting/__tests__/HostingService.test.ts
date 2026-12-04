@@ -60,6 +60,109 @@ afterEach(async () => {
 const add = (baseUrl = 'https://forge.example.test') => service.saveConnection({ provider: 'forgejo', label: 'Test forge', baseUrl });
 
 describe('independent hosting accounts', () => {
+  it('renames one account and preserves the raw records, unknown fields and order of a mixed store', async () => {
+    const account = add();
+    const file = path.join(state.directory, 'hosting-connections.json');
+    const valid = { ...account, futureField: { enabled: true }, oauth: { clientId: 'app', redirectUri: '', futureScope: 'extra' } };
+    const unknown = { ...valid, id: 'later-version', provider: 'new-provider' };
+    const partial = { ...valid, id: 'partial', oauth: { ...valid.oauth, allowHttpLoopback: 'later-version' } };
+    const baseline = { version: 1, connections: [unknown, valid, partial], legacyGithubMigrated: true, extra: ['future settings'] };
+    fs.writeFileSync(file, JSON.stringify(baseline));
+    const restarted = new HostingService(undefined, { migrate: false });
+    const accounts = restarted.listConnections();
+    expect(accounts).toHaveLength(1);
+    const [listed] = accounts;
+    expect(listed.id).toBe(valid.id);
+    const renamed = restarted.saveConnection({ ...listed, label: 'New label' });
+    const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+    expect(saved).toMatchObject({ extra: baseline.extra });
+    expect(saved.connections).toEqual([
+      unknown,
+      expect.objectContaining({ label: 'New label', futureField: valid.futureField, oauth: expect.objectContaining(valid.oauth) }),
+      partial,
+    ]);
+    expect(renamed).not.toHaveProperty('futureField');
+    expect(renamed.oauth).not.toHaveProperty('futureScope');
+    await restarted.removeConnection(account.id);
+    expect(JSON.parse(fs.readFileSync(file, 'utf8')).connections).toEqual([unknown, partial]);
+  });
+
+  it('preserves unreadable metadata and the session when a cached account is edited or removed', async () => {
+    const account = add();
+    const file = path.join(state.directory, 'hosting-connections.json');
+    const original = fs.readFileSync(file);
+    const valid = Buffer.from('{"version":1,"connections":[],"unknown":"?"}');
+    valid[valid.indexOf('?')] = 255;
+    fs.writeFileSync(file, valid);
+    service.credentialStore.set(account.id, { accessToken: 'existing', clientSecret: 'old secret' });
+    const change = () => service.saveConnection({ ...account, label: 'Rename', clientSecret: 'new secret' });
+    expect(change).toThrow();
+    await expect(service.removeConnection(account.id)).rejects.toThrow();
+    expect(service.connection(account.id).label).toBe(account.label);
+    expect(service.credentialStore.get(account.id)).toMatchObject({ accessToken: 'existing', clientSecret: 'old secret' });
+    expect(fs.readFileSync(file)).toEqual(valid);
+    fs.writeFileSync(file, original);
+    expect(change().label).toBe('Rename');
+  });
+
+  it('preserves duplicate IDs while editing another account and refuses an ambiguous removal', async () => {
+    const account = add();
+    const duplicate = add();
+    const file = path.join(state.directory, 'hosting-connections.json');
+    const document = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const copy = { ...document.connections[1], label: 'Duplicate' };
+    document.connections.push(copy);
+    fs.writeFileSync(file, JSON.stringify(document));
+    const restarted = new HostingService(undefined, { migrate: false });
+    restarted.saveConnection({ ...account, label: 'Renamed' });
+    const beforeRemoval = fs.readFileSync(file);
+    expect(JSON.parse(beforeRemoval.toString()).connections.slice(1)).toEqual([document.connections[1], copy]);
+    await expect(restarted.removeConnection(duplicate.id)).rejects.toThrow();
+    expect(fs.readFileSync(file)).toEqual(beforeRemoval);
+  });
+
+  it('updates different accounts independently and preserves conflicting edits to the same account', () => {
+    const first = add();
+    const second = add();
+    const other = new HostingService(undefined, { migrate: false });
+    other.listConnections();
+    other.saveConnection({ ...second, label: 'Updated elsewhere' });
+    service.saveConnection({ ...first, label: 'Renamed' });
+    expect(() => service.saveConnection({ ...second, label: 'Outdated edit' })).toThrow();
+    expect(new HostingService(undefined, { migrate: false }).listConnections().map((entry) => entry.label)).toEqual(['Renamed', 'Updated elsewhere']);
+  });
+
+  it('keeps new account metadata unpublished when credential validation fails', () => {
+    const file = path.join(state.directory, 'hosting-connections.json');
+    expect(() =>
+      service.saveConnection({ provider: 'forgejo', label: 'New', baseUrl: 'https://forge.example.test', clientSecret: 'x'.repeat(65_536) }),
+    ).toThrow();
+    expect(service.listConnections()).toEqual([]);
+    expect(fs.existsSync(file)).toBe(false);
+  });
+
+  it('restores the previous credential if the metadata file changes during a secret update', () => {
+    const account = add();
+    const file = path.join(state.directory, 'hosting-connections.json');
+    const previous = { accessToken: 'existing-token', clientSecret: 'previous-secret' };
+    service.credentialStore.set(account.id, previous);
+    const originalSet = service.credentialStore.set.bind(service.credentialStore);
+    const replacement = '{"externally changed":';
+    const setter = vi.spyOn(service.credentialStore, 'set').mockImplementationOnce((id, credential) => {
+      const persisted = originalSet(id, credential);
+      fs.writeFileSync(file, replacement);
+      return persisted;
+    });
+    try {
+      expect(() => service.saveConnection({ ...account, label: 'New label', clientSecret: 'new-secret' })).toThrow();
+      expect(service.connection(account.id).label).toBe(account.label);
+      expect(new HostingCredentialStore().get(account.id)).toEqual(previous);
+      expect(fs.readFileSync(file, 'utf8')).toBe(replacement);
+    } finally {
+      setter.mockRestore();
+    }
+  });
+
   it('stores a confidential Forgejo application secret privately and preserves it when saving or using token login', async () => {
     const input = {
       provider: 'forgejo' as const,
@@ -294,6 +397,23 @@ describe('credential storage failures', () => {
     expect(migration.listConnections().some((entry) => entry.baseUrl === 'https://enterprise.example.test' && entry.hasCredentials)).toBe(false);
     expect(migration.listConnections().some((entry) => entry.baseUrl === 'https://enterprise.example.test' && !entry.hasCredentials)).toBe(true);
     expect(new HostingService(() => ({}) as HostingAdapter).listConnections()).toHaveLength(2);
+  });
+
+  it('leaves a reserved but unreadable legacy account untouched during automatic migration', () => {
+    const legacy = new HostingService().listConnections()[0];
+    const known = add();
+    const file = path.join(state.directory, 'hosting-connections.json');
+    const document = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const invalid = { ...legacy, provider: 'new-provider' };
+    document.connections = [invalid, document.connections.find((entry: { id: string }) => entry.id === known.id)];
+    document.legacyGithubMigrated = false;
+    const original = JSON.stringify(document);
+    fs.writeFileSync(file, original);
+    state.legacy = { token: 'legacy-secret', host: 'github.com' };
+    const restarted = new HostingService();
+    expect(restarted.listConnections().map((entry) => entry.id)).toEqual([known.id]);
+    expect(restarted.credentialStore.get(legacy.id)).toBeNull();
+    expect(fs.readFileSync(file, 'utf8')).toBe(original);
   });
 
   it.each(['logout', 'removeConnection'] as const)('never reimports a session-only legacy credential after explicit %s and restart', async (operation) => {

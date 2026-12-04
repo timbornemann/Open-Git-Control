@@ -9,6 +9,7 @@ import { registerHostingSecrets } from './hostingRedaction';
 
 type AuthDependencies = {
   credentials: HostingCredentialStore;
+  updateWithCredential: (connection: HostingConnection, credential: HostingCredential) => HostingConnection;
   getConnection: (id: string) => HostingConnection;
   updateConnection: (connection: HostingConnection) => void;
   factory: HostingAdapterFactory;
@@ -77,18 +78,15 @@ export class HostingAuth {
         throw new NativeMessageError('backend.hostingAuth.migratedConnectionBelongsDifferentAccountCreateNewConnection');
       if (connection.userId && connection.userId !== identity.id)
         throw new NativeMessageError('backend.hostingAuth.connectionBelongsDifferentAccountCreateSeparateConnectionNew');
-      const tokenPersisted = this.deps.credentials.set(id, { ...credential, username: identity.username });
       const authenticated = {
         ...connection,
         userId: identity.id,
         username: identity.username,
         authenticated: true,
         hasCredentials: true,
-        tokenPersisted,
         serverVersion: identity.serverVersion || connection.serverVersion,
       };
-      this.deps.updateConnection(authenticated);
-      return authenticated;
+      return this.deps.updateWithCredential(authenticated, { ...credential, username: identity.username });
     } finally {
       unregister();
     }

@@ -5,36 +5,15 @@ import type { HostedRepositoryRef, HostingConnection, HostingConnectionInput } f
 import { ADAPTER_OPERATIONS, type HostingAdapter, type HostingAdapterFactory } from './HostingAdapter';
 import { createHostingAdapter } from './providers';
 import { HostingStore } from './HostingStore';
-import { HostingCredentialStore } from './HostingCredentialStore';
+import { HostingCredentialStore, type HostingCredential } from './HostingCredentialStore';
 import { HostingCatalogStore } from './HostingCatalogStore';
 import { HostingRepositoryCatalog } from './HostingRepositoryCatalog';
 import { HostingAuth } from './HostingAuth';
 import { HostingCredentialBridge, type GitCredentialRequest } from './HostingCredentialBridge';
-import { HOSTING_PROVIDERS, normalizeConnectionUrls, hasControlCharacters } from './hostingUrls';
+import { normalizeConnectionUrls, hasControlCharacters } from './hostingUrls';
 import { readSavedGithubTokenWithHost } from '../main-process/secureStore';
 import { readGithubCatalogCache } from '../main-process/githubCatalogCache';
 import { readSettingsWithMigration } from '../main-process/settingsStore';
-
-const isConnection = (value: unknown): value is HostingConnection => {
-  if (!value || typeof value !== 'object') return false;
-  const connection = value as HostingConnection;
-  if (
-    typeof connection.id !== 'string' ||
-    !connection.id ||
-    connection.id.length > 200 ||
-    typeof connection.label !== 'string' ||
-    !HOSTING_PROVIDERS.includes(connection.provider) ||
-    (connection.userId !== null && typeof connection.userId !== 'string') ||
-    (connection.username !== null && typeof connection.username !== 'string')
-  )
-    return false;
-  try {
-    normalizeConnectionUrls(connection);
-    return true;
-  } catch {
-    return false;
-  }
-};
 
 export class HostingService {
   private loaded = false;
@@ -43,7 +22,7 @@ export class HostingService {
   private readonly adapters = new Map<string, { generation: number; adapter: HostingAdapter }>();
   private readonly restorations = new Map<string, Promise<HostingConnection>>();
   private readonly catalog: HostingRepositoryCatalog;
-  private readonly store: HostingStore<HostingConnection>;
+  private readonly store: HostingStore;
   readonly credentialStore: HostingCredentialStore;
   readonly catalogStore: HostingCatalogStore;
   readonly auth: HostingAuth;
@@ -51,9 +30,9 @@ export class HostingService {
 
   constructor(
     private readonly factory: HostingAdapterFactory = createHostingAdapter,
-    dependencies: { store?: HostingStore<HostingConnection>; credentials?: HostingCredentialStore; catalogs?: HostingCatalogStore; migrate?: boolean } = {},
+    dependencies: { store?: HostingStore; credentials?: HostingCredentialStore; catalogs?: HostingCatalogStore; migrate?: boolean } = {},
   ) {
-    this.store = dependencies.store || new HostingStore(isConnection);
+    this.store = dependencies.store || new HostingStore();
     this.credentialStore = dependencies.credentials || new HostingCredentialStore();
     this.catalogStore = dependencies.catalogs || new HostingCatalogStore();
     this.catalog = new HostingRepositoryCatalog(this.catalogStore, {
@@ -63,6 +42,7 @@ export class HostingService {
     });
     this.auth = new HostingAuth({
       credentials: this.credentialStore,
+      updateWithCredential: (connection, credential) => this.updateWithCredential(connection, credential),
       getConnection: (id) => this.connection(id),
       updateConnection: (connection) => this.update(connection),
       factory,
@@ -74,6 +54,7 @@ export class HostingService {
   private load(): void {
     if (this.loaded) return;
     const stored = this.store.read();
+    this.connections.clear();
     for (const connection of stored.connections)
       this.connections.set(connection.id, {
         ...connection,
@@ -82,31 +63,25 @@ export class HostingService {
         tokenPersisted: this.credentialStore.isPersisted(connection.id),
       });
     this.legacyGithubMigrated ||= stored.legacyGithubMigrated;
+    if (!this.legacyGithubMigrated) this.migrateGithub(stored.unavailableIds);
     this.loaded = true;
-    if (!this.legacyGithubMigrated) this.migrateGithub();
   }
 
-  private persist(): void {
-    this.store.write({
-      version: 1,
-      connections: [...this.connections.values()].map((connection) => ({ ...connection, authenticated: false, hasCredentials: false })),
-      legacyGithubMigrated: this.legacyGithubMigrated,
-    });
-  }
-
-  private migrateGithub(): void {
+  private migrateGithub(unavailableIds: ReadonlySet<string>): void {
     const settings = readSettingsWithMigration();
     const saved = readSavedGithubTokenWithHost();
     const host = saved ? saved.host || 'github.com' : settings.githubHost || 'github.com';
     // Unbound legacy credentials are never sent to an Enterprise server.
     const tokenHost = saved?.host || 'github.com';
     const id = `legacy-github-${createHash('sha256').update(host.toLowerCase()).digest('hex').slice(0, 16)}`;
+    if (unavailableIds.has(id)) return;
     const configuredHost = settings.githubHost || 'github.com';
     if (configuredHost.toLowerCase() !== host.toLowerCase()) {
       const configuredId = `legacy-github-${createHash('sha256').update(configuredHost.toLowerCase()).digest('hex').slice(0, 16)}`;
+      if (unavailableIds.has(configuredId)) return;
       if (!this.connections.has(configuredId)) {
         const urls = normalizeConnectionUrls({ provider: 'github', label: `GitHub (${configuredHost})`, baseUrl: `https://${configuredHost}` });
-        this.connections.set(configuredId, {
+        this.update({
           id: configuredId,
           provider: 'github',
           label: `GitHub (${configuredHost})`,
@@ -135,9 +110,9 @@ export class HostingService {
           ? { oauth: { clientId: settings.githubOauthClientId, redirectUri: 'http://127.0.0.1:49187/oauth/callback' } }
           : {}),
       };
-      this.connections.set(id, connection);
-      this.persist();
+      this.update(connection);
     }
+    this.store.assertCanUpdate(id);
     let credentialsMigrated = !saved;
     if (saved && tokenHost === host && !this.credentialStore.get(id)?.accessToken)
       credentialsMigrated = this.credentialStore.set(id, { accessToken: saved.token, authType: 'token' });
@@ -163,8 +138,8 @@ export class HostingService {
         )
         .catch(() => undefined);
     if (credentialsMigrated) {
+      this.store.write(null, true);
       this.legacyGithubMigrated = true;
-      this.persist();
     }
   }
 
@@ -236,9 +211,25 @@ export class HostingService {
     const previous = this.connections.get(connection.id);
     const migratedCatalog =
       previous && !previous.userId && connection.userId && previous.username === connection.username ? this.catalogStore.read(previous) : null;
+    this.store.write({ id: connection.id, value: connection }, this.legacyGithubMigrated);
     this.connections.set(connection.id, { ...connection });
-    this.persist();
     if (migratedCatalog) void this.catalogStore.write(connection, migratedCatalog).catch(() => undefined);
+  }
+
+  private updateWithCredential(connection: HostingConnection, credential: HostingCredential): HostingConnection {
+    const id = connection.id;
+    this.store.assertCanUpdate(id);
+    const previous = this.credentialStore.get(id);
+    const persisted = this.credentialStore.set(id, credential);
+    const updated = connection.authenticated ? { ...connection, tokenPersisted: persisted } : connection;
+    try {
+      this.update(updated);
+    } catch (error) {
+      if (previous) this.credentialStore.set(id, previous);
+      else this.credentialStore.remove(id);
+      throw error;
+    }
+    return updated;
   }
 
   saveConnection(input: HostingConnectionInput): HostingConnection {
@@ -259,7 +250,6 @@ export class HostingService {
         input.oauth.redirectUri.length > 2000)
     )
       throw new NativeMessageError('backend.hosting.invalidOAuthApplicationConfiguration');
-    this.auth.cancel(id);
     const oauth = input.oauth
       ? { clientId: input.oauth.clientId, redirectUri: input.oauth.redirectUri, allowHttpLoopback: input.oauth.allowHttpLoopback === true }
       : undefined;
@@ -275,12 +265,15 @@ export class HostingService {
       hasCredentials: Boolean(this.credentialStore.get(id)?.accessToken),
       oauth,
     };
+    let updatedCredential: HostingCredential | undefined;
     if (input.clientSecret !== undefined) {
       const credential = this.credentialStore.get(id) || { accessToken: '' };
-      if (input.clientSecret.trim()) this.credentialStore.set(id, { ...credential, clientSecret: input.clientSecret.trim() });
-      else if (credential.accessToken) this.credentialStore.set(id, { ...credential, clientSecret: undefined });
+      if (input.clientSecret.trim()) updatedCredential = { ...credential, clientSecret: input.clientSecret.trim() };
+      else if (credential.accessToken) updatedCredential = { ...credential, clientSecret: undefined };
     }
-    this.update(connection);
+    if (updatedCredential) this.updateWithCredential(connection, updatedCredential);
+    else this.update(connection);
+    this.auth.cancel(id);
     return this.connection(id);
   }
 
@@ -289,25 +282,26 @@ export class HostingService {
     // An explicit logout/removal is durable user intent even when OS-backed
     // credential storage failed during import. Retain old recovery files, but
     // never adopt their token again after restarting the application.
+    this.store.write(null, true);
     this.legacyGithubMigrated = true;
-    try {
-      this.persist();
-    } catch (error) {
-      this.legacyGithubMigrated = false;
-      throw error;
-    }
   }
 
   async removeConnection(id: string): Promise<void> {
     this.connection(id);
-    this.auth.cancel(id);
+    this.store.assertCanUpdate(id);
     this.preventLegacyCredentialReimport(id);
+    this.auth.cancel(id);
+    const previous = this.credentialStore.get(id);
     this.credentialStore.remove(id);
-    const removal = this.catalogStore.remove(id);
+    try {
+      this.store.write({ id, value: null }, this.legacyGithubMigrated);
+    } catch (error) {
+      if (previous) this.credentialStore.set(id, previous);
+      throw error;
+    }
     this.connections.delete(id);
     this.adapters.delete(id);
-    this.persist();
-    await removal;
+    await this.catalogStore.remove(id);
   }
 
   generation(id: string): number {
@@ -432,6 +426,7 @@ export class HostingService {
     }
     if (operation === 'logout') {
       this.connection(id);
+      this.store.assertCanUpdate(id);
       this.preventLegacyCredentialReimport(id);
       this.auth.logout(id);
       await this.catalogStore.remove(id);
