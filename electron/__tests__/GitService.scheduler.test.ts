@@ -1,10 +1,45 @@
 ﻿import { describe, expect, it, vi } from 'vitest';
 import * as fs from 'fs';
+import { execFileSync } from 'node:child_process';
 import * as os from 'os';
 import * as path from 'path';
 import { GitService } from '../GitService';
+import { configureFixtureRepository } from '../git/__tests__/gitFixtureHistory';
 
 describe('GitService command queue', () => {
+  it('reports a write queued during init as busy for a newly discovered worktree', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ogc-init-busy-'));
+    const repo = path.join(root, 'main');
+    const linked = path.join(root, 'linked');
+    fs.mkdirSync(repo);
+    const service = new GitService();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const init = service.runCommandAtPath(repo, ['init']);
+    const write = service.runner.schedule(repo, 'write', 'hold', () => gate);
+
+    try {
+      await init;
+      const git = (cwd: string, args: string[]) => execFileSync('git', args, { cwd, windowsHide: true, encoding: 'utf8' }).trim();
+      configureFixtureRepository(repo, 'Scheduler Test', 'scheduler@example.invalid');
+      git(repo, ['commit', '--allow-empty', '-m', 'Initial']);
+      git(repo, ['worktree', 'add', '--quiet', '--detach', linked]);
+      const common = fs.realpathSync.native(path.resolve(linked, git(linked, ['rev-parse', '--git-common-dir'])));
+
+      // Storage maintenance can know the common directory before this worktree has run its first scheduled command.
+      expect(service.runner.isRepositoryBusy(linked, common)).toBe(true);
+      release();
+      await write;
+      expect(service.runner.isRepositoryBusy(linked, common)).toBe(false);
+    } finally {
+      release();
+      await service.runner.close();
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('serializes concurrent mutating runCommand calls per repository', async () => {
     let inFlight = 0;
     let maxInFlight = 0;
