@@ -49,6 +49,8 @@ export const RepoList: React.FC<Props> = ({
   const [query, setQuery] = useState('');
   const [contextMenu, setContextMenu] = useState<RepositoryContextMenu | null>(null);
   const { t, locale } = useI18n();
+  const dateFormat = useMemo(() => new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' }), [locale]);
+  const timeFormat = useMemo(() => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }), [locale]);
   const showToast = useAppToast();
   const sortOptions: Array<{ value: RepoSortByDto; label: string }> = [
     { value: 'lastOpenedDesc', label: t('generated.components.sidebar.repolist.last_opened_6ece1ffe') },
@@ -173,7 +175,7 @@ export const RepoList: React.FC<Props> = ({
               const name = repoPath.split(/[\\/]/).pop() || repoPath;
               const isActive = repoPath === activeRepo;
               const isPinned = repoMeta[repoPath]?.pinned || false;
-              const lastOpened = repoMeta[repoPath]?.lastOpened || 0;
+              const lastOpened = new Date(repoMeta[repoPath]?.lastOpened || 0);
 
               return (
                 <div
@@ -218,8 +220,7 @@ export const RepoList: React.FC<Props> = ({
                       {name}
                     </span>
                     <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>
-                      {new Date(lastOpened).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' })}{' '}
-                      {new Date(lastOpened).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
+                      {Number.isFinite(lastOpened.getTime()) ? `${dateFormat.format(lastOpened)} ${timeFormat.format(lastOpened)}` : t('utils.display.noValue')}
                     </span>
                   </div>
 

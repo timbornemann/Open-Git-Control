@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { I18nProvider } from '@/i18n';
+import { I18nProvider, type AppLanguage } from '@/i18n';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -32,8 +32,8 @@ describe('LocalRepositoriesView', () => {
   let onCloseRemoteConfig: ReturnType<typeof vi.fn>;
   let toast: ReturnType<typeof vi.fn<(message: string, isError: boolean) => void>>;
 
-  const render = async () => {
-    await act(async () => root.render(createElement(I18nProvider, { language: 'de', children: createElement(LocalRepositoriesView) })));
+  const render = async (language: AppLanguage = 'de') => {
+    await act(async () => root.render(createElement(I18nProvider, { language, children: createElement(LocalRepositoriesView) })));
   };
 
   const click = async (element: Element | null) => {
@@ -120,6 +120,21 @@ describe('LocalRepositoriesView', () => {
     await click(row);
     expect(repository.onOpenRepoWorkspace).toHaveBeenCalledOnce();
     expect(onCloseRunConfig).not.toHaveBeenCalled();
+  });
+
+  it('updates last-opened dates on language changes and tolerates out-of-range timestamps', async () => {
+    const time = Date.UTC(2026, 11, 4, 17, 15);
+    repository.repoMeta[first].lastOpened = time;
+    repository.repoMeta[second].lastOpened = Number.MAX_VALUE;
+    for (const [language, locale] of [
+      ['de', 'de-DE'],
+      ['en', 'en-US'],
+    ] as const) {
+      await render(language);
+      const dates = host.querySelectorAll('.local-repositories-view__last-opened');
+      expect(dates[0].textContent).toContain(new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(time));
+      expect(dates[1].textContent).toContain('—');
+    }
   });
 
   it('opens run configuration only after the selected repository is activated', async () => {

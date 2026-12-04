@@ -38,6 +38,7 @@ export const GithubCatalog: React.FC<Props> = ({
   onCreate,
 }) => {
   const { t, locale } = useI18n();
+  const updatedDateFormat = useMemo(() => new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }), [locale]);
   const openExternalUrl = useOpenExternalUrl();
   const intent = usePreloadIntent();
   const [search, setSearch] = useState('');
@@ -115,6 +116,7 @@ export const GithubCatalog: React.FC<Props> = ({
           <div className="github-workspace__grid">
             {visible.map((repo) => {
               const paths = localRepos.get(toRepoIdentity(repo.htmlUrl) || '') || [];
+              const updatedTime = repo.updatedAt ? new Date(repo.updatedAt).getTime() : NaN;
               return (
                 <article
                   className="github-repo-card"
@@ -164,7 +166,7 @@ export const GithubCatalog: React.FC<Props> = ({
                     </span>
                   </div>
                   <span className="github-repo-card__updated">
-                    {repo.updatedAt ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(repo.updatedAt)) : t('utils.display.noValue')}
+                    {Number.isFinite(updatedTime) ? updatedDateFormat.format(updatedTime) : t('utils.display.noValue')}
                   </span>
                   <div className="github-repo-card__actions">
                     <button

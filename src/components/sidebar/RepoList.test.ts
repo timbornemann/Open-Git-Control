@@ -66,4 +66,39 @@ describe('RepoList context menu', () => {
 
     expect(gitClient.openRepositoryPath).toHaveBeenCalledWith({ action: 'open', repoPath: 'C:/Repos/Example' });
   });
+
+  it('keeps the existing epoch display for missing metadata when the language changes', async () => {
+    const props = {
+      openRepos: ['legacy', 'valid', 'invalid'],
+      isRestoringRepos: false,
+      repoMeta: {
+        valid: { pinned: false, lastOpened: Date.UTC(2026, 11, 4, 17, 15), createdAt: 0 },
+        invalid: { pinned: false, lastOpened: Number.MAX_VALUE, createdAt: 0 },
+      },
+      sortBy: 'lastOpenedDesc' as const,
+      onSortChange: vi.fn(),
+      activeRepo: null,
+      onSwitchRepo: vi.fn(),
+      onCloseRepo: vi.fn(),
+      onOpenFolder: vi.fn(),
+      onCloneByUrl: vi.fn(),
+      onTogglePin: vi.fn(),
+      collapsed: false,
+      onToggleCollapsed: vi.fn(),
+    };
+    for (const [language, locale] of [
+      ['de', 'de-DE'],
+      ['en', 'en-US'],
+    ] as const) {
+      await act(async () => root.render(createElement(I18nProvider, { language, children: createElement(RepoList, props) })));
+      const rows = host.querySelectorAll('.repo-list-item');
+      [0, props.repoMeta.valid.lastOpened].forEach((value, index) => {
+        const date = new Date(value);
+        const previousDate = date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
+        const previousTime = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+        expect(rows[index].textContent).toContain(`${previousDate} ${previousTime}`);
+      });
+      expect(rows[2].textContent).toContain('—');
+    }
+  });
 });

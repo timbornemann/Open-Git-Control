@@ -34,13 +34,13 @@ const RELATIVE_TIME_UNITS: { name: Intl.RelativeTimeFormatUnit; seconds: number 
   { name: 'year', seconds: 31557600 },
 ];
 
-export const formatRelativeTime = (value: string | number | Date, locale: string, now: Date = new Date()): string => {
+export const formatRelativeTime = (value: string | number | Date, locale: string, now: Date = new Date(), formatter?: Intl.RelativeTimeFormat): string => {
   const parsed = value instanceof Date ? value : new Date(value);
   if (!Number.isFinite(parsed.getTime())) return missingDate(locale);
 
   const diffSeconds = Math.round((parsed.getTime() - now.getTime()) / 1000);
   const absSeconds = Math.abs(diffSeconds);
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'always', style: 'short' });
+  const rtf = formatter ?? new Intl.RelativeTimeFormat(locale, { numeric: 'always', style: 'short' });
 
   let unitIndex = 0;
   while (unitIndex + 1 < RELATIVE_TIME_UNITS.length && absSeconds >= RELATIVE_TIME_UNITS[unitIndex + 1].seconds) unitIndex += 1;

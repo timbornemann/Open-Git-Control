@@ -14,6 +14,7 @@ export const LocalRepositoriesView: React.FC = () => {
   const repository = useRepositoryContext();
   const ui = useUIContext();
   const { t, locale } = useI18n();
+  const lastOpenedFormat = useMemo(() => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }), [locale]);
   const showToast = useAppToast();
   const [search, setSearch] = useState('');
   const [pinnedOnly, setPinnedOnly] = useState(false);
@@ -120,6 +121,7 @@ export const LocalRepositoriesView: React.FC = () => {
               const isActive = path === repository.activeRepo;
               const pinned = Boolean(repository.repoMeta[path]?.pinned);
               const lastOpened = repository.repoMeta[path]?.lastOpened;
+              const lastOpenedTime = lastOpened && Number.isFinite(lastOpened) ? new Date(lastOpened).getTime() : NaN;
               const origin = origins[path];
               const name = repoName(path);
               return (
@@ -151,9 +153,7 @@ export const LocalRepositoriesView: React.FC = () => {
                   </button>
                   <span className="local-repositories-view__last-opened">
                     <small>{t('ui.localRepositoriesView.lastOpened')}</small>
-                    {lastOpened && Number.isFinite(lastOpened)
-                      ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(lastOpened))
-                      : t('utils.display.noValue')}
+                    {Number.isFinite(lastOpenedTime) ? lastOpenedFormat.format(lastOpenedTime) : t('utils.display.noValue')}
                   </span>
                   <button
                     type="button"

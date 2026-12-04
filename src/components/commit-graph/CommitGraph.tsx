@@ -25,7 +25,7 @@ import { useCommitGraphGitActions } from './useCommitGraphGitActions';
 import { useCommitGraphContextMenu } from './useCommitGraphContextMenu';
 import { CommitGraphContextMenuLayer } from './CommitGraphContextMenuLayer';
 import { CommitGraphRows } from './CommitGraphRows';
-import { formatCommitDate } from './commitGraphFormatters';
+import { createCommitDateFormatter } from './commitGraphFormatters';
 import { summarizeWorkingTreeChanges } from './commitGraphWorkingTree';
 import '@/styles/commit-graph.css';
 import type { RunGitCommandOptions } from '@/app/state/contracts';
@@ -79,6 +79,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
   onRefreshWorkingTree,
 }) => {
   const { t, locale } = useI18n();
+  const formatCommitDate = useMemo(() => createCommitDateFormatter(locale, t('utils.display.shortNoValue')), [locale, t]);
   const conflictingTagNames = useMemo(() => new Set(conflictingTags), [conflictingTags]);
   const setToast = useAppToastSetter();
   const { setConfirmDialog, setInputDialog } = useCommitGraphDialogs();
@@ -472,7 +473,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
           onContextMenu={handleContextMenu}
           onToggleBranchHighlight={(branchTarget) => setHighlightedBranchRef((previous) => (previous === branchTarget ? null : branchTarget))}
           onClearBranchHighlight={() => setHighlightedBranchRef(null)}
-          formatCommitDate={(dateStr) => formatCommitDate(dateStr, locale)}
+          formatCommitDate={formatCommitDate}
           t={t}
         />
       </div>
