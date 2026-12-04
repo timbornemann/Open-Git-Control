@@ -107,6 +107,37 @@ async function fill(selector, value) {
   })()`);
 }
 
+async function verifyAmendAfterCheckout() {
+  const read = (source) => parent.webContents.executeJavaScript(source);
+  const git = (...args) => execFileSync('git', args, { cwd: repo, windowsHide: true, encoding: 'utf8' }).trim();
+  const message = '[data-tutorial="commit-message"]';
+  const readMessage = () => read(`document.querySelector('${message}').value`);
+  const toggleAmend = () => read("document.querySelector('[data-tutorial=commit-amend] input').click()");
+  const checkout = async (branch) => {
+    const row = `.branch-row[data-branch-name="${branch}"]`;
+    await until(() => read(`Boolean(document.querySelector('${row}'))`), `Local branch ${branch}`);
+    await read(`document.querySelector('${row}').click()`);
+    await until(() => read(`document.querySelector('${row}')?.dataset.branchHead === 'true'`), `Active branch ${branch}`);
+    assert.equal(git('branch', '--show-current'), branch);
+  };
+  await until(() => parent && read(`Boolean(document.querySelector('${message}'))`), 'Commit form');
+  const refs = git('show-ref', '--heads');
+  const first = git('show', '-s', '--format=%s', 'HEAD');
+  await toggleAmend();
+  await until(async () => (await readMessage()) === first, 'Amend prefill on main');
+  await toggleAmend();
+  await checkout('amend-target');
+  const second = git('show', '-s', '--format=%s', 'HEAD');
+  assert.notEqual(first, second);
+  await fill(message, '');
+  await toggleAmend();
+  await until(async () => Boolean(await readMessage()), 'Amend prefill after checkout');
+  assert.equal(await readMessage(), second, 'Amend must use the current HEAD after checkout.');
+  await toggleAmend();
+  await checkout('main');
+  assert.equal(git('show-ref', '--heads'), refs, 'Prefilling Amend must leave both commits intact.');
+}
+
 async function verifyStagingLayout() {
   const partial = 'src/settings/index.ts';
   const namesake = 'tests/settings/index.ts';
@@ -306,6 +337,8 @@ require('../dist-electron/electron/main.js');
 app
   .whenReady()
   .then(async () => {
+    await verifyAmendAfterCheckout();
+    for (let i = 0; i < 400; i++) fs.writeFileSync(path.join(repo, `file-${i}.txt`), 'modified\n');
     await until(
       () => parent && parent.webContents.executeJavaScript('Boolean(document.querySelector(".staging-stage-all:not(:disabled)"))'),
       'Initial working tree',
@@ -379,7 +412,7 @@ app
     fs.writeFileSync(path.resolve(__dirname, '../build/staging-ui.json'), JSON.stringify(results, null, 2) + '\n');
     fs.writeFileSync(path.join(profile, 'verified'), 'yes');
     clearTimeout(timeout);
-    console.log('Native staging, editor navigation, branch recovery and backup settings checks passed.');
+    console.log('Native staging, Amend after checkout, editor navigation, branch recovery and backup settings checks passed.');
     app.quit();
   })
   .catch(fail);

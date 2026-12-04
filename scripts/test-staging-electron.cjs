@@ -33,7 +33,9 @@ try {
   }
   git(['add', '-A']);
   git(['commit', '-m', 'UI baseline']);
-  for (let i = 0; i < 400; i++) fs.writeFileSync(path.join(repo, `file-${i}.txt`), 'modified\n');
+  git(['checkout', '-b', 'amend-target']);
+  git(['commit', '--allow-empty', '-m', 'Actual second head']);
+  git(['checkout', 'main']);
   fs.writeFileSync(
     path.join(profile, 'settings.json'),
     JSON.stringify({
