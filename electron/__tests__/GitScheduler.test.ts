@@ -199,4 +199,32 @@ describe('GitScheduler', () => {
     writeGate.resolve();
     await write;
   });
+
+  it('keeps writes exclusive when a remote read synchronously schedules both', async () => {
+    const scheduler = new GitScheduler();
+    const firstWrite = deferred<void>();
+    const order: string[] = [];
+    const writes: Promise<void>[] = [];
+    const read = scheduler.schedule('C:/repo', 'network-read', 'ls-remote', async () => {
+      writes.push(
+        scheduler.schedule('C:/repo', 'write', 'add', async () => {
+          order.push('add started');
+          await firstWrite.promise;
+          order.push('add finished');
+        }),
+        scheduler.schedule('C:/repo', 'write', 'commit', async () => {
+          order.push('commit started');
+        }),
+      );
+    });
+
+    try {
+      await read;
+      expect([...order]).toEqual(['add started']);
+    } finally {
+      firstWrite.resolve();
+      await Promise.all(writes);
+    }
+    expect(order).toEqual(['add started', 'add finished', 'commit started']);
+  });
 });
