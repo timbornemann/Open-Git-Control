@@ -4,11 +4,14 @@ import type { AppSettingsDto } from '@/types/appDtos';
 import type { ToastMessage } from '@/types/git';
 import { useI18n } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
+import { freshRead } from '@/data/clientCache';
+import { readCurrentResource } from '@/data/readCurrentResource';
 import { gitErrorToast } from '@/utils/gitErrorToast';
 import { addSecretScanFindingPaths } from '@/services/repositorySecretScanAllowlistClient';
 import { SECRET_SCAN_ALLOWLIST_PATH } from '@/types/repositorySecretScanAllowlist';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
 import type { GitStatusWithConflicts } from './types';
+import { getCommitFormDraft } from './commitFormDraft';
 import { splitCommitMessage } from './commitSubject';
 import { useCommitMessageDraft } from './useCommitMessageDraft';
 import type { SettingsUpdateHandler } from '@/components/layout/settings/SettingsSectionPrimitives';
@@ -31,7 +34,8 @@ export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChang
     repoPath,
     settings.commitTemplate,
   );
-  const [amendCommit, setAmendCommit] = useState(false);
+  const [amendCommit, setAmendEnabled] = useState(false);
+  const amendReadIdRef = useRef(0);
   const [signoffCommit, setSignoffCommit] = useState(false);
   const [isCommitting, setIsCommitting] = useState(false);
   const isCommittingRef = useRef(false);
@@ -49,31 +53,40 @@ export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChang
     isSecretScanInProgressRef.current = false;
     isCommittingRef.current = false;
     setIsCommitting(false);
-    setAmendCommit(false);
+    setAmendEnabled(false);
+    return () => {
+      amendReadIdRef.current += 1;
+    };
   }, [repoPath]);
 
   useEffect(() => {
     setSignoffCommit(Boolean(settings.commitSignoffByDefault));
   }, [settings.commitSignoffByDefault]);
 
-  useEffect(() => {
-    if (!amendCommit || !repoPath || !gitClient.isAvailable()) return;
-    // Prefilling the form from HEAD is async. If the repository (or amend
-    // toggle) changes before it resolves, discard the result so the old repo's
-    // HEAD message cannot overwrite the new repo's commit form.
-    let cancelled = false;
-    void gitClient.runGitCommandForRepo(repoPath, 'show', '--format=%B', '-s', 'HEAD').then((r) => {
-      if (cancelled) return;
-      if (r.success && typeof r.data === 'string') {
-        const { title, description } = splitCommitMessage(r.data);
-        setCommitMsg(title);
-        setCommitDescription(description);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [amendCommit, repoPath, setCommitDescription, setCommitMsg]);
+  const setAmendCommit = useCallback(
+    (enabled: boolean) => {
+      const readId = ++amendReadIdRef.current;
+      setAmendEnabled(enabled);
+      if (!enabled || !repoPath || !gitClient.isAvailable()) return;
+      const currentDraft = () => getCommitFormDraft(repoPath, settings.commitTemplate);
+      const draftAtActivation = currentDraft();
+      const isCurrent = () => amendReadIdRef.current === readId && currentDraft() === draftAtActivation;
+      const readHeadMessage = () => gitClient.runGitCommandForRepo(repoPath, 'show', '--format=%B', '-s', 'HEAD');
+      // Activation needs the current HEAD even after an external checkout. After
+      // invalidation, an active form can share the replacement read with other consumers.
+      void freshRead(() => readCurrentResource(readHeadMessage, isCurrent))
+        .then((result) => {
+          if (!isCurrent() || !result?.success || typeof result.data !== 'string') return;
+          const { title, description } = splitCommitMessage(result.data);
+          setCommitMsg(title);
+          setCommitDescription(description);
+        })
+        .catch(() => {
+          // Prefilling is optional. Keep the existing draft on a read failure.
+        });
+    },
+    [repoPath, settings.commitTemplate, setCommitDescription, setCommitMsg],
+  );
 
   const commitPreparedChanges = useCallback(async () => {
     if (isCommittingRef.current || !repoPath || !commitMsg.trim() || !gitClient.isAvailable() || !status) return;
@@ -126,7 +139,21 @@ export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChang
         if (repoGenerationRef.current === repoGeneration) setIsCommitting(false);
       }
     }
-  }, [commitMsg, status, amendCommit, setToast, t, commitDescription, signoffCommit, repoPath, clearCommittedDraft, onCommitsCreated, onRepoChanged, refresh]);
+  }, [
+    commitMsg,
+    status,
+    amendCommit,
+    setAmendCommit,
+    setToast,
+    t,
+    commitDescription,
+    signoffCommit,
+    repoPath,
+    clearCommittedDraft,
+    onCommitsCreated,
+    onRepoChanged,
+    refresh,
+  ]);
 
   const addFindingsToAllowlist = useCallback(
     async (findings: { filePath: string }[], isCurrent: () => boolean = () => true) => {
