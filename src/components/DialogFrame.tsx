@@ -28,14 +28,8 @@ interface DialogFrameProps {
   children: React.ReactNode;
 }
 
-const FOCUSABLE_SELECTOR = [
-  'button:not(:disabled)',
-  '[href]',
-  'input:not(:disabled)',
-  'select:not(:disabled)',
-  'textarea:not(:disabled)',
-  '[tabindex]:not([tabindex="-1"])',
-].join(',');
+const FOCUSABLE_SELECTOR =
+  ':is(button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]))';
 
 let nextDialogId = 0;
 const openDialogIds: number[] = [];
