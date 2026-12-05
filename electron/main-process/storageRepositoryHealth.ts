@@ -5,6 +5,7 @@ import { repositoryPathKey } from './activeRepositoryAuthorization';
 import type { RepositoryHealth } from '../../src/shared/ipc/storageMaintenance';
 import { toolExecutable } from '../system-tools/toolRuntime';
 import { DIRECTORY_HEALTH_PROBE } from './directoryHealthProbe';
+import { waitForWindowMoveResize } from './windowMoveResize';
 
 // Filesystem calls on disconnected Windows shares can block. Keep them out of the main process.
 const PROBE = `const fs=require('fs'),p=require('path'),cp=require('child_process'),target=process.argv[1],git=process.argv[2];
@@ -25,12 +26,13 @@ const commonDirectories = new Map<string, string>();
 /** Only successful isolated probes populate this map; this accessor never touches a drive. */
 export const probedCommonDirectory = (repo: string) => commonDirectories.get(repositoryPathKey(repo));
 
-export function probeRepositoryHealth(repoPath: string): Promise<RepositoryHealth> {
+export async function probeRepositoryHealth(repoPath: string): Promise<RepositoryHealth> {
+  await waitForWindowMoveResize();
   let git: string;
   try {
     git = toolExecutable('git');
   } catch {
-    return Promise.resolve('git-unavailable');
+    return 'git-unavailable';
   }
   return new Promise((resolve) => {
     execFile(

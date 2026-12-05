@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import type { StorageIssue } from '../../src/shared/ipc/storageMaintenance';
 import { repositoryPathKey } from './activeRepositoryAuthorization';
 import { DIRECTORY_HEALTH_PROBE } from './directoryHealthProbe';
+import { waitForWindowMoveResize } from './windowMoveResize';
 
 export interface RecoveryInventory {
   bytes: number;
@@ -55,6 +56,7 @@ export async function inventoryRecovery(directories: Record<string, string>): Pr
     Array.from({ length: Math.min(2, entries.length) }, async () => {
       while (next < entries.length) {
         const [common, repos] = entries[next++];
+        await waitForWindowMoveResize();
         const value = await new Promise<{
           bytes: number;
           files: number;
