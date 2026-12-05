@@ -1,7 +1,8 @@
 import { app } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
-import { normalizeAppLanguage, type AppLanguage } from '../../src/shared/languages';
+import { DEFAULT_LANGUAGE, isAppLanguage, type AppLanguage } from '../../src/shared/languages';
+import { resolveSystemLanguage } from '../../src/shared/preferredLanguage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { AppSettings } from '../settings';
 
@@ -11,13 +12,27 @@ const settingsDecoder = new TextDecoder('utf-8', { fatal: true });
 
 let nativeLanguage: AppLanguage | undefined;
 
+function getSystemLanguage(): AppLanguage {
+  try {
+    const preferred = app.getPreferredSystemLanguages();
+    if (preferred.length) return resolveSystemLanguage(preferred);
+  } catch {
+    // The preference list can be unavailable during early startup.
+  }
+  try {
+    return resolveSystemLanguage([app.getSystemLocale()]);
+  } catch {
+    return DEFAULT_LANGUAGE;
+  }
+}
+
 export function rememberNativeLanguage(language: unknown): void {
-  nativeLanguage = normalizeAppLanguage(language);
+  nativeLanguage = isAppLanguage(language) ? language : getSystemLanguage();
 }
 
 export function readNativeLanguage(): AppLanguage {
   if (nativeLanguage === undefined) readSettingsFile();
-  return nativeLanguage ?? normalizeAppLanguage(undefined);
+  return nativeLanguage ?? DEFAULT_LANGUAGE;
 }
 
 export function getSettingsPath(): string {

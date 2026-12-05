@@ -1,10 +1,10 @@
 import type { AppSettingsDto } from '@/types/appDtos';
-import { DEFAULT_LANGUAGE } from '@/shared/languages';
+import { resolveSystemLanguage } from '@/shared/preferredLanguage';
 
 export const DEFAULT_SETTINGS: AppSettingsDto = {
   keyboardShortcuts: {},
   theme: 'copper-night',
-  language: DEFAULT_LANGUAGE,
+  language: resolveSystemLanguage(globalThis.navigator?.languages ?? []),
   autoFetchIntervalMs: 60_000,
   defaultBranch: 'main',
   confirmDangerousOps: true,

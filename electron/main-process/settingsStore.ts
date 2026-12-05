@@ -1,14 +1,15 @@
 import { nativeMessage } from './nativeMessage';
 import type { AppSettings } from '../settings';
-import { DEFAULT_SETTINGS, normalizeSettings } from '../settings';
+import { normalizeSettings } from '../settings';
 import { normalizeGeminiApiKey, readSavedGeminiApiKey, readSavedOpenAiApiKey, saveGeminiApiKeySecurely } from './secureStore';
 import { writeTextFileAtomically } from './atomicFile';
 import { secretScanAllowlistMigration } from './repositorySecretScanAllowlist';
 import { readStoreData } from './repoStore';
-import { getSettingsPath, readSettingsFile, rememberNativeLanguage, type RawSettingsWithLegacyKey } from './settingsFile';
+import { getSettingsPath, readNativeLanguage, readSettingsFile, rememberNativeLanguage, type RawSettingsWithLegacyKey } from './settingsFile';
 
 export function readSettings(): AppSettings {
-  return normalizeSettings(readSettingsFile().settings);
+  const file = readSettingsFile();
+  return normalizeSettings(file.settings, readNativeLanguage());
 }
 
 export function writeSettings(settings: AppSettings, legacyGeminiKey: 'preserve' | 'remove' = 'preserve'): void {
@@ -23,10 +24,10 @@ export function writeSettings(settings: AppSettings, legacyGeminiKey: 'preserve'
 
 export function readSettingsWithMigration(access: 'read' | 'update' = 'read'): AppSettings {
   const file = readSettingsFile(access);
-  if (file.status === 'unreadable') return { ...DEFAULT_SETTINGS };
   const rawSettings = file.settings;
+  let settings = normalizeSettings(rawSettings, readNativeLanguage());
+  if (file.status === 'unreadable') return settings;
   captureLegacyAllowlist(rawSettings);
-  let settings = normalizeSettings(rawSettings);
   const legacyGeminiApiKey = normalizeGeminiApiKey(rawSettings?.geminiApiKey);
   let dirty = Boolean(rawSettings && Object.prototype.hasOwnProperty.call(rawSettings, 'secretScanAllowlist'));
   let retainLegacyGeminiApiKey = false;
@@ -35,9 +36,8 @@ export function readSettingsWithMigration(access: 'read' | 'update' = 'read'): A
     const savedSecurely = saveGeminiApiKeySecurely(legacyGeminiApiKey);
     if (savedSecurely) {
       settings = normalizeSettings({
-        ...(rawSettings || {}),
+        ...settings,
         hasGeminiApiKey: true,
-        hasOpenAiApiKey: settings.hasOpenAiApiKey,
       });
       dirty = true;
     } else {
@@ -47,11 +47,6 @@ export function readSettingsWithMigration(access: 'read' | 'update' = 'read'): A
       retainLegacyGeminiApiKey = true;
     }
   } else if (rawSettings && Object.prototype.hasOwnProperty.call(rawSettings, 'geminiApiKey')) {
-    settings = normalizeSettings({
-      ...rawSettings,
-      hasGeminiApiKey: settings.hasGeminiApiKey,
-      hasOpenAiApiKey: settings.hasOpenAiApiKey,
-    });
     dirty = true;
   }
 

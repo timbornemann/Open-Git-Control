@@ -255,12 +255,12 @@ function normalizeGithubHost(value: unknown): string {
   return withoutProtocol;
 }
 
-export function normalizeSettings(input: Partial<AppSettings> | null | undefined): AppSettings {
+export function normalizeSettings(input: Partial<AppSettings> | null | undefined, fallbackLanguage: AppLanguage = DEFAULT_LANGUAGE): AppSettings {
   const value = input || {};
   return {
     keyboardShortcuts: normalizeShortcutOverrides(value.keyboardShortcuts),
     theme: normalizeTheme(value.theme),
-    language: normalizeAppLanguage(value.language, DEFAULT_SETTINGS.language),
+    language: normalizeAppLanguage(value.language, fallbackLanguage),
     autoFetchIntervalMs: normalizeAutoFetchInterval(value.autoFetchIntervalMs),
     defaultBranch: normalizeDefaultBranch(value.defaultBranch),
     confirmDangerousOps: normalizeBoolean(value.confirmDangerousOps, DEFAULT_SETTINGS.confirmDangerousOps),

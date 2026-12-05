@@ -5,11 +5,17 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { IpcChannel } from '../../../../src/types/ipcContract';
 import { DEFAULT_SETTINGS, type AppSettings } from '../../../settings';
 import { readSettings, writeSettings } from '../../settingsStore';
+import { readNativeLanguage } from '../../settingsFile';
 import { registerRepoSettingsHandlers } from '../registerRepoSettingsHandlers';
 
-const state = vi.hoisted(() => ({ userData: '', keyringAvailable: true, handlers: new Map<string, (...args: unknown[]) => Promise<AppSettings>>() }));
+const state = vi.hoisted(() => ({
+  userData: '',
+  preferred: ['en-US'],
+  keyringAvailable: true,
+  handlers: new Map<string, (...args: unknown[]) => Promise<AppSettings>>(),
+}));
 vi.mock('electron', () => ({
-  app: { getPath: () => state.userData },
+  app: { getPath: () => state.userData, getPreferredSystemLanguages: () => state.preferred, getSystemLocale: () => 'de-AT' },
   ipcMain: { handle: (channel: string, handler: (...args: unknown[]) => Promise<AppSettings>) => state.handlers.set(channel, handler) },
   safeStorage: {
     isEncryptionAvailable: () => state.keyringAvailable,
@@ -30,6 +36,7 @@ const logout = vi.fn();
 
 beforeEach(() => {
   state.userData = fs.mkdtempSync(path.join(os.tmpdir(), 'ogc-settings-recovery-'));
+  state.preferred = ['en-US'];
   state.keyringAvailable = true;
   logout.mockClear();
   registerRepoSettingsHandlers({ updaterManager: {} as never, githubService: { logout } });
@@ -94,6 +101,27 @@ it('uses defaults for a missing file and creates it on the first change', async 
   expect(fs.existsSync(settingsPath())).toBe(false);
   await invoke(IpcChannel.SettingsSet, { defaultBranch: 'trunk' });
   expect(JSON.parse(stored())).toEqual({ ...DEFAULT_SETTINGS, defaultBranch: 'trunk' });
+});
+
+it('uses the system language for a fresh profile and preserves an explicit choice on subsequent reads and writes', async () => {
+  state.preferred = ['de-CH'];
+  await expect(invoke(IpcChannel.SettingsGet)).resolves.toMatchObject({ language: 'de' });
+  expect(readNativeLanguage()).toBe('de');
+  expect(readSettings().language).toBe('de');
+  expect(fs.existsSync(settingsPath())).toBe(false);
+  await invoke(IpcChannel.SettingsSet, { language: 'en' });
+  state.preferred = ['de-DE'];
+  await expect(invoke(IpcChannel.SettingsGet)).resolves.toMatchObject({ language: 'en' });
+  await invoke(IpcChannel.SettingsSet, { defaultBranch: 'trunk' });
+  expect(JSON.parse(stored())).toMatchObject({ language: 'en', defaultBranch: 'trunk' });
+  expect(readNativeLanguage()).toBe('en');
+});
+
+it('uses the system locale when the preference list is empty, including during legacy migration', async () => {
+  state.preferred = [];
+  fs.writeFileSync(settingsPath(), JSON.stringify({ geminiApiKey: 'legacy' }));
+  await expect(invoke(IpcChannel.SettingsGet)).resolves.toMatchObject({ language: 'de', hasGeminiApiKey: true });
+  expect(JSON.parse(stored())).toMatchObject({ language: 'de', hasGeminiApiKey: true });
 });
 
 it('retains the original legacy Gemini key across ordinary saves until migration succeeds', async () => {

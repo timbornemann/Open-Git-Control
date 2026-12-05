@@ -67,7 +67,13 @@ try {
   }
   fs.writeFileSync(
     path.join(root, 'settings.json'),
-    JSON.stringify({ autoUpdateEnabled: false, autoUpdateCheckEnabled: false, userNotesCheckEnabled: false, automaticMaintenanceEnabled: false }),
+    JSON.stringify({
+      language: 'en',
+      autoUpdateEnabled: false,
+      autoUpdateCheckEnabled: false,
+      userNotesCheckEnabled: false,
+      automaticMaintenanceEnabled: false,
+    }),
   );
   run(true);
   assert.equal(fs.readFileSync(path.join(root, 'cleanup-finished'), 'utf8'), 'preserved');
