@@ -3,6 +3,8 @@ import { viewModules } from '@/data/viewModules';
 import { AnalyticsSkeleton } from '@/components/repository-analytics/AnalyticsSkeleton';
 /* eslint-disable complexity -- this component is the intentionally central primary-pane route switch. */
 import React from 'react';
+import { FolderGit2 } from 'lucide-react';
+import { EmptyState } from '@/components/EmptyState';
 import { RecoveryCenter } from '@/components/RecoveryCenter';
 import { BranchHeadNotice } from '@/components/recovery-center/BranchHeadNotice';
 import { StagingArea } from '@/components/staging-area';
@@ -271,7 +273,16 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
                 overflowAnchor: 'none',
               }}
             >
-              {workingTree.headProblem ? (
+              {!repository.activeRepo && repository.isRestoringRepos ? (
+                lazyPaneFallback
+              ) : !repository.activeRepo ? (
+                <EmptyState
+                  fill
+                  icon={<FolderGit2 size={32} aria-hidden="true" />}
+                  title={t('generated.components.commit_graph.commitgraph.please_select_a_repository_to_view_the_graph_3653ac88')}
+                  action={{ label: t('ui.mainPrimaryPane.openLocalRepository'), onClick: () => ui.setActiveTab('localRepos') }}
+                />
+              ) : workingTree.headProblem ? (
                 <BranchHeadNotice problem={workingTree.headProblem} onOpen={handleToggleRecoveryCenter} />
               ) : (
                 <CommitGraph

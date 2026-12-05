@@ -19,7 +19,7 @@ export const RepoSidebarContainer: React.FC = React.memo(() => {
   const openRepositoryPath = useOpenRepositoryPath();
   const [cleanupRepo, setCleanupRepo] = useState<string | null>(null);
   useEffect(() => setCleanupRepo(null), [repository.activeRepo]);
-  if (!repository.activeRepo) return <button onClick={() => ui.setActiveTab('localRepos')}>{t('ui.repoSidebarContainer.openLocalRepository')}</button>;
+  if (!repository.activeRepo) return null;
   return (
     <div className="repo-cockpit">
       <div className="repo-cockpit-header">

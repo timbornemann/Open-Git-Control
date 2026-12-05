@@ -1921,7 +1921,8 @@
   },
   "mainPrimaryPane": {
     "back": "Zurück",
-    "backToRepository": "Zurück zum Repository"
+    "backToRepository": "Zurück zum Repository",
+    "openLocalRepository": "Lokales Repository öffnen"
   },
   "mainTopbar": {
     "statisticsAnalytics": "Statistik & Analyse",
@@ -2285,7 +2286,6 @@
     "hosting": "Hosting"
   },
   "repoSidebarContainer": {
-    "openLocalRepository": "Lokales Repository öffnen",
     "repositoryWorkspace": "Repository-Arbeitsbereich",
     "openProjectFolder": "Projektordner öffnen",
     "publishRepository": "Repository veröffentlichen"

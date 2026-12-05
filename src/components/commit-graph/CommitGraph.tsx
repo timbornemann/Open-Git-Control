@@ -33,7 +33,7 @@ import type { RunGitCommandOptions } from '@/app/state/contracts';
 export { buildGraphHighlightData, findCommitIndexByNavigationTarget } from './commitGraphRefs';
 
 interface CommitGraphProps {
-  repoPath: string | null;
+  repoPath: string;
   onSelectCommit?: (hash: string | null) => void;
   onEditCommitMessage?: (hash: string) => void;
   selectedHash?: string | null;
@@ -215,10 +215,6 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
   }, [repoPath, currentBranch]);
 
   useEffect(() => {
-    if (!repoPath) {
-      didRunInitialBranchEffectRef.current = false;
-      return;
-    }
     if (!didRunInitialBranchEffectRef.current) {
       didRunInitialBranchEffectRef.current = true;
       return;
@@ -305,13 +301,6 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
     ],
   );
 
-  if (!repoPath) {
-    return (
-      <div style={{ color: 'var(--text-secondary)', padding: '2rem', textAlign: 'center' }}>
-        {t('generated.components.commit_graph.commitgraph.please_select_a_repository_to_view_the_graph_3653ac88')}
-      </div>
-    );
-  }
   if (headProblem && normalizeRepoPathKey(headProblem.repoPath) === normalizeRepoPathKey(repoPath)) {
     return <BranchHeadNotice problem={headProblem} onOpen={onToggleRecoveryCenter} />;
   }

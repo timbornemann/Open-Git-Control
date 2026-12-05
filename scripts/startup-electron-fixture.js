@@ -72,6 +72,15 @@ function fail(error) {
   app.exit(1);
 }
 
+async function waitForSelector(window, selector) {
+  const deadline = Date.now() + 5000;
+  while (Date.now() < deadline) {
+    if (await window.webContents.executeJavaScript(`Boolean(document.querySelector(${JSON.stringify(selector)}))`)) return true;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  return false;
+}
+
 async function captureReadyPage(window) {
   await window.webContents.executeJavaScript('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
   for (let attempt = 0; ; attempt++) {
@@ -164,12 +173,14 @@ if (process.env.OGC_STARTUP_TEST_LIFECYCLE === '1') {
     window.webContents.once('did-finish-load', async () => {
       try {
         assert.match(window.getBackgroundColor().toLowerCase(), /^#(?:ff)?0f1214(?:ff)?$/, 'The native window needs an opaque app background.');
+        const hasRepository = process.env.OGC_STARTUP_TEST_REPOSITORY === '1';
+        const historySelector = hasRepository ? '[data-commit-hash]' : '[data-tutorial="graph"] .empty-state-action';
         const deadline = Date.now() + 20_000;
         while (!ready && Date.now() < deadline) {
           ready = await window.webContents.executeJavaScript(`Boolean(
             document.getElementById('root')?.childElementCount &&
             window.electronAPI?.app && document.styleSheets.length &&
-            (${process.env.OGC_STARTUP_TEST_REPOSITORY === '1'} ? Boolean(document.querySelector('[data-commit-hash]')) : true) &&
+            document.querySelector(${JSON.stringify(historySelector)}) &&
             [...document.styleSheets].every(sheet => sheet.cssRules.length > 0) &&
             getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)'
           )`);
@@ -236,9 +247,26 @@ if (process.env.OGC_STARTUP_TEST_LIFECYCLE === '1') {
           assert.ok(saved.success && saved.data.markdown.includes('available **offline**'), 'Acknowledged notice content remains readable locally.');
           console.log('Acknowledged notices stayed hidden and remained readable after restart.');
         }
-        if (process.env.OGC_STARTUP_TEST_REPOSITORY === '1') {
+        if (hasRepository) {
           const { verifyBranchCleanup } = require('./branch-cleanup-electron-smoke');
           await verifyBranchCleanup(window, profile, applicationPath, captureReadyPage);
+        } else {
+          const placement = await window.webContents.executeJavaScript(`(() => {
+            const history = document.querySelector('[data-tutorial="graph"]');
+            const buttons = [...document.querySelectorAll('button')].filter(button => button.textContent.trim() === 'Open local repository');
+            if (buttons.length !== 1 || !history?.contains(buttons[0])) return false;
+            const pane = history.getBoundingClientRect();
+            const button = buttons[0].getBoundingClientRect();
+            return button.width > 0 && button.height > 0 &&
+              Math.abs(button.x + button.width / 2 - (pane.x + pane.width / 2)) < 2 &&
+              Math.abs(button.y + button.height / 2 - (pane.y + pane.height / 2)) < pane.height / 4;
+          })()`);
+          assert.ok(placement, 'The empty workspace must show one visible open action in the middle of the history pane.');
+          await window.webContents.executeJavaScript(`document.querySelector(${JSON.stringify(historySelector)}).click()`);
+          assert.ok(
+            await waitForSelector(window, '[data-tutorial-route="localRepos"] .local-repositories-view'),
+            'The history action must open the list of local repositories.',
+          );
         }
         const clicked = await window.webContents.executeJavaScript(`(() => {
           const settings = document.querySelector('.activity-bar button[title="Settings"]');
@@ -247,14 +275,11 @@ if (process.env.OGC_STARTUP_TEST_LIFECYCLE === '1') {
           return true;
         })()`);
         assert.ok(clicked, 'The settings navigation must be available.');
-        let interactive = false;
-        const navigationDeadline = Date.now() + 5000;
-        while (!interactive && Date.now() < navigationDeadline) {
-          interactive = await window.webContents.executeJavaScript(`Boolean(document.querySelector('.activity-bar button[title="Settings"].active'))`);
-          if (!interactive) await new Promise((resolve) => setTimeout(resolve, 50));
-        }
-        assert.ok(interactive, 'The app must remain interactive after clicking its navigation.');
-        if (process.env.OGC_STARTUP_TEST_REPOSITORY === '1') {
+        assert.ok(
+          await waitForSelector(window, '.activity-bar button[title="Settings"].active'),
+          'The app must remain interactive after clicking its navigation.',
+        );
+        if (hasRepository) {
           const { GitRunner } = require(path.join(applicationPath, 'dist-electron/electron/git/GitRunner.js'));
           const runner = new GitRunner();
           const repo = path.join(profile, 'repository');

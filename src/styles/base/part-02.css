@@ -315,6 +315,10 @@
   gap: 8px;
 }
 
+.empty-state--fill {
+  min-height: 100%;
+}
+
 .empty-state-icon {
   opacity: 0.35;
   margin-bottom: 4px;
