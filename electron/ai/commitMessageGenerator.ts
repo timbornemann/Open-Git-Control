@@ -55,7 +55,7 @@ export function buildCommitMessageStyleInstruction(style: AiCommitMessageStyle, 
   if (style === 'detailed') {
     return [
       'Style: detailed.',
-      'Use a concise imperative title and a useful description with 1-4 short lines when the notes contain multiple concrete details.',
+      'Use a concise imperative title and a useful description with 1-4 short lines when the input contains multiple concrete details.',
       'Do not pad the description.',
       nativeText(exampleLanguage, 'commit.examples.detailedTitle'),
       nativeText(exampleLanguage, 'commit.examples.detailedDescription'),

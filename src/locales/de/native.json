@@ -294,6 +294,7 @@
     "modelsFailed": "KI-Modelle konnten nicht geladen werden.",
     "describeChanges": "Beschreibe die Änderungen für die Commit-Nachricht.",
     "generationFailed": "Die KI konnte die Commit-Nachricht nicht erstellen.",
+    "noStagedChanges": "Stage mindestens eine Änderung, um eine Commit-Nachricht zu erstellen.",
     "alreadyRunning": "KI-Auto-Commit läuft bereits. Schließe den laufenden Auftrag ab oder brich ihn ab.",
     "started": "KI-Auto-Commit gestartet.",
     "finished": "KI-Auto-Commit abgeschlossen.",

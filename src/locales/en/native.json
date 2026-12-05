@@ -295,6 +295,7 @@
     "modelsFailed": "Could not load the AI models.",
     "describeChanges": "Describe the changes for the commit message.",
     "generationFailed": "The AI commit message could not be generated.",
+    "noStagedChanges": "Stage at least one change to generate a commit message.",
     "alreadyRunning": "AI Auto-Commit is already running. Finish or cancel the current job first.",
     "started": "AI Auto-Commit started.",
     "finished": "AI Auto-Commit completed.",

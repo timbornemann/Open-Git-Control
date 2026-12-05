@@ -4,7 +4,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { GitService } from '../GitService';
 import { cleanupPrivateTempDirAsync, createPrivateTempDir, writePrivateTempFile } from '../git/PrivateTempFiles';
-import { copyIndexIfPresent } from '../git/IndexFileIO';
+import { copyIndexIfPresent, resolveWorktreeIndexPath } from '../git/IndexFileIO';
 import { toLiteralPathspec } from '../git/RepositoryPathSafety';
 import type { CommitMessage, SnapshotFile } from './aiServiceTypes';
 import type { StatusEntry } from './gitStatusSnapshot';
@@ -88,7 +88,7 @@ export class AiAutoCommitIndexTransaction {
     await assertAutoCommitState((args) => this.run(args));
     this.expectedHead = await this.readHead();
     this.expectedHeadRef = await this.readHeadRef();
-    this.realIndexPath = await this.resolveRealIndexPath();
+    this.realIndexPath = await resolveWorktreeIndexPath(this.repoPath, (args) => this.run(args));
     this.journal = new AutoCommitJournal(this.realIndexPath);
     if (await this.journal.recover((args) => this.run(args))) {
       throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.interruptedAICommitRecoveredInspectRepositoryThenStart');
@@ -384,13 +384,6 @@ export class AiAutoCommitIndexTransaction {
     await this.initializePrivateIndex(emptyIndex, null);
     await fs.promises.copyFile(emptyIndex, indexLockPath);
     return false;
-  }
-
-  private async resolveRealIndexPath(): Promise<string> {
-    const raw = await this.run(['rev-parse', '--path-format=absolute', '--git-path', 'index']);
-    const withoutTerminator = raw.replace(/\r?\n$/, '');
-    if (!withoutTerminator) throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.gitIndexPathCouldNotResolved');
-    return path.isAbsolute(withoutTerminator) ? withoutTerminator : path.resolve(this.repoPath, withoutTerminator);
   }
 
   private async readRealIndexState(): Promise<{ tree: string; fingerprint: string | null }> {

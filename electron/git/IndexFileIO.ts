@@ -1,6 +1,13 @@
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import * as fs from 'node:fs';
 import { createHash } from 'node:crypto';
+import * as path from 'node:path';
+
+export async function resolveWorktreeIndexPath(repoPath: string, run: (args: string[]) => Promise<string>): Promise<string> {
+  const index = (await run(['rev-parse', '--path-format=absolute', '--git-path', 'index'])).replace(/\r?\n$/, '');
+  if (!index) throw new NativeMessageError('backend.aiAutoCommitIndexTransaction.gitIndexPathCouldNotResolved');
+  return path.resolve(repoPath, index);
+}
 
 /** Keep large worktree indices off the main thread and out of a single Buffer. */
 export async function indexFileHash(file: string): Promise<string | null> {

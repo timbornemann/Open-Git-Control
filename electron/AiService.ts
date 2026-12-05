@@ -7,6 +7,9 @@ import { AiProviderClient, getSelectedAiModel } from './ai/AiProviderClient';
 import { AiAutoCommitRunner, type AiAutoCommitRunOptions } from './ai/AiAutoCommitRunner';
 import { buildFallbackCommitMessage, generateCommitMessageFromUserNotes as generateCommitMessageFromUserNotesCore } from './ai/commitMessageGenerator';
 import { generateReleaseNotes as generateReleaseNotesCore } from './ai/releaseNotesGenerator';
+import { generateStagedMessage } from './ai/stagedMessageGenerator';
+import { withStagedMessageSnapshot } from './ai/stagedMessageSnapshot';
+import { CHAT_TIMEOUT_MS } from './ai/providerText';
 import type { AiAutoCommitResult, AiProgressUpdate, CommitMessage, GeneratedReleaseNotes, ReleaseCommitInput, ReleaseVersionBump } from './ai/aiServiceTypes';
 
 export type { AiAutoCommitResult, AiProgressUpdate, CommitMessage, ReleaseCommitInput, ReleaseVersionBump } from './ai/aiServiceTypes';
@@ -68,6 +71,31 @@ export class AiService {
   ): Promise<CommitMessage> {
     assertGenerationConfigured(settings, getGeminiApiKey, getOpenAiApiKey);
     return generateCommitMessageFromUserNotesCore(this.providerClient, settings, getGeminiApiKey, params, undefined, getOpenAiApiKey);
+  }
+
+  async generateCommitMessageFromStaged(
+    repoPath: string,
+    notes: string,
+    settings: AppSettings,
+    getGeminiApiKey: () => string,
+    getOpenAiApiKey: () => string,
+    signal: AbortSignal,
+  ): Promise<CommitMessage | null> {
+    assertGenerationConfigured(settings, getGeminiApiKey, getOpenAiApiKey);
+    return withStagedMessageSnapshot(this.gitService.runner, repoPath, signal, (lines) =>
+      generateStagedMessage(lines, notes, settings, async (systemPrompt, userPrompt) => {
+        signal.throwIfAborted();
+        return this.providerClient.generateText({
+          settings,
+          systemPrompt,
+          userPrompt,
+          getGeminiApiKey,
+          getOpenAiApiKey,
+          shouldCancel: () => signal.aborted,
+          timeoutMs: CHAT_TIMEOUT_MS,
+        });
+      }),
+    );
   }
 
   async generateReleaseNotes(
