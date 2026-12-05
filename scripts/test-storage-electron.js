@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 
 // This integration test must never open the installed application's profile.
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ogc-electron-storage-test-'));
@@ -33,6 +33,23 @@ try {
     });
     if (development.error) throw development.error;
     process.exitCode = development.status ?? 1;
+    if (process.platform === 'win32' && development.status === 0) {
+      // Exercise the file layout of the actual bundled Chromium version. Only
+      // pass the freshly generated test profile to the scoped traversal.
+      const check = [
+        '. $env:OGC_UNINSTALL_SCRIPT',
+        '$fixture = [IO.DirectoryInfo]::new($env:OGC_STORAGE_TEST_PROFILE)',
+        "if ($fixture.Parent.FullName -ne [IO.Path]::GetTempPath().TrimEnd('\\') -or $fixture.Name -notlike 'ogc-electron-storage-test-*') { throw 'Unexpected fixture' }",
+        'Remove-OgcTree $fixture Profile',
+        "if ([IO.Directory]::Exists($fixture.FullName)) { throw 'Uninstall left files in the isolated Electron profile' }",
+      ].join('\n');
+      execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(check, 'utf16le').toString('base64')], {
+        env: { ...environment, OGC_UNINSTALL_SCRIPT: path.resolve(__dirname, '../packaging/windows/uninstall.ps1') },
+        windowsHide: true,
+        timeout: 60000,
+        stdio: 'inherit',
+      });
+    }
   }
 } finally {
   const resolved = path.resolve(root);

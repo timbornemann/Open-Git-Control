@@ -46,7 +46,10 @@ async function afterPack(context) {
     path.join(out, 'recovery-install.json'),
     `${JSON.stringify({ schema: 1, appId: 'com.opengitcontrol.app', version, kind: { win32: 'windows', darwin: 'macos', linux: 'deb' }[platform] })}\n`,
   );
-  if (platform === 'win32') fs.copyFileSync(path.join(root, 'build/recovery/Open-Git-Control-Recovery.exe'), path.join(out, 'Open-Git-Control-Recovery.exe'));
+  if (platform === 'win32') {
+    fs.copyFileSync(path.join(root, 'build/recovery/Open-Git-Control-Recovery.exe'), path.join(out, 'Open-Git-Control-Recovery.exe'));
+    require('../packaging/windows-uninstall.cjs').writeUninstallResources(out, context.packager.info.buildResourcesDir, context.packager.config.nsis);
+  }
   if (platform === 'darwin') macBundle();
 }
 async function afterAllArtifactBuild() {

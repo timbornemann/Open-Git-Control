@@ -8,6 +8,8 @@ Unter **Einstellungen → App & Diagnose → Speicher & Bereinigung** zeigt Open
 
 Die App verwendet weiterhin das gemeinsame Electron-`userData`-Verzeichnis. Unter Windows liegt es normalerweise in `%APPDATA%\Open-Git-Control`. Entwicklung und installierte App teilen Repository-Liste, Einstellungen und Anmeldungen.
 
+Bei einer Deinstallation über Windows lässt sich dieses Profil mit **Meine Anwendungsdaten für eine spätere Installation behalten** aufbewahren. Standardmäßig entfernt der Deinstaller die bekannten Anwendungsdateien des aktuellen Windows-Benutzers, darunter gespeicherte Anmeldedaten, Caches, heruntergeladene Updates und die lokale Kopie der Wiederherstellungsanwendung. Updates und Neuinstallationen über eine vorhandene Installation behalten diese Daten automatisch. Git-Repositories, Git-Sicherungen und unbekannte Dateien bleiben auch innerhalb der Anwendungsordner erhalten.
+
 Bekannte Oberflächeneinstellungen je Repository liegen in `repository-ui-state.json`. Unterstützte frühere Sidebar-Einstellungen aus `localStorage` werden einmalig übernommen; die alte Kopie wird erst nach erfolgreicher Speicherung entfernt. Diese Zuordnungen haben dieselbe 30-Tage-Rückkehrfrist wie Remote-Einstellungen.
 
 | Bereich                                                                | Verwendung und Aufbewahrung                                                                                                                                                                                                                                    |

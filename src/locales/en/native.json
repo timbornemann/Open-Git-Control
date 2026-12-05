@@ -1,4 +1,10 @@
 {
+  "uninstall": {
+    "title": "Application data",
+    "description": "Uninstalling also removes this Windows user's settings, saved credentials, statistics, caches and local Recovery helper. Repositories and Git backups are preserved.",
+    "keep": "Keep my application data for a future installation",
+    "failure": "Uninstallation could not finish. A file may still be open or a folder may be protected. Show the details for more information."
+  },
   "byteSize": {
     "B": "{value} B",
     "KB": "{value} KB",

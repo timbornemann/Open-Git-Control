@@ -8,6 +8,8 @@
 
 The shared Electron `userData` directory normally resides at `%APPDATA%\Open-Git-Control` on Windows. Development and installed builds share repository registration, settings and logins.
 
+When uninstalling from Windows, select **Keep my application data for a future installation** to retain this profile. By default the uninstaller removes known application files for the current Windows user, including saved credentials, caches, downloaded updates and the retained Recovery helper. Updates and reinstalls keep these data automatically. Git repositories, Git backups and unrecognized files are preserved, including inside the application directories.
+
 Known per-repository UI preferences live in `repository-ui-state.json`. Supported legacy sidebar preferences are migrated from `localStorage` once, and the old copy is removed only after a successful save. These associations share the 30-day return period used for remote preferences.
 
 | Area                                                           | Purpose and retention                                                                                                                                                                        |

@@ -1,4 +1,10 @@
 {
+  "uninstall": {
+    "title": "Anwendungsdaten",
+    "description": "Die Deinstallation entfernt auch Einstellungen, gespeicherte Anmeldedaten, Statistiken, Caches und die lokale Wiederherstellungsanwendung dieses Windows-Benutzers. Repositories und Git-Sicherungen bleiben erhalten.",
+    "keep": "Meine Anwendungsdaten für eine spätere Installation behalten",
+    "failure": "Die Deinstallation konnte nicht abgeschlossen werden. Eine Datei ist möglicherweise noch geöffnet oder ein Ordner ist geschützt. Weitere Informationen findest du in den Details."
+  },
   "byteSize": {
     "B": "{value} B",
     "KB": "{value} KB",
