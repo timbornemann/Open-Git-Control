@@ -22,7 +22,7 @@ export function matchPreferredLanguage<Language extends string>(preferred: reado
   };
   for (const tag of preferred) {
     const locale = systemLocale(tag);
-    if (!locale || locale.language === 'und') continue;
+    if (!locale?.language || locale.language === 'und') continue;
     const base = new Intl.Locale(locale.language);
     const defaultScript = new Intl.Locale(locale.language, { script: base.maximize().script });
     const script = new Intl.Locale(locale.language, { script: locale.maximize().script });
