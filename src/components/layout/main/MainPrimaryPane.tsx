@@ -1,5 +1,6 @@
 import { RepositorySecretScanAllowlistView } from '@/components/repository-security/RepositorySecretScanAllowlistView';
 import { viewModules } from '@/data/viewModules';
+import { AnalyticsSkeleton } from '@/components/repository-analytics/AnalyticsSkeleton';
 /* eslint-disable complexity -- this component is the intentionally central primary-pane route switch. */
 import React from 'react';
 import { RecoveryCenter } from '@/components/RecoveryCenter';
@@ -197,10 +198,11 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
         style={{ padding: 0, ...(isAnalyticsView ? { overflow: 'hidden' } : {}) }}
       >
         {isAnalyticsView ? (
-          <React.Suspense fallback={lazyPaneFallback}>
+          <React.Suspense fallback={<AnalyticsSkeleton />}>
             <RepositoryAnalyticsView
               key={repository.activeRepo ?? ''}
               repoPath={repository.activeRepo}
+              restoring={repository.isRestoringRepos}
               refreshTrigger={repository.refreshTrigger}
               busy={workflow.isGitActionRunning}
               onOpenFile={(path, hash) => handleOpenDiff({ path, source: 'commit', commitHash: hash })}

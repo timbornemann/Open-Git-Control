@@ -12,6 +12,7 @@ import type { CommitLogPageDto } from '@/types/gitDtos';
 import { historyRevision } from './historyRevision';
 import { gitHistoryVersion } from './gitHistoryRefresh';
 import { reconcileCommitRefs } from '@/components/commit-graph/reconcileCommitRefs';
+import { readSavedAnalyticsSnapshot } from '@/components/repository-analytics/analyticsWorkspaceState';
 
 /** Disk previews can prepare a graph while the first live Git request is still
  * pending. This only computes layout and never selects or reads a repository. */
@@ -77,6 +78,7 @@ export function preloadRepository(repoPath: string, showSecondaryHistory: boolea
     () => gitClient.listWorkingDirectory(repoPath, ''),
     () => preloadRepositoryGraph(repoPath, showSecondaryHistory),
     () => repositoryRunClient.getConfig(repoPath),
+    () => readSavedAnalyticsSnapshot(repoPath),
   ];
   for (const read of reads) void preload(read, 'repository');
 }

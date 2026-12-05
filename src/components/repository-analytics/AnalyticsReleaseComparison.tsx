@@ -2,9 +2,9 @@ import { AlertTriangle, ArrowLeftRight } from 'lucide-react';
 import { IconButton } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import type { AnalyticsFilters, RepositoryAnalyticsSnapshot } from '@/shared/ipc/repositoryAnalytics';
-import { normalizeRepoPathKey } from '@/utils/repoPath';
-import { useAnalyticsWorkspace } from './analyticsWorkspaceState';
+import { useAnalyticsFilterOptions } from './analyticsWorkspaceState';
 import { AnalyticsVersionSelect } from './AnalyticsVersionSelect';
+import { AnalyticsSkeleton } from './AnalyticsSkeleton';
 import { ComparisonAreas, ComparisonFileChanges, ComparisonLineChanges } from './AnalyticsComparisonCharts';
 import { count, AnalyticsEmpty } from './AnalyticsCharts';
 import './analyticsComparison.css';
@@ -18,7 +18,7 @@ type Props = {
 };
 export function AnalyticsReleaseComparison({ repoPath, snapshot, filters, loading, onChange }: Props) {
   const { t, locale } = useI18n();
-  const saved = useAnalyticsWorkspace((state) => state.snapshots[normalizeRepoPathKey(repoPath)]);
+  const saved = useAnalyticsFilterOptions(repoPath, filters);
   const source = snapshot ?? saved ?? null;
   const comparison = snapshot?.comparison;
   const net = comparison ? comparison.additions - comparison.deletions : 0;
@@ -87,10 +87,12 @@ export function AnalyticsReleaseComparison({ repoPath, snapshot, filters, loadin
           {comparison.summary && <ComparisonAreas comparison={comparison} />}
         </div>
       ) : (
-        <div className="analytics-comparison-placeholder" role="status" aria-busy={loading}>
-          <AnalyticsEmpty>
-            {loading ? t('ui.analyticsReleaseComparison.comparingVersions') : t('ui.analyticsReleaseComparison.chooseTwoLocalTagsBranchesOrCommit')}
-          </AnalyticsEmpty>
+        <div className="analytics-comparison-placeholder">
+          {loading && !snapshot?.sections.includes('comparison') ? (
+            <AnalyticsSkeleton layout="chart" label={t('ui.analyticsReleaseComparison.comparingVersions')} />
+          ) : (
+            <AnalyticsEmpty>{t('ui.analyticsReleaseComparison.chooseTwoLocalTagsBranchesOrCommit')}</AnalyticsEmpty>
+          )}
         </div>
       )}
     </section>

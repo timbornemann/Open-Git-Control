@@ -6,6 +6,7 @@ import { I18nProvider } from '@/i18n';
 import { NotificationProvider } from '@/contexts/NotificationContext';
 import { DEFAULT_ANALYTICS_FILTERS, type AnalyticsProgress, type RepositoryAnalyticsSnapshot } from '@/shared/ipc/repositoryAnalytics';
 import { useRepositoryAnalytics } from '../useRepositoryAnalytics';
+import { useAnalyticsWorkspace } from '../analyticsWorkspaceState';
 
 const mocks = vi.hoisted(() => ({ cache: vi.fn(), refresh: vi.fn(), subscribe: vi.fn(), publish: vi.fn(), update: vi.fn(), dismiss: vi.fn() }));
 vi.mock('@/services/gitClient', () => ({
@@ -95,6 +96,7 @@ const emit = (event: Omit<AnalyticsProgress, 'repoPath' | 'requestId'>) =>
 beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   vi.clearAllMocks();
+  useAnalyticsWorkspace.setState({ filters: {}, snapshots: {} });
   serial = 0;
   mocks.cache.mockImplementation(({ repoPath }) => Promise.resolve({ success: true, data: report(repoPath) }));
   mocks.refresh.mockImplementation(() => new Promise(() => {}));

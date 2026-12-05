@@ -1,13 +1,14 @@
 import { catalogMessageAliases } from '@/components/catalogMessageAliases';
-import { useCallback, useEffect, useState } from 'react';
-import { SegmentedControl } from '@/components/ui';
+import { useCallback, useState } from 'react';
+import { Button, SegmentedControl } from '@/components/ui';
 import { DialogFrame } from '@/components/DialogFrame';
 import { useI18n } from '@/i18n';
 import type { AnalyticsFilters } from '@/shared/ipc/repositoryAnalytics';
-import { changeAnalyticsFilters, rememberAnalyticsSnapshot, useAnalyticsFilters } from './analyticsWorkspaceState';
+import { changeAnalyticsFilters, useAnalyticsFilters } from './analyticsWorkspaceState';
 import { useRepositoryAnalytics } from './useRepositoryAnalytics';
 import { usePublishAnalyticsToolbar } from './analyticsToolbarState';
 import { AnalyticsOverview } from './AnalyticsOverview';
+import { AnalyticsSkeleton } from './AnalyticsSkeleton';
 import { AnalyticsContributions, periodRange } from './AnalyticsActivity';
 import { AnalyticsChurn } from './AnalyticsChurn';
 import { AnalyticsReleaseComparison } from './AnalyticsReleaseComparison';
@@ -22,10 +23,12 @@ type Props = {
   repoPath: string | null;
   refreshTrigger: number;
   busy?: boolean;
+  restoring?: boolean;
   onOpenFile: (path: string, hash: string) => void;
 };
 export function RepositoryAnalyticsView(props: Props) {
   const { t } = useI18n();
+  if (!props.repoPath && props.restoring) return <AnalyticsSkeleton />;
   if (!props.repoPath) return <AnalyticsEmpty>{t('ui.repositoryAnalyticsView.openALocalRepositoryToAnalyzeIts')}</AnalyticsEmpty>;
   return <AnalyticsDashboard key={props.repoPath} {...props} repoPath={props.repoPath} />;
 }
@@ -50,9 +53,6 @@ function AnalyticsDashboard({ repoPath, refreshTrigger, busy = false, onOpenFile
     cancel,
     showCoverage: openCoverage,
   });
-  useEffect(() => {
-    if (snapshot) rememberAnalyticsSnapshot(snapshot);
-  }, [snapshot]);
   const onPath = useCallback(
     (path: string) => {
       onFilters({ ...filters, path });
@@ -78,14 +78,19 @@ function AnalyticsDashboard({ repoPath, refreshTrigger, busy = false, onOpenFile
         tabIndex={0}
         aria-label={labels.find(({ id }) => id === tab)?.label}
       >
-        {tab === 'timeline' ? (
-          <AnalyticsTimeline repoPath={repoPath} snapshot={snapshot} filters={filters} running={running || busy} />
+        {!snapshot && (paused || error) ? (
+          <div className="analytics-empty">
+            <p>{error ? t('ui.useRepositoryAnalytics.theLocalAnalysisCouldNotBeCompleted') : t('ui.repositoryAnalyticsView.analysisPaused')}</p>
+            <Button size="xs" onClick={reload}>
+              {paused ? t('ui.repositoryAnalyticsToolbar.resume') : t('ui.common.retry')}
+            </Button>
+          </div>
+        ) : tab === 'timeline' ? (
+          <AnalyticsTimeline repoPath={repoPath} snapshot={snapshot} filters={filters} running={!snapshot || running || busy} />
         ) : tab === 'comparison' ? (
-          <AnalyticsReleaseComparison repoPath={repoPath} snapshot={snapshot} filters={filters} loading={running || busy} onChange={onFilters} />
+          <AnalyticsReleaseComparison repoPath={repoPath} snapshot={snapshot} filters={filters} loading={!snapshot || running || busy} onChange={onFilters} />
         ) : !snapshot ? (
-          <AnalyticsEmpty>
-            {running || busy ? t('ui.repositoryAnalyticsView.preparingLocalAnalysis') : t('ui.repositoryAnalyticsView.noAnalysisYetStartItWithRefresh')}
-          </AnalyticsEmpty>
+          <AnalyticsSkeleton layout={tab === 'overview' ? 'overview' : tab === 'hotspots' || tab === 'contributions' ? 'rows' : 'chart'} />
         ) : (
           <>
             {tab === 'overview' && (

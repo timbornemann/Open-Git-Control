@@ -4,6 +4,7 @@ import { DialogFrame } from '@/components/DialogFrame';
 import { useI18n } from '@/i18n';
 import type { RepositoryAnalyticsSnapshot } from '@/shared/ipc/repositoryAnalytics';
 import { AnalyticsEmpty, percent, percentWidth } from './AnalyticsCharts';
+import { AnalyticsSkeleton } from './AnalyticsSkeleton';
 import './analyticsLanguages.css';
 import { groupAnalyticsLanguages } from './analyticsLanguageGroups';
 import { useAnalyticsSize } from './useAnalyticsSize';
@@ -109,18 +110,14 @@ export function AnalyticsLanguages({ snapshot, compact = false }: { snapshot: Pi
         </div>
       )}
       <div ref={ref} className="analytics-language-body">
-        {languageList(visible)}
+        {ready ? languageList(visible) : <AnalyticsSkeleton layout="rows" label={t('ui.analyticsLanguages.languagesAndFileTypesAreStillBeing')} />}
         {limited && (
           <Button size="xs" variant="ghost" onClick={() => setShowAll(true)}>
             {t('ui.analyticsLanguages.showTypeCount', { count: rows.length })}
           </Button>
         )}
       </div>
-      {!ready ? (
-        <AnalyticsEmpty>{t('ui.analyticsLanguages.languagesAndFileTypesAreStillBeing')}</AnalyticsEmpty>
-      ) : !rows.length ? (
-        <AnalyticsEmpty>{t('ui.analyticsLanguages.noFilesInTheSelectedProjectTree')}</AnalyticsEmpty>
-      ) : null}
+      {ready && !rows.length && <AnalyticsEmpty>{t('ui.analyticsLanguages.noFilesInTheSelectedProjectTree')}</AnalyticsEmpty>}
       <DialogFrame open={showAll} title={t('ui.analyticsLanguages.languagesFileTypes')} onClose={() => setShowAll(false)} cancelLabel={t('ui.common.close')}>
         <div className="analytics-languages-expanded">{languageList(rows, 1)}</div>
       </DialogFrame>

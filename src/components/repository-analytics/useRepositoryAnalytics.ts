@@ -3,27 +3,22 @@ import { gitClient } from '@/services/gitClient';
 import { cancellableRead } from '@/data/ipcRead';
 import { useOptionalNotifications } from '@/contexts/NotificationContext';
 import { useI18n } from '@/i18n';
-import type { AnalyticsFilters, AnalyticsProgress, RepositoryAnalyticsSnapshot } from '@/shared/ipc/repositoryAnalytics';
+import { analyticsFilterKey, coversAnalyticsSections, type AnalyticsFilters, type AnalyticsProgress } from '@/shared/ipc/repositoryAnalytics';
 import type { NotificationMessage } from '@/types/notifications';
-import { useAnalyticsWorkspace } from './analyticsWorkspaceState';
+import { analyticsContextKey, readSavedAnalyticsSnapshot, rememberAnalyticsSnapshot, reportContent, useAnalyticsWorkspace } from './analyticsWorkspaceState';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
 import { isGitCancellation } from '@/utils/gitCancellation';
 
-const reportContent = ({ savedAt: _savedAt, ...snapshot }: RepositoryAnalyticsSnapshot) => JSON.stringify(snapshot);
-
 export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilters, refreshTrigger: number, busy: boolean) {
-  const filterKey = JSON.stringify(filters);
-  const contextKey = JSON.stringify([repoPath, filterKey]);
-  const [report, setReport] = useState<{ contextKey: string; snapshot: RepositoryAnalyticsSnapshot } | null>(() => {
-    const saved = useAnalyticsWorkspace.getState().snapshots[normalizeRepoPathKey(repoPath)];
-    return saved && JSON.stringify(saved.filters) === filterKey ? { contextKey, snapshot: saved } : null;
-  });
+  const filterKey = analyticsFilterKey(filters);
+  const contextKey = analyticsContextKey(repoPath, filters);
+  const snapshot = useAnalyticsWorkspace((state) => state.snapshots[contextKey] ?? null);
   const [running, setRunning] = useState(false);
   const [paused, setPaused] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [progress, setProgress] = useState<AnalyticsProgress | null>(null);
-  const [error, setError] = useState('');
-  const reportRef = useRef(report);
+  const [failure, setFailure] = useState<{ contextKey: string; message: string } | null>(null);
+  const error = failure?.contextKey === contextKey ? failure.message : '';
   const refreshRef = useRef(refresh);
   const cancelRef = useRef<() => void>(() => {});
   const cancel = useCallback(() => cancelRef.current(), []);
@@ -34,16 +29,12 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
   const notifications = useOptionalNotifications();
   const { t, locale } = useI18n();
   useEffect(() => {
-    reportRef.current = report;
-  }, [report]);
-  useEffect(() => {
     const controller = new AbortController();
     let active = true,
-      live = false,
       completed = false,
       requestId = '';
     let notificationId: number | undefined, retryTimer: ReturnType<typeof setTimeout> | undefined;
-    let baseline = reportRef.current?.contextKey === contextKey ? reportRef.current.snapshot : null;
+    let baseline = useAnalyticsWorkspace.getState().snapshots[contextKey] ?? null;
     let notifyProgress = refresh !== refreshRef.current;
     let cacheLoaded = false;
     let latestProgress: AnalyticsProgress | undefined;
@@ -88,15 +79,11 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
         actions: [{ label: t('ui.common.cancel'), onClick: cancel }],
       });
     };
-    setError('');
+    setFailure(null);
     setProgress(null);
-    const cacheRead = (
-      baseline ? Promise.resolve({ success: true, data: baseline }) : gitClient.getRepositoryAnalyticsSnapshot({ repoPath, filters: parsedFilters })
-    )
-      .then((result) => {
-        const snapshot = result.success ? result.data : null;
-        if (active && snapshot) baseline ??= snapshot;
-        if (active && !live && snapshot) setReport((previous) => (previous?.contextKey === contextKey ? previous : { contextKey, snapshot }));
+    const cacheRead = readSavedAnalyticsSnapshot(repoPath, parsedFilters)
+      .then((saved) => {
+        if (active && saved && (!baseline || !coversAnalyticsSections(baseline, saved))) baseline = saved;
       })
       .catch(() => {
         // A cache miss must not clear an already displayed report.
@@ -122,19 +109,12 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
         actions: [{ label: t('ui.common.cancel'), onClick: cancel }],
       });
     const dispose = gitClient.onRepositoryAnalyticsProgress((event) => {
-      if (!active || controller.signal.aborted || event.repoPath !== repoPath || event.requestId !== requestId) return;
+      if (!active || controller.signal.aborted || normalizeRepoPathKey(event.repoPath) !== normalizeRepoPathKey(repoPath) || event.requestId !== requestId)
+        return;
       latestProgress = event;
       setProgress(event);
-      if (event.snapshot) {
-        live = true;
-        const snapshot = event.snapshot;
-        setReport((previous) => {
-          // Keep completed sections visible while a refresh calculates its earlier phases.
-          if (previous?.contextKey === contextKey && previous.snapshot.sections.some((section) => !snapshot.sections.includes(section))) return previous;
-          if (previous?.contextKey === contextKey && reportContent(previous.snapshot) === reportContent(snapshot)) return previous;
-          return { contextKey, snapshot };
-        });
-      }
+      if (event.snapshot && analyticsContextKey(event.snapshot.repoPath, event.snapshot.filters) === contextKey)
+        rememberAnalyticsSnapshot(event.snapshot, 'progress');
       notify(event);
     });
     const run = async () => {
@@ -146,15 +126,8 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
         if (!active || controller.signal.aborted) return;
         if (!result.success || !result.data) throw new Error(result.error ?? t('ui.useRepositoryAnalytics.theAnalysisCouldNotBeCompleted'));
         completed = true;
-        live = true;
         // A freshly hydrated main report makes saved detail reads retryable even if its totals are unchanged.
-        setReport((previous) =>
-          previous?.contextKey === contextKey &&
-          previous.snapshot.savedAt === result.data!.savedAt &&
-          reportContent(previous.snapshot) === reportContent(result.data!)
-            ? previous
-            : { contextKey, snapshot: result.data! },
-        );
+        if (analyticsContextKey(result.data.repoPath, result.data.filters) === contextKey) rememberAnalyticsSnapshot(result.data);
         setRunning(false);
         // A fast cached calculation can finish before its saved baseline reaches the renderer.
         if (!notifyProgress && !baseline) await cacheRead;
@@ -176,7 +149,7 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
           return;
         }
         completed = true;
-        setError(message);
+        setFailure({ contextKey, message });
         setRunning(false);
         publish({
           kind: 'error',
@@ -206,7 +179,7 @@ export function useRepositoryAnalytics(repoPath: string, filters: AnalyticsFilte
     };
   }, [repoPath, filterKey, contextKey, refreshTrigger, busy, paused, refresh, notifications, t, locale]);
   return {
-    snapshot: report?.contextKey === contextKey ? report.snapshot : null,
+    snapshot,
     running,
     paused,
     progress,

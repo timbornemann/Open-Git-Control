@@ -3,14 +3,13 @@ import { RotateCcw } from 'lucide-react';
 import { Button, TextField } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { DEFAULT_ANALYTICS_FILTERS, type AnalyticsFilters } from '@/shared/ipc/repositoryAnalytics';
-import { normalizeRepoPathKey } from '@/utils/repoPath';
-import { changeAnalyticsFilters, useAnalyticsFilters, useAnalyticsWorkspace } from './analyticsWorkspaceState';
+import { changeAnalyticsFilters, useAnalyticsFilters, useAnalyticsFilterOptions } from './analyticsWorkspaceState';
 import './analyticsControls.css';
 
 export function RepositoryAnalyticsFilters({ repoPath }: { repoPath: string }) {
   const { t } = useI18n();
   const filters = useAnalyticsFilters(repoPath);
-  const snapshot = useAnalyticsWorkspace((state) => state.snapshots[normalizeRepoPathKey(repoPath)]);
+  const snapshot = useAnalyticsFilterOptions(repoPath, filters);
   const onChange = useCallback((value: AnalyticsFilters) => changeAnalyticsFilters(repoPath, value), [repoPath]);
   const [path, setPath] = useState(filters.path);
   const [revision, setRevision] = useState(filters.revision);

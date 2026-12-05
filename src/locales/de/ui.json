@@ -3301,7 +3301,7 @@
   "repositoryAnalyticsView": {
     "openALocalRepositoryToAnalyzeIts": "Öffne ein lokales Repository, um seine Git-Daten auszuwerten.",
     "preparingLocalAnalysis": "Die lokale Auswertung wird vorbereitet…",
-    "noAnalysisYetStartItWithRefresh": "Noch keine Auswertung vorhanden. Starte die Analyse mit „Aktualisieren“.",
+    "analysisPaused": "Die Auswertung wurde angehalten.",
     "changeHotspots": "Änderungsschwerpunkte",
     "grouping": "Gruppierung",
     "files": "Dateien",

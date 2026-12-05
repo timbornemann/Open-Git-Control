@@ -4,6 +4,7 @@ import { Button } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import type { AnalyticsCoupling } from '@/shared/ipc/repositoryAnalytics';
 import { AnalyticsEmpty, count, percent } from './AnalyticsCharts';
+import { AnalyticsSkeleton } from './AnalyticsSkeleton';
 import { couplingLabelLayout, couplingPairKey } from './analyticsCouplingLayout';
 import type { CouplingScene } from './analyticsCouplingScene';
 import { useAnalyticsSize } from './useAnalyticsSize';
@@ -172,11 +173,12 @@ export function AnalyticsCouplingNetwork({ scene, rows, file, selected, max, loa
             </span>
           ))}
         </div>
-        {!rows.length && (
-          <AnalyticsEmpty>
-            {loading ? t('ui.analyticsCouplingNetwork.loadingConnections') : t('ui.analyticsCouplingNetwork.noFilesChangedTogetherInAtLeast')}
-          </AnalyticsEmpty>
-        )}
+        {!rows.length &&
+          (loading ? (
+            <AnalyticsSkeleton layout="chart" label={t('ui.analyticsCouplingNetwork.loadingConnections')} />
+          ) : (
+            <AnalyticsEmpty>{t('ui.analyticsCouplingNetwork.noFilesChangedTogetherInAtLeast')}</AnalyticsEmpty>
+          ))}
         <div className="analytics-coupling-viewport-controls" aria-label={t('ui.analyticsCouplingNetwork.networkView')}>
           <Button
             size="xs"

@@ -6,6 +6,7 @@ import type { AnalyticsChanges, AnalyticsDetailRequest, AnalyticsDetails, Reposi
 import { AnalyticsEmpty, AnalyticsTable, count, dateLabel } from './AnalyticsCharts';
 import { AnalyticsCouplingView } from './AnalyticsCouplingView';
 import { AnalyticsHotspotHeatmap } from './AnalyticsHotspotHeatmap';
+import { AnalyticsSkeleton } from './AnalyticsSkeleton';
 
 type Kind = Exclude<AnalyticsDetailRequest['kind'], 'commits'>;
 type Props = {
@@ -30,7 +31,7 @@ function PaginatedAnalyticsDetails({ snapshot, kind, onFile, onPath }: Props) {
   const { t, locale } = useI18n();
   const [page, setPage] = useState(0);
   const [data, setData] = useState<AnalyticsDetails | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState(true);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     let active = true;
@@ -57,6 +58,7 @@ function PaginatedAnalyticsDetails({ snapshot, kind, onFile, onPath }: Props) {
     };
   }, [snapshot.id, snapshot.savedAt, snapshot.repoPath, kind, page, retry]);
   const rows = (data?.items ?? fallbackRows(snapshot, kind).slice(page * 50, (page + 1) * 50)).filter((row): row is AnalyticsChanges => 'changes' in row);
+  if (!rows.length && pending) return <AnalyticsSkeleton layout="rows" label={t('ui.analyticsDetails.loadingDetails')} />;
   const total = data?.total ?? fallbackRows(snapshot, kind).length;
   const heatmap = kind === 'hotspots' || kind === 'directories';
   const headings = [
@@ -86,9 +88,7 @@ function PaginatedAnalyticsDetails({ snapshot, kind, onFile, onPath }: Props) {
             ))}
         </AnalyticsTable>
       )}
-      {!rows.length && (
-        <AnalyticsEmpty>{pending ? t('ui.analyticsDetails.loadingDetails') : t('ui.analyticsDetails.noEntriesForThisSelection')}</AnalyticsEmpty>
-      )}
+      {!rows.length && <AnalyticsEmpty>{t('ui.analyticsDetails.noEntriesForThisSelection')}</AnalyticsEmpty>}
       <div className="analytics-pagination">
         <span>
           {total ? `${count(page * 50 + 1, locale)}–${count(Math.min(total, (page + 1) * 50), locale)} / ${count(total, locale)}` : '0'}

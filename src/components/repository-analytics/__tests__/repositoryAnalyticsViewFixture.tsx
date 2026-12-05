@@ -48,7 +48,7 @@ export let host: HTMLDivElement, root: Root;
 export let listeners: ((event: AnalyticsProgress) => void)[];
 export const openFile = vi.fn();
 const notifications = { publish: mocks.publish, update: mocks.update, dismiss: mocks.dismiss };
-export const render = (repoPath = 'C:/repo', busy = false, refreshTrigger = 0, language: AppLanguage = 'en') =>
+export const render = (repoPath: string | null = 'C:/repo', busy = false, refreshTrigger = 0, language: AppLanguage = 'en', restoring = false) =>
   act(async () =>
     root.render(
       <I18nProvider language={language}>
@@ -59,9 +59,9 @@ export const render = (repoPath = 'C:/repo', busy = false, refreshTrigger = 0, l
           </header>
           <aside key={repoPath}>
             <AnalyticsNavigation repoPath={repoPath} />
-            <RepositoryAnalyticsFilters repoPath={repoPath} />
+            {repoPath && <RepositoryAnalyticsFilters repoPath={repoPath} />}
           </aside>
-          <RepositoryAnalyticsView repoPath={repoPath} refreshTrigger={refreshTrigger} busy={busy} onOpenFile={openFile} />
+          <RepositoryAnalyticsView repoPath={repoPath} refreshTrigger={refreshTrigger} busy={busy} restoring={restoring} onOpenFile={openFile} />
         </NotificationProvider>
       </I18nProvider>,
     ),

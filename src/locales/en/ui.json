@@ -3301,7 +3301,7 @@
   "repositoryAnalyticsView": {
     "openALocalRepositoryToAnalyzeIts": "Open a local repository to analyze its Git data.",
     "preparingLocalAnalysis": "Preparing local analysis…",
-    "noAnalysisYetStartItWithRefresh": "No analysis yet. Start it with “Refresh”.",
+    "analysisPaused": "Analysis paused.",
     "changeHotspots": "Change hotspots",
     "grouping": "Grouping",
     "files": "Files",

@@ -1,10 +1,11 @@
 import { localizeError } from '@/shared/utilityMessages';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui';
 import { viewModules } from '@/data/viewModules';
 import { useI18n } from '@/i18n';
 import type { AnalyticsFilters, RepositoryAnalyticsSnapshot } from '@/shared/ipc/repositoryAnalytics';
 import { AnalyticsEmpty } from './AnalyticsCharts';
+import { AnalyticsSkeleton } from './AnalyticsSkeleton';
 import { loadAnalyticsTimeline, readAnalyticsTimeline, timelineContextKey, TIMELINE_LIMIT, type TimelineReport } from './analyticsTimelineData';
 import './analyticsTimeline.css';
 
@@ -18,7 +19,6 @@ export function AnalyticsTimeline({ repoPath, snapshot, filters, running }: Prop
     return data ? { context, data } : null;
   });
   const [error, setError] = useState<Error | string>('');
-  const [loading, setLoading] = useState(false);
   const [retry, setRetry] = useState(0);
   const source = snapshot?.project.oid || snapshot?.head || '';
   const input = useRef({ snapshot, filters });
@@ -28,16 +28,13 @@ export function AnalyticsTimeline({ repoPath, snapshot, filters, running }: Prop
     if (!snapshot) return;
     let active = true;
     setError('');
-    setLoading(true);
     void loadAnalyticsTimeline(snapshot, filters).then(
       (data) => {
         if (!active) return;
         setReport((previous) => (previous?.context === context && previous.data === data ? previous : { context, data }));
-        setLoading(false);
       },
       (failure: unknown) => {
         if (!active) return;
-        setLoading(false);
         // A saved main report may not have its filtered details hydrated yet. Retry when analytics becomes ready.
         if (!running) setError(failure instanceof Error ? failure : String(failure));
       },
@@ -47,7 +44,9 @@ export function AnalyticsTimeline({ repoPath, snapshot, filters, running }: Prop
     };
     // The immutable source/filter identifiers determine validity; unrelated aggregate updates do not reload history.
   }, [repoPath, context, source, snapshot?.id, snapshot?.savedAt, running, retry]);
-  const data = report?.context === context ? report.data : null;
+  const data = report?.context === context ? report.data : snapshot && readAnalyticsTimeline(snapshot, filters);
+  const skeleton = <AnalyticsSkeleton layout="chart" label={t('ui.analyticsTimeline.loadingTimeline')} />;
+  const placeholder = running || snapshot ? skeleton : <AnalyticsEmpty>{t('ui.analyticsTimeline.noTimelineAvailableYet')}</AnalyticsEmpty>;
   return (
     <section className="analytics-timeline">
       <div className="analytics-timeline-heading">
@@ -72,16 +71,18 @@ export function AnalyticsTimeline({ repoPath, snapshot, filters, running }: Prop
       {data ? (
         <>
           {data.commits.length === TIMELINE_LIMIT && <p className="analytics-timeline-limit">{t('ui.analyticsTimeline.theTimelineShowsTheLatest5000')}</p>}
-          <FileTimelineView
-            key={context}
-            commits={data.commits}
-            visibleCommitHashes={data.visibleCommitHashes}
-            pathFilter={filters.path}
-            contextKey={context}
-          />
+          <Suspense fallback={skeleton}>
+            <FileTimelineView
+              key={context}
+              commits={data.commits}
+              visibleCommitHashes={data.visibleCommitHashes}
+              pathFilter={filters.path}
+              contextKey={context}
+            />
+          </Suspense>
         </>
       ) : (
-        <AnalyticsEmpty>{loading || running ? t('ui.analyticsTimeline.loadingTimeline') : t('ui.analyticsTimeline.noTimelineAvailableYet')}</AnalyticsEmpty>
+        !error && placeholder
       )}
     </section>
   );

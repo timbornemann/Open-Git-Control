@@ -1,0 +1,57 @@
+.analytics-skeleton {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(12px, 2vw, 22px);
+}
+.analytics-skeleton-label {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+.analytics-skeleton-body {
+  display: grid;
+  gap: 18px;
+  margin-top: 12px;
+}
+.analytics-skeleton i {
+  display: block;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text-secondary) 17%, var(--bg-panel));
+}
+.analytics-skeleton-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(70px, 100%), 1fr));
+  gap: 10px;
+}
+.analytics-skeleton-metrics i {
+  height: 36px;
+}
+.analytics-skeleton-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: clamp(64px, 13vh, 120px);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border-color);
+}
+.analytics-skeleton-chart i {
+  flex: 1;
+  height: 45%;
+}
+.analytics-skeleton-chart i:nth-child(3n) {
+  height: 74%;
+}
+.analytics-skeleton-chart i:nth-child(3n + 1) {
+  height: 58%;
+}
+.analytics-skeleton-rows {
+  display: grid;
+  gap: 10px;
+}
+.analytics-skeleton-rows i {
+  height: 10px;
+  width: 78%;
+}
+.analytics-skeleton-rows i:nth-child(even) {
+  width: 56%;
+}
