@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { CheckCircle2, Loader2, RefreshCw, Shield, AlertTriangle } from 'lucide-react';
 import { DialogFrame } from '@/components/DialogFrame';
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n';
+import type { BranchCleanupResult } from '@/shared/ipc/branchCleanup';
+import { BranchCleanupConfirmation } from './BranchCleanupConfirmation';
 import { BranchCleanupGroups } from './BranchCleanupGroups';
 import { useBranchCleanup } from './useBranchCleanup';
 import { branchCleanupMessage, branchCleanupPhase } from './branchCleanupText';
@@ -12,16 +14,12 @@ type Props = { repoPath: string; onClose: () => void; onChanged: () => void };
 export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
   const { t, locale } = useI18n();
   const model = useBranchCleanup(repoPath, onChanged);
-  const { inspection, selected, result, busy } = model;
-  const [forceReview, setForceReview] = useState(false);
-  const [forceConfirmed, setForceConfirmed] = useState(false);
-  useEffect(() => {
-    setForceReview(false);
-    setForceConfirmed(false);
-  }, [inspection?.id, selected]);
+  const { inspection, selected, result, busy, scope } = model;
+  const [review, setReview] = useState<{ planId: string; selected: Set<string>; count: string } | null>(null);
+  const reviewing = review && inspection?.id === review.planId && review.selected === selected ? review : null;
   const chosen = inspection?.candidates.filter((candidate) => selected.has(candidate.id)) ?? [];
-  const forced = chosen.filter((candidate) => candidate.requiresForce);
-  const deletedCount = result?.outcomes.filter((outcome) => outcome.status === 'deleted').length ?? 0;
+  const expectedCount = chosen.length.toLocaleString(locale, { useGrouping: false });
+  const countMatches = reviewing?.count.trim() === expectedCount;
   const localCount = chosen.filter((candidate) => candidate.kind === 'local').length;
   const serverCount = chosen.length - localCount;
   const selectionLabels = {
@@ -30,26 +28,26 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
   };
   const protectionDirty = Boolean(inspection && model.patterns !== inspection.protectedPatterns.join('\n'));
   const close = () => {
-    if (busy === 'execute') model.cancel();
-    else {
-      model.cancel();
-      onClose();
-    }
+    model.cancel();
+    if (busy !== 'execute') onClose();
   };
   const submit = () => {
-    if (protectionDirty && !result) return;
     if (result) {
       onClose();
       return;
     }
-    if (forced.length && !forceReview) {
-      setForceReview(true);
+    if (!inspection || !chosen.length || busy || protectionDirty) return;
+    if (!scope) {
+      void model.execute();
       return;
     }
-    if (forced.length && !forceConfirmed) return;
-    void model.execute(forced.map((candidate) => candidate.id));
+    if (!reviewing) {
+      setReview({ planId: inspection.id, selected, count: '' });
+      return;
+    }
+    if (countMatches) void model.execute({ kind: scope, candidateIds: [...reviewing.selected] });
   };
-  const disabled = Boolean(busy) || (!result && (!chosen.length || protectionDirty || (forceReview && !forceConfirmed)));
+  const disabled = Boolean(busy) || (!result && (!chosen.length || protectionDirty || Boolean(reviewing && !countMatches)));
 
   return (
     <DialogFrame
@@ -63,24 +61,17 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
       confirmLabel={
         result
           ? t('ui.branchCleanupDialog.done')
-          : forced.length && !forceReview
-            ? t('ui.branchCleanupDialog.reviewSelection')
-            : t('ui.branchCleanupDialog.deleteSelection', selectionLabels)
+          : reviewing
+            ? t('ui.common.delete')
+            : scope
+              ? t('ui.branchCleanupDialog.reviewSelection')
+              : t('ui.branchCleanupDialog.deleteSelection', selectionLabels)
       }
       cancelLabel={
         model.cancelling ? t('ui.branchCleanupDialog.cancelling') : busy === 'execute' ? t('ui.branchCleanupDialog.stopFurtherDeletions') : undefined
       }
-      secondaryActionLabel={forceReview && !result ? t('ui.branchCleanupDialog.backToSelection') : t('ui.branchCleanupDialog.inspectAgain')}
-      onSecondaryAction={
-        busy
-          ? undefined
-          : forceReview && !result
-            ? () => {
-                setForceReview(false);
-                setForceConfirmed(false);
-              }
-            : () => void model.refresh()
-      }
+      secondaryActionLabel={reviewing && !result ? t('ui.branchCleanupDialog.backToSelection') : t('ui.branchCleanupDialog.inspectAgain')}
+      onSecondaryAction={busy ? undefined : reviewing && !result ? () => setReview(null) : () => void model.refresh()}
     >
       <div className="branch-cleanup-dialog">
         <p className="branch-cleanup-repository" title={repoPath}>
@@ -99,55 +90,15 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
         )}
         {protectionDirty && !result && <p role="status">{t('ui.branchCleanupDialog.saveProtectionChangesAndInspectAgainBefore')}</p>}
         {result ? (
-          <>
-            <p role="status" className="branch-cleanup-summary">
-              <CheckCircle2 size={18} />
-              {t('ui.branchCleanupDialog.statusBranchesDeleted', { count: deletedCount, value: deletedCount.toLocaleString(locale) })}
-              {result.cancelled && ` ${branchCleanupMessage('cancelled', t)}`}
-            </p>
-            <ul className="branch-cleanup-results">
-              {result.outcomes.map((outcome) => (
-                <li key={outcome.id}>
-                  <strong>{outcome.name}</strong> · {outcome.kind === 'local' ? t('ui.branchCleanupDialog.local') : outcome.endpoint}
-                  <span className={`branch-cleanup-outcome ${outcome.status}`}>
-                    {outcome.status === 'deleted'
-                      ? t('ui.branchCleanupDialog.deleted')
-                      : outcome.status === 'skipped'
-                        ? t('ui.branchCleanupDialog.skipped')
-                        : outcome.status === 'unknown'
-                          ? t('ui.branchCleanupDialog.outcomeUnknownInspectAgain')
-                          : t('ui.common.failed')}
-                  </span>
-                  <small>{branchCleanupMessage(outcome.message, t)}</small>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : forceReview ? (
-          <>
-            <div className="branch-cleanup-force-warning">
-              <AlertTriangle size={20} />
-              <p>{t('ui.branchCleanupDialog.theseBranchesContainCommitsOutsideTheComparison')}</p>
-            </div>
-            <ul>
-              {forced.map((candidate) => (
-                <li key={candidate.id}>
-                  <strong>{candidate.name}</strong> · {candidate.kind === 'local' ? t('ui.branchCleanupDialog.local') : candidate.endpoint}
-                  {' · '}
-                  {candidate.unmergedCommitCount === null
-                    ? t('ui.branchCleanupDialog.unknownUnmergedCommits')
-                    : t('ui.branchCleanupDialog.unmergedCommitCountUnmergedCommits', {
-                        count: candidate.unmergedCommitCount,
-                        value: candidate.unmergedCommitCount.toLocaleString(locale),
-                      })}
-                </li>
-              ))}
-            </ul>
-            <label className="branch-cleanup-force-confirm">
-              <input type="checkbox" checked={forceConfirmed} disabled={Boolean(busy)} onChange={(event) => setForceConfirmed(event.target.checked)} />
-              {t('ui.branchCleanupDialog.iExplicitlyConfirmDeletingTheseBranchesWith')}
-            </label>
-          </>
+          <BranchCleanupResults result={result} />
+        ) : reviewing ? (
+          <BranchCleanupConfirmation
+            candidates={chosen}
+            count={reviewing.count}
+            expectedCount={expectedCount}
+            disabled={Boolean(busy)}
+            onCountChange={(count) => setReview({ ...reviewing, count })}
+          />
         ) : (
           inspection && (
             <>
@@ -196,6 +147,8 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
                 disabled={Boolean(busy)}
                 onToggle={model.toggle}
                 onSelectMerged={model.selectMerged}
+                scope={scope}
+                onSelectScope={model.selectScope}
               />
               <details className="branch-cleanup-protection">
                 <summary>
@@ -223,5 +176,34 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
         )}
       </div>
     </DialogFrame>
+  );
+}
+
+function BranchCleanupResults({ result }: { result: BranchCleanupResult }) {
+  const { t, locale } = useI18n();
+  const count = result.outcomes.filter((outcome) => outcome.status === 'deleted').length;
+  const statusText = {
+    deleted: t('ui.branchCleanupDialog.deleted'),
+    skipped: t('ui.branchCleanupDialog.skipped'),
+    unknown: t('ui.branchCleanupDialog.outcomeUnknownInspectAgain'),
+    failed: t('ui.common.failed'),
+  };
+  return (
+    <>
+      <p role="status" className="branch-cleanup-summary">
+        <CheckCircle2 size={18} />
+        {t('ui.branchCleanupDialog.statusBranchesDeleted', { count, value: count.toLocaleString(locale) })}
+        {result.cancelled && ` ${branchCleanupMessage('cancelled', t)}`}
+      </p>
+      <ul className="branch-cleanup-results">
+        {result.outcomes.map((outcome) => (
+          <li key={outcome.id}>
+            <strong>{outcome.name}</strong> · {outcome.kind === 'local' ? t('ui.branchCleanupDialog.local') : outcome.endpoint}
+            <span className={`branch-cleanup-outcome ${outcome.status}`}>{statusText[outcome.status]}</span>
+            <small>{branchCleanupMessage(outcome.message, t)}</small>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

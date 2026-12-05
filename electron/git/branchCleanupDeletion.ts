@@ -78,10 +78,22 @@ export async function deleteCleanupLocal(
         try {
           fs.writeFileSync(path.join(privateGitDir, 'HEAD'), `${candidate.oid}\n`);
           fs.writeFileSync(path.join(privateGitDir, 'commondir'), `${current.commonDir.replace(/\\/g, '/')}\n`);
-          await git.input(repo, [`--git-dir=${privateGitDir}`, 'update-ref', '--no-deref', '--stdin'], transaction.join('\n'), true, {
-            GIT_COMMON_DIR: current.commonDir,
-            GIT_NO_REPLACE_OBJECTS: '1',
-          });
+          try {
+            await git.input(repo, [`--git-dir=${privateGitDir}`, 'update-ref', '--no-deref', '--stdin'], transaction.join('\n'), true, {
+              GIT_COMMON_DIR: current.commonDir,
+              GIT_NO_REPLACE_OBJECTS: '1',
+            });
+          } catch (error) {
+            // Read the refs after a rejected transaction without depending on Git's translated error text.
+            const expected = [[candidate.ref, candidate.oid]];
+            if (target.localRef) expected.push([target.localRef, target.oid]);
+            const refs = await git.run(repo, ['for-each-ref', '--format=%(objectname) %(refname)', ...expected.map(([ref]) => ref)]).catch(() => null);
+            if (refs !== null) {
+              const actual = new Set(refs.split(/\r?\n/));
+              if (expected.some(([ref, oid]) => !actual.has(`${oid} ${ref}`))) throw new Error('changed');
+            }
+            throw error;
+          }
         } finally {
           try {
             for (const file of ['HEAD', 'commondir']) if (fs.existsSync(path.join(privateGitDir, file))) fs.unlinkSync(path.join(privateGitDir, file));

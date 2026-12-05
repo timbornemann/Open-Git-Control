@@ -45,7 +45,7 @@ function execute(demo: Demo, plan: BranchCleanupInspection, names: string[], for
     operationId,
     planId: plan.id,
     selectedIds: names.map((name) => candidate(plan, name).id),
-    confirmedUnmergedIds: forced.map((name) => candidate(plan, name).id),
+    ...(forced.length && { confirmation: { kind: 'local' as const, candidateIds: forced.map((name) => candidate(plan, name).id) } }),
   });
 }
 afterEach(() => {
@@ -116,6 +116,28 @@ it('returns owned DTO copies instead of accepting a modified inspection as autho
   forced.blocks = [];
   expect(await execute(demo, plan, [unmergedBranch])).toMatchObject({ success: false });
   expect(demo.repo.branches).toContain(unmergedBranch);
+});
+
+it('keeps a changed unmerged tip while deleting the separately selected former master', async () => {
+  const demo = create();
+  expect(demo.repo.command('branch', 'master').success).toBe(true);
+  const plan = await inspect(demo);
+  const names = [unmergedBranch, 'master'];
+  expect(await execute(demo, plan, names)).toMatchObject({ success: false });
+  const pending = execute(demo, plan, names, names);
+  demo.repo.branchHeads.set(unmergedBranch, hash(3));
+  expect(await pending).toMatchObject({
+    success: true,
+    data: {
+      outcomes: [
+        { name: unmergedBranch, status: 'skipped', message: 'changed' },
+        { name: 'master', status: 'deleted' },
+      ],
+    },
+  });
+  expect(demo.repo.branchHeads.get(unmergedBranch)).toBe(hash(3));
+  expect(demo.repo.branchHeads.has('master')).toBe(false);
+  expect(demo.repo.remoteHeads.get('origin/main')).toBe(hash(3));
 });
 it('keeps a local inspection valid when a background hosting read only records that it was opened', async () => {
   const demo = create();
@@ -214,7 +236,7 @@ it('rejects protected selections, foreign plans, repeated IDs and unknown IDs wi
   const before = [...demo.repo.branchHeads];
   expect(await execute(demo, plan, ['main'], ['main'])).toMatchObject({ success: false });
   expect(await execute(demo, plan, [merged[0], merged[0]])).toMatchObject({ success: false });
-  const request = { repoPath: DEMO_REPO, operationId: 'invalid-selection', planId: plan.id, selectedIds: ['unknown'], confirmedUnmergedIds: [] };
+  const request = { repoPath: DEMO_REPO, operationId: 'invalid-selection', planId: plan.id, selectedIds: ['unknown'] };
   expect(await demo.api.git.executeBranchCleanup(request)).toMatchObject({ success: false });
   expect(await create().api.git.executeBranchCleanup({ ...request, selectedIds: [candidate(plan, merged[0]).id] })).toMatchObject({ success: false });
   expect([...demo.repo.branchHeads]).toEqual(before);

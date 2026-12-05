@@ -1,12 +1,27 @@
-import type { BranchCleanupApi, BranchCleanupInspection, BranchCleanupOutcome } from '@/shared/ipc/branchCleanup';
+import type { BranchCleanupApi, BranchCleanupCandidate, BranchCleanupInspection, BranchCleanupOutcome } from '@/shared/ipc/branchCleanup';
 import { normalizeCleanupPreferences } from '@/shared/git/branchCleanupProtection';
 import { ok, type DemoRepository } from './demoRepository';
 import { inspectDemoCleanup } from './demoBranchCleanupModel';
 import { demoRepositoryFingerprint as cleanupFingerprint } from './demoRepositoryFingerprint';
+import { canSelectForExtendedCleanup, resolveCleanupSelection } from '@/shared/git/branchCleanupSelection';
+import { removeDemoBranchRef } from './demoBranchCommands';
 
-type Plan = { inspection: BranchCleanupInspection; fingerprint: string };
+type Plan = { inspection: BranchCleanupInspection; fingerprint: string; contextVersion: number };
 const fail = (error: string) => ({ success: false as const, error });
-const unique = (ids: string[]) => Array.isArray(ids) && ids.every((id) => typeof id === 'string') && new Set(ids).size === ids.length;
+
+function reviewedCandidateChanged(repo: DemoRepository, plan: Plan, candidate: BranchCleanupCandidate): boolean {
+  const target = plan.inspection.targets.find((entry) => entry.id === candidate.targetId);
+  if (!target || repo.activeRepo !== plan.inspection.repoPath || repo.contextVersion !== plan.contextVersion) return true;
+  const fresh = inspectDemoCleanup(repo, plan.inspection.id, { local: target.id }, Date.now());
+  const current = fresh.candidates.find((entry) => entry.id === candidate.id);
+  return (
+    !current ||
+    current.oid !== candidate.oid ||
+    !canSelectForExtendedCleanup(current) ||
+    fresh.targets.find((entry) => entry.id === target.id)?.oid !== target.oid ||
+    JSON.stringify(fresh.protectedPatterns) !== JSON.stringify(plan.inspection.protectedPatterns)
+  );
+}
 
 export function createDemoBranchCleanupApi(repo: DemoRepository): BranchCleanupApi {
   const plans = new Map<string, Plan>();
@@ -28,7 +43,7 @@ export function createDemoBranchCleanupApi(repo: DemoRepository): BranchCleanupA
         const inspection = inspectDemoCleanup(repo, crypto.randomUUID(), overrides, Date.now());
         for (const [id, plan] of plans) if (plan.inspection.expiresAt <= Date.now()) plans.delete(id);
         while (plans.size >= 16) plans.delete(plans.keys().next().value!);
-        plans.set(inspection.id, { inspection, fingerprint });
+        plans.set(inspection.id, { inspection, fingerprint, contextVersion: repo.contextVersion });
         return ok(structuredClone(inspection));
       } finally {
         operations.delete(request.operationId);
@@ -37,25 +52,16 @@ export function createDemoBranchCleanupApi(repo: DemoRepository): BranchCleanupA
     executeBranchCleanup: async (request) => {
       const plan = plans.get(request.planId);
       if (!plan || plan.inspection.expiresAt <= Date.now()) return fail('expired');
-      if (request.repoPath !== repo.activeRepo || request.repoPath !== plan.inspection.repoPath || plan.fingerprint !== cleanupFingerprint(repo))
+      if (
+        request.repoPath !== repo.activeRepo ||
+        request.repoPath !== plan.inspection.repoPath ||
+        plan.contextVersion !== repo.contextVersion ||
+        (!request.confirmation && plan.fingerprint !== cleanupFingerprint(repo))
+      )
         return fail('changed');
-      if (
-        writing ||
-        !request.operationId ||
-        operations.has(request.operationId) ||
-        !unique(request.selectedIds) ||
-        !request.selectedIds.length ||
-        !unique(request.confirmedUnmergedIds)
-      )
-        return repo.unavailable();
-      const chosen = request.selectedIds.map((id) => plan.inspection.candidates.find((candidate) => candidate.id === id));
-      if (
-        chosen.some(
-          (candidate) => !candidate || candidate.blocks.length || (candidate.requiresForce && !request.confirmedUnmergedIds.includes(candidate.id)),
-        ) ||
-        request.confirmedUnmergedIds.some((id) => !request.selectedIds.includes(id))
-      )
-        return repo.unavailable();
+      if (writing || !request.operationId || operations.has(request.operationId)) return repo.unavailable();
+      const selection = resolveCleanupSelection(plan.inspection.candidates, request);
+      if ('error' in selection) return repo.unavailable();
       const operation = { cancelled: false };
       const outcomes: BranchCleanupOutcome[] = [];
       writing = true;
@@ -63,28 +69,28 @@ export function createDemoBranchCleanupApi(repo: DemoRepository): BranchCleanupA
       plans.delete(request.planId);
       let fingerprint = plan.fingerprint;
       try {
-        for (const candidate of chosen) {
+        for (const candidate of selection.selected) {
           await Promise.resolve();
-          const changed = fingerprint !== cleanupFingerprint(repo);
+          const changed = request.confirmation ? reviewedCandidateChanged(repo, plan, candidate) : fingerprint !== cleanupFingerprint(repo);
           if (operation.cancelled || changed) {
             outcomes.push({
-              id: candidate!.id,
-              name: candidate!.name,
+              id: candidate.id,
+              name: candidate.name,
               kind: 'local',
               status: 'skipped',
               message: operation.cancelled ? 'cancelled' : 'changed',
             });
             continue;
           }
-          const result = repo.command('branch', '-D', candidate!.name);
+          const result = request.confirmation ? removeDemoBranchRef(repo, candidate.name) : repo.command('branch', '-D', candidate.name);
           outcomes.push({
-            id: candidate!.id,
-            name: candidate!.name,
+            id: candidate.id,
+            name: candidate.name,
             kind: 'local',
             status: result.success ? 'deleted' : 'failed',
             message: result.success ? 'deleted' : result.error,
           });
-          fingerprint = cleanupFingerprint(repo);
+          if (!request.confirmation) fingerprint = cleanupFingerprint(repo);
         }
         return ok({ outcomes, cancelled: operation.cancelled });
       } finally {

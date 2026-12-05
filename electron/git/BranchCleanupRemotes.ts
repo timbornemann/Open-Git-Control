@@ -190,6 +190,7 @@ export class BranchCleanupRemotes {
     const ref = `refs/heads/${name}`;
     let message = '';
     let attempted = false;
+    let rejected = false;
     try {
       await this.scope(endpoint, context, gitConfigurationEnvironment([['push.followTags', 'false']]), async (envOverrides, signal) => {
         context.ensureActive();
@@ -210,6 +211,10 @@ export class BranchCleanupRemotes {
           { envOverrides, signal },
         );
         message = result.stderr.trim() || result.stdout.trim();
+        rejected = result.stdout.split(/\r?\n/).some((line) => {
+          const [flag, mapping] = line.split('\t');
+          return flag === '!' && mapping?.endsWith(`:${ref}`);
+        });
       });
     } catch (error) {
       message = cleanupError(error);
@@ -224,10 +229,14 @@ export class BranchCleanupRemotes {
           await this.deps.git.run(repo, ['ls-remote', '--refs', '--', transportUrl(repo, endpoint.url), ref], { envOverrides, signal }),
         ),
       );
-      if (!actual.heads.has(name)) return { status: 'deleted' as const, message: 'deleted' };
+      const tip = actual.heads.get(name);
+      if (rejected && tip !== oid) return { status: 'skipped' as const, message: 'changed' };
+      if (!tip) return { status: 'deleted' as const, message: 'deleted' };
+      // An accepted deletion followed by recreation cannot be attributed from the new tip alone.
+      if (tip !== oid) return { status: 'unknown' as const, message: 'changed' };
       return {
         status: 'failed' as const,
-        message: actual.heads.get(name) !== oid ? 'changed' : message || nativeMessage('backend.branchCleanupRemotes.serverRejectedDeletion'),
+        message: message || nativeMessage('backend.branchCleanupRemotes.serverRejectedDeletion'),
       };
     } catch (error) {
       return { status: 'unknown' as const, message: `${message}\n${cleanupError(error)}`.trim() };

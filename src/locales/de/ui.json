@@ -282,6 +282,8 @@
     "upstreamBranch": "Upstream: {branch}"
   },
   "branchCleanupDialog": {
+    "noRecoveryPoint": "Beim Löschen dieser Branches wird kein zusätzlicher Wiederherstellungspunkt angelegt.",
+    "confirmCount": "Gib die Anzahl der angezeigten Branches ein ({value}).",
     "cleanUpBranches": "Branches aufräumen",
     "done": "Fertig",
     "reviewSelection": "Auswahl prüfen …",
@@ -311,13 +313,12 @@
     "deleted": "Gelöscht",
     "skipped": "Übersprungen",
     "outcomeUnknownInspectAgain": "Ergebnis ungeklärt – erneut prüfen",
-    "theseBranchesContainCommitsOutsideTheComparison": "Diese Branches enthalten Commits außerhalb des Vergleichsziels. Eine Übernahme ihrer Änderungen konnte nicht nachgewiesen werden. Beim Löschen kann Arbeit verloren gehen.",
+    "theseBranchesContainCommitsOutsideTheComparison": "Commits außerhalb des Vergleichsziels können nach dem Löschen unerreichbar werden.",
     "unmergedCommitCountUnmergedCommits": {
       "$plural": "count",
       "one": "{value} nicht übernommener Commit",
       "other": "{value} nicht übernommene Commits"
     },
-    "iExplicitlyConfirmDeletingTheseBranchesWith": "Ich bestätige ausdrücklich das Löschen dieser Branches mit nicht übernommenen Commits.",
     "comparisonForLocalBranches": "Vergleich für lokale Branches",
     "chooseComparisonTarget": "Vergleichsziel wählen …",
     "inspectionPartiallyLimited": "Prüfung teilweise eingeschränkt",
@@ -325,11 +326,13 @@
     "selectionSummary": "{local} und {server} ausgewählt.",
     "additionalBranchProtection": "Zusätzlicher Branch-Schutz",
     "protectedNamesAndPatternsOneEntryPer": "Geschützte Namen und Muster, ein Eintrag pro Zeile",
-    "matchesAnyCharactersMainMasterDevelopAnd": "„*“ steht für beliebige Zeichen. main, master, develop und development bleiben immer geschützt. Die Muster gelten für alle Worktrees dieses Repositorys.",
-    "saveProtectionAndInspectAgain": "Schutz speichern und neu prüfen",
-    "unknownUnmergedCommits": "? nicht übernommene Commits"
+    "matchesAnyCharactersMainMasterDevelopAnd": "„*“ steht für beliebige Zeichen. main und master erfordern eine erweiterte Freigabe. Zusätzliche Schutzmuster gelten für alle Worktrees.",
+    "saveProtectionAndInspectAgain": "Schutz speichern und neu prüfen"
   },
   "branchCleanupGroups": {
+    "extendedLocal": "Lokale Branches manuell auswählen",
+    "extendedRemote": "Remote-Branches manuell auswählen",
+    "suggestions": "Zurück zu den Vorschlägen",
     "localSuggestions": "Lokale Vorschläge",
     "serverSuggestions": "Server-Vorschläge",
     "selectMerged": "Zusammengeführte auswählen",
@@ -341,6 +344,10 @@
     "manualReviewCount": "Weitere lokale Branches – manuell prüfen ({count})"
   },
   "branchCleanupText": {
+    "protectedName": "Geschützter Branchname. Eine ausdrückliche Freigabe ist erforderlich.",
+    "otherComparison": "Gleichnamiger Standardbranch oder Vergleichsbranch an einem anderen Ziel",
+    "remoteDefault": "Aktueller Standardbranch dieses Remotes",
+    "unknownDefault": "Der Standardbranch dieses Remotes lässt sich nicht verlässlich ermitteln.",
     "containedInTheComparisonTarget": "Im Vergleichsziel enthalten",
     "integratedThroughAVerifiedPullMergeRequest": "Über bestätigten Pull-/Merge-Request übernommen",
     "trackedUpstreamWasRemovedOnTheServer": "Zugeordneter Upstream wurde auf dem Server entfernt",
@@ -4791,6 +4798,7 @@
     "unbekannterFehler": "Unbekannter Fehler"
   },
   "common": {
+    "delete": "Löschen",
     "repository": "Repository",
     "labelValue": "{label}: {value}",
     "labelCount": "{label} ({count})",

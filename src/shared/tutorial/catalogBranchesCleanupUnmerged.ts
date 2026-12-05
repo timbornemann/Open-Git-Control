@@ -1,7 +1,7 @@
 import { lessonText, tutorialKeywords } from './messages';
 import type { TutorialChapter } from './types';
 import { practiceCommitHash } from './exampleGitIds';
-import { branchStep as s, branchPanel as panel, branchRow as row, branchElement as element } from './branchLessonHelpers';
+import { branchStep as s, branchPanel as panel, branchRow as row, branchElement as element, branchValue } from './branchLessonHelpers';
 import {
   branchCleanupRecipe as seed,
   branchCleanupRemainingRecipe as remainingSeed,
@@ -87,7 +87,7 @@ export const TUTORIAL_BRANCHES_CLEANUP_UNMERGED: TutorialChapter = {
       lessonText('branchesCleanupUnmerged', 'acknowledgeTitle'),
       lessonText('branchesCleanupUnmerged', 'acknowledgeDescription'),
       '.branch-cleanup-force-confirm input',
-      { prepare: seed(review), completion: element('.branch-cleanup-force-confirm input:checked') },
+      { prepare: seed(review), completion: branchValue('.branch-cleanup-force-confirm input', '1') },
     ),
     s('enabled', lessonText('branchesCleanupUnmerged', 'enabledTitle'), lessonText('branchesCleanupUnmerged', 'enabledDescription'), button('secondary'), {
       prepare: seed(confirmed),
@@ -118,7 +118,7 @@ export const TUTORIAL_BRANCHES_CLEANUP_UNMERGED: TutorialChapter = {
       lessonText('branchesCleanupUnmerged', 'acknowledgeAgainTitle'),
       lessonText('branchesCleanupUnmerged', 'acknowledgeAgainDescription'),
       '.branch-cleanup-force-confirm input',
-      { prepare: seed(review), completion: element('.branch-cleanup-force-confirm input:checked') },
+      { prepare: seed(review), completion: branchValue('.branch-cleanup-force-confirm input', '1') },
     ),
     s('delete', lessonText('branchesCleanupUnmerged', 'deleteTitle'), lessonText('branchesCleanupUnmerged', 'deleteDescription'), button('confirm'), {
       prepare: seed(confirmed),

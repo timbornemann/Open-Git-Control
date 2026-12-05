@@ -113,9 +113,9 @@ describe('branch cleanup IPC authorization and lifecycle', () => {
     const f = fixture();
     const release = beginCommitProtection(repo)!;
     try {
-      expect(
-        await handlers.get(IpcChannel.GitExecuteBranchCleanup)!(f.event, { ...f.request, planId: 'plan', selectedIds: ['branch'], confirmedUnmergedIds: [] }),
-      ).toMatchObject({ success: false });
+      expect(await handlers.get(IpcChannel.GitExecuteBranchCleanup)!(f.event, { ...f.request, planId: 'plan', selectedIds: ['branch'] })).toMatchObject({
+        success: false,
+      });
       expect(handlers.get(IpcChannel.GitBranchCleanupPreferencesSave)!(f.event, repo, { protectedPatterns: [] })).toMatchObject({ success: false });
       expect(f.execute).not.toHaveBeenCalled();
       expect(f.preferences.write).not.toHaveBeenCalled();
@@ -124,9 +124,9 @@ describe('branch cleanup IPC authorization and lifecycle', () => {
     }
     expect(handlers.get(IpcChannel.GitBranchCleanupPreferencesGet)!(f.event, repo)).toMatchObject({ success: true });
     expect(handlers.get(IpcChannel.GitBranchCleanupPreferencesSave)!(f.event, repo, { protectedPatterns: ['release/*'] })).toMatchObject({ success: true });
-    expect(
-      await handlers.get(IpcChannel.GitExecuteBranchCleanup)!(f.event, { ...f.request, planId: 'plan', selectedIds: ['branch'], confirmedUnmergedIds: [] }),
-    ).toMatchObject({ success: true });
+    expect(await handlers.get(IpcChannel.GitExecuteBranchCleanup)!(f.event, { ...f.request, planId: 'plan', selectedIds: ['branch'] })).toMatchObject({
+      success: true,
+    });
     expect(beginCommitProtection(repo)?.()).toBeUndefined();
   });
 });

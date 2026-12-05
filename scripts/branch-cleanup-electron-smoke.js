@@ -40,12 +40,33 @@ async function verifyBranchCleanup(window, profile, applicationPath, captureRead
   };
   const preferences = await window.webContents.executeJavaScript(`window.electronAPI.git.getBranchCleanupPreferences(${JSON.stringify(repo)})`);
   assert.ok(preferences.success && preferences.data.protectedPatterns.includes('main'), `Cleanup preferences failed: ${JSON.stringify(preferences)}`);
-  await waitFor(`Boolean(document.querySelector('button[aria-label="Branch actions"]'))`);
-  await window.webContents.executeJavaScript(`(document.querySelector('button[aria-label="Branch actions"]').click(), true)`);
-  await waitFor('Boolean(document.querySelector(".sidebar-actions-menu [role=menuitem]"))');
-  assert.ok(await window.webContents.executeJavaScript('!document.querySelector(".branch-cleanup-dialog")'), 'Opening the menu must not start cleanup.');
-  await window.webContents.executeJavaScript('(document.querySelector(".sidebar-actions-menu [role=menuitem]").click(), true)');
-  await waitFor('Boolean(document.querySelector(".branch-cleanup-candidate")) && !document.querySelector(".branch-cleanup-progress")');
+  const run = (script) => window.webContents.executeJavaScript(script);
+  const click = (selector) => run(`(document.querySelector(${JSON.stringify(selector)}).click(), true)`);
+  const primary = '[data-dialog-action=confirm]';
+  const open = async () => {
+    await waitFor(`Boolean(document.querySelector('button[aria-label="Branch actions"]'))`);
+    await click('button[aria-label="Branch actions"]');
+    await waitFor('Boolean(document.querySelector(".sidebar-actions-menu [data-sidebar-action=cleanup]"))');
+    assert.ok(await run('!document.querySelector(".branch-cleanup-dialog")'), 'Opening the menu must not start cleanup.');
+    await click('[data-sidebar-action=cleanup]');
+    await waitFor('Boolean(document.querySelector(".branch-cleanup-candidate")) && !document.querySelector(".branch-cleanup-progress")');
+  };
+  const confirmTwo = async () => {
+    await click(primary);
+    await waitFor('Boolean(document.querySelector(".branch-cleanup-force-confirm input"))');
+    assert.ok(await run('document.querySelector("[data-dialog-action=confirm]").disabled'));
+    await run(`(() => {
+      const input = document.querySelector('.branch-cleanup-force-confirm input');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '2');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await waitFor('!document.querySelector("[data-dialog-action=confirm]").disabled');
+    await click(primary);
+    await waitFor('document.querySelectorAll(".branch-cleanup-results .deleted").length === 2');
+    await click(primary);
+    await waitFor('!document.querySelector(".branch-cleanup-dialog")');
+  };
+  await open();
   const selected = await window.webContents.executeJavaScript(`(() => {
     const rows = [...document.querySelectorAll('.branch-cleanup-candidate')];
     const candidate = rows.find(row => row.querySelector('strong').textContent === ${JSON.stringify(branch)});
@@ -69,21 +90,51 @@ async function verifyBranchCleanup(window, profile, applicationPath, captureRead
     return true;
   })()`);
   await waitFor('document.querySelector(".dialog-footer .dialog-btn-danger")?.textContent === "Review selection …"');
-  await window.webContents.executeJavaScript('(document.querySelector(".dialog-footer .dialog-btn-danger").click(), true)');
-  await waitFor('Boolean(document.querySelector(".branch-cleanup-force-confirm input"))');
-  assert.ok(await window.webContents.executeJavaScript('document.querySelector(".dialog-footer .dialog-btn-danger").disabled'));
-  assert.ok((await git.run(repo, ['for-each-ref', '--format=%(refname)', `refs/heads/${manualBranch}`])).trim(), 'Review must not delete unmerged work.');
-  await window.webContents.executeJavaScript('(document.querySelector(".branch-cleanup-force-confirm input").click(), true)');
-  await waitFor('!document.querySelector(".dialog-footer .dialog-btn-danger").disabled');
-  await window.webContents.executeJavaScript('(document.querySelector(".dialog-footer .dialog-btn-danger").click(), true)');
-  await waitFor('Boolean(document.querySelector(".branch-cleanup-results .deleted")) && !document.querySelector(".branch-cleanup-progress")');
+  const safeChoice = `[data-cleanup-kind=local][data-cleanup-name="${branch}"] input`;
+  assert.ok(await run(`!document.querySelector(${JSON.stringify(safeChoice)}).checked`), 'The extended selection must not inherit the ordinary defaults.');
+  await click(safeChoice);
+  await confirmTwo();
   assert.equal((await git.run(repo, ['for-each-ref', '--format=%(refname)', `refs/heads/${branch}`])).trim(), '');
   assert.equal((await git.run(repo, ['for-each-ref', '--format=%(refname)', `refs/heads/${manualBranch}`])).trim(), '');
-  await window.webContents.executeJavaScript(
-    '([...document.querySelectorAll(".dialog-footer button")].find(button => button.textContent === "Done").click(), true)',
-  );
-  await waitFor('!document.querySelector(".branch-cleanup-dialog")');
-  console.log('Native branch cleanup menu, protected main, manual unmerged review and confirmed deletion passed.');
+  // Only hosting metadata is supplied by the fixture. The Git transport and the complete Electron path are real.
+  const server = path.join(profile, 'cleanup-server.git');
+  await git.run(repo, ['init', '--bare', '--initial-branch=main', server]);
+  await git.run(repo, ['remote', 'add', 'cleanup-smoke', server]);
+  await git.run(repo, ['push', 'cleanup-smoke', 'main', 'main:refs/heads/master', `${manualOid}:refs/heads/experiment`]);
+  const hosting = require(path.join(applicationPath, 'dist-electron/electron/hosting/BranchCleanupHosting.js'));
+  const originalMetadata = hosting.cleanupHostingMetadata;
+  hosting.cleanupHostingMetadata = async (service, endpoint, signal) => {
+    if (path.resolve(endpoint.url) !== server) return originalMetadata(service, endpoint, signal);
+    const refs = await git.run(server, ['for-each-ref', '--format=%(refname:strip=2)%09%(objectname)', 'refs/heads/']);
+    return {
+      repository: { connectionId: 'smoke', repositoryId: 'fixture', fullPath: 'smoke/fixture' },
+      defaultBranch: 'main',
+      complete: true,
+      openRequests: [],
+      mergedRequests: [],
+      branches: refs
+        .trim()
+        .split(/\r?\n/)
+        .map((line) => {
+          const [name, oid] = line.split('\t');
+          return { name, oid, protected: name === 'main' };
+        }),
+    };
+  };
+  try {
+    await open();
+    await click('[data-cleanup-scope=server]');
+    assert.ok(await run('!document.querySelector(".branch-cleanup-candidate input:checked")'));
+    await click('[data-cleanup-kind=server][data-cleanup-name=master] input');
+    await click('[data-cleanup-kind=server][data-cleanup-name=experiment] input');
+    await confirmTwo();
+    assert.equal((await git.run(server, ['for-each-ref', '--format=%(refname)', 'refs/heads/'])).trim(), 'refs/heads/main');
+    assert.equal((await git.run(repo, ['rev-parse', 'HEAD'])).trim(), head);
+  } finally {
+    hosting.cleanupHostingMetadata = originalMetadata;
+    await git.run(repo, ['remote', 'remove', 'cleanup-smoke']);
+  }
+  console.log('Native branch cleanup confirmed separate local and remote selections against real Git refs.');
 }
 
 module.exports = { verifyBranchCleanup };

@@ -45,6 +45,12 @@ describe('branch cleanup review dialog', () => {
   };
   const confirm = () => host.querySelector<HTMLButtonElement>('.dialog-footer .dialog-btn-danger')!;
   const check = (name: string) => host.querySelector<HTMLInputElement>(`input[aria-label="Select ${name} for deletion"]`)!;
+  const enterCount = (value: string) =>
+    act(() => {
+      const input = host.querySelector<HTMLInputElement>('.branch-cleanup-force-confirm input')!;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
   const button = (text: string) => Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find((item) => item.textContent === text)!;
 
   it('starts inspection without deleting, preselects safe local branches and exposes blocked reasons', async () => {
@@ -94,7 +100,6 @@ describe('branch cleanup review dialog', () => {
       repoPath: 'C:/repo',
       planId: 'plan',
       selectedIds: ['local-done', 'server-done'],
-      confirmedUnmergedIds: [],
     });
     expect(host.textContent).toContain('Outcome unknown');
     expect(changed).toHaveBeenCalledOnce();
@@ -110,9 +115,9 @@ describe('branch cleanup review dialog', () => {
     expect(execute).not.toHaveBeenCalled();
     expect(confirm().disabled).toBe(true);
     expect(host.textContent).toContain('2 unmerged commits');
-    act(() => host.querySelector<HTMLInputElement>('.branch-cleanup-force-confirm input')!.click());
+    enterCount('1');
     await act(async () => confirm().click());
-    expect(execute.mock.calls[0][0].confirmedUnmergedIds).toEqual(['orphaned']);
+    expect(execute.mock.calls[0][0].confirmation).toEqual({ kind: 'local', candidateIds: ['orphaned'] });
   });
 
   it.each(['de', 'en'] as const)('allows manual local selection with additional confirmation while preserving hard blocks (%s)', async (language) => {
@@ -143,9 +148,74 @@ describe('branch cleanup review dialog', () => {
     expect(execute).not.toHaveBeenCalled();
     expect(confirm().disabled).toBe(true);
     expect(host.textContent).toContain(language === 'de' ? '3 nicht übernommene Commits' : '3 unmerged commits');
-    act(() => host.querySelector<HTMLInputElement>('.branch-cleanup-force-confirm input')!.click());
+    enterCount('1');
     await act(async () => confirm().click());
-    expect(execute.mock.calls[0][0]).toMatchObject({ selectedIds: ['unmerged-local'], confirmedUnmergedIds: ['unmerged-local'] });
+    expect(execute.mock.calls[0][0]).toMatchObject({ selectedIds: ['unmerged-local'], confirmation: { kind: 'local', candidateIds: ['unmerged-local'] } });
+  });
+
+  it('binds a typed count to the displayed branches and scope, and submits a remote batch only once', async () => {
+    const pending = deferred<IpcResult<BranchCleanupResult>>();
+    const execute = vi.spyOn(gitClient, 'executeBranchCleanup').mockReturnValue(pending.promise);
+    for (const name of ['master', 'experiment', 'other'])
+      plan.candidates.push(
+        cleanupCandidate(name, {
+          kind: 'server',
+          remoteName: 'origin',
+          endpoint: 'server.git',
+          selectedByDefault: false,
+          blocks: [{ code: name === 'master' ? 'primary-name' : 'not-candidate' }],
+          requiresForce: name !== 'master',
+          classification: name === 'master' ? 'merged' : 'other',
+        }),
+      );
+    await render();
+    const scope = (kind: string) => host.querySelector<HTMLButtonElement>(`[data-cleanup-scope="${kind}"]`)!;
+    act(() => scope('server').click());
+    expect(confirm().disabled).toBe(true);
+    expect(host.querySelectorAll('input:checked')).toHaveLength(0);
+    expect(check('master').closest('label')?.textContent).toContain('origin/master');
+    expect(document.getElementById(check('master').getAttribute('aria-describedby')!)?.textContent).toContain('server.git');
+    act(() => {
+      check('master').click();
+      check('experiment').click();
+    });
+    act(() => confirm().click());
+    expect(host.textContent).toContain('origin/master');
+    for (const wrong of ['', '0', '1']) {
+      enterCount(wrong);
+      expect(confirm().disabled).toBe(true);
+    }
+    enterCount('2');
+    expect(confirm().disabled).toBe(false);
+    expect(execute).not.toHaveBeenCalled();
+    act(() => button('Back to selection').click());
+    act(() => {
+      check('experiment').click();
+      check('other').click();
+    });
+    act(() => confirm().click());
+    expect(confirm().disabled).toBe(true);
+    act(() => button('Back to selection').click());
+    act(() => scope('local').click());
+    expect(host.querySelectorAll('input:checked')).toHaveLength(0);
+    act(() => scope('server').click());
+    act(() => {
+      check('master').click();
+      check('other').click();
+    });
+    act(() => confirm().click());
+    enterCount('2');
+    act(() => {
+      confirm().click();
+      confirm().click();
+    });
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(execute.mock.calls[0][0]).toMatchObject({
+      planId: 'plan',
+      selectedIds: ['master', 'other'],
+      confirmation: { kind: 'server', candidateIds: ['master', 'other'] },
+    });
+    await act(async () => pending.resolve({ success: true, data: { outcomes: [], cancelled: false } }));
   });
 
   it('rechecks changed comparison targets and drops explicit server selections on new inspection', async () => {
@@ -160,6 +230,27 @@ describe('branch cleanup review dialog', () => {
       expect.objectContaining({ targetOverrides: { local: 'other-target', origin: 'server-target' } }),
     );
     expect(check('server-done').checked).toBe(false);
+  });
+
+  it('discards the typed count on a new inspection and can cancel before submitting', async () => {
+    const execute = vi.spyOn(gitClient, 'executeBranchCleanup');
+    await render();
+    const reviewLocal = () => {
+      act(() => check('orphaned').click());
+      act(() => confirm().click());
+    };
+    reviewLocal();
+    enterCount('1');
+    expect(confirm().disabled).toBe(false);
+    act(() => button('Back to selection').click());
+    plan.id = 'new-plan';
+    await act(async () => button('Inspect again').click());
+    reviewLocal();
+    expect(confirm().disabled).toBe(true);
+    enterCount('1');
+    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(close).toHaveBeenCalledOnce();
+    expect(execute).not.toHaveBeenCalled();
   });
 
   it('saves protection patterns and starts a new inspection without deleting', async () => {

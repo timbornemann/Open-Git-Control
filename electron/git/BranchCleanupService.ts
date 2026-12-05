@@ -10,7 +10,8 @@ import type {
 } from '../../src/shared/ipc/branchCleanup';
 import type { GitRunner } from './GitRunner';
 import type { BranchCleanupPreferencesStore } from './BranchCleanupPreferences';
-import { cleanupPatternMatches } from './BranchCleanupPreferences';
+import { cleanupNameProtection } from '../../src/shared/git/branchCleanupProtection';
+import { resolveCleanupSelection } from '../../src/shared/git/branchCleanupSelection';
 import type { BranchCleanupRemotes } from './BranchCleanupRemotes';
 import { analyzeBranchCleanup } from './branchCleanupAnalysis';
 import { readCleanupLocal } from './branchCleanupLocal';
@@ -148,25 +149,9 @@ export class BranchCleanupService {
       physicalPathKey(plan.inspection.repoPath) !== physicalPathKey(request.repoPath)
     )
       throw new Error('expired');
-    if (
-      !Array.isArray(request.selectedIds) ||
-      !request.selectedIds.length ||
-      request.selectedIds.length > 10_000 ||
-      new Set(request.selectedIds).size !== request.selectedIds.length ||
-      !Array.isArray(request.confirmedUnmergedIds)
-    )
-      throw new NativeMessageError('backend.branchCleanup.invalidCleanupSelection');
-    const selected = request.selectedIds.map((id) => {
-      const candidate = plan.analysis.candidates.find((entry) => entry.id === id);
-      if (!candidate || candidate.blocks.length || (candidate.kind === 'server' && candidate.classification === 'other'))
-        throw new NativeMessageError('backend.branchCleanup.selectionContainsProtectedUnknownBranch');
-      if (candidate.requiresForce && !request.confirmedUnmergedIds.includes(id))
-        throw new NativeMessageError('backend.branchCleanup.unmergedBranchesRequireExplicitAdditionalConfirmation');
-      return candidate;
-    });
-    if (request.confirmedUnmergedIds.some((id) => !selected.some((candidate) => candidate.id === id && candidate.requiresForce)))
-      throw new NativeMessageError('backend.branchCleanup.invalidUnmergedBranchConfirmation');
-    return { plan, selected };
+    const selection = resolveCleanupSelection(plan.analysis.candidates, request);
+    if ('error' in selection) throw new NativeMessageError(selection.error);
+    return { plan, selected: selection.selected };
   }
 
   private validatePreferences(plan: Plan, repo: string) {
@@ -256,6 +241,9 @@ export class BranchCleanupService {
   ) {
     if (
       !remote ||
+      !remote.defaultBranch ||
+      !remote.heads.has(remote.defaultBranch) ||
+      remote.defaultBranch === candidate.name ||
       !cleanupMetadataKnown(remote, candidate.name) ||
       remote.heads.get(candidate.name) !== candidate.oid ||
       remote.metadata?.branches.some((entry) => entry.name === candidate.name && entry.protected === true) ||
@@ -304,10 +292,13 @@ export class BranchCleanupService {
         const fresh = await this.refreshForCandidate(plan, candidate, request.repoPath, context);
         await this.validateTask(candidate, plan, request.repoPath);
         const names = this.deps.preferences.read(request.repoPath).protectedPatterns;
+        const protection = cleanupNameProtection(candidate.name, names);
         if (
-          names.some((pattern) => cleanupPatternMatches(candidate.name, pattern)) ||
-          fresh.target.branch === candidate.name ||
-          fresh.remotes.some((remote) => remote.defaultBranch === candidate.name || remote.metadata?.defaultBranch === candidate.name)
+          protection === 'protected' ||
+          (!request.confirmation &&
+            (protection ||
+              fresh.target.branch === candidate.name ||
+              fresh.remotes.some((remote) => remote.defaultBranch === candidate.name || remote.metadata?.defaultBranch === candidate.name)))
         )
           throw new Error('changed');
         if (candidate.kind === 'server') {

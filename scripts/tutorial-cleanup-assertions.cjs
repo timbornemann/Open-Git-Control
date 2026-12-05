@@ -31,11 +31,9 @@ module.exports = async function verifyCleanup({ step, run, waitFor, tutorial }) 
     if (draft !== undefined && draft !== patterns) assert.ok(await run(query('[data-dialog-action=confirm]') + '.disabled'));
   }
   if (await run('Boolean(document.querySelector(".branch-cleanup-force-warning"))')) {
-    const acknowledged = step.prepare.actions.some(
-      (action) => action.fill?.selector === '.branch-cleanup-force-confirm input' && action.fill.value[0] === 'true',
-    );
-    assert.equal(await run(query('.branch-cleanup-force-confirm input') + '.checked'), acknowledged);
-    assert.equal(await run(query('[data-dialog-action=confirm]') + '.disabled'), !acknowledged);
+    const count = step.prepare.actions.find((action) => action.fill?.selector === '.branch-cleanup-force-confirm input')?.fill.value[0] ?? '';
+    assert.equal(await run(query('.branch-cleanup-force-confirm input') + '.value'), count);
+    assert.equal(await run(query('[data-dialog-action=confirm]') + '.disabled'), count !== '1');
     assert.ok(expected.includes('feature/offene-arbeit'), 'Reviewing a force warning must not delete its reference.');
   }
   if (results.length) {

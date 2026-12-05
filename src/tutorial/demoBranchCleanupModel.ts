@@ -1,5 +1,5 @@
 import type { BranchCleanupCandidate, BranchCleanupInspection } from '@/shared/ipc/branchCleanup';
-import { cleanupPatternMatches } from '@/shared/git/branchCleanupProtection';
+import { cleanupNameProtection } from '@/shared/git/branchCleanupProtection';
 import { isPrimaryBranchName } from '@/shared/git/branchProtection';
 import type { DemoRepository } from './demoRepository';
 
@@ -35,9 +35,11 @@ export function inspectDemoCleanup(repo: DemoRepository, id: string, overrides: 
     const count = history && targetHistory ? [...history].filter((hash) => !targetHistory.has(hash)).length : null;
     const blocks: BranchCleanupCandidate['blocks'] = [];
     if (name === repo.branch) blocks.push({ code: 'current' });
-    if (isPrimaryBranchName(name) || name === target?.name || repo.branchProtectionPatterns.some((pattern) => cleanupPatternMatches(name, pattern)))
-      blocks.push({ code: 'protected' });
+    const protection = cleanupNameProtection(name, repo.branchProtectionPatterns);
+    if (protection) blocks.push({ code: protection });
+    if (name === target?.name || (!protection && isPrimaryBranchName(name))) blocks.push({ code: 'protected' });
     if (repo.conflicted || repo.mergeState) blocks.push({ code: 'operation', detail: 'merge' });
+    if (repo.rebaseState) blocks.push({ code: 'operation', detail: 'rebase' });
     if (!target) blocks.push({ code: 'missing-target' });
     else if (count === null) blocks.push({ code: 'incomplete-history' });
     const upstream = repo.branchUpstreams.get(name);

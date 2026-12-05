@@ -2,15 +2,17 @@ import { GitBranch, Lock, Server } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import type { BranchCleanupCandidate, BranchCleanupTarget } from '@/shared/ipc/branchCleanup';
 import { branchCleanupReasonText } from './branchCleanupText';
+import { canSelectForExtendedCleanup } from '@/shared/git/branchCleanupSelection';
 
 type Props = {
   candidates: BranchCleanupCandidate[];
   targets: BranchCleanupTarget[];
   selected: Set<string>;
   disabled: boolean;
+  extended?: boolean;
   onToggle: (id: string) => void;
 };
-export function BranchCleanupCandidates({ candidates, targets, selected, disabled, onToggle }: Props) {
+export function BranchCleanupCandidates({ candidates, targets, selected, disabled, extended = false, onToggle }: Props) {
   const { t, locale } = useI18n();
   return (
     <div className="branch-cleanup-candidates">
@@ -18,6 +20,7 @@ export function BranchCleanupCandidates({ candidates, targets, selected, disable
         .sort((a, b) => a.name.localeCompare(b.name))
         .map((candidate) => {
           const target = targets.find((entry) => entry.id === candidate.targetId);
+          const blocked = extended ? !canSelectForExtendedCleanup(candidate) : candidate.blocks.length > 0;
           const explanations = [
             ...new Map([...candidate.reasons, ...candidate.blocks].map((reason) => [`${reason.code}:${reason.detail ?? ''}`, reason])).values(),
           ];
@@ -26,19 +29,20 @@ export function BranchCleanupCandidates({ candidates, targets, selected, disable
               key={candidate.id}
               data-cleanup-name={candidate.name}
               data-cleanup-kind={candidate.kind}
-              className={`branch-cleanup-candidate${candidate.blocks.length ? ' is-blocked' : ''}`}
+              className={`branch-cleanup-candidate${blocked ? ' is-blocked' : ''}`}
             >
               <label className="branch-cleanup-choice">
                 <input
                   type="checkbox"
                   checked={selected.has(candidate.id)}
-                  disabled={disabled || Boolean(candidate.blocks.length)}
+                  disabled={disabled || blocked}
                   onChange={() => onToggle(candidate.id)}
                   aria-label={t('ui.branchCleanupCandidates.selectNameForDeletion', { name: candidate.name })}
+                  aria-describedby={candidate.endpoint ? `branch-cleanup-endpoint-${candidate.id}` : undefined}
                 />
                 <span className="branch-cleanup-name">
-                  {candidate.blocks.length ? <Lock size={14} /> : candidate.kind === 'server' ? <Server size={14} /> : <GitBranch size={14} />}
-                  <strong>{candidate.name}</strong>
+                  {blocked ? <Lock size={14} /> : candidate.kind === 'server' ? <Server size={14} /> : <GitBranch size={14} />}
+                  <strong>{extended && candidate.remoteName ? `${candidate.remoteName}/${candidate.name}` : candidate.name}</strong>
                   <code>{candidate.oid.slice(0, 10)}</code>
                 </span>
                 <span className={`branch-cleanup-badge ${candidate.classification}`}>
@@ -46,14 +50,14 @@ export function BranchCleanupCandidates({ candidates, targets, selected, disable
                     ? t('ui.branchCleanupCandidates.merged')
                     : candidate.classification === 'orphaned'
                       ? t('ui.branchCleanupCandidates.possiblyOrphaned')
-                      : candidate.blocks.length
+                      : blocked
                         ? t('ui.branchCleanupCandidates.keep')
                         : t('ui.branchCleanupCandidates.manualReview')}
                 </span>
               </label>
               <div className="branch-cleanup-details">
                 {candidate.endpoint && (
-                  <div>
+                  <div id={`branch-cleanup-endpoint-${candidate.id}`}>
                     {candidate.remoteName} · {candidate.endpoint}
                   </div>
                 )}

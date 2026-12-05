@@ -1,6 +1,6 @@
 import type { BranchCleanupCandidate } from '../../src/shared/ipc/branchCleanup';
 import type { RemotePreferences } from '../../src/types/remoteTransfers';
-import { cleanupPatternMatches } from './BranchCleanupPreferences';
+import { cleanupNameProtection } from '../../src/shared/git/branchCleanupProtection';
 import {
   CLEANUP_OID,
   cleanupDigest,
@@ -160,6 +160,8 @@ function decorateServer(candidate: BranchCleanupCandidate, remote: CleanupRemote
   if (candidate.worktrees.length || locals.some((branch) => branch.name === input.local.current))
     candidate.blocks.push(reason('local-work', candidate.worktrees.join('\n')));
   if (!remote.complete) candidate.blocks.push(reason('remote-unavailable', remote.problem));
+  if (!remote.defaultBranch || !remote.heads.has(remote.defaultBranch)) candidate.blocks.push(reason('unknown-default'));
+  else if (remote.defaultBranch === name) candidate.blocks.push(reason('remote-default'));
   if (!cleanupMetadataKnown(remote, name)) candidate.blocks.push(reason('unknown-protection', remote.problem));
   if (!remote.endpoint.canIsolate) candidate.blocks.push(reason('endpoint-isolation'));
   if (remote.metadata?.branches.some((entry) => entry.name === name && entry.protected === true)) candidate.blocks.push(reason('protected'));
@@ -176,7 +178,7 @@ function decorateServer(candidate: BranchCleanupCandidate, remote: CleanupRemote
     candidate.reasons.push(reason('inactive', '90'));
   }
   if (candidate.classification === 'other') candidate.blocks.push(reason('not-candidate'));
-  candidate.requiresForce = candidate.classification === 'orphaned';
+  candidate.requiresForce = candidate.classification !== 'merged';
 }
 
 export async function analyzeBranchCleanup(git: CleanupGit, repo: string, input: CleanupAnalysisInput, context: CleanupContext): Promise<CleanupAnalysis> {
@@ -184,17 +186,18 @@ export async function analyzeBranchCleanup(git: CleanupGit, repo: string, input:
   const candidates: BranchCleanupCandidate[] = [];
   const dates = await commitDates(git, repo, input);
   const protectedNames = new Set(input.remotes.flatMap((remote) => [remote.defaultBranch, remote.metadata?.defaultBranch ?? '']).filter(Boolean));
-  for (const comparison of comparisons) {
-    const target = targets.find((entry) => entry.id === comparison.targetId);
-    if (target) protectedNames.add(target.branch);
-  }
+  const activeTargetIds = new Set(comparisons.map((comparison) => comparison.targetId));
+  const activeTargets = targets.filter((target) => activeTargetIds.has(target.id));
+  const urlsByEndpoint = new Map(input.remotes.map(({ endpoint }) => [endpoint.id, endpoint.url]));
+  for (const target of activeTargets) protectedNames.add(target.branch);
   const targetFor = (comparisonId: string) =>
     targets.find((target) => target.id === comparisons.find((comparison) => comparison.id === comparisonId)?.targetId);
   const base = async (kind: 'local' | 'server', name: string, oid: string, comparisonId: string): Promise<BranchCleanupCandidate> => {
     context.ensureActive();
     const target = targetFor(comparisonId);
     const count = await countOutside(git, repo, oid, target, input.local.incomplete);
-    const proof = count !== 0 && !input.local.incomplete ? await mergedRequestProof(git, repo, name, oid, target, input.remotes) : '';
+    const proofRemotes = kind === 'local' ? input.remotes : input.remotes.filter((remote) => remote.endpoint.id === comparisonId);
+    const proof = count !== 0 && !input.local.incomplete ? await mergedRequestProof(git, repo, name, oid, target, proofRemotes) : '';
     const merged = count === 0 || Boolean(proof);
     const candidate: BranchCleanupCandidate = {
       id: cleanupDigest([kind, comparisonId, name]).slice(0, 32),
@@ -217,7 +220,15 @@ export async function analyzeBranchCleanup(git: CleanupGit, repo: string, input:
     if (!target) candidate.blocks.push(reason('missing-target'));
     if (input.local.incomplete || (target && count === null)) candidate.blocks.push(reason('incomplete-history'));
     if (input.local.operation) candidate.blocks.push(reason('operation', input.local.operation));
-    if (protectedNames.has(name) || input.patterns.some((pattern) => cleanupPatternMatches(name, pattern))) candidate.blocks.push(reason('protected'));
+    const protection = cleanupNameProtection(name, input.patterns);
+    if (protection) candidate.blocks.push(reason(protection));
+    const isComparisonRef = activeTargets.some((active) =>
+      kind === 'local'
+        ? active.localRef === candidate.ref
+        : active.branch === name && active.endpointId && urlsByEndpoint.get(active.endpointId) === urlsByEndpoint.get(comparisonId),
+    );
+    if (isComparisonRef) candidate.blocks.push(reason('protected'));
+    else if (!protection && protectedNames.has(name)) candidate.blocks.push(reason('other-comparison'));
     return candidate;
   };
 

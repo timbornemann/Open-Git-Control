@@ -15,7 +15,13 @@ describe('branch cleanup typed IPC boundary', () => {
     const api = createBranchCleanupApi({ invoke });
     window.electronAPI = { git: api } as unknown as ElectronAPI;
     const inspect = { repoPath: 'C:/repo', operationId: 'inspection' };
-    const execute = { repoPath: 'C:/repo', operationId: 'execution', planId: 'plan', selectedIds: ['branch'], confirmedUnmergedIds: [] };
+    const execute = {
+      repoPath: 'C:/repo',
+      operationId: 'execution',
+      planId: 'plan',
+      selectedIds: ['branch'],
+      confirmation: { kind: 'local' as const, candidateIds: ['branch'] },
+    };
     await branchCleanupClient.inspectBranchCleanup(inspect);
     await branchCleanupClient.inspectBranchCleanup(inspect);
     await branchCleanupClient.executeBranchCleanup(execute);

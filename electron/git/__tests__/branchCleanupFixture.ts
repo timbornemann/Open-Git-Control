@@ -9,6 +9,10 @@ import { fixture, git } from './remoteTransferFixture';
 import type { GitIntegrationLifecycle } from './gitIntegrationLifecycle';
 import type { CleanupContext, CleanupEndpoint } from '../branchCleanupModel';
 
+type EndpointPolicy = Partial<Pick<BranchCleanupHostingMetadata, 'defaultBranch' | 'openRequests'>> & {
+  branchProtection?: Map<string, boolean | null>;
+};
+
 export function cleanupFixture(lifecycle: GitIntegrationLifecycle, withRemote = true) {
   const f = fixture(lifecycle);
   const server = f.bare('server');
@@ -21,25 +25,30 @@ export function cleanupFixture(lifecycle: GitIntegrationLifecycle, withRemote = 
     account: 'account-v1',
     complete: true,
     defaultBranch: 'main',
+    endpointPolicies: new Map<string, EndpointPolicy>(),
     now: Date.now(),
     protected: new Set(['main']),
     openRequests: [] as BranchCleanupHostingMetadata['openRequests'],
     mergedRequests: [] as BranchCleanupHostingMetadata['mergedRequests'],
   };
-  const metadata = vi.fn(async (endpoint: CleanupEndpoint): Promise<BranchCleanupHostingMetadata> => ({
-    repository: { connectionId: 'test', repositoryId: '42', fullPath: 'team/repo' },
-    defaultBranch: state.defaultBranch,
-    branches: git(endpoint.url, 'for-each-ref', '--format=%(refname:strip=2)%00%(objectname)', 'refs/heads/')
-      .split('\n')
-      .filter(Boolean)
-      .map((line) => {
-        const [name, oid] = line.split('\0');
-        return { name, oid, protected: state.protected.has(name) };
-      }),
-    openRequests: state.openRequests,
-    mergedRequests: state.mergedRequests,
-    complete: state.complete,
-  }));
+  const metadata = vi.fn(async (endpoint: CleanupEndpoint): Promise<BranchCleanupHostingMetadata> => {
+    const policy = state.endpointPolicies.get(endpoint.url);
+    return {
+      repository: { connectionId: 'test', repositoryId: '42', fullPath: 'team/repo' },
+      defaultBranch: policy?.defaultBranch ?? state.defaultBranch,
+      branches: git(endpoint.url, 'for-each-ref', '--format=%(refname:strip=2)%00%(objectname)', 'refs/heads/')
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => {
+          const [name, oid] = line.split('\0');
+          const protection = policy?.branchProtection?.get(name);
+          return { name, oid, protected: protection === undefined ? state.protected.has(name) : protection };
+        }),
+      openRequests: policy?.openRequests ?? state.openRequests,
+      mergedRequests: state.mergedRequests,
+      complete: state.complete,
+    };
+  });
   const preferences = new BranchCleanupPreferencesStore(() => path.join(f.root, 'cleanup-protection.json'));
   const remotes = new BranchCleanupRemotes({ git: lifecycle.runner, transfers: f.service, accountVersion: () => state.account, metadata });
   const service = new BranchCleanupService({ git: lifecycle.runner, remotes, preferences, now: () => state.now });
@@ -59,7 +68,7 @@ export function cleanupFixture(lifecycle: GitIntegrationLifecycle, withRemote = 
         operationId: randomUUID(),
         planId: plan.id,
         selectedIds: candidates.map((candidate) => candidate.id),
-        confirmedUnmergedIds: confirmed,
+        ...(confirmed.length && { confirmation: { kind: candidates[0].kind, candidateIds: confirmed } }),
       },
       ctx,
     );

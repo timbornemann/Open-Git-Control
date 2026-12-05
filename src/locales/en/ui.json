@@ -282,6 +282,8 @@
     "upstreamBranch": "Upstream: {branch}"
   },
   "branchCleanupDialog": {
+    "noRecoveryPoint": "Deleting these branches does not create an additional recovery point.",
+    "confirmCount": "Enter the number of branches shown ({value}).",
     "cleanUpBranches": "Clean up branches",
     "done": "Done",
     "reviewSelection": "Review selection …",
@@ -311,13 +313,12 @@
     "deleted": "Deleted",
     "skipped": "Skipped",
     "outcomeUnknownInspectAgain": "Outcome unknown – inspect again",
-    "theseBranchesContainCommitsOutsideTheComparison": "These branches contain commits outside the comparison target. Integration of their changes could not be verified. Deletion may lose work.",
+    "theseBranchesContainCommitsOutsideTheComparison": "Commits outside the comparison target may become unreachable after deletion.",
     "unmergedCommitCountUnmergedCommits": {
       "$plural": "count",
       "one": "{value} unmerged commit",
       "other": "{value} unmerged commits"
     },
-    "iExplicitlyConfirmDeletingTheseBranchesWith": "I explicitly confirm deleting these branches with unmerged commits.",
     "comparisonForLocalBranches": "Comparison for local branches",
     "chooseComparisonTarget": "Choose comparison target …",
     "inspectionPartiallyLimited": "Inspection partially limited",
@@ -325,11 +326,13 @@
     "selectionSummary": "{local} and {server} selected.",
     "additionalBranchProtection": "Additional branch protection",
     "protectedNamesAndPatternsOneEntryPer": "Protected names and patterns, one entry per line",
-    "matchesAnyCharactersMainMasterDevelopAnd": "“*” matches any characters. main, master, develop and development always remain protected. Patterns apply to every worktree of this repository.",
-    "saveProtectionAndInspectAgain": "Save protection and inspect again",
-    "unknownUnmergedCommits": "? unmerged commits"
+    "matchesAnyCharactersMainMasterDevelopAnd": "“*” matches any characters. main and master require extended confirmation. Additional protection patterns apply to all worktrees.",
+    "saveProtectionAndInspectAgain": "Save protection and inspect again"
   },
   "branchCleanupGroups": {
+    "extendedLocal": "Select local branches manually",
+    "extendedRemote": "Select remote branches manually",
+    "suggestions": "Back to suggestions",
     "localSuggestions": "Local suggestions",
     "serverSuggestions": "Server suggestions",
     "selectMerged": "Select merged",
@@ -341,6 +344,10 @@
     "manualReviewCount": "Other local branches – manual review ({count})"
   },
   "branchCleanupText": {
+    "protectedName": "Protected branch name. Explicit confirmation is required.",
+    "otherComparison": "A default or comparison branch elsewhere shares this name",
+    "remoteDefault": "Current default branch of this remote",
+    "unknownDefault": "The default branch of this remote could not be verified.",
     "containedInTheComparisonTarget": "Contained in the comparison target",
     "integratedThroughAVerifiedPullMergeRequest": "Integrated through a verified pull/merge request",
     "trackedUpstreamWasRemovedOnTheServer": "Tracked upstream was removed on the server",
@@ -4791,6 +4798,7 @@
     "unbekannterFehler": "Unknown error"
   },
   "common": {
+    "delete": "Delete",
     "repository": "Repository",
     "labelValue": "{label}: {value}",
     "labelCount": "{label} ({count})",

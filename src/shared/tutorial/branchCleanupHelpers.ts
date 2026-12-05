@@ -58,7 +58,10 @@ export function branchCleanupRecipe(options: Options = {}): NonNullable<Tutorial
     if (options.review) {
       actions.push({ click: cleanupDialogAction('confirm') }, { waitFor: '.branch-cleanup-force-warning' });
       ready = '.branch-cleanup-force-warning';
-      if (options.confirmed) actions.push({ fill: { selector: '.branch-cleanup-force-confirm input', value: ['true', 'true'] } });
+      if (options.confirmed) {
+        const count = String(options.selected!.length);
+        actions.push({ fill: { selector: '.branch-cleanup-force-confirm input', value: [count, count] } });
+      }
     }
     if (options.result) {
       actions.push({ click: cleanupDialogAction('confirm') }, { waitFor: '.branch-cleanup-results' });

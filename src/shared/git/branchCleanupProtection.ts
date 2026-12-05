@@ -1,7 +1,15 @@
 import { UtilityError } from '../utilityMessages';
 import type { BranchCleanupPreferences } from '../ipc/branchCleanup';
+import { PRIMARY_BRANCH_NAMES } from './branchProtection';
 
 export const DEFAULT_CLEANUP_PROTECTION = ['main', 'master', 'develop', 'development'];
+
+/** An additional matching pattern still protects a branch with a built-in name. */
+export function cleanupNameProtection(name: string, patterns: string[]) {
+  const primary = PRIMARY_BRANCH_NAMES.includes(name);
+  if (patterns.some((pattern) => !(primary && pattern === name) && cleanupPatternMatches(name, pattern))) return 'protected';
+  return primary ? 'primary-name' : null;
+}
 
 export function normalizeCleanupPreferences(input: BranchCleanupPreferences): BranchCleanupPreferences {
   if (!input || !Array.isArray(input.protectedPatterns) || input.protectedPatterns.length > 128) throw new UtilityError('errors.branchPatterns');

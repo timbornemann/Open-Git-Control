@@ -235,13 +235,23 @@
 }
 .branch-cleanup-force-confirm {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   line-height: 1.5;
 }
 .branch-cleanup-force-confirm input {
-  margin-top: 3px;
-  accent-color: var(--accent-danger, #df6a6a);
+  width: 5rem;
+  padding: 4px 8px;
+  color: var(--text-primary);
+  background: var(--bg-dark);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
+.branch-cleanup-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .branch-cleanup-results {
   list-style: none;

@@ -141,6 +141,14 @@ function renameCurrentBranch(repo: DemoRepository, oldName: string, newName: str
   repo.branch = newName;
   if (repo.mergeState?.targetBranch === oldName) repo.mergeState.targetBranch = newName;
 }
+export function removeDemoBranchRef(repo: DemoRepository, name: string): IpcResult<string> {
+  repo.branches = repo.branches.filter((branch) => branch !== name);
+  repo.branchHeads.delete(name);
+  repo.branchUpstreams.delete(name);
+  repo.mark('branch-deleted');
+  return ok();
+}
+
 export function demoBranchCommand(repo: DemoRepository, args: readonly string[]): IpcResult<string> {
   const flags = args.filter((arg) => arg.startsWith('-')),
     names = args.filter((arg) => !arg.startsWith('-'));
@@ -160,11 +168,7 @@ export function demoBranchCommand(repo: DemoRepository, args: readonly string[])
     const upstream = repo.branchUpstreams.get(name);
     const mergeTarget = upstream && repo.remoteHeads.has(upstream) ? upstream : 'HEAD';
     if (!args.includes('-D') && !containsDemoCommit(repo, mergeTarget, hash)) return fail("error: the branch '" + name + "' is not fully merged.");
-    repo.branches = repo.branches.filter((branch) => branch !== name);
-    repo.branchHeads.delete(name);
-    repo.branchUpstreams.delete(name);
-    repo.mark('branch-deleted');
-    return ok();
+    return removeDemoBranchRef(repo, name);
   }
   if (args.includes('-m')) {
     const [oldName, newName] = names.length === 1 ? [repo.branch, names[0]] : names;

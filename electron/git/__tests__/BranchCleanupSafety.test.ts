@@ -83,45 +83,119 @@ describe('branch cleanup snapshot and deletion safeguards', () => {
   test('skips a branch advanced after the preview', async (lifecycle) => {
     const f = cleanupFixture(lifecycle, false);
     git(f.repo, 'branch', 'done');
+    git(f.repo, 'branch', 'alt');
     const plan = await f.inspect();
     const candidate = plan.candidates.find((entry) => entry.name === 'done')!;
+    const alt = plan.candidates.find((entry) => entry.name === 'alt')!;
     const next = git(f.repo, 'commit-tree', git(f.repo, 'write-tree'), '-p', f.initial, '-m', 'new work');
     git(f.repo, 'update-ref', candidate.ref, next);
-    expect((await f.execute(plan, [candidate])).outcomes[0]).toMatchObject({ status: 'skipped', message: 'changed' });
+    expect((await f.execute(plan, [candidate, alt], [candidate.id, alt.id])).outcomes).toMatchObject([
+      { status: 'skipped', message: 'changed' },
+      { status: 'deleted' },
+    ]);
     expect(git(f.repo, 'rev-parse', candidate.ref)).toBe(next);
+    expect(f.hasRef(f.repo, alt.ref)).toBe(false);
   });
 
-  test('uses an expected old SHA even if a branch changes immediately before the ref transaction', async (lifecycle) => {
+  for (const former of ['main', 'master']) {
+    test(`deletes a confirmed local ${former} and unmerged work without touching either server ref`, async (lifecycle) => {
+      const f = cleanupFixture(lifecycle, false);
+      git(f.repo, 'branch', '-m', 'trunk');
+      git(f.server, 'symbolic-ref', 'HEAD', 'refs/heads/trunk');
+      f.state.defaultBranch = 'trunk';
+      f.state.protected.clear();
+      git(f.repo, 'remote', 'add', 'origin', f.server);
+      git(f.repo, 'branch', former);
+      git(f.repo, 'checkout', '-b', 'experiment');
+      const work = f.commit('unmerged experiment');
+      git(f.repo, 'checkout', 'trunk');
+      git(f.repo, 'push', 'origin', 'trunk', former, 'experiment');
+      const plan = await f.inspect();
+      const chosen = plan.candidates.filter((entry) => entry.kind === 'local' && [former, 'experiment'].includes(entry.name));
+      expect(chosen).toHaveLength(2);
+      const ids = chosen.map((candidate) => candidate.id);
+      expect(chosen.every((candidate) => !candidate.selectedByDefault)).toBe(true);
+      await expect(f.execute(plan, chosen)).rejects.toThrow();
+      const remote = plan.candidates.find((entry) => entry.kind === 'server' && entry.name === former)!;
+      const request = {
+        repoPath: f.repo,
+        operationId: randomUUID(),
+        planId: plan.id,
+        selectedIds: ids,
+        confirmation: { kind: 'local' as const, candidateIds: ids },
+      };
+      for (const invalid of [
+        { ...request, confirmation: { kind: 'local' as const, candidateIds: [ids[0], 'unknown'] } },
+        { ...request, selectedIds: [ids[0], ids[0]] },
+        { ...request, selectedIds: [ids[0], remote.id], confirmation: { kind: 'local' as const, candidateIds: [ids[0], remote.id] } },
+      ])
+        await expect(f.cleanup.execute(invalid, f.context)).rejects.toThrow();
+      expect((await f.execute(plan, chosen, ids)).outcomes.map((entry) => entry.status)).toEqual(['deleted', 'deleted']);
+      expect(git(f.repo, 'for-each-ref', '--format=%(refname)', 'refs/heads/')).toBe('refs/heads/trunk');
+      expect(git(f.repo, 'symbolic-ref', '--short', 'HEAD')).toBe('trunk');
+      expect(git(f.repo, 'for-each-ref', '--format=%(refname)', 'refs/ogc/')).toBe('');
+      expect(git(f.server, 'rev-parse', 'refs/heads/' + former)).toBe(f.initial);
+      expect(git(f.server, 'rev-parse', 'refs/heads/experiment')).toBe(work);
+      await expect(f.execute(plan, chosen, ids)).rejects.toThrow('expired');
+    });
+  }
+
+  test('cannot grant an exception to a matching user pattern, an active comparison or a linked worktree', async (lifecycle) => {
     const f = cleanupFixture(lifecycle, false);
-    git(f.repo, 'branch', 'done');
-    const plan = await f.inspect();
-    const candidate = plan.candidates.find((entry) => entry.name === 'done')!;
-    const next = git(f.repo, 'commit-tree', git(f.repo, 'write-tree'), '-p', f.initial, '-m', 'concurrent work');
-    const original = lifecycle.runner.withExclusiveWrite.bind(lifecycle.runner);
-    let raced = false;
-    vi.spyOn(lifecycle.runner, 'withExclusiveWrite').mockImplementation((repo, command, work, signal) =>
-      original(
-        repo,
-        command,
-        async (scoped) =>
-          work({
-            ...scoped,
-            input: async (cwd, args, input, ignoreAbort, environment) => {
-              if (!raced && command === 'branch-cleanup' && args.includes('update-ref')) {
-                raced = true;
-                git(f.repo, 'update-ref', candidate.ref, next);
-              }
-              return scoped.input(cwd, args, input, ignoreAbort, environment);
-            },
-          }),
-        signal,
-      ),
-    );
-    expect((await f.execute(plan, [candidate])).outcomes[0].status).toBe('failed');
-    expect(raced).toBe(true);
-    expect(git(f.repo, 'rev-parse', candidate.ref)).toBe(next);
-    expect(fs.existsSync(path.join(f.repo, '.git', 'HEAD.lock'))).toBe(false);
+    git(f.repo, 'branch', 'master');
+    git(f.repo, 'branch', 'occupied');
+    git(f.repo, 'worktree', 'add', path.join(f.root, 'active-work'), 'occupied');
+    f.preferences.write(f.repo, { protectedPatterns: ['m*'] });
+    const first = await f.inspect();
+    const target = first.targets.find((entry) => entry.name === 'main')!;
+    const plan = await f.inspect({ local: target.id });
+    for (const name of ['main', 'master', 'occupied']) {
+      const candidate = plan.candidates.find((entry) => entry.name === name)!;
+      await expect(f.execute(plan, [candidate], [candidate.id])).rejects.toThrow('protected');
+      expect(f.hasRef(f.repo, candidate.ref)).toBe(true);
+    }
   });
+
+  for (const change of ['advanced', 'removed'] as const)
+    test(`skips a branch ${change} immediately before the ref transaction`, async (lifecycle) => {
+      const f = cleanupFixture(lifecycle, false);
+      git(f.repo, 'branch', 'done');
+      git(f.repo, 'branch', 'alt');
+      const plan = await f.inspect();
+      const candidate = plan.candidates.find((entry) => entry.name === 'done')!;
+      const alt = plan.candidates.find((entry) => entry.name === 'alt')!;
+      const next = git(f.repo, 'commit-tree', git(f.repo, 'write-tree'), '-p', f.initial, '-m', 'concurrent work');
+      const original = lifecycle.runner.withExclusiveWrite.bind(lifecycle.runner);
+      let raced = false;
+      vi.spyOn(lifecycle.runner, 'withExclusiveWrite').mockImplementation((repo, command, work, signal) =>
+        original(
+          repo,
+          command,
+          async (scoped) =>
+            work({
+              ...scoped,
+              input: async (cwd, args, input, ignoreAbort, environment) => {
+                if (!raced && command === 'branch-cleanup' && args.includes('update-ref')) {
+                  raced = true;
+                  if (change === 'advanced') git(f.repo, 'update-ref', candidate.ref, next);
+                  else git(f.repo, 'update-ref', '-d', candidate.ref, candidate.oid);
+                }
+                return scoped.input(cwd, args, input, ignoreAbort, environment);
+              },
+            }),
+          signal,
+        ),
+      );
+      expect((await f.execute(plan, [candidate, alt], [candidate.id, alt.id])).outcomes).toMatchObject([
+        { status: 'skipped', message: 'changed' },
+        { status: 'deleted' },
+      ]);
+      expect(raced).toBe(true);
+      if (change === 'advanced') expect(git(f.repo, 'rev-parse', candidate.ref)).toBe(next);
+      else expect(f.hasRef(f.repo, candidate.ref)).toBe(false);
+      expect(f.hasRef(f.repo, alt.ref)).toBe(false);
+      expect(fs.existsSync(path.join(f.repo, '.git', 'HEAD.lock'))).toBe(false);
+    });
 
   test('keeps newly assigned worktrees and refuses cleanup while a sequencer operation is active', async (lifecycle) => {
     const f = cleanupFixture(lifecycle, false);

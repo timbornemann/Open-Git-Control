@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { gitClient } from '@/services/gitClient';
-import type { BranchCleanupInspection, BranchCleanupResult } from '@/shared/ipc/branchCleanup';
+import type { BranchCleanupCandidate, BranchCleanupInspection, BranchCleanupResult, ExecuteBranchCleanupRequest } from '@/shared/ipc/branchCleanup';
 import { expiredInspectionCode } from './branchCleanupText';
 
 type Operation = { id: string; kind: 'inspect' | 'execute' };
+const defaultSelection = (inspection: BranchCleanupInspection | null) =>
+  new Set(
+    inspection?.candidates
+      .filter((candidate) => candidate.selectedByDefault && !candidate.blocks.length && !candidate.requiresForce)
+      .map((candidate) => candidate.id),
+  );
 export function useBranchCleanup(repoPath: string, onChanged: () => void) {
   const [inspection, setInspection] = useState<BranchCleanupInspection | null>(null);
   const [result, setResult] = useState<BranchCleanupResult | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [scope, setScope] = useState<BranchCleanupCandidate['kind'] | null>(null);
   const [patterns, setPatterns] = useState('');
   const [busy, setBusy] = useState<'inspect' | 'execute' | 'preferences' | null>('inspect');
   const [phase, setPhase] = useState('checking');
@@ -31,6 +38,7 @@ export function useBranchCleanup(repoPath: string, onChanged: () => void) {
       setInspection(null);
       setResult(null);
       setSelected(new Set());
+      setScope(null);
       setCancelling(false);
       try {
         const response = await gitClient.inspectBranchCleanup({ repoPath, operationId: id, targetOverrides });
@@ -41,9 +49,7 @@ export function useBranchCleanup(repoPath: string, onChanged: () => void) {
         }
         setInspection(response.data);
         setPatterns(response.data.protectedPatterns.join('\n'));
-        setSelected(
-          new Set(response.data.candidates.filter((candidate) => candidate.selectedByDefault && !candidate.blocks.length).map((candidate) => candidate.id)),
-        );
+        setSelected(defaultSelection(response.data));
       } catch (failure) {
         if (generation.current === current) setError(failure instanceof Error ? failure.message : String(failure));
       } finally {
@@ -79,13 +85,24 @@ export function useBranchCleanup(repoPath: string, onChanged: () => void) {
     Object.fromEntries(inspection?.comparisons.filter((comparison) => comparison.targetId).map((comparison) => [comparison.id, comparison.targetId!]) ?? []);
   const refresh = () => inspect(overrides());
   const setTarget = (comparisonId: string, targetId: string) => inspect({ ...overrides(), [comparisonId]: targetId });
-  const toggle = (id: string) =>
+  const selectScope = (kind: typeof scope) => {
+    setScope(kind);
+    setSelected(kind ? new Set() : defaultSelection(inspection));
+  };
+  const toggle = (id: string) => {
+    const candidate = inspection?.candidates.find((entry) => entry.id === id);
+    if (!scope && candidate?.requiresForce) {
+      setScope(candidate.kind);
+      setSelected(new Set([id]));
+      return;
+    }
     setSelected((previous) => {
       const next = new Set(previous);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
+  };
   const selectMerged = (kind: 'local' | 'server') =>
     setSelected(
       (previous) =>
@@ -120,7 +137,7 @@ export function useBranchCleanup(repoPath: string, onChanged: () => void) {
       if (!operation.current && generation.current === current) setBusy(null);
     }
   };
-  const execute = async (confirmedUnmergedIds: string[]) => {
+  const execute = async (confirmation?: ExecuteBranchCleanupRequest['confirmation']) => {
     if (!inspection || operation.current || !selected.size) return;
     if (Date.now() >= inspection.expiresAt) {
       setError(expiredInspectionCode);
@@ -139,7 +156,7 @@ export function useBranchCleanup(repoPath: string, onChanged: () => void) {
         operationId: id,
         planId: inspection.id,
         selectedIds: [...selected],
-        confirmedUnmergedIds,
+        ...(confirmation && { confirmation }),
       });
       if (generation.current !== current) return;
       if (!response.success) {
@@ -171,6 +188,8 @@ export function useBranchCleanup(repoPath: string, onChanged: () => void) {
     inspection,
     result,
     selected,
+    scope,
+    selectScope,
     patterns,
     setPatterns,
     busy,

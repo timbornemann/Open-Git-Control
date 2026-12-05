@@ -49,7 +49,7 @@ describe('branch cleanup comparison targets', () => {
     const server = plan.candidates.find((entry) => entry.kind === 'server' && entry.name === 'feature/first')!;
     expect(server).toMatchObject({ classification: 'other', unmergedCommitCount: 1, selectedByDefault: false });
     expect(server.blocks.map((entry) => entry.code)).toContain('not-candidate');
-    await expect(f.execute(plan, [server], [server.id])).rejects.toThrow('protected');
+    await expect(f.execute(plan, [server])).rejects.toThrow('protected');
     expect((await f.execute(plan, locals)).outcomes.map((entry) => entry.status)).toEqual(['deleted', 'deleted']);
     expect(git(f.repo, 'rev-parse', 'main')).toBe(integrated);
     expect(git(f.server, 'rev-parse', 'main')).toBe(f.initial);

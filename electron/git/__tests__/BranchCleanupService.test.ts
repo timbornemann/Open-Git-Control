@@ -42,7 +42,7 @@ describe('BranchCleanupService with real Git', () => {
     const branch = plan.candidates.find((entry) => entry.kind === 'local' && entry.name === 'task/planner')!;
     expect(branch.selectedByDefault).toBe(true);
     tasks = [{ branch: 'task/planner', title: 'Fix bug' }];
-    const result = await service.execute({ ...request, planId: plan.id, selectedIds: [branch.id], confirmedUnmergedIds: [] }, f.context);
+    const result = await service.execute({ ...request, planId: plan.id, selectedIds: [branch.id] }, f.context);
     expect(result.outcomes[0]).toMatchObject({ status: 'skipped', message: 'changed' });
     expect(f.hasRef(f.repo, branch.ref)).toBe(true);
     const updated = await service.inspect(request, f.context);

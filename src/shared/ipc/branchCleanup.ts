@@ -12,6 +12,10 @@ export type BranchCleanupReasonCode =
   | 'current'
   | 'worktree'
   | 'protected'
+  | 'primary-name'
+  | 'other-comparison'
+  | 'remote-default'
+  | 'unknown-default'
   | 'open-request'
   | 'operation'
   | 'incomplete-history'
@@ -66,7 +70,7 @@ export type ExecuteBranchCleanupRequest = {
   operationId: string;
   planId: string;
   selectedIds: string[];
-  confirmedUnmergedIds: string[];
+  confirmation?: { kind: BranchCleanupCandidate['kind']; candidateIds: string[] };
 };
 export type BranchCleanupOutcome = {
   id: string;
