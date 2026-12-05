@@ -266,6 +266,10 @@
     "theBranchChangePreviewExpiredReviewThe": "Die Vorschau ist abgelaufen. Prüfe die Änderungen erneut."
   },
   "branchCleanupCandidates": {
+    "branchInUse": "Branch wird verwendet",
+    "checkedOutInWorktree": "Der Branch „{branch}“ ist in diesem Worktree ausgecheckt.",
+    "worktree": "Worktree",
+    "releaseWorktreeHint": "Wechsle in diesem Worktree auf einen anderen Branch oder wähle im Verlauf beim aktuellen Commit „{checkout}“.",
     "selectNameForDeletion": "{name} zum Löschen auswählen",
     "merged": "Zusammengeführt",
     "possiblyOrphaned": "Möglicherweise verwaist",

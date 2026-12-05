@@ -1,9 +1,12 @@
 import * as os from 'node:os';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GitService } from '../../../GitService';
 import { GitIntegrationLifecycle } from '../../../git/__tests__/gitIntegrationLifecycle';
 import { fixture, git, cleanupTransferFixtures } from '../../../git/__tests__/remoteTransferFixture';
 import { handleGitCommand } from '../gitCommandRouter';
+import { BRANCH_WORKTREE_FORMAT } from '../../../../src/shared/git/localBranchRefs';
 
 vi.mock('electron', () => ({ app: { getPath: () => os.tmpdir() } }));
 const lifecycles: GitIntegrationLifecycle[] = [];
@@ -35,6 +38,28 @@ function repository() {
 }
 
 describe('local primary branch deletion through Git IPC', () => {
+  it('locates the linked checkout and deletes a merged branch after the worktree releases it at the same commit', async () => {
+    const f = repository();
+    const branch = 'codex/fix-ci';
+    const ref = `refs/heads/${branch}`;
+    const linked = path.join(f.root, 'linked worktree');
+    git(f.repo, 'worktree', 'add', '-b', branch, linked);
+    fs.writeFileSync(path.join(linked, 'file.txt'), 'local edit');
+    const lookup = () => handleGitCommand({ sender: {} }, f.service, 'forEachRef', [BRANCH_WORKTREE_FORMAT, ref], f.repo);
+    const occupied = await lookup();
+    if (!occupied.success) throw new Error(occupied.error);
+    const [actualRef, head, directory] = occupied.data.split('\0');
+    expect([actualRef, head]).toEqual([ref, ' ']);
+    expect(fs.realpathSync.native(directory)).toBe(fs.realpathSync.native(linked));
+    expect(await f.command(['-D', branch])).toMatchObject({ success: false });
+    git(linked, 'checkout', '--detach', f.initial);
+    expect(await lookup()).toMatchObject({ success: true, data: expect.stringContaining([ref, ' ', '', ''].join('\0')) });
+    expect(await f.command(['-d', branch])).toMatchObject({ success: true });
+    expect(git(f.repo, 'for-each-ref', '--format=%(refname)', ref)).toBe('');
+    expect(git(linked, 'rev-parse', 'HEAD')).toBe(f.initial);
+    expect(fs.readFileSync(path.join(linked, 'file.txt'), 'utf8')).toBe('local edit');
+  }, 30_000);
+
   it('preserves main and master while on a feature branch, including forced deletion', async () => {
     const f = repository();
     git(f.repo, 'branch', 'master');

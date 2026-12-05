@@ -219,7 +219,7 @@ const App: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
                     onCheckout: handleBranchMenuCheckout,
                     onMerge: state.handleMergeBranch,
                     onRename: state.handleRenameBranch,
-                    onDelete: state.handleDeleteBranch,
+                    onDelete: (name) => state.handleDeleteBranch(name, state.addOpenRepo),
                   }}
                   dialogs={{
                     confirmDialog: state.confirmDialog,

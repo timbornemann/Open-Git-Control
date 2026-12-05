@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { BRANCH_WORKTREE_FORMAT } from '../../../src/shared/git/localBranchRefs';
 import { assertAllowedGitCommand, normalizeArgs, normalizeCommandArgs, validateCommandArgs } from '../gitCommandPolicy';
 
 describe('gitCommandPolicy', () => {
+  it('limits worktree lookup to an exact local branch ref', () => {
+    expect(() => normalizeCommandArgs('forEachRef', [BRANCH_WORKTREE_FORMAT, 'refs/heads/codex/fix-ci'])).not.toThrow();
+    for (const ref of ['refs/heads/', 'refs/remotes/origin/fix', 'refs/heads/*', 'refs/heads/fix~1']) {
+      expect(() => normalizeCommandArgs('forEachRef', [BRANCH_WORKTREE_FORMAT, ref])).toThrow();
+    }
+  });
   it('bounds cross-branch merges to two named branches, a known mode and full commit IDs', () => {
     const args = ['feature', 'main', 'default', 'a'.repeat(40), 'b'.repeat(40)];
     expect(normalizeCommandArgs('mergeIntoBranch', args)).toEqual(args);

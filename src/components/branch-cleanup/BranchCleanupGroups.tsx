@@ -13,12 +13,13 @@ type Props = {
   onSelectMerged: (kind: 'local' | 'server') => void;
   scope: 'local' | 'server' | null;
   onSelectScope: (scope: 'local' | 'server' | null) => void;
+  onOpenWorktree: (path: string) => void;
 };
-export function BranchCleanupGroups({ inspection, selected, disabled, onToggle, onSelectMerged, scope, onSelectScope }: Props) {
+export function BranchCleanupGroups({ inspection, selected, disabled, onToggle, onSelectMerged, scope, onSelectScope, onOpenWorktree }: Props) {
   const { t, locale } = useI18n();
   const kept = inspection.candidates.filter((candidate) => candidate.blocks.length);
   const manual = inspection.candidates.filter((candidate) => candidate.kind === 'local' && candidate.classification === 'other' && !candidate.blocks.length);
-  const choices = { targets: inspection.targets, selected, disabled, onToggle };
+  const choices = { targets: inspection.targets, repoPath: inspection.repoPath, selected, disabled, onToggle, onOpenWorktree };
   const scopes = (['local', 'server'] as const).filter((kind) =>
     inspection.candidates.some(
       (candidate) => candidate.kind === kind && (candidate.requiresForce || candidate.blocks.length) && canSelectForExtendedCleanup(candidate),
@@ -94,7 +95,7 @@ export function BranchCleanupGroups({ inspection, selected, disabled, onToggle, 
             <Shield size={15} />
             {t('ui.branchCleanupGroups.blockedBranchCount', { count: kept.length })}
           </summary>
-          <BranchCleanupCandidates {...choices} candidates={kept} disabled />
+          <BranchCleanupCandidates {...choices} candidates={kept} />
         </details>
       )}
     </>

@@ -266,6 +266,10 @@
     "theBranchChangePreviewExpiredReviewThe": "The branch-change preview expired. Review the changes again."
   },
   "branchCleanupCandidates": {
+    "branchInUse": "Branch in use",
+    "checkedOutInWorktree": "The branch “{branch}” is checked out in this worktree.",
+    "worktree": "Worktree",
+    "releaseWorktreeHint": "In this worktree, switch to another branch or choose “{checkout}” on the current commit in History.",
     "selectNameForDeletion": "Select {name} for deletion",
     "merged": "Merged",
     "possiblyOrphaned": "Possibly orphaned",

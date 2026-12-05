@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ElectronAPI } from '@/shared/ipc/contracts/electronApi';
-import { branchCleanupClient } from './branchCleanupClient';
+import { branchCleanupClient, getLocalBranchWorktree } from './branchCleanupClient';
+import { BRANCH_WORKTREE_FORMAT } from '@/shared/git/localBranchRefs';
 import { createBranchCleanupApi } from '../../electron/preload/createBranchCleanupApi';
 import { IpcChannel } from '@/types/ipcContract';
 
@@ -10,6 +11,24 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe('branch cleanup typed IPC boundary', () => {
+  it('reads the exact local checkout afresh and preserves the complete worktree path', async () => {
+    const ref = 'refs/heads/topic';
+    const path = '/repos/linked tree\nsecond line ';
+    const read = vi
+      .fn()
+      .mockResolvedValueOnce({ success: true, data: [ref, ' ', path, '\n'].join('\0') })
+      .mockResolvedValueOnce({ success: true, data: [ref, '*', '/repo', '\n'].join('\0') })
+      .mockResolvedValueOnce({ success: true, data: [ref, ' ', '', '\n'].join('\0') })
+      .mockResolvedValueOnce({ success: true, data: [ref + '/child', ' ', path, '\n'].join('\0') })
+      .mockResolvedValueOnce({ success: false, error: 'unavailable' });
+    window.electronAPI = { git: { runGitCommandForRepo: read } } as unknown as ElectronAPI;
+    await expect(getLocalBranchWorktree('/repo', 'topic')).resolves.toEqual({ path, current: false });
+    await expect(getLocalBranchWorktree('/repo', 'topic')).resolves.toEqual({ path: '/repo', current: true });
+    for (let i = 0; i < 3; i++) await expect(getLocalBranchWorktree('/repo', 'topic')).resolves.toBeNull();
+    expect(read).toHaveBeenCalledTimes(5);
+    expect(read).toHaveBeenCalledWith('/repo', 'forEachRef', BRANCH_WORKTREE_FORMAT, ref);
+  });
+
   it('forwards all five client methods and preload channels without caching inspections', async () => {
     const invoke = vi.fn().mockResolvedValue({ success: true });
     const api = createBranchCleanupApi({ invoke });

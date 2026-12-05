@@ -37,6 +37,22 @@ export const buildDeleteBranchDialog = ({
   onConfirm: onDelete,
 });
 
+export const buildOccupiedBranchDialog = ({
+  branchName,
+  path,
+  onOpen,
+  t,
+}: RepositoryTranslator & { branchName: string; path: string; onOpen?: () => Promise<void> }): ConfirmDialogState => ({
+  variant: 'confirm',
+  title: t('ui.branchCleanupCandidates.branchInUse'),
+  message: t('ui.branchCleanupCandidates.checkedOutInWorktree', { branch: branchName }),
+  contextItems: [{ label: t('ui.branchCleanupCandidates.worktree'), value: path }],
+  irreversible: false,
+  consequences: t('ui.branchCleanupCandidates.releaseWorktreeHint', { checkout: t('ui.commitGraphRefMenuActions.checkOutCommitOnlyDetachedHead') }),
+  confirmLabel: onOpen ? t('ui.branchChangeReviewDialog.switchToWorktree') : t('ui.common.close'),
+  onConfirm: () => onOpen?.(),
+});
+
 export const buildForceDeleteBranchDialog = ({
   branchName,
   t,

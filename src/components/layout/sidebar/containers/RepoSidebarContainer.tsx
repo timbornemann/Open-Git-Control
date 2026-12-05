@@ -81,6 +81,12 @@ export const RepoSidebarContainer: React.FC = React.memo(() => {
           key={repository.activeRepo}
           repoPath={repository.activeRepo}
           onClose={() => setCleanupRepo(null)}
+          onOpenWorktree={(path) => {
+            setCleanupRepo(null);
+            void repository.onAddRepo(path).catch((error: unknown) => {
+              repository.onToast(error instanceof Error ? error.message : t('ui.useWorkspaceDomain.couldNotOpenTheRepository'), true);
+            });
+          }}
           onChanged={() => {
             repository.triggerRefresh();
             repository.triggerCommitRefresh();

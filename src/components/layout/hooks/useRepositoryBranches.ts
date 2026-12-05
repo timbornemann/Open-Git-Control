@@ -8,8 +8,9 @@ import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { validateBranchName } from '@/utils/gitRefValidation';
 import { compactGitError, isNotFullyMergedBranchDeleteError } from '@/utils/gitPushRecovery';
 import { gitClient } from '@/services/gitClient';
+import { getLocalBranchWorktree } from '@/services/branchCleanupClient';
 import type { BranchContextMenuState, ConfirmDialogState, InputDialogState } from '@/components/layout/layoutTypes';
-import { buildDeleteBranchDialog, buildForceDeleteBranchDialog, buildRenameBranchDialog } from './repositoryDomainDialogs';
+import { buildDeleteBranchDialog, buildForceDeleteBranchDialog, buildOccupiedBranchDialog, buildRenameBranchDialog } from './repositoryDomainDialogs';
 import { useRepositoryMergeActions } from './useRepositoryMergeActions';
 import type { GitActionToast } from './repositoryDomainTypes';
 import type { RunGitCommandOptions } from '@/app/state/contracts';
@@ -43,6 +44,7 @@ export const useRepositoryBranches = ({
   const [loadedBranches, setBranches] = useState<BranchInfo[]>([]);
   const [protectedBranchNames, setProtectedBranchNames] = useState<ReadonlySet<string>>(() => new Set(PRIMARY_BRANCH_NAMES));
   const activeRepoRef = useRef(activeRepo);
+  const deleteRequest = useRef<symbol | null>(null);
   const [loadedCurrentBranch, setCurrentBranch] = useState('');
   const cached = useCachedResult<IpcResult<string>>(resourceKey('git', 'runGitCommandForRepo', [activeRepo, 'branch', '-a']));
   const listedBranches = useMemo<BranchInfo[]>(
@@ -77,6 +79,9 @@ export const useRepositoryBranches = ({
     setIsCreatingBranch(false);
     setBranchContextMenu(null);
     setProtectedBranchNames(new Set(PRIMARY_BRANCH_NAMES));
+    return () => {
+      deleteRequest.current = null;
+    };
   }, [activeRepo]);
 
   useEffect(() => {
@@ -188,25 +193,53 @@ export const useRepositoryBranches = ({
     }
   };
 
-  const handleDeleteBranch = async (branchName: string) => {
+  const handleDeleteBranch = async (branchName: string, openWorktree: (path: string) => Promise<boolean>) => {
     const repoAtStart = activeRepo;
     if (!repoAtStart) return;
+    const request = Symbol();
+    deleteRequest.current = request;
+    const isCurrent = () => deleteRequest.current === request && activeRepoRef.current === repoAtStart;
     const protectedMessage = t('ui.useRepositoryBranches.thePrimaryBranchBranchNameIsProtectedFrom', { branchName });
     if (isPrimaryBranchName(branchName) || protectedBranchNames.has(branchName)) {
       setGitActionToast({ msg: protectedMessage, isError: false });
       return;
     }
+    const showWorktreeIfOccupied = async () => {
+      const worktree = await getLocalBranchWorktree(repoAtStart, branchName).catch(() => null);
+      if (!isCurrent()) return true;
+      if (!worktree) return false;
+      setConfirmDialog(
+        buildOccupiedBranchDialog({
+          branchName,
+          path: worktree.path,
+          t,
+          onOpen: worktree.current
+            ? undefined
+            : async () => {
+                if (!isCurrent()) return;
+                try {
+                  await openWorktree(worktree.path);
+                } catch (error) {
+                  if (isCurrent())
+                    setGitActionToast({ msg: error instanceof Error ? error.message : t('ui.useWorkspaceDomain.couldNotOpenTheRepository'), isError: true });
+                }
+              },
+        }),
+      );
+      return true;
+    };
+    if (await showWorktreeIfOccupied()) return;
     setConfirmDialog(
       buildDeleteBranchDialog({
         branchName,
         currentBranch,
         t,
         onDelete: async () => {
-          if (!gitClient.isAvailable() || activeRepoRef.current !== repoAtStart) return;
+          if (!gitClient.isAvailable() || !isCurrent()) return;
           const deleteArgs = gitClient.buildDeleteBranchArgs(branchName);
           const [command, ...rest] = deleteArgs;
           const result = await gitClient.runGitCommandForRepo(repoAtStart, command, ...rest);
-          if (activeRepoRef.current !== repoAtStart) return;
+          if (!isCurrent()) return;
           if (result.success) {
             setGitActionToast({
               msg: t('ui.useRepositoryBranches.deletedBranchBranchName', { branchName }),
@@ -222,18 +255,21 @@ export const useRepositoryBranches = ({
             return;
           }
 
+          if (await showWorktreeIfOccupied()) return;
           if (isNotFullyMergedBranchDeleteError(result.gitError?.output ?? result.error)) {
             setConfirmDialog(
               buildForceDeleteBranchDialog({
                 branchName,
                 t,
                 onForceDelete: async () => {
-                  await runGitCommand(
+                  if (!isCurrent() || (await showWorktreeIfOccupied())) return;
+                  const deleted = await runGitCommand(
                     gitClient.buildDeleteBranchArgs(branchName, { force: true }),
                     t('ui.useRepositoryBranches.forceDeletedBranchBranchName', { branchName }),
                     undefined,
                     { expectedRepoPath: repoAtStart },
                   );
+                  if (!deleted && isCurrent()) await showWorktreeIfOccupied();
                 },
               }),
             );

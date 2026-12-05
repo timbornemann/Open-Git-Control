@@ -1,8 +1,10 @@
 import { GitBranch, Lock, Server } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n';
 import type { BranchCleanupCandidate, BranchCleanupTarget } from '@/shared/ipc/branchCleanup';
 import { branchCleanupReasonText } from './branchCleanupText';
 import { canSelectForExtendedCleanup } from '@/shared/git/branchCleanupSelection';
+import { normalizeRepoPathKey } from '@/utils/repoPath';
 
 type Props = {
   candidates: BranchCleanupCandidate[];
@@ -11,8 +13,10 @@ type Props = {
   disabled: boolean;
   extended?: boolean;
   onToggle: (id: string) => void;
+  repoPath: string;
+  onOpenWorktree: (path: string) => void;
 };
-export function BranchCleanupCandidates({ candidates, targets, selected, disabled, extended = false, onToggle }: Props) {
+export function BranchCleanupCandidates({ candidates, targets, selected, disabled, extended = false, onToggle, repoPath, onOpenWorktree }: Props) {
   const { t, locale } = useI18n();
   return (
     <div className="branch-cleanup-candidates">
@@ -81,14 +85,26 @@ export function BranchCleanupCandidates({ candidates, targets, selected, disable
                 </div>
                 <ul>
                   {explanations.map((reason, index) => (
-                    <li key={index}>{branchCleanupReasonText(reason, t)}</li>
+                    <li key={index}>{branchCleanupReasonText(reason.code === 'worktree' && candidate.worktrees.length ? { code: 'worktree' } : reason, t)}</li>
                   ))}
                 </ul>
                 {candidate.worktrees.length > 0 && (
                   <div className="branch-cleanup-worktrees">
                     {candidate.worktrees.map((worktree) => (
-                      <code key={worktree}>{worktree}</code>
+                      <div key={worktree}>
+                        <code>{worktree}</code>{' '}
+                        {candidate.kind === 'local' && normalizeRepoPathKey(worktree) !== normalizeRepoPathKey(repoPath) && (
+                          <Button variant="secondary" size="xs" disabled={disabled} onClick={() => onOpenWorktree(worktree)}>
+                            {t('ui.branchChangeReviewDialog.switchToWorktree')}
+                          </Button>
+                        )}
+                      </div>
                     ))}
+                    {candidate.kind === 'local' && (
+                      <p>
+                        {t('ui.branchCleanupCandidates.releaseWorktreeHint', { checkout: t('ui.commitGraphRefMenuActions.checkOutCommitOnlyDetachedHead') })}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>

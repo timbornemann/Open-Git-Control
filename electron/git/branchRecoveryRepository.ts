@@ -75,14 +75,7 @@ export async function describeBranchRepository(git: BranchGitReader, repoPath: s
   return { repoPath, gitDir, commonDir, key: await recoveryDirectoryKey(commonDir), format, refStorage, bare: bare === 'true' };
 }
 
-export const validLocalRef = (ref: string) =>
-  ref.startsWith('refs/heads/') &&
-  !ref.endsWith('.') &&
-  !ref.includes('..') &&
-  !ref.includes('@{') &&
-  !/[ \u007f~^:?*\[\\]/u.test(ref) &&
-  !Array.from(ref).some((character) => character.charCodeAt(0) < 32) &&
-  ref.split('/').every((part) => part && !part.startsWith('.') && !part.endsWith('.lock'));
+export { validLocalRef } from '../../src/shared/git/localBranchRefs';
 
 export async function readRecoveryFile(root: string, relative: string, maxBytes = 4096): Promise<Buffer | null> {
   const target = path.join(root, relative);

@@ -19,6 +19,7 @@ const deferred = <T,>() => {
 describe('branch cleanup review dialog', () => {
   let root: Root, host: HTMLDivElement;
   let plan: BranchCleanupInspection;
+  const openWorktree = vi.fn();
   const changed = vi.fn(),
     close = vi.fn();
   beforeEach(() => {
@@ -28,6 +29,7 @@ describe('branch cleanup review dialog', () => {
     root = createRoot(host);
     plan = cleanupInspection();
     changed.mockReset();
+    openWorktree.mockReset();
     close.mockReset();
     vi.spyOn(gitClient, 'inspectBranchCleanup').mockImplementation(async () => ({ success: true, data: structuredClone(plan) }));
     vi.spyOn(gitClient, 'onJobEvent').mockReturnValue(() => {});
@@ -40,7 +42,12 @@ describe('branch cleanup review dialog', () => {
   });
   const render = async (repoPath = 'C:/repo', language: 'de' | 'en' = 'en') => {
     await act(async () =>
-      root.render(createElement(I18nProvider, { language, children: createElement(BranchCleanupDialog, { repoPath, onClose: close, onChanged: changed }) })),
+      root.render(
+        createElement(I18nProvider, {
+          language,
+          children: createElement(BranchCleanupDialog, { repoPath, onClose: close, onChanged: changed, onOpenWorktree: openWorktree }),
+        }),
+      ),
     );
   };
   const confirm = () => host.querySelector<HTMLButtonElement>('.dialog-footer .dialog-btn-danger')!;
@@ -64,6 +71,26 @@ describe('branch cleanup review dialog', () => {
     expect(check('main').disabled).toBe(true);
     expect(host.textContent).toContain('Currently checked-out branch');
     expect(confirm().textContent).toBe('Delete 1 local branch and 0 server branches');
+  });
+
+  it('opens the linked worktree from a locked branch while keeping deletion disabled in both modes', async () => {
+    plan.candidates.push(
+      cleanupCandidate('linked', { blocks: [{ code: 'worktree', detail: 'C:/linked tree' }], worktrees: ['C:/linked tree'], selectedByDefault: false }),
+    );
+    plan.candidates.find((entry) => entry.id === 'main')!.worktrees = ['c:\\repo'];
+    const execute = vi.spyOn(gitClient, 'executeBranchCleanup');
+    await render();
+    for (const extended of [false, true]) {
+      if (extended) act(() => host.querySelector<HTMLButtonElement>('[data-cleanup-scope="local"]')!.click());
+      const card = check('linked').closest('article')!;
+      expect(check('linked').disabled).toBe(true);
+      expect(card.textContent?.split('C:/linked tree')).toHaveLength(2);
+      expect(card.textContent).toContain('current commit');
+      expect(check('main').closest('article')!.querySelector('button')).toBeNull();
+      act(() => card.querySelector('button')!.click());
+    }
+    expect(openWorktree.mock.calls).toEqual([['C:/linked tree'], ['C:/linked tree']]);
+    expect(execute).not.toHaveBeenCalled();
   });
 
   it.each([

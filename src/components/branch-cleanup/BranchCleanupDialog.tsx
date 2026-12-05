@@ -10,8 +10,8 @@ import { useBranchCleanup } from './useBranchCleanup';
 import { branchCleanupMessage, branchCleanupPhase } from './branchCleanupText';
 import './branchCleanup.css';
 
-type Props = { repoPath: string; onClose: () => void; onChanged: () => void };
-export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
+type Props = { repoPath: string; onClose: () => void; onChanged: () => void; onOpenWorktree: (path: string) => void };
+export function BranchCleanupDialog({ repoPath, onClose, onChanged, onOpenWorktree }: Props) {
   const { t, locale } = useI18n();
   const model = useBranchCleanup(repoPath, onChanged);
   const { inspection, selected, result, busy, scope } = model;
@@ -149,6 +149,7 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged }: Props) {
                 onSelectMerged={model.selectMerged}
                 scope={scope}
                 onSelectScope={model.selectScope}
+                onOpenWorktree={onOpenWorktree}
               />
               <details className="branch-cleanup-protection">
                 <summary>

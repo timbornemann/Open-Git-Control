@@ -1,6 +1,7 @@
 import { fieldArgument, nativeField, type NativeField } from '../nativeField';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { isGitCommandName, MAX_ARGS_BY_GIT_COMMAND, type GitCommandName } from '../../src/shared/ipc/gitCommands';
+import { BRANCH_WORKTREE_FORMAT, validLocalRef } from '../../src/shared/git/localBranchRefs';
 import { normalizeRepositoryRelativePath } from '../git/RepositoryPathSafety';
 import { parseMergeIntoBranchArgs } from './gitMergeCommandPolicy';
 import { assertSafeFetchRefspec, isPushLease, safePushRefspec } from '../git/GitRefspecSafety';
@@ -200,6 +201,7 @@ const validateFetchArgs = (args: string[]): void => {
 const TAG_REFERENCE_STATUS_FORMAT = '--format=%(refname)%00%(objectname)%00%(*objectname)';
 
 const validateForEachRefArgs = (args: string[]): void => {
+  if (args.length === 2 && args[0] === BRANCH_WORKTREE_FORMAT && validLocalRef(args[1])) return;
   if (args.length !== 3 || args[0] !== TAG_REFERENCE_STATUS_FORMAT || args[1] !== 'refs/tags') {
     throw new NativeMessageError('backend.gitCommandPolicy.unsupportedArgumentCombinationGitEachRef');
   }
