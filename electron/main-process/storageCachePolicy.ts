@@ -9,7 +9,7 @@ import type { MaintenanceState } from './maintenanceState';
 import { DAY } from './maintenanceState';
 import { readStorageJson, assertManagedPath } from './storageSafety';
 import { isStorageBusy } from './managedStorage';
-import { isAnalyticsSnapshot } from '../analytics/analyticsSnapshotFormat';
+import { analyticsSnapshotFileName, isAnalyticsSnapshot } from '../analytics/analyticsSnapshotFormat';
 import { repositoryPathKey } from './activeRepositoryAuthorization';
 import { isLfsInventoryDocument, LFS_INVENTORY_DIRECTORY } from '../git/GitLfsInventoryFormat';
 
@@ -56,6 +56,7 @@ export async function recognizedCache(root: string, file: StorageFile): Promise<
     file.category === 'analytics' &&
     isAnalyticsSnapshot(value) &&
     path.isAbsolute(value.repoPath) &&
+    (path.basename(file.file) === 'snapshot.json' || path.basename(file.file) === analyticsSnapshotFileName(value.filters)) &&
     file.relative.split('/')[2] === createHash('sha256').update(repositoryPathKey(value.repoPath)).digest('hex')
   );
 }

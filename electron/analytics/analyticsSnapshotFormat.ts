@@ -1,4 +1,9 @@
-import type { RepositoryAnalyticsSnapshot } from '../../src/shared/ipc/repositoryAnalytics';
+import { createHash } from 'node:crypto';
+import { analyticsFilterKey, type AnalyticsFilters, type RepositoryAnalyticsSnapshot } from '../../src/shared/ipc/repositoryAnalytics';
+import { repositoryPathKey } from '../main-process/activeRepositoryAuthorization';
+
+export const analyticsSnapshotFileName = (filters: AnalyticsFilters): string =>
+  `snapshot-${createHash('sha256').update(analyticsFilterKey(filters)).digest('hex')}.json`;
 
 export function isAnalyticsSnapshot(value: unknown, repoPath?: string): value is RepositoryAnalyticsSnapshot {
   if (!value || typeof value !== 'object' || 'version' in value) return false;
@@ -6,7 +11,7 @@ export function isAnalyticsSnapshot(value: unknown, repoPath?: string): value is
   return Boolean(
     typeof snapshot.id === 'string' &&
     typeof snapshot.repoPath === 'string' &&
-    (repoPath === undefined || snapshot.repoPath === repoPath) &&
+    (repoPath === undefined || repositoryPathKey(snapshot.repoPath) === repositoryPathKey(repoPath)) &&
     snapshot.filters &&
     typeof snapshot.filters === 'object' &&
     !Array.isArray(snapshot.filters) &&

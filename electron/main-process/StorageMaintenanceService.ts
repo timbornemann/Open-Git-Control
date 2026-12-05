@@ -135,7 +135,7 @@ export class StorageMaintenanceService {
     const files = await inventoryStorage(this.deps.root, []);
     for (const file of files) {
       let matches = file.category === 'analytics' && file.relative.split('/')[2] === hash;
-      if (file.category === 'previews' || (file.category === 'analytics' && file.relative.endsWith('snapshot.json')))
+      if (file.category === 'previews' || (file.category === 'analytics' && file.relative.endsWith('.json')))
         try {
           const value = readStorageJson(this.deps.root, file.file) as { key?: unknown[]; repoPath?: string };
           const owner = value.repoPath || value.key?.[2];

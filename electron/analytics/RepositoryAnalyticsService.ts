@@ -1,6 +1,7 @@
 import { nativeMessage } from '../main-process/nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { GitService } from '../GitService';
+import { analyticsFilterKey, coversAnalyticsSections } from '../../src/shared/ipc/repositoryAnalytics';
 import type {
   AnalyticsRequest,
   AnalyticsProgress,
@@ -19,6 +20,7 @@ import { classifySmallHistoricalBlobs } from './AnalyticsBlobs';
 import { readComparison, buildComparison } from './AnalyticsComparison';
 import type { CommitRecord } from './AnalyticsTypes';
 import { leaseStorage, recordCacheUse } from '../main-process/managedStorage';
+import { repositoryPathKey } from '../main-process/activeRepositoryAuthorization';
 
 type FullReport = {
   snapshot: RepositoryAnalyticsSnapshot;
@@ -26,7 +28,7 @@ type FullReport = {
   all: Awaited<ReturnType<typeof aggregateAnalytics>>;
   comparisonPaths: RepositoryAnalyticsSnapshot['hotspots'];
 };
-const reportKey = (repoPath: string, snapshotId: string) => JSON.stringify([repoPath, snapshotId]);
+const reportKey = (repoPath: string, snapshotId: string) => JSON.stringify([repositoryPathKey(repoPath), snapshotId]);
 const MAX_REPORTS = 8;
 export class RepositoryAnalyticsService {
   private reports = new Map<string, FullReport>();
@@ -36,8 +38,15 @@ export class RepositoryAnalyticsService {
   ) {}
   async snapshot(request: AnalyticsRequest): Promise<RepositoryAnalyticsSnapshot | null> {
     const filters = validateAnalyticsFilters(request.filters);
-    const value = await AnalyticsCache.readSnapshot(this.cacheRoot, request.repoPath);
-    return value && JSON.stringify(value.filters) === JSON.stringify(filters) ? value : null;
+    const filterKey = analyticsFilterKey(filters);
+    const repoKey = repositoryPathKey(request.repoPath);
+    let best = await AnalyticsCache.readSnapshot(this.cacheRoot, request.repoPath, filters);
+    // A full cache or an unreadable file can leave a completed report available only in memory.
+    for (const { snapshot } of this.reports.values()) {
+      if (!snapshot.complete || repositoryPathKey(snapshot.repoPath) !== repoKey || analyticsFilterKey(snapshot.filters) !== filterKey) continue;
+      if (!best || !coversAnalyticsSections(best, snapshot) || snapshot.savedAt > best.savedAt) best = snapshot;
+    }
+    return best && best.repoPath !== request.repoPath ? { ...best, repoPath: request.repoPath } : best;
   }
   async refresh(request: AnalyticsRequest, signal: AbortSignal, onProgress: (event: AnalyticsProgress) => void): Promise<RepositoryAnalyticsSnapshot> {
     const release = leaseStorage(this.cacheRoot);
@@ -69,7 +78,7 @@ export class RepositoryAnalyticsService {
     if (existing) return existing;
     const cache = await AnalyticsCache.create(this.cacheRoot, request.repoPath, context);
     await cache.load(signal);
-    cache.data.snapshot = await AnalyticsCache.readSnapshot(this.cacheRoot, request.repoPath);
+    cache.data.snapshot = await AnalyticsCache.readSnapshot(this.cacheRoot, request.repoPath, filters);
     const rules = new AnalyticsRules(git, tree);
     const emit = (phase: AnalyticsProgress['phase'], completed: number, total: number, snapshot?: RepositoryAnalyticsSnapshot) =>
       onProgress({ repoPath: request.repoPath, requestId: request.readRequest?.requestId ?? '', phase, completed, total, ...(snapshot ? { snapshot } : {}) });
@@ -179,11 +188,12 @@ export class RepositoryAnalyticsService {
         ).values(),
       ];
       await cache.saveSnapshot(this.cacheRoot, snapshot);
+      partial = undefined;
       return snapshot;
     } finally {
-      await cache.flush();
+      // Leaving the view should make the interrupted preview readable before record compaction.
+      if (partial) await cache.saveSnapshot(this.cacheRoot, partial);
       await cache.compact();
-      if (partial && !partial.complete) await cache.saveSnapshot(this.cacheRoot, partial);
       await rules.dispose();
     }
   }
@@ -195,7 +205,7 @@ export class RepositoryAnalyticsService {
   private reuseReport(request: AnalyticsRequest, key: string, shallow: boolean, signal: AbortSignal, onProgress: (event: AnalyticsProgress) => void) {
     const existing = this.reports.get(key);
     if (shallow || !existing?.snapshot.complete) return;
-    recordCacheUse(AnalyticsCache.snapshotPath(this.cacheRoot, request.repoPath));
+    recordCacheUse(AnalyticsCache.snapshotPath(this.cacheRoot, request.repoPath, request.filters));
     signal.throwIfAborted();
     this.rememberReport(key, existing);
     onProgress({
@@ -234,8 +244,7 @@ export class RepositoryAnalyticsService {
   }
   details(request: AnalyticsDetailRequest): AnalyticsDetails {
     const report = this.reports.get(reportKey(request.repoPath, request.snapshotId));
-    if (!report || report.snapshot.repoPath !== request.repoPath)
-      throw new NativeMessageError('backend.repositoryAnalytics.analyticsSnapshotNoLongerActiveRefreshDashboard');
+    if (!report) throw new NativeMessageError('backend.repositoryAnalytics.analyticsSnapshotNoLongerActiveRefreshDashboard');
     let rows: AnalyticsDetails['items'];
     switch (request.kind) {
       case 'commits':

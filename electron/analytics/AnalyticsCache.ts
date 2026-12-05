@@ -4,22 +4,33 @@ import { createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { setImmediate } from 'node:timers/promises';
 import { streamJsonlLines } from '../main-process/boundedJsonl';
-import type { RepositoryAnalyticsSnapshot } from '../../src/shared/ipc/repositoryAnalytics';
+import {
+  analyticsFilterKey,
+  coversAnalyticsSections,
+  DEFAULT_ANALYTICS_FILTERS,
+  type AnalyticsFilters,
+  type RepositoryAnalyticsSnapshot,
+} from '../../src/shared/ipc/repositoryAnalytics';
 import type { AnalyticsCacheData, CommitRecord, BlobRecord, BlameRecord } from './AnalyticsTypes';
 import { assertManagedPathAsync, readStorageJsonAsync } from '../main-process/storageSafety';
 import { recordCacheUse } from '../main-process/managedStorage';
 import { writeTextFileAtomicallyAsync } from '../main-process/atomicFile';
 import { appendOwnedCacheFile } from '../main-process/appendOwnedCacheFile';
 import { canPersistAnalytics } from './analyticsDiskBudget';
-import { mayReplaceCacheAsync } from '../main-process/cacheReplacement';
 import { STORAGE_BUDGETS } from '../../src/shared/ipc/storageMaintenance';
 import { cacheFileIdentityAsync } from '../main-process/cacheFileIdentity';
-import { isAnalyticsSnapshot } from './analyticsSnapshotFormat';
+import { analyticsSnapshotFileName, isAnalyticsSnapshot } from './analyticsSnapshotFormat';
 import { serializeAnalyticsCacheWrite } from './analyticsCacheWrites';
 
 const nativeRealpath = promisify(fs.realpath.native);
-const snapshotForPhysicalPath = (root: string, physical: string) =>
-  path.join(root, 'v1', digest(process.platform === 'win32' ? physical.toLowerCase() : physical), 'snapshot.json');
+const snapshotForPhysicalPath = (root: string, physical: string, filters: AnalyticsFilters) =>
+  path.join(root, 'v1', digest(process.platform === 'win32' ? physical.toLowerCase() : physical), analyticsSnapshotFileName(filters));
+
+async function readMatchingSnapshot(root: string, file: string, repoPath: string, filters: AnalyticsFilters) {
+  const value = await readStorageJsonAsync(root, file, 8 * 1024 * 1024);
+  if (!isAnalyticsSnapshot(value, repoPath) || analyticsFilterKey(value.filters) !== analyticsFilterKey(filters)) return null;
+  return value.repoPath === repoPath ? value : { ...value, repoPath };
+}
 
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 const oid = (value: unknown) => typeof value === 'string' && /^[0-9a-f]{40,64}$/.test(value);
@@ -70,17 +81,22 @@ export class AnalyticsCache {
   static async create(root: string, repoPath: string, context: string): Promise<AnalyticsCache> {
     return new AnalyticsCache(root, repoPath, context, await nativeRealpath(repoPath));
   }
-  static snapshotPath(root: string, repoPath: string): string {
+  static snapshotPath(root: string, repoPath: string, filters = DEFAULT_ANALYTICS_FILTERS): string {
     const physical = fs.realpathSync.native(repoPath);
-    return snapshotForPhysicalPath(root, physical);
+    return snapshotForPhysicalPath(root, physical, filters);
   }
-  static async readSnapshot(root: string, repoPath: string): Promise<RepositoryAnalyticsSnapshot | null> {
+  static async readSnapshot(root: string, repoPath: string, filters = DEFAULT_ANALYTICS_FILTERS): Promise<RepositoryAnalyticsSnapshot | null> {
     try {
-      const file = snapshotForPhysicalPath(root, await nativeRealpath(repoPath));
-      const snapshot = (await readStorageJsonAsync(root, file, 8 * 1024 * 1024)) as RepositoryAnalyticsSnapshot;
-      const valid = isAnalyticsSnapshot(snapshot, repoPath);
-      if (valid) recordCacheUse(file);
-      return valid ? snapshot : null;
+      const current = snapshotForPhysicalPath(root, await nativeRealpath(repoPath), filters);
+      // Older versions kept one report for the entire repository.
+      for (const file of [current, path.join(path.dirname(current), 'snapshot.json')]) {
+        const snapshot = await readMatchingSnapshot(root, file, repoPath, filters).catch(() => null);
+        if (snapshot) {
+          recordCacheUse(file);
+          return snapshot;
+        }
+      }
+      return null;
     } catch {
       return null;
     }
@@ -198,13 +214,23 @@ export class AnalyticsCache {
     });
   }
   async saveSnapshot(root: string, snapshot: RepositoryAnalyticsSnapshot): Promise<void> {
+    if (!isAnalyticsSnapshot(snapshot)) return;
     await this.flush();
-    const file = snapshotForPhysicalPath(root, await nativeRealpath(snapshot.repoPath));
+    const file = snapshotForPhysicalPath(root, await nativeRealpath(snapshot.repoPath), snapshot.filters);
     this.data.snapshot = snapshot;
     const raw = JSON.stringify(snapshot);
     await this.enqueue(async () => {
       const identity = await cacheFileIdentityAsync(file);
-      if (!(await mayReplaceCacheAsync(root, file, (value) => isAnalyticsSnapshot(value, snapshot.repoPath)))) return;
+      let previous: RepositoryAnalyticsSnapshot | null;
+      if (identity) {
+        previous = await readMatchingSnapshot(root, file, snapshot.repoPath, snapshot.filters).catch(() => null);
+        if (!previous) return;
+      } else {
+        const legacy = path.join(path.dirname(file), 'snapshot.json');
+        previous = await readMatchingSnapshot(root, legacy, snapshot.repoPath, snapshot.filters).catch(() => null);
+      }
+      if (previous && (!coversAnalyticsSections(snapshot, previous) || (coversAnalyticsSections(previous, snapshot) && previous.savedAt > snapshot.savedAt)))
+        return;
       if (Buffer.byteLength(raw) > 8 * 1024 * 1024 || !(await canPersistAnalytics(root, file, Buffer.byteLength(raw), true))) return;
       await writeTextFileAtomicallyAsync(file, raw, root, async () => (await cacheFileIdentityAsync(file)) === identity);
       recordCacheUse(file);

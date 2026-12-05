@@ -23,6 +23,8 @@ export const DEFAULT_ANALYTICS_FILTERS: AnalyticsFilters = {
   compareFrom: '',
   compareTo: 'HEAD',
 };
+const filterFields = Object.keys(DEFAULT_ANALYTICS_FILTERS);
+export const analyticsFilterKey = (filters: AnalyticsFilters): string => JSON.stringify(filters, filterFields);
 export type AnalyticsIdentity = { id: string; name: string; email: string };
 export type AnalyticsChanges = {
   additions: number;
@@ -114,6 +116,8 @@ export type RepositoryAnalyticsSnapshot = {
   warningKeys?: string[];
 };
 export type AnalyticsRequest = { repoPath: string; filters: AnalyticsFilters; readRequest?: ReadRequest };
+export const coversAnalyticsSections = (candidate: RepositoryAnalyticsSnapshot, previous: RepositoryAnalyticsSnapshot): boolean =>
+  previous.sections.every((section) => candidate.sections.includes(section));
 export type AnalyticsProgress = {
   repoPath: string;
   requestId: string;
