@@ -8,7 +8,7 @@ import type { SecretScanService } from '../../SecretScanService';
 import type { AppSettings } from '../../settings';
 import { createJobId } from '../gitCommandPolicy';
 import { RepoJobCancelledError, repoJobRegistry as defaultRepoJobRegistry } from '../repoJobRegistry';
-import type { RepoJobRegistry } from '../repoJobRegistry';
+import type { RepoJobContext, RepoJobRegistry } from '../repoJobRegistry';
 import type { JobEventPayload } from './jobEvents';
 import { emitJobEvent } from './jobEvents';
 import { IpcChannel } from '../../../src/types/ipcContract';
@@ -79,6 +79,30 @@ export function registerAiHandlers({
     } catch (error: unknown) {
       const message = error instanceof Error ? nativeErrorMessage(error) : nativeMessage('autoCommit.generationFailed');
       return { success: false, error: message };
+    }
+  });
+
+  handleNativeRequest(IpcChannel.AiGenerateCommitMessageFromStaged, async (_event, params: { repoPath: string; notes: string }) => {
+    let job: RepoJobContext | undefined;
+    try {
+      if (typeof params?.repoPath !== 'string' || !params.repoPath.trim())
+        return { success: false, error: nativeMessage('backend.git.repositoryPathRequired') };
+      const repo = requireActiveRepositoryPath(params?.repoPath, getActiveRepoPath(), IpcChannel.AiGenerateCommitMessageFromStaged);
+      job = repoJobRegistry.begin(repo);
+      const message = await aiService.generateCommitMessageFromStaged(
+        repo,
+        typeof params?.notes === 'string' ? params.notes : '',
+        readSettingsWithMigration(),
+        getGeminiApiKeyFromSecureStore,
+        getOpenAiApiKeyFromSecureStore,
+        job.signal,
+      );
+      return { success: true, data: job.signal.aborted ? null : message };
+    } catch (error) {
+      if (job?.signal.aborted) return { success: true, data: null };
+      return { success: false, error: error instanceof Error ? nativeErrorMessage(error) : nativeMessage('autoCommit.generationFailed') };
+    } finally {
+      job?.complete();
     }
   });
 

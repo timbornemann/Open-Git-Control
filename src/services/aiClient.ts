@@ -30,6 +30,12 @@ export const aiClient = {
     return requireElectronAiApi().aiGenerateCommitMessage(...args);
   },
 
+  async generateCommitMessageFromStaged(
+    ...args: Parameters<ElectronAPI['aiGenerateCommitMessageFromStaged']>
+  ): ReturnType<ElectronAPI['aiGenerateCommitMessageFromStaged']> {
+    return requireElectronAiApi().aiGenerateCommitMessageFromStaged(...args);
+  },
+
   async generateReleaseNotes(...args: Parameters<ElectronAPI['aiGenerateReleaseNotes']>): ReturnType<ElectronAPI['aiGenerateReleaseNotes']> {
     return requireElectronAiApi().aiGenerateReleaseNotes(...args);
   },

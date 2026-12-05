@@ -10,6 +10,7 @@ import { invalidateResources } from '@/data/clientCache';
 import { gitMutationAffects } from '@/data/mutationEffects';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
 import type { GitStatusWithConflicts } from './types';
+import { useAiMessageGeneration } from './useAiMessageGeneration';
 
 const AI_STATE_POLL_INTERVAL_MS = 500;
 const LIVE_REFRESH_MIN_INTERVAL_MS = 1_200;
@@ -32,11 +33,6 @@ type AiJobEvent = {
   message?: unknown;
   details?: Record<string, unknown>;
   timestamp?: unknown;
-};
-
-type GeneratedCommitMessage = {
-  title: string;
-  description: string;
 };
 
 const asNumber = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
@@ -64,7 +60,7 @@ export const useAiCommit = ({ repoPath, status, setToast, refresh, onRepoChanged
   const [aiGroupId, setAiGroupId] = useState<number | null>(null);
   const [aiGroupSize, setAiGroupSize] = useState<number | null>(null);
   const [aiTotalCommits, setAiTotalCommits] = useState<number | null>(null);
-  const [isAiMessageGenerating, setIsAiMessageGenerating] = useState(false);
+  const messageGeneration = useAiMessageGeneration(repoPath, setToast);
   const [aiGroups, setAiGroups] = useState<AiAutoCommitGroupDto[]>([]);
 
   const aiStartLockRef = useRef(false);
@@ -211,7 +207,6 @@ export const useAiCommit = ({ repoPath, status, setToast, refresh, onRepoChanged
     lastNotifiedCommitCountRef.current = 0;
     setIsAiCommitting(false);
     setIsAiJobRunning(false);
-    setIsAiMessageGenerating(false);
     setAiGroups([]);
     clearTerminalClearTimer();
     resetAiProgressUi();
@@ -415,47 +410,10 @@ export const useAiCommit = ({ repoPath, status, setToast, refresh, onRepoChanged
     }
   }, [isAiCommitting, isAiJobRunning, pullLatestAiState, scheduleTerminalClear, setToast, t]);
 
-  const generateCommitMessageFromNotes = useCallback(
-    async (notes: string): Promise<GeneratedCommitMessage | null> => {
-      if (!aiClient.isAvailable()) return null;
-      const generation = runGenerationRef.current;
-
-      const normalizedNotes = notes.trim();
-      if (!normalizedNotes) {
-        setToast({ msg: t('generated.components.staging_area.useaicommit.please_describe_the_changes_for_the_commit_message_3c7330a3'), isError: true });
-        return null;
-      }
-
-      setIsAiMessageGenerating(true);
-      try {
-        const result = await aiClient.generateCommitMessage({ notes: normalizedNotes });
-        if (generation !== runGenerationRef.current) return null;
-        if (!result.success) {
-          setToast({ msg: result.error || t('generated.components.staging_area.useaicommit.could_not_create_ai_commit_message_ee54707d'), isError: true });
-          return null;
-        }
-
-        return result.data;
-      } catch (error: unknown) {
-        if (generation !== runGenerationRef.current) return null;
-        setToast({
-          msg: error instanceof Error ? error.message : t('generated.components.staging_area.useaicommit.could_not_create_ai_commit_message_ee54707d'),
-          isError: true,
-        });
-        return null;
-      } finally {
-        if (generation === runGenerationRef.current) {
-          setIsAiMessageGenerating(false);
-        }
-      }
-    },
-    [setToast, t],
-  );
-
   return {
     isAiCommitting,
     isAiJobRunning,
-    isAiMessageGenerating,
+    ...messageGeneration,
     aiProgressMessage,
     aiPhase,
     aiMode,
@@ -468,6 +426,5 @@ export const useAiCommit = ({ repoPath, status, setToast, refresh, onRepoChanged
     aiGroups,
     handleAiAutoCommit,
     handleCancelAiAutoCommit,
-    generateCommitMessageFromNotes,
   };
 };

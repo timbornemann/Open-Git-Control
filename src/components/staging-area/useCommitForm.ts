@@ -1,6 +1,7 @@
 import { requestSecretScanAllowlistEditor } from '@/components/repository-security/secretScanAllowlistNavigation';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { AppSettingsDto } from '@/types/appDtos';
+import type { AiGeneratedCommitMessageDto } from '@/types/aiDtos';
 import type { ToastMessage } from '@/types/git';
 import { useI18n } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
@@ -30,10 +31,8 @@ type Params = {
 
 export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChanged, onCommitsCreated, settings, setConfirmDialog }: Params) => {
   const { t } = useI18n();
-  const { commitMsg, commitDescription, commitSubject, setCommitMsg, setCommitDescription, setCommitSubject, clearCommittedDraft } = useCommitMessageDraft(
-    repoPath,
-    settings.commitTemplate,
-  );
+  const { commitMsg, commitDescription, commitSubject, setCommitMsg, setCommitDescription, setCommitSubject, clearCommittedDraft, updateDraft } =
+    useCommitMessageDraft(repoPath, settings.commitTemplate);
   const [amendCommit, setAmendEnabled] = useState(false);
   const amendReadIdRef = useRef(0);
   const [signoffCommit, setSignoffCommit] = useState(false);
@@ -87,6 +86,15 @@ export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChang
     },
     [repoPath, settings.commitTemplate, setCommitDescription, setCommitMsg],
   );
+
+  const captureMessageTarget = useCallback(() => {
+    const draft = getCommitFormDraft(repoPath, settings.commitTemplate);
+    const amendId = amendReadIdRef.current;
+    return (message: AiGeneratedCommitMessageDto) => {
+      if (amendId === amendReadIdRef.current && getCommitFormDraft(repoPath, settings.commitTemplate) === draft)
+        updateDraft({ commitMsg: message.title, commitDescription: message.description });
+    };
+  }, [repoPath, settings.commitTemplate, updateDraft]);
 
   const commitPreparedChanges = useCallback(async () => {
     if (isCommittingRef.current || !repoPath || !commitMsg.trim() || !gitClient.isAvailable() || !status) return;
@@ -285,6 +293,7 @@ export const useCommitForm = ({ repoPath, status, setToast, refresh, onRepoChang
 
   return {
     commitMsg,
+    captureMessageTarget,
     setCommitMsg,
     commitSubject,
     setCommitSubject,

@@ -34,6 +34,7 @@ export const useCommitMessageDraft = (repoPath: string | null, commitTemplate: s
     setCommitMsg,
     setCommitDescription,
     setCommitSubject,
+    updateDraft,
     clearCommittedDraft,
   };
 };

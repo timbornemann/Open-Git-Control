@@ -23,13 +23,19 @@ describe('the isolated learning project', () => {
     expect(repo.stashes[0].subject).toBe('Übungsänderungen');
   });
   it('uses the selected AI language for the practice commit suggestion', async () => {
-    const { api } = create();
+    const { api, repo } = create();
     await api.settings.setSettings({ aiCommitMessageLanguage: 'en' });
 
-    expect(await api.ai.aiGenerateCommitMessage({ notes: 'Begrüßung ergänzen.' })).toMatchObject({
+    const expected = {
       success: true,
       data: { title: 'docs: improve the welcome in the learning project', description: 'Add a friendly welcome.' },
-    });
+    };
+    expect(await api.ai.aiGenerateCommitMessage({ notes: 'Begrüßung ergänzen.' })).toEqual(expected);
+    repo.staged.clear();
+    expect(await api.ai.aiGenerateCommitMessageFromStaged({ repoPath: DEMO_REPO, notes: '' })).toMatchObject({ success: false });
+    repo.staged.add('README.md');
+    expect(await api.ai.aiGenerateCommitMessageFromStaged({ repoPath: '/outside', notes: '' })).toMatchObject({ success: false });
+    expect(await api.ai.aiGenerateCommitMessageFromStaged({ repoPath: DEMO_REPO, notes: '' })).toEqual(expected);
   });
   it('uses the practice language for shared search, replacement and rebase validation', async () => {
     const { api, repo } = create('branch');

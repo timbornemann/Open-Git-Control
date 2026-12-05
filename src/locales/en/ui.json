@@ -3780,6 +3780,13 @@
   "stagingArea": {
     "noMatchingFiles": "No matching files"
   },
+  "aiCommitMessageDialog": {
+    "title": "AI commit message",
+    "instructions": "Generate a message from your notes, or analyze all staged changes and include any notes you enter here.",
+    "notes": "Notes",
+    "fromNotes": "From notes",
+    "fromStaged": "From staged changes"
+  },
   "stagingCommitPanel": {
     "enterCommitTitle": "Enter commit title",
     "resolveTheOpenConflictsFirst": "Resolve the open conflicts first.",
@@ -3795,7 +3802,7 @@
     "stopped": "Stopped",
     "cancelled": "Cancelled",
     "noShortcut": "No shortcut",
-    "generateCommitMessageFromNotesAiCommitMessageStyleLabel": "Generate commit message from notes ({aiCommitMessageStyleLabel})",
+    "generateCommitMessage": "Generate commit message ({aiCommitMessageStyleLabel})",
     "aiAutoCommitIsTurnedOffIn": "AI auto-commit is turned off in settings.",
     "configureAiAutoCommit": "Configure AI auto-commit",
     "conflicts": "Conflicts"

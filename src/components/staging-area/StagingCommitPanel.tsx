@@ -210,7 +210,7 @@ export const StagingCommitPanel: React.FC<StagingCommitPanelProps> = ({
             disabled={
               hasOpenConflicts || commitForm.isCommitting || aiCommit.isAiCommitting || aiCommit.isAiJobRunning || aiCommit.isAiMessageGenerating || !status
             }
-            title={t('ui.stagingCommitPanel.generateCommitMessageFromNotesAiCommitMessageStyleLabel', { aiCommitMessageStyleLabel })}
+            title={t('ui.stagingCommitPanel.generateCommitMessage', { aiCommitMessageStyleLabel })}
           >
             {aiCommit.isAiMessageGenerating
               ? t('generated.components.staging_area.stagingcommitpanel.ai_generating_3587dac6')

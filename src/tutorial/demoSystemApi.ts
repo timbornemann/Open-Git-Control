@@ -28,6 +28,11 @@ export function createDemoSystemApi(
     userNotesCheckEnabled: false,
     ollamaModel: 'tutorial-model',
   };
+  const practiceCommitMessage = () => {
+    repo.mark('ai-generated');
+    const language = normalizeAppLanguage(settings.aiCommitMessageLanguage, repo.language);
+    return ok({ title: practiceText('practiceCommitTitle', language), description: practiceText('practiceCommitDescription', language) });
+  };
   const tools: SystemToolsStatus = {
     platform: 'other',
     checkedAt: DEMO_TIME,
@@ -148,10 +153,10 @@ export function createDemoSystemApi(
             : snapshot.hotspots;
       return ok({ items: items.slice(request.offset, request.offset + request.limit), total: items.length, offset: request.offset });
     },
-    aiGenerateCommitMessage: async () => {
-      repo.mark('ai-generated');
-      const language = normalizeAppLanguage(settings.aiCommitMessageLanguage, repo.language);
-      return ok({ title: practiceText('practiceCommitTitle', language), description: practiceText('practiceCommitDescription', language) });
+    aiGenerateCommitMessage: async () => practiceCommitMessage(),
+    aiGenerateCommitMessageFromStaged: async ({ repoPath }) => {
+      if (repoPath !== repo.activeRepo) return repo.unavailable();
+      return repo.staged.size ? practiceCommitMessage() : { success: false, error: practiceText('noStagedChanges', repo.language) };
     },
     aiListModels: async () => ok(['tutorial-model']),
     aiGenerateReleaseNotes: async ({ language }) => ok({ markdown: practiceText('addedAFriendlyWelcome', language), source: 'ai' }),

@@ -1,5 +1,5 @@
 ﻿import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { DialogContextItem, InputDialogField } from '@/app/state/contracts';
+import type { DialogContextItem, InputDialogField, InputDialogState } from '@/app/state/contracts';
 import { DialogFrame } from './DialogFrame';
 import { FolderTreeSelect } from './FolderTreeSelect';
 import { useI18n } from '@/i18n';
@@ -17,6 +17,8 @@ interface InputProps {
   irreversible?: boolean;
   consequences?: string;
   confirmLabel?: string;
+  canSubmit?: InputDialogState['canSubmit'];
+  secondarySubmit?: InputDialogState['secondarySubmit'];
   cancelLabel?: string;
   onSubmit: (values: Record<string, string>) => void;
   onCancel: () => void;
@@ -32,6 +34,8 @@ export const Input: React.FC<InputProps> = ({
   irreversible = false,
   consequences,
   confirmLabel,
+  canSubmit,
+  secondarySubmit,
   cancelLabel,
   onSubmit,
   onCancel,
@@ -68,8 +72,9 @@ export const Input: React.FC<InputProps> = ({
     return null;
   }, [fields, t, values]);
 
+  const confirmDisabled = Boolean(validationError || (canSubmit && !canSubmit(values)));
   const handleSubmit = () => {
-    if (validationError) return;
+    if (confirmDisabled) return;
     onSubmit(values);
   };
 
@@ -83,7 +88,10 @@ export const Input: React.FC<InputProps> = ({
       onEnter={handleSubmit}
       confirmLabel={confirmLabel ?? t('generated.components.input.save_b6a0ea4a')}
       cancelLabel={cancelLabel ?? t('generated.components.confirm.cancel_035b7526')}
-      confirmDisabled={Boolean(validationError)}
+      confirmDisabled={confirmDisabled}
+      secondaryActionLabel={secondarySubmit?.label}
+      onSecondaryAction={secondarySubmit ? () => secondarySubmit.onSubmit(values) : undefined}
+      secondaryActionDisabled={Boolean(validationError || secondarySubmit?.disabled)}
       confirmVariant={irreversible ? 'danger' : 'default'}
       initialFocusRef={firstInputRef as React.RefObject<HTMLElement | null>}
     >

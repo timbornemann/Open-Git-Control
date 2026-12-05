@@ -15,5 +15,6 @@ export interface ElectronAiAPI extends ElectronReleaseNotesAPI {
   cancelAiAutoCommit: () => Promise<{ success: boolean; canceled: boolean }>;
   getAiAutoCommitState: () => Promise<IpcResult<GitJobEventDto | null>>;
   aiGenerateCommitMessage: (params: { notes: string }) => Promise<IpcResult<AiGeneratedCommitMessageDto>>;
+  aiGenerateCommitMessageFromStaged: (params: { repoPath: string; notes: string }) => Promise<IpcResult<AiGeneratedCommitMessageDto | null>>;
   onJobEvent: (callback: (event: GitJobEventDto) => void) => () => void;
 }

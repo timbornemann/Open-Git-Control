@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { registerAiHandlers } from '../registerAiHandlers';
+import { RepoJobRegistry } from '../../repoJobRegistry';
+import { IpcChannel } from '../../../../src/types/ipcContract';
 
 const { handleMock, policy } = vi.hoisted(() => ({
   handleMock: vi.fn(),
@@ -32,6 +34,44 @@ describe('registerAiHandlers', () => {
     handleMock.mockImplementation((channel: string, callback: (...args: any[]) => Promise<any>) => {
       handlers.set(channel, callback);
     });
+  });
+
+  it('pins staged suggestions to the active repository and drops a late response after switching away and back', async () => {
+    const registry = new RepoJobRegistry();
+    const repo = '/tmp/active-repo';
+    registry.cancelForRepoChange(repo);
+    let finish!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const generate = vi.fn(async () => {
+      await gate;
+      return { title: 'stale', description: '' };
+    });
+    const settings = { aiCommitMessageLanguage: 'de', aiCommitMessageStyle: 'detailed' };
+    const gemini = () => '';
+    const openai = () => '';
+    registerAiHandlers({
+      aiService: { generateCommitMessageFromStaged: generate } as any,
+      readSettingsWithMigration: () => settings as any,
+      getGeminiApiKeyFromSecureStore: gemini,
+      getOpenAiApiKeyFromSecureStore: openai,
+      getActiveRepoPath: () => repo,
+      repoJobRegistry: registry,
+      secretScanService: {} as any,
+    });
+    const invoke = (repoPath: string) => handlers.get(IpcChannel.AiGenerateCommitMessageFromStaged)!({}, { repoPath, notes: 'hint' });
+    expect(await invoke('')).toMatchObject({ success: false });
+    expect(await invoke('/tmp/other')).toMatchObject({ success: false });
+    expect(generate).not.toHaveBeenCalled();
+    const result = invoke(repo);
+    expect(generate).toHaveBeenCalledExactlyOnceWith(repo, 'hint', settings, gemini, openai, expect.any(AbortSignal));
+    expect(registry.isRepositoryBusy(repo)).toBe(true);
+    registry.cancelForRepoChange('/tmp/other');
+    registry.cancelForRepoChange(repo);
+    finish();
+    expect(await result).toEqual({ success: true, data: null });
+    expect(registry.isRepositoryBusy(repo)).toBe(false);
   });
 
   it('restores only a running AI auto-commit state', async () => {

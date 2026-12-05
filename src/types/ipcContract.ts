@@ -30,6 +30,7 @@ export const enum IpcChannel {
   RepositoryIconSelectFile = 'repos:icon:selectFile',
   RepositoryIconChanged = 'repos:icon:changed',
   AiGenerateCommitMessage = 'ai:generateCommitMessage',
+  AiGenerateCommitMessageFromStaged = 'ai:generateCommitMessageFromStaged',
   AiGenerateReleaseNotes = 'ai:generateReleaseNotes',
   AiListModels = 'ai:listModels',
   AiTestConnection = 'ai:testConnection',

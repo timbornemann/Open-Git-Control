@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import type { ExecuteInputDialog } from '@/app/state/contracts';
 import type { ConfirmDialogState, InputDialogState } from '@/components/layout/layoutTypes';
 
 export const useDialogControllers = () => {
@@ -32,12 +33,15 @@ export const useDialogControllers = () => {
 
   const closeInputDialog = useCallback(() => setInputDialog(null), []);
 
-  const executeInputDialog = useCallback(
-    async (values: Record<string, string>) => {
+  const executeInputDialog = useCallback<ExecuteInputDialog>(
+    async (values, action = 'primary') => {
       if (!inputDialog) return;
-      const action = inputDialog.onSubmit;
+      const secondary = action === 'secondary';
+      const submit = secondary ? inputDialog.secondarySubmit?.onSubmit : inputDialog.onSubmit;
+      const disabled = secondary ? inputDialog.secondarySubmit?.disabled : inputDialog.canSubmit?.(values) === false;
+      if (!submit || disabled) return;
       setInputDialog(null);
-      await action(values);
+      await submit(values);
     },
     [inputDialog],
   );

@@ -3,6 +3,7 @@ import type {
   BranchContextMenuState,
   CommitNavigationRequest,
   ConfirmDialogState,
+  ExecuteInputDialog,
   InputDialogState,
   RepositoryStateContract,
   RunGitCommandOptions,
@@ -98,7 +99,7 @@ export type UIContextValue = BaseUIContextValue & {
   executeConfirmDialog: () => Promise<void>;
   executeConfirmDialogSecondary: () => Promise<void>;
   closeInputDialog: () => void;
-  executeInputDialog: (values: Record<string, string>) => Promise<void>;
+  executeInputDialog: ExecuteInputDialog;
 };
 
 export type AppStateSlicesValue = {

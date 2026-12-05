@@ -376,6 +376,8 @@ export const createElectronApi = (ipcRenderer: PreloadIpcRenderer): ElectronAPI 
     cancelAiAutoCommit: () => ipcRenderer.invoke(IpcChannel.GitCancelAiAutoCommit),
     getAiAutoCommitState: () => ipcRenderer.invoke(IpcChannel.GitGetAiAutoCommitState),
     aiGenerateCommitMessage: (params: { notes: string }) => ipcRenderer.invoke(IpcChannel.AiGenerateCommitMessage, params),
+    aiGenerateCommitMessageFromStaged: (params: { repoPath: string; notes: string }) =>
+      ipcRenderer.invoke(IpcChannel.AiGenerateCommitMessageFromStaged, params),
     aiGenerateReleaseNotes: (params: ReleaseNotesGenerationParamsDto) => ipcRenderer.invoke(IpcChannel.AiGenerateReleaseNotes, params),
     getDiagnosticsReport: () => ipcRenderer.invoke(IpcChannel.DiagnosticsReport),
     writeClipboardText: (text) => ipcRenderer.invoke(IpcChannel.ClipboardWriteText, text),
@@ -522,6 +524,7 @@ export const createElectronApi = (ipcRenderer: PreloadIpcRenderer): ElectronAPI 
       cancelAiAutoCommit: flatApi.cancelAiAutoCommit,
       getAiAutoCommitState: flatApi.getAiAutoCommitState,
       aiGenerateCommitMessage: flatApi.aiGenerateCommitMessage,
+      aiGenerateCommitMessageFromStaged: flatApi.aiGenerateCommitMessageFromStaged,
       aiGenerateReleaseNotes: flatApi.aiGenerateReleaseNotes,
       onJobEvent: flatApi.onJobEvent,
     },

@@ -1,4 +1,5 @@
 import React from 'react';
+import type { ExecuteInputDialog } from '@/app/state/contracts';
 import type { GitJobEventDto } from '@/types/aiDtos';
 import { useI18n } from '@/i18n';
 import type { GitMergeMode } from '@/types/git';
@@ -41,7 +42,7 @@ type DialogOverlayState = {
   onConfirm: () => Promise<void>;
   onSecondaryConfirm: () => Promise<void>;
   onCancelConfirm: () => void;
-  onSubmitInput: (values: Record<string, string>) => Promise<void>;
+  onSubmitInput: ExecuteInputDialog;
   onCancelInput: () => void;
 };
 
@@ -188,6 +189,10 @@ const DialogOverlays: React.FC<{ state: DialogOverlayState }> = ({ state }) => {
           irreversible={state.inputDialog.irreversible}
           consequences={state.inputDialog.consequences}
           confirmLabel={state.inputDialog.confirmLabel}
+          canSubmit={state.inputDialog.canSubmit}
+          secondarySubmit={
+            state.inputDialog.secondarySubmit && { ...state.inputDialog.secondarySubmit, onSubmit: (values) => state.onSubmitInput(values, 'secondary') }
+          }
           onSubmit={state.onSubmitInput}
           onCancel={state.onCancelInput}
         />

@@ -199,7 +199,9 @@ describe('renderer service clients', () => {
     await expectDelegation(() => aiClient.runAutoCommit({} as any), api.ai.runAiAutoCommit, [{}]);
     await expectDelegation(() => aiClient.cancelAutoCommit(), api.ai.cancelAiAutoCommit, []);
     await expectDelegation(() => aiClient.getAutoCommitState(), api.ai.getAiAutoCommitState, []);
-    await expectDelegation(() => aiClient.generateCommitMessage({ diff: 'x' } as any), api.ai.aiGenerateCommitMessage, [{ diff: 'x' }]);
+    await expectDelegation(() => aiClient.generateCommitMessage({ notes: 'hint' }), api.ai.aiGenerateCommitMessage, [{ notes: 'hint' }]);
+    const staged = { repoPath: 'C:/repo', notes: '' };
+    await expectDelegation(() => aiClient.generateCommitMessageFromStaged(staged), api.ai.aiGenerateCommitMessageFromStaged, [staged]);
     await expectDelegation(() => aiClient.onJobEvent(vi.fn()), api.ai.onJobEvent, [expect.any(Function)]);
   });
 

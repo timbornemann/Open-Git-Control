@@ -72,8 +72,12 @@ export type InputDialogState = {
   irreversible: boolean;
   consequences: string;
   confirmLabel?: string;
+  canSubmit?: (values: Record<string, string>) => boolean;
+  secondarySubmit?: { label: string; disabled?: boolean; onSubmit: (values: Record<string, string>) => Promise<void> | void };
   onSubmit: (values: Record<string, string>) => Promise<void> | void;
 };
+
+export type ExecuteInputDialog = (values: Record<string, string>, action?: 'primary' | 'secondary') => Promise<void>;
 
 export type RunGitCommandOptions = {
   /** Repository captured when an asynchronous workflow/dialog was opened. */

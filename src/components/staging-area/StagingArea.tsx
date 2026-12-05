@@ -190,6 +190,7 @@ export const StagingArea: React.FC<StagingAreaProps> = (props) => {
   const openAiCommitMessageDialog = useAiCommitMessageDialog({
     aiCommit,
     commitForm,
+    hasStagedChanges: Boolean(fileOps.status?.staged.length),
     setInputDialog,
   });
 
@@ -209,10 +210,8 @@ export const StagingArea: React.FC<StagingAreaProps> = (props) => {
   }
 
   const hasOpenConflicts = status.conflicts.length > 0;
-  // Generating text from notes does not change the Git index. Only the commit
-  // fields need to wait for that result; staging can continue independently.
   const isStagingDisabled = hasOpenConflicts || fileOps.isMutating || commitForm.isCommitting || aiCommit.isAiCommitting || aiCommit.isAiJobRunning;
-  const isCommitInputDisabled = isStagingDisabled || aiCommit.isAiMessageGenerating;
+  const isCommitInputDisabled = isStagingDisabled || aiCommit.isGeneratingFromNotes;
 
   const visibleStaged = visibleFiles.staged;
   const visibleUnstaged = visibleFiles.unstaged;

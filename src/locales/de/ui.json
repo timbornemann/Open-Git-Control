@@ -3780,6 +3780,13 @@
   "stagingArea": {
     "noMatchingFiles": "Keine passenden Dateien"
   },
+  "aiCommitMessageDialog": {
+    "title": "KI-Commit-Nachricht",
+    "instructions": "Erstelle eine Nachricht aus deinen Notizen oder lass alle gestagten Änderungen auswerten. Deine Notizen fließen dann als zusätzlicher Hinweis ein.",
+    "notes": "Notizen",
+    "fromNotes": "Aus Notizen",
+    "fromStaged": "Aus gestagten Änderungen"
+  },
   "stagingCommitPanel": {
     "enterCommitTitle": "Commit-Titel eingeben",
     "resolveTheOpenConflictsFirst": "Löse zuerst die offenen Konflikte.",
@@ -3795,7 +3802,7 @@
     "stopped": "Gestoppt",
     "cancelled": "Abgebrochen",
     "noShortcut": "Kein Tastenkürzel",
-    "generateCommitMessageFromNotesAiCommitMessageStyleLabel": "Commit-Nachricht aus Notizen generieren ({aiCommitMessageStyleLabel})",
+    "generateCommitMessage": "Commit-Nachricht generieren ({aiCommitMessageStyleLabel})",
     "aiAutoCommitIsTurnedOffIn": "KI-Auto-Commit ist in den Einstellungen ausgeschaltet.",
     "configureAiAutoCommit": "KI-Auto-Commit einstellen",
     "conflicts": "Konflikte"

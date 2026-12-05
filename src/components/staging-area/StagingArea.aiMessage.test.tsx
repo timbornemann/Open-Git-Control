@@ -33,10 +33,11 @@ let root: Root;
 let host: HTMLDivElement;
 let dialogs: ReturnType<typeof useDialogControllers>;
 let message: ReturnType<typeof deferred<Awaited<ReturnType<typeof aiClient.generateCommitMessage>>>>;
+let stagedMessage: ReturnType<typeof deferred<Awaited<ReturnType<typeof aiClient.generateCommitMessageFromStaged>>>>;
 let writeBarrier: Promise<void> | null;
 let aiJobListener: Parameters<typeof aiClient.onJobEvent>[0];
 
-function Harness() {
+function Harness({ repoPath = repo }: { repoPath?: string }) {
   dialogs = useDialogControllers();
   const [status, setStatus] = useState(currentStatus);
   const refresh = useCallback(async () => {
@@ -45,7 +46,7 @@ function Harness() {
   }, []);
   const value = {
     settings: { onUpdateSettings: vi.fn(), onSelectSettingsTab: vi.fn() },
-    repository: { activeRepo: repo, onToast: toast },
+    repository: { activeRepo: repoPath, onToast: toast },
     repositoryRun: {},
     ui: { ...dialogs, setActiveTab: vi.fn() },
     workflow: {},
@@ -53,9 +54,9 @@ function Harness() {
   return (
     <AppStateSlicesProvider value={value}>
       <StagingArea
-        repoPath={repo}
+        repoPath={repoPath}
         settings={DEFAULT_SETTINGS}
-        workingTreeRepoPath={repo}
+        workingTreeRepoPath={repoPath}
         workingTreeStatus={status}
         workingTreeStatusRaw=""
         onRefreshWorkingTree={refresh}
@@ -69,11 +70,14 @@ const button = (selector: string) => {
   if (!element) throw new Error(`Missing button: ${selector}`);
   return element;
 };
-const aiMessageButton = () => button('button[title^="Generate commit message from notes"]');
+const aiMessageButton = () => button('button[title^="Generate commit message"]');
 const click = async (element: HTMLButtonElement) => act(async () => element.click());
-const finishMessage = async (pending: Promise<void>) => {
+const finishMessage = async (pending: Promise<void>, source: 'notes' | 'staged' = 'notes') => {
   await act(async () => {
-    message.resolve({ success: true, data: { title: 'feat: parallel staging', description: 'Generated from the supplied notes.' } });
+    (source === 'staged' ? stagedMessage : message).resolve({
+      success: true,
+      data: { title: 'feat: parallel staging', description: 'Generated from the supplied notes.' },
+    });
     await pending;
   });
 };
@@ -86,6 +90,7 @@ beforeEach(async () => {
   toast.mockClear();
   refreshed.mockClear();
   message = deferred();
+  stagedMessage = deferred();
   writeBarrier = null;
   vi.spyOn(gitClient, 'isAvailable').mockReturnValue(true);
   vi.spyOn(gitClient, 'getStashes').mockResolvedValue({ success: true, data: [] });
@@ -113,6 +118,7 @@ beforeEach(async () => {
     return () => {};
   });
   vi.spyOn(aiClient, 'generateCommitMessage').mockReturnValue(message.promise);
+  vi.spyOn(aiClient, 'generateCommitMessageFromStaged').mockReturnValue(stagedMessage.promise);
   host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);
@@ -133,6 +139,90 @@ afterEach(() => {
 });
 
 describe('AI message generation alongside staging', () => {
+  const field = (name = 'commit-message') => host.querySelector<HTMLTextAreaElement>('[data-tutorial="' + name + '"]')!;
+  const enter = (value: string) =>
+    act(() => {
+      const input = field();
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  const startStaged = async (notes = '') => {
+    await click(aiMessageButton());
+    let pending!: Promise<void>;
+    await act(async () => {
+      pending = dialogs.executeInputDialog({ notes }, 'secondary');
+    });
+    return { pending };
+  };
+  const renderRepo = (repoPath: string, key?: string) =>
+    act(async () =>
+      root.render(
+        <I18nProvider language="en">
+          <Harness key={key} repoPath={repoPath} />
+        </I18nProvider>,
+      ),
+    );
+
+  it.each(['', 'Behebt #42'])('accepts a staged suggestion once with optional notes %s', async (hint) => {
+    await click(aiMessageButton());
+    await act(async () => dialogs.executeInputDialog({ notes: '  ' }));
+    expect(dialogs.inputDialog).not.toBeNull();
+    expect(aiClient.generateCommitMessage).not.toHaveBeenCalled();
+    let pending!: Promise<void>;
+    await act(async () => {
+      pending = dialogs.executeInputDialog({ notes: hint }, 'secondary');
+    });
+    expect(aiClient.generateCommitMessageFromStaged).toHaveBeenCalledExactlyOnceWith({ repoPath: repo, notes: hint });
+    expect(field().disabled).toBe(false);
+    expect(button('[data-tutorial="stage-repository"]').disabled).toBe(false);
+    await finishMessage(pending, 'staged');
+    expect(field().value).toBe('parallel staging');
+    expect(field('commit-description').value).toBe('Generated from the supplied notes.');
+    await click(button('[data-tutorial="stage-repository"]'));
+    expect(field().value).toBe('parallel staging');
+    expect(aiClient.generateCommitMessageFromStaged).toHaveBeenCalledOnce();
+  });
+
+  it.each(['edit', 'amend', 'remount', 'switch back', 'stale index', 'failure'])('keeps the active draft on %s and ends the run', async (change) => {
+    enter('Original draft');
+    const { pending } = await startStaged();
+    let expected = 'Original draft';
+    if (change === 'edit') {
+      expected = 'A newer draft';
+      enter(expected);
+    }
+    if (change === 'amend') {
+      vi.mocked(gitClient.runGitCommandForRepo).mockResolvedValue({ success: true, data: 'Amended subject\n\nEarlier description' });
+      await act(async () => host.querySelector<HTMLInputElement>('[data-tutorial="commit-amend"] input')!.click());
+      expected = 'Amended subject';
+    }
+    if (change === 'remount') await renderRepo(repo, 'new');
+    if (change === 'switch back') {
+      await renderRepo('C:/other-repo');
+      await renderRepo(repo);
+    }
+    if (change === 'stale index' || change === 'failure') {
+      await act(async () => {
+        stagedMessage.resolve(change === 'stale index' ? { success: true, data: null } : { success: false, error: 'Unavailable' });
+        await pending;
+      });
+    } else await finishMessage(pending, 'staged');
+    expect(field().value).toBe(expected);
+    expect(field('commit-description').value).toBe(change === 'amend' ? 'Earlier description' : '');
+    expect(aiMessageButton().disabled).toBe(false);
+    expect(aiClient.generateCommitMessageFromStaged).toHaveBeenCalledOnce();
+    expect(dialogs.inputDialog).toBeNull();
+  });
+
+  it('disables the staged action for an empty index while keeping the notes action available', async () => {
+    await click(button('[data-tutorial="unstage-file"]'));
+    await click(aiMessageButton());
+    expect(dialogs.inputDialog?.secondarySubmit?.disabled).toBe(true);
+    await act(async () => dialogs.executeInputDialog({ notes: 'Text' }, 'secondary'));
+    expect(aiClient.generateCommitMessageFromStaged).not.toHaveBeenCalled();
+    expect(dialogs.inputDialog?.canSubmit?.({ notes: 'Text' })).toBe(true);
+  });
+
   it('keeps global staging and unstaging available while the generated message is pending', async () => {
     await click(aiMessageButton());
     let pending!: Promise<void>;
