@@ -122,6 +122,26 @@ describe('LocalRepositoriesView', () => {
     expect(onCloseRunConfig).not.toHaveBeenCalled();
   });
 
+  it('keeps the focused row mounted and restores full layout after resizing settles', async () => {
+    await render('en');
+    const catalog = host.querySelector<HTMLElement>('.local-repositories-view')!;
+    const button = catalog.querySelector<HTMLButtonElement>('.local-repositories-view__row-main')!;
+    button.focus();
+    vi.useFakeTimers();
+    try {
+      window.dispatchEvent(new Event('resize'));
+      vi.advanceTimersByTime(100);
+      window.dispatchEvent(new Event('resize'));
+      vi.advanceTimersByTime(100);
+      expect(catalog.hasAttribute('data-window-resizing')).toBe(true);
+      vi.advanceTimersByTime(200);
+      expect(catalog.hasAttribute('data-window-resizing')).toBe(false);
+      expect(document.activeElement).toBe(button);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('updates last-opened dates on language changes and tolerates out-of-range timestamps', async () => {
     const time = Date.UTC(2026, 11, 4, 17, 15);
     repository.repoMeta[first].lastOpened = time;

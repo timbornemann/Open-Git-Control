@@ -5,6 +5,7 @@ import { ActionRequirement } from '@/components/ui/ActionRequirement';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useGitStore, useUIStore } from '@/contexts/AppStateContext';
 import { useI18n } from '@/i18n';
+import { useCatalogResize } from '@/hooks/useCatalogResize';
 import { HostingConnections } from './HostingConnections';
 import { HostingRepositoryDetail } from './HostingRepositoryDetail';
 import { hostedRepositoryKey, useHostingState } from './hostingState';
@@ -25,6 +26,7 @@ export function HostingWorkspace() {
   const [formMode, setFormMode] = useState<HostingRepositoryFormMode>(null);
   const showDetail = Boolean(state.selected && !['connections', 'remotes'].includes(state.section));
   const scroller = useRef<HTMLDivElement>(null);
+  useCatalogResize(scroller);
   const catalogScroll = useRef(0);
   const detailKey = showDetail && state.selected ? hostedRepositoryKey(state.selected) : '';
   useLayoutEffect(() => {

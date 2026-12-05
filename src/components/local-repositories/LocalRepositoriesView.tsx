@@ -9,6 +9,7 @@ import { LocalRepositoryContextMenu, type LocalRepositoryMenuState } from './Loc
 import { repoName, selectLocalRepositories } from './localRepositorySelectors';
 import { RepositoryIcon } from '@/components/repository-icon/RepositoryIcon';
 import { useRepositoryActivityVisibility } from '@/hooks/useRepositoryActivityVisibility';
+import { useCatalogResize } from '@/hooks/useCatalogResize';
 
 export const LocalRepositoriesView: React.FC = () => {
   const repository = useRepositoryContext();
@@ -26,6 +27,7 @@ export const LocalRepositoriesView: React.FC = () => {
     [repository.openRepos, repository.repoMeta, search, pinnedOnly],
   );
   const visibilityRef = useRepositoryActivityVisibility<HTMLElement>(visible);
+  useCatalogResize(visibilityRef);
   const closeMenu = useCallback(() => setMenu(null), []);
   const menuPath = menu && repository.openRepos.includes(menu.path) ? menu.path : null;
   const sortOptions: Array<{ value: RepoSortByDto; label: string }> = [

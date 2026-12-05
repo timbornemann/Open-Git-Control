@@ -190,6 +190,7 @@
 
 .local-repositories-view__row {
   display: grid;
+  contain-intrinsic-block-size: auto none;
   grid-template-columns: 34px minmax(0, 1fr) minmax(140px, 0.3fr) 30px 30px;
   align-items: center;
   gap: 14px;
@@ -198,6 +199,10 @@
   border-bottom: 1px solid var(--border-color);
   border-left: 2px solid transparent;
   background: transparent;
+}
+
+.local-repositories-view[data-window-resizing] .local-repositories-view__row {
+  content-visibility: auto;
 }
 
 .local-repositories-view__row:hover,

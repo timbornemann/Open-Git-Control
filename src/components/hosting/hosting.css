@@ -160,6 +160,7 @@
 }
 .hosting-repo-card {
   display: grid;
+  contain-intrinsic-block-size: auto none;
   grid-template-columns: minmax(0, 1.6fr) minmax(140px, 0.9fr) auto;
   grid-template-areas:
     'heading meta actions'
@@ -175,6 +176,9 @@
   transition:
     background-color 120ms ease,
     border-left-color 120ms ease;
+}
+.hosting-workspace[data-window-resizing] .hosting-repo-card {
+  content-visibility: auto;
 }
 .hosting-repo-card:hover,
 .hosting-repo-card:focus-within {
