@@ -117,6 +117,28 @@ function Remove-OgcTree([IO.DirectoryInfo]$Directory, [string]$Area, [string]$Re
     Remove-OgcEmptyDirectory $Directory.FullName
 }
 
+function Remove-OgcRecoveryShortcut([string]$Roaming) {
+    $programs = Join-Path $Roaming 'Microsoft\Windows\Start Menu\Programs'
+    $guard = [UninstallDirectory]::Open($programs, $true)
+    if (!$guard) { return }
+    try {
+        $link = [IO.FileInfo]::new((Join-Path $programs 'Open-Git-Control Recovery.lnk'))
+        if (!$link.Exists -or ($link.Attributes -band [IO.FileAttributes]::ReparsePoint)) { return }
+        # Expand 8.3 components while the helper still exists. The shell can
+        # return a long path even when Windows supplied a short profile path.
+        try {
+            $target = (New-Object -ComObject WScript.Shell).CreateShortcut($link.FullName).TargetPath
+            if (!$target -or ![IO.Path]::IsPathRooted($target)) { return }
+            $target = [IO.Path]::GetFullPath($target)
+        } catch { return } # Leave unreadable or non-filesystem shortcuts alone.
+        $bin = Join-Path ([IO.Path]::GetFullPath($Roaming)) 'Open-Git-Control-Recovery\bin'
+        if ($target -match ('^' + [regex]::Escape($bin) + "\\$version\\[a-f0-9]{32}\\Open-Git-Control-Recovery\.exe$")) {
+            [UninstallDirectory]::SHRemoveLocalizedName($link.FullName) | Out-Null
+            [IO.File]::Delete($link.FullName)
+        }
+    } finally { $guard.Dispose() }
+}
+
 function Remove-OgcUserData([string]$Roaming, [string]$Local, [string]$Temp) {
     # Recovery holds this file open for the duration of a Windows install.
     # Detect a live operation before removing its profile, backups or journals.
@@ -133,20 +155,8 @@ function Remove-OgcUserData([string]$Roaming, [string]$Local, [string]$Temp) {
     Remove-OgcTree (Join-Path $Roaming 'Open-Git-Control') Profile
     Remove-OgcTree (Join-Path $Local 'open-git-control-updater') Updater
     Remove-OgcTree (Join-Path $Temp 'open-git-control-workspaces') Workspaces
+    Remove-OgcRecoveryShortcut $Roaming
     Remove-OgcTree (Join-Path $Roaming 'Open-Git-Control-Recovery') Recovery
-    $programs = Join-Path $Roaming 'Microsoft\Windows\Start Menu\Programs'
-    $guard = [UninstallDirectory]::Open($programs, $true)
-    if (!$guard) { return }
-    try {
-        $link = [IO.FileInfo]::new((Join-Path $programs 'Open-Git-Control Recovery.lnk'))
-        if (!$link.Exists -or ($link.Attributes -band [IO.FileAttributes]::ReparsePoint)) { return }
-        $target = (New-Object -ComObject WScript.Shell).CreateShortcut($link.FullName).TargetPath
-        $bin = Join-Path $Roaming 'Open-Git-Control-Recovery\bin'
-        if ($target -match ('^' + [regex]::Escape($bin) + "\\$version\\[a-f0-9]{32}\\Open-Git-Control-Recovery\.exe$")) {
-            [UninstallDirectory]::SHRemoveLocalizedName($link.FullName) | Out-Null
-            [IO.File]::Delete($link.FullName)
-        }
-    } finally { $guard.Dispose() }
 }
 
 function Remove-OgcProgram([string]$Directory, [string[]]$Files) {
