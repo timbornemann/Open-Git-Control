@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WebContents } from 'electron';
+import type { WorkingTreeChangeHint } from '../../../../../src/shared/ipc/workingTreeWatch';
 import { IpcChannel } from '../../../../../src/types/ipcContract';
 import { registerWorkingTreeWatchHandlers } from '../registerWorkingTreeWatchHandlers';
 
@@ -9,7 +10,7 @@ vi.mock('electron', () => ({ ipcMain: { handle: (name: string, handler: (...args
 const sender = () => Object.assign(new EventEmitter(), { send: vi.fn(), isDestroyed: vi.fn(() => false) }) as unknown as WebContents;
 const created: {
   repoPath: string;
-  changed: (rescan: boolean) => void;
+  changed: (change: WorkingTreeChangeHint) => void;
   start: ReturnType<typeof vi.fn>;
   dispose: ReturnType<typeof vi.fn>;
   recursive: boolean;
@@ -37,13 +38,13 @@ describe('working tree watch ownership', () => {
     expect(await watch()).toEqual({ success: true, data: { recursive: true } });
     await watch('two');
     expect(created).toHaveLength(1);
-    created[0].changed(false);
+    created[0].changed({});
     expect(owner.send).toHaveBeenCalledExactlyOnceWith(IpcChannel.GitWorkingTreeChanged, { repoPath: active });
     await watch('one', false);
     expect(created[0].dispose).not.toHaveBeenCalled();
     await watch('two', false);
     expect(created[0].dispose).toHaveBeenCalledTimes(1);
-    created[0].changed(true);
+    created[0].changed({ refsChanged: true });
     expect(owner.send).toHaveBeenCalledTimes(1);
     expect(owner.listenerCount('destroyed')).toBe(0);
   });
@@ -57,7 +58,7 @@ describe('working tree watch ownership', () => {
     expect(created).toHaveLength(0);
     await watch();
     active = 'C:/new';
-    created[0].changed(true);
+    created[0].changed({ refsChanged: true });
     expect(owner.send).not.toHaveBeenCalled();
   });
 
@@ -68,10 +69,10 @@ describe('working tree watch ownership', () => {
     await watch('one');
     expect(previous.dispose).toHaveBeenCalledTimes(1);
     await watch('one', false, previous.repoPath);
-    previous.changed(false);
+    previous.changed({ refsChanged: true });
     expect(created[1].dispose).not.toHaveBeenCalled();
-    created[1].changed(true);
-    expect(owner.send).toHaveBeenCalledExactlyOnceWith(IpcChannel.GitWorkingTreeChanged, { repoPath: active, rescan: true });
+    created[1].changed({ rescan: true, refsChanged: true });
+    expect(owner.send).toHaveBeenCalledExactlyOnceWith(IpcChannel.GitWorkingTreeChanged, { repoPath: active, rescan: true, refsChanged: true });
   });
 
   it('isolates windows and releases monitors on destruction and repository reset', async () => {
@@ -118,7 +119,7 @@ describe('working tree watch ownership', () => {
     reset();
     finish();
     expect(await pending).toEqual({ success: true, data: { recursive: false } });
-    created[1].changed(true);
+    created[1].changed({ rescan: true });
     expect(owner.send).not.toHaveBeenCalled();
     expect(created[1].dispose).toHaveBeenCalledTimes(1);
   });

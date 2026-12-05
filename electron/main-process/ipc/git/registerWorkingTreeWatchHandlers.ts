@@ -7,7 +7,7 @@ import { WorkingTreeWatcher } from '../../WorkingTreeWatcher';
 import { requireActiveRepositoryPath, repositoryPathKey } from '../../activeRepositoryAuthorization';
 import { sendToWebContents } from '../jobEvents';
 import { IpcChannel } from '../../../../src/types/ipcContract';
-import type { WorkingTreeWatchRequest } from '../../../../src/shared/ipc/workingTreeWatch';
+import type { WorkingTreeChangeHint, WorkingTreeWatchRequest } from '../../../../src/shared/ipc/workingTreeWatch';
 
 type Watch = Pick<WorkingTreeWatcher, 'start' | 'dispose' | 'recursive'>;
 type Owner = { repoPath: string; subscriptions: Set<string>; watcher: Watch; ready: Promise<void>; destroyed: () => void };
@@ -15,7 +15,8 @@ type Owner = { repoPath: string; subscriptions: Set<string>; watcher: Watch; rea
 /** A window's subscriptions share one monitor; no renderer-supplied filesystem paths are watched outside the active repository. */
 export function registerWorkingTreeWatchHandlers(
   gitService: Pick<GitService, 'getRepoPath' | 'runner'>,
-  create: (repoPath: string, changed: (rescan: boolean) => void) => Watch = (repoPath, changed) => new WorkingTreeWatcher(repoPath, gitService.runner, changed),
+  create: (repoPath: string, changed: (change: WorkingTreeChangeHint) => void) => Watch = (repoPath, changed) =>
+    new WorkingTreeWatcher(repoPath, gitService.runner, changed),
 ) {
   const owners = new Map<WebContents, Owner>();
   const close = (sender: WebContents, owner: Owner) => {
@@ -51,9 +52,9 @@ export function registerWorkingTreeWatchHandlers(
         owner = undefined;
       }
       if (!owner) {
-        const watcher = create(repoPath, (rescan) => {
+        const watcher = create(repoPath, (change) => {
           if (owners.get(sender)?.watcher !== watcher || repositoryPathKey(gitService.getRepoPath() || '') !== repositoryPathKey(repoPath)) return;
-          sendToWebContents(sender, IpcChannel.GitWorkingTreeChanged, { repoPath, ...(rescan ? { rescan: true } : {}) });
+          sendToWebContents(sender, IpcChannel.GitWorkingTreeChanged, { ...change, repoPath });
         });
         const current: Owner = { repoPath, subscriptions: new Set(), watcher, ready: Promise.resolve(), destroyed: () => close(sender, current) };
         owners.set(sender, current);

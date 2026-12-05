@@ -4,9 +4,16 @@ import * as path from 'node:path';
 import * as os from 'node:os';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WorkingTreeWatcher } from '../WorkingTreeWatcher';
+import { GitRunner } from '../../git/GitRunner';
 import type { WatchDirectory } from '../OpenGitControlAssetWatcher';
 
-type Watched = { directory: string; recursive: boolean; events: EventEmitter; close: ReturnType<typeof vi.fn>; change: (name: string | null) => void };
+type Watched = {
+  directory: string;
+  recursive: boolean;
+  events: EventEmitter;
+  close: ReturnType<typeof vi.fn>;
+  change: (name: string | null, event?: fs.WatchEventType) => void;
+};
 let root: string, repo: string, gitDir: string, commonDir: string;
 let watches: Watched[], monitors: WorkingTreeWatcher[];
 const changed = vi.fn();
@@ -18,7 +25,13 @@ const directory = (...parts: string[]) => {
 const watch: WatchDirectory = (directory, options, callback) => {
   const events = new EventEmitter();
   const close = vi.fn();
-  const watched = { directory, recursive: Boolean(options.recursive), events, close, change: (name: string | null) => callback('rename', name) };
+  const watched = {
+    directory,
+    recursive: Boolean(options.recursive),
+    events,
+    close,
+    change: (name: string | null, event: fs.WatchEventType = 'rename') => callback(event, name),
+  };
   watches.push(watched);
   return Object.assign(events, { close }) as unknown as fs.FSWatcher;
 };
@@ -57,6 +70,24 @@ afterEach(async () => {
 });
 
 describe('native working tree change hints', () => {
+  it('still arms the ref watch when a foreground history read arrives during repository activation', async () => {
+    const git = new GitRunner(async (_file, args) => ({ stdout: args[0] === 'rev-parse' ? `${gitDir}\n${commonDir}\n` : '', stderr: '' }));
+    const release = git.deferBackgroundReads();
+    const monitor = new WorkingTreeWatcher(repo, git, changed, watch, true);
+    monitors.push(monitor);
+    const starting = monitor.start();
+    try {
+      await git.run(repo, ['log', '-1']);
+    } finally {
+      release();
+    }
+    await starting;
+    expect(at(path.join(commonDir, 'refs'))).toBeDefined();
+    at(path.join(commonDir, 'refs')).change('remotes/origin/master');
+    await vi.advanceTimersByTimeAsync(150);
+    expect(changed).toHaveBeenCalledExactlyOnceWith({ refsChanged: true });
+  });
+
   it('uses recursive source notifications, coalesces bursts and ignores Git object and fetch noise', async () => {
     const { monitor, git } = fixture();
     await monitor.start();
@@ -72,11 +103,89 @@ describe('native working tree change hints', () => {
     await vi.advanceTimersByTimeAsync(149);
     expect(changed).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
-    expect(changed).toHaveBeenCalledExactlyOnceWith(false);
+    expect(changed).toHaveBeenCalledExactlyOnceWith({});
     at(gitDir).change('index'); // Watches directory, so an atomic index replacement is detected too.
-    at(path.join(commonDir, 'refs', 'heads', 'feature')).change('current');
+    at(path.join(commonDir, 'refs')).change('heads/feature/current');
     await vi.advanceTimersByTimeAsync(150);
     expect(changed).toHaveBeenCalledTimes(2);
+    expect(changed).toHaveBeenLastCalledWith({ refsChanged: true });
+  });
+
+  it('distinguishes public ref updates from temporary files and private fetch bookkeeping', async () => {
+    const { monitor } = fixture();
+    await monitor.start();
+    const refs = at(path.join(commonDir, 'refs'));
+    expect(refs.recursive).toBe(true);
+    refs.change('remotes/origin/master.lock');
+    refs.change('ogc/remote-tags/origin/v1');
+    at(commonDir).change('packed-refs.lock');
+    await vi.advanceTimersByTimeAsync(150);
+    expect(changed).not.toHaveBeenCalled();
+    for (const name of ['remotes\\origin\\master', 'remotes/origin/HEAD', 'tags/v1', 'heads/other', 'stash']) {
+      refs.change(name);
+      await vi.advanceTimersByTimeAsync(150);
+      expect(changed).toHaveBeenCalledExactlyOnceWith({ refsChanged: true });
+      changed.mockClear();
+    }
+  });
+
+  it('ignores directory mtime events from an unchanged fetch but observes an in-place ref file edit', async () => {
+    const origin = directory(commonDir, 'refs', 'remotes', 'origin');
+    const ref = path.join(origin, 'master');
+    fs.writeFileSync(ref, 'a'.repeat(40) + '\n');
+    const [directoryStat, fileStat] = await Promise.all([fs.promises.lstat(origin), fs.promises.lstat(ref)]);
+    const { monitor } = fixture();
+    await monitor.start();
+    const refs = at(path.join(commonDir, 'refs'));
+    const stat = vi.spyOn(fs.promises, 'lstat').mockResolvedValueOnce(directoryStat).mockResolvedValueOnce(fileStat);
+    try {
+      refs.change('remotes/origin/HEAD.lock');
+      refs.change('remotes/origin', 'change');
+      at(commonDir).change('refs', 'change');
+      at(repo).change('.git', 'change');
+      await vi.advanceTimersByTimeAsync(150);
+      expect(changed).not.toHaveBeenCalled();
+      expect(refs.close).not.toHaveBeenCalled();
+      refs.change('remotes/origin/master', 'change');
+      await vi.advanceTimersByTimeAsync(150);
+      expect(changed).toHaveBeenCalledExactlyOnceWith({ refsChanged: true });
+    } finally {
+      stat.mockRestore();
+    }
+  });
+
+  it('observes nested remote branches and directories created later without recursive watch support', async () => {
+    const origin = directory(commonDir, 'refs', 'remotes', 'origin');
+    fs.writeFileSync(path.join(gitDir, 'HEAD'), 'a'.repeat(40) + '\n');
+    const { monitor } = fixture(false, [], (target, options, listener) => {
+      if (options.recursive) throw new Error('not supported');
+      return watch(target, options, listener);
+    });
+    await monitor.start();
+    at(origin).change('master');
+    await vi.advanceTimersByTimeAsync(150);
+    expect(changed).toHaveBeenCalledExactlyOnceWith({ refsChanged: true });
+    const topic = directory(origin, 'topic');
+    at(origin).change('topic');
+    await vi.waitFor(() => expect(at(topic)).toBeDefined());
+    await vi.advanceTimersByTimeAsync(150);
+    changed.mockClear();
+    at(topic).change('nested');
+    await vi.advanceTimersByTimeAsync(150);
+    expect(changed).toHaveBeenCalledExactlyOnceWith({ refsChanged: true });
+  });
+
+  it('recognizes a committed reftable transaction and ignores its intermediate files', async () => {
+    const reftable = directory(commonDir, 'reftable');
+    const { monitor } = fixture();
+    await monitor.start();
+    at(reftable).change('new.ref');
+    at(reftable).change('tables.list.lock');
+    await vi.advanceTimersByTimeAsync(150);
+    expect(changed).not.toHaveBeenCalled();
+    at(reftable).change('tables.list');
+    await vi.advanceTimersByTimeAsync(150);
+    expect(changed).toHaveBeenCalledExactlyOnceWith({ refsChanged: true });
   });
 
   it('falls back to bounded tracked-directory watches when recursive watching is unsupported', async () => {
@@ -90,7 +199,7 @@ describe('native working tree change hints', () => {
     expect(at(repo).recursive).toBe(false);
     at(path.join(repo, 'src')).change('file.txt');
     await vi.advanceTimersByTimeAsync(150);
-    expect(changed).toHaveBeenCalledExactlyOnceWith(false);
+    expect(changed).toHaveBeenCalledExactlyOnceWith({});
     at(gitDir).change('index');
     at(gitDir).change('index');
     await vi.advanceTimersByTimeAsync(750);
@@ -119,12 +228,13 @@ describe('native working tree change hints', () => {
     await monitor.start();
     expect(at(gitDir)).toBeDefined();
     expect(at(commonDir)).toBeDefined();
-    expect(at(path.join(commonDir, 'refs', 'heads', 'feature'))).toBeDefined();
+    expect(at(path.join(commonDir, 'refs')).recursive).toBe(true);
+    expect(at(path.join(gitDir, 'refs'))).toBeUndefined();
     at(gitDir).change('index');
     at(commonDir).change('packed-refs');
     at(repo).change('.git');
     await vi.advanceTimersByTimeAsync(150);
-    expect(changed).toHaveBeenCalledExactlyOnceWith(true);
+    expect(changed).toHaveBeenCalledExactlyOnceWith({ rescan: true, refsChanged: true });
   });
 
   it('resolves repository and Git directory aliases before attaching watches', async () => {
@@ -137,12 +247,12 @@ describe('native working tree change hints', () => {
     await monitor.start();
     expect(at(physicalRepo).recursive).toBe(true);
     expect(at(physicalGitDir)).toBeDefined();
-    expect(at(path.join(physicalGitDir, 'refs', 'heads', 'feature'))).toBeDefined();
+    expect(at(path.join(physicalGitDir, 'refs')).recursive).toBe(true);
     expect(watches.some((entry) => entry.directory === repo || entry.directory === gitDir)).toBe(false);
     at(physicalRepo).change('src/file.txt');
     at(physicalGitDir).change('index');
     await vi.advanceTimersByTimeAsync(150);
-    expect(changed).toHaveBeenCalledExactlyOnceWith(false);
+    expect(changed).toHaveBeenCalledExactlyOnceWith({});
   });
 
   it('treats a bare repository as metadata only', async () => {
@@ -151,10 +261,10 @@ describe('native working tree change hints', () => {
     await monitor.start();
     expect(monitor.recursive).toBe(false);
     expect(git.runBuffer).not.toHaveBeenCalled();
-    expect(watches.every((entry) => !entry.recursive)).toBe(true);
+    expect(watches.filter((entry) => entry.recursive).map((entry) => entry.directory)).toEqual([path.join(commonDir, 'refs')]);
     at(gitDir).change('HEAD');
     await vi.advanceTimersByTimeAsync(150);
-    expect(changed).toHaveBeenCalledWith(false);
+    expect(changed).toHaveBeenCalledWith({ refsChanged: true });
   });
 
   it('reports uncertain events and watch failures, and ignores all callbacks after disposal', async () => {
@@ -162,7 +272,7 @@ describe('native working tree change hints', () => {
     await monitor.start();
     at(repo).change(null);
     await vi.advanceTimersByTimeAsync(150);
-    expect(changed).toHaveBeenCalledExactlyOnceWith(true);
+    expect(changed).toHaveBeenCalledExactlyOnceWith({ rescan: true });
     at(repo).events.emit('error', new Error('watch unavailable'));
     expect(monitor.recursive).toBe(false);
     await vi.advanceTimersByTimeAsync(150);
@@ -191,6 +301,26 @@ describe('native working tree change hints', () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(changed).not.toHaveBeenCalled();
   });
+
+  it('delivers real atomic replacements of an external tracking ref while local HEAD stays fixed', async () => {
+    vi.useRealTimers();
+    const ref = path.join(directory(commonDir, 'refs', 'remotes', 'origin'), 'master');
+    const localHead = fs.readFileSync(path.join(gitDir, 'HEAD'), 'utf8');
+    const git = { run: async () => `${gitDir}\n${commonDir}\n`, runBuffer: async () => Buffer.alloc(0) };
+    const monitor = new WorkingTreeWatcher(repo, git, changed);
+    monitors.push(monitor);
+    await monitor.start();
+    let revision = 0;
+    await vi.waitFor(
+      () => {
+        fs.writeFileSync(ref + '.lock', (++revision).toString(16).padStart(40, '0') + '\n');
+        fs.renameSync(ref + '.lock', ref);
+        expect(changed).toHaveBeenCalledWith(expect.objectContaining({ refsChanged: true }));
+      },
+      { timeout: 5000, interval: 100 },
+    );
+    expect(fs.readFileSync(path.join(gitDir, 'HEAD'), 'utf8')).toBe(localHead);
+  }, 10_000);
 
   it.each([
     ['the platform default', undefined, 0],

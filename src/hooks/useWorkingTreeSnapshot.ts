@@ -1,7 +1,7 @@
 import { useI18n } from '@/i18n';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useCachedResult } from '@/data/resourceHooks';
-import { resourceKey, peekResource, invalidateResources, freshRead, withReadPriority } from '@/data/clientCache';
+import { resourceKey, peekResource, invalidateGitMutation, invalidateResources, freshRead, withReadPriority } from '@/data/clientCache';
 import { queryClient } from '@/data/queryClient';
 import { publishRepositoryActivity, markRepositoryActivityError, publishRepositoryHeadProblem } from '@/data/repositoryActivityCache';
 import type { IpcErrorResult, IpcResult } from '@/types/ipc';
@@ -290,9 +290,9 @@ export const useWorkingTreeSnapshot = (repoPath: string | null, refreshTrigger?:
       () => ({ detailed, large: (snapshotRef.current?.largeMode ?? false) || largeRef.current, recursiveWatch }),
       () => document.visibilityState !== 'hidden',
     );
-    const watch = (enabled: boolean) => {
+    const watch = async (enabled: boolean) => {
       if (!api?.watchWorkingTree) return;
-      void api
+      await api
         .watchWorkingTree({ repoPath, subscriptionId, enabled })
         .then((result) => {
           if (!stopped && result.success) recursiveWatch = result.data.recursive;
@@ -302,24 +302,29 @@ export const useWorkingTreeSnapshot = (repoPath: string | null, refreshTrigger?:
         });
     };
     const unsubscribe = api?.onWorkingTreeChanged?.((event) => {
-      if (normalizeRepoPathKey(event.repoPath) !== normalizeRepoPathKey(repoPath)) return;
+      if (stopped || document.visibilityState === 'hidden' || normalizeRepoPathKey(event.repoPath) !== normalizeRepoPathKey(repoPath)) return;
+      if (event.refsChanged) invalidateGitMutation(repoPath, 'refsChanged');
       cancelDetails();
       if (event.rescan) recursiveWatch = false;
       schedule.changed();
     });
     const onVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        watch(true);
+        // Changes while hidden are not delivered. Read refs after the new
+        // watch is armed so changes during reattachment are covered as well.
+        void watch(true).then(() => {
+          if (!stopped && document.visibilityState === 'visible') invalidateGitMutation(repoPath, 'refsChanged');
+        });
         schedule.resumed();
       } else {
-        watch(false);
+        void watch(false);
         schedule.hidden();
         cancelDetails();
       }
     };
     const onFocus = () => schedule.resumed();
     if (!detailed) cancelDetails();
-    watch(document.visibilityState !== 'hidden');
+    void watch(document.visibilityState !== 'hidden');
     schedule.start();
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('focus', onFocus);
@@ -327,7 +332,7 @@ export const useWorkingTreeSnapshot = (repoPath: string | null, refreshTrigger?:
       stopped = true;
       schedule.dispose();
       unsubscribe?.();
-      watch(false);
+      void watch(false);
       cancelDetails();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('focus', onFocus);

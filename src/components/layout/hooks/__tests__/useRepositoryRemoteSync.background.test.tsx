@@ -6,6 +6,7 @@ import { useRepositoryRemoteSync } from '../useRepositoryRemoteSync';
 import { gitClient } from '@/services/gitClient';
 import { transferClient } from '@/services/hostingClient';
 import { notifyRemoteSyncSuccess } from '@/data/remoteSyncEvents';
+import { invalidateGitMutation } from '@/data/clientCache';
 import { initialRemoteTransferState, useRemoteTransferState } from '@/components/hosting/remoteTransferState';
 
 type Input = Parameters<typeof useRepositoryRemoteSync>[0];
@@ -80,6 +81,24 @@ afterEach(() => {
 });
 
 describe('automatic fetch yielding and retry', () => {
+  it('updates ahead and behind after a local tracking ref moves without fetching again', async () => {
+    const input = makeInput();
+    input.hasAnyRemote = null;
+    vi.mocked(gitClient.runGitCommandForRepo).mockResolvedValue({
+      success: true,
+      data: '# branch.head main\n# branch.upstream origin/master\n# branch.ab +1 -0\n',
+    });
+    const hook = await mount(input);
+    expect(hook.current.remoteSync.ahead).toBe(1);
+    const requests = fetchCalls().length;
+    vi.mocked(gitClient.runGitCommandForRepo).mockResolvedValue({
+      success: true,
+      data: '# branch.head main\n# branch.upstream origin/master\n# branch.ab +0 -0\n',
+    });
+    await act(async () => invalidateGitMutation(input.activeRepo!, 'refsChanged'));
+    expect(hook.current.remoteSync).toMatchObject({ hasUpstream: true, ahead: 0, behind: 0 });
+    expect(fetchCalls()).toHaveLength(requests);
+  });
   it('does not publish failure or success for a deferred fetch and retries after foreground work', async () => {
     const input = makeInput();
     const hook = await mount(input);

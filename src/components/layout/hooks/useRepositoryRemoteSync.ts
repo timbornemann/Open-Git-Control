@@ -1,4 +1,15 @@
-﻿import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+﻿import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type Dispatch,
+  type MutableRefObject,
+  type SetStateAction,
+} from 'react';
 import type { RemoteSyncState } from '@/types/git';
 import type { RemotePreferences } from '@/types/remoteTransfers';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
@@ -10,6 +21,7 @@ import { transferClient } from '@/services/hostingClient';
 import { getBackgroundFetchRemote } from '@/utils/remoteTransferSelection';
 import { useRemoteTransferState } from '@/components/hosting/remoteTransferState';
 import { notifyRemoteSyncSuccess, subscribeRemoteSyncSuccess } from '@/data/remoteSyncEvents';
+import { gitHistoryVersion, subscribeGitHistoryRefresh } from '@/data/gitHistoryRefresh';
 import type { RemoteStatusInfo } from '@/components/layout/layoutTypes';
 import type { GitActionToast, RepositoryRemote } from './repositoryDomainTypes';
 
@@ -57,6 +69,7 @@ export const useRepositoryRemoteSync = ({
   const remoteFetchRunIdRef = useRef(0);
   const completedSyncVersionRef = useRef(0);
   const activeRepoRef = useRef<string | null>(activeRepo);
+  const historyVersion = useSyncExternalStore(subscribeGitHistoryRefresh, () => gitHistoryVersion(activeRepo || ''));
   const { t } = useLanguageTranslations(language);
 
   // Key by value (not array identity) so a caller passing a freshly built
@@ -154,7 +167,7 @@ export const useRepositoryRemoteSync = ({
     return () => {
       cancelled = true;
     };
-  }, [activeRepo, refreshTrigger, setRemoteSync]);
+  }, [activeRepo, historyVersion, refreshTrigger, setRemoteSync]);
 
   const refreshRemoteState = useCallback(
     async (showToast = false, { background = false }: { background?: boolean } = {}) => {

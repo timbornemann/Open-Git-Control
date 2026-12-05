@@ -6,6 +6,7 @@ import { gitClient } from '@/services/gitClient';
 import { queryClient } from '@/data/queryClient';
 import { repositoryActivityKey } from '@/data/repositoryActivityCache';
 import { resourceKey } from '@/data/clientCache';
+import { gitHistoryVersion } from '@/data/gitHistoryRefresh';
 import type { WorkingTreeChange } from '@/shared/ipc/workingTreeWatch';
 import { useWorkingTreeSnapshot, type WorkingTreeState } from '../useWorkingTreeSnapshot';
 
@@ -146,6 +147,26 @@ describe('working tree refresh demand', () => {
     expect(gitClient.getWorkingTreeStats).toHaveBeenCalledTimes(1);
     await advance(10000);
     expect(gitClient.getWorkingTreeSnapshot).toHaveBeenCalledTimes(3);
+  });
+
+  it('refreshes history only for ref events in the watched repository and catches up after a hidden interval', async () => {
+    await render();
+    const original = gitHistoryVersion(repo);
+    const other = gitHistoryVersion('C:/other');
+    act(() => {
+      changed({ repoPath: repo });
+      changed({ repoPath: 'C:/other', refsChanged: true });
+    });
+    expect(gitHistoryVersion(repo)).toBe(original);
+    act(() => changed({ repoPath: repo, refsChanged: true }));
+    expect(gitHistoryVersion(repo)).toBe(original + 1);
+    visible('hidden');
+    act(() => changed({ repoPath: repo, refsChanged: true }));
+    expect(gitHistoryVersion(repo)).toBe(original + 1);
+    visible('visible');
+    await advance(0);
+    expect(gitHistoryVersion(repo)).toBe(original + 2);
+    expect(gitHistoryVersion('C:/other')).toBe(other);
   });
 
   it('cancels in-flight counts on leaving details and ignores their late replies', async () => {
