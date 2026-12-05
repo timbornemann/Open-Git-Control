@@ -114,6 +114,28 @@ describe('persistent preview cache', () => {
     await expect(fs.stat(files[0])).rejects.toThrow();
     expect(await readPreviewCache(() => true)).toHaveLength(2);
   });
+  it('inventories a whole write batch once and counts protected files toward the budget', async () => {
+    const directory = path.join(state.directory, 'preview-cache-v1');
+    await fs.mkdir(directory);
+    const protectedFile = path.join(directory, `${'a'.repeat(64)}.json`);
+    const future = JSON.stringify({ version: 17 });
+    await fs.writeFile(protectedFile, future);
+    const entries: PreviewSnapshot[] = ['one', 'two'].map((repo) => ({
+      ...preview(),
+      key: ['resource', 'git', repo, 'command', 'branch'],
+      data: { success: true, data: '* main' },
+    }));
+    const listing = vi.spyOn(fs, 'readdir');
+    try {
+      await savePreviewCache([entries[0], entries[1], entries[0]], () => true);
+      expect(listing.mock.calls.filter(([file]) => file === directory)).toHaveLength(1);
+    } finally {
+      listing.mockRestore();
+    }
+    expect(await readPreviewCache(() => true)).toHaveLength(2);
+    expect(await trimPreviewCache(directory, 0)).toBe(Buffer.byteLength(future));
+    expect(await fs.readFile(protectedFile, 'utf8')).toBe(future);
+  });
   it('never persists retired GitHub metadata, even with encryption and a granted account scope', async () => {
     const entry: PreviewSnapshot = {
       ...preview(),

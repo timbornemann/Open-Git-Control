@@ -6,8 +6,8 @@ import { DISK_CACHE_BYTES, MAX_SNAPSHOT_BYTES, MEMORY_CACHE_BYTES, isPreviewSnap
 import { isSecureStorageAvailable } from './secureStore';
 import { repositoryPathKey } from './activeRepositoryAuthorization';
 import { cacheLastUsed, leaseStorage, recordCacheUse } from './managedStorage';
-import { assertManagedPath } from './storageSafety';
-import { mayReplaceCache } from './cacheReplacement';
+import { assertManagedPathAsync } from './storageSafety';
+import { mayReplaceCacheAsync } from './cacheReplacement';
 
 const cacheDirectory = () => path.join(app.getPath('userData'), 'preview-cache-v1');
 let writeQueue = Promise.resolve();
@@ -126,7 +126,7 @@ async function loadPreviewCache(allowedScope: (snapshot: PreviewSnapshot) => boo
   const directory = cacheDirectory();
   let names: string[];
   try {
-    assertManagedPath(app.getPath('userData'), directory);
+    await assertManagedPathAsync(app.getPath('userData'), directory);
     names = await fs.readdir(directory);
   } catch {
     return [];
@@ -138,7 +138,7 @@ async function loadPreviewCache(allowedScope: (snapshot: PreviewSnapshot) => boo
     if (!/^[a-f0-9]{64}\.json$/.test(name)) continue;
     const file = path.join(directory, name);
     try {
-      assertManagedPath(app.getPath('userData'), file);
+      await assertManagedPathAsync(app.getPath('userData'), file);
       const stat = await fs.stat(file);
       if (stat.size > MAX_SNAPSHOT_BYTES * 2) {
         continue;
@@ -193,10 +193,12 @@ export function savePreviewCache(input: unknown[], allowedScope: (snapshot: Prev
     .catch(() => {})
     .then(async () => {
       const directory = cacheDirectory();
+      const root = app.getPath('userData');
       const release = leaseStorage(directory);
       try {
-        assertManagedPath(app.getPath('userData'), directory);
+        await assertManagedPathAsync(root, directory);
         await fs.mkdir(directory, { recursive: true });
+        const inventory = await readPreviewInventory(root, directory);
         for (const entry of entries) {
           let raw = JSON.stringify(entry);
           if (Buffer.byteLength(raw) > MAX_SNAPSHOT_BYTES) continue;
@@ -206,18 +208,12 @@ export function savePreviewCache(input: unknown[], allowedScope: (snapshot: Prev
           }
           const file = path.join(directory, `${createHash('sha256').update(JSON.stringify(entry.key)).digest('hex')}.json`);
           const temporary = `${file}.${randomUUID()}.tmp`;
-          assertManagedPath(app.getPath('userData'), file);
-          assertManagedPath(app.getPath('userData'), temporary);
-          if (!mayReplaceCache(app.getPath('userData'), file, validatePreview)) continue;
-          let prior = 0;
-          try {
-            prior = (await fs.stat(file)).size;
-          } catch {
-            /* New cache entry. */
-          }
+          await assertManagedPathAsync(root, temporary);
+          if (!(await mayReplaceCacheAsync(root, file, validatePreview))) continue;
+          const prior = inventory.sizes.get(file) ?? 0;
           const bytes = Buffer.byteLength(raw);
-          const retainedBytes = await trimPreviewCache(directory, DISK_CACHE_BYTES - bytes + prior, file);
-          if (retainedBytes - prior + bytes > DISK_CACHE_BYTES) continue;
+          await trimPreviewInventory(root, inventory, DISK_CACHE_BYTES - bytes + prior, file);
+          if (inventory.bytes - prior + bytes > DISK_CACHE_BYTES) continue;
           try {
             const handle = await fs.open(temporary, 'wx', 0o600);
             try {
@@ -226,16 +222,18 @@ export function savePreviewCache(input: unknown[], allowedScope: (snapshot: Prev
             } finally {
               await handle.close();
             }
-            assertManagedPath(app.getPath('userData'), file);
-            assertManagedPath(app.getPath('userData'), temporary);
+            await assertManagedPathAsync(root, temporary);
+            if (!(await mayReplaceCacheAsync(root, file, validatePreview))) continue;
             await fs.rename(temporary, file);
+            inventory.sizes.set(file, bytes);
+            inventory.bytes += bytes - prior;
           } finally {
-            assertManagedPath(app.getPath('userData'), temporary);
+            await assertManagedPathAsync(root, temporary);
             await fs.rm(temporary, { force: true });
           }
           recordCacheUse(file);
         }
-        await trimPreviewCache(directory);
+        await trimPreviewInventory(root, inventory, DISK_CACHE_BYTES);
       } finally {
         release();
       }
@@ -243,24 +241,41 @@ export function savePreviewCache(input: unknown[], allowedScope: (snapshot: Prev
   return writeQueue;
 }
 
-export async function trimPreviewCache(directory = cacheDirectory(), maxBytes = DISK_CACHE_BYTES, replacing?: string) {
+type PreviewInventory = { sizes: Map<string, number>; bytes: number };
+
+async function readPreviewInventory(root: string, directory: string): Promise<PreviewInventory> {
+  await assertManagedPathAsync(root, directory);
   const entries = await Promise.all(
     (await fs.readdir(directory))
       .filter((name) => /^[a-f0-9]{64}\.json$/.test(name))
       .map(async (name) => {
         const file = path.join(directory, name);
-        assertManagedPath(app.getPath('userData'), file);
+        await assertManagedPathAsync(root, file);
         const stat = await fs.stat(file);
-        return { file, size: stat.size, used: cacheLastUsed(file) ?? Date.now(), supported: mayReplaceCache(app.getPath('userData'), file, validatePreview) };
+        return [file, stat.size] as const;
       }),
   );
-  let size = entries.reduce((sum, entry) => sum + entry.size, 0);
-  for (const entry of entries.sort((a, b) => a.used - b.used)) {
-    if (size <= maxBytes) break;
-    if (!entry.supported || entry.file === replacing) continue;
-    assertManagedPath(app.getPath('userData'), entry.file);
-    await fs.unlink(entry.file);
-    size -= entry.size;
+  return { sizes: new Map(entries), bytes: entries.reduce((sum, [, size]) => sum + size, 0) };
+}
+
+async function trimPreviewInventory(root: string, inventory: PreviewInventory, maxBytes: number, replacing?: string): Promise<void> {
+  if (inventory.bytes <= maxBytes) return;
+  // Unknown formats occupy space, but only a verified preview may be evicted.
+  const now = Date.now();
+  const oldest = [...inventory.sizes].map(([file, size]) => ({ file, size, used: cacheLastUsed(file) ?? now })).sort((a, b) => a.used - b.used);
+  for (const { file, size } of oldest) {
+    if (file === replacing || !(await mayReplaceCacheAsync(root, file, validatePreview))) continue;
+    await assertManagedPathAsync(root, file);
+    await fs.unlink(file);
+    inventory.bytes -= size;
+    inventory.sizes.delete(file);
+    if (inventory.bytes <= maxBytes) break;
   }
-  return size;
+}
+
+export async function trimPreviewCache(directory = cacheDirectory(), maxBytes = DISK_CACHE_BYTES, replacing?: string) {
+  const root = app.getPath('userData');
+  const inventory = await readPreviewInventory(root, directory);
+  await trimPreviewInventory(root, inventory, maxBytes, replacing);
+  return inventory.bytes;
 }
