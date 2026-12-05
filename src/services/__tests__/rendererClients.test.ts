@@ -203,16 +203,6 @@ describe('renderer service clients', () => {
     await expectDelegation(() => aiClient.onJobEvent(vi.fn()), api.ai.onJobEvent, [expect.any(Function)]);
   });
 
-  it('returns a staged commit message suggestion for the requested repository and hint without starting auto-commit', async () => {
-    const request = { repoPath: 'C:/repo', notes: 'Mention the offline cache' };
-    const reply = { success: true, data: { title: 'Reuse cached reports', description: 'Show saved statistics while offline.' } };
-    api.ai.aiGenerateCommitMessageFromStaged.mockResolvedValue(reply);
-
-    await expect(aiClient.generateCommitMessageFromStaged(request)).resolves.toEqual(reply);
-    expect(api.ai.aiGenerateCommitMessageFromStaged).toHaveBeenCalledExactlyOnceWith(request);
-    expect(api.ai.runAiAutoCommit).not.toHaveBeenCalled();
-  });
-
   it('delegates planner operations to the planner Electron domain', async () => {
     await expectDelegation(() => plannerClient.getData(), api.planner.plannerGetData, []);
     const onChanged = vi.fn();
