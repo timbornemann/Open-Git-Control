@@ -352,6 +352,7 @@ app
     assert.match(failure.gitError.output, /f{40}/);
     const results = [];
     results.push(await measure('single', '.staging-file-row .staging-btn[title="Stage"]', 1));
+    await require('./staged-ai-message-electron.cjs').verifyStagedAiMessage(parent.webContents, repo, until, clickButton, fill);
     await fill('.staging-search-input', 'file-1');
     await until(
       () =>
@@ -414,7 +415,7 @@ app
     fs.writeFileSync(reportPath, JSON.stringify(results, null, 2) + '\n');
     fs.writeFileSync(path.join(profile, 'verified'), 'yes');
     clearTimeout(timeout);
-    console.log('Native staging, Amend after checkout, editor navigation, branch recovery and backup settings checks passed.');
+    console.log('Native staging, staged AI messages, Amend after checkout, editor navigation, branch recovery and backup settings checks passed.');
     app.quit();
   })
   .catch(fail);

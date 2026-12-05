@@ -1,6 +1,7 @@
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setImmediate } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GitIntegrationLifecycle } from '../../git/__tests__/gitIntegrationLifecycle';
 import { withStagedMessageSnapshot } from '../stagedMessageSnapshot';
@@ -99,7 +100,7 @@ describe('read-only AI message snapshot', () => {
       const { notes, sections } = JSON.parse(user) as { notes?: string; sections: MessageSection[] };
       const summary = ['hint-tail', 'staged-tail'].filter((word) => sections.some((s) => s.text.includes(word))).join(' ') || 'earlier changes';
       if (notes !== undefined) return JSON.stringify({ title: summary, description: '' });
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await setImmediate();
       return JSON.stringify({ ids: sections.map((s) => s.id), summary });
     });
     const result = await withStagedMessageSnapshot(life.runner, repo, life.signal, (lines) =>
