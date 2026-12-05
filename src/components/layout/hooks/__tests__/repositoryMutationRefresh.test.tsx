@@ -7,6 +7,7 @@ import { useCommitGraphData } from '@/components/commit-graph/useCommitGraphData
 import { branchChangeClient } from '@/services/branchChangeClient';
 import { requestBranchChange } from '@/components/branch-change/branchChangeDialogState';
 import { gitClient } from '@/services/gitClient';
+import { transferClient } from '@/services/hostingClient';
 import { plannerClient } from '@/services/plannerClient';
 import { notifyRemoteSyncSuccess } from '@/data/remoteSyncEvents';
 import { freshRead, setActiveResourceRepository } from '@/data/clientCache';
@@ -43,6 +44,7 @@ describe('repository views after confirmed Git mutations', () => {
   const refreshWorkingTree = vi.fn().mockResolvedValue(undefined);
   const readPage = vi.fn<() => Promise<IpcResult<CommitLogPageDto>>>();
   const runCommand = vi.fn();
+  const remoteTransferRequest = vi.fn();
   const executeBranchChange = vi.fn();
   const page = (): IpcResult<CommitLogPageDto> => ({
     success: true,
@@ -117,6 +119,7 @@ describe('repository views after confirmed Git mutations', () => {
       return { success: true, data: { switched: true, restored: false, conflicts: [] } };
     });
     window.electronAPI = {
+      transfers: { remoteTransferRequest },
       planner: {
         plannerStartWork: vi.fn(async () => {
           branch = 'task/work';
@@ -218,6 +221,44 @@ describe('repository views after confirmed Git mutations', () => {
     });
     expect(host.querySelector('main')?.textContent).toContain('New commit: HEAD -> main');
     expect(readPage).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['executePush', 'retryPush'] as const)('moves the tracking branch and its symbolic HEAD on the first refresh after %s', async (operation) => {
+    let remoteTip = oldHash;
+    const tracking = ['origin/HEAD', 'origin/master'];
+    const raw = [newHash, oldHash]
+      .map((hash) => [hash, hash.slice(0, 7), 'Author', '', hash === newHash ? 'Local tip' : 'Base', hash === newHash ? oldHash : '', ''].join('\x1f') + '\x00')
+      .join('');
+    readPage.mockImplementation(async () => ({
+      success: true,
+      data: {
+        repoPath,
+        raw,
+        refs: {
+          [newHash]: ['HEAD -> main', ...(remoteTip === newHash ? tracking : [])],
+          [oldHash]: [...(remoteTip === oldHash ? tracking : []), 'origin/topic'],
+        },
+        hasMore: false,
+        stats: {},
+      },
+    }));
+    await act(async () => {
+      await gitClient.createCommit({ repoPath, title: 'Local tip', description: '' });
+    });
+    expect(graph.layout?.nodes[1].commit.refs).toEqual([...tracking, 'origin/topic']);
+    readPage.mockClear();
+    remoteTransferRequest.mockImplementationOnce(async () => {
+      remoteTip = newHash;
+      return { success: true, data: { state: 'success' } };
+    });
+    await act(async () => {
+      if (operation === 'executePush') await transferClient.request(operation, { repoPath, planId: 'plan' });
+      else await transferClient.request(operation, { repoPath, batchId: 'batch' });
+      refresh.triggerRefresh();
+    });
+    expect(graph.layout?.nodes[0].commit.refs).toEqual(['HEAD -> main', ...tracking]);
+    expect(graph.layout?.nodes[1].commit.refs).toEqual(['origin/topic']);
+    expect(readPage).toHaveBeenCalledOnce();
   });
 
   it('scrolls to the new commit without another log read when the UI callback arrives after the refreshed layout', async () => {

@@ -136,6 +136,10 @@ export function invalidateResources(domain: ResourceDomain, scope?: string, oper
     notifyGitHistoryRefresh(scope);
 }
 
+export function invalidateGitMutation(repoPath: string, method: string, args: unknown[] = []) {
+  invalidateResources('git', normalizeRepoPathKey(repoPath), undefined, (key) => gitMutationAffects(method, args, key));
+}
+
 function plannerWrite(name: string, args: unknown[], result: unknown) {
   const response = result as { data?: PlannerProject | PlannerItem | { project: PlannerProject } };
   const key = resourceKey('planner', 'getData');
@@ -215,7 +219,7 @@ export function cachedClient<T extends object>(domain: ResourceDomain, client: T
       const scope = domain === 'github' ? githubScope : domain === 'git' ? gitMutationScope(property, args, activeRepository) : activeRepository;
       return Promise.resolve(result).then((value: unknown) => {
         // Even a failed merge may have changed the index and working tree.
-        if (domain === 'git') invalidateResources(domain, scope, undefined, (key) => gitMutationAffects(property, args, key));
+        if (domain === 'git') invalidateGitMutation(scope, property, args);
         if (value === false || (value && typeof value === 'object' && 'success' in value && !value.success)) return value;
         if (property === 'setRepoPath') {
           if (selection === repositorySelection) setActiveResourceRepository(typeof value === 'string' ? value : String(args[0]));

@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hostingClient, HostingRequestError, transferClient } from '../hostingClient';
 import { queryClient } from '@/data/queryClient';
+import { gitHistoryVersion } from '@/data/gitHistoryRefresh';
+import { resourceKey, setActiveResourceRepository } from '@/data/clientCache';
 import { createLanguageTranslations } from '@/i18nCore';
 
 const hostingRequest = vi.fn();
@@ -168,6 +170,41 @@ describe('hosting client identity and lifecycle', () => {
     await expect(transferClient.request('fetch', { repoPath: '/repo', remote: 'forgejo' })).resolves.toEqual({ output: 'done' });
     expect(remoteTransferRequest).toHaveBeenCalledWith('fetch', { repoPath: '/repo', remote: 'forgejo' });
     await expect(transferClient.request('pull', { repoPath: '/repo', remote: 'forgejo', branch: 'main', mode: 'ff-only' })).rejects.toThrow('rejected');
+  });
+  it('refreshes only the original repository after a partially successful push completes in the background', async () => {
+    const repoPath = '/pushed';
+    const other = '/new-selection';
+    const version = gitHistoryVersion(repoPath);
+    const otherVersion = gitHistoryVersion(other);
+    let finish!: (value: unknown) => void;
+    remoteTransferRequest.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    setActiveResourceRepository(repoPath);
+    try {
+      const request = transferClient.request('executePush', { repoPath, planId: 'two-remotes' });
+      setActiveResourceRepository(other);
+      finish({ success: true, data: { state: 'partial' } });
+      await expect(request).resolves.toMatchObject({ state: 'partial' });
+      expect(gitHistoryVersion(repoPath)).toBe(version + 1);
+      expect(gitHistoryVersion(other)).toBe(otherVersion);
+    } finally {
+      setActiveResourceRepository(null);
+    }
+  });
+  it('refreshes history and tracking after a remote rename, keeping reads and push planning side-effect free', async () => {
+    const repoPath = '/renamed';
+    const keys = [resourceKey('git', 'getCommitLogPage', [{ repoPath }]), resourceKey('git', 'runGitCommandForRepo', [repoPath, 'branch', '-a'])];
+    for (const key of keys) queryClient.setQueryData(key, 'previous value');
+    remoteTransferRequest.mockResolvedValue({ success: true, data: {} });
+    await transferClient.request('getRemotes', { repoPath });
+    await transferClient.request('planPush', { repoPath, remoteNames: ['origin'] });
+    for (const key of keys) expect(queryClient.getQueryState(key)?.isInvalidated).toBe(false);
+    await transferClient.request('editRemote', { repoPath, mutation: { action: 'rename', name: 'origin', newName: 'upstream' } });
+    for (const key of keys) expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true);
   });
   it.each([
     ['feature_disabled', 'disabled'],

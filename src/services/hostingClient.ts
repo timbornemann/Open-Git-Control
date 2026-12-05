@@ -6,6 +6,7 @@ import { GitIpcError } from './gitIpcError';
 import type { HostingOperation, HostingOperations } from '@/shared/ipc/contracts/hosting';
 import type { RemoteTransferOperation, RemoteTransferOperations } from '@/types/remoteTransfers';
 import { queryClient } from '@/data/queryClient';
+import { invalidateGitMutation } from '@/data/clientCache';
 
 const reads = new Set<HostingOperation>([
   'capabilities',
@@ -113,9 +114,22 @@ export const hostingClient = {
     return result;
   },
 };
+// Fetch and pull publish successful syncs separately. Other writes invalidate
+// their request's repository even if the user has since selected another one.
+const transferMutations: Partial<Record<RemoteTransferOperation, string>> = {
+  executePush: 'push',
+  retryPush: 'push',
+  preparePullRecovery: 'fetch',
+  editRemote: 'remote',
+  setUpstream: 'branch',
+};
+
 export const transferClient = {
   async request<K extends RemoteTransferOperation>(operation: K, input: RemoteTransferOperations[K]['input']): Promise<RemoteTransferOperations[K]['output']> {
     const result = await requireElectronApi().transfers.remoteTransferRequest(operation, input);
+    // A partial push or conflicted pull can change local refs even on failure.
+    const mutation = transferMutations[operation] ?? (!result.success && operation === 'pull' ? 'pull' : undefined);
+    if (mutation) invalidateGitMutation(input.repoPath, mutation);
     if (!result.success) throw new GitIpcError(result);
     return result.data;
   },

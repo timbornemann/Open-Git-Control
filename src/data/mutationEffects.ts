@@ -73,10 +73,10 @@ export function gitMutationAffects(method: string, args: unknown[], key: readonl
   if (/WorkingDirectory|RepoFile|RepositoryFile|IgnoreRule/.test(command) || ['clean', 'rm', 'restore'].includes(command)) {
     return workingTree.has(operation) || treeCommands.has(cachedCommand);
   }
-  if (command === 'branch' || command === 'tag') return history.has(operation) || historyCommands.has(cachedCommand) || cachedCommand === 'status';
-  if (['fetch', 'gitFetch', 'push', 'gitPush'].includes(command))
+  if (command === 'remote' && (operation === 'getRepoOriginUrl' || cachedCommand === 'remote' || cachedCommand === 'config')) return true;
+  if (['refsChanged', 'branch', 'tag', 'remote', 'fetch', 'gitFetch', 'push', 'gitPush'].includes(command))
     return history.has(operation) || historyCommands.has(cachedCommand) || cachedCommand === 'status';
-  if (command === 'remote' || command === 'config')
+  if (command === 'config')
     return operation === 'getRepoOriginUrl' || cachedCommand === 'remote' || cachedCommand === 'config' || historyCommands.has(cachedCommand);
   // Checkout, commit, merge, reset, rebase and stash can affect both trees and history.
   return (
