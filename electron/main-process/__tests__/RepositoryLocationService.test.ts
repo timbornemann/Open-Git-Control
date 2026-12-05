@@ -68,8 +68,10 @@ describe('saved repository relocation with real Git', () => {
     const storedText = fs.readFileSync(path.join(state.directory, 'repos.json'), 'utf8');
     const run = vi.fn(async () => '');
     const location = new RepositoryLocationService({ run });
+    const invalidateCaches = vi.fn(async () => {});
 
-    await expect(location.canonicalize(saved, kind === 'unchanged' ? saved : oldPath + path.sep)).resolves.toEqual(before);
+    await expect(location.canonicalize(saved, kind === 'unchanged' ? saved : oldPath + path.sep, invalidateCaches)).resolves.toEqual(before);
+    expect(invalidateCaches).not.toHaveBeenCalled();
     expect(run).not.toHaveBeenCalled();
     expect(fs.readFileSync(path.join(state.directory, 'repos.json'), 'utf8')).toBe(storedText);
     await expect(location.recheck(saved, vi.fn())).rejects.toThrow('ENOENT');
@@ -82,7 +84,9 @@ describe('saved repository relocation with real Git', () => {
     new RemotePreferencesStore().write(nested, { fetchRemote: 'origin' });
     const approvals = { version: 1, repositories: { [repositoryPathKey(nested)]: ['keep-at-old-path'] } };
     json(path.join(state.directory, 'run-approvals.json'), approvals);
-    const result = await service.canonicalize(nested, oldPath);
+    const invalidateCaches = vi.fn(async () => {});
+    const result = await service.canonicalize(nested, oldPath, invalidateCaches);
+    expect(invalidateCaches).toHaveBeenCalledWith(nested);
     expect(result.repos).toEqual([{ path: oldPath, pinned: true, createdAt: 17, lastOpened: 23 }]);
     expect(result.activeRepo).toBe(oldPath);
     expect(new RemotePreferencesStore().read(oldPath)).toMatchObject({ fetchRemote: 'origin' });
@@ -91,7 +95,9 @@ describe('saved repository relocation with real Git', () => {
     const other = path.join(fixture, 'other');
     fs.mkdirSync(other);
     git(other, 'init');
-    await expect(service.canonicalize(oldPath, other)).rejects.toThrow('same Git');
+    await expect(service.canonicalize(nested, oldPath, invalidateCaches)).resolves.toEqual(result);
+    await expect(service.canonicalize(oldPath, other, invalidateCaches)).rejects.toThrow('same Git');
+    expect(invalidateCaches).toHaveBeenCalledTimes(1);
   });
   it('preserves metadata, remote accounts/profiles, local planning IDs, run settings, icons and pending publication records', async () => {
     json(path.join(state.directory, 'repository-ui-state.json'), {

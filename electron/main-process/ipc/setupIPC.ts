@@ -95,11 +95,10 @@ export function setupIPC({
     updaterManager,
     userNotesManager,
     githubService,
-    canonicalize: async (operation) => {
-      const data = await locationService.canonicalize(operation.path, operation.canonicalPath);
-      await maintenance.service.repositoryRelocated(operation.path).catch((error) => console.warn('[storage-maintenance] Alias cache invalidation:', error));
-      return data;
-    },
+    canonicalize: (operation) =>
+      locationService.canonicalize(operation.path, operation.canonicalPath, (previousPath) =>
+        maintenance.service.repositoryRelocated(previousPath).catch((error) => console.warn('[storage-maintenance] Alias cache invalidation:', error)),
+      ),
   });
   const iconService = registerRepositoryIconHandlers();
   registerGitIdentityHandlers(gitService);

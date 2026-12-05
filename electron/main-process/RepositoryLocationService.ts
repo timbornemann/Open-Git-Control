@@ -80,7 +80,7 @@ export class RepositoryLocationService {
     return root;
   }
 
-  async canonicalize(repoPath: string, canonicalPath: string): Promise<StoredData> {
+  async canonicalize(repoPath: string, canonicalPath: string, onRelocated?: (previousPath: string) => Promise<void>): Promise<StoredData> {
     const initial = readStoreData();
     if (
       !initial.repos.some((entry) => repositoryPathKey(entry.path) === repositoryPathKey(repoPath)) &&
@@ -113,6 +113,7 @@ export class RepositoryLocationService {
     publishRepositoryLocationMetadata(prepareRepositoryLocationMetadata(this.directory(), saved, target, next));
     notifyRepoStoreChanged();
     relocateKnownPlannerRepository(saved, target);
+    await onRelocated?.(saved);
     return readStoreData();
   }
 }
