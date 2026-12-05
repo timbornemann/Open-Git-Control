@@ -1,17 +1,30 @@
 import { createHash } from 'node:crypto';
+import { realpath } from 'node:fs/promises';
+import * as path from 'node:path';
 import { analyticsFilterKey, type AnalyticsFilters, type RepositoryAnalyticsSnapshot } from '../../src/shared/ipc/repositoryAnalytics';
 import { repositoryPathKey } from '../main-process/activeRepositoryAuthorization';
 
 export const analyticsSnapshotFileName = (filters: AnalyticsFilters): string =>
   `snapshot-${createHash('sha256').update(analyticsFilterKey(filters)).digest('hex')}.json`;
 
-export function isAnalyticsSnapshot(value: unknown, repoPath?: string): value is RepositoryAnalyticsSnapshot {
+export const analyticsRepositoryHash = (physicalPath: string): string => createHash('sha256').update(repositoryPathKey(physicalPath)).digest('hex');
+
+export async function matchesAnalyticsRepositoryHash(repoPath: string, hash: string): Promise<boolean> {
+  if (!path.isAbsolute(repoPath)) return false;
+  try {
+    return analyticsRepositoryHash(await realpath(repoPath)) === hash;
+  } catch (error) {
+    // A removed repository can still own its cache under its recorded physical path.
+    return (error as NodeJS.ErrnoException).code === 'ENOENT' && analyticsRepositoryHash(repoPath) === hash;
+  }
+}
+
+export function isAnalyticsSnapshot(value: unknown): value is RepositoryAnalyticsSnapshot {
   if (!value || typeof value !== 'object' || 'version' in value) return false;
   const snapshot = value as RepositoryAnalyticsSnapshot;
   return Boolean(
     typeof snapshot.id === 'string' &&
     typeof snapshot.repoPath === 'string' &&
-    (repoPath === undefined || repositoryPathKey(snapshot.repoPath) === repositoryPathKey(repoPath)) &&
     snapshot.filters &&
     typeof snapshot.filters === 'object' &&
     !Array.isArray(snapshot.filters) &&
