@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, ArrowRight } from 'lucide-react';
-import { useI18n } from '@/i18n';
+import { BookOpen, ArrowRight, Languages } from 'lucide-react';
+import { useI18n, useLanguageTranslations, type AppLanguage } from '@/i18n';
+import { AppLanguageSelect } from '@/components/ui/AppLanguageSelect';
+import type { SettingsStateContract } from '@/app/state/contracts';
 import { getElectronApi } from '@/services/electronApi';
 import { launchTutorial, tutorialAvailable, tutorialProgress } from '@/tutorial/entryApi';
 import './tutorialEntry.css';
@@ -27,14 +29,34 @@ export function useTutorialWelcome() {
   return { visible, pending, dismiss: () => setVisible(false) };
 }
 
-export function TutorialWelcome({ onClose }: { onClose: () => void }) {
-  const { t } = useI18n();
+export function TutorialWelcome({ onClose, onUpdateSettings }: { onClose: () => void } & Pick<SettingsStateContract, 'onUpdateSettings'>) {
+  const { language } = useI18n();
+  const [savingLanguage, setSavingLanguage] = useState<AppLanguage | null>(null);
+  const displayLanguage = savingLanguage ?? language;
+  const { t } = useLanguageTranslations(displayLanguage);
   const root = useRef<HTMLDivElement>(null);
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [failedAction, setFailedAction] = useState<'language' | 'tutorial' | null>(null);
+  const [starting, setStarting] = useState(false);
+  const busy = starting || savingLanguage !== null;
+  const changeLanguage = async (next: AppLanguage) => {
+    if (busy || next === language) return;
+    setFailedAction(null);
+    setSavingLanguage(next);
+    try {
+      if (!(await onUpdateSettings({ language: next })).success) setFailedAction('language');
+    } catch {
+      setFailedAction('language');
+    } finally {
+      setSavingLanguage(null);
+    }
+  };
+  useEffect(() => {
+    if (busy) root.current?.focus();
+    else if (document.activeElement === root.current) root.current?.querySelector('select')?.focus();
+  }, [busy]);
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    root.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    root.current?.querySelector('select')?.focus();
     // Record only after the welcome actually mounted, including when the app
     // closes without choosing either option. StrictMode retries are idempotent.
     void getElectronApi()
@@ -46,13 +68,13 @@ export function TutorialWelcome({ onClose }: { onClose: () => void }) {
     <div
       className="tutorial-welcome-backdrop"
       onKeyDown={(event) => {
-        if (event.key === 'Escape') onClose();
+        if (event.key === 'Escape' && !busy) onClose();
         if (event.key === 'Tab') {
-          const buttons = [...(root.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') || [])];
-          if (!buttons.length) return;
-          const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+          const controls = [...(root.current?.querySelectorAll<HTMLElement>('select:not(:disabled), button:not(:disabled)') || [])];
           event.preventDefault();
-          buttons[(index + (event.shiftKey ? buttons.length - 1 : 1)) % buttons.length]?.focus();
+          if (!controls.length) return;
+          const index = controls.indexOf(document.activeElement as HTMLElement);
+          controls[(index + (event.shiftKey ? controls.length - 1 : 1)) % controls.length]?.focus();
         }
       }}
     >
@@ -60,20 +82,32 @@ export function TutorialWelcome({ onClose }: { onClose: () => void }) {
         ref={root}
         className="tutorial-welcome"
         role="dialog"
+        lang={displayLanguage}
+        tabIndex={-1}
+        aria-busy={busy}
         aria-modal="true"
         aria-labelledby="tutorial-welcome-title"
         aria-describedby="tutorial-welcome-description"
       >
-        <div className="tutorial-welcome-icon">
-          <BookOpen size={32} aria-hidden="true" />
+        <div className="tutorial-welcome-header">
+          <div className="tutorial-welcome-icon">
+            <BookOpen size={32} aria-hidden="true" />
+          </div>
+          <label className="tutorial-welcome-language">
+            <span>
+              <Languages size={16} aria-hidden="true" />
+              {t('generated.components.layout.settingsmaincontent.language_738d5882')}
+            </span>
+            <AppLanguageSelect className="ui-field ui-field--md" value={displayLanguage} onChange={changeLanguage} disabled={busy} />
+          </label>
         </div>
         <p className="tutorial-eyebrow">Open-Git-Control</p>
         <h1 id="tutorial-welcome-title">{t('ui.tutorialWelcome.yourProjectYourNextStep')}</h1>
         <p id="tutorial-welcome-description">{t('ui.tutorialWelcome.startWithAnOverviewOfEveryArea')}</p>
         <p className="tutorial-entry-muted">{t('ui.tutorialWelcome.withSampleDataAndNoSignIn')}</p>
-        {error && (
+        {failedAction && (
           <p role="alert" className="tutorial-entry-error">
-            {error}
+            {failedAction === 'language' ? t('ui.tutorialWelcome.languageSaveFailed') : t('ui.tutorialWelcome.theIntroductionCouldNotBeOpenedPlease')}
           </p>
         )}
         <div className="tutorial-entry-actions">
@@ -82,18 +116,18 @@ export function TutorialWelcome({ onClose }: { onClose: () => void }) {
             className="tutorial-button primary"
             disabled={busy}
             onClick={() => {
-              setBusy(true);
-              setError('');
+              setStarting(true);
+              setFailedAction(null);
               void launchTutorial({ chapterId: 'basics' })
                 .then(onClose)
-                .catch(() => setError(t('ui.tutorialWelcome.theIntroductionCouldNotBeOpenedPlease')))
-                .finally(() => setBusy(false));
+                .catch(() => setFailedAction('tutorial'))
+                .finally(() => setStarting(false));
             }}
           >
             {t('ui.tutorialWelcome.startIntroduction')}
             <ArrowRight size={16} aria-hidden="true" />
           </button>
-          <button type="button" className="tutorial-button" onClick={onClose}>
+          <button type="button" className="tutorial-button" disabled={busy} onClick={onClose}>
             {t('ui.tutorialWelcome.skip')}
           </button>
         </div>

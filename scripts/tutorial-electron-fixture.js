@@ -26,12 +26,15 @@ const workspace = (() => {
   }
 })();
 const registryStartup = isolation?.createRegistryStartupBarrier(fs.realpathSync.native(workspace.directory));
+const initialSettings = fresh ? Promise.withResolvers() : null;
+const systemLanguage = language === 'de' ? 'de-CH' : 'en-GB';
 if (fresh) {
+  app.getPreferredSystemLanguages = () => [systemLanguage];
   const { TutorialProgressStore } = require(path.join(root, 'dist-electron/electron/main-process/tutorialProgress.js'));
   assert.equal(new TutorialProgressStore(profile).snapshot().welcomeSeen, false, 'A genuinely fresh Electron profile is eligible for the welcome.');
 }
 const settings = JSON.stringify({
-  language,
+  language: fresh ? undefined : language,
   autoUpdateEnabled: false,
   autoUpdateCheckEnabled: false,
   userNotesCheckEnabled: false,
@@ -52,6 +55,7 @@ ipcMain.handle = (channel, listener) =>
     if (tutorial && event.sender.id === tutorial.id && !channel.startsWith('tutorial:')) regularIpcFromTutorial++;
     if (channel === 'tutorial:complete') chapterCompletions++;
     const result = listener(event, ...args);
+    if (initialSettings && (channel === 'settings:get' || channel === 'app:bootstrap')) return initialSettings.promise.then(() => result);
     if (registryStartup && channel === 'repos:mutate')
       return Promise.resolve(result).then((response) => {
         if (event.sender.id === parent?.webContents.id) registryStartup.observe(args[0], response);
@@ -255,6 +259,9 @@ async function launch(request) {
   console.log('Tutorial checkpoint:', request.chapterId, request.stepId);
   const result = await parent.webContents.executeJavaScript('window.electronAPI.app.startTutorial(' + JSON.stringify(request) + ')');
   assert.equal(result.success, true, result.error);
+  await checkTutorialRenderer(request);
+}
+async function checkTutorialRenderer(request) {
   for (let attempt = 0; attempt < 100; attempt++) {
     tutorial = webContents.getAllWebContents().find((contents) => contents.id !== parent.webContents.id && contents.getURL().includes('tutorial.html'));
     if (tutorial) break;
@@ -282,14 +289,47 @@ app
     while (!parent) await new Promise((resolve) => setTimeout(resolve, 30));
     await waitFor(parent.webContents, 'window.electronAPI?.app?.startTutorial && document.querySelector(".activity-bar")');
     if (fresh) {
+      // The progress IPC can complete first. Present the welcome only after its language is known.
+      assert.equal((await parent.webContents.executeJavaScript('window.electronAPI.app.getTutorialProgress()')).welcomeSeen, false);
+      await parent.webContents.executeJavaScript('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+      assert.equal(await parent.webContents.executeJavaScript('Boolean(document.querySelector(".tutorial-welcome"))'), false);
+      initialSettings.resolve();
       await waitFor(parent.webContents, 'document.querySelector(".tutorial-welcome")');
-      await parent.webContents.executeJavaScript('document.querySelector(".tutorial-welcome .tutorial-entry-actions button:last-child").click()');
+      const selected = language === 'de' ? 'en' : 'de';
+      const { resolveSystemLanguage } = require(path.join(root, 'dist-electron/src/shared/preferredLanguage.js'));
+      assert.equal(
+        await parent.webContents.executeJavaScript('document.querySelector(".tutorial-welcome select").value'),
+        resolveSystemLanguage([systemLanguage]),
+      );
+      await parent.webContents.executeJavaScript(`(() => {
+        const select = document.querySelector('.tutorial-welcome select');
+        select.value = ${JSON.stringify(selected)};
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      })()`);
+      await waitFor(
+        parent.webContents,
+        `document.documentElement.lang === ${JSON.stringify(selected)} && !document.querySelector('.tutorial-welcome .primary').disabled`,
+      );
+      assert.equal(JSON.parse(fs.readFileSync(path.join(profile, 'settings.json'), 'utf8')).language, selected);
+      if (language === 'de') {
+        await parent.webContents.executeJavaScript('document.querySelector(".tutorial-welcome .primary").click()');
+        await checkTutorialRenderer({ chapterId: 'basics' });
+        assert.equal(await tutorial.executeJavaScript('document.documentElement.lang'), selected);
+        assert.equal(await tutorial.executeJavaScript('window.tutorialHost.getContext().then(context => context.language)'), selected);
+        await close();
+      } else {
+        await parent.webContents.executeJavaScript('document.querySelector(".tutorial-welcome .tutorial-entry-actions button:last-child").click()');
+      }
       await waitFor(parent.webContents, '!document.querySelector(".tutorial-welcome")');
+      const reloaded = new Promise((resolve) => parent.webContents.once('did-finish-load', resolve));
+      parent.webContents.reload();
+      await reloaded;
+      await waitFor(parent.webContents, `document.querySelector('.activity-bar') && document.documentElement.lang === ${JSON.stringify(selected)}`);
       assert.equal((await parent.webContents.executeJavaScript('window.electronAPI.app.getTutorialProgress()')).welcomeSeen, true);
       verified = true;
       fs.writeFileSync(path.join(profile, 'tutorial-verified'), 'yes');
       clearTimeout(timeout);
-      console.log('Native fresh-profile welcome and skip checks passed.');
+      console.log('Native fresh-profile system language, language selection and reload checks passed.');
       app.quit();
       return;
     }

@@ -32,7 +32,7 @@ export const useSettingsState = ({ setGitActionToast }: UseSettingsStateParams) 
       try {
         const next = await appClient.setSettings(partial);
         setSettings(next);
-        setGitActionToast({ msg: t('generated.components.layout.useappstate.settings_saved_d81d1258'), isError: false });
+        setGitActionToast({ msg: translateFromCatalog(next.language, 'generated.components.layout.useappstate.settings_saved_d81d1258'), isError: false });
         return { success: true, settings: next };
       } catch (e: any) {
         const error = e?.message || t('generated.components.layout.useappstate.could_not_save_settings_bc762a3b');
@@ -74,6 +74,7 @@ export const useSettingsState = ({ setGitActionToast }: UseSettingsStateParams) 
 
   return {
     settings,
+    settingsReady: cached.data !== undefined || cached.isError || !appClient.isAvailable(),
     handleUpdateSettings,
     updateSettingsWithResult,
     t,

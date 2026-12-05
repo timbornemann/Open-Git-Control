@@ -2513,6 +2513,7 @@
     "removeFromList": "Aus Liste entfernen"
   },
   "tutorialWelcome": {
+    "languageSaveFailed": "Die Sprache konnte nicht gespeichert werden. Bitte wähle sie erneut aus.",
     "yourProjectYourNextStep": "Dein Projekt. Dein nächster Schritt.",
     "startWithAnOverviewOfEveryArea": "Starte mit einer Übersicht durch alle Bereiche der linken Navigation. Danach entscheidest du, ob du mit ausführlichen Übungen weiterlernen oder direkt zur App wechseln möchtest.",
     "withSampleDataAndNoSignIn": "Mit Beispieldaten, ohne Anmeldung. Deine eigenen Projekte bleiben unberührt. Alle Kapitel findest du später unter Einstellungen → Einführung & Hilfe.",

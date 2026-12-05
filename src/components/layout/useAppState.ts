@@ -58,7 +58,7 @@ export const useAppState = () => {
     executeInputDialog,
   } = useDialogControllers();
 
-  const { settings, handleUpdateSettings, updateSettingsWithResult, t } = useSettingsState({ setGitActionToast });
+  const { settings, settingsReady, handleUpdateSettings, updateSettingsWithResult, t } = useSettingsState({ setGitActionToast });
 
   const {
     selectedCommit,
@@ -377,6 +377,7 @@ export const useAppState = () => {
 
     settings,
     handleUpdateSettings,
+    settingsReady,
     updateSettingsWithResult,
     plannerRefreshSignal,
     jobs,

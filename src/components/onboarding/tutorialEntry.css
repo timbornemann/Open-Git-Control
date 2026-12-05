@@ -20,6 +20,22 @@
   color: var(--text-primary);
   box-shadow: 0 24px 100px #0006;
 }
+.tutorial-welcome-header,
+.tutorial-welcome-language span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tutorial-welcome-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.tutorial-welcome-language {
+  display: grid;
+  gap: 4px;
+  max-width: 100%;
+  font-size: 13px;
+}
 .tutorial-welcome-icon {
   display: grid;
   place-items: center;

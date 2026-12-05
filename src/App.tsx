@@ -152,7 +152,7 @@ const App: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
       <AppStateSlicesProvider value={appStateSlices}>
         <NotificationProvider value={state.notifications}>
           <SystemToolsRuntime suspendAutomaticPrompt={welcome.pending || welcome.visible} />
-          {welcome.visible && <TutorialWelcome onClose={welcome.dismiss} />}
+          {welcome.visible && state.settingsReady && <TutorialWelcome onClose={welcome.dismiss} onUpdateSettings={state.updateSettingsWithResult} />}
           <FeedbackReportProvider>
             <ProjectPlannerProvider
               activeRepo={state.activeRepo}

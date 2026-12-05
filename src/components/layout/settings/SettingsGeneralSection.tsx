@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/Button';
 import { RotateCcw } from 'lucide-react';
 import type { AppSettingsDto } from '@/types/appDtos';
 import { useI18n } from '@/i18n';
-import { APP_LANGUAGES, languageMetadata, normalizeAppLanguage } from '@/shared/languages';
+import { AppLanguageSelect } from '@/components/ui/AppLanguageSelect';
 import { THEME_OPTIONS } from '../settingsShared';
 import { GitIdentitySettings } from '@/components/git-identity/GitIdentitySettings';
 import { inputClass, SettingsField, SettingsSection, SettingsSwitch, type SettingsSectionProps } from './SettingsSectionPrimitives';
@@ -30,17 +30,7 @@ const LanguageField = ({ settings, onUpdateSettings, variant }: SettingsSectionP
   const { t } = useI18n();
   return (
     <SettingsField variant={variant} label={t('generated.components.layout.settingsmaincontent.language_738d5882')}>
-      <select
-        className={inputClass(variant)}
-        value={settings.language}
-        onChange={(event) => void onUpdateSettings({ language: normalizeAppLanguage(event.target.value) })}
-      >
-        {APP_LANGUAGES.map((language) => (
-          <option key={language} value={language}>
-            {languageMetadata[language].name}
-          </option>
-        ))}
-      </select>
+      <AppLanguageSelect className={inputClass(variant)} value={settings.language} onChange={(language) => void onUpdateSettings({ language })} />
     </SettingsField>
   );
 };

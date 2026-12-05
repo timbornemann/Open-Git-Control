@@ -198,6 +198,6 @@ jobs:
       # Every runner has its own desktop. Keep native input serial within it.
       - name: Run German tutorial shard
         run: npm run test:tutorial:electron -- --language=de --shard=${{ matrix.shard }}/6
-      - name: Run English history search, branch cleanup and recovery tutorials
+      - name: Run English welcome, history search, branch cleanup and recovery tutorials
         if: matrix.shard == 6
-        run: npm run test:tutorial:electron -- --language=en '--groups=history-search,branches-cleanup,recovery'
+        run: npm run test:tutorial:electron -- --language=en '--groups=welcome,history-search,branches-cleanup,recovery'

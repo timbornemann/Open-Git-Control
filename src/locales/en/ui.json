@@ -2513,6 +2513,7 @@
     "removeFromList": "Remove from list"
   },
   "tutorialWelcome": {
+    "languageSaveFailed": "The language could not be saved. Please select it again.",
     "yourProjectYourNextStep": "Your project. Your next step.",
     "startWithAnOverviewOfEveryArea": "Start with an overview of every area in the activity bar. Afterwards, choose detailed practice lessons or return straight to the app.",
     "withSampleDataAndNoSignIn": "With sample data and no sign-in. Your own projects stay safe. Find every chapter later in Settings → Introduction & help.",
