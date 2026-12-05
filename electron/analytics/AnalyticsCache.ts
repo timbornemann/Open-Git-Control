@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
-import { promisify } from 'node:util';
+import { realpath } from 'node:fs/promises';
 import { setImmediate } from 'node:timers/promises';
 import { streamJsonlLines } from '../main-process/boundedJsonl';
 import {
@@ -19,17 +19,18 @@ import { appendOwnedCacheFile } from '../main-process/appendOwnedCacheFile';
 import { canPersistAnalytics } from './analyticsDiskBudget';
 import { STORAGE_BUDGETS } from '../../src/shared/ipc/storageMaintenance';
 import { cacheFileIdentityAsync } from '../main-process/cacheFileIdentity';
-import { analyticsSnapshotFileName, isAnalyticsSnapshot } from './analyticsSnapshotFormat';
+import { analyticsRepositoryHash, analyticsSnapshotFileName, isAnalyticsSnapshot, matchesAnalyticsRepositoryHash } from './analyticsSnapshotFormat';
 import { serializeAnalyticsCacheWrite } from './analyticsCacheWrites';
 
-const nativeRealpath = promisify(fs.realpath.native);
 const snapshotForPhysicalPath = (root: string, physical: string, filters: AnalyticsFilters) =>
-  path.join(root, 'v1', digest(process.platform === 'win32' ? physical.toLowerCase() : physical), analyticsSnapshotFileName(filters));
+  path.join(root, 'v1', analyticsRepositoryHash(physical), analyticsSnapshotFileName(filters));
 
 async function readMatchingSnapshot(root: string, file: string, repoPath: string, filters: AnalyticsFilters) {
   const value = await readStorageJsonAsync(root, file, 8 * 1024 * 1024);
-  if (!isAnalyticsSnapshot(value, repoPath) || analyticsFilterKey(value.filters) !== analyticsFilterKey(filters)) return null;
-  return value.repoPath === repoPath ? value : { ...value, repoPath };
+  if (!isAnalyticsSnapshot(value) || analyticsFilterKey(value.filters) !== analyticsFilterKey(filters)) return null;
+  if (value.repoPath === repoPath) return value;
+  if (!(await matchesAnalyticsRepositoryHash(value.repoPath, path.basename(path.dirname(file))))) return null;
+  return { ...value, repoPath };
 }
 
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -76,10 +77,10 @@ export class AnalyticsCache {
     physicalRepoPath?: string,
   ) {
     const physical = physicalRepoPath ?? fs.realpathSync.native(repoPath);
-    this.directory = path.join(root, 'v1', digest(process.platform === 'win32' ? physical.toLowerCase() : physical), digest(context));
+    this.directory = path.join(root, 'v1', analyticsRepositoryHash(physical), digest(context));
   }
   static async create(root: string, repoPath: string, context: string): Promise<AnalyticsCache> {
-    return new AnalyticsCache(root, repoPath, context, await nativeRealpath(repoPath));
+    return new AnalyticsCache(root, repoPath, context, await realpath(repoPath));
   }
   static snapshotPath(root: string, repoPath: string, filters = DEFAULT_ANALYTICS_FILTERS): string {
     const physical = fs.realpathSync.native(repoPath);
@@ -87,7 +88,7 @@ export class AnalyticsCache {
   }
   static async readSnapshot(root: string, repoPath: string, filters = DEFAULT_ANALYTICS_FILTERS): Promise<RepositoryAnalyticsSnapshot | null> {
     try {
-      const current = snapshotForPhysicalPath(root, await nativeRealpath(repoPath), filters);
+      const current = snapshotForPhysicalPath(root, await realpath(repoPath), filters);
       // Older versions kept one report for the entire repository.
       for (const file of [current, path.join(path.dirname(current), 'snapshot.json')]) {
         const snapshot = await readMatchingSnapshot(root, file, repoPath, filters).catch(() => null);
@@ -216,7 +217,7 @@ export class AnalyticsCache {
   async saveSnapshot(root: string, snapshot: RepositoryAnalyticsSnapshot): Promise<void> {
     if (!isAnalyticsSnapshot(snapshot)) return;
     await this.flush();
-    const file = snapshotForPhysicalPath(root, await nativeRealpath(snapshot.repoPath), snapshot.filters);
+    const file = snapshotForPhysicalPath(root, await realpath(snapshot.repoPath), snapshot.filters);
     this.data.snapshot = snapshot;
     const raw = JSON.stringify(snapshot);
     await this.enqueue(async () => {

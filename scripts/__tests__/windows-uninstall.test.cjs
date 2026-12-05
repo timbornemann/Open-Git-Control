@@ -121,6 +121,9 @@ test('removes settings, credentials, caches, updater, recovery and owned inactiv
       "$link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $programs 'Open-Git-Control Recovery.lnk'))",
       "$link.TargetPath = Join-Path $roaming 'Open-Git-Control-Recovery/" + bin + "'",
       '$link.Save()',
+      // Hosted Windows runners can pass a short TEMP path while the shell stores the long target.
+      '$shortRoot = (New-Object -ComObject Scripting.FileSystemObject).GetFolder($env:OGC_TEST_ROOT).ShortPath',
+      "$roaming = Join-Path $shortRoot 'roaming'",
       'Remove-OgcUserData $roaming $local $tempRoot',
       'Remove-OgcUserData $roaming $local $tempRoot',
     ].join('\n'),
@@ -128,6 +131,26 @@ test('removes settings, credentials, caches, updater, recovery and owned inactiv
   for (const name of [profile, recovery, updater, temp, shortcut, ...known]) assert.equal(f.exists(name), false, name);
   assert.ok(f.exists(shortcut + '.placeholder'));
 });
+
+for (const owner of ['roaming', 'other-profile']) {
+  test('checks the owner of a recovery shortcut with a short target path in ' + owner, windows, (t) => {
+    const f = fixture(t);
+    const target = owner + '/Open-Git-Control-Recovery/bin/3.3.2/' + 'a'.repeat(32) + '/Open-Git-Control-Recovery.exe';
+    const shortcut = 'roaming/Microsoft/Windows/Start Menu/Programs/Open-Git-Control Recovery.lnk';
+    f.put(target);
+    f.put(shortcut + '.placeholder');
+    f.run(
+      [
+        `$link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:OGC_TEST_ROOT '${shortcut}'))`,
+        `$link.TargetPath = (New-Object -ComObject Scripting.FileSystemObject).GetFile((Join-Path $env:OGC_TEST_ROOT '${target}')).ShortPath`,
+        '$link.Save()',
+        'Remove-OgcUserData $roaming $local $tempRoot',
+      ].join('\n'),
+    );
+    assert.equal(f.exists(shortcut), owner !== 'roaming');
+    assert.equal(f.exists(target), owner !== 'roaming');
+  });
+}
 
 test('preserves actual Git repositories, worktrees, bare repos, backups, junctions and unowned data', windows, (t) => {
   const f = fixture(t);

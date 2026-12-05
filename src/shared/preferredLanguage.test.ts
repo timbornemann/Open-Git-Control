@@ -5,6 +5,8 @@ describe('system language selection', () => {
   it('uses the first supported preference, including regional, POSIX and Unicode locale forms', () => {
     const available = ['de', 'en'];
     expect(matchPreferredLanguage(['C', 'und', 'unknown!', 'de_AT.UTF-8', 'en-GB'], available)).toBe('de');
+    expect(matchPreferredLanguage(['und-Latn-US', 'de-DE'], available)).toBe('de');
+    expect(matchPreferredLanguage(['und', 'und-CH'], available)).toBeUndefined();
     expect(matchPreferredLanguage(['fr-CA', 'de-CH-u-co-phonebk'], available)).toBe('de');
     expect(matchPreferredLanguage(['EN-gb', 'de'], available)).toBe('en');
     expect(resolveSystemLanguage(['zxx'])).toBe('en');

@@ -51,14 +51,27 @@ describe('analytics cache recovery and source validity', () => {
     await cache.saveSnapshot(cacheRoot, { ...saved, complete: false, sections: ['history'] });
     expect(fs.existsSync(file)).toBe(false);
     expect(await AnalyticsCache.readSnapshot(cacheRoot, f.repo)).toMatchObject({ repoPath: f.repo, id: saved.id, complete: true });
-    await cache.saveSnapshot(cacheRoot, saved);
+    const alias = path.join(f.root, 'repo-alias');
+    fs.symlinkSync(f.repo, alias, process.platform === 'win32' ? 'junction' : 'dir');
+    await cache.saveSnapshot(cacheRoot, { ...saved, repoPath: alias, id: 'saved-via-alias' });
     const wrongFile = AnalyticsCache.snapshotPath(cacheRoot, f.repo, otherFilters);
     fs.copyFileSync(file, wrongFile);
     const entries = (await inventoryStorage(root, [])).filter((entry) => entry.category === 'analytics');
     expect(entries.map((entry) => entry.file).sort()).toEqual([legacy, file, wrongFile].sort());
     for (const entry of entries) expect(await recognizedCache(root, entry)).toBe(entry.file !== wrongFile);
+    expect(await AnalyticsCache.readSnapshot(cacheRoot, f.repo)).toMatchObject({ repoPath: f.repo, id: 'saved-via-alias' });
     await cache.saveSnapshot(cacheRoot, { ...saved, filters: otherFilters });
     expect(JSON.parse(fs.readFileSync(wrongFile, 'utf8')).filters).toEqual(saved.filters);
+    const foreign = path.join(f.root, 'other-repo');
+    fs.mkdirSync(foreign);
+    fs.writeFileSync(file, JSON.stringify({ ...saved, repoPath: foreign }));
+    expect(
+      await recognizedCache(
+        root,
+        entries.find((entry) => entry.file === file)!,
+      ),
+    ).toBe(false);
+    expect(await AnalyticsCache.readSnapshot(cacheRoot, f.repo)).toMatchObject({ id: saved.id });
   }, 90000);
   it('continues full calculations with a saturated cache and does not persist additional results', async () => {
     const f = await fixture();
