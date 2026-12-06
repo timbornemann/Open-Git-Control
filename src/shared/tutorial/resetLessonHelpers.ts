@@ -16,6 +16,7 @@ export const resetGuardDialog = (mode: ResetMode) =>
 export const resetGuardConfirm = (mode: ResetMode) => resetGuardDialog(mode) + ' [data-dialog-action="confirm"]';
 export const resetGuardCancel = (mode: ResetMode) => resetGuardDialog(mode) + ' [data-dialog-action="cancel"]';
 export const resetNote = lessonText('resetLessonHelpers', 'resetNote');
+const changedPaths = ['README.md', 'src/app.ts'] as const;
 export const resetResult = (mode: ResetMode): TutorialCompletion => ({
   kind: 'all',
   conditions: [
@@ -23,8 +24,8 @@ export const resetResult = (mode: ResetMode): TutorialCompletion => ({
     { kind: 'absent', selector: resetDialog },
     {
       kind: 'working-tree',
-      staged: mode === 'soft' ? lessonText('resetLessonHelpers', 'staged') : [],
-      unstaged: mode === 'hard' ? [] : mode === 'mixed' ? lessonText('resetLessonHelpers', 'unstaged') : ['README.md'],
+      staged: mode === 'soft' ? changedPaths : [],
+      unstaged: mode === 'hard' ? [] : mode === 'mixed' ? changedPaths : ['README.md'],
       untracked: ['notes.txt'],
       content: [
         { path: 'README.md', source: 'head', value: historyContent('description') },

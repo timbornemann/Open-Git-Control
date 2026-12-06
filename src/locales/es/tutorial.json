@@ -5858,9 +5858,7 @@
     "openDescription": "Elige la opción de rebase interactivo hasta el commit seleccionado. El diálogo crea una línea por cada commit del intervalo y toma como base el padre del commit seleccionado, que se conservará."
   },
   "resetLessonHelpers": {
-    "resetNote": "Una nota independiente sin seguimiento.\n",
-    "staged": "src/app.ts",
-    "unstaged": "src/app.ts"
+    "resetNote": "Una nota independiente sin seguimiento.\n"
   },
   "resetResultSteps": {
     "soft": "El índice aún contiene el saludo al área de preparación. El cambio en src/app.ts también aparece preparado respecto al nuevo HEAD: el cambio del último commit sigue en el índice, aunque el commit ya no forma parte del historial de la rama restablecida.",

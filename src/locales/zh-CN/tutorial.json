@@ -5858,9 +5858,7 @@
     "openDescription": "选择“通过……进行交互式变基”。该对话框会在所选范围内的每个提交后创建一个待办事项；所选范围的父提交将成为不变的基提交。"
   },
   "resetLessonHelpers": {
-    "resetNote": "一份独立的未跟踪笔记。\n",
-    "staged": "src/app.ts",
-    "unstaged": "src/app.ts"
+    "resetNote": "一份独立的未跟踪笔记。\n"
   },
   "resetResultSteps": {
     "soft": "暂存区中仍是问候暂存区的版本。相对于新的 HEAD，src/app.ts 也处于已暂存状态：原先最后一次提交中的更改仍在暂存区，已不在重置后的分支历史中。",

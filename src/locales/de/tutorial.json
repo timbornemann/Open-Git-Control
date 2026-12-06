@@ -5858,9 +5858,7 @@
     "openDescription": "Wähle „Interaktiver Rebase bis …“. Der Dialog erstellt eine Todo-Zeile je Commit des ausgewählten Bereichs; der Vorgänger der Auswahl wird die unveränderte Basis."
   },
   "resetLessonHelpers": {
-    "resetNote": "Eine unabhängige unversionierte Notiz.\n",
-    "staged": "README.md",
-    "unstaged": "README.md"
+    "resetNote": "Eine unabhängige unversionierte Notiz.\n"
   },
   "resetResultSteps": {
     "soft": "Der Index enthält weiter Hallo Staging. Zusätzlich ist src/app.ts gegenüber dem neuen HEAD vorgemerkt: Die letzte Commit-Änderung liegt nun im Index außerhalb der zurückgesetzten Historie.",

@@ -5858,9 +5858,7 @@
     "openDescription": "Choose “Interactive rebase through …”. The dialog creates one todo line per commit in the selected range; the selection’s parent becomes the unchanged base."
   },
   "resetLessonHelpers": {
-    "resetNote": "An independent untracked note.\n",
-    "staged": "src/app.ts",
-    "unstaged": "src/app.ts"
+    "resetNote": "An independent untracked note.\n"
   },
   "resetResultSteps": {
     "soft": "The index still contains Hello Staging. src/app.ts is also staged against the new HEAD: the latest commit’s change is now in the index outside the reset history.",
