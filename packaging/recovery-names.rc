@@ -95,3 +95,35 @@ BEGIN
     VALUE "Translation", 1033, 1200
   END
 END
+
+LANGUAGE 4, 2
+STRINGTABLE
+BEGIN
+  601 "Open-Git-Control 恢复工具"
+  602 "Open-Git-Control 恢复工具（已安装）"
+END
+
+1 VERSIONINFO
+FILEVERSION OGC_VERSION_NUMBERS
+PRODUCTVERSION OGC_VERSION_NUMBERS
+FILEFLAGSMASK 0x3f
+FILEFLAGS 0
+FILEOS 0x40004
+FILETYPE 1
+FILESUBTYPE 0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "080404b0"
+    BEGIN
+      VALUE "FileDescription", "Open-Git-Control 恢复工具"
+      VALUE "ProductName", "Open-Git-Control 恢复工具"
+      VALUE "FileVersion", OGC_VERSION_TEXT
+      VALUE "ProductVersion", OGC_VERSION_TEXT
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 2052, 1200
+  END
+END

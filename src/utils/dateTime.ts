@@ -1,8 +1,8 @@
-import { APP_LANGUAGES, getLocale, normalizeAppLanguage } from '@/shared/languages';
+import { resolveSystemLanguage } from '@/shared/preferredLanguage';
 import { utilityText } from '@/shared/utilityMessages';
 
 const missingDate = (locale: string): string => {
-  const language = APP_LANGUAGES.find((language) => getLocale(language) === locale) ?? normalizeAppLanguage(locale.split('-')[0]);
+  const language = resolveSystemLanguage([locale]);
   return utilityText(language, 'display.shortNoValue');
 };
 

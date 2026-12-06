@@ -36,6 +36,7 @@ describe('commitMessagePreferences', () => {
         { value: 'auto', label: 'Auto from notes' },
         { value: 'de', label: 'German' },
         { value: 'en', label: 'English' },
+        { value: 'zh-CN', label: 'Simplified Chinese' },
       ]),
     );
 

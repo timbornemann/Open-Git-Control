@@ -82,7 +82,10 @@ export function hasMismatchedCommitTitleLanguage(title: string, language: AppLan
     .trim()
     .split(/\s+/)[0]
     .toLowerCase();
-  return !imperativeVerbs[language].has(firstWord) && APP_LANGUAGES.some((candidate) => imperativeVerbs[candidate].has(firstWord));
+  // In Chinese the object normally follows the verb without a space.
+  const startsWithVerb = (candidate: AppLanguage) =>
+    imperativeVerbs[candidate].has(firstWord) || [...imperativeVerbs[candidate]].some((verb) => /^\p{Script=Han}+$/u.test(verb) && firstWord.startsWith(verb));
+  return !startsWithVerb(language) && APP_LANGUAGES.some(startsWithVerb);
 }
 
 export function buildFallbackCommitMessage(

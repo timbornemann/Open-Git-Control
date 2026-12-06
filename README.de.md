@@ -511,10 +511,10 @@ Uncommittete Dateien werden angezeigt und nicht automatisch committed. Ohne Comm
   - Draft-Flag
   - Prerelease-Flag
 - Release Notes mit KI generieren.
-- Direkt **Notes aus Vorlage erstellen**: deutsche/englische Patch-, Minor- oder Major-Texte mit automatisch gruppierter Commit-Liste, einschließlich Commit-Beschreibungen. Die Erstellung benötigt weder KI noch Netzwerk; wenn der Hosting-Kontext fehlt, wird das lokale Git-Log verwendet (bis zu 400 Commits). Eine explizite Notes-Ausgangsrevision begrenzt die lokale Historie; ohne diese wird keine letzte Veröffentlichung angenommen.
+- Direkt **Notes aus Vorlage erstellen**: Texte für Patch-, Minor- oder Major-Releases auf Deutsch, Englisch oder vereinfachtem Chinesisch mit automatisch gruppierter Commit-Liste, einschließlich Commit-Beschreibungen. Die Erstellung benötigt weder KI noch Netzwerk; wenn der Hosting-Kontext fehlt, wird das lokale Git-Log verwendet (bis zu 400 Commits). Eine explizite Notes-Ausgangsrevision begrenzt die lokale Historie; ohne diese wird keine letzte Veröffentlichung angenommen.
 - Commit-Beschreibungen fließen auch in den KI-Kontext ein. Leere Breaking-Changes-Abschnitte und Platzhalter wie „None“ entfallen; tatsächliche Migrationshinweise bleiben erhalten.
 - KI-Notes anpassen:
-  - Sprache Englisch/Deutsch
+  - Ausgabesprache der Release Notes: Deutsch, Englisch oder vereinfachtes Chinesisch
   - Merge Commits ausschliessen
   - in Sektionen gruppieren
   - mehr technische Details
@@ -652,6 +652,7 @@ Branch-/PR-Zuordnungen und Workflow-Historie werden als optionale portable `refe
   - Auto
   - Deutsch
   - Englisch
+  - Vereinfachtes Chinesisch
 - KI-Commit-Message aus Nutzerhinweisen oder repositorygebundenen Planner-Eintraegen generieren.
 - Statusbewusste KI-Agent-Prompts fuer Umsetzung, Bugfix, Fortsetzung, Entblockung oder Abschlusspruefung kopieren.
 - KI Auto-Commit:
@@ -707,7 +708,7 @@ Branch-/PR-Zuordnungen und Workflow-Historie werden als optionale portable `refe
 - Deaktivierte Aktionen erklären die fehlende Voraussetzung und verlinken deren Einrichtung, beispielsweise die OAuth Client ID einer Verbindung. Git-Fehler ergänzen eine kurze Erklärung und passende Aktion (Anmelden, Git installieren, Verbindung erneut prüfen oder Konflikt öffnen); technische Ausgabe bleibt aufklappbar.
 - Allgemein:
   - Theme
-  - Sprache
+  - Oberflächensprache (Deutsch, English, 简体中文)
   - Default Branch
   - Layout zuruecksetzen
   - Secondary History

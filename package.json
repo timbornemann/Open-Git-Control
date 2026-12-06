@@ -205,7 +205,8 @@
       "syncDesktopName": true,
       "desktop": {
         "entry": {
-          "Comment[de]": "Desktop-Anwendung zum Organisieren und Verwalten von Git-Repositories."
+          "Comment[de]": "Desktop-Anwendung zum Organisieren und Verwalten von Git-Repositories.",
+          "Comment[zh_CN]": "用于整理和管理 Git 仓库的桌面应用。"
         }
       }
     },

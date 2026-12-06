@@ -15,9 +15,15 @@ fn embed_languages(out_dir: &Path) {
     for (code, data) in metadata {
         let name = data["name"].as_str().expect("Language name");
         let locale = data["locale"].as_str().expect("Formatting locale");
+        let aliases: Vec<&str> = data["aliases"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|alias| alias.as_str().expect("Language alias"))
+            .collect();
         writeln!(
             &mut languages,
-            "Language {{ code: {code:?}, name: {name:?}, locale: {locale:?} }},"
+            "Language {{ code: {code:?}, name: {name:?}, locale: {locale:?}, aliases: &{aliases:?} }},"
         )
         .unwrap();
         let path = root.join(&code).join("recovery.json");

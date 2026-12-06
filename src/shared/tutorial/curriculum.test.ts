@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { TUTORIAL_CHAPTERS, resolveTutorialRequest } from './catalog';
 import { tutorialSearchStep, tutorialSearchText, tutorialSection } from './curriculum';
 import { TUTORIAL_QUESTION_STEPS } from './catalogSteps';
+import { APP_LANGUAGES } from '../languages';
+import { tutorialText } from './types';
 
 describe('the tutorial learning path', () => {
   it('starts with an overview of every actual activity-bar area, without Git mutations', () => {
@@ -20,7 +22,11 @@ describe('the tutorial learning path', () => {
       const explanation = overview.steps[overview.steps.indexOf(step) + 1];
       expect(explanation.area).toBe(step.action!.slice(9));
       expect(explanation.action).toBeUndefined();
-      expect(explanation.description.every((text) => text.length > 100)).toBe(true);
+      // Check for an explanation beyond a label regardless of the script's character density.
+      for (const language of APP_LANGUAGES) {
+        const sentences = new Intl.Segmenter(language, { granularity: 'sentence' }).segment(tutorialText(explanation.description, language));
+        expect(Array.from(sentences).length).toBeGreaterThan(1);
+      }
     }
   });
   it('has individually addressable detail steps for every commit field', () => {

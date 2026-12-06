@@ -4,17 +4,25 @@ import { TUTORIAL_CHAPTERS } from '@/shared/tutorial/catalog';
 import { DEMO_REPO, DEMO_SECOND_REPO, hashFor } from './demoRepository';
 import { parseGitLog } from '@/utils/gitParsing';
 import { writeDemoFile, writeDemoIndexFile } from './demoFiles';
-const setup = () =>
+import { APP_LANGUAGES, type AppLanguage } from '@/shared/languages';
+import { overviewTerm } from '@/shared/tutorial/forensicLessonHelpers';
+import { tutorialText } from '@/shared/tutorial/types';
+const setup = (language: AppLanguage = 'en') =>
   createDemoApi(
-    { request: { chapterId: 'history' }, language: 'en', theme: 'copper-night', progress: { version: 1, welcomeSeen: true, completedChapters: [] } },
+    { request: { chapterId: 'history' }, language, theme: 'copper-night', progress: { version: 1, welcomeSeen: true, completedChapters: [] } },
     TUTORIAL_CHAPTERS.find((chapter) => chapter.id === 'history')!.steps[0],
   );
-it('finds both introduction and removal of a literal, matching the isolated native Git comparison', async () => {
+it.each(APP_LANGUAGES)('finds both introduction and removal of the term taught in the %s lesson', async (language) => {
+  const {
+    api: { git },
+  } = setup(language);
+  const result = await git.runGitCommandForRepo(DEMO_REPO, 'forensicHistory', 'string', 'README.md', tutorialText(overviewTerm, language), '0', '0', '200');
+  expect(result.success && parseGitLog(result.data).map((commit) => commit.hash)).toEqual([hashFor(4), hashFor(3)]);
+});
+it('matches the isolated native Git comparison for the removed line and unchanged heading', async () => {
   const {
     api: { git },
   } = setup();
-  const result = await git.runGitCommandForRepo(DEMO_REPO, 'forensicHistory', 'string', 'README.md', 'Project overview', '0', '0', '200');
-  expect(result.success && parseGitLog(result.data).map((commit) => commit.hash)).toEqual([hashFor(4), hashFor(3)]);
   const removed = await git.runGitCommand('forensicHistory', 'string', 'README.md', 'A small example project.');
   expect(removed.success && parseGitLog(removed.data).map((commit) => commit.hash)).toEqual([hashFor(3), hashFor(2)]);
   const heading = await git.runGitCommand('forensicHistory', 'string', 'README.md', '# OGC-Lernprojekt');

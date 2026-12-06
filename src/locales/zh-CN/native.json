@@ -1,0 +1,2883 @@
+{
+  "uninstall": {
+    "title": "应用数据",
+    "description": "卸载将同时删除此 Windows 用户的设置、已保存的凭据、统计数据、缓存以及本地恢复助手。仓库和 Git 备份将予以保留。",
+    "keep": "保留我的应用数据以供将来安装使用",
+    "failure": "卸载无法完成。可能有文件仍处于打开状态，或文件夹受到保护。请查看详情以获取更多信息。"
+  },
+  "byteSize": {
+    "B": "{value} B",
+    "KB": "{value} KB",
+    "MB": "{value} MB",
+    "GB": "{value} GB",
+    "TB": "{value} TB",
+    "KiB": "{value} KiB",
+    "MiB": "{value} MiB",
+    "GiB": "{value} GiB",
+    "TiB": "{value} TiB"
+  },
+  "shortcuts": {
+    "repo": {
+      "label": "仓库",
+      "description": "切换到仓库视图。"
+    },
+    "analytics": {
+      "label": "统计与分析",
+      "description": "显示仓库统计数据。"
+    },
+    "planner": {
+      "label": "任务 / 规划器",
+      "description": "打开项目规划。"
+    },
+    "localRepos": {
+      "label": "本地仓库",
+      "description": "显示本地仓库。"
+    },
+    "hosting": {
+      "label": "托管",
+      "description": "显示托管连接。"
+    },
+    "settings": {
+      "label": "设置",
+      "description": "打开设置。"
+    },
+    "commandPalette": {
+      "label": "命令面板",
+      "description": "搜索应用命令。"
+    },
+    "refresh": {
+      "label": "刷新仓库",
+      "description": "重新加载状态、历史记录和本地仓库数据。"
+    },
+    "openRepository": {
+      "label": "打开仓库",
+      "description": "使用文件夹选择器打开本地仓库。"
+    },
+    "cloneRepository": {
+      "label": "克隆仓库",
+      "description": "从 URL 克隆仓库。"
+    },
+    "createBranch": {
+      "label": "创建分支",
+      "description": "为当前仓库打开新建分支输入框。"
+    },
+    "fetch": {
+      "label": "获取",
+      "description": "获取当前仓库的远程更改。"
+    },
+    "pull": {
+      "label": "拉取",
+      "description": "为当前仓库打开拉取对话框。"
+    },
+    "push": {
+      "label": "推送",
+      "description": "为当前仓库打开推送对话框。"
+    },
+    "quickTodo": {
+      "label": "新建待办事项",
+      "description": "为当前仓库或所选规划器项目创建待办事项。"
+    },
+    "previousRepository": {
+      "label": "上一个仓库",
+      "description": "循环切换到上一个已打开的仓库。"
+    },
+    "nextRepository": {
+      "label": "下一个仓库",
+      "description": "循环切换到下一个已打开的仓库。"
+    },
+    "commit": {
+      "label": "创建提交",
+      "description": "打开提交区域并提交已暂存的更改。如果标题为空，光标将移至提交说明输入框。"
+    },
+    "saveFile": {
+      "label": "保存文件",
+      "description": "在文件查看器中保存已编辑的文件。"
+    },
+    "keys": {
+      "ctrl": "Ctrl",
+      "shift": "Shift",
+      "Space": "空格键",
+      "Enter": "回车键",
+      "Escape": "Escape",
+      "Tab": "Tab",
+      "Backspace": "退格键",
+      "Delete": "删除键",
+      "Insert": "插入键",
+      "Home": "Home 键",
+      "End": "End 键",
+      "PageUp": "PageUp 键",
+      "PageDown": "PageDown 键",
+      "ArrowUp": "↑",
+      "ArrowDown": "↓",
+      "ArrowLeft": "←",
+      "ArrowRight": "→",
+      "cmd": "Cmd",
+      "alt": "Alt"
+    }
+  },
+  "codec": {
+    "base64": "无效的 Base64 或解码后的数据不是 UTF-8 文本。",
+    "url": "无效的 URL 编码文本。"
+  },
+  "runPrerequisites": {
+    "missing": "缺少必需的程序：{programs}。请安装它们或调整命令后重试。未启动任何步骤。",
+    "unknown": "无法检查 {programs} 的可用性。请在启动前重试。未启动任何步骤。"
+  },
+  "menu": {
+    "noSuggestions": "无拼写建议",
+    "addToDictionary": "添加到词典",
+    "undo": "撤销",
+    "redo": "重做",
+    "cut": "剪切",
+    "copy": "复制",
+    "paste": "粘贴",
+    "delete": "删除",
+    "selectAll": "全选"
+  },
+  "backup": {
+    "removeOne": "永久删除备份？",
+    "removeMany": "永久删除 {count} 个备份？",
+    "chooseDirectory": "选择 Git 备份目录",
+    "lastVersion": "这是该目标位置的最后一个版本。"
+  },
+  "actions": {
+    "cancel": "取消",
+    "delete": "删除",
+    "restore": "恢复",
+    "remove": "移除",
+    "run": "运行"
+  },
+  "recovery": {
+    "restoreBranch": "恢复分支引用？"
+  },
+  "storage": {
+    "removeBackups": "移除恢复备份",
+    "confirmRemoval": {
+      "$plural": "count",
+      "one": "移除选中的 {count} 个恢复备份？",
+      "other": "移除选中的 {count} 个恢复备份？"
+    },
+    "recoveryLoss": "此恢复方式将不再可用。此操作不会运行 git gc 来删除 Git 对象。"
+  },
+  "run": {
+    "detail": "{repoPath}\n.Open-Git-Control/run.json – 操作 \"{action}\"\n\n{steps}\n\n这些命令来自仓库，并以你的用户权限运行。仅当你信任此仓库时才运行它们。批准在命令更改前保持有效。",
+    "confirm": "运行来自此仓库的命令？",
+    "whitespace": "{count} 个空白字符",
+    "commandTruncated": {
+      "$plural": "count",
+      "one": "{command} …（未显示 {count} 个字符）",
+      "other": "{command} …（未显示 {count} 个字符）"
+    }
+  },
+  "dialogs": {
+    "artifactArchiveName": "artifact.zip",
+    "cloneDestination": "选择克隆的目标文件夹",
+    "projectParent": "选择新项目的位置",
+    "chooseLocation": "选择位置",
+    "selectFiles": "选择文件",
+    "repositoryImages": "仓库图片",
+    "downloadArtifact": "下载 CI 构件"
+  },
+  "release": {
+    "sections": {
+      "added": "新增",
+      "changed": "变更",
+      "fixed": "修复",
+      "maintenance": "维护"
+    },
+    "breakingHeadings": "不兼容变更|不兼容更改|破坏性变更|破坏性更改",
+    "noBreakingChangePhrases": "无|未发现|未检测到|不适用|N/A|NA|无不兼容变更|未发现不兼容变更|未检测到不兼容变更|此版本无不兼容变更|无破坏性变更|没有破坏性变更|未检测到破坏性变更|本版本无破坏性变更",
+    "tagLine": "标签：`{tag}`",
+    "commitList": "## 提交列表（自动）",
+    "intro": {
+      "patch": "本次补丁版本包含问题修复和小幅改进。具体更改见提交列表。",
+      "minor": "此次发布更新了次版本，包含功能更新及其他改进。具体更改见提交列表。",
+      "major": "这是一个新的主版本。具体更改及必要的调整见提交列表。"
+    },
+    "empty": "自所选发布基线以来，此{type}没有新提交。",
+    "type": {
+      "patch": "补丁版本",
+      "minor": "次版本",
+      "major": "主版本"
+    },
+    "noCommits": "没有可用的提交，已按固定规则生成发行说明。",
+    "instruction": "请使用简体中文撰写发行说明。",
+    "releaseTypeInstruction": "请在开头的摘要中明确说明此次发布的是{type}。",
+    "failed": "AI 生成失败，已按固定规则生成发行说明。{providerFailure}",
+    "emptyProvider": "AI 服务商未返回发行说明。"
+  },
+  "commit": {
+    "examples": {
+      "plain": "示例：“更新克隆进度显示”；“修复项目删除流程”。",
+      "detailedTitle": "标题示例：“改进克隆和拉取进度反馈”。",
+      "detailedDescription": "描述示例：“分别显示接收和解析进度。无需滚动日志即可查看最新的 Git 传输详情。”",
+      "conventional": "示例：“feat(git): 显示各阶段的传输进度”、“fix(settings): 保留提交说明的语言设置”。"
+    },
+    "instruction": "请使用简体中文撰写提交标题和描述。",
+    "title": "更新已记录的更改",
+    "unknownStatus": "已变更",
+    "status": {
+      "A": "已添加",
+      "M": "已修改",
+      "D": "已删除",
+      "R": "已重命名",
+      "T": "类型已变更"
+    },
+    "files": "已记录的文件：{count} 个（{stats}）。",
+    "stat": "{status} {count} 个",
+    "combinedFallback": "AI 规划失败，已将更改合并为一个备用提交。",
+    "fallback": {
+      "empty": "chore: 更新文件",
+      "notes": "更新文件",
+      "covers": "涵盖 {scopes}。",
+      "files": {
+        "remove": {
+          "$plural": "count",
+          "one": "删除 {count} 个文件",
+          "other": "删除 {count} 个文件"
+        },
+        "rename": {
+          "$plural": "count",
+          "one": "重命名 {count} 个文件",
+          "other": "重命名 {count} 个文件"
+        },
+        "add": {
+          "$plural": "count",
+          "one": "添加 {count} 个文件",
+          "other": "添加 {count} 个文件"
+        },
+        "update": {
+          "$plural": "count",
+          "one": "更新 {count} 个文件",
+          "other": "更新 {count} 个文件"
+        }
+      }
+    },
+    "initializeReadme": "初始化 README",
+    "imperativeVerbs": "添加|新增|修复|更新|移除|删除|改进|优化|实现|重构|重命名|记录|保留"
+  },
+  "updater": {
+    "installedOnly": "自动更新仅在已安装的应用中可用。",
+    "downloadFailed": "无法下载更新。",
+    "checkFailed": "更新检查失败。",
+    "unavailable": "没有可下载的更新。",
+    "timeout": "更新下载超时并已取消。",
+    "cancelled": "更新下载已取消。",
+    "notDownloaded": "尚未下载任何更新。",
+    "recoveryBusy": "此安装版本的独立恢复更新器正在运行。请先完成或取消它，然后再在此处更新。",
+    "unknown": "未知更新错误。",
+    "unreachable": "无法连接到更新服务器。请检查网络连接并稍后重试。",
+    "retry": "无法完成更新检查。请稍后重试。",
+    "invalidMetadata": "由于发布元数据无效，更新已被阻止。"
+  },
+  "autoCommit": {
+    "rationaleInstruction": "请用简体中文在每组的 rationale 字段中说明理由。",
+    "planningFailed": "AI 规划失败。",
+    "planningBudgetExhausted": "AI 规划预算已耗尽。",
+    "contextBudgetExceeded": "完整变更概览超出了模型上下文预算。",
+    "snapshot": "正在捕获变更 …",
+    "conflicts": "仓库存在冲突。请先解决。",
+    "clean": "工作树没有更改，无需提交。",
+    "submoduleOnly": "没有可提交的变更。请先在子模块各自的仓库中提交变更。",
+    "cancelled": "AI 自动提交已取消。",
+    "failed": "AI 自动提交失败。",
+    "analyzing": "正在分析差异及相关变更 …",
+    "planning": "AI 正在规划相关变更和提交信息 …",
+    "planFailed": "AI 规划失败。暂存和剩余变更将各自作为单独的后备提交进行处理。",
+    "timeout": "AI 自动提交超过了 10 分钟的时间限制。将不再创建提交。",
+    "selectRepo": "未选择仓库。",
+    "disabled": "AI 自动提交已在设置中禁用。",
+    "missingModel": "未配置 AI 模型。",
+    "skippedPaths": "子模块内的变更仍处于待处理状态：{paths}",
+    "prepared": "提交组已准备就绪：{count}",
+    "created": "提交已创建：{subject}",
+    "interrupted": "AI 自动提交在 {phase} 期间失败：必需的 Git 读取被另一个仓库请求中断。",
+    "summary": {
+      "complete": "AI 自动提交已完成。已创建提交：{commits}。仍有待处理更改的文件：{files}。",
+      "cancelled": "AI 自动提交已取消。已创建提交：{commits}。仍有待处理更改的文件：{files}。",
+      "partial": "AI 自动提交部分完成。已创建提交：{commits}。仍有待处理更改的文件：{files}。"
+    },
+    "connectionFailed": "无法连接到 AI 提供商。",
+    "modelsFailed": "无法加载 AI 模型。",
+    "describeChanges": "描述用于提交信息的变更。",
+    "generationFailed": "无法生成 AI 提交信息。",
+    "noStagedChanges": "请暂存至少一个变更以生成提交信息。",
+    "alreadyRunning": "AI 自动提交已在运行中。请先完成或取消当前任务。",
+    "started": "AI 自动提交已开始。",
+    "finished": "AI 自动提交已完成。",
+    "failedRequest": "AI 自动提交失败。",
+    "repoChanged": "由于活动仓库已更改，AI 自动提交已取消。",
+    "cancelRequested": "已请求取消 …",
+    "releaseFailed": "无法生成 AI 发布说明。"
+  },
+  "provider": {
+    "missingKey": "缺少 {provider} 的 API 密钥。",
+    "missingModel": "未为 {provider} 配置模型。",
+    "unreachable": "无法连接 {provider}",
+    "connected": "{provider} API 可访问",
+    "loadModels": "无法加载 {provider} 的模型",
+    "noText": "{provider} 模型 \"{model}\" 不支持文本生成。",
+    "requestFailed": "{provider} 请求失败 ({status})：{reason}",
+    "notChatModel": "{provider} 模型 \"{model}\" 不是受支持的文本聊天模型。",
+    "invalidOpenAiUrl": "OpenAI 基础 URL 无效。",
+    "secureOpenAiUrl": "OpenAI 基础 URL 必须使用 HTTPS。",
+    "modelUnavailable": "{provider} 模型 \"{model}\" 不可用",
+    "timeout": {
+      "$plural": "seconds",
+      "one": "AI 请求在 {seconds} 秒后超时。",
+      "other": "AI 请求在 {seconds} 秒后超时。"
+    },
+    "saveKey": "缺少 {provider} 的 API 密钥。请在设置中保存。"
+  },
+  "unknownValue": "未知",
+  "gitHistoryEntries": {
+    "mergeBranch": "将分支 '{source}' 合并到 {target}",
+    "editCommitMessage": "打开 Git Control：编辑提交信息",
+    "recoverBranch": "Open-Git-Control：恢复分支",
+    "rollbackAutoCommit": "回滚失败的 AI 自动提交",
+    "releaseTag": "发布 {name}"
+  },
+  "hostingLabels": {
+    "merged": "已合并",
+    "check": "检查",
+    "workflow": "工作流",
+    "pipeline": "流水线",
+    "numberedPipeline": "流水线 {number}",
+    "releases": "发布"
+  },
+  "github": {
+    "release": {
+      "inspectFailed": "发布检查失败。",
+      "createFailed": "无法创建发布。",
+      "repoRequired": "需要所有者和仓库。",
+      "loadFailed": "无法加载发布上下文。",
+      "invalidTarget": "无效的发布目标。",
+      "invalidTag": "无效的标签名称。",
+      "repoPathRequired": "需要仓库路径。",
+      "originMissing": "当前仓库的 origin 未指向匹配的 GitHub 仓库。",
+      "originMismatch": "发布目标与当前仓库源不匹配。",
+      "shallow": "本地历史记录不完整。在检查发布之前，请先获取完整历史记录。",
+      "comparisonFailed": "提交比较失败。",
+      "remoteBranchChanged": "远程分支已更改。请重新检查发布。",
+      "tagNotPublished": "所选标签在 GitHub 上不可用。请先手动推送。",
+      "tagMismatch": "本地和远程目标标签指向不同的提交。",
+      "invalidCommit": "无效的发布提交。",
+      "commitNotPublished": "所选提交或标签在 GitHub 上不可用。请先手动推送。",
+      "branchMissing": "目标分支在本地或 GitHub 上不存在。",
+      "branchRequired": "只能在此处推送现有的本地目标分支。",
+      "pushUrlMismatch": "推送 URL 与发布仓库不匹配。请检查远程配置。",
+      "diverged": "本地和远程历史记录已分叉。请先手动同步。",
+      "repositoryChanged": "本地仓库状态已更改。请重新检查发布。",
+      "localChanged": "本地发布状态已更改。请重新检查发布。",
+      "remoteChanged": "远程发布状态已更改。请重新检查发布。",
+      "inspectionExpired": "发布状态已更改或检查已过期。请重新检查发布。",
+      "networkTimeout": "发布网络检查在 60 秒后超时。",
+      "invalidMode": "无效的发布发布模式。",
+      "cannotPush": "此发布状态无法推送。",
+      "branchNotPublished": "目标分支在 GitHub 上尚不存在。",
+      "writeBusy": "此仓库中已有一个写入操作正在运行。请在完成后重试。",
+      "checking": "正在检查发布目标。",
+      "guardUnavailable": "推送安全检查不可用。",
+      "pushing": "正在推送提交。",
+      "creating": "正在创建发布。",
+      "done": "发布已创建。",
+      "failed": "发布失败。",
+      "pushedUnconfirmed": "提交已推送，但发布未确认：{message}",
+      "tagExists": "标签已存在。请选择其他标签或使用现有标签。",
+      "invalidTargetCommit": "targetCommitish 无效。请检查分支名称或提交 SHA。",
+      "permissionDenied": "此仓库权限被拒绝。请检查你的令牌权限。",
+      "tagRequired": "需要标签名称。",
+      "nameRequired": "需要发布名称。"
+    },
+    "auth": {
+      "cancelled": "GitHub 登录已取消。",
+      "hostMismatch": "已保存的 GitHub 令牌属于不同的主机。",
+      "legacyHost": "已保存的旧版 GitHub 令牌未绑定主机。请为此主机重新登录。",
+      "startFailed": "无法启动设备授权流程。",
+      "codeMissing": "缺少 device_code",
+      "deviceFailed": "使用设备流程令牌进行身份验证失败。",
+      "pollFailed": "轮询设备授权流程失败。",
+      "cliTokenFailed": "使用 GitHub CLI 令牌进行身份验证失败。",
+      "cliLoginFailed": "一键 GitHub 登录失败。",
+      "deleteFailed": "无法删除已保存的 GitHub 令牌。",
+      "failed": "GitHub 身份验证失败。",
+      "deviceNotConfigured": "未配置设备流程。请在设置中设置 GitHub OAuth 客户端 ID 或提供 GITHUB_OAUTH_CLIENT_ID。",
+      "startStatus": "无法启动设备授权流程（{status}）。",
+      "incompleteDeviceResponse": "设备授权响应不完整。",
+      "missingClientId": "缺少 GitHub OAuth 客户端 ID（设置或 GITHUB_OAUTH_CLIENT_ID）。",
+      "tokenStatus": "令牌请求失败（{status}）。",
+      "missingToken": "响应中不包含访问令牌。",
+      "browserNotConfigured": "未配置使用 OAuth 的浏览器登录（缺少 GitHub OAuth 客户端 ID）。",
+      "exchangeFailed": "OAuth 令牌交换失败（{status}）。",
+      "missingOauthToken": "OAuth 响应中不包含访问令牌。",
+      "operationCancelled": "{operation} 已取消。",
+      "operationTimeout": {
+        "$plural": "seconds",
+        "one": "{operation} 在 {seconds} 秒后超时。请检查你的网络连接和 GitHub 主机。",
+        "other": "{operation} 在 {seconds} 秒后超时。请检查你的网络连接和 GitHub 主机。"
+      },
+      "cliCancelled": "GitHub CLI 登录已取消。",
+      "cliMissing": "未找到 GitHub CLI (gh)。要安装它，请访问 {url}",
+      "cliError": "一键 GitHub 登录失败（{host}）。{detail}",
+      "cliMissingToken": "GitHub 登录已完成（{host}），但 gh 未返回令牌。",
+      "cliUnverified": "无法验证 {host} 的 GitHub CLI 账户。请改用浏览器设备流程登录。",
+      "persistUnavailable": "操作系统支持的加密不可用。GitHub 令牌已在此会话中通过身份验证，但未持久化，重启后将丢失。"
+    },
+    "errors": {
+      "unauthorized": "GitHub 身份验证失败（HTTP 401）。请重新登录。",
+      "denied": "GitHub 拒绝了访问（HTTP 403）。请检查令牌权限。",
+      "notFound": "未找到 GitHub 资源（HTTP 404）。请检查仓库访问权限和已配置的主机。",
+      "rateLimited": "已达到 GitHub 速率限制（HTTP 429）。请稍后再试。",
+      "unavailable": "GitHub 暂时不可用（HTTP {status}）。请稍后再试。",
+      "http": "{fallback}（GitHub 返回了 HTTP {status}。）",
+      "unexpectedPage": "GitHub 返回了意外的错误页面。请稍后再试。"
+    }
+  },
+  "diagnostics": {
+    "clipboardSize": "剪贴板文本必须非空且不超过 8 MiB。",
+    "clipboardFailed": "无法写入系统剪贴板。",
+    "createFailed": "无法创建诊断报告。",
+    "title": "Open-Git-Control 诊断",
+    "generated": "生成时间：{time}",
+    "version": "版本：{version}",
+    "platform": "平台：{platform} {arch}",
+    "node": "Node：{version}",
+    "electron": "Electron：{version}",
+    "none": "（无）",
+    "activeRepo": "当前仓库：{repo}",
+    "tools": "[系统工具]",
+    "settings": "[设置]",
+    "updater": "[更新器]",
+    "scheduler": "[Git 调度器]",
+    "staging": "[暂存]",
+    "workingTree": "[工作树读取]",
+    "statsCache": "[提交统计缓存]",
+    "autoCommit": "[AI 自动提交]",
+    "empty": "（空）",
+    "commandFailed": "{command} 失败：{error}"
+  },
+  "systemTools": {
+    "wingetMissing": "未安装 WinGet 或无法找到它。",
+    "brewMissing": "未安装 Homebrew 或无法找到它。",
+    "packageManagerMissing": "未找到发行版包管理器。",
+    "polkitMissing": "未找到图形化 Polkit 安装服务。",
+    "packageMissing": "现有已配置的源中无可用软件包。请使用官方说明。",
+    "packageRetired": "此 CLI 软件包版本使用已弃用的 GitHub API。请使用官方说明。",
+    "packageUnverified": "无法在现有源中验证该软件包。请使用官方说明。",
+    "distributionSources": "已配置的发行版软件包源",
+    "invalidRequest": "无效的系统工具请求。",
+    "installRunning": "另一个工具安装正在运行中。",
+    "noManager": "没有可用的受支持包管理器。请使用官方安装说明。",
+    "reviewAgreements": "在接受当前软件包协议之前，请先查看它们。",
+    "missingAgreements": "无法读取软件包协议。请使用官方安装说明。",
+    "unusableAfterInstall": "安装程序已完成，但工具尚不可用。完成安装后，请重新检查或重启应用。",
+    "exitCode": "包管理器以代码 {exitCode} 退出。",
+    "startFailed": "无法启动可执行文件。",
+    "unknownVersion": "可执行文件返回了无法识别的版本。",
+    "cancelled": "已取消程序检查。",
+    "checkTimeout": "检查已安装程序耗时过长。请重试。",
+    "pathTimeout": "已安装程序或搜索路径未在规定时间内响应。",
+    "tooMuchOutput": "程序检查返回了过多的输出。",
+    "invalidResult": "程序检查返回了无效结果。",
+    "missingResult": "程序检查结束但未返回结果。"
+  },
+  "planner": {
+    "tools": {
+      "list_tabs": {
+        "title": "列出规划器标签页",
+        "description": "列出可用的规划器标签页/状态值及接受的别名。"
+      },
+      "list_projects": {
+        "title": "列出规划器项目",
+        "description": "列出计划项目和仓库项目及其待办事项数量。"
+      },
+      "list_repositories": {
+        "title": "列出仓库",
+        "description": "列出 Open-Git-Control 已知的仓库及其关联的计划项目（如果存在）。"
+      },
+      "list_todos": {
+        "title": "列出待办事项",
+        "description": "列出跨项目的待办事项，支持可选过滤器。结果默认按紧急程度排序。"
+      },
+      "get_next_todos": {
+        "title": "获取待办事项",
+        "description": "返回按紧急程度排序的未关闭待办事项。当智能体询问下一步工作时使用此功能。"
+      },
+      "create_project": {
+        "title": "创建计划项目",
+        "description": "创建没有仓库的未来项目。"
+      },
+      "ensure_repository_project": {
+        "title": "确保仓库项目",
+        "description": "为仓库路径创建或返回计划项目。"
+      },
+      "create_todo": {
+        "title": "创建待办事项",
+        "description": "通过 projectId、projectName 或 repoPath 选择项目并创建待办事项。"
+      },
+      "update_todo": {
+        "title": "更新待办事项",
+        "description": "更新标题、描述、优先级、状态、标签或项目分配。"
+      },
+      "move_todo": {
+        "title": "移动待办事项",
+        "description": "将待办事项移动到另一个标签页/状态，并可选地移动到另一个项目。"
+      },
+      "delete_todo": {
+        "title": "删除待办事项",
+        "description": "按 ID 删除待办事项。"
+      },
+      "statusAlias": "状态别名，例如 bug、planned、working、done。",
+      "serverName": "Open-Git-Control 规划器",
+      "instructions": "使用 get_next_todos 获取按紧急程度排序的未关闭工作。使用 move_todo 更改标签页/状态。"
+    },
+    "spec": {
+      "health": "API 健康状况和规划器元数据",
+      "listProjects": "列出计划项目",
+      "createProject": "创建计划项目",
+      "getProject": "获取包含待办事项的项目",
+      "updateProject": "更新项目",
+      "deleteProject": "删除项目及相关待办事项",
+      "listProjectTodos": "列出项目待办事项",
+      "createProjectTodo": "创建项目待办事项",
+      "repositories": "列出已知仓库及其规划器链接",
+      "ensureRepository": "确保仓库规划器项目",
+      "repositoryTodos": "列出来自仓库项目的待办事项",
+      "listTodos": "列出跨项目的待办事项，默认按紧急程度排序",
+      "createTodo": "创建待办事项",
+      "nextTodos": "列出按紧急程度排序的下一个未关闭待办事项",
+      "getTodo": "获取待办事项",
+      "updateTodo": "更新待办事项",
+      "deleteTodo": "删除待办事项",
+      "moveTodo": "在标签页或项目之间移动待办事项",
+      "listTabs": "列出标签页/状态及别名",
+      "listTabTodos": "列出标签页/状态中的待办事项",
+      "createTabTodo": "在标签页/状态中创建待办事项",
+      "nextAgentTodos": "下一个待办事项的 Agent 快捷方式",
+      "listTools": "列出 MCP 风格工具",
+      "callTool": "通过 REST 调用 MCP 风格工具",
+      "title": "Open-Git-Control 规划 API",
+      "description": "用于仓库待办事项、项目规划和 Agent 工具的本地 API。"
+    },
+    "help": {
+      "exampleToken": "<TOKEN>",
+      "title": "Open-Git-Control 规划 API",
+      "rest": "REST 端点",
+      "method": "方法",
+      "path": "路径",
+      "purpose": "用途",
+      "rpc": "MCP JSON-RPC",
+      "health": "状态、可用选项卡及优先级。",
+      "openApi": "机器可读的 API 描述。",
+      "projects": "读取或创建规划项目。",
+      "project": "读取、重命名或删除项目。",
+      "projectTodos": "读取或创建项目中的任务。",
+      "repositories": "已知仓库及其规划项目。",
+      "ensureRepository": "查找或创建 {repoPath} 的规划项目。",
+      "todos": "读取或创建跨项目的任务。",
+      "todo": "读取、更新或删除任务。",
+      "moveTodo": "将任务移至另一个选项卡或项目。",
+      "tools": "Agent 工具目录。",
+      "callTool": "使用 {request} 运行工具。",
+      "intro": "用于项目规划、仓库任务和 Agent 工具的本地 API。基础 URL：{apiUrl}。MCP JSON-RPC：{mcpUrl}。",
+      "auth": "所有数据和 MCP 端点都需要为当前应用进程生成的令牌。请将其作为 {header} 或 {bearer} 发送。",
+      "rpcHelp": "{endpoint} 端点支持 {initialize}、{list} 和 {call}。"
+    }
+  },
+  "backend": {
+    "ai": {
+      "noRepositorySelected": "未选择仓库。",
+      "potentialSecretsWereDetectedInAICommitSnapshot": "在 AI 提交快照中检测到潜在敏感信息。请在提交前移除它们或配置显式允许列表。",
+      "gitLFSContentCouldNotFullyScannedScan": "无法完全扫描 Git LFS 内容。{scan}"
+    },
+    "gitHub": {
+      "notAuthenticated": "未认证"
+    },
+    "gitScheduler": {
+      "gitOperationAborted": "Git 操作已中止。"
+    },
+    "git": {
+      "repositoryPathRequired": "需要仓库路径。",
+      "patchContentEmpty": "补丁内容为空。",
+      "noRepositoryPathSet": "未设置仓库路径。",
+      "repositorySelectionChanged": "仓库选择已更改。",
+      "patchTooLarge": "补丁过大。",
+      "patchEmpty": "补丁为空。",
+      "invalidBaseCommitHash": "无效的基础提交哈希。",
+      "commitFailed": "提交失败。",
+      "invalidPushArguments": "无效的推送参数。",
+      "aiCommitRecoveryNeedsInspection": "AI 提交恢复需要检查。",
+      "interruptedAICommitRecoveredNoAdditionalCommitCreated": "已恢复中断的 AI 提交。未创建额外提交。"
+    },
+    "secretAllowlistMatcher": {
+      "workerStoppedBeforeMatchingCompleted": "工作进程在匹配完成前停止。",
+      "secretAllowlistMatcherFailedMessage": "敏感信息允许列表匹配器失败：{message}"
+    },
+    "secretScan": {
+      "couldNotDetermineSourceBranchRequestedPushSecret": "无法确定请求的推送敏感信息扫描的源分支。",
+      "invalidPreflightCommit": "无效的预检提交。",
+      "invalidScanBaseTree": "无效的扫描基础树。",
+      "couldNotDetermineTagCommitsThatWouldPushed": "无法确定用于敏感信息扫描的待推送标签提交。",
+      "couldNotDetermineCommitsThatWouldPushedSecret": "无法确定用于敏感信息扫描的待推送提交。",
+      "requestedPushHasNoBranchCommitSourceScan": "请求的推送没有可供扫描的分支提交源。",
+      "couldNotInspectCommitSourcePushStagedDiff": "无法检查此推送的提交源；仍扫描了暂存差异。",
+      "noCommitsFoundAheadUpstreamRef": "未找到领先于 {upstreamRef} 的提交。",
+      "couldNotInspectRequestedPushSourceRevisionContinuing": "无法检查请求的推送源 {revision}；将继续使用另一个安全的扫描源。",
+      "noUnpublishedCommitsFoundRequestedPushSourceRevision": "未找到请求的推送源 {revision} 的未发布提交。",
+      "veryLongLinesWereScannedInOverlappingSegments": "超长行以重叠分段方式扫描；仅路径允许列表规则适用于这些行。",
+      "secretScanFindingLimitReached1000AdditionalFindings": "已达到敏感信息扫描发现数量限制（1000）；额外的发现已被省略。",
+      "fullHistoryScanRequestHasNoVerifiedEndpoint": "完整历史扫描：此请求没有经过验证的端点绑定推送计划。",
+      "invalidPushDestinationRemoteSecretScan": "用于敏感信息扫描的推送目标远程仓库无效。",
+      "invalidLabelSecretScan": "用于敏感信息扫描的 {label} 无效。"
+    },
+    "workingTreeIndexFingerprint": {
+      "incompleteGitIndexRecord": "Git 索引记录不完整。",
+      "gitIndexRecordTooLarge": "Git 索引记录过大。",
+      "invalidGitIndexRecord": "Git 索引记录无效。"
+    },
+    "workingTree": {
+      "workingTreeChangedRepeatedlyWhileCreatingSnapshotPlease": "创建快照期间工作树反复发生变化。请重试。",
+      "workingTreeSnapshotStale": "工作树快照已过期。"
+    },
+    "aiAutoCommitIndexTransaction": {
+      "environmentIsolatedGitCommandsUnavailable": "环境隔离的 Git 命令不可用。",
+      "gitIndexPathCouldNotResolved": "无法解析 Git 索引路径。",
+      "gitIndexPathUnavailable": "Git 索引路径不可用。",
+      "messageRepositoryRefNotRewrittenBecauseConcurrentNon": "{message} 由于检测到并发的非 AI 引用更新，仓库引用未被重写；未删除任何外部提交。",
+      "aiCommitIndexCouldNotFinalizedDetail": "无法完成 AI 提交索引：{detail}",
+      "gitHookChangedAISnapshot": "Git 钩子修改了 AI 快照。",
+      "repositoryHEADChangedWhileAICommitBeingCreated": "创建 AI 提交期间仓库 HEAD 发生了变化。",
+      "gitReportedSuccessButDidNotCreateAI": "Git 报告成功，但未创建 AI 提交。",
+      "repositoryHEADChangedWhileAIAutoCommitRunning": "AI 自动提交运行期间仓库 HEAD 发生了变化。未创建提交。",
+      "gitIndexChangedWhileAIAutoCommitRunning": "AI 自动提交运行期间 Git 索引发生了变化。未创建提交。",
+      "aiCommitBatchContainsNoChangesThatCan": "AI 提交批次中不包含可在父仓库中提交的更改。",
+      "stagedCommitMustMatchCompleteOriginalIndex": "暂存的提交必须与完整的原始索引匹配。",
+      "aiCommitBatchContainsNoPaths": "AI 提交批次中不包含任何路径。",
+      "aiIndexTransactionNotInitialized": "AI 索引事务未初始化。",
+      "aiSnapshotUnavailable": "AI 快照不可用。",
+      "repositoryChangedDuringSnapshotCapture": "捕获快照期间仓库发生了变化。",
+      "aiWorkingTreeSnapshotCouldNotCreated": "无法创建 AI 工作树快照。",
+      "interruptedAICommitRecoveredInspectRepositoryThenStart": "已恢复中断的 AI 提交。请检查仓库，如有需要再启动新的运行。未创建额外提交。",
+      "aiIndexTransactionAlreadyInitialized": "AI 索引事务已初始化。",
+      "aiAutoCommitRequiresIsolatedGitIndexSupport": "AI 自动提交需要隔离的 Git 索引支持。"
+    },
+    "autoCommitGlobalPlanner": {
+      "contextSummaryMissing": "缺少上下文摘要。",
+      "contextSummaryOmittedChanges": "上下文摘要遗漏了更改。",
+      "incompleteDuplicateContextSummary": "上下文摘要不完整或重复。",
+      "invalidContextSummary": "上下文摘要无效。",
+      "aiPlanMissing": "缺少 AI 计划。"
+    },
+    "autoCommitJournal": {
+      "interruptedAICommitNeedsInspectionHEADIndexDiffer": "中断的 AI 提交需要检查。HEAD/索引与 {journalPath} 不同；未更改任何文件或引用。",
+      "preparedGitIndexMissing": "准备好的 Git 索引缺失。"
+    },
+    "autoCommitMessagePolicy": {
+      "useConfiguredCommitLanguage": "使用配置的提交语言。",
+      "configuredStyleDoesNotUseConventionalCommitPrefix": "配置的样式未使用 Conventional Commit 前缀。",
+      "useConfiguredConventionalCommitFormat": "使用配置的 Conventional Commit 格式。",
+      "invalidCommitDescription": "提交描述无效。",
+      "commitTitleMustSingleNonemptyLineMost72": "提交标题必须为单行非空文本，长度不超过 72 个字符，且末尾不得有句号。",
+      "missingCommitMessage": "缺少提交信息。"
+    },
+    "autoCommitObjectReader": {
+      "invalidGitBlobResponse": "无效的 Git blob 响应。"
+    },
+    "autoCommitPlanValidator": {
+      "relatedChangesFromAndMustStayTogetherReason": "相关变更 {from} 和 {to} 必须保持在一起（{reason}）。",
+      "missingChangeIDsValue": "缺少变更 ID：{value}",
+      "eachGroupNeedsShortFactualRationale": "每个组都需要简短的事实依据。",
+      "allStagedChangesMustFormExactlyFirstCommit": "所有暂存变更必须恰好构成第一个提交。",
+      "stagedAndWorktreeChangesMustSeparate": "暂存变更和工作树变更必须分开。",
+      "changeAssignedMoreThanOnceId": "变更被分配了多次：{id}",
+      "unknownChangeIDValue": "未知的变更 ID：{value}",
+      "eachGroupMustContainChangeIds": "每个组必须包含 changeIds。",
+      "invalidGroup": "无效的组。",
+      "returnNonemptyGroupsArray": "返回非空的 groups 数组。",
+      "planResponseExceedsSizeLimit": "计划响应超出大小限制。"
+    },
+    "autoCommitPrivateIndex": {
+      "gitIndexBusyAIAutoCommitDidNot": "Git 索引正忙。AI 自动提交未对其进行修改：{detail}"
+    },
+    "autoCommitSnapshot": {
+      "finishRunningGitOperationNameBeforeAIAuto": "在 AI 自动提交之前，请完成正在运行的 Git 操作（{name}）。",
+      "couldNotInspectRepositoryOperationState": "无法检查仓库操作状态。",
+      "aiAutoCommitRequiresWorkingTree": "AI 自动提交需要工作树。",
+      "invalidGitSnapshotPath": "无效的 Git 快照路径。"
+    },
+    "ollamaProvider": {
+      "ollamaValue": "Ollama {value}"
+    },
+    "analyticsBlobs": {
+      "requiredHistoricalAnalyticsObjectMissing": "缺少必需的历史分析对象。",
+      "incompleteAnalyticsBlobStream": "分析 blob 流不完整。",
+      "requiredAnalyticsObjectMissing": "缺少必需的分析对象。",
+      "invalidGitObjectSeparator": "无效的 Git 对象分隔符。"
+    },
+    "analyticsComparison": {
+      "couldNotReadReleaseComparison": "无法读取版本对比。"
+    },
+    "analyticsGit": {
+      "invalidAnalyticsCommitList": "无效的分析提交列表。",
+      "analyticsConfigurationFileTooLarge": "分析配置文件过大。",
+      "repositoryAttributesTooLargeCaptureSafely": "仓库属性过大，无法安全捕获。"
+    },
+    "analyticsParsing": {
+      "unrecognizedAnalyticsGitRecord": "无法识别的分析 Git 记录。",
+      "incompleteAnalyticsPathname": "分析路径名不完整。",
+      "incompleteAnalyticsGitRecord": "分析 Git 记录不完整。"
+    },
+    "analyticsRefs": {
+      "invalidAnalyticsAggregation": "无效的分析聚合。",
+      "startDateMustPrecedeEndDate": "开始日期必须早于结束日期。",
+      "invalidAnalyticsDate": "无效的分析日期。",
+      "invalidAnalyticsFilter": "无效的分析过滤器。",
+      "analyticsFiltersRequired": "需要分析过滤器。",
+      "selectedAnalyticsRevisionNoLongerAvailable": "所选分析修订版不再可用。"
+    },
+    "analyticsRules": {
+      "invalidAnalyticsRulesPath": "无效的分析规则路径。"
+    },
+    "repositoryAnalytics": {
+      "invalidAnalyticsDetailKind": "无效的分析详情类型。",
+      "analyticsSnapshotNoLongerActiveRefreshDashboard": "此分析快照不再处于活动状态。请刷新仪表盘。",
+      "repositoryAttributesChangedDuringAnalysisRefreshCaptureCurrent": "分析期间仓库属性已更改。请刷新以捕获当前规则。",
+      "shallowRepositoryOnlyLocallyAvailableHistoryIncluded": "浅克隆仓库：仅包含本地可用的历史记录。",
+      "localGitHistoryCouldNotCompletelyRead": "无法完全读取本地 Git 历史记录。",
+      "analyticsRequiresTrustedAppWindow": "分析需要受信任的应用窗口。"
+    },
+    "branchBackup": {
+      "preferencesFileUnreadable": "无法保存备份设置。请检查 {path} 是否可读且包含有效的备份设置。",
+      "invalidGitObjectDirectory": "无效的 Git 对象目录。",
+      "invalidGitDirectoryPointer": "无效的 Git 目录指针。",
+      "backupDirectoryChanged": "备份目录已更改。",
+      "backupSelectionChangedReviewItAgain": "备份选择已更改。请重新检查。",
+      "newestBackupFailedIntegrityCheckCreateNewVerified": "最新备份未通过完整性检查。在清理旧版本之前，请先创建一个新的已验证备份。",
+      "selectedBackupVersionsNoLongerAvailable": "所选备份版本不再可用。",
+      "chooseManagedBackupVersion": "选择一个受管理的备份版本。",
+      "defaultBackupDirectoryInsideRepositoryChooseAnotherDestination": "默认备份目录位于此仓库内部。请选择其他目标位置。",
+      "chooseRegisteredLocalRepository": "选择一个已注册的本地仓库。",
+      "chooseDirectoryOutsideGitRepositories": "选择一个位于 Git 仓库之外的目录。",
+      "backupDirectoryMustOutsideLocalRepositories": "备份目录必须位于本地仓库之外。",
+      "chooseBackupDirectory": "选择一个备份目录。",
+      "chooseLocalRepositoriesAutomaticBackup": "选择用于自动备份的本地仓库。",
+      "invalidBackupSetting": "无效的备份设置。"
+    },
+    "branchCleanupPreferences": {
+      "branchCleanupPreferencesCouldNotReadExistingFile": "无法读取分支清理偏好设置。已保留现有文件。",
+      "repositoryCommonDirectoryUnavailable": "仓库公共目录不可用。"
+    },
+    "branchCleanupRemotes": {
+      "serverRejectedDeletion": "服务器拒绝了删除请求。",
+      "remoteBranchesChangedWhileDownloadingInspectAgain": "下载期间远程分支已更改。请重新检查。",
+      "tooManyRemoteEndpointsCompleteCleanupInspection": "远程端点过多，无法完成完整的清理检查。",
+      "incompleteRemoteBranchInventory": "远程分支清单不完整。",
+      "invalidRemoteBranchRevision": "无效的远程分支修订版本。",
+      "invalidRemoteDefaultBranch": "无效的远程默认分支。"
+    },
+    "branchCleanup": {
+      "invalidUnmergedBranchConfirmation": "无效的未合并分支确认。",
+      "unmergedBranchesRequireExplicitAdditionalConfirmation": "未合并分支需要明确的额外确认。",
+      "selectionContainsProtectedUnknownBranch": "选择中包含受保护或未知的分支。",
+      "invalidCleanupSelection": "无效的清理选择。",
+      "repositoryStateChangedDuringInspectionInspectAgain": "检查期间仓库状态已更改。请重新检查。",
+      "invalidComparisonTargets": "无效的比较目标。",
+      "invalidDuplicateCleanupOperation": "无效或重复的清理操作。"
+    },
+    "branchRecovery": {
+      "branchAlreadyReadableInspectItAgain": "分支已可读。请重新检查。",
+      "branchIndexChangedInspectItAgain": "分支或索引已更改。请重新检查。",
+      "chooseVerifiedRecoveryCandidate": "选择一个已验证的恢复候选项。",
+      "branchReferenceChangedInspectItAgain": "分支引用已更改。请重新检查。",
+      "windowClosed": "窗口已关闭。",
+      "recoveryReviewExpiredInspectBranchAgain": "恢复审查已过期。请重新检查分支。"
+    },
+    "branchRepairSnapshots": {
+      "repairSnapshotContainsUnexpectedEntry": "修复快照包含意外条目。",
+      "invalidRepairSnapshotPath": "无效的修复快照路径。",
+      "repairSnapshotMustOutsideRepository": "修复快照必须位于仓库外部。",
+      "gitAlternateObjectDirectoriesRequireManualRecovery": "Git 备用对象目录需要手动恢复。",
+      "worktreeMetadataOutsideCommonGitDirectory": "工作树元数据位于其公共 Git 目录之外。",
+      "gitMetadataContainsRedirectedSpecialFile": "Git 元数据包含重定向或特殊文件。"
+    },
+    "branchTipJournal": {
+      "branchTipChanged": "分支尖端已更改。",
+      "invalidSavedBranchTips": "无效的已保存分支尖端。"
+    },
+    "clone": {
+      "cloneFailed": "克隆失败。",
+      "destinationPathAlreadyExistsRepoPath": "目标路径已存在：{repoPath}",
+      "invalidCloneTarget": "无效的克隆目标。",
+      "cloneTargetNameResolvesOutsideSelectedDirectory": "克隆目标名称解析到所选目录之外。",
+      "cloneTargetNotDirectoryResolvedTargetDir": "克隆目标不是目录：{resolvedTargetDir}",
+      "cloneTargetDirectoryDoesNotExistResolvedTargetDir": "克隆目标目录不存在：{resolvedTargetDir}",
+      "cloneTargetDirectoryRequired": "需要指定克隆目标目录。",
+      "cloneSourceInvalid": "克隆源无效。"
+    },
+    "commitEditProcess": {
+      "commitEditGitOutputExceededSizeLimit": "提交编辑的 Git 输出超出了大小限制。"
+    },
+    "commitMessageEdit": {
+      "editingCommitMessagesSafelyRequiresGit248": "安全编辑提交信息需要 Git 2.48 或更高版本。",
+      "repositoryOwnershipChangedExistingDataPreserved": "仓库所有权已更改。现有数据已保留。",
+      "recoveryReferenceChangedExistingDataPreserved": "恢复引用已更改。现有数据已保留。",
+      "recoveryJournalChangedExistingDataPreserved": "恢复日志已更改。现有数据已保留。",
+      "recoveryOperationNoLongerCompletedOwnershipCouldNot": "恢复操作未完成或无法验证其所有权。",
+      "repositoryUnavailable": "仓库不可用。",
+      "chooseCompletedRecoveryOperations": "选择已完成的恢复操作。",
+      "branchHEADChangedCloseAndReopenCommitEditor": "分支或 HEAD 已更改。请关闭并重新打开提交编辑器。",
+      "commitMessageTooLong": "提交信息过长。",
+      "singleLineCommitTitleAndValidDescriptionRequired": "需要单行提交标题和有效的描述。",
+      "invalidCommitMessageEditRequest": "无效的提交信息编辑请求。",
+      "invalidFullCommitHash": "无效的完整提交哈希。",
+      "anotherProtectedCommitOperationRunning": "另一个受保护的提交操作正在运行。",
+      "invalidDuplicateCommitEditOperation": "无效或重复的提交编辑操作。"
+    },
+    "commit": {
+      "leastOnePathRequired": "至少需要一个路径。",
+      "commitTitleRequired": "需要提交标题。"
+    },
+    "diffLineStaging": {
+      "invalidDiffLineSelectionRequest": "无效的差异行选择请求。"
+    },
+    "gitExecFileProcess": {
+      "commandFailedFileArgsStderr": "命令失败：{file} {args}\n{stderr}"
+    },
+    "gitIdentityConfig": {
+      "gitIdentityConfigurationChangedWhileSavingReloadBefore": "保存期间 Git 身份配置已更改。请重新加载后再试。",
+      "gitIdentityConfigurationCouldNotVerified": "无法验证 Git 身份配置。",
+      "gitDidNotConfirmWritableIdentityConfigurationFile": "Git 未确认可写的身份配置文件。"
+    },
+    "gitIdentity": {
+      "gitStillUsesDifferentIdentityValuesEnvironmentCommand": "Git 仍使用不同的身份值。环境变量或命令行覆盖具有更高优先级；请检查 GIT_AUTHOR_EMAIL、GIT_COMMITTER_EMAIL 和 Git 配置。",
+      "gitIdentityConfigurationChangedReloadCurrentValuesBefore": "Git 身份配置已更改。保存前请重新加载当前值。",
+      "gitIdentityConfigurationAlreadyBeingSaved": "Git 身份配置正在保存中。",
+      "enterValidGitNameAndEmailAndChoose": "请输入有效的 Git 名称和电子邮件，并选择仓库或全局配置。",
+      "selectedPathNotUsableGitRepository": "所选路径不是可用的 Git 仓库。",
+      "chooseRepositoryGlobalGitConfiguration": "选择仓库或全局 Git 配置。",
+      "repositoryChangedGitIdentitySetupStopped": "仓库已更改。Git 身份设置已停止。",
+      "repositoryChangedWhileCheckingGitIdentity": "检查 Git 身份期间仓库已更改。",
+      "repositoryContextChangedReopenGitIdentitySettings": "仓库上下文已更改。请重新打开 Git 身份设置。",
+      "chooseGitConfigurationScope": "选择 Git 配置范围。",
+      "gitIdentityConfigurationRequiresTrustedAppWindow": "Git 身份配置需要受信任的应用窗口。"
+    },
+    "gitLfsBlobSamples": {
+      "incompleteGitLFSContentSample": "Git LFS 内容样本不完整。",
+      "invalidGitLFSBatchResponse": "无效的 Git LFS 批量响应。",
+      "invalidGitLFSBlobResponse": "无效的 Git LFS 大对象响应。",
+      "invalidGitLFSObjectMetadata": "无效的 Git LFS 对象元数据。"
+    },
+    "gitLfsContent": {
+      "fileChangedWhileReadingContentSample": "读取内容样本期间文件已更改。"
+    },
+    "gitLfsInspection": {
+      "attributesEntryConflictedNotRegularFile": "attributes 条目存在冲突或不是常规文件。",
+      "invalidFileSize": "无效的文件大小。",
+      "selectedStagedBlobCannotRead": "无法读取所选的已暂存大对象。",
+      "selectedStagedFileNoLongerExists": "所选的已暂存文件已不存在。",
+      "symlinksAndSubmodulesCannotConvertedGitLFS": "符号链接和子模块无法转换为 Git LFS。",
+      "gitControlFilesCannotStoredInGitLFS": "Git 控制文件无法存储在 Git LFS 中。",
+      "resolveFileConflictBeforeUsingGitLFS": "使用 Git LFS 前请解决文件冲突。",
+      "gitObjectReplacementsChangedDuringLFSInspectionRetry": "LFS 检查期间 Git 对象替换已更改。请重试。",
+      "gitMetadataNotFileTarget": "Git 元数据不是文件目标。",
+      "invalidGitLFSFileSource": "无效的 Git LFS 文件源。"
+    },
+    "gitLfsInventory": {
+      "incompleteGitLFSObjectClassification": "Git LFS 对象分类不完整。",
+      "incompleteGitLFSObjectInventory": "Git LFS 对象清单不完整。",
+      "invalidGitLFSSourceAncestry": "Git LFS 源祖先关系无效。",
+      "repositoryHistoryChangedWhileInspectingGitLFSObjects": "检查 Git LFS 对象期间仓库历史已更改。请重试推送。",
+      "conflictingGitLFSObjectSizes": "Git LFS 对象大小冲突。",
+      "invalidGitLFSSourceRevision": "Git LFS 源修订版本无效。",
+      "invalidGitLFSInventoryResponse": "Git LFS 清单响应无效。"
+    },
+    "gitLfsObjects": {
+      "localGitLFSObjectInvalid": "本地 Git LFS 对象无效。",
+      "couldNotLocateLocalGitLFSObjectStore": "无法定位本地 Git LFS 对象存储。",
+      "invalidBlobIdentity": "blob 标识无效。",
+      "gitLFSDidNotCreateValidPointer": "Git LFS 未创建有效的指针。",
+      "gitLFSReturnedInvalidPointer": "Git LFS 返回了无效的指针。"
+    },
+    "gitLfsPointers": {
+      "invalidGitLFSPointerSize": "Git LFS 指针大小无效。",
+      "invalidGitLFSMetadataResponse": "Git LFS 元数据响应无效。",
+      "gitLFSSourceObjectNotAvailableLocally": "本地不可用某个 Git LFS 源对象。",
+      "invalidGitBlobIdentity": "Git blob 标识无效。"
+    },
+    "gitLfsRules": {
+      "fileHasNoSafelyUsableExtension": "此文件没有可安全使用的扩展名。"
+    },
+    "gitLfsSecretScanner": {
+      "couldNotScanGitLFSContentTargetsDetail": "无法扫描 {targets} 的 Git LFS 内容：{detail}。",
+      "lfsContentFailedIntegrityCheck": "LFS 内容未通过完整性检查",
+      "lfsTextHasLineExceedingScanLimit": "LFS 文本中存在超过扫描限制的行",
+      "lfsTextExceedsSecretScanSizeLimit": "LFS 文本超过敏感信息扫描大小限制",
+      "lfsContentNotAvailableLocally": "本地不可用 LFS 内容"
+    },
+    "gitLfs": {
+      "gitAttributesChangedBeforePublication": "发布前 Git 属性已更改。",
+      "selectedContentChangedBeforePublication": "发布前所选内容已更改。",
+      "selectedFileContentUnavailable": "所选文件内容不可用。",
+      "existingAttributesRuleOverridesFileTypeUseIndividual": "现有属性规则覆盖了此文件类型。请改用单个文件操作。",
+      "stagedGitAttributesFileTooLarge": "暂存的 Git 属性文件过大。",
+      "workingAttributesOverrideGitLFSFile": "工作属性覆盖了此文件的 Git LFS 设置。",
+      "selectedContentChangedBeforeConfiguration": "配置前所选内容已更改。",
+      "gitAttributesChangedDuringConversion": "转换期间 Git 属性已更改。",
+      "fileBranchAttributesChangedRefreshFileBeforeConverting": "文件、分支或属性已更改。转换前请刷新文件。",
+      "gitLFSInspectionUnavailable": "Git LFS 检查不可用。",
+      "invalidGitLFSStagingSelection": "Git LFS 暂存选择无效。",
+      "invalidGitLFSTrackingRequest": "Git LFS 跟踪请求无效。",
+      "invalidGitLFSStatusRequest": "Git LFS 状态请求无效。",
+      "gitAttributesFileTooLarge": "Git 属性文件过大。",
+      "gitAttributesMustUnlinkedRegularFile": "Git 属性必须是未链接的常规文件。"
+    },
+    "gitLfsStatusCache": {
+      "gitLFSNotInstalledCannotStartedInstallGit": "Git LFS 未安装或无法启动。请安装 Git LFS 并重启应用程序。"
+    },
+    "gitLfsTracking": {
+      "selectedContentChangedDuringPreparation": "准备期间所选内容已更改。",
+      "resolveConflictsInMatchingFilesBeforeStagingFile": "暂存此文件类型前，请解决匹配文件中的冲突。"
+    },
+    "gitLfsTransfers": {
+      "invalidGitLFSConfigurationResponse": "Git LFS 配置响应无效。",
+      "invalidOversizedGitLFSConfiguration": "Git LFS 配置无效或过大。",
+      "gitLFSConfigurationTooLarge": "Git LFS 配置过大。",
+      "gitLFSCouldNotResolveRemoteEndpoint": "Git LFS 无法解析此远程端点。"
+    },
+    "gitLineConsumer": {
+      "gitStreamLineExceeded1MBLimit": "Git 流行超过了 1 MB 限制。",
+      "fragmentedGitLinesRequireExplicitRawOutputConsumer": "碎片化的 Git 行需要显式的原始输出消费者。"
+    },
+    "gitObjectBatch": {
+      "invalidGitPointerTerminator": "Git 指针终止符无效。",
+      "invalidGitPointerResponse": "Git 指针响应无效。",
+      "invalidUnavailableGitObject": "Git 对象无效或不可用。",
+      "invalidGitObjectHeader": "Git 对象头无效。",
+      "gitObjectReaderExceededResponseLimit": "Git 对象读取器的响应超出上限。",
+      "gitObjectReaderClosedBeforeReturningCompleteResponse": "Git 对象读取器在完整响应返回前已关闭。",
+      "gitObjectReaderTimedOut": "Git 对象读取器超时。",
+      "gitObjectReaderCouldNotStarted": "无法启动 Git 对象读取器。"
+    },
+    "gitProcessExecutor": {
+      "gitExecutableNotFoundInPATHSpawnGit": "未在 PATH 中找到 Git 可执行文件（spawn git ENOENT）。请安装 Git 并重启应用。"
+    },
+    "gitPullConfiguration": {
+      "invalidPullAutostashOption": "拉取时自动贮藏的选项无效。",
+      "unsupportedPullStrategy": "不支持此拉取策略。"
+    },
+    "gitPushArguments": {
+      "currentBranchHasMultipleUpstreamBranchesSpecifyPush": "当前分支有多个上游分支。请指定推送目标。",
+      "upstreamBranchDoesNotMatchNameYourCurrent": "上游分支与当前分支的名称不同。请指定推送目标。",
+      "selectedPushRemoteNotUpstreamRemote": "所选推送远程仓库不是上游远程仓库。",
+      "currentBranchBranchHasNoUpstreamBranch": "当前分支 {branch} 没有上游分支。",
+      "unsupportedPushDefaultConfiguration": "不支持此 push.default 配置。",
+      "youNotCurrentlyOnBranchSpecifyPushSource": "当前未处于任何分支上。请指定推送源和目标。",
+      "pushHasNoExplicitRefspecAndPushDefault": "未显式指定推送 refspec，且 push.default 设置为 nothing。",
+      "pushSourceNeedsExplicitDestinationRef": "必须为推送源明确指定目标引用。"
+    },
+    "gitPushDestination": {
+      "pushEndpointsResolveDifferentDestinationsSpecifyFullyQualified": "不同推送端点解析到不同的目标。请指定完整的目标引用名。",
+      "forceLeaseNeedsFullyQualifiedPushDestination": "force-with-lease 需要完整的推送目标引用名。",
+      "pushDestinationAmbiguousSpecifyFullyQualifiedDestinationRef": "推送目标不明确。请指定完整的目标引用名。",
+      "couldNotResolvePushDestination": "无法解析推送目标。"
+    },
+    "gitPushLease": {
+      "pushReferencesChangedAfterPreparationPrepareAndConfirm": "准备推送后，引用发生了更改。请重新准备并确认强制推送。",
+      "prepareForcePushBeforeConfirmationExplicitDestinationAnd": "确认前，请先准备强制推送。必须明确指定目标及预期对象 ID。",
+      "forceLeaseRequiresFullExpectedObjectID": "force-with-lease 需要完整的预期对象 ID。",
+      "forceLeaseNeedsExplicitDestinationRef": "force-with-lease 需要明确的目标引用。",
+      "forceLeasePushRequired": "必须使用 force-with-lease 推送。",
+      "couldNotSnapshotPushReferences": "无法为推送引用创建快照。"
+    },
+    "gitRefspecSafety": {
+      "invalidFetchRefspec": "获取操作的 refspec 无效。",
+      "forceRefspecsNotAllowedGitFetch": "git fetch 不允许使用强制 refspec。",
+      "invalidPushRefspec": "推送 refspec 无效。",
+      "deletionAndMatchingPushRefspecsNotAllowedThrough": "此命令不允许使用删除或匹配推送 refspec。",
+      "forceRefspecsRequireForceLease": "使用强制 refspec 需要指定 --force-with-lease。"
+    },
+    "gitRemoteTransportSafety": {
+      "unsupportedGitRemoteTransport": "不支持此 Git 远程传输方式。"
+    },
+    "gitSpawnOperations": {
+      "gitCloneAborted": "Git 克隆已中止。",
+      "gitCloneProgressLineExceededValueMBLimit": "Git 克隆进度中有一行超过 {value} MB 的限制。",
+      "gitStreamOutputExceededValueMBLimit": "Git 数据流的输出超过 {value} MB 的限制。",
+      "gitStreamLineExceededValueMBLimit": "Git 数据流中有一行超过 {value} MB 的限制。",
+      "gitProgressDeliveryFailed": "无法传递 Git 进度信息。"
+    },
+    "gitWorkingTreePathGuard": {
+      "gitPathMustRepositoryRelative": "Git 路径必须相对于仓库根目录。",
+      "gitPathOutsideCurrentRepository": "Git 路径位于当前仓库之外。"
+    },
+    "history": {
+      "oldestTimelineCommitHasNoValidFirstParent": "时间线上最早的提交缺少有效的第一个父提交。",
+      "timelineRequiresValidCapturedCommitID": "时间线需要有效的已记录提交 ID。",
+      "invalidCommitHash": "提交哈希值无效。",
+      "stagedBlameNotAvailable": "无法对暂存内容逐行追溯。"
+    },
+    "indexFileIO": {
+      "onlyRegularGitIndexFilesCanHashed": "只能计算 Git 索引中常规文件的哈希值。"
+    },
+    "localBranchProtection": {
+      "protectedBRANCHERRORLocalPrimaryBranchNameCannot": "{PROTECTED_BRANCH_ERROR} 无法删除本地主分支“{name}”。"
+    },
+    "mergeConflict": {
+      "conflictMarkersRemainInFileResolveThemBefore": "文件中仍有冲突标记。请先解决冲突，再将文件标记为已解决。"
+    },
+    "mergeIntoBranch": {
+      "mergeIntoTargetBranchDidNotFinishTargetBranch": "未能完成合并到“{targetBranch}”的操作。当前仍位于此目标分支。请查看下方详情，并在该分支上解决冲突后再继续。\n{details}",
+      "invalidBranchName": "分支名称无效。",
+      "selectDifferentTargetBranch": "请选择其他目标分支。",
+      "invalidMergeRequest": "合并请求无效。",
+      "commitStashYourOpenChangesBeforeMergingInto": "合并到其他分支前，请先提交或贮藏尚未提交的更改。",
+      "anotherGitOperationInProgressFinishAbortIt": "已有其他 Git 操作正在进行。请先完成或中止该操作，再合并到其他分支。",
+      "branchBranchChangedOpenMergeMenuAgain": "分支“{branch}”已更改。请重新打开合并菜单。",
+      "activeBranchChangedOpenMergeMenuAgain": "当前分支已更改。请重新打开合并菜单。"
+    },
+    "privateIndex": {
+      "gitIndexChangedOutsideLockYourDraftKept": "Git 索引在锁保护范围之外发生了更改。你的草稿已保留。",
+      "gitIndexBusyCloseOtherGitOperationAnd": "Git 索引正忙。请结束其他 Git 操作后重试。{detail}"
+    },
+    "pushSecretScanScope": {
+      "remoteHistoryChangedAfterSecretScanRunSecret": "敏感信息扫描后，远程历史发生了更改。请重新扫描后再推送。",
+      "missingCommitsIncludeIncompleteHistoryBoundaryShallowClone": "缺失提交中存在不完整的历史边界（浅克隆）。",
+      "selectedPushSourceDoesNotReferenceReadableCommit": "所选推送源未引用可读取的提交。",
+      "shallowHistoryBoundaryCouldNotVerified": "无法验证浅克隆的历史边界。",
+      "completePushHistoryCouldNotDetermined": "无法确定完整的推送历史。",
+      "allAdvertisedRemoteCommitsUnavailableLocallyFetchSelected": "远程公布的所有提交在本地均不可用。请从所选端点获取数据，以启用增量扫描。",
+      "leastOneRemoteHistoryObjectUnavailableLocallyFetch": "至少有一个远程历史对象在本地不可用。请从所选端点获取数据，以启用增量扫描。",
+      "remoteCommitObjectsCouldNotVerifiedLocally": "无法在本地验证远程提交对象。",
+      "serverReturnedTagWithoutOriginalRef": "服务器返回的某个标签缺少原始引用。",
+      "serverReturnedConflictingRefAdvertisements": "服务器公布的引用信息相互冲突。",
+      "serverReturnedInvalidRefAdvertisement": "服务器公布的引用信息无效。"
+    },
+    "rebase": {
+      "invalidBaseCommitHashInteractiveRebase": "交互式变基的基点提交哈希值无效。"
+    },
+    "remotePreferencesStore": {
+      "remotePreferencesCouldNotReadExistingFilePreserved": "无法读取远程仓库偏好设置。原有文件已保留。",
+      "unsupportedStore": "不支持此存储格式。"
+    },
+    "remotePull": {
+      "remoteBranchesChangedReviewPullRecoveryAgain": "远程分支已更改。请重新检查拉取恢复操作。"
+    },
+    "remoteSyncReferences": {
+      "invalidRemoteTagReference": "远程标签引用无效。"
+    },
+    "remoteTransfer": {
+      "transferCancelledBeforeEndpointStarted": "传输在此端点开始处理前已取消。",
+      "allPlannedRefsAndLFSObjectsPresentOn": "此端点包含计划中的所有引用和 LFS 对象。",
+      "gitURLRewritingChangedPlannedPushEndpointConfigure": "Git URL 重写更改了计划的推送端点。请配置独立命名的远程仓库。",
+      "destinationChangedAfterForceLeasePlanCreateNew": "制定 force-with-lease 推送计划后，目标发生了更改。请创建新计划以检查当前状态。",
+      "targetedRetryRequiresIsolatedPushURLsUseSeparate": "按端点重试需要独立的推送 URL。请使用分别命名的远程仓库，或创建新的常规分组推送计划。",
+      "unknownRetryEndpoint": "未知的重试端点。",
+      "pushPlanAlreadyRunning": "此推送计划已在运行。",
+      "pushResultExpiredCreateNewPushPlan": "推送结果已过期。请创建新的推送计划。",
+      "pushPlanAlreadyExecutedRunningRetryFailedEndpoints": "此推送计划已执行或正在执行。请单独重试失败的端点。",
+      "hostingAuthenticationChangedReviewPushCurrentAccountAgain": "托管平台身份验证已更改。请使用当前账户重新审核推送。",
+      "currentBranchChangedCreateNewPushPlan": "当前分支已更改。请创建新的推送计划。",
+      "remoteConfigurationAccountBindingsChangedCreateNewPush": "远程配置或账户关联已更改。请创建新的推送计划。",
+      "pushPlanExpiredBelongsAnotherRepositoryWindowCreate": "推送计划已过期，或属于其他仓库或窗口。请创建新的推送计划。",
+      "secretScanSourcesNoLongerMatchReviewedPush": "敏感信息扫描来源已与审核过的推送计划不符。",
+      "pushPlanExpiredCreateNewPushPlan": "推送计划已过期。请创建新的推送计划。",
+      "invalidSecretScanPushPlan": "敏感信息扫描的推送计划无效。",
+      "selectLocalBranchBeforeSettingUpstream": "设置上游前，请先选择本地分支。",
+      "remoteConfigurationChangedWhileVerifyingConnection": "验证连接期间，远程配置发生了更改。",
+      "remoteAccountBindingChangedReviewConfigurationBeforeRetrying": "远程仓库关联的账户已更改。请先检查配置，再重试。",
+      "remoteEndpointChangedReviewConfigurationBeforeRetrying": "远程端点已更改。请先检查配置，再重试。",
+      "unknownRemote": "未知的远程仓库。",
+      "pushURLsCouldNotUpdated": "无法更新推送 URL。",
+      "unsupportedRemoteMutation": "不支持此远程仓库修改操作。",
+      "remoteURLRequired": "必须提供远程 URL。",
+      "invalidPushURLList": "推送 URL 列表无效。",
+      "pushURLsCannotAccompanyRemovalRenaming": "删除或重命名时不能同时指定推送 URL。",
+      "accountBindingURLNoLongerMatchesRemote": "关联账户的 URL 已与此远程仓库不符。",
+      "remotePreferencesReferenceUnknownRemote": "远程仓库偏好设置引用了未知的远程仓库。",
+      "automaticFetchDeferredForegroundGitAction": "为优先处理前台 Git 操作，自动获取已推迟。",
+      "invalidFetchScope": "获取范围无效。",
+      "invalidBackgroundFetchMode": "后台获取模式无效。",
+      "invalidRemoteTransferRequest": "远程传输请求无效。"
+    },
+    "repositoryFileEncoding": {
+      "editedTextContainsCharactersThatCannotRepresentedIn": "编辑后的文本包含原 Latin-1 编码无法表示的字符。",
+      "fileAppearsBinaryAndCannotEditedAsText": "此文件似乎是二进制文件，无法作为文本编辑。"
+    },
+    "repositoryFileRead": {
+      "fileTooLarge": "文件过大。",
+      "onlyRegularFilesCanRead": "只能读取常规文件。"
+    },
+    "repositoryFileViewer": {
+      "preparedIndexEntryCouldNotVerified": "无法验证准备好的索引条目。",
+      "gitDidNotCreateValidFileBlob": "Git 未创建有效的文件 blob。",
+      "fileCannotEdited": "无法编辑此文件。",
+      "editedFileExceedsTextEditorSizeLimit2": "编辑后的文件超过文本编辑器的大小限制（2 MiB）。",
+      "invalidTextEncoding": "文本编码无效。",
+      "invalidFileSaveRequest": "文件保存请求无效。",
+      "commitVersionsReadOnly": "提交中的文件版本为只读。",
+      "selectedGitLFSObjectFailedIntegrityCheck": "所选 Git LFS 对象未通过完整性检查。",
+      "selectedFileUnavailable": "所选文件不可用。",
+      "selectedFileExceedsPreviewSizeLimit": "所选文件超出预览大小上限。",
+      "selectedGitLFSObjectNotAvailableLocallyPull": "所选 Git LFS 对象在本地不可用。请从所选远程仓库拉取其内容。",
+      "symbolicLinksCannotEditedInIndex": "无法在索引中编辑符号链接。",
+      "invalidGitBlobSize": "Git blob 大小无效。",
+      "submodulesDoNotContainEditableFileContent": "子模块不包含可编辑的文件内容。",
+      "resolveConflictInConflictResolverBeforeEditingStaged": "编辑暂存文件前，请先在冲突解决工具中解决此冲突。",
+      "couldNotInspectSelectedGitEntry": "无法检查所选 Git 条目。",
+      "selectedVersionHasNoFileContentDeletionRemains": "所选版本没有文件内容。仍可在差异视图中查看其删除记录。",
+      "symbolicLinksCannotEditedAsRegularFiles": "无法将符号链接作为常规文件编辑。",
+      "workingFileMissingChangesRemainAvailableInDiff": "工作树中的文件不存在。仍可在差异视图中查看更改。",
+      "pathNotRegularFile": "此路径不是常规文件。",
+      "filePathCannotAccessGitMetadata": "文件路径不能指向 Git 元数据。",
+      "invalidRepositoryFileContext": "仓库文件上下文无效。",
+      "selectedFileRepositoryContextChangedSinceItOpened": "文件打开后，所选文件或仓库上下文发生了更改。你的草稿已保留。请重新打开文件后再保存。",
+      "repositoryFileRequestRequired": "必须提供仓库文件请求。"
+    },
+    "repositoryFiles": {
+      "entryExists": "EEXIST：文件或目录已存在。",
+      "fileTooLargeMarkdownPreview": "文件过大，无法预览 Markdown。",
+      "targetPathNotFile": "目标路径不是文件。",
+      "workingTreeFilesNotAddressedByGitRevision": "不能使用 Git 版本表达式定位工作树中的文件。",
+      "onlyImageAssetsCanLoadedMarkdownPreview": "Markdown 预览只能加载图片资源。",
+      "targetFolderDoesNotExist": "目标文件夹不存在。",
+      "fileTooLargeInlineConflictEditing2MB": "文件过大，无法就地编辑冲突（超过 2 MB）。",
+      "selectedGitLFSAssetFailedIntegrityCheck": "所选 Git LFS 资源未通过完整性检查。",
+      "selectedGitLFSAssetNotAvailableLocally": "所选 Git LFS 资源在本地不可用。",
+      "gitLFSContentExceedsPreviewSizeLimit": "Git LFS 内容超出预览大小上限。"
+    },
+    "repositoryHead": {
+      "headChangedWhileReadingGitStatus": "读取 Git 状态期间，HEAD 发生了更改。",
+      "gitStatusFailed": "读取 Git 状态失败。",
+      "branchReflogCouldNotChecked": "无法检查分支的引用日志。"
+    },
+    "repositoryPathSafety": {
+      "labelOutsideCurrentRepository": "{label} 位于当前仓库之外。",
+      "labelCannotAccessedThroughSymbolicLink": "不能通过符号链接访问{label}。",
+      "labelCannotAccessGitMetadata": "{label}不能访问 Git 元数据。",
+      "labelMustRepositoryRelative": "{label}必须相对于仓库根目录。",
+      "labelRequired": "必须提供{label}。"
+    },
+    "repositoryScaffolding": {
+      "programDescriptionRequiredSelectedLicense": "所选许可证要求填写程序描述。",
+      "programNameRequiredSelectedLicense": "所选许可证要求填写程序名称。",
+      "copyrightHolderRequiredSelectedLicense": "所选许可证要求填写版权所有者。",
+      "invalidLicenseTemplate": "许可证模板无效。",
+      "labelInvalid": "{label}无效。"
+    },
+    "secretScanHistoryCache": {
+      "gitAttributesScanConfigurationChangedDuringSecretScan": "敏感信息扫描期间，Git 属性或扫描配置发生了更改。请重新扫描。",
+      "secretScanCacheAttributesInvalid": "敏感信息扫描缓存的属性无效。",
+      "secretScanCacheMetadataInvalid": "敏感信息扫描缓存的元数据无效。",
+      "secretScanHistoryBoundaryExceedsCacheLimit": "敏感信息扫描历史边界超出缓存上限。"
+    },
+    "staging": {
+      "expectedStagingCommand": "此处需要暂存命令。"
+    },
+    "stash": {
+      "branchNameRequired": "请输入分支名称。",
+      "invalidStashReference": "贮藏引用无效。",
+      "repositoryScopedStashOperationsUnavailable": "仓库级贮藏操作不可用。"
+    },
+    "untrackFiles": {
+      "filePreviewChanged": "文件预览已更改。",
+      "selectionContainsUnavailableFile": "所选内容中有不可用的文件。",
+      "invalidFileSelection": "文件选择无效。",
+      "previewBelongsAnotherWindowRepository": "此预览属于其他窗口或仓库。",
+      "repositoryChangedInspectFilesAgain": "仓库已更改。请重新检查文件。",
+      "tooManyMatchingFilesChooseSmallerFolderSingle": "匹配文件过多。请选择更小的文件夹或单个文件。",
+      "scopeNotAvailableSelectedFile": "所选文件不支持此范围。",
+      "invalidFilePath": "文件路径无效。",
+      "invalidDuplicateUntrackingOperation": "取消跟踪操作无效或重复。"
+    },
+    "branchBundles": {
+      "backupChangedReviewSelectionAgain": "备份已更改。请重新检查所选内容。",
+      "backupFolderContainsUnfamiliarFiles": "备份文件夹包含未识别的文件。",
+      "backupBeingVerifiedRestored": "正在验证或还原此备份。",
+      "invalidManagedBackupPath": "受管备份路径无效。",
+      "publishedBackupCouldNotRead": "无法读取已发布的备份。",
+      "localBranchesChangedDuringBackup": "备份期间，本地分支发生了更改。",
+      "bundleBranchTipsDoNotMatchManifest": "归档包中的分支顶端与清单不符。",
+      "couldNotReadBundleBranchList": "无法读取归档包中的分支列表。",
+      "bundleChecksumDoesNotMatch": "归档包校验和不匹配。",
+      "invalidBackupRepository": "备份仓库无效。",
+      "backupDirectoryMustOutsideRepository": "备份目录必须位于仓库之外。",
+      "localBranchDoesNotPointCommit": "某个本地分支未指向提交。",
+      "localBranchesCouldNotRead": "无法读取本地分支。",
+      "invalidBundleBranchList": "归档包分支列表无效。"
+    },
+    "branchCleanupDeletion": {
+      "refusingLockRedirectedWorktreeRegistration": "无法对重定向的工作树登记记录加锁。"
+    },
+    "branchCleanupLocal": {
+      "worktreeInventoryUnavailable": "工作树清单不可用。",
+      "incompleteWorktreeInventory": "工作树清单不完整。",
+      "incompleteLocalBranchInventory": "本地分支清单不完整。"
+    },
+    "branchRecoveryRepository": {
+      "gitReflogNotRegularFile": "Git 引用日志不是常规文件。",
+      "packedRefsFileInvalid": "packed-refs 文件无效。",
+      "gitRefStorageCouldNotDetermined": "无法确定 Git 引用存储方式。",
+      "unknownGitRepositoryFormat": "未知的 Git 仓库格式。",
+      "gitMetadataCouldNotLocated": "无法定位 Git 元数据。",
+      "gitMetadataDirectoryUnavailable": "Git 元数据目录不可用。"
+    },
+    "branchRepairBasis": {
+      "anotherGitOperationHoldingMetadataLock": "其他 Git 操作持有元数据锁。",
+      "activeBranchChangedInspectItAgain": "当前分支已更改。请重新检查。",
+      "gitIndexNotRegularFile": "Git 索引不是常规文件。"
+    },
+    "branchStatusPorcelain": {
+      "invalidGitStatusRecord": "Git 状态记录无效。"
+    },
+    "capturePushRefs": {
+      "eachDestinationBranchMaySelectedOnlyOnce": "每个目标分支只能选择一次。",
+      "invalidSelectedTags": "所选标签无效。",
+      "explicitBranchMappingsRequireOne64BranchesWithout": "显式分支映射需要指定 1 至 64 个分支，且不能包含强制推送或冲突的分支选项。"
+    },
+    "commitMessageEditInspection": {
+      "replaceRefsAndGraftsNotSupported": "不支持替换引用（replace refs）或嫁接（grafts）。",
+      "commitMessageEditingCurrentlyRequiresGitFilesRef": "目前编辑提交说明需要使用 Git 的 files 引用存储后端。",
+      "nonUTF8CommitMessagesNotSupported": "不支持非 UTF-8 编码的提交说明。"
+    },
+    "commitMessageEditJournal": {
+      "commitEditWorktreeBelongsDifferentRepository": "用于编辑提交的工作树属于其他仓库。",
+      "refusingCleanRedirectedCommitEditWorktree": "无法清理重定向的提交编辑工作树。",
+      "commitEditDirectoryOwnershipDoesNotMatch": "提交编辑目录的归属不匹配。",
+      "refusingCleanRedirectedCommitEditDirectory": "无法清理重定向的提交编辑目录。",
+      "existingRecoveryJournalHasUnsupportedFormatOwnership": "现有恢复日志的格式或归属不受支持。",
+      "invalidRecoveryOwnership": "恢复数据归属无效。"
+    },
+    "commitMessageEditPublication": {
+      "repositoryStateChangedDuringPreparationNoRewrittenCommits": "准备期间，仓库状态发生了更改。未发布任何改写后的提交。"
+    },
+    "commitMessageEditRemotes": {
+      "remoteVerificationTimedOutNoCommitChanged": "远程验证超时。没有更改任何提交。",
+      "remoteBranchTagContainsCommit": "某个远程分支或标签包含此提交。",
+      "remoteRefsChangedCouldNotFetchedCompletely": "远程引用已更改或无法完整获取。",
+      "unsupportedRemoteURLPublicationVerification": "发布验证不支持此远程 URL。"
+    },
+    "commitMessageEditRewrite": {
+      "isolatedWorktreeChangedByHookOriginalBranchNot": "钩子修改了隔离工作树。原分支未发生更改。",
+      "rewordVerificationFailedHookGitChangedContentAuthorship": "提交说明改写验证失败：钩子或 Git 改动了内容、作者信息或顺序，或改动了预期之外的说明。原分支未发生更改。",
+      "rewordVerificationFailedCommitCountChanged": "提交说明改写验证失败：提交数量发生了变化。"
+    },
+    "createPushPlan": {
+      "remoteConfigurationAccountBindingsChangedWhilePlanningReview": "制定计划时，远程配置或账户关联发生了更改。请重新审核推送。",
+      "invalidPushEndpointCount": "推送端点数量无效。",
+      "forceLeaseRequiresIsolatedPushURLsUpdateGit": "force-with-lease 需要独立的推送 URL。请更新 Git 或配置分别命名的远程仓库。",
+      "unknownPushRemote": "未知的推送远程仓库。",
+      "invalidPushMode": "推送模式无效。",
+      "selectLeastOnePushRemote": "请至少选择一个推送远程仓库。",
+      "branchRemoteAccountBindingChangedOpenSelectionAgain": "分支、远程仓库或账户关联已更改。请重新打开选择界面。"
+    },
+    "groupedRemotePush": {
+      "allCapturedRefsWereVerifiedOnGroupedEndpoint": "此分组端点上的所有已记录引用均已验证。",
+      "publicationCapturedRevisionCouldNotConfirmed": "无法确认已记录的版本是否发布成功。",
+      "capturedRevisionPresentOnEndpoint": "此端点包含已记录的版本。",
+      "groupedPushURLListChangedAfterReviewCreate": "审核后，分组推送 URL 列表发生了更改。请创建新的推送计划。",
+      "forceLeaseRequiresIsolatedPushURLsUseSeparate": "force-with-lease 需要独立的推送 URL。请使用分别命名的远程仓库或更新 Git。",
+      "gitCannotSelectDifferentHostingAccountsWithinGrouped": "此 Git 版本不能在分组远程仓库中选择不同的托管账户。请使用分别命名的远程仓库或更新 Git。"
+    },
+    "publishBranchRepair": {
+      "liveRepositoryDidNotResolveRepairedCommit": "实际仓库未指向修复后的提交。",
+      "chosenCommitUnavailable": "所选提交不可用。",
+      "gitLockChanged": "Git 锁已更改。",
+      "anotherGitOperationHoldingValue": "其他 Git 操作持有 {value}。",
+      "repairedCopyDoesNotResolveChosenCommit": "修复后的副本未指向所选提交。"
+    },
+    "remoteSnapshot": {
+      "selectedTagChangedCreateNewPushPlan": "所选标签已更改。请创建新的推送计划。",
+      "selectedSourceBranchChangedCreateNewPushPlan": "所选源分支已更改。请创建新的推送计划。",
+      "selectLocalBranchBeforePushing": "推送前，请选择本地分支。"
+    },
+    "remoteTransferValidation": {
+      "invalidGitRuntimeConfiguration": "Git 运行时配置无效。",
+      "targetedPushURLSelectionRequiresIsolatedPushURLs": "按目标选择推送 URL 需要独立的推送 URL。请配置分别命名的远程仓库或更新 Git。",
+      "selectedPushURLDoesNotBelongRemote": "所选推送 URL 不属于此远程仓库。",
+      "pushURLSelectionCannotEmpty": "至少需要选择一个推送 URL。",
+      "pushURLSelectionReferencesUnselectedRemote": "选择的推送 URL 引用了未选中的远程仓库。",
+      "targetBranchMappingReferencesUnselectedRemote": "目标分支映射引用了未选中的远程仓库。",
+      "invalidTargetBranchMapping": "目标分支映射无效。",
+      "unknownActivePushProfile": "未知的当前推送配置。",
+      "invalidPushProfileName": "推送配置名称无效。",
+      "invalidPushProfileIdentifier": "推送配置标识无效。",
+      "invalidPushProfiles": "推送配置无效。",
+      "invalidPullStrategy": "拉取策略无效。",
+      "invalidRemotePreferences": "远程仓库偏好设置无效。",
+      "duplicateSelectedRemote": "重复选择了远程仓库。",
+      "selectionBindingDoesNotMatchEndpoint": "所选关联与其端点不符。",
+      "selectedRemoteNeedsURL": "所选远程仓库需要 URL。",
+      "invalidTransferSelectionRemote": "传输中所选的远程仓库无效。",
+      "sourceSelectionMustContainExactlyOneRemote": "来源选择必须且只能包含一个远程仓库。",
+      "invalidTransferSelectionSnapshot": "传输选择快照无效。",
+      "invalidTransferSelectionMode": "传输选择模式无效。",
+      "invalidTransferSelectionAction": "传输选择操作无效。",
+      "tooManyDescription": "{description}数量过多。",
+      "invalidDescription": "{description}无效。",
+      "endpointCanOnlyBoundOneHostingAccount": "一个端点只能关联一个托管账户。",
+      "invalidEndpointCredentialMode": "端点凭据模式无效。",
+      "invalidEndpointBinding": "端点关联无效。",
+      "invalidEndpointBindings": "端点关联配置无效。",
+      "invalidRemotePreferenceList": "远程仓库偏好设置列表无效。",
+      "invalidHostedRepositoryBinding": "托管仓库关联无效。",
+      "tagOnlyAndCombinedFetchModesCannotUsed": "不能同时使用仅获取标签模式和组合获取模式。",
+      "invalidFetchMode": "获取模式无效。",
+      "invalidBranchTagName": "分支名或标签名无效。",
+      "useCredentialFreeRemoteURLAndBindHosting": "请使用不含凭据的远程 URL，并单独关联托管账户。",
+      "invalidGitRemoteURL": "Git 远程 URL 无效。",
+      "invalidRemoteName": "远程仓库名称无效。"
+    },
+    "untrackFilesSnapshot": {
+      "fileChangedWhileBeingRead": "读取期间，文件发生了更改。",
+      "unsupportedWorkingTreeEntry": "不支持此工作树条目。",
+      "cannotDetermineCurrentBranchAndHEAD": "无法确定当前分支及 HEAD。",
+      "incompleteGitIndexResponse": "Git 索引响应不完整。",
+      "incompleteUnsupportedGitResponse": "Git 响应不完整或不受支持。"
+    },
+    "gitHubAuth": {
+      "operationTimedOut": "{operation}超时。"
+    },
+    "gitHubRepository": {
+      "ownerAndRepositoryRequired": "必须提供所有者和仓库。",
+      "invalidBranchPage": "分支分页无效。",
+      "tooManyBranchesListCompletely": "分支过多，无法完整列出。",
+      "repositoryCreatedGitHubREADMEOpenGitControlTemplate": "已使用 GitHub README 创建仓库。无法应用 Open Git Control 模板：{reason}",
+      "addOpenGitControlREADMETemplate": "添加 Open Git Control README 模板",
+      "githubDidNotReturnInitialREADMEFile": "GitHub 未返回初始 README 文件。"
+    },
+    "gitHubWorkflow": {
+      "githubStatusResponseIncompleteSizeReportedTotal": "GitHub 返回的状态不完整（{size}/{reportedTotal}）。",
+      "githubReturnedTooManyStatusContextsVerifyCompletely": "GitHub 返回的状态上下文过多，无法完整验证。",
+      "githubCheckRunResponseIncompleteSizeReportedTotal": "GitHub 返回的检查运行记录不完整（{size}/{reportedTotal}）。",
+      "githubReturnedTooManyCheckRunsVerifyCompletely": "GitHub 返回的检查运行记录过多，无法完整验证。",
+      "refRequired": "必须提供引用"
+    },
+    "releaseTargetInspection": {
+      "remoteTagTagNamePointsDifferentCommitThanRelease": "远程标签“{tagName}”与发布目标指向不同的提交。请刷新仓库并调整标签，或使用新的标签名。",
+      "localTagTagNamePointsDifferentCommitThanRelease": "本地标签“{tagName}”与发布目标指向不同的提交。请删除或移动本地标签，或使用新的标签名。",
+      "invalidLabel": "{label}无效。"
+    },
+    "branchCleanupHosting": {
+      "hostingBindingNoLongerMatchesEndpoint": "托管关联已与此端点不符。"
+    },
+    "branchCleanupMetadata": {
+      "branchProtectionInventoryIncomplete": "分支保护规则清单不完整。"
+    },
+    "branchCleanupPages": {
+      "hostingInventoryExceedsCompleteListLimit": "托管资源清单超出完整列举上限。",
+      "hostingPaginationDidNotAdvance": "托管资源分页未能前进。",
+      "incompleteHostingInventory": "托管资源清单不完整。",
+      "hostingInventoryChangedWhileListing": "列举期间，托管资源清单发生了更改。",
+      "forgejoDidNotReturnCompleteBranchInventoryCount": "Forgejo 未返回完整的分支清单计数。",
+      "invalidHostingPagination": "托管资源分页无效。",
+      "incompleteHostingPagination": "托管资源分页不完整。"
+    },
+    "branchCleanupRequests": {
+      "openChangeRequestInventoryChangedWhileListing": "列举期间，待处理的更改请求清单发生了更改。",
+      "openChangeRequestInventoryIncomplete": "待处理的更改请求清单不完整。"
+    },
+    "hostingAuth": {
+      "signInHostingConnection": "请登录此托管连接。",
+      "deviceLoginExpiredCancelled": "设备登录已过期或已取消。",
+      "deviceLoginAvailableGitHubConnections": "GitHub 连接支持设备登录。",
+      "cliLoginAvailableGitHubConnections": "GitHub 连接支持命令行登录。",
+      "reviewAndConfirmGitHubCLIAccountBeforeSigning": "请检查并确认 GitHub CLI 账户后再登录。",
+      "useGitHubBrowserDeviceLoginReviewGitHubCLI": "请使用 GitHub 浏览器设备登录，或先核对 GitHub CLI 账户，再使用该账户。",
+      "validHostingTokenRequired": "必须提供有效的托管平台令牌。",
+      "connectionBelongsDifferentAccountCreateSeparateConnectionNew": "此连接属于其他账户。请为新账户创建独立连接。",
+      "migratedConnectionBelongsDifferentAccountCreateNewConnection": "此迁移后的连接属于其他账户。请为新账户创建新连接。",
+      "browserCLISignedIntoDifferentAccountCreateSeparate": "浏览器或命令行登录了其他账户。请为该账户创建独立连接。",
+      "providerCouldNotVerifyAccountIdentity": "服务商无法验证此账户的身份。",
+      "hostingAccountChangedLoginCancelled": "托管账户已更改，或登录已取消。"
+    },
+    "hostingChromiumRequest": {
+      "hostingRequestFailed": "托管平台请求失败。"
+    },
+    "hostingCredentialBridge": {
+      "credentialBrokerCouldNotListen": "凭据代理无法开始监听。",
+      "invalidCredentialResponse": "凭据响应无效。",
+      "unboundCredentialRequest": "凭据请求未与目标关联。",
+      "lfsEndpointRequiresSystemCredentialsHostingAccountCredentials": "此 LFS 端点需要系统凭据。托管账户凭据仅限所选仓库使用。",
+      "lfsEndpointRequiresSystemCredentials": "此 LFS 端点需要系统凭据。",
+      "exactHTTPSDestinationRequiredAccountAuthentication": "账户身份验证需要确切的 HTTPS 目标地址。",
+      "invalidInheritedGitConfiguration": "继承的 Git 配置无效。",
+      "accountCredentialsCanOnlySuppliedExactHTTPSGit": "账户凭据只能发送到确切匹配的 HTTPS Git 端点。"
+    },
+    "hostingCredentialStore": {
+      "encryptedCredentialStorageUnavailableSavedCredentialsCouldNot": "加密凭据存储不可用。无法移除已保存的凭据。",
+      "credentialStoreUnreadableAndPreservedCurrentSessionCleared": "无法读取凭据存储，已保留原数据。当前会话已清除。",
+      "invalidHostingCredential": "托管平台凭据无效。",
+      "unsupportedCredentialPayload": "不支持此凭据载荷。",
+      "unsupportedCredentialEnvelope": "不支持此凭据封装格式。"
+    },
+    "hostingLocalWorkflows": {
+      "repositoryHostingAccountChangedWhileReadingWorkflows": "读取工作流时，仓库或托管账户发生了更改。",
+      "localWorkflowRepositoryChanged": "本地工作流仓库已更改。",
+      "workflowConfigurationMustMapping": "工作流配置必须为映射。",
+      "invalidWorkflowYAML": "工作流 YAML 无效。",
+      "invalidWorkflowDocumentCount": "工作流文档数量无效。",
+      "notRegularWorkflowFile": "不是常规工作流文件。"
+    },
+    "hostingNetwork": {
+      "invalidHostingURL": "托管平台 URL 无效。",
+      "couldNotConnectServerCheckServerURLCertificate": "无法连接到 {server}。请检查服务器 URL、证书信任设置、网络及系统代理设置。",
+      "secureConnectionServerFailedCheckServerCertificateChain": "无法与 {server} 建立安全连接。请检查服务器证书链及反向代理的 TLS 配置。",
+      "serverServerUnreachableCheckLocalNetworkVPNAnd": "无法访问服务器 {server}。请检查本地网络、VPN 和防火墙。",
+      "connectionServerTimedOutCheckServerFirewallAnd": "连接 {server} 超时。请检查服务器、防火墙及 VPN 连接。",
+      "connectionServerRefusedCheckThatForgejoReverseProxy": "{server} 拒绝了连接。请确认 Forgejo 或反向代理正在运行，并检查端口。",
+      "proxyConnectionServerFailedCheckSystemProxyAnd": "无法通过代理连接到 {server}。请检查系统代理，以及本地服务器是否需要绕过代理。",
+      "serverNameServerCouldNotResolvedCheckServer": "无法解析 {server} 的服务器名称。请检查服务器 URL、本地 DNS 及 VPN 连接。",
+      "tlsCertificateServerRevokedReplaceServerCertificate": "{server} 的 TLS 证书已吊销。请更换服务器证书。",
+      "tlsCertificateDoesNotMatchServerUseHostname": "TLS 证书与 {server} 不匹配。请使用证书覆盖的主机名，或更正反向代理证书。",
+      "tlsCertificateServerHasExpiredNotYetValid": "{server} 的 TLS 证书已过期或尚未生效。请检查设备时间，并更新服务器证书。",
+      "tlsCertificateServerNotTrustedLocalCaddyServer": "{server} 的 TLS 证书不受信任。如果使用本地 Caddy 服务器，请将其根 CA 证书安装到此设备的受信任证书存储中，重启 Open-Git-Control 后再重试。",
+      "hostingRequestCancelled": "托管平台请求已取消。",
+      "requestServerTimedOut": "向 {server} 发出的请求超时。"
+    },
+    "hostingOAuth": {
+      "browserLoginTimedOut": "浏览器登录超时。",
+      "loginBrowserCouldNotOpened": "无法打开用于登录的浏览器。",
+      "configuredOAuthCallbackPortUnavailable": "配置的 OAuth 回调端口不可用。",
+      "authorizationReceivedOpenGitControlCompletingSignIn": "已收到授权。Open-Git-Control 正在完成登录。请返回应用查看结果。",
+      "authorizationCodeMissing": "缺少授权码。",
+      "oauthAuthorizationDeclined": "OAuth 授权被拒绝。",
+      "loginDeclinedReturnOpenGitControl": "登录被拒绝。请返回 Open-Git-Control。",
+      "invalidLoginState": "登录状态无效。",
+      "notFound": "未找到。",
+      "invalidCallbackURL": "回调 URL 无效。",
+      "hostingLoginCancelled": "托管平台登录已取消。",
+      "registerOAuthApplicationAndConfigureClientID": "请注册 OAuth 应用并配置其客户端 ID。",
+      "hostingSessionHasExpiredPleaseSignInAgain": "托管会话已过期。请重新登录。",
+      "oauthProviderDidNotReturnAccessToken": "OAuth 服务商未返回访问令牌。",
+      "bitbucketCloudRequiresYourOAuthConsumerKeyAnd": "Bitbucket Cloud 需要你的 OAuth 使用者密钥（consumer key）和机密值（consumer secret）。",
+      "oauthClientIDRequired": "必须提供 OAuth 客户端 ID。",
+      "desktopOAuthRequiresExplicitHttp12700": "桌面 OAuth 要求向服务商注册确切的 http://127.0.0.1:<port>/<callback> 重定向 URI。",
+      "bitbucketAdministratorMustPermitRegisteredHTTPLoopbackCallback": "Bitbucket 管理员必须允许已注册的 HTTP 环回地址回调，才能使用桌面 OAuth。",
+      "registerOAuthApplicationAndConfigureExactLocalhostCallback": "请注册 OAuth 应用，并配置其确切的 localhost 回调 URL。",
+      "githubBrowserLoginUsesGitHubCLIDeviceLogin": "GitHub 浏览器登录使用 GitHub CLI 或设备登录。"
+    },
+    "hostingOAuthErrors": {
+      "oauthSignInFailedStatusValueReason": "OAuth 登录失败（{status}{value}）。{reason}",
+      "oauthServerCurrentlyUnavailableTrySigningInAgain": "OAuth 服务器暂时不可用。请稍后重新登录。",
+      "serverDeniedAccessOAuthApplication": "服务器拒绝了此 OAuth 应用的访问请求。",
+      "authorizationCodeRejectedExpiredStartNewBrowserSign": "授权码被拒绝或已过期。请重新发起浏览器登录，并检查客户端 ID、客户端密钥及回调 URL。",
+      "checkCredentialsRegisteredOAuthApplication": " 请检查已注册 OAuth 应用的凭据。",
+      "confidentialForgejoApplicationRequiresClientSecretInBrowser": " 对于 Forgejo 机密客户端应用，必须在浏览器登录设置中填写客户端密钥。公共客户端使用 PKCE，无需密钥。",
+      "serverRejectedOAuthClientIDClientSecret": "服务器拒绝了 OAuth 客户端 ID 或客户端密钥。",
+      "serverRejectedPKCEVerificationStartNewBrowserSign": "服务器拒绝了 PKCE 验证。请重新发起浏览器登录，并检查 OAuth 应用配置。",
+      "callbackURLDoesNotMatchUseExactSame": "回调 URL 不匹配。已注册的 OAuth 应用和 Open-Git-Control 必须使用完全相同的地址。",
+      "checkOAuthApplicationRegistrationAndExactCallbackURL": "请检查 OAuth 应用的注册信息及其确切的回调 URL。"
+    },
+    "hostingReleaseContext": {
+      "onlyLatestLimitCommitsIncludedInReleaseContext": "发布上下文仅包含最近的 {limit} 个提交。",
+      "releaseTargetNotAvailableLocallyOnSelectedEndpoint": "本地和所选端点均找不到发布目标。",
+      "releaseReferenceChangedWhileLoadingHistoryRefreshContext": "加载历史期间，发布引用发生了更改。请刷新上下文。",
+      "hostingEndpointReturnedInvalidCommitID": "托管端点返回了无效的提交 ID。",
+      "selectedRemoteHasNoEndpointHostedRepository": "所选远程没有指向此托管仓库的端点。",
+      "tooManyTagPagesSafelyLoadReleaseContext": "标签页数过多，无法安全地加载发布上下文。",
+      "hostingRepositoryIdentityChangedWhileLoadingReleaseHistory": "加载发布历史期间，托管仓库的标识发生了更改。",
+      "repositoryHostingAccountChangedWhileLoadingReleaseHistory": "加载发布历史期间，仓库或托管账户发生了更改。",
+      "validReleaseRevisionRequired": "必须提供有效的发布版本引用。"
+    },
+    "hostingReleaseEndpoint": {
+      "releaseRemoteAccountBindingChangedInspectEndpointAgain": "用于发布的远程仓库账户关联已更改。请重新检查端点。"
+    },
+    "hostingReleaseLocalTag": {
+      "existingLocalTagPointsDifferentCommitResolveLocal": "现有本地标签指向其他提交。请解决本地标签冲突后再重试；标签未被覆盖。"
+    },
+    "hostingReleaseSafety": {
+      "assetMustBelongReleaseCreatedByWindowAnd": "资源必须属于此窗口和账户创建的发行版。",
+      "publishedTargetChangedBeforeReleaseCreation": "创建发行版前，已发布的目标发生了更改。",
+      "existingRemoteTagPointsDifferentCommit": "现有远程标签指向其他提交。",
+      "localReleaseTagPointsDifferentCommit": "本地发布标签指向其他提交。",
+      "releaseStateChangedInspectTargetAgain": "发布状态已更改。请重新检查目标。",
+      "anotherRepositoryWriteOperationRunning": "已有其他仓库写入操作正在进行。",
+      "targetNotPublishedOnSelectedEndpoint": "目标尚未发布到所选端点。",
+      "pushThroughTransferReviewAndInspectAgainBefore": "请通过传输审核界面推送，并再次检查后再创建发行版。",
+      "inspectReleaseTargetBeforePublishing": "发布前，请先检查发布目标。",
+      "releaseCommitComparisonFailed": "发行版提交比较失败。",
+      "validReleaseTargetRequired": "必须提供有效的发布目标。",
+      "releaseTagRequired": "必须提供发布标签。",
+      "selectValidGitRemoteRelease": "请为发行版选择有效的 Git 远程仓库。",
+      "repositoryHostingAccountChangedInspectReleaseAgain": "仓库或托管账户已更改。请重新检查发行版。"
+    },
+    "hostingRepositoryCatalog": {
+      "hostingAccountChangedWhileLoadingRepositories": "加载仓库时，托管账户发生了更改。"
+    },
+    "hosting": {
+      "unknownHostingOperation": "未知的托管操作。",
+      "operationRequiresMainProcessRepositoryFileAuthorizationContext": "此操作需要主进程提供仓库或文件的授权上下文。",
+      "crossProviderChangeRequestsNotSupported": "不支持跨服务商的更改请求。",
+      "hostingSessionChangedAfterTransferReviewReviewPush": "传输审核后，托管会话发生了更改。请重新审核推送。",
+      "gitEndpointDoesNotBelongSelectedHostingConnection": "Git 端点不属于所选托管连接。",
+      "invalidHostedRepositoryReference": "托管仓库引用无效。",
+      "invalidOAuthApplicationConfiguration": "OAuth 应用配置无效。",
+      "connectionNameRequiredMaximum200Characters": "必须填写连接名称（最多 200 个字符）。",
+      "createNewConnectionUseDifferentProviderServer": "如需使用其他服务商或服务器，请创建新连接。",
+      "githubComAccountChangedBeforeFeedbackSubmission": "提交反馈前，GitHub.com 账户发生了更改。",
+      "hostingConnectionNotFound": "找不到托管连接。",
+      "assetExceeds512MiBUploadLimit": "此资源超过 512 MiB 上传限制。",
+      "selectAssetThroughFilePickerBeforeUploading": "上传前，请通过文件选择器选择资源。",
+      "repositoryPublicationRequiresTrustedAppWindow": "发布仓库需要受信任的应用窗口。",
+      "repositoryChangedWhileLoadingReleaseCommits": "加载发行版提交时，仓库发生了更改。",
+      "validReleaseCommitReferenceRequired": "必须提供有效的发行版提交引用。",
+      "artifactExceeds512MiBDownloadLimit": "此构件超过 512 MiB 下载限制。",
+      "hostingAccountChangedDuringDownload": "下载期间，托管账户发生了更改。",
+      "cloneOriginChangedSelectHostingAccountExplicitly": "克隆来源已更改。请明确选择其托管账户。",
+      "clonedRepositoryRootCouldNotVerified": "无法验证克隆仓库的根目录。",
+      "cloneResolvedOutsideSelectedParentDirectory": "克隆目标的实际路径位于所选父目录之外。",
+      "accountChangedDuringCloneBindRepositoryAccountAgain": "克隆期间，账户发生了更改。请将仓库重新关联到该账户。",
+      "hostingClonesRequireHTTPSSSHTransport": "从托管平台克隆需要使用 HTTPS 或 SSH 传输。",
+      "providerReturnedInvalidHTTPSCloneURL": "服务商返回了无效的 HTTPS 克隆 URL。",
+      "providerDidNotReturnCloneURLTransport": "服务商未返回适用于此传输方式的克隆 URL。",
+      "chooseCloneDestinationUsingFolderPicker": "请通过文件夹选择器选择克隆目标目录。",
+      "localChangeRequestBranchAlreadyPointsAnotherCommit": "本地更改请求分支已指向其他提交。",
+      "localChangesAppearedDuringFetchCommitStashThem": "获取期间出现了本地更改。请先提交或贮藏。",
+      "changeRequestChangedDuringFetchRefreshItBefore": "获取期间，更改请求发生了变化。请先刷新，再检出。",
+      "remoteChangeRequestBranchChangedRefreshItBefore": "远程更改请求分支已更改。请先刷新，再检出。",
+      "activeLocalRepositoryDoesNotBelongChangeRequest": "当前本地仓库与此更改请求无关。",
+      "commitStashLocalChangesBeforeCheckingOutChange": "检出更改请求前，请先提交或贮藏本地更改。",
+      "verifiedSourceRepositoryHTTPSCloneEndpointChanged": "已验证的源仓库或其 HTTPS 克隆端点发生了更改。",
+      "changeRequestHeadTargetChangedRefreshItBefore": "更改请求的头部提交或目标已更改。请先刷新，再检出。",
+      "repositoryAccountChangedRefreshChangeRequest": "仓库或账户已更改。请刷新更改请求。",
+      "verifiedChangeRequestHeadSHARequired": "必须提供经过验证的更改请求头部提交 SHA。",
+      "changeRequestNoLongerAvailableRefreshItBefore": "更改请求已不可用。请先刷新，再检出。"
+    },
+    "hostingStore": {
+      "invalidHostingConnectionStore": "托管连接存储无效。",
+      "hostingConnectionsCouldNotReadExistingStorePreserved": "无法读取托管连接。原有存储已保留。",
+      "unsupportedHostingConnectionStore": "不支持此托管连接存储格式。"
+    },
+    "repositoryPublicationGit": {
+      "remoteNameAlreadyInUseExistingRemotesPreserved": "此远程名称已被使用。现有远程仓库已保留。",
+      "remoteConfigurationChangedReviewPublicationAgain": "远程配置已更改。请重新审核发布操作。",
+      "selectedBranchTagChangedReviewPublicationBeforeContinuing": "所选分支或标签已更改。请重新审核发布操作后再继续。",
+      "currentBranchCommitChangedReviewPublicationBeforeContinuing": "当前分支或提交已更改。请重新审核发布操作后再继续。",
+      "chooseLocalBranchBeforePublication": "发布前，请选择本地分支。",
+      "selectMainBranchBeforePublishingTags": "发布标签前，请选择主分支。",
+      "destinationBranchMaySelectedOnlyOnce": "每个目标分支只能选择一次。",
+      "selectMost64BranchesAnd64Tags": "最多可选择 64 个分支和 64 个标签。"
+    },
+    "repositoryPublication": {
+      "publishedBranchChangedEndpointBeforeTrackingSetupReview": "设置跟踪关系前，端点上已发布的分支发生了更改。请先检查服务器状态，再继续。",
+      "remoteSettingsChangedBeforeFinalSetupReviewPublication": "最终设置前，远程设置发生了更改。请重新审核发布操作。",
+      "remoteSettingsChangedBeforeCompletingPublicationReviewPublication": "完成发布前，远程设置发生了更改。请重新审核发布操作。",
+      "uploadNotFullyConfirmedSelectedEndpointRetryMissing": "所选端点尚未完全确认上传结果。请重新推送缺失的引用，再设置仓库。",
+      "connectCreatedRepositoryBeforeCompletingPublication": "完成发布前，请先连接已创建的仓库。",
+      "cloneURLCouldNotVerifiedAgainstCreatedRepository": "无法确认克隆 URL 与已创建的仓库匹配。",
+      "providerReturnedInvalidSSHCloneURL": "服务商返回了无效的 SSH 克隆 URL。",
+      "selectedTransportUnavailableRepository": "此仓库不支持所选传输方式。",
+      "providerReturnedUnexpectedRepositoryIdentityVisibility": "服务商返回的仓库标识或可见性与预期不符。",
+      "providerDidNotConfirmRepositoryCreation": "服务商未确认已创建仓库。",
+      "remoteConfigurationChangedBeforeRepositoryCreation": "创建仓库前，远程配置发生了更改。",
+      "repositoryNameAlreadyExistsChooseAnotherNameIt": "已有同名仓库。请选择其他名称；现有仓库不会被接管。",
+      "remoteConfigurationChangedReviewPublicationBeforeContinuing": "远程配置已更改。请重新审核发布操作后再继续。",
+      "publicationRemoteAccountBindingChangedNoOtherEndpoint": "发布所用远程仓库或关联账户已更改。不会改用其他端点。",
+      "publicationRemoteRemovedRestoreVerifiedURLBeforeContinuing": "发布所用远程仓库已被移除。请先恢复其经验证的 URL，再继续。",
+      "repositoryAccountChangedDuringPreparation": "准备期间，仓库或账户发生了更改。",
+      "existingPublicationRetainsRepositoryAndRemoteStartNew": "现有发布记录会保留原有仓库及远程目标。如需发布到其他目标，请开始新的发布。",
+      "resumeSameHostingAccountThatCreatedRepository": "请使用创建此仓库时的托管账户继续。",
+      "publicationCompleteStartNewPublicationAnotherUpload": "此次发布已完成。如需再次上传，请开始新的发布。",
+      "remoteNameAlreadyExistsChooseUnusedName": "此远程名称已存在。请选择未使用的名称。",
+      "repositoryCreationNotAvailableHostingAccount": "此托管账户无法创建仓库。",
+      "repositoryAccountPublicationContextChangedDuringPreparationReview": "准备期间，仓库、账户或发布上下文发生了更改。请重新检查所选内容。",
+      "localGitRepositoryReplaced": "本地 Git 仓库已被替换。",
+      "repositoryHostingAccountChangedReviewPublicationBeforeContinuing": "仓库或托管账户已更改。请重新审核发布操作后再继续。",
+      "repositoryPublicationCancelledCompletedStepsRemainAvailableResuming": "仓库发布已取消。已完成的步骤会保留，以便继续。",
+      "repositoryChangedWhileLoadingPublicationDetails": "加载发布详情期间，仓库发生了更改。",
+      "repositoryPublicationAlreadyRunning": "已有仓库发布操作正在进行。",
+      "sshUsesYourSystemCredentials": "SSH 使用系统凭据。",
+      "invalidRepositoryConnectionOptions": "仓库连接选项无效。",
+      "useRepositoryNameLettersNumbersDotsUnderscoresHyphens": "仓库名称只能包含字母、数字、点、下划线或连字符，且不能超过 100 个字符。"
+    },
+    "repositoryPublicationStore": {
+      "publicationDoesNotBelongActiveLocalRepository": "此发布记录不属于当前本地仓库。",
+      "repositoryPublicationRecordsCouldNotReadExistingFile": "无法读取仓库发布记录。原有文件已保留。",
+      "invalidPublicationStore": "发布记录存储无效。"
+    },
+    "hostingUrls": {
+      "apiURLMustBelongHostingServer": "API URL 必须属于此托管服务器。",
+      "bitbucketCloudUsesHttpsBitbucketOrgChooseData": "Bitbucket Cloud 使用 https://bitbucket.org。使用自建服务器时请选择 Data Center。",
+      "unknownHostingProvider": "未知的托管服务商。",
+      "hostingURLsMustUseHTTPSWithoutCredentialsQuery": "托管 URL 必须使用 HTTPS，且不能包含凭据、查询参数或片段。"
+    },
+    "bitbucketCloudAdapter": {
+      "repositoryDownloadNameAlreadyExists": "已存在同名的仓库下载文件。",
+      "bitbucketReleaseFlags": "Bitbucket 发布标记",
+      "selectPipelineStepViewLog": "请选择流水线步骤以查看日志。",
+      "bitbucketDidNotMergePullRequest": "Bitbucket 未合并此拉取请求。",
+      "selectedBitbucketCloudTargetBranchMergeMethod": "所选的 Bitbucket Cloud 目标分支合并方式",
+      "sourceCommitChangedRefreshPullRequestBeforeMerging": "源提交已更改。请先刷新拉取请求，再合并。",
+      "checkedSourceCommitRequiredMerge": "合并前必须提供已核对的源提交。",
+      "defaultBranchOnlyForks": "仅包含默认分支的派生仓库",
+      "repositoryInitializationRedirectedUnexpectedly": "初始化仓库时出现意外重定向。",
+      "selectBitbucketProjectExplicitly": "请明确选择一个 Bitbucket 项目。",
+      "bitbucketWorkspaceRequired": "必须指定 Bitbucket 工作区。",
+      "tooManyEmptyWorkspacePages": "空工作区页面过多。",
+      "invalidBitbucketCatalogCursor": "Bitbucket 目录游标无效。",
+      "invalidCursor": "游标无效",
+      "expectedWorkspaceRepository": "应使用 workspace/repository 格式。",
+      "tagsAndRepositoryDownloadsSeparateResourcesPipelineArtifacts": "标签和仓库的“下载”是独立资源。请在 Bitbucket 网站上访问流水线构件或重试。合并操作无法以原子方式保证源提交仍是已核对的提交。"
+    },
+    "bitbucketDataCenterAdapter": {
+      "dataCenterReleaseFlags": "Data Center 发布标记",
+      "commitNotFound": "找不到提交。",
+      "selectedDataCenterRepositoryMergeMethod": "所选的 Data Center 仓库合并方式",
+      "pullRequestChangedRefreshBeforeMerging": "拉取请求已更改。请先刷新，再合并。",
+      "initializingEmptyDataCenterRepositoryREADMEThroughREST": "通过 REST API 为 Data Center 空仓库初始化 README",
+      "existingBitbucketProjectKeyRequired": "必须提供现有 Bitbucket 项目的键。",
+      "bitbucketReturnedInvalidNextPagePosition": "Bitbucket 返回了无效的下一页位置。",
+      "invalidBitbucketPageCursor": "Bitbucket 分页游标无效。",
+      "expectedProjectRepository": "应使用 project/repository 格式。",
+      "bitbucketDataCenterExposesBuildStatusesJobsLogs": "Bitbucket Data Center 提供构建状态。要使用作业、日志、构件及 CI 操作，需要连接到关联 CI 系统的连接器。发行版使用 Git 标签。合并操作无法以原子方式保证源提交仍是已核对的提交。",
+      "bitbucketDidNotReturnAuthenticatedUserIdentity": "Bitbucket 未返回已登录用户的身份信息。"
+    },
+    "gitHubAdapter": {
+      "selectReleaseListAssets": "请选择发行版以列出其资源。",
+      "workflowAndReferenceRequired": "必须指定工作流和引用。",
+      "artifactHasExpired": "构件已过期。",
+      "artifactDoesNotBelongSelectedRun": "构件不属于所选运行。",
+      "tooManyStatusChecksVerifyCompletely": "状态检查过多，无法完整验证。",
+      "featureDisabledRepository": "此仓库已停用该功能。",
+      "accountCannotPerformOperation": "此账户无权执行该操作。",
+      "selectedMergeMethod": "所选合并方式",
+      "initializeREADME": "初始化 README",
+      "expectedOwnerRepository": "应使用 owner/repository 格式。",
+      "actionsDisabledRepository": "此仓库已停用 Actions。",
+      "forgejoDoesNotExposePublicWorkflowRetryEndpoint": "Forgejo 不提供用于重试工作流的公共端点。",
+      "forgejo16AddsJobsLogsArtifactsAndCancellation": "Forgejo 16 支持作业、日志、构件及取消操作。请前往 Forgejo 网站重试。"
+    },
+    "gitLabAdapter": {
+      "gitlabDraftPrereleaseFlags": "GitLab 草稿和预发布标记",
+      "selectedManualJobReferenceChanged": "所选手动作业或引用已更改。",
+      "invalidManualJobIdentifier": "手动作业标识无效。",
+      "jobDoesNotBelongSelectedPipeline": "作业不属于所选流水线。",
+      "selectGitLabJobViewLog": "请选择 GitLab 作业以查看日志。",
+      "gitlabDidNotMergeMergeRequest": "GitLab 未合并此合并请求。",
+      "selectedGitLabProjectMergeMethod": "所选的 GitLab 项目合并方式",
+      "selectedGitLabMergeMethod": "所选的 GitLab 合并方式",
+      "gitlabNamespaceNotFound": "找不到 GitLab 命名空间。",
+      "ciCDDisabledProject": "此项目已停用 CI/CD。",
+      "mergeFollowsProjectMergeStrategyRetryRepeatsFailed": "合并遵循项目的合并策略。重试会再次运行失败或已取消的作业。GitLab 没有原生草稿或预发布标记。"
+    },
+    "hostingHttpTransport": {
+      "hostingResponseExceedsDownloadLimit": "托管平台响应超出下载上限。",
+      "downloadRedirectedTooManyTimes": "下载重定向次数过多。",
+      "downloadRedirectedUnconfiguredStorageHostOpenArtifactOn": "下载被重定向到了未配置的存储主机。请在托管平台网站上打开此构件。",
+      "downloadCannotDowngradeHTTPS": "下载过程中不允许从 HTTPS 降级。",
+      "downloadRedirectHasNoLocation": "下载重定向缺少目标地址。",
+      "hostingAPIReturnedInvalidJSON": "托管 API 返回了无效的 JSON。",
+      "hostingAPIUnexpectedlyRedirected": "托管 API 返回了意外的重定向。",
+      "hostingAPIReturnedHTTPStatus": "托管 API 返回 HTTP {status}。",
+      "hostingAPIRateLimitReachedRetryAfterRetryAfter": {
+        "$plural": "retryAfter",
+        "one": "托管 API 的请求频率已达上限。请在 {retryAfter} 秒后重试。",
+        "other": "托管 API 的请求频率已达上限。请在 {retryAfter} 秒后重试。"
+      },
+      "invalidHostingCredentials": "托管平台凭据无效。",
+      "signInHostingConnectionFirst": "请先登录此托管连接。",
+      "hostingAccountWaitingAPIRateLimitReset": "此托管账户正在等待 API 请求限额重置。",
+      "invalidReleaseAssetUploadURL": "发行版资源上传 URL 无效。",
+      "paginationMustStayInsideConfiguredHostingAPI": "分页请求必须始终位于配置的托管 API 内。"
+    },
+    "creationTargets": {
+      "providerDidNotConfirmNewDefaultBranchRetry": "服务商未确认新的默认分支。请重试仓库设置。",
+      "namespaceNotAccessibleAccount": "此账户无法访问该命名空间。",
+      "organizationDoesNotAllowRepositoryVisibilityYourAccount": "组织不允许你的账户使用此仓库可见性。",
+      "organizationReturnedByServerDoesNotMatchSelected": "服务器返回的组织与所选目标不匹配。",
+      "authenticatedAccountChanged": "当前登录账户已更改。",
+      "chooseValidRepositoryCreationTarget": "请选择有效的仓库创建目标。"
+    },
+    "index": {
+      "unsupportedHostingProvider": "不支持此托管服务商。"
+    },
+    "providerUtils": {
+      "releaseAssets": "发行版资源",
+      "releaseCreation": "创建发行版",
+      "ciRetry": "重试 CI",
+      "ciCancellation": "取消 CI",
+      "manualCIStart": "手动启动 CI",
+      "ciArtifactDownload": "下载 CI 构件",
+      "ciArtifacts": "CI 构件",
+      "ciLogs": "CI 日志",
+      "commitStatus": "提交状态",
+      "ciJobs": "CI 作业",
+      "ciRuns": "CI 运行记录",
+      "repositoryDoesNotBelongConnection": "仓库不属于此连接。",
+      "unsupportedCILogCompression": "不支持此 CI 日志压缩方式。",
+      "truncatedCILogArchive": "CI 日志归档不完整。",
+      "invalidCILogArchiveOffset": "CI 日志归档偏移量无效。",
+      "invalidCILogArchiveEntry": "CI 日志归档条目无效。",
+      "invalidCILogArchive": "CI 日志归档无效。",
+      "invalidPageCursor": "分页游标无效。",
+      "featureNotAvailableThroughProviderSPublicAPI": "此服务商的公共 API 不支持{feature}。",
+      "providerReturnedCloneURLContainingCredentialsUnsupportedParameters": "服务商返回的克隆 URL 包含凭据或不支持的参数。",
+      "providerReturnedInvalidCloneURL": "服务商返回了无效的克隆 URL。"
+    },
+    "branchChange": {
+      "changesRestoredBackupCouldNotSafelyRemoved": "更改已还原。无法安全删除备份。",
+      "changesRestoredStashStackChangedSoBackupRetained": "更改已还原。贮藏列表已更改，因此保留了备份。",
+      "changesRestoredResultingStateCouldNotVerifiedSo": "更改已还原。无法验证还原后的状态，因此保留了备份。",
+      "savedStashMissing": "找不到已保存的贮藏记录。",
+      "worktreeNotReadyRestoreSavedChanges": "工作树尚未准备好还原已保存的更改。",
+      "reviewRestorationStateBeforeApplyingAgain": "再次应用前，请先检查还原状态。",
+      "targetRevisionChangedDuringCheckoutReviewSavedChanges": "检出期间，目标版本发生了更改。请先核对已保存的更改，再还原。",
+      "checkoutTargetChangedStashRetained": "检出目标已更改。贮藏记录已保留。",
+      "workingStateChangedBeforeCheckoutStashRetained": "检出前，工作区状态发生了更改。贮藏记录已保留。",
+      "gitDidNotCreateExpectedStash": "Git 未创建预期的贮藏记录。",
+      "invalidBranchChangeChoice": "分支切换选项无效。",
+      "branchChangeChoiceDoesNotMatchTaskCheckout": "分支切换选项与任务分支检出操作不符。",
+      "checkoutTargetChangedReviewItAgain": "检出目标已更改。请重新检查。",
+      "workingStateChangedReviewBranchChangeAgain": "工作区状态已更改。请重新检查分支切换操作。",
+      "branchChangePreviewExpiredReviewChangesAgain": "分支切换预览已过期。请重新检查更改。",
+      "chooseCheckoutTargetParkedChanges": "请选择检出目标或已搁置的更改。",
+      "parkedChangesNoLongerAvailable": "搁置的更改已不可用。",
+      "anotherBranchChangeOperationRunning": "已有其他分支切换操作正在进行。",
+      "anotherProtectedRepositoryOperationRunning": "已有其他受保护的仓库操作正在进行。"
+    },
+    "branchChangeStore": {
+      "recoverExistingParkedChangesBeforeCreatingMoreStashes": "创建更多贮藏记录前，请先恢复现有的已搁置更改。",
+      "invalidBranchChangeRecoveryJournal": "分支切换恢复日志无效。"
+    },
+    "plannerWorkCache": {
+      "plannerWorkCacheBudgetExceeded": "规划任务缓存超出容量限制。",
+      "plannerWorkCacheTooLarge": "规划任务缓存过大。",
+      "unsupportedPlannerWorkCache": "不支持此规划任务缓存。"
+    },
+    "plannerWorkHosting": {
+      "invalidChangeRequestLink": "更改请求链接无效。",
+      "changeRequestSourceRevisionIncomplete": "更改请求的源版本不完整。",
+      "changeRequestInventoryStale": "更改请求清单已过期。",
+      "incompleteChangeRequestInventory": "更改请求清单不完整。",
+      "noAuthenticatedHostingSourceMatchesRepositoryCachedReferences": "没有已验证身份的托管来源与此仓库匹配。缓存的引用仍然可用。",
+      "multipleHostingSourcesMatchSelectUniqueHostingBinding": "有多个托管来源与此仓库匹配。请为仓库指定唯一的托管关联。",
+      "hostingSessionChangedDuringRefresh": "刷新期间，托管会话发生了更改。"
+    },
+    "plannerWorkRecovery": {
+      "tooManyUnfinishedTaskCheckoutsRecoverThemFirst": "未完成的任务分支检出操作过多。请先恢复这些操作。"
+    },
+    "plannerWorkRegistry": {
+      "branchAlreadyAssignedTaskTitle": "分支已分配给任务：{title}"
+    },
+    "plannerWork": {
+      "chooseExistingLocalBranch": "请选择现有的本地分支。",
+      "selectedPRSourceRevisionDoesNotMatchTask": "所选拉取请求的源版本与此任务的历史不符。",
+      "invalidStatusAutomationChoice": "状态自动更新选项无效。",
+      "taskHasNoActiveBranchInProject": "此任务在项目中没有活动分支。",
+      "taskAccountChangedReviewItBeforeUpdatingReferences": "任务或账户已更改。请先检查，再更新引用。",
+      "resolveRemainingConflictsBeforeRecoveringTaskAssignment": "恢复任务与分支的关联前，请先解决剩余冲突。",
+      "reviewSavedChangesAndConfirmTheirRestorationIntentional": "恢复任务与分支的关联前，请检查已保存的更改，并确认它们已还原或确实需要继续搁置。",
+      "recoveryNoLongerMatchesTaskAndBranch": "恢复记录与当前任务及分支已不匹配。",
+      "refreshChangeRequestsAndChooseVerifiedMatchingSource": "请刷新更改请求，再选择经过验证且匹配的来源。",
+      "noActiveWorkBranch": "没有活动的工作分支。",
+      "invalidWorkUpdateAction": "工作更新操作无效。",
+      "workBranchChangedDuringRefreshRefreshItAgain": "刷新期间，工作分支发生了更改。请在完成前再次刷新。",
+      "localHistoryIncomplete": "本地历史不完整。",
+      "invalidPlannerWorkCache": "规划任务缓存无效。",
+      "baseBranchContainsConflictingTaskContentReconcileIt": "基准分支包含冲突的任务内容。请先解决冲突，再开始。",
+      "baseBranchContainsDifferentPlanningProjectReconcilePlanning": "基准分支包含不同的规划项目。请先协调规划数据。",
+      "targetPlanningFileTooLarge": "目标规划文件过大。",
+      "reviewedWorkingStateChangedBeforeCheckoutReviewIt": "检出前，已检查的工作区状态发生了更改。请重新检查。",
+      "branchCheckoutFinishedButTaskAssignmentCouldNot": "分支已检出，但无法完成任务分配：{detail}",
+      "activeBranchChangedDuringCheckout": "检出期间，活动分支发生了更改。",
+      "branchChangeDidNotFinish": "分支切换未完成。",
+      "baseChangedBranchNameAlreadyInUseReview": "基点已更改，或分支名已被使用。请重新检查预览。",
+      "assignedBranchChangedMissingRestoreItArchiveAssignment": "已分配的分支发生更改或已不存在。请还原分支或归档分配记录，再重新开始。",
+      "branchAssignedAnotherWorktreePath": "分支已分配给其他工作树：{path}",
+      "invalidWorkBranchName": "工作分支名无效。",
+      "invalidWorkingTreeConfirmation": "工作树确认信息无效。",
+      "confirmCarryingWorkingTreeChangesBeforeContinuing": "请确认要携带工作树中的更改，再继续。",
+      "headWorktreesLocalChangesChangedAfterReviewReview": "检查后，HEAD、工作树或本地更改已发生变化。请重新检查。",
+      "taskHostingSessionChangedReviewWorkPreviewAgain": "任务或托管会话已更改。请重新检查工作预览。",
+      "workPreviewExpiredReviewItAgain": "工作预览已过期。请重新检查。",
+      "createInitialCommitBeforeStartingTaskWork": "开始处理任务前，请先创建初始提交。",
+      "recoverUnfinishedTaskCheckoutOnBranchBranchBefore": "重新开始前，请先恢复分支 {branch} 上未完成的任务检出操作。",
+      "invalidPlannerTask": "规划任务无效。"
+    },
+    "plannerWorkStore": {
+      "taskChangedDuringCheckoutReviewItBeforeCompleting": "检出期间，任务发生了更改。请先检查，再完成分配。",
+      "targetBranchContainsConflictingVersionTaskReconcileIt": "目标分支中的任务版本与当前任务冲突。请先解决冲突，再分配分支。",
+      "targetBranchHasDifferentPlanningProjectReconcileIt": "目标分支包含不同的规划项目。请先协调项目，再分配此任务。",
+      "taskChangedReviewLatestVersionBeforeContinuing": "任务已更改。请检查最新版本后再继续。",
+      "plannerTaskNoLongerExistsInRepository": "此规划任务已不在仓库中。"
+    },
+    "repositoryIcon": {
+      "repositoryLogoChangedWhilePreviewBeingGenerated": "生成预览期间，仓库徽标发生了更改。",
+      "repositoryLogoSelectionChangedReopenSelectionDialog": "所选仓库徽标已更改。请重新打开选择对话框。",
+      "invalidRepositoryLogoSelection": "所选仓库徽标无效。",
+      "existingLogoFormatUnsupportedDataPreserved": "现有徽标格式不受支持。其数据已保留。",
+      "repositoryDirectoryUnavailable": "仓库目录不可用。",
+      "repositoryLogoSelectionCouldNotSavedBecauseStorage": "存储缓存已达上限，无法保存所选仓库徽标。",
+      "repositoryLogoContextChanged": "仓库徽标的上下文已更改。",
+      "repositoryLogosOnlyAvailableSavedRepositories": "只有已保存的仓库支持设置徽标。",
+      "absoluteSavedRepositoryPathRequired": "必须提供已保存仓库的绝对路径。",
+      "invalidPNGPreview": "PNG 预览无效。",
+      "invalidPNGPreviewDimensions": "PNG 预览尺寸无效。",
+      "invalidRepositoryLogoPreview": "仓库徽标预览无效。"
+    },
+    "repositoryLocation": {
+      "canonicalPathMustSameGitRepositoryRoot": "规范化路径必须指向同一 Git 仓库根目录。",
+      "absoluteCanonicalPathRequired": "必须提供规范化的绝对路径。",
+      "selectedRepositoryAlreadyInYourListSettingsWere": "所选仓库已在列表中。原有设置已保留。",
+      "originalRepositoryAvailableAgainUseRecheckReopenIt": "原仓库已恢复可用。请使用“重新检查”重新打开。",
+      "chooseNewRepositoryFolder": "请选择仓库的新文件夹。",
+      "gitRepositoryRootUnavailable": "Git 仓库根目录不可用。",
+      "gitRepositoryRootCouldNotDetermined": "无法确定 Git 仓库根目录。",
+      "selectedFolderNotGitRepository": "所选文件夹不是 Git 仓库。",
+      "selectedLocationNotDirectory": "所选位置不是目录。",
+      "savedRepositoryChangedReopenRecoveryDialog": "已保存的仓库发生了更改。请重新打开恢复对话框。",
+      "chooseSavedRepository": "请选择已保存的仓库。",
+      "activeRepositoryChangedRepositoryRecoveryStopped": "当前仓库已更改。仓库恢复操作已停止。",
+      "repositoryRecoveryRequiresTrustedAppWindow": "仓库恢复操作需要受信任的应用窗口。"
+    },
+    "repositoryRunApprovals": {
+      "runCancelledRepositoryCommandsWereNotApproved": "运行已取消：仓库命令未获批准。",
+      "anotherRunApprovalAlreadyOpen": "已有其他运行审批窗口打开。",
+      "unsupportedApprovals": "不支持此审批记录。"
+    },
+    "repositoryRunConfig": {
+      "runConfigurationTooLarge": "运行配置过大。",
+      "runConfigurationCouldNotRead": "无法读取运行配置。",
+      "actionHasDuplicateStepIDs": "{action} 中有重复的步骤 ID。",
+      "actionHasTooManySteps": "{action} 包含的步骤过多。",
+      "actionMustContainStepsArray": "{action} 必须包含 steps 数组。",
+      "runConfigurationMustContainVersion1AndActions": "运行配置必须指定 version 为 1，并包含 actions。",
+      "parserNotSupportedOutputParser": "不支持 {parser} 输出解析器。",
+      "actionStepLabelRequired": "必须为 {action} 指定步骤名称。",
+      "actionStepIDRequired": "必须为 {action} 指定步骤 ID。",
+      "actionStepValueMustObject": "{action} 的步骤 {value} 必须为对象。",
+      "shellNotSupportedOnPlatform": "{platform} 不支持 {shell}。",
+      "platformCommandMustObject": "{platform} 的命令必须为对象。",
+      "fieldTooLong": "{field} 过长。",
+      "fieldMustText": "{field} 必须为文本。"
+    },
+    "repositoryRun": {
+      "stepLabelNotConfiguredPlatform": "步骤“{label}”尚未针对当前平台配置。",
+      "actionActionNotConfiguredPlatform": "操作 {action} 尚未针对当前平台配置。",
+      "runConfigurationInvalid": "运行配置无效。",
+      "previousRepositoryCommandMayStillRunningWaitUntil": "先前的仓库命令可能仍在运行。请等待确认其进程已退出，再启动其他命令。",
+      "anotherRepositoryCommandAlreadyRunning": "已有其他仓库命令正在运行。",
+      "couldNotStartCommand": "无法启动命令。",
+      "unknownRunAction": "未知的运行操作。",
+      "couldNotWatchRunConfiguration": "无法监视运行配置。",
+      "couldNotSaveRunConfiguration": "无法保存运行配置。",
+      "couldNotCheckRequiredPrograms": "无法检查所需程序。",
+      "couldNotLoadRunConfiguration": "无法加载运行配置。",
+      "runCommandsOnlyAvailableSavedRepositories": "只有已保存的仓库支持运行命令。"
+    },
+    "repositorySecretScanAllowlist": {
+      "allowlistFilePathsMustRepositoryRelative": "允许列表中的文件路径必须相对于仓库根目录。",
+      "invalidAllowlistFilePath": "允许列表文件路径无效。",
+      "repositoryRelativeFilePathsRequired": "必须提供相对于仓库根目录的文件路径。",
+      "secretScanAllowlistExceeds256KiB": "敏感信息扫描允许列表超过 256 KiB。",
+      "allowlistTextAndExpectedVersionRequired": "必须提供允许列表文本和预期版本。",
+      "secretScanAllowlistMustUseUTF8Encoding": "敏感信息扫描允许列表必须采用 UTF-8 编码。",
+      "secretScanAllowlistMustRegularRepositoryFile": "敏感信息扫描允许列表必须为仓库内的常规文件。",
+      "couldNotWatchRepositorySecretScanAllowlist": "无法监视仓库的敏感信息扫描允许列表。",
+      "couldNotAccessRepositorySecretScanAllowlist": "无法访问仓库的敏感信息扫描允许列表。"
+    },
+    "secretScanAllowlistMigration": {
+      "allowlistMigrationJournalDisappeared": "找不到先前的允许列表迁移日志。",
+      "invalidAllowlistMigrationJournal": "允许列表迁移日志无效。"
+    },
+    "storageMaintenance": {
+      "maintenanceStateUnreadableAutomaticDeletionDisabled": "无法读取维护状态，已停用自动删除。",
+      "unsupportedFormat": "不支持此格式。",
+      "maintenanceStopped": "维护已停止。",
+      "repositoryReturnPeriodExpired": "仓库的恢复期限已过。",
+      "repositoryNotAvailableLocateItBeforeReopening": "仓库不可用。请先定位仓库，再重新打开。",
+      "maintenanceStateChangedExternallyExistingDataPreserved": "维护状态已被外部程序更改。现有数据已保留。",
+      "repositoryOwnershipChanged": "仓库归属已更改。",
+      "protectedOperationRunning": "有受保护的操作正在进行。",
+      "repositoryUnavailableInUse": "仓库不可用或正在使用。",
+      "chooseRemovedRepository": "请选择已移除的仓库。"
+    },
+    "userNotes": {
+      "userNotesCheckCancelled": "用户笔记检查已取消。",
+      "userNotesCheckTimedOut": "用户笔记检查超时。",
+      "automaticUserNotesChecksDisabled": "用户笔记自动检查已关闭。",
+      "invalidUserNotesAcknowledgements": "用户笔记确认记录无效。",
+      "userNoteNoLongerAvailableReopenNotesSee": "此用户笔记已不可用。请重新打开笔记，查看最新版本。",
+      "invalidUserNoteIdentity": "用户笔记标识无效。"
+    },
+    "workingTreeWatcher": {
+      "invalidGitDirectories": "Git 目录无效。"
+    },
+    "appendOwnedCacheFile": {
+      "cacheChangedDuringAppend": "追加写入期间，缓存发生了更改。",
+      "cacheChangedWhilePreparingAppend": "准备追加写入期间，缓存发生了更改。"
+    },
+    "atomicFile": {
+      "destinationChangedAfterPublishingReplacement": "发布替换内容后，目标发生了更改。",
+      "destinationChangedWhilePreparingReplacement": "准备替换期间，目标发生了更改。"
+    },
+    "boundedJsonl": {
+      "unsupportedOversizedJSONLRecord": "不支持过大的 JSONL 记录。"
+    },
+    "boundedTextFile": {
+      "labelTooLarge": "{label} 过大。",
+      "labelMustRegularFile": "{label} 必须为常规文件。"
+    },
+    "branchChangeGit": {
+      "restoredNewFileChanged": "一个已还原的新文件发生了更改。",
+      "branchChangedDuringRestoration": "还原期间，分支发生了更改。",
+      "newFileChangedWhileStashCreatedStashRetained": "创建贮藏记录时，有新文件发生了更改。贮藏记录已保留。",
+      "savedNewFilesDifferFromReviewedState": "已保存的新文件与检查时的状态不同。",
+      "savedChangesDifferFromReviewedState": "已保存的更改与检查时的状态不同。",
+      "stashBaseChangedDuringCreation": "创建贮藏记录时，贮藏基点发生了更改。",
+      "checkoutTargetMissingRefreshBranchList": "找不到检出目标。请刷新分支列表。",
+      "branchNameAlreadyInUse": "此分支名称已被使用。",
+      "invalidCheckoutTarget": "检出目标无效。"
+    },
+    "branchChangeState": {
+      "filePathChangedDuringInspection": "检查期间，文件路径发生了更改。",
+      "redirectedWorkingTreePath": "工作树路径经过重定向。",
+      "unsafeWorkingTreePath": "工作树路径不安全。"
+    },
+    "cacheFileIdentity": {
+      "cachePathNotOwnedRegularFile": "缓存路径不是由当前所有者持有的常规文件。"
+    },
+    "diffPreviewPolicy": {
+      "unsupportedDiffPreviewCommand": "不支持此差异预览命令。",
+      "diffArgumentsRequired": "必须提供差异比较参数。",
+      "diffPathMustRepositoryRelative": "比较路径必须相对于仓库根目录。"
+    },
+    "externalLinks": {
+      "externalURLNotAllowed": "不允许使用此外部 URL。"
+    },
+    "feedbackReport": {
+      "affectedArea": "受影响的功能",
+      "whatIAlreadyTried": "我已尝试的方法",
+      "userValue": "对用户的价值",
+      "proposedSolution": "建议的解决方案",
+      "desiredWorkflow": "期望的工作流程",
+      "ideaOpportunity": "想法或改进机会",
+      "expectedBehavior": "预期行为",
+      "stepsReproduce": "复现步骤",
+      "actualBehavior": "实际行为",
+      "onlyManualFeedbackReportsSupported": "仅支持手动提交反馈报告。",
+      "invalidFeedbackCategory": "反馈类别无效。"
+    },
+    "feedbackReportFallback": {
+      "feedbackCouldNotFitInBrowserURL": "反馈内容过长，无法放入浏览器 URL。"
+    },
+    "gitCommandPolicy": {
+      "commitHashRequired": "必须提供提交哈希值。",
+      "onlyForcedCachedRemovalSupportedGitRm": "git rm 仅支持强制从索引中移除。",
+      "repositoryRelativeFilePathRequired": "必须提供相对于仓库根目录的文件路径。",
+      "gitCommandNameDoesNotAcceptArguments": "git {commandName} 不接受参数。",
+      "unsupportedArgumentGitRevert": "git revert 不支持此参数。",
+      "invalidRevertMainline": "还原操作的主线父提交编号无效。",
+      "mergeTargetRequired": "必须指定合并目标。",
+      "unsupportedArgumentCombinationGitAdd": "git add 不支持此参数组合。",
+      "unsupportedArgumentCombinationGitShow": "git show 不支持此参数组合。",
+      "unsupportedArgumentGitShow": "git show 不支持此参数。",
+      "unsupportedArgumentCombinationGitDiff": "git diff 不支持此参数组合。",
+      "unsupportedArgumentGitDiff": "git diff 不支持此参数。",
+      "unsupportedArgumentCombinationGitStash": "git stash 不支持此参数组合。",
+      "stashMessageRequired": "必须提供贮藏说明。",
+      "unsupportedStashPathspecOperation": "不支持此贮藏路径规格操作。",
+      "unsupportedArgumentCombinationGitReset": "git reset 不支持此参数组合。",
+      "commitMessageRequired": "必须提供提交说明。",
+      "unsupportedArgumentGitCommit": "git commit 不支持此参数。",
+      "unsupportedArgumentCombinationGitCheckout": "git checkout 不支持此参数组合。",
+      "invalidForceLeaseArgument": "force-with-lease 参数无效。",
+      "unsupportedArgumentCombinationGitPush": "git push 不支持此参数组合。",
+      "unsupportedArgumentGitPush": "git push 不支持此参数。",
+      "invalidRemoteTagAdoptionRequest": "接管远程标签的请求无效。",
+      "unsupportedTagTrackingReference": "不支持此标签跟踪引用。",
+      "unsupportedArgumentCombinationGitEachRef": "git for-each-ref 不支持此参数组合。",
+      "unsupportedArgumentCombinationGitFetch": "git fetch 不支持此参数组合。",
+      "unsupportedArgumentCombinationGitTag": "git tag 不支持此参数组合。",
+      "unsupportedArgumentCombinationGitRemote": "git remote 不支持此参数组合。",
+      "invalidPullRequestUpstreamRef": "拉取请求的上游引用无效。",
+      "unsupportedGitConfigKey": "不支持此 Git 配置项。",
+      "unsupportedArgumentCombinationGitConfig": "git config 不支持此参数组合。",
+      "unsupportedArgumentCombinationGitBranch": "git branch 不支持此参数组合。",
+      "forensicSearchTermRequired": "必须提供历史追查的搜索词。",
+      "invalidForensicEndLine": "历史追查的结束行无效。",
+      "invalidForensicStartLine": "历史追查的起始行无效。",
+      "invalidForensicLimit": "历史追查的数量上限无效。",
+      "invalidForensicSearchType": "历史追查的搜索类型无效。",
+      "invalidReflogLimit": "引用日志的数量上限无效。",
+      "invalidLogOffset": "日志偏移量无效。",
+      "invalidLogScope": "日志范围无效。",
+      "invalidLogLimit": "日志数量上限无效。",
+      "leastOneRepositoryRelativePathRequiredAfter": "必须在 -- 后提供至少一个相对于仓库根目录的路径。",
+      "pathspecSeparatorNotSupportedGitCommandName": "git {commandName} 不支持路径规格分隔符。",
+      "unsupportedArgumentGitCommandName": "git {commandName} 不支持此参数。",
+      "gitCommandNotAllowed": "不允许执行此 Git 命令。",
+      "controlCharactersNotAllowedInGitArguments": "Git 参数不能包含控制字符。",
+      "gitArgumentTooLong": "Git 参数过长。",
+      "emptyGitArgumentsNotAllowed": "Git 参数不能为空。",
+      "invalidGitArgumentType": "Git 参数类型无效。",
+      "tooManyArgs": "git {commandName} 的参数过多。"
+    },
+    "gitMergeCommandPolicy": {
+      "fullBranchCommitIDsRequired": "必须提供完整的分支提交 ID。",
+      "invalidTargetBranch": "目标分支无效。",
+      "invalidSourceBranch": "源分支无效。"
+    },
+    "githubCliAuth": {
+      "identityMissing": "缺少身份信息。"
+    },
+    "httpCacheWorker": {
+      "invalidMaintenanceOwnership": "维护数据归属无效。",
+      "invalidMaintenanceProfile": "维护配置无效。"
+    },
+    "inactiveHttpCache": {
+      "httpCacheHandoffNeedsRecoveryStagedDataPreserved": "HTTP 缓存交接需要恢复；已保留暂存数据。",
+      "httpCacheLocationChangedDuringMaintenanceStagedData": "维护期间，HTTP 缓存位置发生了更改；已保留暂存数据。",
+      "interruptedHTTPCacheHandoffHasTwoBackendsExisting": "中断的 HTTP 缓存交接涉及两个后端；已保留现有数据。",
+      "unrecognizedCacheMaintenanceProfileExistingDataPreserved": "无法识别缓存维护配置；已保留现有数据。",
+      "unclearCacheMaintenanceOwnership": "无法确定缓存维护数据的归属。"
+    },
+    "gitDiffPreviewHandler": {
+      "gitDiffPreviewFailed": "Git 差异预览失败。"
+    },
+    "gitFile": {
+      "patternMustSingleLine": "匹配模式只能有一行",
+      "patternTooLong": "匹配模式过长",
+      "patternRequired": "必须提供匹配模式",
+      "submodulePathNotDirectory": "子模块路径不是目录。",
+      "submodulePathRequired": "必须提供子模块路径。",
+      "invalidRepositoryPathAction": "仓库路径操作无效。",
+      "filePathRequired": "必须提供文件路径",
+      "unsupportedTextEncoding": "不支持此文本编码。",
+      "targetAlreadyExists": "目标已存在。",
+      "directoryCannotPlacedInsideItself": "无法将目录放入自身内部。",
+      "targetPathNotDirectory": "目标路径不是目录。",
+      "ignoreFileMustUnlinkedRegularFile": "忽略文件必须为未链接的常规文件。",
+      "ignoreFileMustNotHaveHardLinks": "忽略文件不能有硬链接。",
+      "ignoreFileMustRegularFile": "忽略文件必须为常规文件。",
+      "ignoreFileMustNotSymbolicLink": "忽略文件不能是符号链接。",
+      "noExistingParentDirectoryFound": "找不到现有的父目录。",
+      "invalidRepositoryFileSource": "仓库文件来源无效。"
+    },
+    "gitHistory": {
+      "unknownAuthor": "未知",
+      "stagedBlameCannotTargetCommit": "对暂存内容逐行追溯时不能指定提交。",
+      "invalidBlameSource": "逐行追溯来源无效。",
+      "invalidFileHistoryOffset": "文件历史偏移量无效。",
+      "invalidFileHistoryScope": "文件历史范围无效。",
+      "invalidFileHistoryOptions": "文件历史选项无效。",
+      "filePathRequired": "必须提供文件路径。",
+      "snapshotIDRequired": "必须提供快照 ID。"
+    },
+    "gitOperationStateHandler": {
+      "couldNotDetermineActiveGitOperation": "无法确定正在进行的 Git 操作。",
+      "gitDirectoryCouldNotResolved": "无法解析 Git 目录。"
+    },
+    "repositoryActivityHandler": {
+      "repositoryStatusCheckTimedOut": "仓库状态检查超时。",
+      "requestedRepositoryNotOpenRepository": "请求的仓库未打开。"
+    },
+    "workingTreeWatch": {
+      "couldNotWatchWorkingTree": "无法监视工作树。",
+      "tooManyWorkingTreeSubscriptions": "工作树监视订阅过多。",
+      "windowClosed": "窗口已关闭。",
+      "invalidWorkingTreeWatchRequest": "工作树监视请求无效。"
+    },
+    "secretScanCommitGuard": {
+      "potentialSecretsWereDetectedConfirmInAppDialog": "检测到可能的敏感信息。请在应用内的对话框中确认后再提交。",
+      "secretScanFinishedNoHits": "扫描完成，未发现敏感信息。",
+      "gitLFSContentCouldNotFullyScannedResult": "未能完整扫描 Git LFS 内容。{result}",
+      "secretScanStarted": "已开始扫描敏感信息。"
+    },
+    "secretScanPushGuard": {
+      "requestedRepositoryNotActiveRepository": "请求的仓库与当前仓库不同。",
+      "potentialSecretsWereDetectedConfirmInAppDialog": "检测到可能的敏感信息。请在应用内的对话框中确认后再推送。",
+      "pushHistoryCouldNotFullyScannedRunSecret": "未能完整扫描待推送的历史。请重新扫描敏感信息后再推送。"
+    },
+    "workingDirectoryAsyncFs": {
+      "selectEitherFolderEntriesInsideItNotBoth": "请选择文件夹或其中的项目，不能同时选择两者。"
+    },
+    "workingDirectorySearch": {
+      "invalidSearchMode": "搜索模式无效。",
+      "messageRollbackFailedDetail": "{message} 无法回滚以下内容：{detail}",
+      "matchingFilesTooLargeReplaceSafelyInOne": "匹配的文件过大，无法在一次操作中安全地完成替换。",
+      "cannotReplaceInMoreThanMAXREPLACEFILES": "一次最多可在 {MAX_REPLACE_FILES} 个文件中执行替换。",
+      "leastOneResultFileRequired": "至少需要一个包含搜索结果的文件。",
+      "replaceAllLimitedMAXCANDIDATEFILESRepositoryFiles": "“全部替换”最多支持 {MAX_CANDIDATE_FILES} 个仓库文件。"
+    },
+    "workingDirectoryTools": {
+      "rollbackIncomplete": "{error}\n部分项目无法还原。请检查其最后已知的位置：\n{paths}",
+      "selectEachArchiveSourceOnlyOnce": "每个归档来源只能选择一次。",
+      "archiveCannotCreatedInsideSelectedFolder": "无法在已选文件夹内创建归档。",
+      "gitMetadataCannotArchived": "无法将 Git 元数据加入归档。",
+      "archiveTargetFolderDoesNotExist": "目标归档文件夹不存在。",
+      "archiveTargetAlreadyExists": "目标归档已存在。",
+      "leastOneArchiveSourceRequired": "至少需要一个归档来源。",
+      "leastOneEmptyFolderRequired": "至少需要一个空文件夹。",
+      "onlyFoldersCanCheckedEmptiness": "只能对文件夹执行空目录检查。",
+      "folderPathsMustArray": "文件夹路径必须为数组。",
+      "parentPathNotFolder": "父路径不是文件夹。",
+      "selectionContainsTooManyFilesZIPArchive": "所选文件过多，无法创建 ZIP 归档。",
+      "onlyFilesAndFoldersCanArchived": "只有文件和文件夹可以加入归档。",
+      "symbolicLinksCannotAddedArchive": "无法将符号链接加入归档。",
+      "folderNoLongerEmptyValue": "文件夹已不为空：{value}",
+      "symbolicLinksCannotDeletedAsEmptyFolders": "无法将符号链接作为空文件夹删除。",
+      "symbolicLinksCannotScannedAsFolders": "无法将符号链接作为文件夹扫描。",
+      "targetParentNotFolder": "某个目标的父路径不是文件夹。",
+      "targetFolderCannotMovedAsPartSameOperation": "不能在同一操作中移动目标文件夹本身。",
+      "targetAlreadyExistsValue": "目标已存在：{value}",
+      "folderCannotMovedInsideItself": "无法将文件夹移到自身内部。",
+      "twoEntriesWouldReceiveSameTargetPath": "两个项目的目标路径相同。",
+      "sourcePathAppearsMoreThanOnce": "某个源路径出现了多次。",
+      "symbolicLinksCannotMovedBatchTools": "批量操作工具无法移动符号链接。",
+      "tooManyEntriesWereSelected": "所选项目过多。",
+      "leastOneMoveRequired": "至少需要一项移动操作。"
+    },
+    "gitCommandRouter": {
+      "branchNowHasCommitRefreshStagingAndTry": "该分支现在已有提交。请刷新暂存区后重试。",
+      "trackedRemoteTagCouldNotResolved": "无法解析已跟踪的远程标签。"
+    },
+    "githubPullRequest": {
+      "pullRequestCouldNotMerged": "无法合并拉取请求。",
+      "githubDidNotMergePullRequest": "GitHub 未合并此拉取请求。",
+      "invalidPullRequestNumber": "拉取请求编号无效。",
+      "statusChecksCouldNotLoaded": "无法加载状态检查。",
+      "invalidWorkflowRun": "工作流运行无效。",
+      "workflowRunsCouldNotLoaded": "无法加载工作流运行记录。",
+      "pullRequestCouldNotCreated": "无法创建拉取请求。",
+      "pullRequestsCouldNotLoaded": "无法加载拉取请求。"
+    },
+    "githubRepository": {
+      "forkAlreadyExistsRepository": "此仓库已有派生仓库。",
+      "forkingForbiddenRepositoryMissingTokenScope": "此仓库禁止派生，或令牌缺少所需权限。",
+      "repositoryNotFoundNoPermissionForkIt": "找不到仓库或没有派生该仓库的权限。",
+      "repositoryCouldNotCreated": "无法创建仓库。",
+      "repositoryNameRequireddetail9": "请输入仓库名称。",
+      "failedCreateRepository": "创建仓库失败",
+      "repositoryNameRequired": "请输入仓库名称",
+      "branchesCouldNotLoaded": "无法加载分支。",
+      "repositoryCouldNotLoaded": "无法加载仓库。",
+      "repositoriesCouldNotLoaded": "无法加载仓库列表。",
+      "repositorySnapshotCouldNotSaved": "无法保存仓库快照。",
+      "invalidRepositoryList": "仓库列表无效。"
+    },
+    "feedback": {
+      "githubIssueCouldNotCreated": "无法创建 GitHub 议题。",
+      "signInGitHubComConnectionBeforeSubmittingFeedback": "请先登录一个 GitHub.com 连接，再提交反馈。",
+      "directReportsRequireGitHubAuthentication": "直接提交报告需要通过 GitHub 身份验证。",
+      "directReportsRequireGitHubComSession": "直接提交报告需要 GitHub.com 会话。",
+      "invalidFeedbackReport": "反馈报告无效。",
+      "invalidFeedbackDelivery": "反馈提交方式无效。"
+    },
+    "projectPlanner": {
+      "fileFolderNameAlreadyExists": "已有同名文件或文件夹。",
+      "projectFolderMustCreatedDirectlyInsideSelectedDirectory": "项目文件夹必须直接创建在所选目录下。",
+      "selectedParentDirectoryNotAuthorizedPleaseChooseIt": "所选父目录尚未获授权。请重新选择。",
+      "selectedParentDirectoryRequired": "请选择父目录。",
+      "projectAlreadyHasRepository": "此项目已有关联仓库。",
+      "projectNotFound": "找不到项目。"
+    },
+    "repoSettings": {
+      "settingsFileUnreadable": "无法将 {path} 作为设置文件读取，因此未能保存设置。请检查文件访问权限，或从备份还原后重试。",
+      "osBackedEncryptionNotAvailableOpenAIAPIKey": "操作系统提供的加密功能不可用。未保存 OpenAI API 密钥。",
+      "osBackedEncryptionNotAvailableGeminiAPIKey": "操作系统提供的加密功能不可用。未保存 Gemini API 密钥。",
+      "invalidConflictingKeyboardShortcuts": "快捷键无效或存在冲突。",
+      "repositoryRegistryChangedReloadItBeforeSaving": "仓库登记信息已更改。请重新加载后再保存。"
+    },
+    "ipcSecurity": {
+      "ipcRequestsMustOriginateFromTrustedApplicationWindow": "IPC 请求必须来自受信任的应用窗口。"
+    },
+    "maintenanceState": {
+      "invalidMaintenanceReport": "维护报告无效。",
+      "invalidMetadataOwnerObservation": "元数据所有者的观测记录无效。",
+      "invalidRepositoryReturnTicket": "仓库返回凭据无效。",
+      "invalidRepositoryObservation": "仓库观测记录无效。",
+      "unsupportedDamagedMaintenanceState": "维护状态不受支持或已损坏。",
+      "invalidRecoveryOwnershipMap": "恢复数据的归属映射无效。",
+      "invalidTemporaryWorkspaceObservations": "临时工作区的观测记录无效。"
+    },
+    "mcpServer": {
+      "methodNotFoundMethod": "找不到方法：{method}",
+      "invalidParams": "参数无效",
+      "invalidRequest": "请求无效",
+      "unknownToolName": "未知工具：{name}",
+      "itemidRequired": "必须提供 itemId。"
+    },
+    "openGitControlDirectory": {
+      "openGitControlDirectoryCannotSymbolicLink": "Open Git Control 目录不能是符号链接。"
+    },
+    "plannerItemUpdates": {
+      "itemTitleRequired": "必须填写工作项标题。",
+      "taskChangedReconcileYourDraftBeforeSaving": "任务已更改。请先核对草稿与最新内容，再保存。",
+      "todoNotFound": "找不到待办事项。"
+    },
+    "plannerReferences": {
+      "invalidChangeRequestURL": "更改请求 URL 无效。",
+      "unknownChangeRequestWorkflow": "未知的更改请求工作流。",
+      "unknownActivePlannerWorkflow": "未知的当前规划工作流。",
+      "duplicatePlannerWorkflow": "规划工作流重复。",
+      "invalidPreviousBranchNames": "先前的分支名称无效。",
+      "invalidPortableGitReference": "可移植 Git 引用无效。",
+      "invalidPlannerBranchReference": "规划分支引用无效。",
+      "invalidPlannerReferences": "规划引用无效。",
+      "invalidPortableRepositoryIdentity": "可移植仓库标识无效。",
+      "invalidHostingServer": "托管服务器无效。",
+      "invalidHostingProvider": "托管服务商无效。",
+      "invalidPlannerReference": "规划引用无效。"
+    },
+    "plannerWorkHistory": {
+      "invalidCommitRevision": "提交版本无效。",
+      "incompleteBranchHistory": "分支历史不完整。",
+      "branchHistoryChangedAndComparisonBaseUnavailable": "分支历史已更改，无法获取其比较基点。"
+    },
+    "plannerWorkInspection": {
+      "finishActiveGitOperationBeforeStartingTaskWork": "开始处理任务前，请先完成正在进行的 Git 操作。",
+      "invalidGitReference": "Git 引用无效。"
+    },
+    "plannerWorkReferences": {
+      "conflictingWorkflowIdentityOnBaseBranchReconcileIt": "基准分支上的工作流标识存在冲突。请先解决冲突，再开始。",
+      "baseBranchContainsConflictingTaskReferencesReconcileThem": "基准分支包含冲突的任务引用。请先解决冲突，再开始。"
+    },
+    "planningApiAuth": {
+      "planningAPITokenCouldNotSavedSecurely": "无法安全地保存规划 API 令牌。",
+      "osBackedEncryptionNotAvailablePlanningAPIToken": "操作系统提供的加密功能不可用。未保存规划 API 令牌。",
+      "openGITCONTROLAPITOKENSetAndOverrides": "已设置 OPEN_GIT_CONTROL_API_TOKEN，它会覆盖生成的规划 API 令牌。",
+      "invalidPlanningAPITokenLifetime": "规划 API 令牌有效期无效。"
+    },
+    "planningApiDomain": {
+      "kindMustRepositoryPlanned": "kind 必须为 repository 或 planned。",
+      "provideStatusTabProjectIdRepoPathProjectName": "请提供 status/tab、projectId、repoPath 或 projectName。",
+      "statusMustOnePLANNERSTATUSES": "status 必须为以下值之一：{PLANNER_STATUSES}。",
+      "priorityMustOnePLANNERPRIORITIES": "priority 必须为以下值之一：{PLANNER_PRIORITIES}。",
+      "titleRequired": "必须提供 title。",
+      "provideProjectIdRepoPathProjectName": "请提供 projectId、repoPath 或 projectName。",
+      "multipleProjectsUseNameUseProjectIdInstead": "多个项目使用此名称。请改用 projectId。",
+      "tagsMustArrayStringsCommaSeparatedString": "tags 必须为字符串数组或以逗号分隔的字符串。",
+      "fieldnameMustOnePLANNERSTATUSES": "{fieldName} 必须为以下值之一：{PLANNER_STATUSES}。",
+      "repopathMustSavedRepositoryRootGitWorkingTree": "repoPath 必须指向已保存的仓库或 Git 工作树的根目录。",
+      "repopathMustAbsoluteRepositoryPath": "repoPath 必须为仓库的绝对路径。"
+    },
+    "planningApiServer": {
+      "routeNotFound": "找不到路由。"
+    },
+    "planningApiServerHost": {
+      "unableStartPlanningAPIServer": "无法启动规划 API 服务器。",
+      "mcpEndpointExpectsHTTPPOSTJSONRPCPayloads": "MCP 端点要求通过 HTTP POST 发送 JSON-RPC 请求体。",
+      "methodNotAllowed": "不允许使用此方法。",
+      "parseError": "解析错误",
+      "requestBodyRequired": "必须提供请求体。",
+      "requestBodyTooLarge": "请求体过大。",
+      "requestBodyNotValidJSON": "请求体不是有效的 JSON。",
+      "requestBodyMustJSONObject": "请求体必须为 JSON 对象。",
+      "missingInvalidAPITokenProvideItAsAUTH": "API 令牌缺失或无效。请通过 {AUTH_HEADER_NAME} 或 Authorization: Bearer <token> 提供令牌。",
+      "requestURLMustTargetPlanningAPIServer": "请求 URL 必须指向此规划 API 服务器。",
+      "invalidRequestURL": "请求 URL 无效。",
+      "browserRequestsMustOriginateFromPlanningAPIServer": "浏览器请求必须来自此规划 API 服务器。",
+      "hostHeaderMustIdentifyPlanningAPIServerAnd": "Host 请求头必须指明此规划 API 服务器及其监听端口。"
+    },
+    "projectPlannerStore": {
+      "projectFolderNameReservedByOperatingSystem": "项目文件夹名称为操作系统保留名称。",
+      "projectFolderNameMustNotEndDotSpace": "项目文件夹名称不能以句点或空格结尾。",
+      "projectFolderNameContainsInvalidCharacters": "项目文件夹名称包含无效字符。",
+      "projectFolderNameRequired": "请输入项目文件夹名称。",
+      "planningProjectAlreadyExistsRepository": "此仓库已有规划项目。",
+      "repositoryPathNotAccessible": "无法访问仓库路径。",
+      "projectNameRequired": "请输入项目名称。",
+      "plannerDataCouldNotReadSafelyExistingFile": "无法安全读取规划数据。现有文件未被修改。{message}"
+    },
+    "recoveryUpdater": {
+      "recoveryShortcutRegistrationFailed": "恢复工具快捷方式注册失败。",
+      "recoveryShortcutRegistrationTimedOut": "恢复工具快捷方式注册超时。",
+      "recoveryHelperChangedWhileBeingCopiedRetryAfter": "复制期间，恢复工具发生了更改。请在应用安装完成后重试。",
+      "recoveryHelperMissingDownloadStandaloneRecoveryHelperFrom": "找不到恢复工具。请前往官方 GitHub Releases 页面下载独立恢复工具。",
+      "independentRecoveryUpdaterIncludedInInstalledReleaseBuilds": "安装版的正式发行包中包含独立的恢复更新程序。"
+    },
+    "repoStore": {
+      "unsupportedRepositoryOperation": "不支持此仓库操作。",
+      "repositoryAliasesMustReferSameDirectory": "仓库别名必须指向同一目录。",
+      "repositoryNoLongerRegistered": "此仓库已不在登记列表中。",
+      "invalidSortOrder": "排序顺序无效。",
+      "invalidRepositoryTimestamp": "仓库时间戳无效。",
+      "invalidPinValue": "置顶设置无效。",
+      "absoluteRepositoryPathRequired": "必须提供仓库的绝对路径。",
+      "invalidRepositoryOperation": "仓库操作无效。",
+      "repositoryRegistryCouldNotReadExistingDataPreserved": "无法读取仓库登记信息。现有数据已保留。",
+      "invalidRepositoryRegistry": "仓库登记信息无效。"
+    },
+    "repositoryIconDiscovery": {
+      "repositoryImageChangedWhileBeingRead": "读取期间，仓库图片发生了更改。",
+      "repositoryImageTooLargeNotRegularFile": "仓库图片过大或不是常规文件。",
+      "unsupportedRepositoryImageFormat": "不支持此仓库图片格式。"
+    },
+    "repositoryLocationMetadata": {
+      "locationUpdateFailedCheckTheseSettingsFilesBefore": "更新位置失败。请在重试前检查以下设置文件：{failures}。",
+      "fileChangedExternally": "此文件已被外部程序更改。",
+      "repositorySettingsChangedPleaseRetryLocatingRepository": "仓库设置已更改。请重新定位仓库。",
+      "newLocationAlreadyHasLogoSelection": "新位置已指定徽标。",
+      "newLocationAlreadyHasMigrationMetadata": "新位置已有迁移元数据。",
+      "allowlistMigrationJournalCouldNotRead": "无法读取允许列表迁移日志。",
+      "newLocationAlreadyHasPublicationRecordsNothingReplaced": "新位置已有发布记录。未替换任何内容。",
+      "repositoryPublicationRecordsCouldNotRead": "无法读取仓库发布记录。",
+      "newLocationAlreadyHasPlanningDataNothingReplaced": "新位置已有规划数据。未替换任何内容。",
+      "newLocationAlreadyHasRemotePreferencesNothingReplaced": "新位置已有远程仓库偏好设置。未替换任何内容。",
+      "repositoryMetadataExceedsReadLimit": "仓库元数据超出读取上限。",
+      "newLocationAlreadyHasUIPreferences": "新位置已有界面偏好设置。",
+      "unsupportedUIPreferences": "不支持此界面偏好设置。",
+      "uiPreferencesCouldNotRead": "无法读取界面偏好设置。"
+    },
+    "repositoryPlanningFile": {
+      "repositoryPlanningDataTooLarge": "仓库规划数据过大。",
+      "repositoryPlanningDataCouldNotReadSafelyExisting": "无法安全读取仓库规划数据。现有文件未被修改。{message}",
+      "repositoryPlanningDataMayDescribeOnlyOneProject": "仓库规划数据只能描述一个项目。",
+      "filelabelContainsInvalidOrphanedRecords": "{fileLabel} 包含无效或无归属的记录。",
+      "filelabelHasUnsupportedIncompleteSchema": "{fileLabel} 的模式不受支持或不完整。",
+      "filelabelNotJSONObject": "{fileLabel} 不是 JSON 对象。"
+    },
+    "repositoryUiPreferences": {
+      "invalidUIPreferencesUpdate": "界面偏好设置更新无效。",
+      "unsupportedUIPreferencesVersion": "不支持此版本的界面偏好设置。",
+      "unsupportedRepositoryUIPreferences": "不支持此仓库界面偏好设置。"
+    },
+    "secureStore": {
+      "planningAPITokenExpiryDateInvalid": "规划 API 令牌到期日期无效。",
+      "planningAPITokenCreationDateRequired": "必须提供规划 API 令牌的创建日期。",
+      "planningAPITokenMustContainLeast16Characters": "规划 API 令牌至少需要 16 个字符。",
+      "githubHostRequired": "必须提供 GitHub 主机。",
+      "githubTokenRequired": "必须提供 GitHub 令牌。",
+      "secureCredentialFileStillExistsAfterDeletion": "删除后，安全凭据文件仍然存在。",
+      "secureCredentialFileCouldNotDeletedDetail": "无法删除安全凭据文件：{detail}"
+    },
+    "storageMaintenanceRequests": {
+      "unsupportedCleanupCategory": "不支持此清理类别。",
+      "invalidMaintenanceRequest": "维护请求无效。"
+    },
+    "storageMetadata": {
+      "unsupportedMigrationJournal": "不支持此迁移日志。",
+      "unsupportedPublicationRecords": "不支持此发布记录。",
+      "unsupportedName": "不支持{name}。",
+      "unclearRepositoryOwnerInName": "无法确定 {name} 中的仓库所有者。",
+      "invalidMigrationRecords": "迁移记录无效。",
+      "invalidPublicationRecords": "发布记录无效。",
+      "invalidPlanningData": "规划数据无效。",
+      "invalidName": "{name}无效。"
+    },
+    "storageRepositoryHealth": {
+      "invalidProbe": "探测请求无效。"
+    },
+    "storageSafety": {
+      "parentMustBeDirectory": "父级存储路径必须为目录。",
+      "redirectedStoragePathsProtected": "重定向的存储路径受保护。",
+      "storagePathOutsideManagedRoot": "存储路径超出其受管根目录。",
+      "storageMetadataExceedsReadLimit": "存储元数据超出读取上限。"
+    },
+    "tutorialAuthorization": {
+      "ipcOperationNotAvailableInRenderer": "此渲染进程不支持该 IPC 操作。"
+    },
+    "tutorialHost": {
+      "invalidChapter": "章节无效。",
+      "tutorialSessionNoLongerActive": "教程会话已结束。",
+      "applicationWindowUnavailable": "应用窗口不可用。"
+    },
+    "tutorialProgress": {
+      "unknownTutorialChapter": "未知的教程章节。"
+    },
+    "updaterSupport": {
+      "updaterStatusTimeoutWhileWaitingTargets": "等待以下目标时，更新程序状态查询超时：{targets}"
+    },
+    "userNotesModel": {
+      "tooManyImagesInUserNote": "单条用户笔记中的图片过多。"
+    },
+    "userNotesRemote": {
+      "userNotesExceedCacheBudget": "用户笔记超出缓存容量。",
+      "userNotesDirectoryNotRegularGitTree": "用户笔记目录不是常规 Git 文件树。",
+      "invalidUserNotesRepository": "用户笔记仓库无效。",
+      "userNoteFileFailedValidation": "用户笔记文件未通过验证。",
+      "invalidUserNoteFile": "用户笔记文件无效。",
+      "unsupportedOversizedUserNoteFile": "用户笔记文件不受支持或过大。",
+      "invalidGitHubUserNotesDirectory": "GitHub 用户笔记目录无效。",
+      "incompleteGitHubUserNotesDirectory": "GitHub 用户笔记目录不完整。",
+      "githubUserNotesResponseTooLarge": "GitHub 用户笔记响应过大。",
+      "githubUserNotesResponseHasNoBody": "GitHub 用户笔记响应没有正文。",
+      "githubUserNotesHTTPStatus": "GitHub 用户笔记：HTTP {status}。"
+    },
+    "userNotesStore": {
+      "tooManyUserNotesAcknowledgements": "用户笔记确认记录过多。",
+      "userNotesExceedAvailableCacheBudget": "用户笔记超出可用缓存容量。",
+      "invalidUserNotesSnapshot": "用户笔记快照无效。",
+      "savedUserNotesFormatUnsupported": "不支持已保存的用户笔记格式。"
+    },
+    "zipArchive": {
+      "archiveEntryArchivePathExceeds4GBLimit": "归档条目“{archivePath}”超过 4 GB 限制。",
+      "archiveFileArchivePathHasNoSourcePath": "归档文件“{archivePath}”没有源路径。",
+      "archiveEntryArchivePathHasPathThatTooLong": "归档条目“{archivePath}”的路径过长。",
+      "archiveEntryArchivePathAppearsMoreThanOnce": "归档条目“{archivePath}”重复出现。",
+      "zipArchiveExceeds4GBLimit": "ZIP 归档超过 4 GB 限制。",
+      "zipOutputStreamClosed": "ZIP 输出流已关闭。",
+      "leastOneArchiveEntryRequired": "至少需要一个归档条目。",
+      "archiveEntryPathInvalid": "归档条目路径无效。"
+    },
+    "toolInstallPlans": {
+      "packageInformationUnavailable": "无法获取软件包信息。"
+    },
+    "systemTools": {
+      "invalidSystemToolInstallationRequest": "系统工具安装请求无效。",
+      "toolInstallationAvailableOnlyTrustedAppWindow": "只有受信任的应用窗口可以安装工具。",
+      "systemToolsAvailableOnlyTrustedAppWindow": "只有受信任的应用窗口可以使用系统工具。"
+    },
+    "jsonSchemaValidation": {
+      "jsonSchemaValidationWorkerStoppedUnexpectedly": "JSON Schema 验证工作线程意外停止。",
+      "jsonSchemaValidationWorkerFailed": "JSON Schema 验证工作线程失败。",
+      "jsonSchemaValidationTimedOut": "JSON Schema 验证超时。",
+      "jsonSchemaValidationCancelled": "JSON Schema 验证已取消。",
+      "couldNotStartJSONSchemaValidation": "无法启动 JSON Schema 验证。",
+      "jsonSchemaValidationBusyTryAgainShortly": "JSON Schema 验证繁忙。请稍后重试。",
+      "jsonSchemaValidationInputTooLarge": "JSON Schema 验证输入过大。",
+      "invalidJSONSchemaValidationRequest": "JSON Schema 验证请求无效。"
+    }
+  },
+  "output": {
+    "git": {
+      "fileTooLargeAIContext": "文件过大，无法加入 AI 上下文。",
+      "fileTooLargeMarkdownPreview": "文件过大，无法预览 Markdown。",
+      "commitFailed": "提交失败。"
+    },
+    "secretScan": {
+      "redactedSECRETLongLinePreviewOmitted": "[REDACTED_SECRET]（已省略超长行预览）"
+    },
+    "autoCommitObjectReader": {
+      "aiBlobBatchExceedsContextBudget": "这批 Git blob 超出 AI 上下文容量。",
+      "aiBlobInventoryExceedsBudget": "AI 使用的 Git blob 清单超出容量限制。",
+      "aiRepositoryInventoryExceedsContextBudget": "AI 使用的仓库清单超出上下文容量。"
+    },
+    "repositoryAnalytics": {
+      "someTextFilesCouldNotFullyAttributedBlame": "部分文本文件未能完整追溯作者。逐行追溯的覆盖率另行显示。"
+    },
+    "branchCleanupRemotes": {
+      "serverProtectionAndOpenChangeRequestsCouldNot": "无法验证服务器端保护规则和待处理的更改请求。",
+      "serverDefaultBranchChangedDuringInspectionInspectAgain": "检查期间，服务器的默认分支发生了更改。请重新检查。"
+    },
+    "branchRecovery": {
+      "indexCommitTreeTooLargeExactComparison": "索引或提交的文件树过大，无法精确比较。"
+    },
+    "clone": {
+      "gitRemoteHelperCloneSourcesNotAllowed": "不允许使用 Git 远程辅助程序作为克隆来源。"
+    },
+    "commitEditProcess": {
+      "gitExitedCodeCode": "Git 已退出，退出码为 {code}。"
+    },
+    "gitChunkStream": {
+      "gitValueFailedCode": "Git {value} 失败（{code}）。",
+      "gitReadAborted": "Git 读取已中止。"
+    },
+    "gitIdentity": {
+      "gitExitedCode1": "Git 已退出，退出码为 1。",
+      "gitConfigurationCouldNotRead": "无法读取 Git 配置。"
+    },
+    "gitLfsInventory": {
+      "gitLFSObjectInventoryExceededLimit": "Git LFS 对象清单超出上限。",
+      "gitLFSAncestryExceedsInventoryLimit": "Git LFS 的祖先历史超出清单上限。",
+      "tooManyGitLFSSourceRevisions": "Git LFS 源版本过多。"
+    },
+    "gitLfsObjects": {
+      "couldNotReadSelectedBlob": "无法读取所选 blob。",
+      "gitLFSConversionFailed": "Git LFS 转换失败。"
+    },
+    "gitLfsPointers": {
+      "gitLFSPointerDataExceededLimit": "Git LFS 指针数据超出上限。",
+      "gitLFSObjectMetadataExceededLimit": "Git LFS 对象元数据超出上限。"
+    },
+    "gitLfsSecretScanner": {
+      "gitLFSScanMetadataExceedsLimit": "Git LFS 扫描元数据超出上限。"
+    },
+    "gitLfs": {
+      "gitSampleTooLarge": "Git 样本过大。",
+      "gitLFSCompletedTotalFilesPrepared": {
+        "$plural": "total",
+        "one": "Git LFS：已准备 {completed}/{total} 个文件。",
+        "other": "Git LFS：已准备 {completed}/{total} 个文件。"
+      },
+      "preparingFilesGitLFS": "正在为 Git LFS 准备文件…",
+      "addingGitLFSRule": "正在添加 Git LFS 规则…"
+    },
+    "gitLfsTransferProgress": {
+      "publishingGitRefsRemote": "正在发布 Git 引用：{remote}"
+    },
+    "gitLfsTransfers": {
+      "uploadingGitLFSObjectsRemote": "正在上传 Git LFS 对象：{remote}",
+      "gitLFSConfigurationTooLarge": "Git LFS 配置过大。"
+    },
+    "gitObjectBatch": {
+      "gitObjectInspectionAborted": "Git 对象检查已中止。"
+    },
+    "gitPullConfiguration": {
+      "couldNotReadKey": "无法读取 {key}。",
+      "couldNotReadGitPullConfiguration": "无法读取 Git 拉取配置。"
+    },
+    "gitRemoteTransportSafety": {
+      "gitRemoteHelperURLsNotAllowed": "不允许使用 Git 远程辅助程序 URL。"
+    },
+    "gitRunner": {
+      "commitDataTooLarge": "提交数据过大。"
+    },
+    "gitSpawnOperations": {
+      "gitCloneExitedCodeCodeSourceCloneUrlTarget": "Git 克隆已退出，退出码为 {code}（来源：{cloneUrl}，目标：{repoPath}）",
+      "gitStreamAborted": "Git 数据流已中止。",
+      "gitDiffPreviewAborted": "Git 差异预览已中止。",
+      "gitCommandAborted": "Git 命令已中止。",
+      "gitFileReadAborted": "Git 文件读取已中止。"
+    },
+    "pushSecretScanScope": {
+      "noNewCommitsSelectedPushEndpointsHistoryScan": "所选推送端点没有新提交，已跳过历史扫描。",
+      "fullHistoryUnavailableInShallowCloneFetchMissing": "此浅克隆缺少完整历史。请先获取缺失的历史，再推送。",
+      "fullHistoryScanRemoteNameValueReason": "正在完整扫描 {remoteName}（{value}）的历史：{reason}",
+      "currentRemoteHistoryCouldNotVerified": "无法验证当前远程历史。"
+    },
+    "remotePull": {
+      "couldNotInspectLocalBranches": "无法检查本地分支。"
+    },
+    "remoteSyncReferences": {
+      "repositoryReferencesExceedRemoteSyncLimit": "仓库引用数量超出远程同步上限。"
+    },
+    "remoteTransfer": {
+      "pushFailed": "推送失败。",
+      "pushingRemoteNameUrl": "正在推送到 {remoteName}：{url}",
+      "remoteTransferFailed": "远程传输失败。"
+    },
+    "repositoryFileViewer": {
+      "selectedFileExceedsPreviewSizeLimit": "所选文件超出预览大小上限。"
+    },
+    "secretScanHistoryCache": {
+      "secretScanCacheMetadataExceedsLimit": "敏感信息扫描缓存的元数据超出上限。"
+    },
+    "commitMessageEditRemotes": {
+      "unsupportedRemoteURLPublicationVerification": "发布验证不支持此远程 URL。"
+    },
+    "createPushPlan": {
+      "preparingPushVerifyingSelectedSourcesAndDestinations": "正在准备推送：验证所选来源和目标。",
+      "preparingPushCheckingGitLFSFiles": "正在准备推送：检查 Git LFS 文件。",
+      "preparingPushCheckingRepositorySettings": "正在准备推送：检查仓库设置。"
+    },
+    "groupedRemotePush": {
+      "groupedEndpointPublicationUnknown": "无法确认这组端点的发布状态。",
+      "verifyingGroupedPushRemoteNameUrl": "正在验证分组推送：{remoteName}（{url}）"
+    },
+    "remotePushResults": {
+      "gitCouldNotConfirmPublication": "Git 无法确认发布结果。",
+      "gitCompletedWithoutRefStatusRecordsVerifyEndpoint": "Git 已执行完毕，但未返回引用状态记录。请先验证此端点，再重试。"
+    },
+    "gitHubAuth": {
+      "githubOAuthTokenExchange": "GitHub OAuth 令牌交换",
+      "githubDeviceFlowTokenRequest": "GitHub 设备授权流程令牌请求",
+      "githubDeviceFlowRequest": "GitHub 设备授权流程请求",
+      "githubUserLookup": "查询 GitHub 用户",
+      "githubTokenValidation": "验证 GitHub 令牌"
+    },
+    "gitHubPullRequest": {
+      "githubDidNotMergePullRequest": "GitHub 未合并此拉取请求。"
+    },
+    "hostingLocalWorkflows": {
+      "defaultPipeline": "默认流水线"
+    },
+    "hostingReleaseLocalTag": {
+      "localReleaseTagCouldNotCreated": "无法创建本地发布标签。"
+    },
+    "hostingReleaseSafety": {
+      "synchronizeLocalAndRemoteHistoriesBeforePushing": "推送前，请先同步本地与远程历史。",
+      "checkOutLocalBranchBeforePublishingReleaseBranch": "发布发行分支前，请先检出本地分支。",
+      "noPushEndpointMatchesHostedRepository": "没有与此托管仓库匹配的推送端点。",
+      "onlyExistingLocalBranchCanPushedFromRelease": "发行版创建工具只能推送现有的本地分支。"
+    },
+    "repositoryPublication": {
+      "repositoryCreatedAndConnectedCreateFirstCommitIn": "仓库已创建并连接。请先在暂存区创建第一个提交，再继续发布。",
+      "serverConfirmsNameCurrentlyAbsentYouCanExplicitly": "服务器已确认当前没有同名仓库。你可以手动重试创建操作。",
+      "serverContainsRepositoryNameConfirmCurrentIdentityExplicitly": "服务器上已存在同名仓库。请先明确确认其当前身份，再继续操作；不会重复创建仓库。"
+    },
+    "hosting": {
+      "hostingRequestFailed": "托管平台请求失败。"
+    },
+    "branchChange": {
+      "removingRestoredBackup": "正在删除已还原的备份",
+      "restoringChangesAndStagedState": "正在还原更改及暂存状态",
+      "switchingBranch": "正在切换分支",
+      "savingReviewedChanges": "正在保存已检查的更改",
+      "savedStashMissing": "找不到已保存的贮藏记录。",
+      "reviewPreviousRestorationBeforeApplyingTheseChangesAgain": "再次应用这些更改前，请检查上次还原的结果。",
+      "commitParkCurrentChangesBeforeRestoring": "还原前，请先提交或搁置当前更改。",
+      "restoreTheseChangesInTheirOriginalWorktree": "请在原工作树中还原这些更改。",
+      "targetBranchCheckedOutInAnotherWorktree": "目标分支已在其他工作树中检出。",
+      "checkingCheckoutTarget": "正在检查检出目标",
+      "checkingWorktreesAndActiveGitOperations": "正在检查工作树及进行中的 Git 操作"
+    },
+    "plannerWork": {
+      "creatingAndCheckingOutTaskBranch": "正在创建并检出任务分支"
+    },
+    "repositoryRun": {
+      "processTerminationCouldNotConfirmedMarkingCommandAs": "无法确认进程是否已终止。命令将标记为已取消。",
+      "commandDidNotStopInTimeForceStopping": "命令未能及时停止，正在强制终止。",
+      "couldNotSendSignalDetail": "无法发送 {signal}：{detail}",
+      "taskkillExitedCodeValue": "taskkill 已退出，退出码为 {value}。",
+      "stopProcessTreeFailed": "无法停止进程树：{detail}",
+      "forceStopProcessTreeFailed": "无法强制停止进程树：{detail}",
+      "commandCouldNotStarted": "无法启动命令。",
+      "commandCompletedSuccessfully": "命令执行成功。",
+      "commandStoppedByUser": "用户已停止命令。",
+      "stepValueFailedExitCodeExitCode": "步骤 {value} 失败，退出码为 {exitCode}。",
+      "startingStepValueCountValueValue": "正在启动步骤 {value}/{count}：{valueValue}",
+      "stoppingCommand": "正在停止命令…"
+    },
+    "workingTreeWatcher": {
+      "trackedPathsExceedWatchLimit": "已跟踪的路径数量超出监视上限。"
+    },
+    "branchChangeGit": {
+      "commitStashChangesInsideModifiedSubmodulesFirst": "请先提交或贮藏已修改子模块中的更改。",
+      "resolveExistingConflictsFirst": "请先解决现有冲突。",
+      "finishActiveGitOperationFirst": "请先完成进行中的 Git 操作。",
+      "handleModifiedSubmodulesNestedRepositoriesBeforeParkingChanges": "搁置更改前，请先处理已修改的子模块或嵌套仓库。",
+      "createInitialCommitBeforeParkingChanges": "搁置更改前，请先创建初始提交。"
+    },
+    "branchChangeState": {
+      "checkingIndexAndWorkingChanges": "正在检查索引及工作树更改",
+      "checkingChangedFileContents": "正在检查已更改文件的内容",
+      "readingRepositoryAndWorktrees": "正在读取仓库及工作树"
+    },
+    "githubCliAuth": {
+      "unknownCommandError": "未知的命令错误。"
+    },
+    "htmlPreviewProtocol": {
+      "htmlPreviewTooLarge": "HTML 预览过大。",
+      "invalidHTMLPreviewDocument": "HTML 预览文档无效。",
+      "invalidHTMLPreviewRequest": "HTML 预览请求无效。"
+    },
+    "diffLineSelectionHandler": {
+      "applyingSelectedLinesFailed": "无法应用所选行。"
+    },
+    "secretScanCommitGuard": {
+      "secretScanFailed": "敏感信息扫描失败。",
+      "secretScanBeforeCommitDisabled": "提交前的敏感信息扫描已关闭。"
+    },
+    "secretScanPushGuard": {
+      "secretScanFailedBecauseRequiredGitReadInterrupted": "敏感信息扫描失败，所需的 Git 读取操作已中断。",
+      "secretScanCancelled": "敏感信息扫描已取消。"
+    },
+    "githubPullRequest": {
+      "workflowRunCouldNotCancelledCheckActionsWrite": "无法取消工作流运行。请检查 Actions 写入权限。",
+      "failedJobsCouldNotRestartedCheckActionsWrite": "无法重新启动失败的作业。请检查 Actions 写入权限。",
+      "workflowJobsCouldNotLoaded": "无法加载工作流作业。",
+      "workflowRunsCouldNotLoaded": "无法加载工作流运行记录。",
+      "messageCheckRepositoryActionsPermissionsAndAPILimits": "{message} 请检查仓库的 Actions 权限及 API 限额。"
+    },
+    "githubRepository": {
+      "failedForkRepository": "无法派生仓库。"
+    },
+    "projectPlanner": {
+      "unknownError": "未知错误"
+    },
+    "aiAutoCommitIndexTransaction": {
+      "indexUpdateTooLarge": "Git 索引更新的输出超出上限。"
+    }
+  },
+  "schema": {
+    "invalid": "JSON Schema 无效：{detail}"
+  },
+  "allowlist": {
+    "changed": "敏感信息扫描允许列表已更改。请先重新加载，再保存或扫描。"
+  },
+  "protection": {
+    "busy": "正在执行受保护的提交操作。请等待操作完成后再更改仓库状态。"
+  },
+  "secretScan": {
+    "commitChanged": "扫描后仓库状态已更改。请重新扫描敏感信息后再提交。",
+    "commitUnverified": "无法验证仓库状态。请重新扫描敏感信息后再提交。",
+    "pushChanged": "扫描后仓库状态已更改。请重新扫描敏感信息后再推送。",
+    "pushUnverified": "无法验证仓库状态。请重新扫描敏感信息后再推送。",
+    "allowlistTimeout": {
+      "$plural": "timedOutAllowlistRules",
+      "one": "有 {timedOutAllowlistRules} 条允许列表正则表达式规则因求值超时而被忽略。请在仓库的允许列表中简化规则。",
+      "other": "有 {timedOutAllowlistRules} 条允许列表正则表达式规则因求值超时而被忽略。请在仓库的允许列表中简化规则。"
+    },
+    "checkedTagCommits": {
+      "$plural": "count",
+      "one": "标签扫描检查了 {count} 个可从本地标签到达、但无法从远程引用到达的提交。",
+      "other": "标签扫描检查了 {count} 个可从本地标签到达、但无法从远程引用到达的提交。"
+    },
+    "scannedAhead": {
+      "$plural": "count",
+      "one": "已扫描领先于 {upstreamRef} 的 {count} 个提交。",
+      "other": "已扫描领先于 {upstreamRef} 的 {count} 个提交。"
+    },
+    "scannedPushSource": {
+      "$plural": "count",
+      "one": "已从请求的推送源 {revision} 扫描 {count} 个提交。",
+      "other": "已从请求的推送源 {revision} 扫描 {count} 个提交。"
+    },
+    "checkedLines": {
+      "$plural": "checkedLines",
+      "one": "敏感信息扫描已检查 {checkedLines} 行新增内容。",
+      "other": "敏感信息扫描已检查 {checkedLines} 行新增内容。"
+    },
+    "reusedResults": {
+      "$plural": "count",
+      "one": "已复用 {count} 个提交经过验证的敏感信息扫描结果。",
+      "other": "已复用 {count} 个提交经过验证的敏感信息扫描结果。"
+    },
+    "hits": {
+      "$plural": "count",
+      "one": {
+        "$plural": "fileCount",
+        "one": "敏感信息扫描在 {fileCount} 个文件中发现 {count} 处匹配。",
+        "other": "敏感信息扫描在 {fileCount} 个文件中发现 {count} 处匹配。"
+      },
+      "other": {
+        "$plural": "fileCount",
+        "one": "敏感信息扫描在 {fileCount} 个文件中发现 {count} 处匹配。",
+        "other": "敏感信息扫描在 {fileCount} 个文件中发现 {count} 处匹配。"
+      }
+    },
+    "checkingTargets": {
+      "$plural": "totalCommits",
+      "one": {
+        "$plural": "count",
+        "one": "正在为 {count} 个所选推送端点检查 {totalCommits} 个不同的提交。",
+        "other": "正在为 {count} 个所选推送端点检查 {totalCommits} 个不同的提交。"
+      },
+      "other": {
+        "$plural": "count",
+        "one": "正在为 {count} 个所选推送端点检查 {totalCommits} 个不同的提交。",
+        "other": "正在为 {count} 个所选推送端点检查 {totalCommits} 个不同的提交。"
+      }
+    },
+    "allowlistClosed": "敏感信息扫描允许列表的匹配器已关闭。",
+    "aborted": "敏感信息扫描已中止。"
+  },
+  "feedback": {
+    "areas": {
+      "workspace": "仓库工作区",
+      "graph": "提交图",
+      "staging": "暂存与提交",
+      "diff": "差异查看器",
+      "conflict": "冲突解决工具",
+      "github": "GitHub 集成",
+      "release": "发行版创建工具",
+      "planner": "项目规划",
+      "settings": "设置",
+      "packaging": "打包与自动更新",
+      "other": "其他"
+    },
+    "environmentDetails": "- Open-Git-Control：{version}\n- 平台：{platform}\n- 区域：{area}\n- 来源：{source}",
+    "environment": "环境",
+    "errorToast": "错误提示",
+    "diagnostics": "诊断",
+    "question": "问题",
+    "context": "上下文"
+  },
+  "branchHead": {
+    "broken-ref": "分支引用已损坏。{suffix}",
+    "missing-ref": "找不到分支引用，但存在先前的分支顶端。{suffix}",
+    "missing-commit": "找不到 HEAD 指向的提交。{suffix}",
+    "unverifiable": "无法验证仓库的 HEAD。{suffix}"
+  },
+  "authorization": {
+    "noActive": "尚未选择仓库。请求的仓库：{requested}。",
+    "noActiveForAction": "处理 {action} 时尚未选择仓库。请求的仓库：{requested}。",
+    "notProvided": "（未提供）",
+    "noPaths": "尚未选择仓库。请求的仓库：“（未提供）”。",
+    "noPathsForAction": "处理 {action} 时尚未选择仓库。请求的仓库：“（未提供）”。",
+    "different": "请求的仓库与当前仓库不同。请求的仓库：{requested}。当前仓库：{active}。",
+    "differentForAction": "处理 {action} 时，请求的仓库与当前仓库不同。请求的仓库：{requested}。当前仓库：{active}。"
+  },
+  "gitError": {
+    "commandExit": "git {args} 已退出，退出码为 {code}",
+    "maxBuffer": "{stream} 超出 maxBuffer 长度限制",
+    "unknown": "未知的 Git 错误"
+  },
+  "repositoryData": {
+    "readme": "# Open Git Control 仓库数据\n\n此目录存放 [Open Git Control](https://github.com/timbornemann/Open-Git-Control) 在本仓库中创建的数据：\n\n- `run.json` 是本仓库的工作流配置，可用来定义**运行**菜单中可选的命令工作流。\n- `planning.json` 保存本仓库的项目计划和待办事项。\n- `secret-scan-allowlist.txt` 保存共享的敏感信息扫描例外规则。保存在工作树中的规则立即生效；提交该文件即可与团队共享规则。\n\n要与团队共享这些工作流及规划数据并跟踪其版本，请提交此目录。这些文件均为可选，仅在使用相应功能时创建。\n\n## 使用 Open Git Control 创建\n\n[Open Git Control](https://github.com/timbornemann/Open-Git-Control) 是一款管理本地 Git 仓库的桌面应用，支持暂存与提交、分支与远程仓库、提交图、GitHub 工具、项目规划、AI 辅助和可配置的仓库工作流。\n\n- [打开 Open Git Control 仓库](https://github.com/timbornemann/Open-Git-Control)\n- [查看 Open Git Control 发行版](https://github.com/timbornemann/Open-Git-Control/releases)\n"
+  },
+  "branchChange": {
+    "suggestedName": "切换分支：{source} → {target} · {time} UTC"
+  },
+  "fields": {
+    "filePath": "文件路径",
+    "gitPath": "Git 路径",
+    "pathspec": "路径规格（pathspec）",
+    "archiveSource": "归档来源",
+    "archivePath": "归档路径",
+    "directoryPath": "目录路径",
+    "sourcePath": "源路径",
+    "targetPath": "目标路径",
+    "folderPath": "文件夹路径",
+    "parentFolder": "父文件夹",
+    "checkoutRevision": "要检出的版本",
+    "conflictFilePath": "冲突文件路径",
+    "copyrightHolder": "版权所有者",
+    "diffPath": "差异路径",
+    "diffRevision": "比较的版本",
+    "forensicPath": "历史追查路径",
+    "githubCatalogue": "GitHub 目录",
+    "hostingCatalogue": "托管平台目录",
+    "ignoreFile": "忽略文件",
+    "openGitControlREADME": "Open Git Control README",
+    "openGitControlREADMEPath": "Open Git Control README 路径",
+    "packageManifest": "软件包清单",
+    "plannerWork": "规划任务",
+    "plannerData": "规划数据",
+    "programDescription": "程序描述",
+    "programName": "程序名称",
+    "readmePath": "README 路径",
+    "repositoryPath": "仓库路径",
+    "repositoryPlanningData": "仓库规划数据",
+    "repositoryPlanningPath": "仓库规划文件路径",
+    "runConfiguration": "运行配置",
+    "runConfigurationPath": "运行配置路径",
+    "secretScanAllowlist": "敏感信息扫描允许列表",
+    "showRevision": "要显示的版本",
+    "submodulePath": "子模块路径",
+    "workflowDirectory": "工作流目录",
+    "workflowFile": "工作流文件",
+    "branchMappings": "分支映射",
+    "branchName": "分支名称",
+    "commitHash": "提交哈希值",
+    "lastReleaseTag": "上一发行版标签",
+    "mergeTarget": "合并目标",
+    "pushBranchMappings": "推送分支映射",
+    "pushSourceRevision": "推送源版本",
+    "pushTargetURLSelections": "所选推送目标 URL",
+    "pushTargetBranches": "推送目标分支",
+    "releaseTarget": "发布目标",
+    "remoteURL": "远程 URL",
+    "remoteName": "远程仓库名称",
+    "selectionModes": "选择模式",
+    "selectionSnapshots": "选择快照",
+    "tagName": "标签名称",
+    "tagTarget": "标签目标",
+    "upstreamBranch": "上游分支",
+    "upstreamRevision": "上游版本",
+    "sourcePathAt": "源路径 {index}",
+    "targetPathAt": "目标路径 {index}",
+    "namedPath": "{name} 路径",
+    "platformShell": "{platform} shell",
+    "platformCommand": "{platform} 命令",
+    "stepId": "{action} 步骤 ID",
+    "stepLabel": "{action} 步骤名称",
+    "stepParser": "{action} 步骤解析器"
+  },
+  "jobs": {
+    "repositoryChanged": "当前仓库已更改，仓库任务已取消。"
+  },
+  "commitEdit": {
+    "blocked": "无法编辑提交说明（{reason}）。",
+    "blockedDetail": "无法编辑提交说明（{reason}）：{detail}",
+    "reason": {
+      "bare": "裸仓库",
+      "shallow": "浅克隆",
+      "detached": "HEAD 已分离",
+      "operation": "有操作进行中",
+      "dirty": "存在未提交的更改",
+      "not-on-branch": "未位于分支上",
+      "merge": "合并提交",
+      "published": "已发布",
+      "referenced": "已被引用",
+      "worktree": "工作树",
+      "incomplete": "不完整"
+    }
+  },
+  "rebase": {
+    "originalMessageUnreadable": "无法读取待改写提交的原始说明。",
+    "originalMessageAmbiguous": "无法确定待改写提交的原始说明。"
+  }
+}

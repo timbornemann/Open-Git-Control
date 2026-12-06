@@ -31,4 +31,8 @@ describe('system language selection', () => {
     expect(matchPreferredLanguage(['zh-TW'], ['zh', 'zh-Hans'])).toBe('zh');
     expect(matchPreferredLanguage(['zh-TW'], ['zh-Hans'])).toBe('zh-Hans');
   });
+
+  it.each(['zh-CN', 'zh_CN.UTF-8', 'zh-Hans', 'zh-Hans-SG', 'zh'])('selects Simplified Chinese for %s', (locale) => {
+    expect(resolveSystemLanguage([locale, 'en'])).toBe('zh-CN');
+  });
 });

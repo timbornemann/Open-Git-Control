@@ -1,3 +1,4 @@
+import { APP_LANGUAGES } from '@/shared/languages';
 import { describe, expect, it } from 'vitest';
 import {
   addToLines,
@@ -14,7 +15,7 @@ import { TUTORIAL_CHAPTERS } from '@/shared/tutorial/catalog';
 import type { TutorialLaunchContext, ToolExample } from '@/shared/tutorial/types';
 import { demoBlobText } from './demoBlob';
 
-describe.each(['de', 'en'] as const)('text lesson examples in %s', (language) => {
+describe.each(APP_LANGUAGES)('text lesson examples in %s', (language) => {
   const text = (version: ToolExample) => toolsText(version, language);
   it('matches the real prefix/suffix and compaction results including line endings', () => {
     const affixed = addToLines(text('affix-base'), '> ', ' !');

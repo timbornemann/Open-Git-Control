@@ -511,10 +511,10 @@ Uncommitted files are shown but not committed automatically. Without a commit, *
   - draft flag
   - prerelease flag
 - Generate release notes with AI.
-- Use **Generate notes from template** for German/English patch, minor or major text and an automatically grouped commit list, including commit descriptions. Generation requires neither AI nor network access; when hosting context is unavailable, it reads local Git history (up to 400 commits). An explicit notes baseline limits that history; otherwise no previous publication is assumed.
+- Use **Generate notes from template** for patch, minor or major release notes in English, German, or Simplified Chinese and an automatically grouped commit list, including commit descriptions. Generation requires neither AI nor network access; when hosting context is unavailable, it reads local Git history (up to 400 commits). An explicit notes baseline limits that history; otherwise no previous publication is assumed.
 - Commit descriptions also inform AI generation. Empty Breaking Changes sections and placeholders such as “None” are omitted; actual migration guidance is retained.
 - Tune AI notes:
-  - language English/German
+  - output language for release notes: English, German, or Simplified Chinese
   - exclude merge commits
   - group into sections
   - more technical details
@@ -653,6 +653,7 @@ Branch/PR associations and workflow history are portable optional `references` i
   - auto
   - German
   - English
+  - Simplified Chinese
 - Generate an AI commit message from user notes or repository-backed planner items.
 - Copy status-aware AI agent prompts for planner implementation, bug fixing, continuation, unblocking, or completion review.
 - AI auto-commit:
@@ -708,7 +709,7 @@ Branch/PR associations and workflow history are portable optional `references` i
 - Disabled actions explain the missing prerequisite and link to its setup, such as a connection's OAuth Client ID. Git errors add a short explanation and a relevant action (sign in, install Git, recheck connection or open conflicts), while technical output remains expandable.
 - General settings:
   - theme
-  - language
+  - interface language (English, Deutsch, 简体中文)
   - default branch
   - layout reset
   - secondary history

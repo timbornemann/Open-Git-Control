@@ -88,7 +88,7 @@ export function stripEmptyBreakingChangesSections(markdown: string): string {
     const start = headings[h];
     const title = lines[start]
       .replace(/^\s*#{1,6}\s+/, '')
-      .replace(/[*_#:]|\s+$/g, '')
+      .replace(/[*_#:：]|\s+$/g, '')
       .trim();
     if (!breakingHeadings.has(normalizePhrase(title))) continue;
     const end = headings[h + 1] ?? lines.length;
@@ -97,7 +97,7 @@ export function stripEmptyBreakingChangesSections(markdown: string): string {
         .trim()
         .replace(/^[-*+]\s+|^\d+[.)]\s+/, '')
         .replace(/[*_`]/g, '')
-        .replace(/[.!]$/, '')
+        .replace(/[.!。！]$/, '')
         .trim();
       return !text || emptyBreakingChanges.has(normalizePhrase(text));
     });

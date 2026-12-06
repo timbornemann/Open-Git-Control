@@ -23,6 +23,7 @@ fn cli_reports_its_own_validation_errors_in_the_requested_language() {
             "Für die Registrierung ist ein Installationspfad erforderlich.",
         ),
         ("en", "Registration requires an installation path."),
+        ("zh-CN", "注册时必须指定安装路径。"),
     ] {
         let output = std::process::Command::new(env!("CARGO_BIN_EXE_ogc-recovery"))
             .args(["--inspect-only", "--language", language])

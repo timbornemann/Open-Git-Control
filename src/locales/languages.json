@@ -1,4 +1,5 @@
 {
   "de": { "name": "Deutsch", "locale": "de-DE", "nameKey": "commitMessage.languages.german" },
-  "en": { "name": "English", "locale": "en-US", "nameKey": "commitMessage.languages.english" }
+  "en": { "name": "English", "locale": "en-US", "nameKey": "commitMessage.languages.english" },
+  "zh-CN": { "name": "简体中文", "locale": "zh-CN", "nameKey": "commitMessage.languages.chinese", "aliases": ["zh-Hans", "zh"] }
 }

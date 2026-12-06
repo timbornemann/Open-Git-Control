@@ -201,6 +201,11 @@ describe('releaseNotes utilities', () => {
   });
 
   describe('empty breaking sections', () => {
+    it('recognizes Chinese punctuation and preserves actual migration instructions', () => {
+      expect(stripEmptyBreakingChangesSections('## 不兼容变更：\n- 无。\n\n## 修复\n- 修复登录问题')).toBe('## 修复\n- 修复登录问题');
+      const migration = '## 不兼容变更：\n- 请先迁移配置，再更新。';
+      expect(stripEmptyBreakingChangesSections(migration)).toBe(migration);
+    });
     it('recognizes localized headings and exact placeholders while preserving real migration guidance', () => {
       const markdown = '# Release\n\n## Inkompatible Änderungen\n- Keine inkompatiblen Änderungen.\n\n## Neu\n- X';
       expect(stripEmptyBreakingChangesSections(markdown)).toBe('# Release\n\n## Neu\n- X');

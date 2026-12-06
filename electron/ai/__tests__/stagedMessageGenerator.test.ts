@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS } from '../../settings';
-import { buildCommitMessageLanguageInstruction, buildCommitMessageStyleInstruction } from '../commitMessageGenerator';
+import { buildCommitMessageLanguageInstruction, buildCommitMessageStyleInstruction, hasMismatchedCommitTitleLanguage } from '../commitMessageGenerator';
 import { generateStagedMessage } from '../stagedMessageGenerator';
 import type { MessageSection } from '../stagedMessageSections';
 
@@ -12,6 +12,11 @@ const proposed = { title: 'Update the guide', description: '' };
 const settings = { ...DEFAULT_SETTINGS, aiProvider: 'ollama' as const, aiCommitMessageLanguage: 'auto' as const };
 
 describe('staged commit message generation', () => {
+  it('recognizes known Chinese verbs in titles without spaces after a conventional prefix', () => {
+    expect(hasMismatchedCommitTitleLanguage('fix(auth): 修复登录错误', 'en')).toBe(true);
+    expect(hasMismatchedCommitTitleLanguage('fix(auth): 修复登录错误', 'zh-CN')).toBe(false);
+    expect(hasMismatchedCommitTitleLanguage('fix(auth): fix login', 'zh-CN')).toBe(true);
+  });
   it.each([
     ['en', 'plain', 'Behebt #42'],
     ['de', 'detailed', 'Fixes #42'],

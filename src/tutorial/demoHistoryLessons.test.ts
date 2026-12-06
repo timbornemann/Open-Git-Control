@@ -1,3 +1,4 @@
+import { APP_LANGUAGES } from '@/shared/languages';
 import { describe, expect, it } from 'vitest';
 import { TUTORIAL_CHAPTERS } from '@/shared/tutorial/catalog';
 import { practiceCommitHash as hash } from '@/shared/tutorial/exampleGitIds';
@@ -9,7 +10,7 @@ import { writeDemoFile } from './demoFiles';
 import { matchesTutorialWorkingTree } from './matchesTutorialWorkingTree';
 
 const chapters = TUTORIAL_CHAPTERS.filter((chapter) => chapter.id === 'history' || chapter.id.startsWith('history-'));
-describe.each(['de', 'en'] as const)('history lessons in %s', (language) => {
+describe.each(APP_LANGUAGES)('history lessons in %s', (language) => {
   it('restores every checkpoint with consistent HEAD/index/worktree versions', () => {
     expect(chapters).toHaveLength(8);
     for (const chapter of chapters) {
