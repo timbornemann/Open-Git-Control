@@ -18,6 +18,7 @@ const comments = (document: Document) => {
 describe.each([
   ['de', 'Hallo Welt & Team.', 'Zeile 1\n  Zeile 2', 'Café & Tee'],
   ['en', 'Hello world & team.', 'line 1\n  line 2', 'Café & tea'],
+  ['es', 'Hola, mundo & equipo.', 'línea 1\n  línea 2', 'Café & té'],
   ['zh-CN', '你好，世界 & 团队！', '第 1 行\n  第 2 行', '咖啡 & 茶'],
 ] as const)('markup examples in %s', (language, greeting, preformattedLines, itemText) => {
   it('matches real HTML formatting/minification and the different comment behavior', async () => {

@@ -56,7 +56,7 @@ test('embeds only packaged program paths and translates installer languages with
   f.put('program/locales/de.pak');
   f.put('program/resources/app.asar');
   f.put('other/private');
-  writeUninstallResources(f.file('program'), f.file('other'), { installerLanguages: ['en', 'de', 'zh_CN', 'fr'] });
+  writeUninstallResources(f.file('program'), f.file('other'), { installerLanguages: ['en', 'de', 'zh_CN', 'es_ES', 'fr'] });
   assert.deepEqual(JSON.parse(f.read('other/uninstall-files.json')), [
     'locales/de.pak',
     'resources/app-update.yml',
@@ -68,6 +68,7 @@ test('embeds only packaged program paths and translates installer languages with
     [1031, 'de'],
     [1033, 'en'],
     [2052, 'zh-CN'],
+    [3082, 'es'],
     [1036, 'en'],
   ]) {
     const messages = require('../../src/locales/' + language + '/native.json').uninstall;

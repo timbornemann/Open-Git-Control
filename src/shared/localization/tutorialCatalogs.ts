@@ -2,9 +2,11 @@
 import deCatalog from '../../locales/de/tutorial.json';
 import enCatalog from '../../locales/en/tutorial.json';
 import zh_CNCatalog from '../../locales/zh-CN/tutorial.json';
+import esCatalog from '../../locales/es/tutorial.json';
 
 export const tutorialCatalogs = {
   de: deCatalog,
   en: enCatalog,
   'zh-CN': zh_CNCatalog,
+  es: esCatalog,
 };

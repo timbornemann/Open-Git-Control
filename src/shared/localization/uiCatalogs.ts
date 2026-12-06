@@ -2,9 +2,11 @@
 import deCatalog from '../../locales/de/ui.json';
 import enCatalog from '../../locales/en/ui.json';
 import zh_CNCatalog from '../../locales/zh-CN/ui.json';
+import esCatalog from '../../locales/es/ui.json';
 
 export const uiCatalogs = {
   de: deCatalog,
   en: enCatalog,
   'zh-CN': zh_CNCatalog,
+  es: esCatalog,
 };

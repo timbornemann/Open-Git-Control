@@ -136,6 +136,10 @@ mod tests {
             assert_eq!(resolve_language(Some(locale)), "zh-CN");
         }
         assert_eq!(text("zh-CN", "cancel"), "取消");
+        for locale in ["es", "es-419", "es-ES", "es_MX.UTF-8", "es-AR"] {
+            assert_eq!(resolve_language(Some(locale)), "es");
+        }
+        assert_eq!(text("es", "cancel"), "Cancelar");
         assert_eq!(resolve_language(Some("zz")), "en");
         assert_eq!(text("de", "cancel"), "Abbrechen");
         assert_eq!(text("en", "cancel"), "Cancel");

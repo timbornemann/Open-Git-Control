@@ -35,4 +35,8 @@ describe('system language selection', () => {
   it.each(['zh-CN', 'zh_CN.UTF-8', 'zh-Hans', 'zh-Hans-SG', 'zh'])('selects Simplified Chinese for %s', (locale) => {
     expect(resolveSystemLanguage([locale, 'en'])).toBe('zh-CN');
   });
+
+  it.each(['es', 'es-419', 'es-ES', 'es-MX', 'es_AR.UTF-8', 'es-US'])('uses the shared Spanish catalog for %s', (locale) => {
+    expect(resolveSystemLanguage([locale, 'en'])).toBe('es');
+  });
 });

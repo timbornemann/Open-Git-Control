@@ -17,6 +17,11 @@ describe('staged commit message generation', () => {
     expect(hasMismatchedCommitTitleLanguage('fix(auth): 修复登录错误', 'zh-CN')).toBe(false);
     expect(hasMismatchedCommitTitleLanguage('fix(auth): fix login', 'zh-CN')).toBe(true);
   });
+  it('recognizes Spanish imperative verbs with accents in commit titles', () => {
+    expect(hasMismatchedCommitTitleLanguage('feat: añade un filtro', 'es')).toBe(false);
+    expect(hasMismatchedCommitTitleLanguage('feat: añade un filtro', 'en')).toBe(true);
+    expect(hasMismatchedCommitTitleLanguage('fix: update the filter', 'es')).toBe(true);
+  });
   it.each([
     ['en', 'plain', 'Behebt #42'],
     ['de', 'detailed', 'Fixes #42'],

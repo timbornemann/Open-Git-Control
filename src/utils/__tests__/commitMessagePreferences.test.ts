@@ -37,6 +37,7 @@ describe('commitMessagePreferences', () => {
         { value: 'de', label: 'German' },
         { value: 'en', label: 'English' },
         { value: 'zh-CN', label: 'Simplified Chinese' },
+        { value: 'es', label: 'Spanish' },
       ]),
     );
 

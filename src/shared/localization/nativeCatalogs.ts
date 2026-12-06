@@ -2,9 +2,11 @@
 import deCatalog from '../../locales/de/native.json';
 import enCatalog from '../../locales/en/native.json';
 import zh_CNCatalog from '../../locales/zh-CN/native.json';
+import esCatalog from '../../locales/es/native.json';
 
 export const nativeCatalogs = {
   de: deCatalog,
   en: enCatalog,
   'zh-CN': zh_CNCatalog,
+  es: esCatalog,
 };

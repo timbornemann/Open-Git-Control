@@ -201,6 +201,13 @@ describe('releaseNotes utilities', () => {
   });
 
   describe('empty breaking sections', () => {
+    it('recognizes empty Spanish sections and retains migration instructions', () => {
+      expect(stripEmptyBreakingChangesSections('## Cambios incompatibles\n- Ninguno.\n\n## Correcciones\n- Se corrigió el filtro.')).toBe(
+        '## Correcciones\n- Se corrigió el filtro.',
+      );
+      const migration = '## Cambios incompatibles\n- Migra la configuración antes de actualizar.';
+      expect(stripEmptyBreakingChangesSections(migration)).toBe(migration);
+    });
     it('recognizes Chinese punctuation and preserves actual migration instructions', () => {
       expect(stripEmptyBreakingChangesSections('## 不兼容变更：\n- 无。\n\n## 修复\n- 修复登录问题')).toBe('## 修复\n- 修复登录问题');
       const migration = '## 不兼容变更：\n- 请先迁移配置，再更新。';

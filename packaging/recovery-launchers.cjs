@@ -25,7 +25,9 @@ function recoveryLaunchers(registry, catalogs) {
   );
   const resources = new Map([[0, catalogs.en]]);
   for (const [code, { locale }] of Object.entries(registry)) {
-    const id = lcid[locale.replaceAll('-', '_')];
+    // A region-neutral catalog uses the Windows primary language ID so all its regions can use it.
+    const tag = new Intl.Locale(locale);
+    const id = tag.baseName === tag.language ? lcid[tag.language + '_' + tag.maximize().region] & 0x3ff : lcid[locale.replaceAll('-', '_')];
     if (id) resources.set(Number(id), catalogs[code]);
   }
   for (const [id, messages] of resources) {
