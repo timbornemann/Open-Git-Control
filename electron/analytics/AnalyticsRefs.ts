@@ -1,5 +1,6 @@
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { AnalyticsFilters, AnalyticsTag } from '../../src/shared/ipc/repositoryAnalytics';
+import { getGitDiagnostic } from '../git/GitProcessFailure';
 import type { AnalyticsGit } from './AnalyticsGit';
 
 export async function captureAnalyticsRefs(git: AnalyticsGit) {
@@ -29,7 +30,7 @@ export async function captureAnalyticsRefs(git: AnalyticsGit) {
     head = (await git.text(['rev-parse', '--verify', '--quiet', 'HEAD'])).trim();
   } catch (error) {
     git.signal.throwIfAborted();
-    if (!/failed \(1\)/.test(String(error))) throw error;
+    if (getGitDiagnostic(error)?.exitCode !== 1) throw error;
   }
   return { refs, tags: tags.sort((a, b) => b.date - a.date), head };
 }

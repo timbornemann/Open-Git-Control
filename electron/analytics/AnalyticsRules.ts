@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import type { AnalyticsIdentity } from '../../src/shared/ipc/repositoryAnalytics';
+import { getGitDiagnostic } from '../git/GitProcessFailure';
 import type { TreeEntry } from './AnalyticsTypes';
 import type { AnalyticsGit } from './AnalyticsGit';
 import { identity } from './AnalyticsParsing';
@@ -62,7 +63,8 @@ export class AnalyticsRules {
     try {
       output = await this.git.text(['-c', 'core.excludesFile=', 'check-ignore', '--no-index', '-z', '--stdin'], unique.join('\0') + '\0', this.directory);
     } catch (error) {
-      if (!/failed \(1\)/.test(String(error))) throw error;
+      this.git.signal.throwIfAborted();
+      if (getGitDiagnostic(error)?.exitCode !== 1) throw error;
     }
     this.ignores = new Set(output.split('\0').filter(Boolean));
   }

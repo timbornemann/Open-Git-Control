@@ -1,17 +1,40 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixture, cleanupAnalyticsFixtures } from './analyticsFixture';
 import { DEFAULT_ANALYTICS_FILTERS } from '../../../src/shared/ipc/repositoryAnalytics';
 import { RepositoryAnalyticsService } from '../RepositoryAnalyticsService';
+import * as settingsFile from '../../main-process/settingsFile';
 
 vi.mock('electron', () => ({ app: { getPath: () => os.tmpdir() } }));
+beforeEach(() => {
+  vi.spyOn(settingsFile, 'readNativeLanguage').mockReturnValue('de');
+});
 afterEach(async () => {
   vi.restoreAllMocks();
   await cleanupAnalyticsFixtures();
 });
 describe('analytics history and project identities', () => {
+  it('loads project statistics when no tracked paths match the ignore rules', async () => {
+    const f = await fixture(false);
+    f.write('.gitignore', '*.log\n');
+    f.write('README.md', 'Project\n');
+    await f.git('add', '.');
+    await f.git('commit', '-m', 'Initial project');
+    const value = await f.refresh();
+    expect(value.complete).toBe(true);
+    expect(value.totals.commits).toBe(1);
+    expect(value.project).toMatchObject({ files: 2, lines: 2, excludedFiles: 0 });
+  }, 90000);
+  it('propagates a fatal check-ignore error even when a path contains failed (1)', async () => {
+    const f = await fixture();
+    const original = f.engine.streamReadAtPath.bind(f.engine);
+    vi.spyOn(f.engine, 'streamReadAtPath').mockImplementation((repo, args, onChunk, signal, input, env) =>
+      original(repo, args, onChunk, signal, args.includes('check-ignore') ? '../failed (1)\0' : input, env),
+    );
+    await expect(f.refresh()).rejects.toThrow('failed (1)');
+  }, 90000);
   it('counts merge activity once, keeps ordinary changes separate and handles a rewritten branch', async () => {
     const f = await fixture();
     await f.refresh();

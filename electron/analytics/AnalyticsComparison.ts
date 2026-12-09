@@ -1,5 +1,6 @@
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import type { AnalyticsComparison } from '../../src/shared/ipc/repositoryAnalytics';
+import { getGitDiagnostic } from '../git/GitProcessFailure';
 import type { AnalyticsGit } from './AnalyticsGit';
 import type { AnalyticsCache } from './AnalyticsCache';
 import type { AnalyticsRules } from './AnalyticsRules';
@@ -61,7 +62,7 @@ export async function buildComparison(
     await git.text(['merge-base', '--is-ancestor', fromOid, toOid]);
   } catch (error) {
     git.signal.throwIfAborted();
-    if (!/failed \(1\)/.test(String(error))) throw error;
+    if (getGitDiagnostic(error)?.exitCode !== 1) throw error;
     ancestor = false;
   }
   const changes = eligibleChanges(record, rules, path, cache.data.blobs);

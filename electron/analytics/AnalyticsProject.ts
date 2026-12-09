@@ -1,5 +1,6 @@
 import { StringDecoder } from 'node:string_decoder';
 import type { AnalyticsProject, AnalyticsProgress, AnalyticsIdentity } from '../../src/shared/ipc/repositoryAnalytics';
+import { getGitDiagnostic } from '../git/GitProcessFailure';
 import type { AnalyticsGit } from './AnalyticsGit';
 import type { AnalyticsCache } from './AnalyticsCache';
 import type { AnalyticsRules } from './AnalyticsRules';
@@ -83,7 +84,7 @@ async function unchangedBlamePaths(git: AnalyticsGit, cache: AnalyticsCache, rev
     await git.text(['merge-base', '--is-ancestor', previous, revision]);
   } catch (error) {
     git.signal.throwIfAborted();
-    if (!/failed \(1\)/.test(String(error))) throw error;
+    if (getGitDiagnostic(error)?.exitCode !== 1) throw error;
     return null;
   }
   const newHashes = (await git.text(['rev-list', revision, `^${previous}`])).trim().split(/\r?\n/).filter(Boolean);

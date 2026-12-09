@@ -1,6 +1,7 @@
 import { nativeMessage } from '../main-process/nativeMessage';
 import { spawn } from 'node:child_process';
 import { toolExecutable, toolEnvironment } from '../system-tools/toolRuntime';
+import { commandArguments } from './GitCommandArguments';
 import { gitProcessTree } from './GitProcessTree';
 import { createAbortError } from './GitProcessTypes';
 import { gitExitError } from './GitProcessFailure';
@@ -60,8 +61,14 @@ export function runGitChunkStream(
       await tree.waitForStop();
       if (failure) reject(failure);
       else if (signal.aborted) reject(createAbortError('output.gitChunkStream.gitReadAborted'));
-      else if (code !== 0) reject(gitExitError(stderr.trim(), code, nativeMessage('output.gitChunkStream.gitValueFailedCode', { value: args[0], code })));
-      else resolve();
+      else if (code !== 0) {
+        const [command] = commandArguments(args);
+        const message =
+          command && /^[a-z][a-z0-9-]*$/.test(command)
+            ? nativeMessage('output.gitChunkStream.gitValueFailedCode', { value: command, code })
+            : nativeMessage('output.commitEditProcess.gitExitedCodeCode', { code });
+        reject(gitExitError(stderr.trim(), code, message));
+      } else resolve();
     });
     if (input !== undefined) {
       child.stdin!.on('error', () => {});
