@@ -4,6 +4,7 @@ import { NativeMessageError } from '../../../src/shared/nativeTranslation';
 import type { GitService } from '../../GitService';
 import type { IpcResult } from '../../../src/types/ipc';
 import { branchGitFailure, type RepositoryHeadService } from '../../git/RepositoryHeadService';
+import { getGitDiagnostic } from '../../git/GitProcessFailure';
 import { assertAllowedGitCommand, createJobId, normalizeCommandArgs, type GitCommandName } from '../gitCommandPolicy';
 import { emitJobEvent } from './jobEvents';
 import { normalizeRepositoryRelativePath, toLiteralPathspec } from '../../git/RepositoryPathSafety';
@@ -142,33 +143,34 @@ const executeCommitDetails: GitCommandExecutor = async (context) => {
   return runInContext(context, ['diff-tree', '--root', '--no-commit-id', '--name-status', '-r', '-M', '-z', commitHash]);
 };
 
-const ZERO_OBJECT_ID = '0'.repeat(40);
-
 const executeAdoptRemoteTag: GitCommandExecutor = async (context) => {
   const [remote, tagName] = context.args;
   const localRef = `refs/tags/${tagName}`;
   const trackedRemoteRef = `refs/ogc/remote-tags/${remote}/${tagName}`;
 
-  try {
-    // A local ref wins the race as well as the normal reconciliation rule.
-    await runInContext(context, ['rev-parse', '--verify', '--quiet', `${localRef}^{commit}`]);
-    return '';
-  } catch {
-    // A missing local tag is the only state that may be adopted.
-  }
+  const localTagExists = async () => {
+    try {
+      await runInContext(context, ['rev-parse', '--verify', '--quiet', localRef]);
+      return true;
+    } catch (error) {
+      if (getGitDiagnostic(error)?.exitCode === 1) return false;
+      throw error;
+    }
+  };
+  if (await localTagExists()) return '';
 
   const remoteObject = (await runInContext(context, ['rev-parse', '--verify', '--quiet', trackedRemoteRef])).trim();
-  if (!/^[0-9a-f]{40,64}$/i.test(remoteObject)) {
+  if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(remoteObject)) {
     throw new NativeMessageError('backend.gitCommandRouter.trackedRemoteTagCouldNotResolved');
   }
 
   try {
     // The zero old-value makes this an atomic create: never overwrite a tag
     // created between the existence check above and this update.
-    await runInContext(context, ['update-ref', localRef, remoteObject, ZERO_OBJECT_ID]);
+    await runInContext(context, ['update-ref', localRef, remoteObject, '0'.repeat(remoteObject.length)]);
   } catch (error: unknown) {
-    if (/reference already exists|cannot lock ref/i.test(nativeErrorMessage(error))) return '';
-    throw error;
+    // A concurrent local tag wins. Lock and namespace conflicts can also prevent creation.
+    if (!(await localTagExists().catch(() => false))) throw error;
   }
   return '';
 };
