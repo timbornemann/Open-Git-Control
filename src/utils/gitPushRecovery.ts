@@ -2,14 +2,7 @@ const normalizeErrorText = (value: unknown): string => String(value || '').toLow
 
 export function isMissingUpstreamPushError(value: unknown): boolean {
   const message = normalizeErrorText(value);
-  return (
-    message.includes('has no upstream branch') ||
-    message.includes('no upstream branch') ||
-    message.includes('kein upstream-branch') ||
-    message.includes('keinen upstream branch') ||
-    message.includes('--set-upstream') ||
-    message.includes('set-upstream')
-  );
+  return /(?:^|\s)(?:no upstream branch|keinen? upstream[- ]branch)[.!]?\s*$/m.test(message) || /(?:^|\s)--set-upstream(?:\s|$)/.test(message);
 }
 
 export function isMissingRemotePushError(value: unknown): boolean {

@@ -16,6 +16,9 @@ describe('gitPushRecovery', () => {
   it('detects missing upstream errors', () => {
     expect(isMissingUpstreamPushError('fatal: The current branch test has no upstream branch.')).toBe(true);
     expect(isMissingUpstreamPushError('Use --set-upstream to track.')).toBe(true);
+    expect(isMissingUpstreamPushError('    git push --set-upstream origin feature')).toBe(true);
+    expect(isMissingUpstreamPushError("fatal: cannot lock ref 'refs/heads/set-upstream'")).toBe(false);
+    expect(isMissingUpstreamPushError("fatal: unable to access 'https://example.test/guide--set-upstream.git/'")).toBe(false);
     expect(isMissingUpstreamPushError('fatal: repository not found')).toBe(false);
   });
 

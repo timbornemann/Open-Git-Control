@@ -117,6 +117,16 @@ describe('cross-branch merge workflow', () => {
     expect(current.isGitActionRunningRef.current).toBe(false);
   });
 
+  it('does not open push setup when a merge error mentions an upstream branch', async () => {
+    await render();
+    const error = "fatal: unable to create '/repo/no upstream branch/.git/index.lock': File exists";
+    vi.mocked(gitClient.runGitCommandForRepo).mockImplementation(async (_repo, command) =>
+      command === 'statusPorcelain' ? { success: true, data: '' } : { success: false, error },
+    );
+    expect(await run()).toBe(false);
+    expect(input.setGitActionToast).toHaveBeenCalledWith({ msg: error, isError: true });
+  });
+
   it('uses the structured diagnostic for recovery and forwards it to the error notification', async () => {
     await render();
     const error = 'Command failed: git merge main\nGit output: CONFLICT (content): Merge conflict in misleading.txt';

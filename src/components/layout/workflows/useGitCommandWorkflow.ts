@@ -231,9 +231,8 @@ export const useGitCommandWorkflow = ({
           }
         }
 
-        const missingUpstream = isMissingUpstreamPushError(errorMessage);
         if (!isStillActiveRepo()) return false;
-        if (missingUpstream) {
+        if (command === 'push' && isMissingUpstreamPushError(errorMessage)) {
           requestRemoteTransfer({ repoPath: repoAtStart, mode: 'push' });
           setGitActionToast({
             msg: t('ui.useGitCommandWorkflow.pushUsesTheRemoteConfigurationSetAn'),
