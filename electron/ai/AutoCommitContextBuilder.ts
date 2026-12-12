@@ -119,11 +119,12 @@ export class AutoCommitContextBuilder {
           current = undefined;
           return;
         }
-        if (raw.startsWith('--- ')) {
+        // Inside a hunk, removing a SQL comment such as "-- old" also produces "--- old".
+        if (!hunk.length && raw.startsWith('--- ')) {
           current = byPath.get(pathFromLine(raw.slice(4)));
           return;
         }
-        if (raw.startsWith('+++ ') && raw.slice(4) !== '/dev/null') {
+        if (!hunk.length && raw.startsWith('+++ ') && raw.slice(4) !== '/dev/null') {
           current = byPath.get(pathFromLine(raw.slice(4)));
           return;
         }

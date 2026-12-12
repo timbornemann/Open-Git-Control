@@ -111,9 +111,12 @@ function isDiffMetadataLine(line: string): boolean {
 export function deriveStatsFromDiff(diffText: string): { additions: number; deletions: number } {
   let additions = 0;
   let deletions = 0;
+  let inHunk = false;
   const lines = (diffText || '').split(/\r?\n/);
   for (const line of lines) {
-    if (line.startsWith('+++') || line.startsWith('---')) continue;
+    if (line.startsWith('diff --git ')) inHunk = false;
+    if (line.startsWith('@@')) inHunk = true;
+    if (!inHunk && (line.startsWith('+++') || line.startsWith('---'))) continue;
     if (line.startsWith('+')) additions += 1;
     if (line.startsWith('-')) deletions += 1;
   }
@@ -141,13 +144,14 @@ export function buildStructuredDiffContext(diffText: string): string[] {
       continue;
     }
 
-    if (isDiffMetadataLine(line)) {
+    if (line.startsWith('diff --git ')) currentHunk = null;
+    if (!currentHunk && isDiffMetadataLine(line)) {
       const metadata = clipContextLine(line);
       if (metadata) metadataFallback.push(metadata);
       continue;
     }
 
-    if ((line.startsWith('+') || line.startsWith('-')) && !line.startsWith('+++') && !line.startsWith('---')) {
+    if (line.startsWith('+') || line.startsWith('-')) {
       const normalized = clipContextLine(line);
       if (!normalized) continue;
       if (!currentHunk) {

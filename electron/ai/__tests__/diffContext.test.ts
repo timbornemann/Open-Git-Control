@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { parseNumstatReport } from '../diffContext';
+import { buildStructuredDiffContext, deriveStatsFromDiff, parseNumstatReport } from '../diffContext';
+
+it('distinguishes header-like content from file paths across a multi-file diff', () => {
+  const diff = [
+    'diff --git a/query.sql b/query.sql',
+    '--- a/query.sql',
+    '+++ b/query.sql',
+    '@@ -1 +1 @@',
+    '--- old comment',
+    '+SELECT 1;',
+    'diff --git a/notes.txt b/notes.txt',
+    '--- a/notes.txt',
+    '+++ b/notes.txt',
+    '@@ -0,0 +1 @@',
+    '+++ b/query.sql',
+  ].join('\n');
+  expect(buildStructuredDiffContext(diff)).toEqual(['hunk @@ -1 +1 @@', '--- old comment', '+SELECT 1;', 'hunk @@ -0,0 +1 @@', '+++ b/query.sql']);
+  expect(deriveStatsFromDiff(diff)).toEqual({ additions: 2, deletions: 1 });
+});
 
 describe('parseNumstatReport', () => {
   it('assigns renamed-file stats to the destination path used by the snapshot', () => {

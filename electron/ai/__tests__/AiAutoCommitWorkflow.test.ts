@@ -80,6 +80,22 @@ describe('global auto-commit workflow with real Git', { timeout: 30000 }, () => 
     expect(provider).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps content resembling file headers in the correct diff hunk', async () => {
+    const repo = await repository();
+    repo.write('query.sql', '-- old comment\nSELECT 1;\n');
+    await repo.run(['add', 'query.sql']);
+    await repo.run(['commit', '-m', 'Initial query']);
+    repo.write('query.sql', 'SELECT 2;\n');
+    repo.write('notes.txt', '++ b/query.sql\nReview the new query\n');
+    const provider = vi.fn(repo.provider);
+    await repo.service(provider).runAutoCommit(repo.repoPath, policy, () => 'key');
+    const { changes } = JSON.parse(provider.mock.calls[0][0].userPrompt);
+    const hunks = new Map<string, string>(changes.map((item: { path: string; hunks: string[] }) => [item.path, item.hunks.join('\n')]));
+    expect(hunks.get('query.sql')).toContain('--- old comment\n-SELECT 1;\n+SELECT 2;');
+    expect(hunks.get('notes.txt')).toContain('+++ b/query.sql\n+Review the new query');
+    expect(hunks.get('query.sql')).not.toContain('Review the new query');
+  });
+
   it('creates one coherent fallback for all unstaged files after one failed repair', async () => {
     const repo = await repository();
     for (let index = 0; index < 10; index += 1) repo.write(`directory${index}/file.txt`, 'changed\n');
