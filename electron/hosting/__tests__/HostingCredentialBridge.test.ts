@@ -8,10 +8,10 @@ import path from 'path';
 import os from 'os';
 import { createRequire } from 'node:module';
 import * as privateTempFiles from '../../git/PrivateTempFiles';
+import { credentialHelperCommand } from './credentialHelperFixture';
 
 function brokerDetails(env: NodeJS.ProcessEnv): { port: number; key: string; file: string } {
-  const index = Object.keys(env).find((key) => key.startsWith('GIT_CONFIG_KEY_') && env[key] === 'credential.helper' && env[key.replace('_KEY_', '_VALUE_')]);
-  const command = env[index!.replace('_KEY_', '_VALUE_')]!;
+  const command = credentialHelperCommand(env);
   const helperPath = / '((?:[^']|'\\'')*)'$/.exec(command)![1].replace(/'\\''/g, "'");
   const file = path.join(path.dirname(helperPath), 'broker.json');
   return { ...JSON.parse(fs.readFileSync(file, 'utf8')), file };
@@ -210,8 +210,9 @@ describe('destination-bound credential broker', () => {
         Object.defineProperty(process, 'execPath', { ...execPathDescriptor, value: electronExecutable });
         operation = await bridge.createGitCredentialEnvironment({ connectionId: 'electron', urls: ['https://forge.example.test/project/repo.git'] });
         expect(operation.envOverrides.ELECTRON_RUN_AS_NODE).toBeUndefined();
-        expect(operation.envOverrides.GIT_CONFIG_VALUE_1).toContain('!ELECTRON_RUN_AS_NODE=1 ');
-        expect(operation.envOverrides.GIT_CONFIG_VALUE_1).toContain(electronExecutable.replace(/\\/g, '/'));
+        const command = credentialHelperCommand(operation.envOverrides);
+        expect(command).toContain('!ELECTRON_RUN_AS_NODE=1 ');
+        expect(command).toContain(electronExecutable.replace(/\\/g, '/'));
         const filled = await fillCredential(operation.envOverrides, 'forge.example.test', 'project/repo.git');
         expect(filled).toContain('username=electron-user');
         expect(filled).toContain('password=electron-runtime-secret');

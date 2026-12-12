@@ -11,6 +11,7 @@ import { RemotePreferencesStore } from '../../git/RemotePreferencesStore';
 import { gitExitError } from '../../git/GitProcessFailure';
 import { releaseRepository, cleanReleaseRepositories } from '../../github/__tests__/releaseTargetFixture';
 import { clearSelectedFileGrants, grantSelectedProjectParentDirectory } from '../../main-process/fileAccessGrant';
+import { credentialHelperCommand } from './credentialHelperFixture';
 
 const state = vi.hoisted(() => ({ directory: '', targetDirectory: '', handlers: new Map<string, (...args: unknown[]) => Promise<unknown>>() }));
 vi.mock('electron', () => ({
@@ -182,7 +183,7 @@ describe('hosting clone authorization and account continuity', { timeout: 30_000
         bindings: [{ remoteName: 'origin', url: 'https://github.com/acme/project.git', repository: f.ref }],
       });
       const options = f.cloneSpy.mock.calls[0][3]!;
-      expect(options.envOverrides?.GIT_CONFIG_VALUE_1).toContain('credential-helper.cjs');
+      expect(credentialHelperCommand(options.envOverrides!)).toContain('credential-helper.cjs');
       expect(JSON.stringify(options.envOverrides)).not.toContain('private-clone-secret');
     },
   );
