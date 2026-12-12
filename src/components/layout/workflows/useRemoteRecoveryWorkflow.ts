@@ -54,7 +54,7 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
     setGitActionToast,
   });
 
-  const { ensureInitialCommitForPush, requestInitialCommitConfirmationIfNeeded } = useInitialCommitRecoveryWorkflow({
+  const { ensureInitialCommitForPush } = useInitialCommitRecoveryWorkflow({
     getActiveRepo: () => activeRepoRef.current,
     recoverBareRepoForPush,
     setActiveTab: workspace.setActiveTab,
@@ -160,6 +160,5 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
     maybeHandlePushWithoutOrigin,
     maybeRecoverRemoteSetup,
     recoverBareRepoForPush,
-    requestInitialCommitConfirmationIfNeeded,
   };
 };

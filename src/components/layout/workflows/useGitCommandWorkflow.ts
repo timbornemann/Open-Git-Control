@@ -74,14 +74,13 @@ export const useGitCommandWorkflow = ({
 
   const { t } = useLanguageTranslations(settings.language as AppLanguage);
 
-  const { ensureInitialCommitForPush, maybeHandlePushWithoutOrigin, maybeRecoverRemoteSetup, requestInitialCommitConfirmationIfNeeded } =
-    useRemoteRecoveryWorkflow({
-      workspace,
-      settings,
-      triggerRefresh,
-      setConfirmDialog,
-      setGitActionToast,
-    });
+  const { ensureInitialCommitForPush, maybeHandlePushWithoutOrigin, maybeRecoverRemoteSetup } = useRemoteRecoveryWorkflow({
+    workspace,
+    settings,
+    triggerRefresh,
+    setConfirmDialog,
+    setGitActionToast,
+  });
 
   const { maybeHandleSyncMismatchFailure, runRemoteAheadQuickFix } = useGitSyncRecoveryWorkflow({
     runGitCommandRef,
@@ -154,25 +153,15 @@ export const useGitCommandWorkflow = ({
             return false;
           }
 
-          if (!options?.confirmedAutoInitialCommit) {
-            const confirmationOpened = await requestInitialCommitConfirmationIfNeeded({
-              commandLabel: `git ${args.join(' ')}`,
-              repoPath: repoAtStart,
-              confirmLabel: t('generated.components.layout.workflows.usegitcommandworkflow.commit_all_changes_and_push_72c5fb04'),
-              onConfirm: async () => {
-                await runGitCommand(args, successMsg, actionLabel, {
-                  ...options,
-                  confirmedAutoInitialCommit: true,
-                });
-              },
-            });
-            if (confirmationOpened) {
-              return false;
-            }
-          }
-
-          if (!isStillActiveRepo()) return false;
-          const prepared = await ensureInitialCommitForPush({ expectedRepoPath: repoAtStart });
+          const prepared = await ensureInitialCommitForPush({
+            repoPath: repoAtStart,
+            confirmed: options?.confirmedAutoInitialCommit,
+            commandLabel: `git ${args.join(' ')}`,
+            confirmLabel: t('generated.components.layout.workflows.usegitcommandworkflow.commit_all_changes_and_push_72c5fb04'),
+            onConfirm: async () => {
+              await runGitCommand(args, successMsg, actionLabel, { ...options, confirmedAutoInitialCommit: true });
+            },
+          });
           if (!isStillActiveRepo()) return false;
           if (!prepared) {
             return false;
@@ -397,7 +386,6 @@ export const useGitCommandWorkflow = ({
       maybeHandlePushWithoutOrigin,
       maybeHandleSyncMismatchFailure,
       maybeRecoverRemoteSetup,
-      requestInitialCommitConfirmationIfNeeded,
       runGitCommandGuards,
       setConfirmDialog,
       setConflictResolverPath,

@@ -474,6 +474,68 @@ remote: https://github.com/acme/repo/security/secret-scanning/unblock-secret/tok
     hook.unmount();
   });
 
+  it('stops initial push recovery when Git cannot read the working tree after confirmation', async () => {
+    vi.spyOn(gitClient, 'isAvailable').mockReturnValue(true);
+    vi.spyOn(gitClient, 'getRepositoryHead').mockResolvedValue({ success: true, data: { kind: 'unborn', ref: 'refs/heads/main' } });
+    const gitError = { kind: 'locked', exitCode: 128, output: 'fatal: index.lock exists' } as const;
+    const run = vi.spyOn(gitClient, 'runGitCommandForRepo').mockImplementation(async (_repo, command) => {
+      if (command === 'push') return { success: false, error: 'error: src refspec HEAD does not match any' };
+      if (command === 'statusPorcelain') return { success: false, error: 'Status konnte nicht gelesen werden', gitError };
+      return { success: true, data: 'origin' };
+    });
+    const setGitActionToast = vi.fn();
+    const hook = renderHook(() =>
+      useGitCommandWorkflow({
+        workspace: { activeRepo: '/repo', addOpenRepo: vi.fn(), setActiveTab: vi.fn() },
+        settings: { confirmDangerousOps: false, defaultBranch: 'main', language: 'de', secretScanBeforePushEnabled: false },
+        onUpdateSettings: vi.fn(),
+        triggerRefresh: vi.fn(),
+        setConfirmDialog: vi.fn(),
+        setGitActionToast,
+        setConflictResolverPath: vi.fn(),
+      }),
+    );
+    await act(async () => {
+      expect(await hook.current.runGitCommand(['push'], 'pushed', undefined, { confirmedAutoInitialCommit: true, skipRemoteAheadDirtyGuard: true })).toBe(
+        false,
+      );
+    });
+    expect(run.mock.calls.map(([, command]) => command)).toEqual(['remote', 'push', 'statusPorcelain']);
+    expect(setGitActionToast).toHaveBeenLastCalledWith({ msg: 'Status konnte nicht gelesen werden', isError: true, gitError });
+    hook.unmount();
+  });
+
+  it.each([
+    { status: '', confirmed: false, expected: [['commit', '--allow-empty', '-m', 'Initial commit']] },
+    {
+      status: '?? README.md',
+      confirmed: true,
+      expected: [
+        ['add', '-A'],
+        ['commit', '-m', 'Initial commit'],
+      ],
+    },
+  ])('prepares an initial commit for status "$status" with confirmation $confirmed', async ({ status, confirmed, expected }) => {
+    vi.spyOn(gitClient, 'isAvailable').mockReturnValue(true);
+    vi.spyOn(gitClient, 'getRepositoryHead').mockResolvedValue({ success: true, data: { kind: 'unborn', ref: 'refs/heads/main' } });
+    const run = vi.spyOn(gitClient, 'runGitCommandForRepo').mockResolvedValue({ success: true, data: status });
+    const hook = renderHook(() =>
+      useInitialCommitRecoveryWorkflow({
+        getActiveRepo: () => '/repo',
+        recoverBareRepoForPush: vi.fn(),
+        setActiveTab: vi.fn(),
+        setConfirmDialog: vi.fn(),
+        setGitActionToast: vi.fn(),
+        language: 'en',
+      }),
+    );
+    expect(
+      await hook.current.ensureInitialCommitForPush({ repoPath: '/repo', commandLabel: 'git push', confirmLabel: 'Commit', onConfirm: vi.fn(), confirmed }),
+    ).toBe(true);
+    expect(run.mock.calls.map(([, ...args]) => args)).toEqual([['statusPorcelain'], ...expected]);
+    hook.unmount();
+  });
+
   it('fragt vor automatischem Initial-Commit nach, wenn lokale Aenderungen vorhanden sind', async () => {
     vi.spyOn(gitClient, 'isAvailable').mockReturnValue(true);
     vi.spyOn(gitClient, 'getRepositoryHead').mockResolvedValue({ success: true, data: { kind: 'unborn', ref: 'refs/heads/main' } });
@@ -491,13 +553,15 @@ remote: https://github.com/acme/repo/security/secret-scanning/unblock-secret/tok
       }),
     );
 
-    const opened = await hook.current.requestInitialCommitConfirmationIfNeeded({
+    const prepared = await hook.current.ensureInitialCommitForPush({
+      repoPath: 'C:\\repos\\demo',
       commandLabel: 'git push',
       confirmLabel: 'Committen',
       onConfirm: vi.fn(),
     });
 
-    expect(opened).toBe(true);
+    expect(prepared).toBe(false);
+    expect(gitClient.runGitCommandForRepo).toHaveBeenCalledExactlyOnceWith('C:\\repos\\demo', 'statusPorcelain');
     expect(setActiveTab).toHaveBeenCalledWith('repo', expect.any(Function));
     expect(setConfirmDialog).not.toHaveBeenCalled();
     act(() => setActiveTab.mock.calls[0][1]());
