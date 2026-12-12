@@ -5,6 +5,8 @@ import { redactHostingSecrets } from '../hosting/hostingRedaction';
 
 const diagnostics = new WeakMap<Error, GitDiagnostic>();
 
+export class GitBufferLimitError extends Error {}
+
 /** Only metadata recorded at a Git failure source is eligible for IPC. */
 export const getGitDiagnostic = (error: unknown): GitDiagnostic | undefined => (error instanceof Error ? diagnostics.get(error) : undefined);
 

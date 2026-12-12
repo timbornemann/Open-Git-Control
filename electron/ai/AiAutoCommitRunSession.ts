@@ -1,5 +1,6 @@
 import { nativeErrorMessage } from '../main-process/nativeMessage';
-import { nativeText } from '../../src/shared/nativeTranslation';
+import { NativeMessageError, nativeText } from '../../src/shared/nativeTranslation';
+import { GitBufferLimitError } from '../git/GitProcessFailure';
 import type { GitService } from '../GitService';
 import type { AppSettings } from '../settings';
 import type { AiProviderClient } from './AiProviderClient';
@@ -162,7 +163,10 @@ export class AiAutoCommitRunSession {
       try {
         context = await builder.build(snapshot);
       } catch (error) {
-        if (error instanceof Error && /AI .*exceeds.*budget|Git stream line exceeded/.test(error.message))
+        if (
+          error instanceof GitBufferLimitError ||
+          (error instanceof NativeMessageError && error.nativeKey === 'backend.gitLineConsumer.gitStreamLineExceeded1MBLimit')
+        )
           throw new AiPlanningUnavailable(nativeErrorMessage(error, this.settings.language));
         throw error;
       }

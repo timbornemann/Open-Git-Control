@@ -3,6 +3,8 @@ import * as path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AiTextRequest } from '../AiProviderClient';
 import { SecretScanService } from '../../SecretScanService';
+import * as settingsFile from '../../main-process/settingsFile';
+import { nativeText } from '../../../src/shared/nativeTranslation';
 import { cleanRepositories, repository } from './repositoryFixture';
 import { policy } from './autoCommitFixtures';
 
@@ -90,6 +92,32 @@ describe('global auto-commit workflow with real Git', { timeout: 30000 }, () => 
     expect(result.commits[0].subject).toBe('aktualisiere die erfassten Änderungen');
     expect(result.groups?.[0].messageSource).toBe('fallback');
     expect(await repo.run(['status', '--porcelain'])).toBe('');
+  });
+
+  it('uses the fallback when the repository inventory exceeds its limit in German', async () => {
+    vi.spyOn(settingsFile, 'readNativeLanguage').mockReturnValue('de');
+    const repo = await repository();
+    repo.write('base.txt', 'changed\n');
+    const runBuffer = repo.git.runner.runBuffer.bind(repo.git.runner);
+    vi.spyOn(repo.git.runner, 'runBuffer').mockImplementation((cwd, args, options) =>
+      runBuffer(cwd, args, args[0] === 'ls-tree' ? { ...options, maxBytes: 1 } : options),
+    );
+    const provider = vi.fn(repo.provider);
+    const result = await repo.service(provider).runAutoCommit(repo.repoPath, { ...policy, language: 'de' }, () => 'key');
+    expect(result.diagnostics).toContain(nativeText('de', 'output.autoCommitObjectReader.aiRepositoryInventoryExceedsContextBudget'));
+    expect(result.groups?.[0].messageSource).toBe('fallback');
+    expect(provider).not.toHaveBeenCalled();
+    expect(await repo.run(['show', 'HEAD:base.txt'])).toBe('changed');
+  });
+
+  it('propagates unrelated Git errors containing budget text without making a fallback commit', async () => {
+    const repo = await repository();
+    const head = await repo.run(['rev-parse', 'HEAD']);
+    repo.write('base.txt', 'changed\n');
+    const error = new Error("fatal: cannot read 'AI data exceeds budget.txt'");
+    vi.spyOn(repo.git, 'streamCommandLinesAtPath').mockRejectedValueOnce(error);
+    await expect(repo.execute()).rejects.toBe(error);
+    expect(await repo.run(['rev-parse', 'HEAD'])).toBe(head);
   });
 
   it('stops on a hook rejection without retrying or shrinking the group', async () => {

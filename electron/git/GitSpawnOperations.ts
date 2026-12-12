@@ -14,7 +14,7 @@ import type {
 } from './GitProcessTypes';
 import { createAbortError } from './GitProcessTypes';
 import { redactGitSensitiveText } from './GitErrorFormatter';
-import { gitExitError, gitProcessDiagnostic } from './GitProcessFailure';
+import { GitBufferLimitError, gitExitError, gitProcessDiagnostic } from './GitProcessFailure';
 import { gitSpawnError } from './GitRepositoryPath';
 import { gitProcessTree } from './GitProcessTree';
 import { runGitLineConsumer } from './GitLineConsumer';
@@ -85,7 +85,7 @@ export class GitSpawnOperations {
               resolve(Buffer.concat(chunks));
               return;
             }
-            reject(new Error(options.tooLargeMessage));
+            reject(new GitBufferLimitError(options.tooLargeMessage));
             return;
           }
           if (closeSignal) {
