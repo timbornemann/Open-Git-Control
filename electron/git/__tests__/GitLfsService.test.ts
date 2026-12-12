@@ -78,25 +78,20 @@ describe('Git LFS recommendations', () => {
 describe('safe LFS staging with real Git LFS', () => {
   it('converts a new file in an unborn repository and stages the rule, leaving full working content', async () => {
     const f = fixture();
+    const file = { path: 'assets/design.psd', source: 'unstaged' as const };
     const content = Buffer.alloc(1024 * 1024, 42);
-    f.write('assets/design.psd', content);
-    const before = await f.lfs.getStatus({ repoPath: f.root, files: [{ path: 'assets/design.psd', source: 'unstaged' }] });
+    f.write(file.path, content);
+    const before = await f.lfs.getStatus({ repoPath: f.root, files: [file] });
     expect(before).toMatchObject({ available: true, files: [{ recommendation: 'asset', configured: false, eligible: true }] });
-    await f.track('assets/design.psd');
-    const pointer = parseGitLfsPointer(git(f.root, 'show', ':assets/design.psd'));
+    await f.lfs.track({ repoPath: f.root, ...file, scope: 'file', expectedVersion: before.files[0].version }, () => {});
+    const pointer = parseGitLfsPointer(git(f.root, 'show', `:${file.path}`));
     expect(pointer?.size).toBe(content.length);
-    expect(fs.readFileSync(path.join(f.root, 'assets/design.psd'))).toEqual(content);
+    // Avoid a deep comparison that materializes a million indexed entries per buffer under coverage.
+    expect(fs.readFileSync(path.join(f.root, file.path)).equals(content)).toBe(true);
     expect(git(f.root, 'show', ':assets/.gitattributes')).toContain('filter=lfs');
-    const after = (
-      await f.lfs.getStatus({
-        repoPath: f.root,
-        files: [
-          { path: 'assets/design.psd', source: 'staged' },
-          { path: 'assets/design.psd', source: 'unstaged' },
-        ],
-      })
-    ).files;
-    expect(after.every((file) => file.configured && !file.recommendation)).toBe(true);
+    const after = await f.lfs.getStatus({ repoPath: f.root, files: [{ ...file, source: 'staged' }, file] });
+    expect(after.files).toHaveLength(2);
+    expect(after.files.every((state) => state.configured && !state.recommendation)).toBe(true);
   });
   it('preserves partial staging, unrelated index entries and unstaged attributes changes', async () => {
     const f = fixture();
