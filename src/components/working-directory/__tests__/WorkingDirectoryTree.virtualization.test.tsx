@@ -80,14 +80,11 @@ describe('WorkingDirectoryTree virtualization', () => {
   it('keeps Tab navigation working through rows that were not mounted initially', async () => {
     vi.spyOn(gitClient, 'isAvailable').mockReturnValue(true);
     vi.spyOn(gitClient, 'getWorkingDirectoryPreview').mockResolvedValue({ success: false, error: 'Unused preview.' });
-    vi.spyOn(gitClient, 'listWorkingDirectory').mockResolvedValue({
-      success: true,
-      data: Array.from({ length: 128 }, (_, i) => ({
-        path: `file-${String(i).padStart(3, '0')}`,
-        name: `file-${String(i).padStart(3, '0')}`,
-        kind: 'file',
-      })),
+    const files = Array.from({ length: 128 }, (_, i) => {
+      const name = `file-${String(i).padStart(3, '0')}`;
+      return { path: name, name, kind: 'file' as const };
     });
+    vi.spyOn(gitClient, 'listWorkingDirectory').mockResolvedValue({ success: true, data: files });
     const container = document.getElementById('root')!;
     root = createRoot(container);
     await act(async () =>
@@ -102,12 +99,17 @@ describe('WorkingDirectoryTree virtualization', () => {
         }),
       ),
     );
-    act(() => container.querySelector<HTMLButtonElement>('.working-tree-row')!.focus());
-    for (let i = 1; i <= 48; i++) {
+    // Start at the edge so the very first Tab must mount its target before focusing it.
+    const initialRows = container.querySelectorAll<HTMLButtonElement>('.working-tree-row');
+    const firstUnmounted = initialRows.length;
+    expect(firstUnmounted + 1).toBeLessThan(files.length);
+    expect(container.querySelector(`[data-file-path="${files[firstUnmounted].path}"]`)).toBeNull();
+    act(() => initialRows[firstUnmounted - 1].focus());
+    for (const index of [firstUnmounted, firstUnmounted + 1]) {
       await act(async () => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })));
-      expect(document.activeElement?.textContent).toContain(`file-${String(i).padStart(3, '0')}`);
+      expect(document.activeElement?.getAttribute('data-file-path')).toBe(files[index].path);
     }
     await act(async () => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true })));
-    expect(document.activeElement?.textContent).toContain('file-047');
+    expect(document.activeElement?.getAttribute('data-file-path')).toBe(files[firstUnmounted].path);
   });
 });
