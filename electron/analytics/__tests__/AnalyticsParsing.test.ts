@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { AnalyticsLogParser } from '../AnalyticsParsing';
+import { AnalyticsLogParser, languageFor } from '../AnalyticsParsing';
 import type { CommitRecord } from '../AnalyticsTypes';
+
+describe('analytics language names', () => {
+  it.each([
+    ['README', 'Text'],
+    ['docs.v2/README', 'Text'],
+    ['src/example.TS', 'TypeScript'],
+    ['build/file.constructor', '.constructor'],
+    ['build/file.__proto__', '.__proto__'],
+    ['.gitignore', '.gitignore'],
+    ['config/example.ENV', '.env'],
+  ])('returns a serializable label for %s', (file, label) => {
+    expect(structuredClone(languageFor(file))).toBe(label);
+  });
+});
 
 describe('streamed analytics Git records', () => {
   it('preserves NUL-delimited unusual paths and UTF-8 across every byte boundary, including rename numstat records', () => {

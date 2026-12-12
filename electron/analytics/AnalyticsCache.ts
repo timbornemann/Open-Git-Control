@@ -92,7 +92,8 @@ export class AnalyticsCache {
       // Older versions kept one report for the entire repository.
       for (const file of [current, path.join(path.dirname(current), 'snapshot.json')]) {
         const snapshot = await readMatchingSnapshot(root, file, repoPath, filters).catch(() => null);
-        if (snapshot) {
+        // Older reports could serialize inherited properties as empty objects or missing labels.
+        if (snapshot && snapshot.project.languages.every((row) => typeof row?.language === 'string')) {
           recordCacheUse(file);
           return snapshot;
         }

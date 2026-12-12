@@ -15,6 +15,20 @@ afterEach(async () => {
   await cleanupAnalyticsFixtures();
 });
 describe('analytics cache recovery and source validity', () => {
+  it('replaces older snapshots containing non-string language names before sending them to the UI', async () => {
+    const f = await fixture(false);
+    f.write('file.__proto__', 'one\n');
+    await f.git('add', '.');
+    await f.git('commit', '-m', 'Unusual extension');
+    const saved = await f.refresh();
+    const file = AnalyticsCache.snapshotPath(f.cache, f.repo);
+    fs.writeFileSync(file, JSON.stringify({ ...saved, project: { ...saved.project, languages: [{ language: {}, files: 1, lines: 1 }] } }));
+    const restored = new RepositoryAnalyticsService(f.engine, f.cache);
+    const request = { repoPath: f.repo, filters: DEFAULT_ANALYTICS_FILTERS };
+    expect(await restored.snapshot(request)).toBeNull();
+    await f.lifecycle.track(restored.refresh(request, f.lifecycle.signal, () => {}));
+    expect((await AnalyticsCache.readSnapshot(f.cache, f.repo))?.project.languages).toEqual([{ language: '.__proto__', files: 1, lines: 1 }]);
+  }, 90000);
   it('restores each filter after restart and keeps completed sections when a later refresh is interrupted', async () => {
     const f = await fixture();
     const original = await f.refresh();

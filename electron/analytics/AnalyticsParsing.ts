@@ -115,7 +115,9 @@ export function parseTree(raw: string): TreeEntry[] {
   });
 }
 export function languageFor(path: string): string {
-  const ext = path.split('.').pop()?.toLowerCase() || '';
+  const dot = path.lastIndexOf('.');
+  if (dot <= path.lastIndexOf('/') || dot === path.length - 1) return 'Text';
+  const ext = path.slice(dot + 1).toLowerCase();
   const languages: Record<string, string> = {
     ts: 'TypeScript',
     tsx: 'TypeScript',
@@ -153,5 +155,5 @@ export function languageFor(path: string): string {
     csv: 'CSV',
     lock: 'Lockfile',
   };
-  return languages[ext] || (ext && ext !== path ? `.${ext}` : 'Text');
+  return Object.hasOwn(languages, ext) ? languages[ext] : `.${ext}`;
 }
