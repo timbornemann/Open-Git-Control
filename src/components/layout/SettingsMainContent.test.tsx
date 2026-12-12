@@ -12,6 +12,15 @@ import { useHostingState } from '@/components/hosting/hostingState';
 import * as feedbackContext from '@/contexts/FeedbackReportContext';
 import { requestSettingsDestination, useSettingsNavigation } from '@/app/state/settingsNavigationStore';
 
+// Exercise the real search with one match and one non-match. SettingsTutorialSection.test.tsx covers the full catalog.
+vi.mock(import('@/shared/tutorial/catalog'), async (importOriginal) => {
+  const catalog = await importOriginal();
+  return {
+    ...catalog,
+    TUTORIAL_CHAPTERS: catalog.TUTORIAL_CHAPTERS.filter(({ id }) => id === 'rebase-abort' || id === 'hosting'),
+  };
+});
+
 describe('SettingsMainContent AI and MCP organization', () => {
   let host: HTMLDivElement;
   let root: Root;
@@ -83,14 +92,16 @@ describe('SettingsMainContent AI and MCP organization', () => {
     await render('help');
     expect(host.querySelectorAll('input[type="search"]')).toHaveLength(1);
     const search = host.querySelector<HTMLInputElement>('input[aria-label="Search lessons, steps and questions"]')!;
+    const lesson = (id: string) => host.querySelector(`.tutorial-lesson[data-chapter="${id}"]`);
+    expect(lesson('hosting')).toBeTruthy();
     changeInput(search, 'rebase');
     expect(host.querySelector('.settings-search-results')).toBeNull();
     expect(host.querySelector('.settings-category-content')?.hasAttribute('hidden')).toBe(false);
-    expect(host.querySelectorAll('.tutorial-lesson').length).toBeGreaterThan(0);
-    expect(host.querySelector('.tutorial-lesson[data-chapter="hosting"]')).toBeNull();
+    expect(lesson('rebase-abort')).toBeTruthy();
+    expect(lesson('hosting')).toBeNull();
     act(() => search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
     expect(search.value).toBe('');
-    expect(host.querySelector('.tutorial-lesson[data-chapter="hosting"]')).toBeTruthy();
+    expect(lesson('hosting')).toBeTruthy();
   });
   it.each([
     ['en', 'Keyboard shortcuts', 'keyboard'],
