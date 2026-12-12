@@ -8,7 +8,7 @@ describe('SecretScanService push source selection', () => {
     const diff = ['diff --git a/.env b/.env', '+++ b/.env', '@@ -0,0 +1 @@', '+AWS_ACCESS_KEY_ID=AKIA1234567890ABCDEF'].join('\n');
     const service = new SecretScanService(
       createGitServiceMock({
-        'symbolic-ref --quiet --short HEAD': 'main',
+        'branch --show-current': 'main',
         remote: 'origin',
         'for-each-ref --format=%(refname)': 'refs/heads/main\nrefs/heads/release\nrefs/heads/local-only',
         'rev-list --reverse --topo-order refs/heads/release': commit,
@@ -37,7 +37,7 @@ describe('SecretScanService push source selection', () => {
     const runCommandAtPath = vi.fn(
       async (_repoPath: string, args: string[]) =>
         ({
-          'symbolic-ref --quiet --short HEAD': 'main',
+          'branch --show-current': 'main',
           remote: 'forgejo\ngithub',
           'config --get branch.main.pushRemote': 'forgejo',
           'config --get remote.pushDefault': 'github',
@@ -131,7 +131,7 @@ describe('SecretScanService push source selection', () => {
     const service = new SecretScanService(
       createGitServiceMock({
         'diff --cached --no-ext-diff --no-textconv --no-color --unified=0': '',
-        'symbolic-ref --quiet --short HEAD': 'main',
+        'branch --show-current': 'main',
         remote: 'origin',
         'config --get-all remote.origin.push': 'refs/heads/release:refs/heads/release',
         'rev-list --reverse --topo-order refs/heads/release': commitHash,
@@ -149,7 +149,7 @@ describe('SecretScanService push source selection', () => {
     const service = new SecretScanService(
       createGitServiceMock({
         'diff --cached --no-ext-diff --no-textconv --no-color --unified=0': '',
-        'symbolic-ref --quiet --short HEAD': 'main',
+        'branch --show-current': 'main',
         remote: 'origin',
         'rev-list --reverse --topo-order HEAD': '',
       }),
@@ -166,7 +166,7 @@ describe('SecretScanService push source selection', () => {
     const service = new SecretScanService(
       createGitServiceMock({
         'diff --cached --no-ext-diff --no-textconv --no-color --unified=0': '',
-        'symbolic-ref --quiet --short HEAD': 'main',
+        'branch --show-current': 'main',
         remote: 'origin',
         'rev-list --reverse --topo-order HEAD': commitHash,
         [`show --format= --diff-merges=first-parent --no-ext-diff --no-textconv --no-color --unified=0 --find-renames --find-copies ${commitHash}`]: '',
@@ -185,7 +185,7 @@ describe('SecretScanService push source selection', () => {
     const service = new SecretScanService(
       createGitServiceMock({
         'diff --cached --no-ext-diff --no-textconv --no-color --unified=0': '',
-        'symbolic-ref --quiet --short HEAD': 'main',
+        'branch --show-current': 'main',
         remote: 'origin',
         'config --get push.default': 'matching',
         'for-each-ref --format=%(refname) refs/heads': 'refs/heads/main\nrefs/heads/feature',
@@ -206,7 +206,7 @@ describe('SecretScanService push source selection', () => {
     const runCommandAtPath = vi.fn(async (_repoPath: string, args: string[]) => {
       const key = args.join(' ');
       const values: Record<string, string> = {
-        'symbolic-ref --quiet --short HEAD': 'main',
+        'branch --show-current': 'main',
         remote: 'origin',
       };
       return values[key] || '';

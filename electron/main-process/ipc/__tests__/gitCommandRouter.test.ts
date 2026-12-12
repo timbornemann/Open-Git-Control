@@ -42,7 +42,7 @@ describe('gitCommandRouter cross-branch merge', () => {
   function service() {
     let branch = 'feature';
     const run = vi.fn(async (_repo: string, args: string[]) => {
-      if (args[0] === 'symbolic-ref') return branch;
+      if (args[0] === 'branch' && args[1] === '--show-current') return branch;
       if (args[0] === 'rev-parse') return args[1] === '--absolute-git-dir' ? '/nonexistent-merge-fixture/.git' : args[2].includes('/feature') ? source : target;
       if (args[0] === 'checkout') branch = args.at(-1)!;
       return args[0] === 'merge' ? 'Merge complete' : '';

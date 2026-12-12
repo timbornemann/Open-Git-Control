@@ -27,6 +27,16 @@ afterEach(async () => {
 }, 60_000);
 
 describe('RemoteTransferService with real Git', () => {
+  integrationTest('distinguishes an unborn branch from detached HEAD', async (lifecycle) => {
+    const f = fixture(lifecycle);
+    git(f.repo, 'checkout', '--detach');
+    expect((await f.service.getRemotes(f.repo)).branch).toBe('');
+    expect((await f.service.getPullConfiguration(f.repo)).branch).toBe('');
+    git(f.repo, 'checkout', '--orphan', 'unborn');
+    expect((await f.service.getRemotes(f.repo)).branch).toBe('unborn');
+    expect((await f.service.getPullConfiguration(f.repo)).branch).toBe('unborn');
+  });
+
   integrationTest('adds and edits remote addresses while preserving push URLs, tracking and transfer selections', async (lifecycle) => {
     const f = fixture(lifecycle);
     const originalUrl = 'https://forge.example/team/original.git';

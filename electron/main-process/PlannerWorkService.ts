@@ -84,7 +84,7 @@ export class PlannerWorkService {
     const pending = await this.recovery.read(request.repoPath, request.itemId);
     if (pending) {
       const recovery = pending.value;
-      if ((await this.reader(context).run(request.repoPath, ['symbolic-ref', '--short', 'HEAD'])).trim() !== recovery.branch)
+      if ((await this.reader(context).run(request.repoPath, ['branch', '--show-current'])).trim() !== recovery.branch)
         throw new NativeMessageError('backend.plannerWork.recoverUnfinishedTaskCheckoutOnBranchBranchBefore', { branch: recovery.branch });
       return {
         planId: '',
@@ -222,7 +222,7 @@ export class PlannerWorkService {
           }
           changedBranch = true;
           context.ensureActive();
-          if ((await git.run(request.repoPath, ['symbolic-ref', '--short', 'HEAD'])).trim() !== name)
+          if ((await git.run(request.repoPath, ['branch', '--show-current'])).trim() !== name)
             throw new NativeMessageError('backend.plannerWork.activeBranchChangedDuringCheckout');
           const saved = carryWorkItem(request.repoPath, item, plan.source.project, [plan.source.revision, ...(baseItem ? [workDigest(baseItem)] : [])]);
           await this.registry.record(request.repoPath, [saved]);
@@ -230,7 +230,7 @@ export class PlannerWorkService {
           return { branch: name, item: saved, branchChange };
         } catch (error) {
           if (!changedBranch) {
-            const head = await exclusive.run(request.repoPath, ['symbolic-ref', '--short', 'HEAD'], { ignoreAbort: true }).catch(() => '');
+            const head = await exclusive.run(request.repoPath, ['branch', '--show-current'], { ignoreAbort: true }).catch(() => '');
             changedBranch = head.trim() === name;
           }
           if (!changedBranch) {
@@ -288,9 +288,7 @@ export class PlannerWorkService {
     const found: Array<{ recoveryId: string; item: PlannerItem }> = [];
     for (const recovery of await this.recovery.list(repo)) found.push({ recoveryId: recovery.id, item: recovery.value.item });
     if (!found.length) return found;
-    const head = (
-      await this.git.run(repo, ['symbolic-ref', '--short', 'HEAD'], { envOverrides: { GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1' } })
-    ).trim();
+    const head = (await this.git.run(repo, ['branch', '--show-current'], { envOverrides: { GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1' } })).trim();
     return found.filter((entry) => activePlannerBranch(entry.item)?.name === head);
   }
   async refresh(request: PlannerWorkRequest, context: PlannerWorkContext) {
@@ -418,7 +416,7 @@ export class PlannerWorkService {
           if (
             !recovery ||
             recovery.item.id !== request.itemId ||
-            (await exclusive.run(request.repoPath, ['symbolic-ref', '--short', 'HEAD'])).trim() !== recovery.branch
+            (await exclusive.run(request.repoPath, ['branch', '--show-current'])).trim() !== recovery.branch
           )
             throw new NativeMessageError('backend.plannerWork.recoveryNoLongerMatchesTaskAndBranch');
           if (recovery.requiresChangesReview && request.acceptRecoveredChanges !== true)

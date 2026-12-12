@@ -99,8 +99,8 @@ export async function inspectReleaseTargetState(
   language: AppLanguage = DEFAULT_LANGUAGE,
 ): Promise<ReleaseTargetState> {
   const head = (await git(['rev-parse', '--verify', 'HEAD'])).trim();
-  const currentBranch = (await git(['rev-parse', '--abbrev-ref', 'HEAD'])).trim();
-  const target = normalizeReleaseRevision(requestedTarget || (currentBranch === 'HEAD' ? head : currentBranch), nativeField('releaseTarget'));
+  const currentBranch = (await git(['branch', '--show-current'])).trim();
+  const target = normalizeReleaseRevision(requestedTarget || currentBranch || head, nativeField('releaseTarget'));
   const fetchUrl = (await git(['remote', 'get-url', 'origin'])).trim();
   if (!matchesRepository(fetchUrl)) throw new Error(nativeText(language, 'github.release.originMismatch'));
   const pushUrls = (await git(['remote', 'get-url', '--push', '--all', 'origin'])).trim().split(/\r?\n/).filter(Boolean);
@@ -140,7 +140,7 @@ export async function inspectReleaseTargetState(
     head,
     currentBranch,
   };
-  if ((await git(['rev-parse', '--verify', 'HEAD'])).trim() !== head || (await git(['rev-parse', '--abbrev-ref', 'HEAD'])).trim() !== currentBranch) {
+  if ((await git(['rev-parse', '--verify', 'HEAD'])).trim() !== head || (await git(['branch', '--show-current'])).trim() !== currentBranch) {
     throw new Error(nativeText(language, 'github.release.repositoryChanged'));
   }
   return state;
@@ -173,7 +173,7 @@ export async function assertReleaseTargetUnchanged(
   language: AppLanguage = DEFAULT_LANGUAGE,
 ): Promise<void> {
   const head = (await git(['rev-parse', '--verify', 'HEAD'])).trim();
-  const branch = (await git(['rev-parse', '--abbrev-ref', 'HEAD'])).trim();
+  const branch = (await git(['branch', '--show-current'])).trim();
   const local = state.targetBranch ? await localReleaseCommit(git, `refs/heads/${state.targetBranch}`) : state.localSha;
   const fetchUrl = (await git(['remote', 'get-url', 'origin'])).trim();
   const pushUrls = (await git(['remote', 'get-url', '--push', '--all', 'origin'])).trim().split(/\r?\n/).filter(Boolean);

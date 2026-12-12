@@ -287,7 +287,7 @@ const executeGitCommand = async (context: GitCommandExecutionContext): Promise<s
   }
   if (context.commandName === 'branch' && ['-m', '-M', '--move'].includes(context.args[0]) && observesPlannerBranchRename()) {
     const names = context.args.slice(1);
-    const before = names.length === 1 ? (await runInContext(context, ['symbolic-ref', '--short', 'HEAD'])).trim() : names[0];
+    const before = names.length === 1 ? (await runInContext(context, ['branch', '--show-current'])).trim() : names[0];
     const result = await runInContext(context, ['branch', ...context.args]);
     const repo = context.repoPath || context.gitService.getRepoPath();
     if (repo && before && names.at(-1)) await plannerBranchRename(repo, before, names.at(-1)!);

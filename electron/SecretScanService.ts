@@ -931,7 +931,7 @@ export class SecretScanService {
         return '';
       }
     };
-    const currentBranch = await read(['symbolic-ref', '--quiet', '--short', 'HEAD']);
+    const currentBranch = await read(['branch', '--show-current']);
     const remote =
       explicitRemote ||
       (currentBranch ? await read(['config', '--get', `branch.${currentBranch}.pushRemote`]) : '') ||

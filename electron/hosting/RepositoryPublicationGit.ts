@@ -78,9 +78,9 @@ export async function capturePublicationRefs(selection: PublicationSelection, gi
 }
 export async function assertPublicationRefs(record: StoredPublication, git: PublicationGit) {
   const reader = publicationReader(git);
-  const branch = await reader.runResult(record.selection.repoPath, ['symbolic-ref', '--quiet', '--short', 'HEAD']);
+  const branch = await reader.run(record.selection.repoPath, ['branch', '--show-current']);
   const head = await reader.runResult(record.selection.repoPath, ['rev-parse', '--verify', 'HEAD']);
-  if ((branch.exitCode === 0 ? branch.stdout.trim() : '') !== record.preparedBranch || (head.exitCode === 0 ? head.stdout.trim() : '') !== record.preparedHead)
+  if (branch.trim() !== record.preparedBranch || (head.exitCode === 0 ? head.stdout.trim() : '') !== record.preparedHead)
     throw new NativeMessageError('backend.repositoryPublicationGit.currentBranchCommitChangedReviewPublicationBeforeContinuing');
   const current = await capturePublicationRefs(record.selection, git);
   if (JSON.stringify(current) !== JSON.stringify({ branches: record.branches, tags: record.tags }))

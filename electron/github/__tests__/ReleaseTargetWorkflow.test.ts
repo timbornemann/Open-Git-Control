@@ -11,6 +11,14 @@ afterEach(async () => {
 });
 
 describe('release target publication with real Git', { timeout: 30_000 }, () => {
+  it('defaults to the current branch when a local tag has the same name', async () => {
+    const r = await releaseRepository();
+    await r.run(['tag', 'main']);
+    const local = await r.commit('unpublished');
+    const state = await r.workflow.inspect(r.event, { ...r.params, targetCommitish: undefined });
+    expect(state).toMatchObject({ targetBranch: 'main', localSha: local, remoteSha: r.initial, canPush: true });
+  });
+
   it('uses the canonical active path when the repository was opened through a directory alias', async () => {
     const r = await releaseRepository({ usePathAlias: true });
     expect(r.params.repoPath).toBe(r.gitService.getRepoPath());
@@ -253,7 +261,7 @@ describe('release target publication with real Git', { timeout: 30_000 }, () => 
               networkSignal.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
             });
           if (args[0] === 'remote') return 'https://github.com/acme/project.git';
-          if (args.includes('--abbrev-ref')) return 'main';
+          if (args.includes('--show-current')) return 'main';
           if (args[0] === 'for-each-ref') return `${r.initial} refs/heads/main`;
           return r.initial;
         },

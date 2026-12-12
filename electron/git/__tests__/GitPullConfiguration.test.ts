@@ -5,7 +5,7 @@ import type { Runner } from '../remoteTransferModels';
 describe('effective Git pull configuration', () => {
   const fixture = (configuration: string, branch = 'main') => {
     const runResult = vi.fn<Runner['runResult']>().mockImplementation(async (_repo, args) => {
-      if (args[0] === 'symbolic-ref') return { exitCode: branch ? 0 : 1, stdout: branch, stderr: '' };
+      if (args[0] === 'branch') return { exitCode: 0, stdout: branch, stderr: '' };
       if (args.includes('--get-regexp')) return { exitCode: configuration ? 0 : 1, stdout: configuration, stderr: '' };
       return { exitCode: 0, stdout: args.at(-1) === 'branch.main.rebase' ? 'false\n' : 'true\n', stderr: '' };
     });

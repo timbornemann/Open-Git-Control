@@ -16,7 +16,7 @@ const parseRefs = (value: string) =>
 export async function readReleaseRevision(targetInput: string, endpoint: string, git: ReleaseGitReader) {
   const target = targetInput.replace(/^refs\/heads\//, '').replace(/^refs\/tags\//, '');
   const head = (await git(['rev-parse', '--verify', 'HEAD'])).trim();
-  const currentBranch = (await git(['symbolic-ref', '--quiet', '--short', 'HEAD']).catch(() => '')).trim();
+  const currentBranch = (await git(['branch', '--show-current'])).trim();
   const refs = parseRefs(await git(['ls-remote', '--', endpoint, `refs/heads/${target}`, `refs/tags/${target}`, `refs/tags/${target}^{}`], true));
   const localBranchExists = await git(['show-ref', '--verify', '--quiet', `refs/heads/${target}`]).then(
     () => true,

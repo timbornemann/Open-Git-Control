@@ -10,7 +10,7 @@ import { assertGitWorkingTreePaths } from './GitWorkingTreePathGuard';
 const oidPattern = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
 
 async function assertBranchState(git: CommitEditGit, repoPath: string, request: MergeIntoBranchRequest, activeBranch: string) {
-  const current = (await git.run(repoPath, ['symbolic-ref', '--quiet', '--short', 'HEAD'])).trim();
+  const current = (await git.run(repoPath, ['branch', '--show-current'])).trim();
   if (current !== activeBranch) throw new NativeMessageError('backend.mergeIntoBranch.activeBranchChangedOpenMergeMenuAgain');
   for (const [branch, oid] of [
     [request.sourceBranch, request.sourceOid],
@@ -51,7 +51,7 @@ export function mergeIntoBranch(
     }
     await assertBranchState(git, repoPath, request, request.sourceBranch);
     await assertCleanState(git, repoPath);
-    await assertGitWorkingTreePaths(repoPath, ['checkout', request.targetBranch, '--'], (args) => git.run(repoPath, args));
+    await assertGitWorkingTreePaths(repoPath, ['checkout', `refs/heads/${request.targetBranch}`, '--'], (args) => git.run(repoPath, args));
     assertRepositoryCurrent();
     await git.run(repoPath, ['checkout', '--no-guess', '--no-overwrite-ignore', request.targetBranch]);
     try {

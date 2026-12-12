@@ -73,15 +73,12 @@ export async function readRemoteSnapshot(
   supportsPushUrlIsolation: boolean,
   configuration?: string,
 ): Promise<GitRemoteSnapshotDto> {
-  const optional = async (args: string[]) => {
-    const result = await git.runResult(repoPath, args);
-    return result.exitCode === 0 ? result.stdout.trim() : '';
-  };
-  const [rawNames, branch, rawConfig] = await Promise.all([
+  const [rawNames, rawBranch, rawConfig] = await Promise.all([
     git.run(repoPath, ['remote']),
-    optional(['symbolic-ref', '--quiet', '--short', 'HEAD']),
+    git.run(repoPath, ['branch', '--show-current']),
     configuration ?? git.run(repoPath, ['config', '--null', '--list']),
   ]);
+  const branch = rawBranch.trim();
   const names = lines(rawNames);
   const values = new Map(gitConfigurationEntries(rawConfig));
   const remotes = await Promise.all(

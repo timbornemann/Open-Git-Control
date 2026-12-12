@@ -76,7 +76,7 @@ export const changeDiffOptions = ['--binary', '--no-ext-diff', '--no-textconv', 
 export async function readBranchChangeState(git: WorkGit, repo: string, progress?: BranchChangeReporter) {
   progress?.(nativeMessage('output.branchChangeState.readingRepositoryAndWorktrees'), { phase: 'repository' });
   const head = await workSha(git, repo, 'HEAD');
-  const branch = (await git.run(repo, ['symbolic-ref', '--quiet', '--short', 'HEAD']).catch(() => '')).trim();
+  const branch = (await git.run(repo, ['branch', '--show-current'])).trim();
   const status = await git.run(repo, ['status', '--porcelain=v1', '-z', '--untracked-files=all']);
   const worktrees = await git.run(repo, ['worktree', 'list', '--porcelain', '-z']);
   const gitDir = path.resolve(repo, (await git.run(repo, ['rev-parse', '--absolute-git-dir'])).trim());

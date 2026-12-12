@@ -66,6 +66,16 @@ function fixture(diverge = false, conflict = false) {
 
 // This suite starts many real Git processes, including on shared Windows CI runners.
 describe('merge the current branch into another local branch with real Git', { timeout: 30_000 }, () => {
+  it('uses the selected local branches even if tags share their names', async () => {
+    const f = fixture();
+    f.git('tag', 'feature', f.request.targetOid);
+    f.git('tag', 'main', f.request.sourceOid);
+    await f.run();
+    expect(f.git('symbolic-ref', 'HEAD')).toBe('refs/heads/main');
+    expect(f.git('rev-parse', 'refs/heads/main')).toBe(f.request.sourceOid);
+    expect(f.git('rev-parse', 'refs/tags/feature')).toBe(f.request.targetOid);
+  });
+
   it('automatically switches and fast-forwards the target while preserving source and tracking', async () => {
     const f = fixture(),
       config = f.git('config', '--local', '--list');

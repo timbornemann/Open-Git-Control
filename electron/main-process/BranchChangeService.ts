@@ -233,7 +233,7 @@ export class BranchChangeService {
     } catch (error) {
       if (!session) throw error;
       session.error = message(error);
-      session.currentBranch = (await git.run(repo, ['symbolic-ref', '--quiet', '--short', 'HEAD'], { ignoreAbort: true }).catch(() => '')).trim();
+      session.currentBranch = (await git.run(repo, ['branch', '--show-current'], { ignoreAbort: true }).catch(() => '')).trim();
       session.currentHead = (await git.run(repo, ['rev-parse', '--verify', '--quiet', 'HEAD'], { ignoreAbort: true }).catch(() => '')).trim();
       if (session.currentBranch !== plan.state.branch || session.currentHead !== plan.state.head) switched = true;
       await this.store.save(repo, session);

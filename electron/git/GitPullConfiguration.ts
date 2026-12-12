@@ -20,14 +20,13 @@ export function pullStrategyArguments(mode: PullMode, autostash?: boolean): stri
 /** Git resolves includes, global, local and worktree scopes; branch rebase overrides pull.rebase. */
 export async function readGitPullConfiguration(repoPath: string, git: Pick<Runner, 'runResult'>, signal?: AbortSignal): Promise<GitPullConfigurationDto> {
   const [head, config] = await Promise.all([
-    git.runResult(repoPath, ['symbolic-ref', '--quiet', '--short', 'HEAD'], { signal }),
+    git.runResult(repoPath, ['branch', '--show-current'], { signal }),
     git.runResult(repoPath, ['config', '--null', '--get-regexp', '^(pull\\.(rebase|ff)|merge\\.ff|branch\\..*\\.(rebase|mergeoptions))$'], { signal }),
   ]);
-  for (const result of [head, config]) {
-    if (result.exitCode !== 0 && result.exitCode !== 1)
-      throw gitExitError(result.stderr, result.exitCode, nativeMessage('output.gitPullConfiguration.couldNotReadGitPullConfiguration'));
-  }
-  const branch = head.exitCode === 0 ? head.stdout.trim() : '';
+  if (head.exitCode !== 0) throw gitExitError(head.stderr, head.exitCode, nativeMessage('output.gitPullConfiguration.couldNotReadGitPullConfiguration'));
+  if (config.exitCode !== 0 && config.exitCode !== 1)
+    throw gitExitError(config.stderr, config.exitCode, nativeMessage('output.gitPullConfiguration.couldNotReadGitPullConfiguration'));
+  const branch = head.stdout.trim();
   const values = new Map<string, string | null>();
   for (const entry of config.stdout.split('\0').filter(Boolean)) {
     const separator = entry.indexOf('\n');

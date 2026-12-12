@@ -62,11 +62,6 @@ export class RemoteTransferService {
     private readonly getCredentialGeneration?: (connectionId: string) => number,
   ) {}
 
-  private async optional(repoPath: string, args: string[]): Promise<string> {
-    const result = await this.git.runResult(repoPath, args);
-    return result.exitCode === 0 ? result.stdout.trim() : '';
-  }
-
   private async isolationCapability(repoPath: string): Promise<boolean> {
     if (this.isolationSupported !== undefined) return this.isolationSupported;
     this.isolationSupported = await remoteSnapshot.probePushUrlIsolation(repoPath, this.git);
@@ -231,7 +226,7 @@ export class RemoteTransferService {
   async setUpstream(repoPath: string, name: string, branch: string, context: RemoteTransferContext): Promise<true> {
     await this.selectedRemote(repoPath, name);
     await this.git.run(repoPath, ['check-ref-format', `refs/heads/${refName(branch)}`]);
-    const localBranch = await this.optional(repoPath, ['symbolic-ref', '--quiet', '--short', 'HEAD']);
+    const localBranch = (await this.git.run(repoPath, ['branch', '--show-current'], { signal: context.signal })).trim();
     if (!localBranch) throw new NativeMessageError('backend.remoteTransfer.selectLocalBranchBeforeSettingUpstream');
     await this.git.run(repoPath, ['branch', `--set-upstream-to=${name}/${branch}`, '--', localBranch], { signal: context.signal });
     context.ensureActive();
@@ -312,7 +307,7 @@ export class RemoteTransferService {
       throw new NativeMessageError('backend.remoteTransfer.pushPlanExpiredBelongsAnotherRepositoryWindowCreate');
     if (plan.fingerprint !== (await this.fingerprint(repoPath)))
       throw new NativeMessageError('backend.remoteTransfer.remoteConfigurationAccountBindingsChangedCreateNewPush');
-    if ((await this.optional(repoPath, ['symbolic-ref', '--quiet', '--short', 'HEAD'])) !== plan.dto.branch)
+    if ((await this.git.run(repoPath, ['branch', '--show-current'], { signal: context.signal })).trim() !== plan.dto.branch)
       throw new NativeMessageError('backend.remoteTransfer.currentBranchChangedCreateNewPushPlan');
     await remoteSnapshot.assertPushSourceUnchanged(repoPath, this.git, plan.dto);
     if (this.getCredentialGeneration && Object.entries(plan.credentialGenerations).some(([id, generation]) => this.getCredentialGeneration!(id) !== generation))

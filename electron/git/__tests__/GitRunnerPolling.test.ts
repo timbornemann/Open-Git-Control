@@ -36,7 +36,7 @@ describe('concurrent Git polling results', () => {
     const execute = vi.fn<ExecFileAsyncRunner>(async (_file, args, options) => {
       if (options.env.OGC_TEST_PROBE) return probe.promise;
       if (args[0] === 'remote') return { stdout: args.length === 1 ? 'origin\n' : `${url}\n`, stderr: '' };
-      if (args[0] === 'symbolic-ref') return { stdout: 'main\n', stderr: '' };
+      if (args[0] === 'branch') return { stdout: 'main\n', stderr: '' };
       return { stdout: '', stderr: '' };
     });
     const runner = new GitRunner(execute);
