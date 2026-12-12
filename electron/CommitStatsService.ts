@@ -162,9 +162,10 @@ export class CommitStatsService {
       }
       result[hash] = { state: 'queued', stats: null };
       const queued = this.queuedEntries.get(key);
+      const active = this.active.get(key);
       if (queued) {
         if (PRIORITY[priority] < PRIORITY[queued.priority]) queued.priority = priority;
-      } else if (!this.active.has(key)) {
+      } else if (!active || active.controller.signal.aborted) {
         const entry = { repoPath, namespace, objectFormat, hash, key, priority };
         this.queue.push(entry);
         this.queuedEntries.set(key, entry);
@@ -250,8 +251,10 @@ export class CommitStatsService {
 
   private pumpProcessing(): void {
     while (!this.disposed && this.active.size < this.maxConcurrent()) {
-      const entry = this.queue.shift();
-      if (!entry) return;
+      // A replacement may be queued while the cancelled Git process for this key is still closing.
+      const index = this.queue.findIndex((entry) => !this.active.has(entry.key));
+      if (index < 0) return;
+      const [entry] = this.queue.splice(index, 1);
       this.queuedEntries.delete(entry.key);
       const controller = new AbortController();
       this.active.set(entry.key, { entry, controller });
@@ -288,6 +291,7 @@ export class CommitStatsService {
       const aborted = controller.signal.aborted || error?.name === 'AbortError';
       this.recordDiagnostic(Date.now() - startedAt, false, aborted);
       if (aborted) {
+        if (this.queuedEntries.has(entry.key)) return;
         const wasInterrupted = this.interruptedActiveKeys.delete(entry.key);
         const activeRepo = this.gitService.getRepoPath();
         const isStillActiveRepo = Boolean(activeRepo && this.repoPathKey(activeRepo) === this.repoPathKey(entry.repoPath));

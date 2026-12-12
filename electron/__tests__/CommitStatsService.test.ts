@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { CommitStatsService } from '../CommitStatsService';
+import type { GitService } from '../GitService';
 
 const services: CommitStatsService[] = [];
 const createStatsService = (...args: ConstructorParameters<typeof CommitStatsService>) => {
@@ -92,6 +93,47 @@ describe('CommitStatsService', () => {
 
     expect(getCommitStatsAtPath).toHaveBeenCalledTimes(2);
     expect(ready[1].stats.files).toBe(2);
+  });
+
+  it.each([false, true])('keeps renewed requests while interrupted Git reads are closing (switch worktree: %s)', async (switchWorktree) => {
+    const cachePath = createTempCache();
+    const commonDir = path.dirname(cachePath);
+    const hash = 'a'.repeat(40);
+    const first = path.join(commonDir, 'first');
+    let activeRepo = first;
+    let finishRead!: () => void;
+    const closing = new Promise<void>((resolve) => {
+      finishRead = resolve;
+    });
+    const stats = { files: 1, additions: 2, deletions: 0 };
+    const gitService = {
+      getRepoPath: () => activeRepo,
+      runCommandAtPath: async (_repo: string, args: string[]) => (args.includes('--show-object-format') ? 'sha1' : commonDir),
+      getCommitStatsAtPath: vi
+        .fn()
+        .mockImplementationOnce(async () => {
+          await closing;
+          return stats;
+        })
+        .mockResolvedValue(stats),
+    };
+    const service = createStatsService(gitService as unknown as GitService, () => cachePath);
+    const updates = vi.fn();
+    service.onUpdate(updates);
+    await service.requestStats([hash]);
+    service.interruptBackgroundWork();
+    if (switchWorktree) {
+      activeRepo = path.join(commonDir, 'second');
+      service.setActiveRepo(activeRepo);
+    }
+    expect(await service.requestStats([hash], 'selected')).toEqual({ [hash]: { state: 'queued', stats: null } });
+    await service.requestStats([hash]);
+    expect(gitService.getCommitStatsAtPath).toHaveBeenCalledTimes(1);
+    finishRead();
+    await waitFor(() => !service.isRepositoryBusy(first) && !service.isRepositoryBusy(activeRepo));
+    expect(updates).toHaveBeenLastCalledWith({ repoPath: activeRepo, hash, stats, state: 'ready' });
+    expect(updates).not.toHaveBeenCalledWith(expect.objectContaining({ state: 'error' }));
+    expect(gitService.getCommitStatsAtPath).toHaveBeenCalledTimes(2);
   });
 
   it('invalidates cached statistics when a shallow boundary changes', async () => {
