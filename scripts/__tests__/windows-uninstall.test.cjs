@@ -243,6 +243,33 @@ test('removes only package files and rolls the operation back if a later file is
   assert.deepEqual(fs.readdirSync(f.file('program')).sort(), ['junction', 'locales', 'my-project', 'resources']);
 });
 
+test('setup releases the install directory before calling an older uninstaller', windows, async (t) => {
+  const { getMakeNsisPath } = require('app-builder-lib/out/toolsets/windows');
+  const compiler = await getMakeNsisPath();
+  const f = fixture(t);
+  const hook = path.resolve(__dirname, '../../packaging/recovery.nsh');
+  execFileSync(compiler.path, ['/V2', '/DPROJECT_DIR=' + f.file(''), '/DHOOK=' + hook, path.resolve(__dirname, '../fixtures/windows-update.nsi')], {
+    env: { ...process.env, ...compiler.env },
+    windowsHide: true,
+  });
+  fs.mkdirSync(f.file('program'));
+  execFileSync(f.file('update.exe'), ['--updated'], { cwd: f.file('program'), windowsHide: true, timeout: 30000 });
+  assert.ok(!f.exists('program'));
+});
+
+test('a busy install directory does not fail cleanup after the last program file is removed', windows, (t) => {
+  const f = fixture(t);
+  f.put('program/uninstall.exe', 'fixture');
+  f.put('runner.exe', 'fixture');
+  f.run(
+    [
+      '[Environment]::CurrentDirectory = $program',
+      "Invoke-OgcProgramCleanup 'Finish' $program 'uninstall.exe' (Join-Path $env:OGC_TEST_ROOT 'runner.exe')",
+    ].join('\n'),
+  );
+  assert.deepEqual(fs.readdirSync(f.file('program')), []);
+});
+
 test('Windows wizard defaults to removal, offers retention, and preserves data on cancellation and updates', windows, async (t) => {
   const { getMakeNsisPath, getNsisPluginsPath } = require('app-builder-lib/out/toolsets/windows');
   const { NsisScriptGenerator } = require('app-builder-lib/out/targets/nsis/nsisScriptGenerator');

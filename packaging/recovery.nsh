@@ -4,6 +4,13 @@
 !macroend
 
 !ifndef BUILD_UNINSTALLER
+  ; Setup can inherit the application's working directory. Release it before
+  ; older uninstallers try to remove the directory during an upgrade.
+  !macro customInit
+    InitPluginsDir
+    SetOutPath "$PLUGINSDIR"
+  !macroend
+
   ; Upgrades can invoke an older uninstaller whose --delete-app-data switch
   ; recursively erases the entire profile, including Git bundles.
   !undef isDeleteAppData

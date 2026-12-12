@@ -234,7 +234,14 @@ function Invoke-OgcProgramCleanup([string]$Action, [string]$Directory, [string]$
                 [IO.File]::Delete($installed.FullName)
             }
         } finally { $guard.Dispose() }
-        if ($Action -eq 'Finish') { Remove-OgcEmptyDirectory $Directory }
+        if ($Action -eq 'Finish') {
+            # The verified uninstaller is already gone. A process using the
+            # folder as its working directory must not force a broken retry.
+            try { Remove-OgcEmptyDirectory $Directory }
+            catch [IO.IOException] {
+                if (($_.Exception.GetBaseException().HResult -band 0xffff) -ne 32) { throw }
+            }
+        }
     } finally { $ancestors.Dispose() }
 }
 
