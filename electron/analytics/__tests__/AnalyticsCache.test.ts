@@ -145,6 +145,31 @@ describe('analytics cache recovery and source validity', () => {
     ).toHaveLength(1);
     expect(value.hotspots.find((row) => row.path === 'b.ts')?.changes).toBe(3);
   }, 90000);
+  it('recalculates changes and ownership when a shallow clone gains history without moving HEAD', async () => {
+    const f = await fixture();
+    const clone = path.join(f.root, 'deepening');
+    const url = (await import('node:url')).pathToFileURL(f.repo).href;
+    await f.git('clone', '--depth=1', '--no-tags', url, clone);
+    f.engine.setRepoPath(clone);
+    const service = new RepositoryAnalyticsService(f.engine, f.cache);
+    const refresh = () => f.lifecycle.track(service.refresh({ repoPath: clone, filters: DEFAULT_ANALYTICS_FILTERS }, f.lifecycle.signal, () => {}));
+    const initial = await refresh();
+    expect(initial.project.ownership).toHaveLength(1);
+
+    await f.lifecycle.git(clone, 'fetch', '--deepen=1', 'origin');
+    const deeper = await refresh();
+    expect(deeper.head).toBe(initial.head);
+    expect(deeper.totals.commits).toBe(2);
+    expect(deeper.hotspots.find((row) => row.path === 'a.ts')).toMatchObject({ changes: 2, additions: 4 });
+    expect(deeper.project.ownership).toHaveLength(2);
+    expect(deeper.id).not.toBe(initial.id);
+
+    await f.lifecycle.git(clone, 'fetch', '--unshallow', 'origin');
+    const full = await refresh();
+    expect(full.complete).toBe(true);
+    expect(full.hotspots.find((row) => row.path === 'a.ts')).toMatchObject({ changes: 3, additions: 4 });
+    expect(full.project.ownership.find((person) => person.name === 'Bob')?.lines).toBe(2);
+  }, 90000);
   it('explains shallow clones and never lazily fetches missing history or project objects', async () => {
     const f = await fixture();
     const clone = path.join(f.root, 'shallow');

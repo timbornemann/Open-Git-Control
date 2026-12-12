@@ -3,6 +3,8 @@ import type { GitService } from '../GitService';
 import type { CommitRecord, TreeEntry } from './AnalyticsTypes';
 import { AnalyticsLogParser, LOG_FORMAT, parseTree } from './AnalyticsParsing';
 import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { indexFileHash } from '../git/IndexFileIO';
 import { digest } from './AnalyticsCache';
 
 export const OFFLINE_ENV: NodeJS.ProcessEnv = {
@@ -54,17 +56,21 @@ export class AnalyticsGit {
     return (this.directoryPromise ??= this.text(['rev-parse', '--absolute-git-dir']).then((value) => value.trim()));
   }
   async signature(tree: TreeEntry[]): Promise<string> {
-    const file = (await this.text(['rev-parse', '--path-format=absolute', '--git-path', 'info/attributes'])).trim();
+    const common = (await this.text(['rev-parse', '--path-format=absolute', '--git-common-dir'])).trimEnd();
+    const file = path.join(common, 'info', 'attributes');
     let attributes = '';
     if (fs.existsSync(file)) {
       if (fs.statSync(file).size > 4 * 1024 * 1024) throw new NativeMessageError('backend.analyticsGit.repositoryAttributesTooLargeCaptureSafely');
       attributes = digest(fs.readFileSync(file).toString('base64'));
     }
+    // History boundaries change the parents, diffs and blame of otherwise identical commits.
+    const boundaries = await Promise.all(['shallow', 'info/grafts'].map((name) => indexFileHash(path.join(common, name))));
     const version = await (this.versionPromise ??= this.text(['version']));
     return digest(
       JSON.stringify([
-        'diff-v3-raw-blame',
+        'diff-v4-history-boundaries',
         version,
+        boundaries,
         attributes,
         tree.filter((entry) => /(^|\/)\.gitattributes$/.test(entry.path)).map((entry) => [entry.path, entry.oid]),
       ]),
