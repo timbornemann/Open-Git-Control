@@ -4,7 +4,7 @@ import type { ToastMessage } from '@/types/git';
 import type { GitDiagnostic } from '@/shared/git/gitDiagnostic';
 import { useLanguageTranslations, type AppLanguage } from '@/i18n';
 import { gitClient } from '@/services/gitClient';
-import { compactGitError, isMissingRemotePushError, isPushAuthOrPermissionError } from '@/utils/gitPushRecovery';
+import { compactGitError, isMissingRemotePushError, shouldOfferGithubRepoRecoveryOnPushFailure } from '@/utils/gitPushRecovery';
 import type { NavigateToTab } from '@/app/state/contracts';
 import type { ConfirmDialogState } from '@/components/layout/layoutTypes';
 import type { RunGitCommandOptions } from '@/components/layout/state/appStateShared';
@@ -107,13 +107,12 @@ export const useRemoteRecoveryWorkflow = ({ workspace, settings, triggerRefresh,
       const repoAtStart = activeRepoRef.current;
       if (!repoAtStart) return false;
       const supportsRecovery = command === 'push' || command === 'pull' || command === 'fetch';
-      if (
-        !supportsRecovery ||
-        options?.skipGithubRecoveryOnPushFailure ||
-        !(isMissingRemotePushError(failureMessage) || isPushAuthOrPermissionError(failureMessage))
-      ) {
-        return false;
-      }
+      if (!supportsRecovery || options?.skipGithubRecoveryOnPushFailure) return false;
+      const needsSetup =
+        gitError && gitError.kind !== 'unknown'
+          ? gitError.kind === 'authentication' || (gitError.kind === 'configuration' && isMissingRemotePushError(gitError.output))
+          : shouldOfferGithubRepoRecoveryOnPushFailure(failureMessage);
+      if (!needsSetup) return false;
       return requestRemoteSetupRecovery(failureMessage, gitError);
     },
     [requestRemoteSetupRecovery],

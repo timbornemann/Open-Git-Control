@@ -92,6 +92,29 @@ describe('workflow hooks', () => {
     expect(triggerRefresh).not.toHaveBeenCalled();
     hook.unmount();
   });
+  it.each([
+    ['authentication', 'fatal: No se pudo autenticar la cuenta.', true],
+    ['locked', "fatal: Unable to create '/repo/.git/index.lock': Permission denied", false],
+    ['configuration', "fatal: No such remote 'origin'", true],
+    ['configuration', 'fatal: No configured push destination.', true],
+    ['configuration', 'The account binding changed.', false],
+  ] as const)('checks the %s diagnostic before offering remote setup for %s', async (kind, output, expected) => {
+    const setConfirmDialog = vi.fn();
+    const hook = renderHook(() =>
+      useRemoteRecoveryWorkflow({
+        workspace: { activeRepo: '/repo', addOpenRepo: vi.fn(), setActiveTab: vi.fn() },
+        settings: { defaultBranch: 'main', language: 'es' },
+        triggerRefresh: vi.fn(),
+        setConfirmDialog,
+        setGitActionToast: vi.fn(),
+      }),
+    );
+    const handled = await hook.current.maybeRecoverRemoteSetup({ command: 'push', failureMessage: output, gitError: { kind, exitCode: 128, output } });
+    expect(handled).toBe(expected);
+    expect(setConfirmDialog).toHaveBeenCalledTimes(expected ? 1 : 0);
+    hook.unmount();
+  });
+
   it('keeps origin unchanged and requires confirmation before opening 404 recovery', async () => {
     const removeRemote = vi.spyOn(gitClient, 'removeRemote').mockResolvedValue({ success: true, data: '' });
     const setActiveTab = vi.fn();
