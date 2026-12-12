@@ -30,6 +30,19 @@ describe('HistoryService staged blame integration', () => {
     fs.rmSync(repoPath, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   });
 
+  it('shows staged lines before the first commit on a branch', async () => {
+    git('checkout', '--orphan', 'unborn');
+    fs.writeFileSync(path.join(repoPath, 'tracked.txt'), 'working tree only\n', 'utf8');
+    const service = new GitService();
+    service.setRepoPath(repoPath);
+    const lines = parseFileBlame(await service.history.getStagedFileBlameRange('tracked.txt', 2, 501, repoPath));
+    expect(lines.map((line) => [line.lineNumber, line.content])).toEqual([
+      [2, 'two'],
+      [3, 'three'],
+    ]);
+    expect(lines.every((line) => line.commitHash === '0'.repeat(40))).toBe(true);
+  });
+
   it('uses the immutable index blob and its final line numbers, not later working-tree edits', async () => {
     fs.writeFileSync(path.join(repoPath, 'tracked.txt'), 'one\nstaged line\nthree\n', 'utf8');
     git('add', '--', 'tracked.txt');

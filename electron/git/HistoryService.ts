@@ -263,15 +263,7 @@ export class HistoryService {
 
     const stagedContents = await this.readGitFileBufferAtPath(repoPath, `:${normalizedPath}`, STAGED_BLAME_MAX_BYTES);
     const basePath = await this.resolveStagedBlameBasePath(normalizedPath, repoPath);
-    let existsInHead = false;
-    try {
-      existsInHead = await this.existsAtRevision(basePath, 'HEAD', repoPath);
-    } catch (error: unknown) {
-      const message = nativeErrorMessage(error);
-      if (!/needed a single revision|does not have any commits yet|unknown revision|ambiguous argument ['"]?HEAD/i.test(message)) throw error;
-    }
-
-    if (!existsInHead) {
+    if (basePath === null || !(await this.existsAtRevision(basePath, 'HEAD', repoPath))) {
       return this.buildUncommittedBlame(stagedContents, startLine, lineCount);
     }
 
@@ -287,7 +279,7 @@ export class HistoryService {
     return startLine !== undefined && lineCount !== undefined ? this.runBlameRange(startLine, lineCount, runBlame) : runBlame();
   }
 
-  private async resolveStagedBlameBasePath(filePath: string, repoPath: string): Promise<string> {
+  private async resolveStagedBlameBasePath(filePath: string, repoPath: string): Promise<string | null> {
     const raw = await this.execute(['diff', '--cached', '--name-status', '-z', '-M'], repoPath);
     const tokens = raw.split('\x00');
     for (let index = 0; index < tokens.length;) {
@@ -297,7 +289,9 @@ export class HistoryService {
         const newPath = tokens[index++] || '';
         if (newPath === filePath && oldPath) return normalizeRepositoryRelativePath(oldPath);
       } else {
-        index += 1;
+        // Git reports additions even on an unborn branch, where ls-tree HEAD would fail.
+        const path = tokens[index++];
+        if (status === 'A' && path === filePath) return null;
       }
     }
     return filePath;
