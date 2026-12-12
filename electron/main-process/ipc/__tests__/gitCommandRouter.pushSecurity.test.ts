@@ -92,7 +92,11 @@ describe('git push refspec security', { timeout: 60000 }, () => {
     ]);
     for (const [, args, options] of pushes) {
       expect(args.some((arg) => arg.startsWith('+'))).toBe(false);
-      expect(options?.envOverrides).toMatchObject({ GIT_CONFIG_KEY_0: 'remote.origin.mirror', GIT_CONFIG_VALUE_0: 'false' });
+      // Git applies process-local overrides after any settings inherited from the host.
+      const env = options?.envOverrides;
+      const last = Number(env?.GIT_CONFIG_COUNT) - 1;
+      expect(env?.[`GIT_CONFIG_KEY_${last}`]).toBe('remote.origin.mirror');
+      expect(env?.[`GIT_CONFIG_VALUE_${last}`]).toBe('false');
     }
   });
 
