@@ -1,6 +1,5 @@
 import { StringDecoder } from 'node:string_decoder';
 import type { AnalyticsProject, AnalyticsProgress, AnalyticsIdentity } from '../../src/shared/ipc/repositoryAnalytics';
-import { getGitDiagnostic } from '../git/GitProcessFailure';
 import type { AnalyticsGit } from './AnalyticsGit';
 import type { AnalyticsCache } from './AnalyticsCache';
 import type { AnalyticsRules } from './AnalyticsRules';
@@ -77,16 +76,10 @@ async function readBlame(git: AnalyticsGit, rules: AnalyticsRules, entry: TreeEn
   if (pending) consume(pending);
   return { revision, path: entry.path, oid: entry.oid, authors: [...authors.values()] };
 }
-async function unchangedBlamePaths(git: AnalyticsGit, cache: AnalyticsCache, revision: string): Promise<{ previous: string; changed: Set<string> } | null> {
+async function unchangedBlamePaths(git: AnalyticsGit, cache: AnalyticsCache, revision: string, revisionMembers: string[]) {
   const previous = cache.data.snapshot?.project.oid;
-  if (!previous || previous === revision) return null;
-  try {
-    await git.text(['merge-base', '--is-ancestor', previous, revision]);
-  } catch (error) {
-    git.signal.throwIfAborted();
-    if (getGitDiagnostic(error)?.exitCode !== 1) throw error;
-    return null;
-  }
+  // A cached commit can disappear after a history rewrite and garbage collection.
+  if (!previous || previous === revision || !revisionMembers.includes(previous)) return null;
   const newHashes = (await git.text(['rev-list', revision, `^${previous}`])).trim().split(/\r?\n/).filter(Boolean);
   const records = newHashes.map((hash) => cache.data.commits.get(hash));
   if (records.some((record) => !record || record.parents.length > 1)) return null;
@@ -98,6 +91,7 @@ export async function analyzeProject(
   rules: AnalyticsRules,
   tree: TreeEntry[],
   revision: string,
+  revisionMembers: string[],
   pathFilter: string,
   emit: (phase: AnalyticsProgress['phase'], done: number, total: number) => void,
   onProject?: (project: AnalyticsProject) => void,
@@ -142,7 +136,7 @@ export async function analyzeProject(
   }
   project.languages = [...languages.values()].sort((a, b) => b.lines - a.lines);
   onProject?.(project);
-  const reusable = await unchangedBlamePaths(git, cache, revision);
+  const reusable = await unchangedBlamePaths(git, cache, revision, revisionMembers);
   const ownership = new Map<string, AnalyticsIdentity & { lines: number }>();
   emit('blame', 0, text.length);
   for (let index = 0; index < text.length; index++) {

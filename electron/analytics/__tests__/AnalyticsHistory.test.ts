@@ -63,6 +63,19 @@ describe('analytics history and project identities', () => {
     expect(rewrite.project.lines).toBe(6);
     expect(spy.mock.calls.some((call) => call[1].includes('log'))).toBe(false);
   }, 90000);
+  it('rebuilds ownership after the previously analyzed commit has been pruned', async () => {
+    const f = await fixture();
+    const before = await f.refresh();
+    await f.git('reset', '--hard', 'v1.1.0');
+    await f.git('reflog', 'expire', '--expire=now', '--all');
+    await f.git('prune', '--expire=now');
+    await expect(f.git('cat-file', '-e', before.project.oid)).rejects.toThrow();
+
+    const refreshed = await f.refresh();
+    expect(refreshed.complete).toBe(true);
+    expect(refreshed.totals.commits).toBe(2);
+    expect(refreshed.project).toMatchObject({ lines: 8, blamedLines: 8, unblamedFiles: 0 });
+  }, 90000);
   it('uses versioned nested ignore rules and mailmap, never unstaged rules or global exclusions', async () => {
     const f = await fixture();
     f.write('nested/.gitignore', '*.txt\n!keep.txt\n');

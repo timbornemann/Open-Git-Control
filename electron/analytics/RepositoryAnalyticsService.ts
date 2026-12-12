@@ -98,7 +98,8 @@ export class RepositoryAnalyticsService {
       const fromOid = resolveAnalyticsComparisonBase(filters.compareFrom, captured, versionTags[0]);
       const toOid = captured.head || filters.compareTo !== 'HEAD' ? resolveAnalyticsRevision(to, captured) : '';
       const comparisonHashes = fromOid && toOid ? await git.membership([toOid, `^${fromOid}`]) : [];
-      const needed = [...new Set([...selected, ...(revision ? await git.membership([revision]) : []), ...comparisonHashes])];
+      const revisionMembers = revision === captured.head ? headMembers : await git.membership(revision ? [revision] : []);
+      const needed = [...new Set([...selected, ...revisionMembers, ...comparisonHashes])];
       const missing = needed.filter((hash) => !cache.data.commits.has(hash));
       let processed = 0;
       emit('history', 0, missing.length);
@@ -166,7 +167,7 @@ export class RepositoryAnalyticsService {
       partial = snapshot;
       emit('aggregation', selected.length, selected.length, snapshot);
       if (revision) {
-        snapshot.project = await analyzeProject(git, cache, rules, tree, revision, filters.path, emit, (project) => {
+        snapshot.project = await analyzeProject(git, cache, rules, tree, revision, revisionMembers, filters.path, emit, (project) => {
           snapshot.project = project;
           snapshot.sections.push('project');
           emit('project', project.files, project.files, snapshot);
