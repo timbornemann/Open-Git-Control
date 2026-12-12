@@ -29,6 +29,7 @@ export function registerGitHistoryHandlers({
   heads = new RepositoryHeadService(gitService.runner),
 }: RegisterGitHistoryHandlersDeps): () => void {
   const resetWatches = registerWorkingTreeWatchHandlers(gitService);
+  const isUnborn = async (repoPath: string) => (await heads.read(repoPath, { requestedKind: 'interactive' })).kind === 'unborn';
   const commitStatsSubscribers = new Set<WebContents>();
   commitStatsService.onUpdate((update) => {
     for (const webContents of commitStatsSubscribers) {
@@ -195,13 +196,14 @@ export function registerGitHistoryHandlers({
           throw new NativeMessageError('backend.gitHistory.invalidBlameSource');
         }
         if (requestedSource === 'staged' && normalizedCommitHash) throw new NativeMessageError('backend.gitHistory.stagedBlameCannotTargetCommit');
+        if (requestedSource !== 'staged' && !normalizedCommitHash && (await isUnborn(repoPath))) return { success: true, data: [] };
         const raw =
           requestedSource === 'staged'
             ? await gitService.history.getStagedFileBlameRange(normalizedPath, Number(startLine), Number(lineCount), repoPath)
             : await gitService.history.getFileBlameRange(normalizedPath, normalizedCommitHash, Number(startLine), Number(lineCount), repoPath);
         return { success: true, data: parseFileBlame(raw) };
       } catch (error: unknown) {
-        return gitFailureResult(error);
+        return branchGitFailure(error);
       }
     },
   );
@@ -232,10 +234,11 @@ export function registerGitHistoryHandlers({
           throw new NativeMessageError('backend.gitHistory.invalidFileHistoryScope');
         if (options?.offset !== undefined && (!Number.isSafeInteger(options.offset) || options.offset < 0))
           throw new NativeMessageError('backend.gitHistory.invalidFileHistoryOffset');
+        if (!commitHash && (await isUnborn(repoPath))) return { success: true, data: [] };
         const raw = await gitService.history.getFileHistory(normalizedPath, limit, commitHash, repoPath, ...(options ? [options] : []));
         return { success: true, data: parseFileHistory(raw) };
       } catch (error: unknown) {
-        return gitFailureResult(error);
+        return branchGitFailure(error);
       }
     },
   );
@@ -254,13 +257,14 @@ export function registerGitHistoryHandlers({
           throw new NativeMessageError('backend.gitHistory.invalidBlameSource');
         }
         if (requestedSource === 'staged' && commitHash) throw new NativeMessageError('backend.gitHistory.stagedBlameCannotTargetCommit');
+        if (requestedSource !== 'staged' && !commitHash && (await isUnborn(repoPath))) return { success: true, data: [] };
         const raw =
           requestedSource === 'staged'
             ? await gitService.history.getStagedFileBlame(normalizedPath, repoPath)
             : await gitService.history.getFileBlame(normalizedPath, commitHash, repoPath);
         return { success: true, data: parseFileBlame(raw) };
       } catch (error: unknown) {
-        return gitFailureResult(error);
+        return branchGitFailure(error);
       }
     },
   );
@@ -270,10 +274,11 @@ export function registerGitHistoryHandlers({
       const repoPath = requireActiveRepositoryPath(requestedRepoPath, gitService.getRepoPath(), IpcChannel.GitGetFileTimelineData);
       if (commitHash !== undefined && (typeof commitHash !== 'string' || !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/i.test(commitHash)))
         throw new NativeMessageError('backend.history.timelineRequiresValidCapturedCommitID');
+      if (commitHash === undefined && (await isUnborn(repoPath))) return { success: true, data: [] };
       const commits = await gitService.history.getFileTimelineData(limit, repoPath, ...(commitHash === undefined ? [] : [commitHash as string]));
       return { success: true, data: commits };
     } catch (error: unknown) {
-      return gitFailureResult(error);
+      return branchGitFailure(error);
     }
   });
   return resetWatches;

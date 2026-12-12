@@ -1,6 +1,11 @@
+import { execFileSync } from 'node:child_process';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { IpcChannel } from '../../../../../src/types/ipcContract';
 import { registerGitHandlers } from '../../registerGitHandlers';
+import { GitService } from '../../../../GitService';
 import { BranchHeadError, type RepositoryHeadService } from '../../../../git/RepositoryHeadService';
 
 const { handleMock } = vi.hoisted(() => ({
@@ -37,6 +42,35 @@ describe('registerGitHistoryHandlers through registerGitHandlers', () => {
       readSettingsWithMigration: vi.fn() as any,
     });
   };
+
+  it('returns empty history and working-tree blame before the first commit while preserving staged blame', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ogc-unborn-file-'));
+    const service = new GitService();
+    try {
+      const git = (...args: string[]) => execFileSync('git', args, { cwd: root, windowsHide: true, stdio: 'pipe' });
+      git('init', '-b', 'main');
+      fs.writeFileSync(path.join(root, 'file.txt'), 'staged\n');
+      git('add', 'file.txt');
+      fs.writeFileSync(path.join(root, 'file.txt'), 'working copy\n');
+      service.setRepoPath(root);
+      register(service);
+      const repo = service.getRepoPath();
+      const results = [
+        await handlers.get(IpcChannel.GitFileHistory)!({}, 'file.txt', undefined, 80, repo),
+        await handlers.get(IpcChannel.GitFileBlame)!({}, 'file.txt', undefined, repo, 'unstaged'),
+        await handlers.get(IpcChannel.GitFileBlameRange)!({}, 'file.txt', undefined, 1, 501, repo, 'unstaged'),
+        await handlers.get(IpcChannel.GitGetFileTimelineData)!({}, 100, repo),
+      ];
+      expect(results).toEqual(Array(4).fill({ success: true, data: [] }));
+      expect(await handlers.get(IpcChannel.GitFileBlame)!({}, 'file.txt', undefined, repo, 'staged')).toMatchObject({
+        success: true,
+        data: [{ content: 'staged' }],
+      });
+    } finally {
+      await service.runner.close();
+      fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    }
+  }, 30_000);
 
   it('forwards complete history options and preserves historical paths in the response', async () => {
     const hash = 'a'.repeat(40);
@@ -91,6 +125,8 @@ describe('registerGitHistoryHandlers through registerGitHandlers', () => {
     const result = await handlers.get(IpcChannel.GitCommitLogPage)!({}, {});
 
     expect(result).toMatchObject({ success: false, headProblem: problem });
+    expect(await handlers.get(IpcChannel.GitFileHistory)!({}, 'file.txt', undefined, 80, 'C:/repo')).toMatchObject({ success: false, headProblem: problem });
+    expect(await handlers.get(IpcChannel.GitFileBlame)!({}, 'file.txt', undefined, 'C:/repo')).toMatchObject({ success: false, headProblem: problem });
     expect(gitService.history.getLog).not.toHaveBeenCalled();
   });
   it.each(['log', 'refs'])('reports branch damage that develops during the %s read', async (step) => {
