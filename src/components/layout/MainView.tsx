@@ -52,6 +52,7 @@ const MainViewComponent: React.FC = () => {
     setWorkingDirectoryNavigationGuard,
     handleSelectCommitFromWorkingTree,
     handleCommitBack,
+    closeFileViewer,
     closeInspector,
     closeWorkingTreeFileDetails,
     handleStageCommitOpen,
@@ -157,7 +158,7 @@ const MainViewComponent: React.FC = () => {
           showRecoveryCenter={showRecoveryCenter}
           closeConflictResolver={closeConflictResolver}
           closeRecoveryCenter={closeRecoveryCenter}
-          closeInspector={closeInspector}
+          onCloseFileViewer={closeFileViewer}
           handleOpenDiff={handleOpenDiff}
           handleToggleRecoveryCenter={handleToggleRecoveryCenter}
           handleSelectCommitDirect={handleSelectCommitDirect}

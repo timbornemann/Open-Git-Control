@@ -65,7 +65,7 @@ async function renderRepositoryViewer(repoPath: string) {
               onRepoChanged();
               setRefreshTrigger((value) => value + 1);
             },
-            onClose: inspector.closeInspector,
+            onClose: inspector.closeFileViewer,
             onNavigationGuardChange: inspector.setWorkingDirectoryNavigationGuard,
             onRequestChange: ({ path, source, commitHash }) => inspector.handleOpenDiff({ path, source, commitHash }),
           })

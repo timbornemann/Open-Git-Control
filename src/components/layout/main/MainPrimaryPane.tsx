@@ -44,7 +44,7 @@ type MainPrimaryPaneProps = {
   showRecoveryCenter: boolean;
   closeConflictResolver: () => void;
   closeRecoveryCenter: () => void;
-  closeInspector: () => void;
+  onCloseFileViewer: () => void;
   handleOpenDiff: (request: DiffRequest) => void;
   handleToggleRecoveryCenter: () => void;
   handleSelectCommitDirect: (hash: string | null) => void;
@@ -63,7 +63,7 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
   showRecoveryCenter,
   closeConflictResolver,
   closeRecoveryCenter,
-  closeInspector,
+  onCloseFileViewer,
   handleOpenDiff,
   handleToggleRecoveryCenter,
   handleSelectCommitDirect,
@@ -92,7 +92,7 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
   );
   const closeFileViewer = () => {
     if (workingDirectoryCloseRequest) workingDirectoryCloseRequest();
-    else closeInspector();
+    else onCloseFileViewer();
   };
 
   const route = getMainPrimaryRoute({
@@ -312,7 +312,7 @@ export const MainPrimaryPane: React.FC<MainPrimaryPaneProps> = ({
             {fileViewerRequest && (
               <FileViewer
                 request={fileViewerRequest}
-                onClose={closeInspector}
+                onClose={onCloseFileViewer}
                 onRepoChanged={repository.triggerRefresh}
                 refreshTrigger={repository.refreshTrigger}
                 onRequestChange={({ path, source, commitHash }) => handleOpenDiff({ path, source, commitHash })}

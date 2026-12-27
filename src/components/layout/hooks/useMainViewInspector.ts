@@ -324,16 +324,16 @@ export const useMainViewInspector = ({
     requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useMainViewInspector.graph') }, () => setShowRecoveryCenter(false));
   }, [t]);
 
-  const closeInspector = useCallback(() => {
+  const returnToGraph = (from: 'file' | 'inspector') => {
     requestWorkingDirectoryNavigation({ kind: 'view', label: t('ui.useMainViewInspector.graph') }, () => {
+      if (activeRepoRef.current !== activeRepo) return;
       setActiveDiffRequest(null);
+      // The commit owns the file list and its Back history independently of the open diff.
+      if (from === 'file' && activeDiffRequest?.source === 'commit') return;
       setWorkingDirectoryFile(null);
-      setCommitHistoryStack([]);
-      setWorkingTreeSelection(null);
-      setActiveConflictPath(null);
-      setIsCommitInspectorOpen(false);
+      handleSelectCommitDirect(null);
     });
-  }, [setActiveDiffRequest, t]);
+  };
 
   const handleStageCommitOpen = useCallback(
     (onOpened?: () => void) => {
@@ -371,7 +371,8 @@ export const useMainViewInspector = ({
     setWorkingDirectoryNavigationGuard: setActiveWorkingDirectoryNavigationGuard,
     handleSelectCommitFromWorkingTree,
     handleCommitBack,
-    closeInspector,
+    closeFileViewer: () => returnToGraph('file'),
+    closeInspector: () => returnToGraph('inspector'),
     closeWorkingTreeFileDetails,
     handleStageCommitOpen,
   };

@@ -126,6 +126,30 @@ describe('useMainViewInspector working-directory viewer binding', () => {
     hook.unmount();
   });
 
+  it('only clears the commit selection once closing the inspector is approved for the active repository', () => {
+    const hook = renderInspector('C:/repositories/a');
+    const first = 'a'.repeat(40);
+    const second = 'b'.repeat(40);
+    act(() => hook.current.handleSelectCommitDirect(first));
+    act(() => hook.current.handleOpenDiff({ source: 'commit', path: 'first.ts', commitHash: first }));
+    const guard = vi.fn();
+    act(() => hook.current.setWorkingDirectoryNavigationGuard(guard));
+    act(() => hook.current.closeInspector());
+    expect(hook.current.activeDiffRequest?.path).toBe('first.ts');
+    expect(hook.current.isCommitInspectorOpen).toBe(true);
+    expect(hook.setSelectedCommit).toHaveBeenLastCalledWith(first);
+    hook.rerender('C:/repositories/b');
+    act(() => hook.current.handleSelectCommitDirect(second));
+    act(() => guard.mock.calls[0][1]());
+    expect(hook.current.isCommitInspectorOpen).toBe(true);
+    expect(hook.setSelectedCommit).toHaveBeenLastCalledWith(second);
+    act(() => hook.current.closeInspector());
+    act(() => guard.mock.calls[1][1]());
+    expect(hook.current.isCommitInspectorOpen).toBe(false);
+    expect(hook.setSelectedCommit).toHaveBeenLastCalledWith(null);
+    hook.unmount();
+  });
+
   it('guards file history and drops a delayed working-file navigation after a repository switch', () => {
     const hook = renderInspector('C:/repositories/a');
     act(() => hook.current.handleSelectWorkingTreeFile('file.ts', 'unstaged'));

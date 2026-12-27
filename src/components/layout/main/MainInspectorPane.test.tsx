@@ -93,6 +93,8 @@ function Harness({ language = 'en' }: { language?: 'en' | 'de' }) {
   state.repository = { activeRepo: repoPath, selectedCommit, refreshTrigger: 0 };
   return (
     <I18nProvider language={language}>
+      <button onClick={() => inspector.handleSelectCommitDirect(hash)}>Select commit</button>
+      {inspector.activeDiffRequest && <button onClick={inspector.closeFileViewer}>Close viewer</button>}
       <MainInspectorPane
         {...inspector}
         isContentResizing={false}
@@ -134,7 +136,7 @@ beforeEach(() => {
   vi.spyOn(gitClient, 'getFileBlameRange').mockResolvedValue({ success: true, data: [] });
   vi.spyOn(gitClient, 'runGitCommandForRepo').mockImplementation(async (_repo, command) => ({
     success: true,
-    data: command === 'commitDetails' ? 'M\0src/original.ts\0' : '',
+    data: command === 'commitDetails' ? 'M\0src/original.ts\0A\0src/second.ts\0' : '',
   }));
 });
 afterEach(() => {
@@ -142,6 +144,41 @@ afterEach(() => {
   host.remove();
   vi.restoreAllMocks();
   vi.clearAllMocks();
+});
+
+describe('commit inspector and file viewer', () => {
+  const file = (path: string) => host.querySelector<HTMLButtonElement>(`[data-node-key="file:${path}"]`)!;
+  const activeDiff = () => JSON.parse(host.querySelector('output')!.textContent!);
+
+  it('keeps the selected commit and its file tree mounted when returning to the graph', async () => {
+    await render();
+    await click(button('Select commit'));
+    const tree = host.querySelector('.commit-file-tree');
+    expect(tree).not.toBeNull();
+    await click(file('src/original.ts'));
+    expect(activeDiff()).toMatchObject({ source: 'commit', path: 'src/original.ts', commitHash: hash });
+    await click(button('Close viewer'));
+    expect(activeDiff()).toBeNull();
+    expect(state.repository.selectedCommit).toBe(hash);
+    expect(host.querySelector('.commit-file-tree')).toBe(tree);
+    expect(file('src/original.ts').getAttribute('aria-current')).toBe('true');
+    await click(file('src/original.ts'));
+    expect(activeDiff().path).toBe('src/original.ts');
+    await click(button('Close viewer'));
+    await click(file('src/second.ts'));
+    expect(activeDiff()).toMatchObject({ path: 'src/second.ts', commitHash: hash });
+  });
+
+  it('closes the commit and its open file together from the inspector header', async () => {
+    await render();
+    await click(button('Select commit'));
+    await click(file('src/original.ts'));
+    await click(host.querySelector<HTMLButtonElement>('[data-tutorial="close-inspector"]')!);
+    expect(activeDiff()).toBeNull();
+    expect(state.repository.selectedCommit).toBeNull();
+    expect(host.querySelector('.commit-file-tree')).toBeNull();
+    expect(host.querySelector('.staging-container')).not.toBeNull();
+  });
 });
 
 describe('working-tree inspector split', () => {
@@ -189,6 +226,8 @@ describe('working-tree inspector split', () => {
     expect(host.querySelector('.commit-file-details__name')?.textContent).toBe('original.ts');
     expect(JSON.parse(host.querySelector('output')!.textContent!)).toEqual({ source: 'commit', path: 'src/original.ts', commitHash: hash });
     expect(host.querySelector('.commit-file-tree [aria-current="true"]')?.getAttribute('title')).toBe('src/original.ts');
+    await click(button('Close viewer'));
+    expect(host.querySelector('output')?.textContent).toBe('null');
     await click(button('Back'));
     expect(host.querySelector('.commit-file-details__name')?.textContent).toBe('renamed.ts');
     expect(JSON.parse(host.querySelector('output')!.textContent!)).toEqual({ path: 'src/renamed.ts', source: 'unstaged' });
