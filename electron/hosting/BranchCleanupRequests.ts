@@ -94,6 +94,7 @@ export async function readCleanupRequests(
   sourceId: string,
   result: BranchCleanupHostingMetadata,
   signal?: AbortSignal,
+  includeMergedRequests = true,
 ) {
   const query = queries(provider);
   for (const scope of scopes) {
@@ -115,6 +116,8 @@ export async function readCleanupRequests(
       seenRequests.add(request.number);
       result.openRequests.push(request);
     }
+    // Merge proof is only needed during inspection. Still check open requests in every scope before deletion.
+    if (!includeMergedRequests) continue;
     try {
       const merged = await readCleanupPages(http, `${scope.route}/${query.path}`, provider, query.merged, signal, 10);
       for (const row of merged) {

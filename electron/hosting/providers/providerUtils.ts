@@ -149,9 +149,9 @@ export abstract class BaseHostingAdapter implements HostingAdapter {
   protected readonly connection: HostingConnection;
   protected readonly credentials: CredentialGetter;
 
-  async branchCleanupMetadata(repository: HostedRepositoryRef, signal?: AbortSignal) {
+  async branchCleanupMetadata(repository: HostedRepositoryRef, signal?: AbortSignal, includeMergedRequests?: boolean) {
     this.assertRepository(repository);
-    return readHostingBranchCleanupMetadata(this.connection, this.http, this.credentials, repository, signal);
+    return readHostingBranchCleanupMetadata(this.connection, this.http, this.credentials, repository, signal, includeMergedRequests);
   }
 
   constructor(connection: HostingConnection, credentials: CredentialGetter, transport?: HostingHttpTransport) {

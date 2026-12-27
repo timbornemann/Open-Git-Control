@@ -130,34 +130,54 @@ export async function cleanupDeletedBranchConfiguration(runner: GitRunner, repo:
 function mappedRef(source: string, destination: string, branchRef: string) {
   if (!source.includes('*')) return source === branchRef ? destination : null;
   const [prefix, suffix] = source.split('*');
-  if (!branchRef.startsWith(prefix) || !branchRef.endsWith(suffix)) return null;
-  return destination.replace('*', branchRef.slice(prefix.length, suffix ? -suffix.length : undefined));
+  if (branchRef.length < prefix.length + suffix.length || !branchRef.startsWith(prefix) || !branchRef.endsWith(suffix)) return null;
+  return destination.replace('*', () => branchRef.slice(prefix.length, suffix ? -suffix.length : undefined));
 }
 
-/** Only the fetch endpoint can authorize pruning its matching tracking refs. */
-export async function pruneCleanupTracking(runner: GitRunner, repo: string, endpoint: CleanupEndpoint, name: string, oid: string, config: string) {
-  if (!endpoint.fetchUrl) return;
+function trackingRefs(mappings: string[], name: string) {
   const branchRef = `refs/heads/${name}`;
-  const mappings = gitConfigurationEntries(config)
-    .filter(([key]) => key === `remote.${endpoint.remoteName}.fetch`)
-    .map(([, value]) => value);
-  if (mappings.some((mapping) => mapping.startsWith('^') && mappedRef(mapping.slice(1), '', branchRef) !== null)) return;
-  const refs = mappings
+  if (mappings.some((mapping) => mapping.startsWith('^') && mappedRef(mapping.slice(1), '', branchRef) !== null)) return [];
+  return mappings
     .filter((mapping) => !mapping.startsWith('^'))
     .flatMap((mapping) => {
       const [source, destination] = mapping.replace(/^\+/, '').split(':');
       const ref = destination ? mappedRef(source, destination, branchRef) : null;
       return ref?.startsWith('refs/remotes/') ? [ref] : [];
     });
-  for (const ref of new Set(refs)) {
-    try {
-      await runner.withExclusiveWrite(repo, 'branch-cleanup-tracking', async (git) => {
-        if ((await git.run(repo, ['config', '--null', '--list'])) !== config) return;
-        const current = (await git.run(repo, ['for-each-ref', '--format=%(objectname)', ref])).trim();
-        if (CLEANUP_OID.test(current) && current === oid) await git.run(repo, ['update-ref', '--no-deref', '-d', ref, oid]);
-      });
-    } catch {
-      /* A changed tracking ref is preserved for the next ordinary fetch. */
+}
+
+/** Only the fetch endpoint can authorize pruning its matching tracking refs. */
+export async function pruneCleanupTracking(
+  runner: GitRunner,
+  repo: string,
+  endpoint: CleanupEndpoint,
+  branches: Array<{ name: string; oid: string }>,
+  config: string,
+) {
+  if (!endpoint.fetchUrl || !branches.length) return;
+  const mappings = gitConfigurationEntries(config)
+    .filter(([key]) => key === `remote.${endpoint.remoteName}.fetch`)
+    .map(([, value]) => value);
+  const expected = new Map<string, string | null>();
+  for (const { name, oid } of branches) {
+    for (const ref of trackingRefs(mappings, name)) {
+      expected.set(ref, expected.has(ref) && expected.get(ref) !== oid ? null : oid);
     }
+  }
+  if (!expected.size) return;
+  try {
+    await runner.withExclusiveWrite(repo, 'branch-cleanup-tracking', async (git) => {
+      if ((await git.run(repo, ['config', '--null', '--list'])) !== config) return;
+      const inventory = await git.run(repo, ['for-each-ref', '--format=%(objectname)%00%(refname)%00%(symref)', 'refs/remotes/']);
+      const deletes: string[] = [];
+      for (const line of inventory.split(/\r?\n/)) {
+        const [oid, ref, symbolicTarget] = line.split('\0');
+        if (symbolicTarget === '' && CLEANUP_OID.test(oid) && expected.get(ref) === oid) deletes.push(`delete ${ref}\0${oid}\0`);
+      }
+      // One transaction keeps each old-OID check and avoids command line limits on Windows.
+      if (deletes.length) await git.input(repo, ['update-ref', '--no-deref', '--stdin', '-z'], deletes.join(''), true);
+    });
+  } catch {
+    /* A concurrent ref change can reject the transaction. Leave tracking refs for the next ordinary fetch. */
   }
 }

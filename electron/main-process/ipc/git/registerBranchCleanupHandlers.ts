@@ -41,7 +41,7 @@ export function registerBranchCleanupHandlers(deps: Dependencies) {
     credentials: deps.credentials,
     credentialGeneration: (id) => deps.hosting.generation(id),
     accountVersion: () => cleanupAccountVersion(deps.hosting),
-    metadata: (endpoint, signal) => cleanupHostingMetadata(deps.hosting, endpoint, signal),
+    metadata: (endpoint, signal, includeMergedRequests) => cleanupHostingMetadata(deps.hosting, endpoint, signal, includeMergedRequests),
   });
   const service = deps.service ?? new BranchCleanupService({ git: deps.gitService.runner, remotes, preferences, taskBranches: deps.taskBranches });
   const active = new Map<string, { ownerId: number; controller: AbortController }>();

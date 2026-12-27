@@ -35,7 +35,7 @@ export type CredentialGetter = () => Promise<ProviderCredential>;
 type Input<K extends keyof HostingOperations> = HostingOperations[K]['input'];
 type Output<K extends keyof HostingOperations> = HostingOperations[K]['output'];
 export interface HostingAdapter {
-  branchCleanupMetadata(repository: HostedRepositoryRef, signal?: AbortSignal): Promise<BranchCleanupHostingMetadata>;
+  branchCleanupMetadata(repository: HostedRepositoryRef, signal?: AbortSignal, includeMergedRequests?: boolean): Promise<BranchCleanupHostingMetadata>;
   authenticate(): Promise<{ id: string; username: string; serverVersion?: string }>;
   capabilities(repository?: HostedRepositoryRef, targetBranch?: string): Promise<HostingCapabilities>;
   resolveRepository(url: string): Promise<HostedRepository | null>;

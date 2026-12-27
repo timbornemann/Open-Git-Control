@@ -12,7 +12,7 @@ import type { GitRunner } from './GitRunner';
 import type { BranchCleanupPreferencesStore } from './BranchCleanupPreferences';
 import { cleanupNameProtection } from '../../src/shared/git/branchCleanupProtection';
 import { resolveCleanupSelection } from '../../src/shared/git/branchCleanupSelection';
-import type { BranchCleanupRemotes } from './BranchCleanupRemotes';
+import { serverCleanupBatches, type BranchCleanupRemotes } from './BranchCleanupRemotes';
 import { analyzeBranchCleanup } from './branchCleanupAnalysis';
 import { readCleanupLocal } from './branchCleanupLocal';
 import { cleanupDeletedBranchConfiguration, deleteCleanupLocal, pruneCleanupTracking } from './branchCleanupDeletion';
@@ -32,6 +32,16 @@ import { physicalPathKey } from './RepositoryCommonDirectory';
 import { redactGitSensitiveText } from './GitErrorFormatter';
 
 type Plan = { inspection: BranchCleanupInspection; analysis: CleanupAnalysis; ownerId: number; generation: number; preferencesVersion: string; used: boolean };
+type Outcomes = Map<string, BranchCleanupOutcome>;
+
+function failure(error: unknown, context: CleanupContext): Pick<BranchCleanupOutcome, 'status' | 'message'> {
+  const message = cleanupError(error);
+  return {
+    status: ['changed', 'server-not-deleted'].includes(message) || context.signal.aborted ? 'skipped' : 'failed',
+    message: redactGitSensitiveText(context.signal.aborted ? 'cancelled' : message),
+  };
+}
+
 type Dependencies = {
   git: GitRunner;
   remotes: BranchCleanupRemotes;
@@ -155,10 +165,11 @@ export class BranchCleanupService {
   }
 
   private validatePreferences(plan: Plan, repo: string) {
-    if (cleanupDigest(this.deps.preferences.read(repo)) !== plan.preferencesVersion) throw new Error('changed');
+    const preferences = this.deps.preferences.read(repo);
+    if (cleanupDigest(preferences) !== plan.preferencesVersion) throw new Error('changed');
+    return preferences.protectedPatterns;
   }
-  private async validateTask(candidate: BranchCleanupCandidate, plan: Plan, repo: string) {
-    const tasks = (await this.deps.taskBranches?.(repo)) || [];
+  private validateTask(candidate: BranchCleanupCandidate, plan: Plan, tasks: Array<{ branch: string }>) {
     if (
       tasks.some(
         (entry) =>
@@ -169,24 +180,14 @@ export class BranchCleanupService {
       throw new Error('changed');
   }
 
-  private async refreshForCandidate(plan: Plan, candidate: BranchCleanupCandidate, repo: string, context: CleanupContext) {
+  private async refreshForTarget(plan: Plan, candidate: BranchCleanupCandidate, repo: string, context: CleanupContext) {
     this.validatePreferences(plan, repo);
     const configuration = await this.deps.remotes.configuration(repo);
     if (configuration.fingerprint !== plan.analysis.fingerprint) throw new Error('changed');
-    const local = await readCleanupLocal(this.reader(context), repo);
-    if (
-      local.config !== plan.analysis.local.config ||
-      physicalPathKey(local.commonDir) !== physicalPathKey(plan.analysis.local.commonDir) ||
-      local.worktreeVersion !== plan.analysis.local.worktreeVersion ||
-      local.operation ||
-      local.incomplete
-    )
-      throw new Error('changed');
     const target = plan.analysis.targets.find((entry) => entry.id === candidate.targetId);
     if (!target) throw new Error('changed');
-    if (target.localRef && local.branches.find((branch) => branch.ref === target.localRef)?.oid !== target.oid) throw new Error('changed');
     const remotes: CleanupRemoteState[] = [];
-    const branch = local.branches.find((entry) => entry.name === candidate.name);
+    const branch = plan.analysis.local.branches.find((entry) => entry.name === candidate.name);
     for (const previous of plan.analysis.remotes) {
       const relevant =
         previous.endpoint.id === candidate.comparisonId ||
@@ -201,8 +202,22 @@ export class BranchCleanupService {
       const remote = remotes.find((entry) => entry.endpoint.id === target.endpointId);
       if (!remote?.complete || remote.heads.get(target.branch) !== target.oid) throw new Error('changed');
     }
+    // Worktrees, account bindings and in-progress operations may change while waiting for the server.
+    const local = await readCleanupLocal(this.reader(context), repo);
+    const tasks = (await this.deps.taskBranches?.(repo)) ?? [];
+    if (
+      local.config !== plan.analysis.local.config ||
+      this.deps.remotes.fingerprint(repo, local.config) !== plan.analysis.fingerprint ||
+      physicalPathKey(local.commonDir) !== physicalPathKey(plan.analysis.local.commonDir) ||
+      local.worktreeVersion !== plan.analysis.local.worktreeVersion ||
+      local.operation ||
+      local.incomplete
+    )
+      throw new Error('changed');
+    if (target.localRef && local.branches.find((branch) => branch.ref === target.localRef)?.oid !== target.oid) throw new Error('changed');
+    const patterns = this.validatePreferences(plan, repo);
     context.ensureActive();
-    return { local, target, remotes, preferences: configuration.preferences };
+    return { local, target, remotes, preferences: configuration.preferences, tasks, patterns };
   }
 
   private validateLocal(
@@ -258,72 +273,106 @@ export class BranchCleanupService {
       throw new Error('changed');
   }
 
+  private async deleteServerBatch(
+    repo: string,
+    plan: Plan,
+    candidates: BranchCleanupCandidate[],
+    confirmed: boolean,
+    results: Outcomes,
+    context: CleanupContext,
+  ) {
+    const first = candidates[0];
+    const label = candidates.length === 1 ? first.name : `${first.remoteName} (${candidates.length})`;
+    context.progress(`checking: ${label}`);
+    const fresh = await this.refreshForTarget(plan, first, repo, context);
+    const remote = fresh.remotes.find((entry) => entry.endpoint.id === first.comparisonId);
+    if (!remote || fresh.target.endpointId !== remote.endpoint.id) throw new Error('changed');
+    // The inventory is shared, but every branch must still match its own reviewed revision and safeguards.
+    const eligible = candidates.filter((candidate) => {
+      try {
+        if (candidate.targetId !== fresh.target.id) throw new Error('changed');
+        this.validateTask(candidate, plan, fresh.tasks);
+        this.validateProtection(candidate, fresh, confirmed);
+        this.validateServer(candidate, fresh.local, remote, fresh.preferences.pushBranches ?? {});
+        return true;
+      } catch (error) {
+        Object.assign(results.get(candidate.id)!, failure(error, context));
+        return false;
+      }
+    });
+    if (!eligible.length) return;
+    context.ensureActive();
+    context.progress(`deleting: ${label}`);
+    const deletions = await this.deps.remotes.delete(repo, remote.endpoint, eligible, context);
+    for (const [index, candidate] of eligible.entries()) Object.assign(results.get(candidate.id)!, deletions[index]);
+    const deleted = eligible.filter((_, index) => deletions[index].status === 'deleted');
+    if (deleted.length) await pruneCleanupTracking(this.deps.git, repo, remote.endpoint, deleted, plan.analysis.local.config);
+  }
+
+  private validateProtection(
+    candidate: BranchCleanupCandidate,
+    fresh: { patterns: string[]; target: { branch: string }; remotes: CleanupRemoteState[] },
+    confirmed: boolean,
+  ) {
+    const protection = cleanupNameProtection(candidate.name, fresh.patterns);
+    if (
+      protection === 'protected' ||
+      (!confirmed &&
+        (protection ||
+          fresh.target.branch === candidate.name ||
+          fresh.remotes.some((remote) => remote.defaultBranch === candidate.name || remote.metadata?.defaultBranch === candidate.name)))
+    )
+      throw new Error('changed');
+  }
+
   async execute(request: ExecuteBranchCleanupRequest, context: CleanupContext): Promise<BranchCleanupResult> {
     const { plan, selected } = this.validatePlan(request, context);
     plan.used = true;
-    const outcomes: BranchCleanupOutcome[] = [];
-    const ordered = [...selected.filter((candidate) => candidate.kind === 'server'), ...selected.filter((candidate) => candidate.kind === 'local')];
-    for (const candidate of ordered) {
-      const outcome: BranchCleanupOutcome = {
-        id: candidate.id,
-        name: candidate.name,
-        kind: candidate.kind,
-        endpoint: candidate.endpoint,
-        status: 'skipped',
-        message: 'cancelled',
-      };
-      if (context.signal.aborted) {
-        outcomes.push(outcome);
-        continue;
+    const servers = selected.filter((candidate) => candidate.kind === 'server');
+    const locals = selected.filter((candidate) => candidate.kind === 'local');
+    const outcomes: BranchCleanupOutcome[] = [...servers, ...locals].map(({ id, name, kind, endpoint }) => ({
+      id,
+      name,
+      kind,
+      endpoint,
+      status: 'skipped',
+      message: 'cancelled',
+    }));
+    const results = new Map(outcomes.map((outcome) => [outcome.id, outcome]));
+    for (const batch of serverCleanupBatches(servers)) {
+      if (context.signal.aborted) break;
+      try {
+        context.ensureActive();
+        await this.deleteServerBatch(request.repoPath, plan, batch, Boolean(request.confirmation), results, context);
+      } catch (error) {
+        for (const candidate of batch) {
+          const outcome = results.get(candidate.id)!;
+          if (outcome.message === 'cancelled') Object.assign(outcome, failure(error, context));
+        }
       }
+    }
+    const blockedLocals = new Set(servers.filter((server) => results.get(server.id)?.status !== 'deleted').flatMap((server) => server.linkedLocalIds));
+    for (const candidate of locals) {
+      if (context.signal.aborted) break;
+      const outcome = results.get(candidate.id)!;
       try {
         context.ensureActive();
         context.progress(`checking: ${candidate.name}`);
-        if (
-          candidate.kind === 'local' &&
-          selected.some(
-            (server) =>
-              server.kind === 'server' &&
-              server.linkedLocalIds.includes(candidate.id) &&
-              outcomes.find((entry) => entry.id === server.id)?.status !== 'deleted',
-          )
-        )
-          throw new Error('server-not-deleted');
-        const fresh = await this.refreshForCandidate(plan, candidate, request.repoPath, context);
-        await this.validateTask(candidate, plan, request.repoPath);
-        const names = this.deps.preferences.read(request.repoPath).protectedPatterns;
-        const protection = cleanupNameProtection(candidate.name, names);
-        if (
-          protection === 'protected' ||
-          (!request.confirmation &&
-            (protection ||
-              fresh.target.branch === candidate.name ||
-              fresh.remotes.some((remote) => remote.defaultBranch === candidate.name || remote.metadata?.defaultBranch === candidate.name)))
-        )
-          throw new Error('changed');
-        if (candidate.kind === 'server') {
-          const remote = fresh.remotes.find((entry) => entry.endpoint.id === candidate.comparisonId);
-          this.validateServer(candidate, fresh.local, remote, fresh.preferences.pushBranches ?? {});
-          context.progress(`deleting: ${candidate.name}`);
-          Object.assign(outcome, await this.deps.remotes.delete(request.repoPath, remote!.endpoint, candidate.name, candidate.oid, context));
-          if (outcome.status === 'deleted')
-            await pruneCleanupTracking(this.deps.git, request.repoPath, remote!.endpoint, candidate.name, candidate.oid, plan.analysis.local.config);
-        } else {
-          this.validateLocal(candidate, fresh.local, fresh.remotes, fresh.preferences.pushBranches ?? {});
-          context.progress(`deleting: ${candidate.name}`);
-          await deleteCleanupLocal(this.deps.git, request.repoPath, plan.analysis.local, candidate, fresh.target, context, async () => {
-            this.validatePreferences(plan, request.repoPath);
-            await this.validateTask(candidate, plan, request.repoPath);
-          });
-          outcome.status = 'deleted';
-          outcome.message = 'deleted';
-        }
+        if (blockedLocals.has(candidate.id)) throw new Error('server-not-deleted');
+        const fresh = await this.refreshForTarget(plan, candidate, request.repoPath, context);
+        this.validateTask(candidate, plan, fresh.tasks);
+        this.validateProtection(candidate, fresh, Boolean(request.confirmation));
+        this.validateLocal(candidate, fresh.local, fresh.remotes, fresh.preferences.pushBranches ?? {});
+        context.progress(`deleting: ${candidate.name}`);
+        await deleteCleanupLocal(this.deps.git, request.repoPath, plan.analysis.local, candidate, fresh.target, context, async () => {
+          this.validatePreferences(plan, request.repoPath);
+          this.validateTask(candidate, plan, (await this.deps.taskBranches?.(request.repoPath)) ?? []);
+        });
+        outcome.status = 'deleted';
+        outcome.message = 'deleted';
       } catch (error) {
-        const message = cleanupError(error);
-        outcome.status = ['changed', 'server-not-deleted'].includes(message) || context.signal.aborted ? 'skipped' : 'failed';
-        outcome.message = redactGitSensitiveText(context.signal.aborted ? 'cancelled' : message);
+        Object.assign(outcome, failure(error, context));
       }
-      outcomes.push(outcome);
     }
     try {
       await cleanupDeletedBranchConfiguration(

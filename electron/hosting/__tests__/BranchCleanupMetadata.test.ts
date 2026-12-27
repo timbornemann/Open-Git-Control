@@ -27,6 +27,26 @@ describe('normalized branch cleanup metadata', () => {
   );
 
   it.each(['github', 'forgejo', 'gitlab', 'bitbucket-cloud', 'bitbucket-data-center'] as const)(
+    'rechecks %s protection and both fork scopes before deletion without loading request history',
+    async (provider) => {
+      const f = cleanupMetadataFixture(provider);
+      f.state.parent = true;
+      const metadata = await f.adapter.branchCleanupMetadata(f.repository, undefined, false);
+      expect(metadata).toMatchObject({
+        complete: true,
+        defaultBranch: 'main',
+        branches: [{ name: 'release/stable', oid: cleanupSha, protected: true }],
+        mergedRequests: [],
+      });
+      expect(metadata.openRequests).toHaveLength(2);
+      const queries = f.fetch.mock.calls.map(([url]) => new URL(String(url))).filter((url) => url.searchParams.has('state'));
+      expect(queries).toHaveLength(2);
+      expect(new Set(queries.map((url) => url.pathname)).size).toBe(2);
+      for (const url of queries) expect(['open', 'opened', 'OPEN']).toContain(url.searchParams.get('state'));
+    },
+  );
+
+  it.each(['github', 'forgejo', 'gitlab', 'bitbucket-cloud', 'bitbucket-data-center'] as const)(
     'never treats incomplete %s protection data as unprotected',
     async (provider) => {
       const f = cleanupMetadataFixture(provider);
@@ -34,6 +54,7 @@ describe('normalized branch cleanup metadata', () => {
       const metadata = await f.adapter.branchCleanupMetadata(f.repository);
       expect(metadata.complete).toBe(false);
       expect(metadata.problem).toBeTruthy();
+      expect(await f.adapter.branchCleanupMetadata(f.repository, undefined, false)).toMatchObject({ complete: false });
     },
   );
 
@@ -49,6 +70,7 @@ describe('normalized branch cleanup metadata', () => {
       const f = cleanupMetadataFixture(provider);
       f.state.malformedOpen = true;
       expect(await f.adapter.branchCleanupMetadata(f.repository)).toMatchObject({ complete: false });
+      expect(await f.adapter.branchCleanupMetadata(f.repository, undefined, false)).toMatchObject({ complete: false });
     },
   );
 

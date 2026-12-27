@@ -1,6 +1,6 @@
 import { nativeMessage } from '../main-process/nativeMessage';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
-import type { BranchCleanupHostingMetadata } from '../../src/shared/ipc/branchCleanup';
+import type { BranchCleanupCandidate, BranchCleanupHostingMetadata, BranchCleanupOutcome } from '../../src/shared/ipc/branchCleanup';
 import type { RemotePreferences } from '../../src/types/remoteTransfers';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -8,6 +8,7 @@ import type { GitRunner } from './GitRunner';
 import type { RemoteTransferService } from './RemoteTransferService';
 import type { CredentialEnvironmentFactory } from './remoteTransferModels';
 import { gitConfigurationEnvironment, remoteUrl } from './remoteTransferValidation';
+import { redactGitSensitiveText } from './GitErrorFormatter';
 import { CLEANUP_OID, cleanupDigest, cleanupError, type CleanupContext, type CleanupEndpoint, type CleanupRemoteState } from './branchCleanupModel';
 
 type Dependencies = {
@@ -16,13 +17,41 @@ type Dependencies = {
   credentials?: CredentialEnvironmentFactory;
   credentialGeneration?: (id: string) => number;
   accountVersion: () => string;
-  metadata: (endpoint: CleanupEndpoint, signal: AbortSignal) => Promise<BranchCleanupHostingMetadata | null>;
+  metadata: (endpoint: CleanupEndpoint, signal: AbortSignal, includeMergedRequests: boolean) => Promise<BranchCleanupHostingMetadata | null>;
 };
 
 function transportUrl(repo: string, url: string) {
   const windowsPath = /^[a-z]:[/\\]/i.test(url);
   const transport = /^[a-z][a-z\d+.-]*:\/\//i.test(url) || (!windowsPath && /^(?:[^@/]+@)?[^/\\:]+:/.test(url));
   return transport ? url : pathToFileURL(path.resolve(repo, url)).href;
+}
+
+type ReviewedBranch = Pick<BranchCleanupCandidate, 'name' | 'oid'>;
+type Deletion = Pick<BranchCleanupOutcome, 'status' | 'message'>;
+
+function deletionArgs({ name, oid }: ReviewedBranch) {
+  const ref = `refs/heads/${name}`;
+  return { lease: `--force-with-lease=${ref}:${oid}`, refspec: `:${ref}` };
+}
+
+/** Each push uses one reviewed endpoint and fits within the Windows command line limit. */
+export function serverCleanupBatches(candidates: BranchCleanupCandidate[]) {
+  const batches: BranchCleanupCandidate[][] = [];
+  const pending = new Map<string, { branches: BranchCleanupCandidate[]; size: number }>();
+  for (const candidate of candidates) {
+    const { lease, refspec } = deletionArgs(candidate);
+    const size = Buffer.byteLength(lease) + Buffer.byteLength(refspec) + 6;
+    let batch = pending.get(candidate.comparisonId);
+    // Leave room for the executable, URL, fixed flags and quoting.
+    if (!batch || batch.branches.length >= 100 || batch.size + size > 24_000) {
+      batch = { branches: [], size: 0 };
+      batches.push(batch.branches);
+      pending.set(candidate.comparisonId, batch);
+    }
+    batch.size += size;
+    batch.branches.push(candidate);
+  }
+  return batches;
 }
 
 export function parseCleanupAdvertisement(output: string) {
@@ -72,7 +101,11 @@ export class BranchCleanupRemotes {
       }
     }
     if (endpoints.length > 64) throw new NativeMessageError('backend.branchCleanupRemotes.tooManyRemoteEndpointsCompleteCleanupInspection');
-    return { endpoints, preferences, fingerprint: cleanupDigest([config, preferences, this.deps.accountVersion()]) };
+    return { endpoints, preferences, fingerprint: this.fingerprint(repo, config, preferences) };
+  }
+
+  fingerprint(repo: string, config: string, preferences = this.deps.transfers.getPreferences(repo)) {
+    return cleanupDigest([config, preferences, this.deps.accountVersion()]);
   }
 
   private async scope<T>(
@@ -154,7 +187,8 @@ export class BranchCleanupRemotes {
         state.complete = true;
       });
       try {
-        state.metadata = await this.deps.metadata(endpoint, context.signal);
+        // Only the initial analysis uses historical merge proofs. Always recheck open requests and protection.
+        state.metadata = await this.deps.metadata(endpoint, context.signal, fetchObjects);
         if (state.metadata?.defaultBranch && state.defaultBranch && state.metadata.defaultBranch !== state.defaultBranch) {
           state.metadata = {
             ...state.metadata,
@@ -186,11 +220,12 @@ export class BranchCleanupRemotes {
     return result;
   }
 
-  async delete(repo: string, endpoint: CleanupEndpoint, name: string, oid: string, context: CleanupContext) {
-    const ref = `refs/heads/${name}`;
+  async delete(repo: string, endpoint: CleanupEndpoint, branches: ReviewedBranch[], context: CleanupContext): Promise<Deletion[]> {
+    if (!branches.length) return [];
+    const args = branches.map(deletionArgs);
     let message = '';
     let attempted = false;
-    let rejected = false;
+    const rejected = new Map<string, string>();
     try {
       await this.scope(endpoint, context, gitConfigurationEnvironment([['push.followTags', 'false']]), async (envOverrides, signal) => {
         context.ensureActive();
@@ -203,43 +238,49 @@ export class BranchCleanupRemotes {
             '--porcelain',
             '--no-follow-tags',
             '--recurse-submodules=no',
-            `--force-with-lease=${ref}:${oid}`,
+            ...args.map(({ lease }) => lease),
             '--',
             transportUrl(repo, endpoint.url),
-            `:${ref}`,
+            ...args.map(({ refspec }) => refspec),
           ],
           { envOverrides, signal },
         );
-        message = result.stderr.trim() || result.stdout.trim();
-        rejected = result.stdout.split(/\r?\n/).some((line) => {
-          const [flag, mapping] = line.split('\t');
-          return flag === '!' && mapping?.endsWith(`:${ref}`);
-        });
+        message = redactGitSensitiveText(result.stderr.trim());
+        for (const line of result.stdout.split(/\r?\n/)) {
+          const [flag, mapping, detail] = line.split('\t');
+          // Git can include a source label even on a deletion. Match only the destination.
+          const destination = mapping?.split(':')[1];
+          if (flag === '!' && destination?.startsWith('refs/heads/'))
+            rejected.set(destination.slice('refs/heads/'.length), redactGitSensitiveText(detail ?? ''));
+        }
       });
     } catch (error) {
-      message = cleanupError(error);
+      message = redactGitSensitiveText(cleanupError(error));
     }
     if (!attempted)
-      return { status: context.signal.aborted ? ('skipped' as const) : ('failed' as const), message: context.signal.aborted ? 'cancelled' : message };
+      return branches.map(() => ({ status: context.signal.aborted ? 'skipped' : 'failed', message: context.signal.aborted ? 'cancelled' : message }));
     // A cancelled or disconnected push can already have been accepted. Verify its outcome without issuing another write.
     const verification: CleanupContext = { ...context, signal: AbortSignal.timeout(20_000), ensureActive: () => {} };
     try {
       const actual = await this.scope(endpoint, verification, {}, async (envOverrides, signal) =>
         parseCleanupAdvertisement(
-          await this.deps.git.run(repo, ['ls-remote', '--refs', '--', transportUrl(repo, endpoint.url), ref], { envOverrides, signal }),
+          await this.deps.git.run(repo, ['ls-remote', '--refs', '--', transportUrl(repo, endpoint.url), ...branches.map(({ name }) => `refs/heads/${name}`)], {
+            envOverrides,
+            signal,
+          }),
         ),
       );
-      const tip = actual.heads.get(name);
-      if (rejected && tip !== oid) return { status: 'skipped' as const, message: 'changed' };
-      if (!tip) return { status: 'deleted' as const, message: 'deleted' };
-      // An accepted deletion followed by recreation cannot be attributed from the new tip alone.
-      if (tip !== oid) return { status: 'unknown' as const, message: 'changed' };
-      return {
-        status: 'failed' as const,
-        message: message || nativeMessage('backend.branchCleanupRemotes.serverRejectedDeletion'),
-      };
+      return branches.map(({ name, oid }): Deletion => {
+        const tip = actual.heads.get(name);
+        if (rejected.has(name) && tip !== oid) return { status: 'skipped', message: 'changed' };
+        if (!tip) return { status: 'deleted', message: 'deleted' };
+        // An accepted deletion followed by recreation cannot be attributed from the new tip alone.
+        if (tip !== oid) return { status: 'unknown', message: 'changed' };
+        return { status: 'failed', message: rejected.get(name) || message || nativeMessage('backend.branchCleanupRemotes.serverRejectedDeletion') };
+      });
     } catch (error) {
-      return { status: 'unknown' as const, message: `${message}\n${cleanupError(error)}`.trim() };
+      const problem = redactGitSensitiveText(cleanupError(error));
+      return branches.map(({ name }) => ({ status: 'unknown', message: `${rejected.get(name) || message}\n${problem}`.trim() }));
     }
   }
 

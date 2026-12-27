@@ -395,12 +395,12 @@ export class HostingService {
     return result as HostingOperations[K]['output'];
   }
 
-  async branchCleanupMetadata(repository: HostedRepositoryRef, signal?: AbortSignal) {
+  async branchCleanupMetadata(repository: HostedRepositoryRef, signal?: AbortSignal, includeMergedRequests?: boolean) {
     signal?.throwIfAborted();
     this.validateRepository(repository);
     const adapter = await this.authenticatedAdapter(repository.connectionId);
     signal?.throwIfAborted();
-    return adapter.branchCleanupMetadata(repository, signal);
+    return adapter.branchCleanupMetadata(repository, signal, includeMergedRequests);
   }
 
   private async execute(operation: HostingOperation, input: unknown): Promise<unknown> {

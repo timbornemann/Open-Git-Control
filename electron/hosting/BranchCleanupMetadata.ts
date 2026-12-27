@@ -102,6 +102,7 @@ export async function readHostingBranchCleanupMetadata(
   credentials: CredentialGetter,
   repository: HostedRepositoryRef,
   signal?: AbortSignal,
+  includeMergedRequests?: boolean,
 ): Promise<BranchCleanupHostingMetadata> {
   const result: BranchCleanupHostingMetadata = { repository, defaultBranch: '', branches: [], openRequests: [], mergedRequests: [], complete: false };
   const provider = connection.provider;
@@ -130,7 +131,7 @@ export async function readHostingBranchCleanupMetadata(
         path: parentPath,
         id: String(parent.id ?? ''),
       });
-    await readCleanupRequests(http, provider, requestRepositories, String(rawRepo.id ?? repository.repositoryId), result, signal);
+    await readCleanupRequests(http, provider, requestRepositories, String(rawRepo.id ?? repository.repositoryId), result, signal, includeMergedRequests);
     result.complete = true;
   } catch (error) {
     signal?.throwIfAborted();

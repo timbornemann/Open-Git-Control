@@ -11,7 +11,7 @@ export function cleanupAccountVersion(service: HostingService) {
   );
 }
 
-export async function cleanupHostingMetadata(service: HostingService, endpoint: CleanupEndpoint, signal: AbortSignal) {
+export async function cleanupHostingMetadata(service: HostingService, endpoint: CleanupEndpoint, signal: AbortSignal, includeMergedRequests?: boolean) {
   const ids = endpoint.repository
     ? [endpoint.repository.connectionId]
     : service
@@ -29,7 +29,7 @@ export async function cleanupHostingMetadata(service: HostingService, endpoint: 
         (endpoint.repository.repositoryId && repository.ref.repositoryId !== endpoint.repository.repositoryId))
     )
       throw new NativeMessageError('backend.branchCleanupHosting.hostingBindingNoLongerMatchesEndpoint');
-    return service.branchCleanupMetadata(repository.ref, signal);
+    return service.branchCleanupMetadata(repository.ref, signal, includeMergedRequests);
   }
   return null;
 }

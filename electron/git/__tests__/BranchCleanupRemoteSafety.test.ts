@@ -145,7 +145,7 @@ describe('branch cleanup remote verification', () => {
       selected.map((entry) => entry.id),
     );
     expect(result.outcomes.map((entry) => entry.status)).toEqual(['skipped', 'skipped', 'skipped', 'deleted']);
-    expect(remove.mock.calls.map((args) => args[2])).toEqual(['independent']);
+    expect(remove.mock.calls.flatMap((args) => args[2].map((branch) => branch.name))).toEqual(['independent']);
     for (const name of names.slice(0, 3)) expect(git(f.server, 'rev-parse', 'refs/heads/' + name)).toBe(work);
     expect(f.hasRef(f.server, 'refs/heads/independent')).toBe(false);
   });
@@ -167,7 +167,7 @@ describe('branch cleanup remote verification', () => {
       else {
         const original = f.remotes.delete.bind(f.remotes);
         vi.spyOn(f.remotes, 'delete').mockImplementation((...args) => {
-          if (args[2] === 'experiment') advance();
+          if (args[2].some((branch) => branch.name === 'experiment')) advance();
           return original(...args);
         });
       }
@@ -197,6 +197,24 @@ describe('branch cleanup remote verification', () => {
     });
     expect(result.outcomes.find((outcome) => outcome.name === 'independent')?.status).toBe('deleted');
     expect(f.hasRef(f.repo, 'refs/heads/paired')).toBe(true);
+  });
+
+  test('rechecks the worktree after waiting for remote protection data', async (lifecycle) => {
+    const f = cleanupFixture(lifecycle);
+    git(f.repo, 'branch', 'done');
+    git(f.repo, 'push', 'origin', 'done', 'main:refs/heads/another');
+    const plan = await f.inspect();
+    const selected = plan.candidates.filter((entry) => entry.kind === 'server' && entry.name !== 'main');
+    const metadata = f.metadata.getMockImplementation()!;
+    f.metadata.mockImplementationOnce(async (endpoint) => {
+      git(f.repo, 'checkout', '--quiet', 'done');
+      return metadata(endpoint);
+    });
+    const remove = vi.spyOn(f.remotes, 'delete');
+    const result = await f.execute(plan, selected);
+    expect(result.outcomes.map((entry) => entry.status)).toEqual(['skipped', 'skipped']);
+    expect(remove).not.toHaveBeenCalled();
+    expect(git(f.server, 'rev-parse', 'refs/heads/done')).toBe(f.initial);
   });
 
   test('uses an explicit SHA lease when the server advances after final inspection', async (lifecycle) => {
