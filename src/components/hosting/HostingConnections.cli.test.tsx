@@ -40,6 +40,14 @@ describe('GitHub CLI account preview', () => {
     expect(element).toBeTruthy();
     await act(async () => (element as HTMLElement).click());
   };
+  const enterClientId = (value: string) => {
+    const input = [...document.body.querySelectorAll('label')].find((label) => label.textContent?.startsWith('OAuth Client ID'))?.querySelector('input');
+    expect(input).toBeTruthy();
+    act(() => {
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+      input!.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  };
   const openCli = async () => {
     await click(button('Edit'));
     await click(button('Browser (OAuth)'));
@@ -59,6 +67,8 @@ describe('GitHub CLI account preview', () => {
     mocks.request.mockReset().mockImplementation(async (operation, input) => {
       if (operation === 'connections') return accounts;
       if (operation === 'saveConnection') return { ...account, ...(input as Record<string, unknown>) };
+      if (operation === 'startDeviceLogin')
+        return { deviceCode: 'temporary-device-code', userCode: 'ABCD-1234', verificationUri: account.baseUrl + '/login/device', interval: 5, expiresIn: 600 };
       if (operation === 'inspectCliLogin') return identity;
       if (operation === 'cancelAuth') return true;
       if (operation === 'loginWithCli') {
@@ -103,6 +113,35 @@ describe('GitHub CLI account preview', () => {
     expect(mocks.request.mock.calls.map(([operation]) => operation)).toEqual(['connections']);
   });
 
+  it.each([undefined, 'previous-client'])('saves the entered client ID before device login (previous ID %s)', async (previous) => {
+    const redirectUri = 'http://127.0.0.1:42873/oauth/callback';
+    if (previous) accounts = [{ ...account, oauth: { clientId: previous, redirectUri } }];
+    await render();
+    await click(button('Edit'));
+    if (!previous) await click(button('Browser (OAuth)'));
+    enterClientId('new-client');
+    await click(button('Sign in in browser'));
+    expect(mocks.request).toHaveBeenNthCalledWith(
+      2,
+      'saveConnection',
+      expect.objectContaining({ oauth: expect.objectContaining({ clientId: 'new-client', redirectUri }) }),
+    );
+    expect(mocks.request).toHaveBeenNthCalledWith(3, 'startDeviceLogin', { connectionId: account.id });
+    expect(document.body.textContent).toContain('ABCD-1234');
+  });
+
+  it('keeps the saved OAuth options when previewing a CLI account with a different client ID in the form', async () => {
+    const oauth = { clientId: 'saved-client', redirectUri: 'http://127.0.0.1:42873/oauth/callback' };
+    accounts = [{ ...account, oauth }];
+    await render();
+    await click(button('Edit'));
+    enterClientId('unused-client');
+    await click(button('GitHub CLI'));
+    expect(mocks.request).toHaveBeenCalledWith('saveConnection', expect.objectContaining({ oauth }));
+    expect(mocks.request).toHaveBeenCalledWith('inspectCliLogin', { connectionId: account.id });
+    expect(mocks.request.mock.calls.some(([operation]) => operation === 'loginWithCli')).toBe(false);
+  });
+
   it.each([null, 'response', 'rejection'])('completes device login even with a browser failure (%s)', async (failure) => {
     vi.useFakeTimers();
     const url = account.baseUrl + '/login/device';
@@ -111,8 +150,6 @@ describe('GitHub CLI account preview', () => {
     accounts = [{ ...account, oauth: { clientId: 'desktop-client', redirectUri: 'http://127.0.0.1:42873/oauth/callback' } }];
     const normal = mocks.request.getMockImplementation()!;
     mocks.request.mockImplementation(async (operation, input) => {
-      if (operation === 'startDeviceLogin')
-        return { deviceCode: 'temporary-device-code', userCode: 'ABCD-1234', verificationUri: url, interval: 5, expiresIn: 600 };
       if (operation === 'pollDeviceLogin') {
         accounts = [{ ...accounts[0], username: identity.username, authenticated: true, hasCredentials: true }];
         return { status: 'success' };
@@ -138,12 +175,6 @@ describe('GitHub CLI account preview', () => {
   it('keeps device login when its method is reselected and stops polling when switching to token', async () => {
     vi.useFakeTimers();
     accounts = [{ ...account, oauth: { clientId: 'desktop-client', redirectUri: '' } }];
-    const normal = mocks.request.getMockImplementation()!;
-    mocks.request.mockImplementation(async (operation, input) => {
-      if (operation === 'startDeviceLogin')
-        return { deviceCode: 'device-code', userCode: 'ABCD-1234', verificationUri: account.baseUrl + '/login/device', interval: 5, expiresIn: 600 };
-      return normal(operation, input);
-    });
     await render();
     await click(button('Edit'));
     await click(button('Sign in in browser'));

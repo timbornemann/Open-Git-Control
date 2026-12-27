@@ -196,7 +196,7 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
       const generation = ++auth.current.generation;
       setCliPreview(null);
       setDevice(null);
-      const connection = await save(method === 'browser' || (method === 'save' && signInMethod === 'browser'));
+      const connection = await save(method === 'browser' || method === 'device' || (method === 'save' && browserMode));
       if (generation !== auth.current.generation) return;
       auth.current.connectionId = connection.id;
       setEditing(connection.id);
