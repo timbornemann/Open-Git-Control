@@ -110,6 +110,7 @@ describe('destination-bound credential broker', () => {
     vi.stubEnv('ELECTRON_RUN_AS_NODE', 'parent-value');
     vi.stubEnv('OGC_GIT_BROKER_KEY', 'parent-key');
     vi.stubEnv('OGC_GIT_BROKER_PORT', 'parent-port');
+    vi.stubEnv('GIT_CURL_VERBOSE', '1');
     const bridge = new HostingCredentialBridge(async () => ({ username: 'user', password: 'token', isCurrent: () => true }));
     let operation: Awaited<ReturnType<HostingCredentialBridge['createGitCredentialEnvironment']>> | undefined;
     try {
@@ -128,6 +129,9 @@ describe('destination-bound credential broker', () => {
         if (['ELECTRON_RUN_AS_NODE', 'OGC_GIT_BROKER_KEY', 'OGC_GIT_BROKER_PORT'].includes(name.toUpperCase())) expect(value).toBeUndefined();
       }
       expect(operation.envOverrides.CUSTOM_GIT_SETTING).toBe('preserved');
+      expect({ ...process.env, ...operation.envOverrides }.GIT_CURL_VERBOSE).toBeUndefined();
+      expect(operation.envOverrides.GIT_TRACE_CURL).toBe('0');
+      expect(process.env.GIT_CURL_VERBOSE).toBe('1');
       expect(process.env.ELECTRON_RUN_AS_NODE).toBe('parent-value');
       expect(process.env.OGC_GIT_BROKER_KEY).toBe('parent-key');
       expect(await fillCredential(operation.envOverrides, 'forge.test', 'repo.git')).toContain('password=token');

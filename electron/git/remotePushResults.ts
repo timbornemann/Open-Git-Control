@@ -6,6 +6,27 @@ import { gitProcessDiagnostic } from './GitProcessFailure';
 
 export type PublishedRef = { sourceOid: string; destinationRef: string };
 
+// --progress has already reached the live reporter. Keep rejection details out
+// of the same size budget as the progress counters and verbose cURL headers.
+function pushFailureOutput(stderr: string): string {
+  const lines: string[] = [];
+  let httpError = '';
+  for (const line of stderr.split(/[\r\n]+/)) {
+    const trace = /^(?:\d{2}:\d{2}:\d{2}(?:\.\d+)?\s+)?http\.c:\d+\s+(?:=>|<=|==)\s+(.*)/.exec(line);
+    if (trace) {
+      // An initial 401 challenge can be followed by a successful authenticated request.
+      const status = /^Recv header: HTTP\/[\d.]+\s+(\d{3}\b.*)/i.exec(trace[1]);
+      if (status) httpError = /^[45]/.test(status[1]) ? `HTTP ${status[1]}` : '';
+      continue;
+    }
+    const progress = line.replace(/^remote:\s*/, '');
+    if (/^(?:(?:Counting|Compressing|Writing|Receiving|Uploading LFS) objects|Resolving deltas):\s*\d+%\s*\(\d+\/\d+\)/.test(progress)) continue;
+    if (/^(?:Enumerating objects: \d+|Delta compression using up to \d+ threads?|Total \d+ \(delta \d+\))/.test(progress)) continue;
+    lines.push(line);
+  }
+  return [httpError, ...lines].join('\n').trim();
+}
+
 export function parseAdvertisedRefs(output: string): Map<string, string> {
   const refs = new Map<string, string>();
   for (const line of output.split(/\r?\n/)) {
@@ -43,14 +64,15 @@ export function pushResult(target: GitPushTargetDto, result: GitProcessResult): 
             : statuses.length
               ? 'up-to-date'
               : 'unknown';
+  const stderr = result.exitCode === 0 ? result.stderr.trim() : pushFailureOutput(result.stderr);
   const message =
     messages.join('\n') ||
-    result.stderr.trim() ||
+    stderr ||
     (result.exitCode === 0
       ? nativeMessage('output.remotePushResults.gitCompletedWithoutRefStatusRecordsVerifyEndpoint')
       : nativeMessage('output.remotePushResults.gitCouldNotConfirmPublication'));
   // A grouped push can report several endpoints in the same process output.
-  const gitError = !target.grouped && result.exitCode !== 0 ? gitProcessDiagnostic(result.stderr.trim(), result.exitCode) : undefined;
+  const gitError = !target.grouped && result.exitCode !== 0 ? gitProcessDiagnostic(stderr, result.exitCode) : undefined;
   return {
     ...target,
     status,

@@ -170,7 +170,8 @@ export class HostingCredentialBridge {
           GIT_TERMINAL_PROMPT: '0',
           GCM_INTERACTIVE: 'never',
           GIT_TRACE: '0',
-          GIT_CURL_VERBOSE: '0',
+          // Git enables cURL tracing whenever this variable exists, even for "0".
+          GIT_CURL_VERBOSE: undefined,
           GIT_TRACE_CURL: '0',
           GIT_TRACE2: '0',
           GIT_TRACE2_EVENT: '0',
