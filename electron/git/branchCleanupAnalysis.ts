@@ -1,6 +1,7 @@
 import type { BranchCleanupCandidate } from '../../src/shared/ipc/branchCleanup';
 import type { RemotePreferences } from '../../src/types/remoteTransfers';
 import { cleanupNameProtection } from '../../src/shared/git/branchCleanupProtection';
+import { countOutside, readCleanupHistory } from './branchCleanupHistory';
 import {
   CLEANUP_OID,
   cleanupDigest,
@@ -59,8 +60,8 @@ async function makeTargets(git: CleanupGit, repo: string, input: CleanupAnalysis
     remoteDefault ||
     (mainCandidates.length === 1 ? targets.find((target) => target.localRef === mainCandidates[0].ref) : undefined);
   // Prefer local integrations, but retain the newer server history when local main is simply behind it.
-  if (localDefault?.localRef && remoteDefault && localDefault.oid !== remoteDefault.oid)
-    if ((await countOutside(git, repo, localDefault.oid, remoteDefault, input.local.incomplete)) === 0) localDefault = remoteDefault;
+  if (!input.local.incomplete && localDefault?.localRef && remoteDefault && localDefault.oid !== remoteDefault.oid)
+    if ((await countOutside(git, repo, localDefault.oid, remoteDefault.oid)) === 0) localDefault = remoteDefault;
   const comparisons = [{ id: 'local', label: 'local', targetId: choose('local', localDefault?.id) }];
   for (const remote of input.remotes.filter((entry) => entry.endpoint.canDelete))
     comparisons.push({
@@ -69,52 +70,6 @@ async function makeTargets(git: CleanupGit, repo: string, input: CleanupAnalysis
       targetId: choose(remote.endpoint.id, targets.find((target) => target.comparisonId === remote.endpoint.id && target.branch === remote.defaultBranch)?.id),
     });
   return { targets, comparisons };
-}
-
-async function countOutside(git: CleanupGit, repo: string, oid: string, target: CleanupInternalTarget | undefined, incomplete: boolean) {
-  if (!target || incomplete) return null;
-  try {
-    const raw = (await git.run(repo, ['rev-list', '--count', oid, '--not', target.oid])).trim();
-    return /^\d+$/.test(raw) && Number.isSafeInteger(Number(raw)) ? Number(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-async function mergedRequestProof(
-  git: CleanupGit,
-  repo: string,
-  name: string,
-  oid: string,
-  target: CleanupInternalTarget | undefined,
-  remotes: CleanupRemoteState[],
-): Promise<string> {
-  if (!target) return '';
-  for (const remote of remotes) {
-    for (const request of remote.metadata?.mergedRequests ?? []) {
-      if (request.sourceBranch !== name || request.headSha !== oid || request.targetBranch !== target.branch) continue;
-      if (!CLEANUP_OID.test(request.mergeSha)) continue;
-      if ((await countOutside(git, repo, request.mergeSha, target, false)) === 0) return `#${request.number}`;
-    }
-  }
-  return '';
-}
-
-async function commitDates(git: CleanupGit, repo: string, input: CleanupAnalysisInput) {
-  const dates = new Map(input.local.branches.map((branch) => [branch.oid, branch.lastCommitAt]));
-  const missing = [...new Set(input.remotes.flatMap((remote) => [...remote.heads.values()]))].filter((oid) => !dates.has(oid));
-  for (let offset = 0; offset < missing.length; offset += 64) {
-    try {
-      const output = await git.run(repo, ['show', '--no-patch', '--format=%H%x00%ct', '--end-of-options', ...missing.slice(offset, offset + 64)]);
-      for (const line of output.split(/\r?\n/).filter(Boolean)) {
-        const [oid, timestamp] = line.split('\0');
-        if (CLEANUP_OID.test(oid) && /^\d+$/.test(timestamp)) dates.set(oid, Number(timestamp) * 1000);
-      }
-    } catch {
-      /* Unavailable objects retain an unknown date and cannot prove inactivity. */
-    }
-  }
-  return dates;
 }
 
 function decorateLocal(candidate: BranchCleanupCandidate, branch: CleanupLocalBranch, input: CleanupAnalysisInput) {
@@ -184,20 +139,32 @@ function decorateServer(candidate: BranchCleanupCandidate, remote: CleanupRemote
 export async function analyzeBranchCleanup(git: CleanupGit, repo: string, input: CleanupAnalysisInput, context: CleanupContext): Promise<CleanupAnalysis> {
   const { targets, comparisons } = await makeTargets(git, repo, input);
   const candidates: BranchCleanupCandidate[] = [];
-  const dates = await commitDates(git, repo, input);
   const protectedNames = new Set(input.remotes.flatMap((remote) => [remote.defaultBranch, remote.metadata?.defaultBranch ?? '']).filter(Boolean));
   const activeTargetIds = new Set(comparisons.map((comparison) => comparison.targetId));
   const activeTargets = targets.filter((target) => activeTargetIds.has(target.id));
   const urlsByEndpoint = new Map(input.remotes.map(({ endpoint }) => [endpoint.id, endpoint.url]));
   for (const target of activeTargets) protectedNames.add(target.branch);
-  const targetFor = (comparisonId: string) =>
-    targets.find((target) => target.id === comparisons.find((comparison) => comparison.id === comparisonId)?.targetId);
-  const base = async (kind: 'local' | 'server', name: string, oid: string, comparisonId: string): Promise<BranchCleanupCandidate> => {
+  const targetsByComparison = new Map(activeTargets.map((target) => [target.comparisonId, target]));
+  const tip = (name: string, oid: string, comparisonId: string, remotes: CleanupRemoteState[]) => {
+    const target = targetsByComparison.get(comparisonId);
+    const requests = remotes.flatMap((remote) =>
+      (remote.metadata?.mergedRequests ?? []).filter(
+        (request) => request.sourceBranch === name && request.headSha === oid && request.targetBranch === target?.branch && CLEANUP_OID.test(request.mergeSha),
+      ),
+    );
+    return { name, oid, comparisonId, target, requests };
+  };
+  context.progress('branches');
+  const locals = input.local.branches.map((branch) => ({ branch, ...tip(branch.name, branch.oid, 'local', input.remotes) }));
+  const servers = input.remotes
+    .filter((entry) => entry.endpoint.canDelete)
+    .flatMap((remote) => [...remote.heads].map(([name, oid]) => ({ remote, ...tip(name, oid, remote.endpoint.id, [remote]) })));
+  const history = await readCleanupHistory(git, repo, [...locals, ...servers], input.local.incomplete, context);
+  const base = (kind: 'local' | 'server', { name, oid, comparisonId, target, requests }: ReturnType<typeof tip>): BranchCleanupCandidate => {
     context.ensureActive();
-    const target = targetFor(comparisonId);
-    const count = await countOutside(git, repo, oid, target, input.local.incomplete);
-    const proofRemotes = kind === 'local' ? input.remotes : input.remotes.filter((remote) => remote.endpoint.id === comparisonId);
-    const proof = count !== 0 && !input.local.incomplete ? await mergedRequestProof(git, repo, name, oid, target, proofRemotes) : '';
+    const count = history.count(oid, target);
+    const request = count !== 0 && requests.find((entry) => history.count(entry.mergeSha, target) === 0);
+    const proof = request ? `#${request.number}` : '';
     const merged = count === 0 || Boolean(proof);
     const candidate: BranchCleanupCandidate = {
       id: cleanupDigest([kind, comparisonId, name]).slice(0, 32),
@@ -207,7 +174,7 @@ export async function analyzeBranchCleanup(git: CleanupGit, repo: string, input:
       oid,
       comparisonId,
       targetId: target?.id ?? null,
-      lastCommitAt: dates.get(oid) ?? null,
+      lastCommitAt: history.dates.get(oid) ?? null,
       unmergedCommitCount: count,
       classification: merged ? 'merged' : 'other',
       reasons: merged ? [reason(proof ? 'merged-request' : 'merged', proof || target?.name)] : [],
@@ -232,18 +199,17 @@ export async function analyzeBranchCleanup(git: CleanupGit, repo: string, input:
     return candidate;
   };
 
-  context.progress('branches');
-  for (const branch of input.local.branches) {
-    const candidate = await base('local', branch.name, branch.oid, 'local');
+  for (const entry of locals) {
+    const { branch } = entry;
+    const candidate = base('local', entry);
+    candidate.lastCommitAt = branch.lastCommitAt;
     decorateLocal(candidate, branch, input);
     candidates.push(candidate);
   }
-  for (const remote of input.remotes.filter((entry) => entry.endpoint.canDelete)) {
-    for (const [name, oid] of remote.heads) {
-      const candidate = await base('server', name, oid, remote.endpoint.id);
-      decorateServer(candidate, remote, input, candidates);
-      candidates.push(candidate);
-    }
+  for (const entry of servers) {
+    const candidate = base('server', entry);
+    decorateServer(candidate, entry.remote, input, candidates);
+    candidates.push(candidate);
   }
   return {
     local: input.local,
