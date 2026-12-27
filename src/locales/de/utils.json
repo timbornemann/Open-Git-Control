@@ -89,6 +89,7 @@
     "conflict": "Änderungen überschneiden sich. Löse die betroffenen Dateien im Konflikteditor, bevor du fortfährst.",
     "identity": "Git braucht deinen Commit-Namen und deine E-Mail-Adresse. Die Hosting-Anmeldung ersetzt diese Angaben nicht.",
     "authentication": "Git konnte nicht auf das Repository zugreifen. Prüfe Anmeldung, Zugriffsrechte und Remote-Adresse; bei SSH auch den Schlüssel.",
+    "workflow-permission": "GitHub hat Änderungen an .github/workflows abgelehnt. Melde dich erneut mit der Berechtigung „workflow“ an oder verwende einen Token mit Schreibzugriff auf Workflows. Starte danach einen neuen Push.",
     "connection": "Der Git-Server ist nicht erreichbar oder hat die Verbindung abgelehnt. Prüfe Netzwerk, Server und Zertifikat und teste die Verbindung erneut.",
     "local-changes": "Lokale Änderungen würden überschrieben. Committe oder stashe sie im Arbeitsbereich, bevor du den Vorgang wiederholst.",
     "fast-forward": "Die Branches haben unterschiedliche Entwicklungsstände und lassen sich nicht nur vorziehen. Prüfe die Historie und wähle bewusst Merge oder Rebase.",

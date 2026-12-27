@@ -4,6 +4,7 @@ const failureKinds = [
   'git-missing',
   'lfs-missing',
   'authentication',
+  'workflow-permission',
   'connection',
   'conflict',
   'identity',
@@ -56,9 +57,16 @@ export function isRepositoryUnavailableDiagnostic(output: string): boolean {
   );
 }
 
+export function isWorkflowPermissionDiagnostic(output: string): boolean {
+  return /\brefusing to allow (?:an? )?(?:OAuth App|Personal Access Token|GitHub App) to (?:create or update|create|update|delete) workflow [^\r\n]*?without [`'"]?workflows?[`'"]? (?:scope|permission)\b/i.test(
+    output,
+  );
+}
+
 /** Only pass Git's own output here. Paths and command arguments may look like diagnostics. */
 export function classifyGitDiagnostic(output: string): GitFailureKind {
   if (output.startsWith(PROTECTED_BRANCH_ERROR)) return 'protected-branch';
+  if (isWorkflowPermissionDiagnostic(output)) return 'workflow-permission';
   if (
     /spawn\s+.*\bgit(?:\.exe)?\s+ENOENT|\bgit(?:\.exe)?\b.*(?:command not found|not recognized|nicht .*erkannt)|(?:command not found|not recognized).*\bgit\b|Git is (?:not installed|not available|not executable)|Git executable.*(?:not found|not available)/i.test(
       output,

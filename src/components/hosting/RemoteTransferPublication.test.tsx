@@ -142,6 +142,31 @@ describe('publishing planner branches through the transfer host', () => {
     expect(rendered.technicalDetails).toContain(t('utils.gitFailure.outputLabel'));
   });
 
+  it('explains a denied workflow push in the toast and keeps the GitHub rejection once in details', async () => {
+    const request = mocks.request.getMockImplementation()!;
+    const reason = '[remote rejected] (refusing to allow an OAuth App to create or update workflow `.github/workflows/ci.yml` without `workflow` scope)';
+    const rejected = {
+      ...target,
+      status: 'rejected',
+      message: reason,
+      gitError: { kind: 'workflow-permission', exitCode: 1, output: 'error: failed to push some refs' },
+      refResults: [{ destinationRef: target.destinationRef, sourceOid: oid, status: 'rejected', message: reason }],
+    };
+    mocks.request.mockImplementation(async (operation, input) =>
+      operation === 'executePush'
+        ? { id: 'batch', planId: plan.id, repoPath: input.repoPath, sourceOid: oid, state: 'failed', targets: [rejected] }
+        : request(operation, input),
+    );
+    await render();
+    await start(mocks.repoPath);
+    const { t } = createLanguageTranslations('de');
+    const toast = explainGitNotification(queue.toasts[0], t);
+    expect(toast.msg).toContain(t('utils.gitFailure.workflow-permission'));
+    expect(toast.msg).not.toContain(t('utils.gitFailure.unknown'));
+    expect(toast.technicalDetails?.split(reason)).toHaveLength(2);
+    expect(mocks.request.mock.calls.filter(([operation]) => operation === 'executePush')).toHaveLength(1);
+  });
+
   it('retains both endpoint diagnostics in a failed push without assigning one global cause', async () => {
     const request = mocks.request.getMockImplementation()!;
     const first = { kind: 'connection', exitCode: 128, output: 'fatal: Connection reset' };

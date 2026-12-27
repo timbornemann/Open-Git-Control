@@ -1,4 +1,5 @@
 import { nativeMessage } from '../main-process/nativeMessage';
+import { isWorkflowPermissionDiagnostic } from '../../src/shared/git/gitDiagnostic';
 import type { GitPushBatchDto, GitPushTargetDto, GitPushTargetResultDto, GitPushTargetStatus } from '../../src/types/remoteTransfers';
 import type { GitProcessResult } from './GitProcessTypes';
 import { redactGitSensitiveText } from './GitErrorFormatter';
@@ -71,8 +72,12 @@ export function pushResult(target: GitPushTargetDto, result: GitProcessResult): 
     (result.exitCode === 0
       ? nativeMessage('output.remotePushResults.gitCompletedWithoutRefStatusRecordsVerifyEndpoint')
       : nativeMessage('output.remotePushResults.gitCouldNotConfirmPublication'));
+  // With --porcelain GitHub's rejection reason is on stdout. Keep it in the
+  // ref results so the details show it once, alongside the affected branch.
+  const workflowDenied = refResults.some((ref) => ref.status === 'rejected' && isWorkflowPermissionDiagnostic(ref.message));
   // A grouped push can report several endpoints in the same process output.
-  const gitError = !target.grouped && result.exitCode !== 0 ? gitProcessDiagnostic(stderr, result.exitCode) : undefined;
+  const gitError =
+    !target.grouped && result.exitCode !== 0 ? gitProcessDiagnostic(stderr, result.exitCode, workflowDenied ? 'workflow-permission' : undefined) : undefined;
   return {
     ...target,
     status,

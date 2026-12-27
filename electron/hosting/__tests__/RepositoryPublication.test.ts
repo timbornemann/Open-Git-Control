@@ -246,6 +246,38 @@ describe('guided repository publication with real Git', () => {
     expect(git(f.bare, 'rev-parse', 'main')).toBe(oid);
     expect(f.create).toHaveBeenCalledTimes(1);
   }, 30_000);
+  it('can push the same first commit after GitHub denies workflow access on an empty publication', async () => {
+    const f = fixture(true);
+    const prepared = await f.service.prepare({ selection: f.selection });
+    await f.service.connect({ repoPath: f.repo, publicationId: prepared.id });
+    await f.service.finish({ repoPath: f.repo, publicationId: prepared.id });
+    const workflow = '.github/workflows/ci.yml';
+    fs.mkdirSync(path.join(f.repo, '.github', 'workflows'), { recursive: true });
+    fs.writeFileSync(path.join(f.repo, workflow), 'name: CI');
+    git(f.repo, 'add', workflow);
+    const oid = f.commit('add CI');
+    const input = { repoPath: f.repo, remoteNames: ['origin'], branchTargets: [{ sourceBranch: 'main', destinationBranch: 'main' }], tagNames: [] };
+    const run = vi.mocked(f.runner.runResult).getMockImplementation()!;
+    const rejection = '[remote rejected] (refusing to allow an OAuth App to create or update workflow `.github/workflows/ci.yml` without `workflow` scope)';
+    vi.mocked(f.runner.runResult).mockImplementation(async (cwd, args, options) => {
+      if (args[0] !== 'push') return run(cwd, args, options);
+      expect(args).toContain('--porcelain');
+      return { exitCode: 1, stderr: 'error: failed to push some refs', stdout: `!\t${oid}:refs/heads/main\t${rejection}\n` };
+    });
+    const first = await f.transfer.planPush(f.repo, input, f.transferContext);
+    const failed = await f.transfer.executePush(f.repo, first.id, f.transferContext);
+    expect(failed.state).toBe('failed');
+    expect(failed.targets[0]).toMatchObject({ status: 'rejected', gitError: { kind: 'workflow-permission' } });
+    expect(git(f.bare, 'for-each-ref')).toBe('');
+
+    vi.mocked(f.runner.runResult).mockImplementation(run);
+    const next = await f.transfer.planPush(f.repo, input, f.transferContext);
+    const pushed = await f.transfer.executePush(f.repo, next.id, f.transferContext);
+    expect(pushed.state).toBe('success');
+    expect(git(f.bare, 'rev-parse', 'refs/heads/main')).toBe(oid);
+    expect(git(f.bare, 'show', `main:${workflow}`)).toBe('name: CI');
+    expect(f.create).toHaveBeenCalledTimes(1);
+  }, 30_000);
   it('resumes setup after upload without recreating or pushing to a backup', async () => {
     const f = fixture();
     const prepared = await f.service.prepare({ selection: f.selection });

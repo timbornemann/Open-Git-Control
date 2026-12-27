@@ -69,8 +69,11 @@ describe('repository-bound Git remedies', () => {
     expect(mock.command).not.toHaveBeenCalled();
     expect(useRemoteTransferState.getState()).toMatchObject({ phase: 'result', resultVisible: false });
   });
-  it('opens the selected hosting account only after checking the endpoint binding', async () => {
-    const result = prepare('fatal: Authentication failed');
+  it.each([
+    'fatal: Authentication failed',
+    '[remote rejected] (refusing to allow an OAuth App to create or update workflow `.github/workflows/ci.yml` without `workflow` scope)',
+  ])('opens the selected hosting account only after checking the endpoint binding for %s', async (error) => {
+    const result = prepare(error);
     expect(result.actions![0].label).toBe('Sign in');
     result.actions![0].onClick();
     await settle();

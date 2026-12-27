@@ -25,6 +25,10 @@ type EnvironmentReader = () => GitErrorEnvironment | null;
 const notificationContext = (message: NotificationMessage, repoPath: string | null): GitErrorContext | undefined =>
   message.gitContext ?? (repoPath ? { repoPath } : undefined);
 
+function usesSystemCredentials(context?: GitErrorContext): boolean {
+  return context?.connectionId === null || Boolean(context?.url && !/^https?:\/\//i.test(context.url));
+}
+
 function notificationFailureKind(message: NotificationMessage, t: CatalogTranslateFn) {
   if (message.gitError) return message.gitError.kind;
   if (message.gitErrorSummary) return null;
@@ -111,11 +115,11 @@ export function prepareGitErrorNotification(message: NotificationMessage, read: 
         }, false),
       };
       break;
+    case 'workflow-permission':
     case 'authentication':
-      action =
-        context?.connectionId === null || (context?.url && !/^https?:\/\//i.test(context.url))
-          ? { label: t('ui.gitErrorPresentation.checkCredentials'), onClick: run(environment.openRemoteConfiguration, true, true) }
-          : { label: t('ui.gitErrorPresentation.signIn'), onClick: run(() => environment.openAccounts(connectionId ?? undefined), true, true) };
+      action = usesSystemCredentials(context)
+        ? { label: t('ui.gitErrorPresentation.checkCredentials'), onClick: run(environment.openRemoteConfiguration, true, true) }
+        : { label: t('ui.gitErrorPresentation.signIn'), onClick: run(() => environment.openAccounts(connectionId ?? undefined), true, true) };
       break;
     case 'connection':
       action =

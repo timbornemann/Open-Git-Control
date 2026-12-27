@@ -85,6 +85,7 @@
     "conflict": "Changes overlap. Resolve the affected files in the conflict editor before continuing.",
     "identity": "Git needs your commit name and email address. Hosting sign-in does not replace them.",
     "authentication": "Git could not access the repository. Check sign-in, permissions and the remote address; for SSH, also check the key.",
+    "workflow-permission": "GitHub rejected changes to .github/workflows. Sign in again with the “workflow” scope or use a token with write access to workflows. Then start a new push.",
     "connection": "The Git server is unreachable or rejected the connection. Check the network, server and certificate, then verify the connection again.",
     "local-changes": "Local changes would be overwritten. Commit or stash them in the workspace before retrying.",
     "fast-forward": "The branches have diverged and cannot be combined by advancing alone. Inspect the history and deliberately choose merge or rebase.",

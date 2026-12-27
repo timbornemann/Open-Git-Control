@@ -9,6 +9,18 @@ import { parseFirstConflictPathFromGitError } from './gitParsing/conflicts';
 
 const { t: en } = createLanguageTranslations('en');
 describe('Git failure explanations', () => {
+  it.each(['de', 'en', 'es', 'zh-CN'] as const)('explains GitHub workflow rejections in %s and keeps the file name in the details', (language) => {
+    const { t } = createLanguageTranslations(language);
+    const raw =
+      '[remote rejected] (refusing to allow a Personal Access Token to create or update workflow `.github/workflows/ci.yml` without `workflow` scope)';
+    const failure = describeGitFailure(raw, t);
+    expect(failure?.kind).toBe('workflow-permission');
+    const notification = explainGitNotification({ msg: raw, isError: true }, t);
+    expect(notification.msg).toContain('.github/workflows');
+    expect(notification.msg).toContain('workflow');
+    expect(notification.technicalDetails).toBe(raw);
+  });
+
   it('uses the transported kind and preserves the whole diagnostic when output headings change', () => {
     const output = 'fatal: Authentication failed for https://example.test/repo\nGit-Ausgabe: fatal: index.lock\nGit Output: other detail';
     const gitError: GitDiagnostic = { kind: classifyGitDiagnostic(output), output, exitCode: 128 };
@@ -82,6 +94,11 @@ describe('Git failure explanations', () => {
     ["'git' is not recognized as an internal or external command", 'git-missing'],
     ["git: 'lfs' is not a git command. See 'git --help'.", 'lfs-missing'],
     ['fatal: Authentication failed for https://example.test/repo.git', 'authentication'],
+    [
+      '[remote rejected] (refusing to allow a GitHub App to create or update workflow `.github/workflows/test.yml` without `workflows` permission)',
+      'workflow-permission',
+    ],
+    ['[remote rejected] (protected branch hook declined for .github/workflows/test.yml)', 'unknown'],
     ['fatal: could not read Username: terminal prompts disabled', 'authentication'],
     ['fatal: git@example.test: Permission denied (publickey).', 'authentication'],
     ['fatal: unable to access https://example.test/repo.git: The requested URL returned error: 403', 'authentication'],

@@ -88,6 +88,7 @@
     "conflict": "Hay cambios que se superponen. Resuelve los conflictos de los archivos afectados en el editor de conflictos antes de continuar.",
     "identity": "Git necesita el nombre y la dirección de correo electrónico que usarás en tus commits. Debes configurarlos aunque hayas iniciado sesión en el servicio de alojamiento.",
     "authentication": "Git no pudo acceder al repositorio. Comprueba el inicio de sesión, los permisos y la dirección del remoto. Si usas SSH, revisa también la clave.",
+    "workflow-permission": "GitHub rechazó los cambios en .github/workflows. Vuelve a iniciar sesión con el permiso «workflow» o usa un token con acceso de escritura a los flujos de trabajo. Después, vuelve a hacer push.",
     "connection": "No se puede acceder al servidor Git o el servidor rechazó la conexión. Comprueba la red, el servidor y el certificado. Luego vuelve a verificar la conexión.",
     "local-changes": "Se sobrescribirían los cambios locales. Antes de volver a intentarlo, crea un commit o guarda los cambios en un stash desde el espacio de trabajo.",
     "fast-forward": "Las ramas han divergido y ya no se pueden combinar mediante un avance rápido. Revisa el historial y elige entre fusionar las ramas o hacer un rebase.",

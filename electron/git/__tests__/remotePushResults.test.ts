@@ -5,6 +5,21 @@ const target = { id: 'one', remoteName: 'origin', url: 'https://forge.example.te
 const trace = (header: string) => `20:55:59.395939 http.c:874              <= Recv header: ${header}`;
 
 describe('failed push diagnostics', () => {
+  it('identifies a missing workflow scope from the first push porcelain record, even when stderr is generic', () => {
+    const rejection = '[remote rejected] (refusing to allow an OAuth App to create or update workflow `.github/workflows/ci.yml` without `workflow` scope)';
+    const stderr = "error: failed to push some refs to 'https://github.com/example/project.git'";
+    const result = {
+      stdout: `To https://github.com/example/project.git\n!\t${target.sourceOid}:${target.destinationRef}\t${rejection}\nDone\n`,
+      stderr: [trace('HTTP/1.1 200 OK'), 'Writing objects: 100% (221/221), done.', stderr].join('\r\n'),
+      exitCode: 1,
+    };
+    const failed = pushResult(target, result);
+    expect(failed.status).toBe('rejected');
+    expect(failed.gitError).toEqual({ kind: 'workflow-permission', exitCode: 1, output: stderr });
+    expect(failed.refResults).toEqual([{ destinationRef: target.destinationRef, sourceOid: target.sourceOid, status: 'rejected', message: rejection }]);
+    expect(pushResult({ ...target, grouped: true }, result).gitError).toBeUndefined();
+  });
+
   it('preserves remote errors and porcelain rejections even when progress exceeds the diagnostic size limit', () => {
     const stderr = [
       trace('HTTP/1.1 401 Unauthorized'),
@@ -27,6 +42,7 @@ describe('failed push diagnostics', () => {
     expect(result.status).toBe('rejected');
     expect(result.message).toContain(rejection);
     expect(result.refResults?.[0].message).toBe(rejection);
+    expect(result.gitError?.kind).toBe('unknown');
     expect(result.gitError?.output).toContain('remote: error: Push declined by server policy\nerror: failed to push some refs');
     expect(result.gitError?.output).not.toMatch(/http\.c:|hidden-header|HTTP 401|objects:|compression|Total 221|Resolving deltas/);
   });
