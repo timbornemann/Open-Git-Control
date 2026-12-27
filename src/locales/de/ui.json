@@ -340,6 +340,8 @@
     "localSuggestions": "Lokale Vorschläge",
     "serverSuggestions": "Server-Vorschläge",
     "selectMerged": "Zusammengeführte auswählen",
+    "selectAll": "Alle auswählen",
+    "deselectAll": "Alle abwählen",
     "noDeletableSuggestions": "Keine löschbaren Vorschläge.",
     "otherLocalBranchesManualReview": "Weitere lokale Branches – manuell prüfen",
     "theseBranchesAreNotAutomaticSuggestionsYou": "Diese Branches sind keine automatischen Vorschläge. Du kannst sie einzeln auswählen; vor dem Löschen ist eine Zusatzbestätigung erforderlich.",

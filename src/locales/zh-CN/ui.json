@@ -344,6 +344,8 @@
     "localSuggestions": "本地建议",
     "serverSuggestions": "服务器建议",
     "selectMerged": "选择已合并分支",
+    "selectAll": "全选",
+    "deselectAll": "取消全选",
     "noDeletableSuggestions": "没有可删除的建议。",
     "otherLocalBranchesManualReview": "其他本地分支 – 手动审查",
     "theseBranchesAreNotAutomaticSuggestionsYou": "这些分支不是自动建议。您可以单独选择它们；删除需要额外确认。",

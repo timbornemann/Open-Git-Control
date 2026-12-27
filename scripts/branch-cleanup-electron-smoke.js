@@ -103,8 +103,8 @@ async function verifyBranchCleanup(window, profile, applicationPath, captureRead
   await git.run(repo, ['push', 'cleanup-smoke', 'main', 'main:refs/heads/master', `${manualOid}:refs/heads/experiment`]);
   const hosting = require(path.join(applicationPath, 'dist-electron/electron/hosting/BranchCleanupHosting.js'));
   const originalMetadata = hosting.cleanupHostingMetadata;
-  hosting.cleanupHostingMetadata = async (service, endpoint, signal) => {
-    if (path.resolve(endpoint.url) !== server) return originalMetadata(service, endpoint, signal);
+  hosting.cleanupHostingMetadata = async (service, endpoint, signal, includeMergedRequests) => {
+    if (path.resolve(endpoint.url) !== server) return originalMetadata(service, endpoint, signal, includeMergedRequests);
     const refs = await git.run(server, ['for-each-ref', '--format=%(refname:strip=2)%09%(objectname)', 'refs/heads/']);
     return {
       repository: { connectionId: 'smoke', repositoryId: 'fixture', fullPath: 'smoke/fixture' },
@@ -125,8 +125,14 @@ async function verifyBranchCleanup(window, profile, applicationPath, captureRead
     await open();
     await click('[data-cleanup-scope=server]');
     assert.ok(await run('!document.querySelector(".branch-cleanup-candidate input:checked")'));
-    await click('[data-cleanup-kind=server][data-cleanup-name=master] input');
-    await click('[data-cleanup-kind=server][data-cleanup-name=experiment] input');
+    const selectAll = '[data-cleanup-select-all=server]';
+    await click(selectAll);
+    await waitFor('document.querySelectorAll("[data-cleanup-kind=server] input:checked").length === 2');
+    assert.ok(await run('!document.querySelector("[data-cleanup-kind=server][data-cleanup-name=main] input").checked'));
+    await click(selectAll);
+    await waitFor('!document.querySelector(".branch-cleanup-candidate input:checked")');
+    await click(selectAll);
+    await waitFor('document.querySelectorAll("[data-cleanup-kind=server] input:checked").length === 2');
     await confirmTwo();
     assert.equal((await git.run(server, ['for-each-ref', '--format=%(refname)', 'refs/heads/'])).trim(), 'refs/heads/main');
     assert.equal((await git.run(repo, ['rev-parse', 'HEAD'])).trim(), head);

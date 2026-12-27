@@ -344,6 +344,8 @@
     "localSuggestions": "Sugerencias locales",
     "serverSuggestions": "Sugerencias del servidor",
     "selectMerged": "Seleccionar las fusionadas",
+    "selectAll": "Seleccionar todas",
+    "deselectAll": "Deseleccionar todas",
     "noDeletableSuggestions": "No hay sugerencias que se puedan eliminar.",
     "otherLocalBranchesManualReview": "Otras ramas locales: revisión manual",
     "theseBranchesAreNotAutomaticSuggestionsYou": "Estas ramas no son sugerencias automáticas. Puedes seleccionarlas individualmente. Para eliminarlas se necesita una confirmación adicional.",

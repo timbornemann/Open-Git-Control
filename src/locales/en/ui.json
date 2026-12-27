@@ -340,6 +340,8 @@
     "localSuggestions": "Local suggestions",
     "serverSuggestions": "Server suggestions",
     "selectMerged": "Select merged",
+    "selectAll": "Select all",
+    "deselectAll": "Deselect all",
     "noDeletableSuggestions": "No deletable suggestions.",
     "otherLocalBranchesManualReview": "Other local branches – manual review",
     "theseBranchesAreNotAutomaticSuggestionsYou": "These branches are not automatic suggestions. You can select them individually; deletion requires additional confirmation.",

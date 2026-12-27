@@ -40,7 +40,7 @@ describe('branch cleanup review dialog', () => {
     host.remove();
     vi.restoreAllMocks();
   });
-  const render = async (repoPath = 'C:/repo', language: 'de' | 'en' = 'en') => {
+  const render = async (repoPath = 'C:/repo', language: 'de' | 'en' | 'es' | 'zh-CN' = 'en') => {
     await act(async () =>
       root.render(
         createElement(I18nProvider, {
@@ -59,6 +59,7 @@ describe('branch cleanup review dialog', () => {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
   const button = (text: string) => Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find((item) => item.textContent === text)!;
+  const remoteSelection = () => host.querySelector<HTMLButtonElement>('[data-cleanup-select-all="server"]')!;
 
   it('starts inspection without deleting, preselects safe local branches and exposes blocked reasons', async () => {
     const execute = vi.spyOn(gitClient, 'executeBranchCleanup');
@@ -71,6 +72,85 @@ describe('branch cleanup review dialog', () => {
     expect(check('main').disabled).toBe(true);
     expect(host.textContent).toContain('Currently checked-out branch');
     expect(confirm().textContent).toBe('Delete 1 local branch and 0 server branches');
+  });
+
+  it.each([
+    ['de', 'Alle auswählen', 'Alle abwählen'],
+    ['en', 'Select all', 'Deselect all'],
+    ['es', 'Seleccionar todas', 'Deseleccionar todas'],
+    ['zh-CN', '全选', '取消全选'],
+  ] as const)('toggles all server suggestions without touching local or blocked branches (%s)', async (language, select, deselect) => {
+    const execute = vi.spyOn(gitClient, 'executeBranchCleanup');
+    const server = plan.candidates.find((candidate) => candidate.kind === 'server')!;
+    plan.candidates.push({ ...server, id: 'done-2', name: 'done-2' }, { ...server, id: 'locked', name: 'locked', blocks: [{ code: 'protected' }] });
+    await render('C:/repo', language);
+    const checked = () => Array.from(host.querySelectorAll('article:has(input:checked)'), (card) => card.getAttribute('data-cleanup-name'));
+    expect(remoteSelection().textContent).toBe(select);
+    act(() => remoteSelection().click());
+    expect(checked()).toEqual(['local-done', 'done-2', 'server-done']);
+    expect(remoteSelection().textContent).toBe(deselect);
+    act(() => remoteSelection().click());
+    expect(checked()).toEqual(['local-done']);
+    expect(execute).not.toHaveBeenCalled();
+    expect(gitClient.inspectBranchCleanup).toHaveBeenCalledOnce();
+  });
+
+  it('keeps merged-only selection and sends orphaned server suggestions through count confirmation', async () => {
+    const server = plan.candidates.find((candidate) => candidate.kind === 'server')!;
+    const stale = { ...server, id: 'stale', name: 'stale', classification: 'orphaned' as const, requiresForce: true };
+    plan.candidates.push(stale, { ...stale, id: 'recent', name: 'recent', classification: 'other', blocks: [{ code: 'not-candidate' }] });
+    const execute = vi.spyOn(gitClient, 'executeBranchCleanup').mockResolvedValue({ success: true, data: { outcomes: [], cancelled: false } });
+    await render();
+    act(() => host.querySelector<HTMLButtonElement>('[data-cleanup-select-merged="server"]')!.click());
+    expect(check('server-done').checked).toBe(true);
+    expect(check('stale').checked).toBe(false);
+    act(() => remoteSelection().click());
+    expect(check('stale').checked).toBe(true);
+    expect(check('recent').checked).toBe(false);
+    act(() => confirm().click());
+    expect(confirm().disabled).toBe(true);
+    expect(execute).not.toHaveBeenCalled();
+    enterCount('2');
+    await act(async () => confirm().click());
+    expect(execute.mock.calls[0][0]).toMatchObject({
+      selectedIds: ['server-done', 'stale'],
+      confirmation: { kind: 'server', candidateIds: ['server-done', 'stale'] },
+    });
+  });
+
+  it('selects all eligible manual remote branches in one action and preserves hard blocks', async () => {
+    const pending = deferred<IpcResult<BranchCleanupResult>>();
+    const execute = vi.spyOn(gitClient, 'executeBranchCleanup').mockReturnValue(pending.promise);
+    const server = plan.candidates.find((candidate) => candidate.kind === 'server')!;
+    const others = Array.from({ length: 99 }, (_, index) =>
+      cleanupCandidate('work-' + index, {
+        kind: 'server',
+        remoteName: 'origin',
+        selectedByDefault: false,
+        classification: 'other',
+        requiresForce: true,
+        blocks: [{ code: 'not-candidate' }],
+      }),
+    );
+    plan.candidates.push(...others, { ...server, id: 'default', name: 'default', blocks: [{ code: 'remote-default' }] });
+    await render();
+    act(() => button('Select remote branches manually').click());
+    act(() => remoteSelection().click());
+    expect(host.querySelectorAll('input:checked')).toHaveLength(100);
+    expect(check('default').disabled).toBe(true);
+    expect(check('default').checked).toBe(false);
+    act(() => remoteSelection().click());
+    expect(confirm().disabled).toBe(true);
+    act(() => remoteSelection().click());
+    act(() => confirm().click());
+    enterCount('99');
+    expect(confirm().disabled).toBe(true);
+    enterCount('100');
+    act(() => confirm().click());
+    const ids = [server.id, ...others.map((entry) => entry.id)];
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0]).toMatchObject({ selectedIds: ids, confirmation: { kind: 'server', candidateIds: ids } });
+    await act(async () => pending.resolve({ success: true, data: { outcomes: [], cancelled: false } }));
   });
 
   it('opens the linked worktree from a locked branch while keeping deletion disabled in both modes', async () => {

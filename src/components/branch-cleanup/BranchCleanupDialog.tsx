@@ -145,8 +145,7 @@ export function BranchCleanupDialog({ repoPath, onClose, onChanged, onOpenWorktr
                 inspection={inspection}
                 selected={selected}
                 disabled={Boolean(busy)}
-                onToggle={model.toggle}
-                onSelectMerged={model.selectMerged}
+                onSelect={model.select}
                 scope={scope}
                 onSelectScope={model.selectScope}
                 onOpenWorktree={onOpenWorktree}

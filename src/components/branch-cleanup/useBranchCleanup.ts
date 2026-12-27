@@ -89,30 +89,23 @@ export function useBranchCleanup(repoPath: string, onChanged: () => void) {
     setScope(kind);
     setSelected(kind ? new Set() : defaultSelection(inspection));
   };
-  const toggle = (id: string) => {
-    const candidate = inspection?.candidates.find((entry) => entry.id === id);
-    if (!scope && candidate?.requiresForce) {
-      setScope(candidate.kind);
-      setSelected(new Set([id]));
+  const select = (candidates: BranchCleanupCandidate[], checked: boolean) => {
+    // A group containing an unmerged suggestion needs the same separate review as a single checkbox.
+    const forced = !scope && checked && candidates.find((candidate) => candidate.requiresForce);
+    if (forced) {
+      setScope(forced.kind);
+      setSelected(new Set(candidates.map((candidate) => candidate.id)));
       return;
     }
     setSelected((previous) => {
       const next = new Set(previous);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      for (const { id } of candidates) {
+        if (checked) next.add(id);
+        else next.delete(id);
+      }
       return next;
     });
   };
-  const selectMerged = (kind: 'local' | 'server') =>
-    setSelected(
-      (previous) =>
-        new Set([
-          ...previous,
-          ...(inspection?.candidates
-            .filter((candidate) => candidate.kind === kind && candidate.classification === 'merged' && !candidate.blocks.length)
-            .map((candidate) => candidate.id) ?? []),
-        ]),
-    );
   const savePatterns = async () => {
     if (busy) return;
     const current = generation.current;
@@ -199,8 +192,7 @@ export function useBranchCleanup(repoPath: string, onChanged: () => void) {
     inspect,
     refresh,
     setTarget,
-    toggle,
-    selectMerged,
+    select,
     savePatterns,
     execute,
     cancel,

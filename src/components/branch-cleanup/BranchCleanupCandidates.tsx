@@ -1,4 +1,5 @@
 import { GitBranch, Lock, Server } from 'lucide-react';
+import { useMemo } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n';
 import type { BranchCleanupCandidate, BranchCleanupTarget } from '@/shared/ipc/branchCleanup';
@@ -8,22 +9,24 @@ import { normalizeRepoPathKey } from '@/utils/repoPath';
 
 type Props = {
   candidates: BranchCleanupCandidate[];
-  targets: BranchCleanupTarget[];
+  targets: ReadonlyMap<string, BranchCleanupTarget>;
   selected: Set<string>;
   disabled: boolean;
   extended?: boolean;
-  onToggle: (id: string) => void;
+  onSelect: (candidates: BranchCleanupCandidate[], checked: boolean) => void;
   repoPath: string;
   onOpenWorktree: (path: string) => void;
 };
-export function BranchCleanupCandidates({ candidates, targets, selected, disabled, extended = false, onToggle, repoPath, onOpenWorktree }: Props) {
+export function BranchCleanupCandidates({ candidates, targets, selected, disabled, extended = false, onSelect, repoPath, onOpenWorktree }: Props) {
   const { t, locale } = useI18n();
+  const dateFormat = useMemo(() => new Intl.DateTimeFormat(locale), [locale]);
   return (
     <div className="branch-cleanup-candidates">
       {[...candidates]
         .sort((a, b) => a.name.localeCompare(b.name))
         .map((candidate) => {
-          const target = targets.find((entry) => entry.id === candidate.targetId);
+          const target = candidate.targetId ? targets.get(candidate.targetId) : undefined;
+          const lastCommit = candidate.lastCommitAt === null ? null : new Date(candidate.lastCommitAt);
           const blocked = extended ? !canSelectForExtendedCleanup(candidate) : candidate.blocks.length > 0;
           const explanations = [
             ...new Map([...candidate.reasons, ...candidate.blocks].map((reason) => [`${reason.code}:${reason.detail ?? ''}`, reason])).values(),
@@ -40,7 +43,7 @@ export function BranchCleanupCandidates({ candidates, targets, selected, disable
                   type="checkbox"
                   checked={selected.has(candidate.id)}
                   disabled={disabled || blocked}
-                  onChange={() => onToggle(candidate.id)}
+                  onChange={(event) => onSelect([candidate], event.currentTarget.checked)}
                   aria-label={t('ui.branchCleanupCandidates.selectNameForDeletion', { name: candidate.name })}
                   aria-describedby={candidate.endpoint ? `branch-cleanup-endpoint-${candidate.id}` : undefined}
                 />
@@ -70,7 +73,7 @@ export function BranchCleanupCandidates({ candidates, targets, selected, disable
                 <div>
                   {t('ui.common.labelValue', {
                     label: t('ui.branchCleanupCandidates.lastCommit'),
-                    value: candidate.lastCommitAt === null ? t('utils.display.noValue') : new Date(candidate.lastCommitAt).toLocaleDateString(locale),
+                    value: lastCommit && Number.isFinite(lastCommit.getTime()) ? dateFormat.format(lastCommit) : t('utils.display.noValue'),
                   })}
                   {candidate.unmergedCommitCount !== null && candidate.unmergedCommitCount > 0 && (
                     <>
