@@ -27,6 +27,10 @@ const defaultServerUrls: Record<HostingProvider, string> = {
   'bitbucket-data-center': '',
 };
 
+function tokenHelp(provider: HostingProvider, t: CatalogTranslateFn) {
+  return provider === 'github' ? t('ui.hostingConnectionEditor.githubToken') : t('ui.hostingConnectionEditor.enterAPersonalAccessTokenFromThis');
+}
+
 function signInDialogState({
   browserMode,
   busy,
@@ -329,7 +333,7 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
         >
           {signInMethod === 'token' ? (
             <>
-              <p className="hosting-help">{t('ui.hostingConnectionEditor.enterAPersonalAccessTokenFromThis')}</p>
+              <p className="hosting-help">{tokenHelp(provider, t)}</p>
               <label>
                 {t('ui.hostingConnectionEditor.token')}
                 <TextField type="password" value={token} autoComplete="off" onChange={(event) => setToken(event.target.value)} />
@@ -389,6 +393,7 @@ export function HostingConnectionEditor({ connection, onClose }: { connection: H
               values={{ username: <strong>{cliPreview.username}</strong>, host: cliPreview.host }}
             />
           </p>
+          <p className="hosting-help">{t('ui.hostingConnectionEditor.cliWorkflowScope')}</p>
           <Button
             disabled={task.busy}
             onClick={() =>

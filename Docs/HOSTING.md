@@ -20,6 +20,18 @@ Grant only the features you intend to use. Repository reading, writing, change r
 
 For HTTPS transfers, a temporary Git credential helper asks a Main-process broker for credentials bound to the selected account and endpoint. Credentials are neither written into remote URLs nor passed as Git command arguments. SSH URLs and existing system credentials remain usable. Configure SSH aliases by manually binding the actual remote URL to a repository web URL in **Remote configuration**.
 
+### Push GitHub Actions workflows
+
+GitHub checks workflow permissions when you push a change to `.github/workflows`. Creating an empty repository can succeed even if the first push with a workflow would be rejected. New device and GitHub CLI sign-ins request the [`workflow` scope](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps). Existing credentials keep their permissions.
+
+If GitHub rejects the push, edit the account linked to the push URL.
+
+- **Browser (OAuth)** — Sign in again and approve workflow access.
+- **GitHub CLI** — Check the active account with `gh auth status --hostname github.com`. If it lacks `workflow`, run `gh auth refresh --hostname github.com --scopes workflow` for that account. For GitHub Enterprise, substitute your host. In Open-Git-Control, select **Browser (OAuth) → GitHub CLI**, verify the account and select **Connect this account** to import the updated credentials.
+- **Personal access token** — Use a classic token with `repo` and `workflow`, or grant a fine-grained token write access to **Contents** and **Workflows** for the selected repository.
+
+Start a new push after reconnecting. You can keep the existing repository and commits.
+
 ## Browse repositories
 
 The **Repositories** catalog uses compact rows with provider/account identity, visibility, branch and matching local clones. Search and filter by provider or account, pin repositories, and load additional catalog pages. **New repository** and **Open repository by URL** open account-specific dialogs.

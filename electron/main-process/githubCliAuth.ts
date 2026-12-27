@@ -1,3 +1,4 @@
+import { GITHUB_SIGN_IN_SCOPES } from '../../src/shared/githubScopes';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { nativeMessage } from './nativeMessage';
 import { toolExecutable, toolEnvironment } from '../system-tools/toolRuntime';
@@ -89,7 +90,7 @@ export async function runGithubCliOneClickLogin(githubHost?: string | null, sign
 
   try {
     await runGhCommand(
-      ['auth', 'login', '--hostname', host, '--web', '--git-protocol', 'https', '--scopes', 'repo,read:user'],
+      ['auth', 'login', '--hostname', host, '--web', '--git-protocol', 'https', '--scopes', GITHUB_SIGN_IN_SCOPES.join(',')],
       GITHUB_CLI_LOGIN_TIMEOUT_MS,
       signal,
     );

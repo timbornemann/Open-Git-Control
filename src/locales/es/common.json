@@ -338,7 +338,7 @@
             "click_generate_new_token_25b2c904": "Pulsa «Generate new token».",
             "field_note_enter_e_g_open_git_control_7cf254aa": "En «Note», escribe un nombre, por ejemplo, «Open-Git-Control».",
             "field_expiration_choose_e_g_90_days_c4991e97": "En «Expiration», elige un plazo, por ejemplo, 90 días.",
-            "set_checkboxes_repo_and_read_user_6b8bdd9c": "Marca «repo» y «read:user».",
+            "set_checkboxes_repo_and_read_user_6b8bdd9c": "Selecciona «repo» y «read:user». Para enviar cambios en los flujos de trabajo de GitHub Actions, selecciona también «workflow».",
             "click_generate_token_and_copy_token_immediately_53e3a386": "Pulsa «Generate token» y copia el token en cuanto aparezca.",
             "back_in_app_paste_token_into_pat_field_and_click_connect_18f2d008": "Vuelve a la aplicación, pega el token en el campo PAT y pulsa «Conectar con token».",
             "method_2_oauth_device_flow_step_by_step_b8683b32": "Método 2: autorización de dispositivo con OAuth, paso a paso",

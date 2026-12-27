@@ -338,7 +338,7 @@
             "click_generate_new_token_25b2c904": "Auf \"Generate new token\" klicken.",
             "field_note_enter_e_g_open_git_control_7cf254aa": "Feld \"Note\": z.B. \"Open-Git-Control\" eintragen.",
             "field_expiration_choose_e_g_90_days_c4991e97": "Feld \"Expiration\": z.B. 90 Tage wählen.",
-            "set_checkboxes_repo_and_read_user_6b8bdd9c": "Checkboxen setzen: \"repo\" und \"read:user\".",
+            "set_checkboxes_repo_and_read_user_6b8bdd9c": "Wähle „repo“ und „read:user“. Für Änderungen an GitHub Actions-Workflows brauchst du zusätzlich „workflow“.",
             "click_generate_token_and_copy_token_immediately_53e3a386": "Unten auf \"Generate token\" klicken und den Token sofort kopieren.",
             "back_in_app_paste_token_into_pat_field_and_click_connect_18f2d008": "Zur App zurück: Token ins PAT-Feld einfüllen und \"Mit Token verbinden\" klicken.",
             "method_2_oauth_device_flow_step_by_step_b8683b32": "Methode 2: OAuth Device Flow - Schritt für Schritt",

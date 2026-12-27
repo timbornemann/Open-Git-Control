@@ -338,7 +338,7 @@
             "click_generate_new_token_25b2c904": "Click \"Generate new token\".",
             "field_note_enter_e_g_open_git_control_7cf254aa": "Field \"Note\": enter e.g. \"Open-Git-Control\".",
             "field_expiration_choose_e_g_90_days_c4991e97": "Field \"Expiration\": choose e.g. 90 days.",
-            "set_checkboxes_repo_and_read_user_6b8bdd9c": "Set checkboxes: \"repo\" and \"read:user\".",
+            "set_checkboxes_repo_and_read_user_6b8bdd9c": "Select “repo” and “read:user”. To push changes to GitHub Actions workflows, also select “workflow”.",
             "click_generate_token_and_copy_token_immediately_53e3a386": "Click \"Generate token\" and copy token immediately.",
             "back_in_app_paste_token_into_pat_field_and_click_connect_18f2d008": "Back in app: paste token into PAT field and click \"Connect with token\".",
             "method_2_oauth_device_flow_step_by_step_b8683b32": "Method 2: OAuth Device Flow - step by step",

@@ -1,3 +1,4 @@
+import { GITHUB_SIGN_IN_SCOPES } from '../../src/shared/githubScopes';
 import { NativeMessageError } from '../../src/shared/nativeTranslation';
 import { nativeMessage } from '../main-process/nativeMessage';
 import {
@@ -177,7 +178,7 @@ export class GitHubAuthService {
 
     const params = new URLSearchParams();
     params.set('client_id', clientId);
-    params.set('scope', 'repo read:user');
+    params.set('scope', GITHUB_SIGN_IN_SCOPES.join(' '));
 
     const response = await this.runWithTimeout(
       (signal) =>

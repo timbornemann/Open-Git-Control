@@ -995,6 +995,7 @@
   },
   "hostingBrowserLoginFields": {
     "useTheCredentialsOfAnOauthApplication": "Usa las credenciales de una aplicación OAuth registrada en tu servidor. Introduce los tokens de acceso personal en el inicio de sesión con token.",
+    "githubDeviceLogin": "Introduce el ID de cliente de una aplicación OAuth de GitHub con el flujo de dispositivo activado. Al iniciar sesión se solicita el permiso «workflow» para enviar cambios en los flujos de trabajo de GitHub Actions.",
     "clientSecretForConfidentialApplications": "Secreto de cliente (para aplicaciones confidenciales)",
     "leaveBlankToKeep": "Deja el campo vacío para conservar el valor guardado",
     "ifConfidentialClientIsEnabledInForgejo": "Si has activado «Confidential client» en Forgejo, introduce también el secreto de cliente de esa aplicación. Si usas un cliente público, deja el campo vacío. En ambos casos se utiliza PKCE.",
@@ -1146,12 +1147,14 @@
     "tokenSignIn": "Inicio de sesión con token",
     "browserSignIn": "Inicio de sesión en el navegador",
     "enterAPersonalAccessTokenFromThis": "Introduce un token de acceso personal de este servidor. Este método no requiere las credenciales de una aplicación OAuth.",
+    "githubToken": "Introduce un token de acceso personal de GitHub. Para cambiar flujos de trabajo, un token clásico necesita el permiso «workflow» y uno de permisos específicos necesita acceso de escritura a «Contents» y «Workflows».",
     "usernameOptionalForGitCli": "Nombre de usuario (opcional, para Git/CLI)",
     "atlassianEmailOptional": "Correo electrónico de Atlassian (opcional)",
     "enterThisCodeInTheBrowser": "Introduce este código en el navegador:",
     "signInPageAddress": "Dirección de la página de inicio de sesión",
     "useThisGitHubCliAccount": "Usar esta cuenta de GitHub CLI:",
     "connectThisAccount": "Conectar esta cuenta",
+    "cliWorkflowScope": "Si a la cuenta de GitHub CLI le falta el permiso «workflow», ejecuta «gh auth refresh --scopes workflow» para esa cuenta y vuelve a conectarla.",
     "preparingConnection": "Preparando la conexión…",
     "apiUrl": "URL de la API",
     "cliAccountPreview": "Usar esta cuenta de GitHub CLI: {username} · {host}"

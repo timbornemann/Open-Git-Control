@@ -89,6 +89,7 @@ describe('GitHub CLI account preview', () => {
     await render();
     await openCli();
     expect(document.body.textContent).toContain('Use this GitHub CLI account:');
+    expect(document.body.textContent).toContain('gh auth refresh');
     expect(document.body.textContent).toContain(identity.username);
     expect(document.body.textContent).toContain(identity.host);
     expect(mocks.request).toHaveBeenCalledWith('inspectCliLogin', { connectionId: account.id });
@@ -107,6 +108,7 @@ describe('GitHub CLI account preview', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     await click(button('Add connection'));
     expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Add connection');
+    expect(document.body.textContent).toContain('“Contents” and “Workflows”');
     expect(document.querySelector<HTMLInputElement>('input[type="password"]')?.value).toBe('');
     await click(button('Cancel'));
     expect(document.querySelector('[role="dialog"]')).toBeNull();
@@ -119,6 +121,7 @@ describe('GitHub CLI account preview', () => {
     await render();
     await click(button('Edit'));
     if (!previous) await click(button('Browser (OAuth)'));
+    expect(document.body.textContent).toContain('“workflow” scope');
     enterClientId('new-client');
     await click(button('Sign in in browser'));
     expect(mocks.request).toHaveBeenNthCalledWith(

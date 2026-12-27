@@ -35,7 +35,9 @@ export function HostingBrowserLoginFields({
   const { t } = useI18n();
   return (
     <>
-      <p className="hosting-help">{t('ui.hostingBrowserLoginFields.useTheCredentialsOfAnOauthApplication')}</p>
+      <p className="hosting-help">
+        {provider === 'github' ? t('ui.hostingBrowserLoginFields.githubDeviceLogin') : t('ui.hostingBrowserLoginFields.useTheCredentialsOfAnOauthApplication')}
+      </p>
       <label>
         {t('ui.hostingBrowserLoginFields.oauthClientIdConsumerKey')}
         <TextField ref={clientIdRef} value={clientId} onChange={(event) => setClientId(event.target.value)} autoComplete="off" />

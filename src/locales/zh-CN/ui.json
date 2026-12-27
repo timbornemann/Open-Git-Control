@@ -995,6 +995,7 @@
   },
   "hostingBrowserLoginFields": {
     "useTheCredentialsOfAnOauthApplication": "使用在您的服务器上注册的 OAuth 应用凭据。个人访问令牌应属于令牌登录。",
+    "githubDeviceLogin": "输入已启用设备流的 GitHub OAuth 应用的客户端 ID。登录时会请求“workflow”权限，以便推送对 GitHub Actions 工作流的更改。",
     "clientSecretForConfidentialApplications": "客户端密钥（用于机密应用）",
     "leaveBlankToKeep": "留空以保留",
     "ifConfidentialClientIsEnabledInForgejo": "如果在 Forgejo 中启用了“机密客户端”，也请输入该应用的客户端密钥。对于公共客户端，请留空。两种情况下均启用 PKCE。",
@@ -1146,12 +1147,14 @@
     "tokenSignIn": "使用令牌登录",
     "browserSignIn": "浏览器登录",
     "enterAPersonalAccessTokenFromThis": "输入此服务器的个人访问令牌。此方法不需要 OAuth 应用凭据。",
+    "githubToken": "输入 GitHub 个人访问令牌。如需修改工作流，经典令牌需要“workflow”权限，细粒度令牌需要对“Contents”和“Workflows”的写入权限。",
     "usernameOptionalForGitCli": "用户名（可选，用于 Git/CLI）",
     "atlassianEmailOptional": "Atlassian 邮箱（可选）",
     "enterThisCodeInTheBrowser": "在浏览器中输入此代码：",
     "signInPageAddress": "登录页面地址",
     "useThisGitHubCliAccount": "使用此 GitHub CLI 账户：",
     "connectThisAccount": "连接此账户",
+    "cliWorkflowScope": "如果此 GitHub CLI 账户缺少“workflow”权限，请先为该账户运行“gh auth refresh --scopes workflow”，然后重新连接账户。",
     "preparingConnection": "正在准备连接 …",
     "apiUrl": "API URL",
     "cliAccountPreview": "使用此 GitHub CLI 账户：{username} · {host}"

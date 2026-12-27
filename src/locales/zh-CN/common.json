@@ -338,7 +338,7 @@
             "click_generate_new_token_25b2c904": "点击“生成新令牌”。",
             "field_note_enter_e_g_open_git_control_7cf254aa": "在“备注”字段中输入名称，例如“Open-Git-Control”。",
             "field_expiration_choose_e_g_90_days_c4991e97": "字段“过期时间”：选择例如 90 天。",
-            "set_checkboxes_repo_and_read_user_6b8bdd9c": "勾选复选框：“repo” 和 “read:user”。",
+            "set_checkboxes_repo_and_read_user_6b8bdd9c": "勾选“repo”和“read:user”。如需推送对 GitHub Actions 工作流的更改，还要勾选“workflow”。",
             "click_generate_token_and_copy_token_immediately_53e3a386": "点击“生成令牌”并立即复制令牌。",
             "back_in_app_paste_token_into_pat_field_and_click_connect_18f2d008": "返回应用：将令牌粘贴到 PAT 字段并点击“使用令牌连接”。",
             "method_2_oauth_device_flow_step_by_step_b8683b32": "方法 2：OAuth 设备流 - 分步指南",

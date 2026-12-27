@@ -991,6 +991,7 @@
   },
   "hostingBrowserLoginFields": {
     "useTheCredentialsOfAnOauthApplication": "Use the credentials of an OAuth application registered on your server. Personal access tokens belong in token sign-in.",
+    "githubDeviceLogin": "Enter the client ID of a GitHub OAuth app with device flow enabled. Sign-in requests the “workflow” scope so you can push changes to GitHub Actions workflows.",
     "clientSecretForConfidentialApplications": "Client Secret (for confidential applications)",
     "leaveBlankToKeep": "Leave blank to keep",
     "ifConfidentialClientIsEnabledInForgejo": "If “Confidential client” is enabled in Forgejo, also enter that application’s Client Secret. Leave it empty for a public client. PKCE is enabled in both cases.",
@@ -1142,12 +1143,14 @@
     "tokenSignIn": "Token sign-in",
     "browserSignIn": "Browser sign-in",
     "enterAPersonalAccessTokenFromThis": "Enter a personal access token from this server. OAuth application credentials are not needed for this method.",
+    "githubToken": "Enter a GitHub personal access token. To change workflows, a classic token needs the “workflow” scope and a fine-grained token needs write access to “Contents” and “Workflows”.",
     "usernameOptionalForGitCli": "Username (optional, for Git/CLI)",
     "atlassianEmailOptional": "Atlassian email (optional)",
     "enterThisCodeInTheBrowser": "Enter this code in the browser:",
     "signInPageAddress": "Sign-in page address",
     "useThisGitHubCliAccount": "Use this GitHub CLI account:",
     "connectThisAccount": "Connect this account",
+    "cliWorkflowScope": "If the GitHub CLI account lacks the “workflow” scope, run “gh auth refresh --scopes workflow” for this account, then reconnect it.",
     "preparingConnection": "Preparing connection …",
     "apiUrl": "API URL",
     "cliAccountPreview": "Use this GitHub CLI account: {username} · {host}"

@@ -5,6 +5,10 @@ import type { GithubAuthHelpMethod } from '@/app/state/contracts';
 import { Button, Toolbar } from '@/components/ui';
 import { appClient } from '@/services/appClient';
 import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
+import { GITHUB_SIGN_IN_SCOPES } from '@/shared/githubScopes';
+
+const scopes = GITHUB_SIGN_IN_SCOPES.join(',');
+const tokenUrl = `https://github.com/settings/tokens/new?scopes=${scopes}&description=Open-Git-Control`;
 
 type CopyableValueRowProps = {
   label: string;
@@ -58,15 +62,15 @@ export const GithubAuthGuide: React.FC<GithubAuthGuideProps> = ({ method, onClos
       values: [
         {
           label: t('generated.components.layout.main.githubauthguide.pat_url_0653be9b'),
-          value: 'https://github.com/settings/tokens/new?scopes=repo,user&description=Open-Git-Control',
+          value: tokenUrl,
         },
         { label: t('generated.components.layout.main.githubauthguide.note_ea35c916'), value: 'Open-Git-Control' },
-        { label: t('generated.components.layout.main.githubauthguide.scopes_6897f833'), value: 'repo,read:user' },
+        { label: t('generated.components.layout.main.githubauthguide.scopes_6897f833'), value: scopes },
       ],
       links: [
         {
           label: t('generated.components.layout.main.githubauthguide.open_token_page_3cd9a682'),
-          url: 'https://github.com/settings/tokens/new?scopes=repo,user&description=Open-Git-Control',
+          url: tokenUrl,
         },
         {
           label: t('generated.components.layout.main.githubauthguide.view_all_tokens_d00176d0'),
@@ -120,10 +124,10 @@ export const GithubAuthGuide: React.FC<GithubAuthGuideProps> = ({ method, onClos
       title: t('generated.components.layout.main.githubauthguide.method_3_one_click_login_step_by_step_6d5e5618'),
       values: [
         { label: t('generated.components.layout.main.githubauthguide.cli_url_385ee071'), value: 'https://cli.github.com/' },
-        { label: t('generated.components.layout.main.githubauthguide.scopes_6897f833'), value: 'repo,read:user' },
+        { label: t('generated.components.layout.main.githubauthguide.scopes_6897f833'), value: scopes },
         {
           label: t('generated.components.layout.main.githubauthguide.gh_command_d7dfde28'),
-          value: 'gh auth login --hostname github.com --web --git-protocol https --scopes repo,read:user',
+          value: `gh auth login --hostname github.com --web --git-protocol https --scopes ${scopes}`,
         },
       ],
       links: [

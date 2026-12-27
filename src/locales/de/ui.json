@@ -991,6 +991,7 @@
   },
   "hostingBrowserLoginFields": {
     "useTheCredentialsOfAnOauthApplication": "Verwende die Zugangsdaten einer OAuth-Anwendung auf deinem Server. Ein persönlicher Zugriffstoken gehört zur Token-Anmeldung.",
+    "githubDeviceLogin": "Gib die Client-ID einer GitHub OAuth-App mit aktiviertem Gerätefluss ein. Die Anmeldung fordert „workflow“ an, damit du Änderungen an GitHub Actions-Workflows pushen kannst.",
     "clientSecretForConfidentialApplications": "Client Secret (für vertrauliche Anwendungen)",
     "leaveBlankToKeep": "Leer lassen zum Beibehalten",
     "ifConfidentialClientIsEnabledInForgejo": "Ist in Forgejo „Vertraulicher Client“ aktiviert, gib auch das Client Secret dieser Anwendung ein. Bei einem öffentlichen Client bleibt das Feld leer. PKCE ist in beiden Fällen aktiv.",
@@ -1142,12 +1143,14 @@
     "tokenSignIn": "Token-Anmeldung",
     "browserSignIn": "Browser-Anmeldung",
     "enterAPersonalAccessTokenFromThis": "Füge einen persönlichen Zugriffstoken dieses Servers ein. OAuth-Zugangsdaten werden für diesen Weg nicht benötigt.",
+    "githubToken": "Gib einen persönlichen Zugriffstoken von GitHub ein. Für Änderungen an Workflows braucht ein klassischer Token „workflow“, ein fein abgestufter Token Schreibzugriff auf „Contents“ und „Workflows“.",
     "usernameOptionalForGitCli": "Benutzername (optional, für Git/CLI)",
     "atlassianEmailOptional": "Atlassian-E-Mail (optional)",
     "enterThisCodeInTheBrowser": "Code im Browser eingeben:",
     "signInPageAddress": "Adresse der Anmeldeseite",
     "useThisGitHubCliAccount": "GitHub-CLI-Konto übernehmen:",
     "connectThisAccount": "Dieses Konto verbinden",
+    "cliWorkflowScope": "Fehlt der GitHub CLI die Berechtigung „workflow“? Führe für dieses Konto zuerst „gh auth refresh --scopes workflow“ aus und verbinde es danach erneut.",
     "preparingConnection": "Verbindung wird vorbereitet …",
     "apiUrl": "API-URL",
     "cliAccountPreview": "GitHub-CLI-Konto übernehmen: {username} · {host}"
