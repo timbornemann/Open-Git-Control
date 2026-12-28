@@ -3,8 +3,10 @@ import { DEFAULT_LANGUAGE, type AppLanguage } from '../../src/shared/languages';
 import type { AppUpdater } from 'electron-updater';
 import source from '../../src/shared/updateSource.json';
 
-const VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+export const VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const RELEASES_PATH = `/${source.owner}/${source.repo}/releases`;
+export const RELEASE_PAGE_SIZE = 30;
+export const releasePageUrl = (page: number) => `https://api.github.com/repos${RELEASES_PATH}?per_page=${RELEASE_PAGE_SIZE}&page=${page}`;
 const CDN_HOSTS = new Set(['release-assets.githubusercontent.com', 'objects.githubusercontent.com', 'github-releases.githubusercontent.com']);
 const CDN_PATH = new RegExp(
   `^/github-production-release-asset(?:-2e65be)?/${source.repositoryId}/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$`,
@@ -55,6 +57,10 @@ export function isAllowedUpdaterRequest(value: string, method = 'GET'): boolean 
     return false;
   }
   if (url.protocol !== 'https:' || url.username || url.password || url.port || url.hash) return false;
+  if (url.hostname === 'api.github.com') {
+    const page = Number(url.searchParams.get('page'));
+    return method === 'GET' && Number.isSafeInteger(page) && page > 0 && url.href === releasePageUrl(page);
+  }
   if (CDN_HOSTS.has(url.hostname)) return CDN_PATH.test(url.pathname);
   if (url.hostname !== 'github.com' || url.search) return false;
   if (url.pathname === `${RELEASES_PATH}.atom` || url.pathname === `${RELEASES_PATH}/latest`) return true;
@@ -75,6 +81,7 @@ export function configureOfficialUpdaterSource(updater: AppUpdater): void {
   updater.setFeedURL({ provider: 'github', owner: source.owner, repo: source.repo, private: false });
   updater.allowDowngrade = false;
   updater.allowPrerelease = false;
+  updater.fullChangelog = true;
   updater.disableWebInstaller = true;
   // The updater owns this partition. Check every request, including the new
   // requests its HTTP executor creates when following server redirects.

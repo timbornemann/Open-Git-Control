@@ -1,0 +1,41 @@
+.release-notes-plain {
+  white-space: pre-wrap;
+}
+
+.update-release-section {
+  overflow-wrap: anywhere;
+}
+
+.update-release-section + .update-release-section {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-color);
+}
+
+.update-release-section > summary {
+  position: sticky;
+  top: 0;
+  padding: 5px 0;
+  background: var(--bg-panel);
+  color: var(--text-accent);
+  cursor: pointer;
+}
+
+.update-promotion-notes__content .update-release-section > summary {
+  top: -12px;
+  background: var(--bg-dark);
+}
+
+.update-release-section > summary > h5 {
+  display: inline;
+  margin: 0;
+  color: var(--text-accent);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.update-promotion-notes__content .update-release-section > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}

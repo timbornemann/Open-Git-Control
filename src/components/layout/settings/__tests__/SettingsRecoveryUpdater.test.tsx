@@ -3,11 +3,12 @@ import { act, createElement, type ComponentProps } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '@/i18n';
-import { SettingsUpdatesSection } from '../SettingsSystemSections';
+import type { UpdateReleaseDto } from '@/types/appDtos';
+import { SettingsReleaseNotesCard, SettingsUpdatesSection } from '../SettingsSystemSections';
 const api = vi.hoisted(() => ({ openRecoveryUpdater: vi.fn(), normalUpdate: vi.fn() }));
 vi.mock('@/services/appClient', () => ({ appClient: api }));
 
-describe('recovery entry in App & diagnostics', () => {
+describe('updates and recovery in App & diagnostics', () => {
   let root: Root, host: HTMLDivElement;
   beforeEach(() => {
     vi.clearAllMocks();
@@ -20,25 +21,47 @@ describe('recovery entry in App & diagnostics', () => {
     act(() => root.unmount());
     host.remove();
   });
-  const render = async () => {
+  const render = async (variant: 'main' | 'sidebar' = 'main', releaseHistory?: UpdateReleaseDto[]) => {
     const props = {
       settings: { autoUpdateEnabled: false },
       onUpdateSettings: vi.fn(),
-      variant: 'main',
+      variant,
       locale: 'en-US',
       ai: {
         installedVersion: '3.0.5',
         updaterStatusLabel: 'Ready',
         updaterSupported: true,
-        updaterStatus: { state: 'downloaded', recoveryActive: true },
+        updaterStatus: { state: 'downloaded', recoveryActive: true, releaseNotes: null, releaseHistory },
         oneClickUpdateDisabled: false,
         oneClickUpdateLabel: 'Install update',
         handleRunOneClickUpdate: api.normalUpdate,
       },
     } as unknown as ComponentProps<typeof SettingsUpdatesSection>;
-    await act(async () => root.render(createElement(I18nProvider, { language: 'en' }, createElement(SettingsUpdatesSection, props))));
+    await act(async () =>
+      root.render(
+        createElement(
+          I18nProvider,
+          { language: 'en' },
+          createElement(SettingsUpdatesSection, props),
+          variant === 'main' && createElement(SettingsReleaseNotesCard, { status: props.ai.updaterStatus }),
+        ),
+      ),
+    );
   };
   const button = () => [...host.querySelectorAll('button')].find((b) => b.textContent === 'Open recovery updater')!;
+  it.each(['main', 'sidebar'] as const)('shows intermediate release notes in the %s settings when the latest version has no text', async (variant) => {
+    await render(variant, [
+      { version: '3.2.0', notes: null },
+      { version: '3.1.0', notes: 'Previous release' },
+    ]);
+    const panels = host.querySelectorAll('.settings-release-notes, .ssc-release-notes');
+    expect(panels).toHaveLength(1);
+    expect(Array.from(panels[0].querySelectorAll('details[open] > summary > h5'), (heading) => heading.textContent)).toEqual([
+      'Version 3.2.0',
+      'Version 3.1.0',
+    ]);
+    expect(panels[0].textContent).toContain('Previous release');
+  });
   it('keeps normal installation blocked during recovery and waits for the independent helper to start', async () => {
     let finish!: (value: { success: boolean }) => void;
     api.openRecoveryUpdater.mockReturnValue(

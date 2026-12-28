@@ -760,7 +760,7 @@ Branch/PR associations and workflow history are portable optional `references` i
   - automatic update downloads
   - saved user notices, including acknowledged pages
   - one-click update
-  - release notes
+  - collapsible release notes for the available update and all skipped stable versions, newest first
   - copyable, redacted diagnostics report
   - job center
 - Run settings:

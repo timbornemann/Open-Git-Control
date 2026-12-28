@@ -6,9 +6,10 @@ const { autoUpdaterMock, getAllWindowsMock, getVersionMock } = vi.hoisted(() => 
     autoInstallOnAppQuit: true,
     allowDowngrade: true,
     allowPrerelease: true,
+    fullChangelog: false,
     disableWebInstaller: false,
     setFeedURL: vi.fn(),
-    netSession: { webRequest: { onBeforeRequest: vi.fn() } },
+    netSession: { webRequest: { onBeforeRequest: vi.fn() }, fetch: vi.fn() },
     checkForUpdates: vi.fn(),
     downloadUpdate: vi.fn(),
     on: vi.fn(),
@@ -69,6 +70,8 @@ describe('UpdaterManager', () => {
     autoUpdaterMock.quitAndInstall.mockReset();
     autoUpdaterMock.setFeedURL.mockReset();
     autoUpdaterMock.netSession.webRequest.onBeforeRequest.mockReset();
+    autoUpdaterMock.netSession.fetch.mockReset().mockResolvedValue(new Response(null, { status: 403 }));
+    autoUpdaterMock.fullChangelog = false;
   });
 
   afterEach(() => {
@@ -103,6 +106,7 @@ describe('UpdaterManager', () => {
     finish();
     await Promise.resolve();
     expect(autoUpdaterMock.downloadUpdate).not.toHaveBeenCalled();
+    expect(autoUpdaterMock.netSession.fetch).not.toHaveBeenCalled();
     expect(manager.getStatus().state).toBe('update-available');
     manager.dispose();
   });
@@ -317,11 +321,94 @@ describe('UpdaterManager', () => {
     expect(autoUpdaterMock.setFeedURL).toHaveBeenCalledExactlyOnceWith({ provider: 'github', owner: 'timbornemann', repo: 'Open-Git-Control', private: false });
     expect(autoUpdaterMock.allowDowngrade).toBe(false);
     expect(autoUpdaterMock.allowPrerelease).toBe(false);
+    expect(autoUpdaterMock.fullChangelog).toBe(true);
     expect(autoUpdaterMock.disableWebInstaller).toBe(true);
     const listener = autoUpdaterMock.netSession.webRequest.onBeforeRequest.mock.calls[0][1];
     const callback = vi.fn();
     listener({ url: 'https://evil.example/installer.exe', method: 'GET' }, callback);
     expect(callback).toHaveBeenCalledExactlyOnceWith({ cancel: true });
+    manager.dispose();
+  });
+
+  it('keeps the full history through download completion and fills older releases without delaying the download', async () => {
+    let resolve!: (response: Response) => void;
+    autoUpdaterMock.netSession.fetch.mockReturnValue(
+      new Promise<Response>((done) => {
+        resolve = done;
+      }),
+    );
+    autoUpdaterMock.checkForUpdates.mockResolvedValue(undefined);
+    autoUpdaterMock.downloadUpdate.mockResolvedValue([]);
+    const manager = new UpdaterManager(false);
+    manager.configureAutoUpdates(true);
+    const event = (name: string) => autoUpdaterMock.on.mock.calls.find(([key]) => key === name)![1];
+    event('update-available')({
+      ...updateInfo(),
+      releaseNotes: [
+        { version: '2.0.0', note: 'New release' },
+        { version: '1.1.0', note: 'Previous release' },
+      ],
+    });
+    expect(autoUpdaterMock.downloadUpdate).toHaveBeenCalledOnce();
+    expect(manager.getStatus().state).toBe('downloading');
+    event('update-downloaded')(updateInfo());
+    expect(manager.getStatus().releaseHistory).toHaveLength(2);
+    resolve(Response.json([{ tag_name: 'v1.0.1', body_html: '<p>Patch</p>', draft: false, prerelease: false }]));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(manager.getStatus()).toMatchObject({
+      state: 'downloaded',
+      releaseNotes: 'New release',
+      releaseHistory: [
+        { version: '2.0.0', notes: 'New release' },
+        { version: '1.1.0', notes: 'Previous release' },
+        { version: '1.0.1', notes: '<p>Patch</p>' },
+      ],
+    });
+    event('update-downloaded')({ ...updateInfo(), releaseNotes: null });
+    expect(manager.getStatus().releaseHistory).toHaveLength(3);
+    expect(autoUpdaterMock.netSession.fetch).toHaveBeenCalledOnce();
+    manager.dispose();
+  });
+
+  it('retains the available version and previously loaded notes across a failed recheck and a rate-limited retry', async () => {
+    autoUpdaterMock.netSession.fetch.mockResolvedValueOnce(Response.json([{ tag_name: 'v1.0.1', body: 'Older release', draft: false, prerelease: false }]));
+    autoUpdaterMock.checkForUpdates.mockResolvedValue(undefined);
+    const manager = new UpdaterManager(false);
+    manager.configureAutoUpdates(false);
+    const available = autoUpdaterMock.on.mock.calls.find(([key]) => key === 'update-available')![1];
+    available(updateInfo());
+    await vi.advanceTimersByTimeAsync(0);
+    const { releaseHistory } = manager.getStatus();
+    expect(releaseHistory).toHaveLength(2);
+    autoUpdaterMock.checkForUpdates.mockRejectedValueOnce(new Error('Offline'));
+    await manager.checkForAppUpdates();
+    expect(manager.getStatus()).toMatchObject({ state: 'error', availableVersion: '2.0.0', releaseHistory });
+    await manager.checkForAppUpdates();
+    available(updateInfo());
+    await vi.advanceTimersByTimeAsync(0);
+    expect(manager.getStatus()).toMatchObject({ state: 'update-available', releaseHistory, error: null });
+    manager.dispose();
+  });
+
+  it('drops a late supplement after a new check reports no update', async () => {
+    let resolve!: (response: Response) => void;
+    autoUpdaterMock.netSession.fetch.mockReturnValue(
+      new Promise<Response>((done) => {
+        resolve = done;
+      }),
+    );
+    autoUpdaterMock.checkForUpdates.mockResolvedValue(undefined);
+    const manager = new UpdaterManager(false);
+    manager.configureAutoUpdates(false);
+    const event = (name: string) => autoUpdaterMock.on.mock.calls.find(([key]) => key === name)![1];
+    event('update-available')(updateInfo());
+    const signal = autoUpdaterMock.netSession.fetch.mock.calls[0][1].signal;
+    await manager.checkForAppUpdates();
+    event('update-not-available')();
+    expect(signal.aborted).toBe(true);
+    resolve(Response.json([{ tag_name: 'v1.0.1', body: 'Old release', draft: false, prerelease: false }]));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(manager.getStatus()).toMatchObject({ state: 'no-update', availableVersion: null, releaseNotes: null, releaseHistory: [] });
     manager.dispose();
   });
 
@@ -335,6 +422,7 @@ describe('UpdaterManager', () => {
     updateAvailable?.(info);
     expect(manager.getStatus()).toMatchObject({ state: 'error', downloaded: false });
     expect(autoUpdaterMock.downloadUpdate).not.toHaveBeenCalled();
+    expect(autoUpdaterMock.netSession.fetch).not.toHaveBeenCalled();
     manager.dispose();
   });
 

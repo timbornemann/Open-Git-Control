@@ -214,7 +214,7 @@ export const SettingsMainContent: React.FC<SettingsMainContentProps> = ({
               <SettingsToolsSection />
               <SettingsUpdatesSection settings={settings} onUpdateSettings={onUpdateSettings} variant="main" ai={aiUpdater} locale={locale} />
               <SettingsUserNotesSection settings={settings} onUpdateSettings={onUpdateSettings} variant="main" />
-              <SettingsReleaseNotesCard releaseNotes={aiUpdater.updaterStatus?.releaseNotes} />
+              <SettingsReleaseNotesCard status={aiUpdater.updaterStatus} />
               <SettingsFeedbackSection settings={settings} onUpdateSettings={onUpdateSettings} variant="main" />
               <SettingsDiagnosticsSection variant="main" />
               <SettingsStorageSection settings={settings} onUpdateSettings={onUpdateSettings} variant="main" />

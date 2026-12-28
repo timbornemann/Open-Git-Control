@@ -4,27 +4,14 @@ import { autoUpdater } from 'electron-updater';
 import type { ProgressInfo, UpdateInfo } from 'electron-updater';
 import { CancellationToken } from 'builder-util-runtime';
 import { IpcChannel } from '../../src/types/ipcContract';
-import { formatUpdaterError, normalizeReleaseNotes, pendingReleaseFromError, waitForUpdaterState, withTimeout } from './updaterSupport';
+import type { UpdaterStateDto, UpdaterStatusDto } from '../../src/types/appDtos';
+import { formatUpdaterError, pendingReleaseFromError, waitForUpdaterState, withTimeout } from './updaterSupport';
+import { fetchReleaseHistory, needsReleaseHistory, releaseNotesPatch, updateReleaseHistory } from './updaterReleaseHistory';
 import { assertOfficialUpdateInfo, configureOfficialUpdaterSource } from './updaterSourcePolicy';
 import { UpdaterRecoveryGuard } from './updaterRecoveryGuard';
 
-export type UpdaterState = 'idle' | 'checking' | 'release-pending' | 'update-available' | 'no-update' | 'downloading' | 'downloaded' | 'error';
-
-export type UpdaterStatusPayload = {
-  isSupported: boolean;
-  state: UpdaterState;
-  currentVersion: string;
-  availableVersion: string | null;
-  downloaded: boolean;
-  downloadPercent: number | null;
-  bytesPerSecond: number | null;
-  transferred: number | null;
-  total: number | null;
-  lastCheckedAt: number | null;
-  releaseNotes: string | null;
-  error: string | null;
-  recoveryActive?: boolean;
-};
+export type UpdaterState = UpdaterStateDto;
+export type UpdaterStatusPayload = UpdaterStatusDto;
 
 const AUTO_UPDATE_CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000;
 const UPDATER_DOWNLOAD_TIMEOUT_MS = 15 * 60 * 1000;
@@ -41,6 +28,7 @@ export class UpdaterManager {
   private activeDownloadCancellationToken: CancellationToken | null = null;
 
   private availableUpdateInfo: UpdateInfo | null = null;
+  private historyRequest = new AbortController();
   private readonly recoveryGuard = new UpdaterRecoveryGuard((blocked) => {
     if (blocked) this.activeDownloadCancellationToken?.cancel();
     autoUpdater.autoInstallOnAppQuit = !blocked && this.automaticChecksEnabled && this.automaticDownloadsEnabled && process.platform !== 'darwin';
@@ -85,6 +73,28 @@ export class UpdaterManager {
     this.emitUpdaterEvent();
   }
 
+  private async supplementReleaseHistory(info: UpdateInfo): Promise<void> {
+    const { currentVersion, releaseHistory = [] } = this.updaterStatus;
+    const { signal } = this.historyRequest;
+    if (signal.aborted || !needsReleaseHistory(currentVersion, releaseHistory)) return;
+    const extra = await fetchReleaseHistory(currentVersion, info.version, signal, (url, init) => autoUpdater.netSession.fetch(url, init));
+    const status = this.updaterStatus;
+    if (
+      !extra.length ||
+      signal.aborted ||
+      this.availableUpdateInfo !== info ||
+      status.availableVersion !== info.version ||
+      !['update-available', 'downloading', 'downloaded'].includes(status.state)
+    )
+      return;
+    // The download can complete before the release list arrives. Preserve its latest notes.
+    const existing = status.releaseHistory ?? [];
+    const history = updateReleaseHistory(currentVersion, info.version, null, [...existing, ...extra]);
+    if (history.length !== existing.length || history.some((entry, index) => entry.notes !== existing[index].notes)) {
+      this.setUpdaterStatus({ releaseHistory: history, releaseNotes: history[0]?.notes ?? null });
+    }
+  }
+
   private clearAutoUpdateInterval(): void {
     if (this.autoUpdateInterval) {
       clearInterval(this.autoUpdateInterval);
@@ -110,10 +120,12 @@ export class UpdaterManager {
   private applyUpdaterFailure(error: unknown): { releasePending: boolean; error?: string } {
     const pendingRelease = pendingReleaseFromError(error);
     if (pendingRelease) {
+      this.historyRequest.abort();
       this.setUpdaterStatus({
         state: 'release-pending',
         availableVersion: pendingRelease.version,
         releaseNotes: null,
+        releaseHistory: [],
         error: null,
         downloaded: false,
         downloadPercent: null,
@@ -156,16 +168,7 @@ export class UpdaterManager {
     return { success: false, error: stateAfterDownload.error || nativeMessage('updater.downloadFailed') };
   }
 
-  async checkForAppUpdates(): Promise<{ success: boolean; error?: string }> {
-    if (!this.isDev && this.recoveryGuard.refresh()) return { success: false, error: nativeMessage('updater.recoveryBusy') };
-    if (!this.updaterStatus.isSupported) {
-      return { success: false, error: nativeMessage('updater.installedOnly') };
-    }
-
-    if (this.updaterStatus.state === 'checking' || this.updaterStatus.state === 'downloading' || this.updaterStatus.state === 'downloaded') {
-      return { success: true };
-    }
-
+  private markChecking(): void {
     this.setUpdaterStatus({
       state: 'checking',
       currentVersion: app.getVersion(),
@@ -177,6 +180,21 @@ export class UpdaterManager {
       total: null,
       downloaded: false,
     });
+  }
+
+  async checkForAppUpdates(): Promise<{ success: boolean; error?: string }> {
+    if (!this.isDev && this.recoveryGuard.refresh()) return { success: false, error: nativeMessage('updater.recoveryBusy') };
+    if (!this.updaterStatus.isSupported) {
+      return { success: false, error: nativeMessage('updater.installedOnly') };
+    }
+
+    if (this.updaterStatus.state === 'checking' || this.updaterStatus.state === 'downloading' || this.updaterStatus.state === 'downloaded') {
+      return { success: true };
+    }
+
+    this.historyRequest.abort();
+    this.historyRequest = new AbortController();
+    this.markChecking();
 
     try {
       // electron-updater does not expose a cancellation token for the network
@@ -366,6 +384,7 @@ export class UpdaterManager {
     this.automaticChecksEnabled = enabled;
     if (!enabled) {
       this.clearAutoUpdateInterval();
+      this.historyRequest.abort();
       this.activeDownloadCancellationToken?.cancel();
       autoUpdater.autoInstallOnAppQuit = false;
     } else {
@@ -391,19 +410,7 @@ export class UpdaterManager {
     this.recoveryGuard.start();
     configureOfficialUpdaterSource(autoUpdater);
 
-    autoUpdater.on('checking-for-update', () => {
-      this.setUpdaterStatus({
-        state: 'checking',
-        currentVersion: app.getVersion(),
-        lastCheckedAt: Date.now(),
-        error: null,
-        downloadPercent: null,
-        bytesPerSecond: null,
-        transferred: null,
-        total: null,
-        downloaded: false,
-      });
-    });
+    autoUpdater.on('checking-for-update', () => this.markChecking());
 
     autoUpdater.on('update-available', (info: UpdateInfo) => {
       try {
@@ -416,19 +423,21 @@ export class UpdaterManager {
       }
       this.setUpdaterStatus({
         state: 'update-available',
-        availableVersion: info.version || null,
-        releaseNotes: normalizeReleaseNotes(info.releaseNotes),
+        ...releaseNotesPatch(this.updaterStatus, info),
         error: null,
         downloaded: false,
       });
+      void this.supplementReleaseHistory(info);
       this.maybeDownloadAvailableUpdate();
     });
 
     autoUpdater.on('update-not-available', () => {
+      this.historyRequest.abort();
       this.setUpdaterStatus({
         state: 'no-update',
         availableVersion: null,
         releaseNotes: null,
+        releaseHistory: [],
         downloaded: false,
         downloadPercent: null,
         bytesPerSecond: null,
@@ -453,8 +462,7 @@ export class UpdaterManager {
     autoUpdater.on('update-downloaded', (info: UpdateInfo) => {
       this.setUpdaterStatus({
         state: 'downloaded',
-        availableVersion: info.version || this.updaterStatus.availableVersion,
-        releaseNotes: normalizeReleaseNotes(info.releaseNotes) || this.updaterStatus.releaseNotes,
+        ...releaseNotesPatch(this.updaterStatus, info),
         downloaded: true,
         downloadPercent: 100,
         error: null,
@@ -470,6 +478,7 @@ export class UpdaterManager {
   }
 
   dispose(): void {
+    this.historyRequest.abort();
     this.recoveryGuard.dispose();
     this.clearAutoUpdateInterval();
     this.activeDownloadCancellationToken?.cancel();

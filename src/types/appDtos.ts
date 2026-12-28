@@ -20,6 +20,8 @@ export interface StoredRepoData {
 
 export type UpdaterStateDto = 'idle' | 'checking' | 'release-pending' | 'update-available' | 'no-update' | 'downloading' | 'downloaded' | 'error';
 
+export type UpdateReleaseDto = { version: string; notes: string | null };
+
 export interface UpdaterStatusDto {
   recoveryActive?: boolean;
   isSupported: boolean;
@@ -33,6 +35,7 @@ export interface UpdaterStatusDto {
   total: number | null;
   lastCheckedAt: number | null;
   releaseNotes: string | null;
+  releaseHistory?: UpdateReleaseDto[];
   error: string | null;
 }
 

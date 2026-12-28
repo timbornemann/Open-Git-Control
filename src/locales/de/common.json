@@ -42,6 +42,7 @@
     "close": "Schließen",
     "downloadProgress": "Fortschritt des Update-Downloads",
     "releaseNotes": "Das ist neu",
+    "releaseVersion": "Version {version}",
     "noReleaseNotes": "Für diese Version wurden keine Release Notes bereitgestellt."
   },
   "feedback": {

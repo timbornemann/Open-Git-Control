@@ -11,7 +11,7 @@ const { appClientMock, onUpdateSettingsMock, settingsState, showToastMock } = vi
   appClientMock: {
     isAvailable: vi.fn(() => true),
     getUpdaterStatus: vi.fn(),
-    onUpdaterEvent: vi.fn(() => vi.fn()),
+    onUpdaterEvent: vi.fn((_onEvent: (status: UpdaterStatusDto) => void) => vi.fn()),
     runOneClickAppUpdate: vi.fn(),
     installAppUpdate: vi.fn(),
   },
@@ -104,6 +104,92 @@ describe('UpdateNotification', () => {
     act(() => icon.click());
 
     expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+  });
+
+  it('shows one sanitized section per version in the same scroll area, including releases with no notes', async () => {
+    appClientMock.getUpdaterStatus.mockResolvedValue({
+      ...availableStatus('downloaded'),
+      releaseNotes: null,
+      releaseHistory: [
+        { version: '2.0.0', notes: '<h1>Release v2.0.0</h1><strong onclick="bad()">Faster repositories</strong><script>hidden</script>' },
+        { version: '1.10.0', notes: '# Release v1.10.0\n\nSafer updates\nFewer conflicts' },
+        { version: '1.9.9', notes: null },
+        { version: '1.9.8', notes: '<h1>Release v1.9.8 for teams</h1><p>More options</p>' },
+      ],
+    });
+    await renderNotification();
+    const releases = document.querySelectorAll<HTMLDetailsElement>('.update-promotion-notes__content > details');
+    expect(Array.from(releases, (section) => section.querySelector('h5')?.textContent)).toEqual([
+      'Version 2.0.0',
+      'Version 1.10.0',
+      'Version 1.9.9',
+      'Version 1.9.8',
+    ]);
+    expect(releases[0].querySelector('strong')?.textContent).toBe('Faster repositories');
+    expect(releases[0].querySelector('h1, script, [onclick]')).toBeNull();
+    expect(releases[1].querySelector('.release-notes-plain')?.textContent).toBe('Safer updates\nFewer conflicts');
+    expect(releases[2].textContent).toContain('No release notes were provided for this version.');
+    expect(Array.from(releases, (section) => section.open)).toEqual([true, true, true, true]);
+    act(() => releases[0].querySelector('summary')!.click());
+    expect(Array.from(releases, (section) => section.open)).toEqual([false, true, true, true]);
+    expect(releases[3].querySelector('h1')?.textContent).toBe('Release v1.9.8 for teams');
+  });
+
+  it('removes duplicate GitHub headings and empty anchor links while retaining links with text', async () => {
+    appClientMock.getUpdaterStatus.mockResolvedValue({
+      ...availableStatus('downloaded'),
+      releaseHistory: [
+        {
+          version: '2.0.0',
+          notes:
+            '<div class="markdown-heading">\n<h1>Release v2.0.0</h1>\n<a class="anchor" href="#release-v200"><svg/></a></div><p><a href="/news">News</a></p>',
+        },
+      ],
+    });
+    await renderNotification();
+    const section = document.querySelector('.update-promotion-notes__content > details')!;
+    expect(section.querySelector('h1')).toBeNull();
+    expect(section.querySelectorAll('a')).toHaveLength(1);
+    expect(section.querySelector('a')?.textContent).toBe('News');
+  });
+
+  it('shows the missing notes message when only an empty paragraph remains after sanitizing', async () => {
+    appClientMock.getUpdaterStatus.mockResolvedValue({
+      ...availableStatus('downloaded'),
+      releaseHistory: [{ version: '2.0.0', notes: '<h1>Release v2.0.0</h1><p><img src="/logo.png"></p>' }],
+    });
+    await renderNotification();
+    const section = document.querySelector('.update-promotion-notes__content > details')!;
+    expect(section.textContent).toContain('No release notes were provided for this version.');
+  });
+
+  it('adds history to the open popup without duplicating fallback notes or reopening a dismissed version', async () => {
+    const status = availableStatus('downloaded');
+    appClientMock.getUpdaterStatus.mockResolvedValue(status);
+    await renderNotification();
+    const notify = appClientMock.onUpdaterEvent.mock.calls[0][0];
+    const dialog = document.querySelector('[role="dialog"]');
+    const releaseHistory = [
+      { version: '2.0.0', notes: status.releaseNotes },
+      { version: '1.5.0', notes: 'Earlier improvements' },
+    ];
+    act(() => notify({ ...status, releaseHistory }));
+    expect(document.querySelector('[role="dialog"]')).toBe(dialog);
+    expect(dialog?.textContent?.match(/Faster repositories/g)).toHaveLength(1);
+    expect(dialog?.textContent).toContain('Earlier improvements');
+    const first = dialog!.querySelector('details')!;
+    act(() => first.querySelector('summary')!.click());
+    act(() => notify({ ...status, releaseHistory: [...releaseHistory, { version: '1.2.0', notes: 'Older changes' }] }));
+    expect(dialog?.querySelector('details')).toBe(first);
+    expect(first.open).toBe(false);
+    expect(dialog?.textContent).toContain('Older changes');
+    act(() =>
+      Array.from(document.querySelectorAll('button'))
+        .find((button) => button.textContent === 'Later')!
+        .click(),
+    );
+    act(() => notify({ ...status, releaseHistory: [...releaseHistory, { version: '1.1.0', notes: 'Older features' }] }));
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 
   it('keeps an automatic download in the background until it is installable', async () => {

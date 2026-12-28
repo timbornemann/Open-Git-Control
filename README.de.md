@@ -759,7 +759,7 @@ Branch-/PR-Zuordnungen und Workflow-Historie werden als optionale portable `refe
   - automatische Update-Downloads
   - gespeicherte Nutzerhinweise einschließlich bestätigter Seiten
   - One-click Update
-  - Release Notes
+  - einzeln einklappbare Release Notes für das verfügbare Update und alle übersprungenen stabilen Versionen, neueste Version zuerst
   - kopierbarer, bereinigter Diagnosebericht
   - Job Center
 - Run Settings:

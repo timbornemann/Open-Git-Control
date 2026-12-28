@@ -233,10 +233,6 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-.settings-release-notes.release-notes-plain,
-.ssc-release-notes.release-notes-plain {
-  white-space: pre-wrap;
-}
 .settings-release-notes :is(p, ul, ol, pre),
 .ssc-release-notes :is(p, ul, ol, pre) {
   margin-bottom: 8px;

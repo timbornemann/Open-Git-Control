@@ -42,6 +42,7 @@
     "close": "Close",
     "downloadProgress": "Update download progress",
     "releaseNotes": "What's new",
+    "releaseVersion": "Version {version}",
     "noReleaseNotes": "No release notes were provided for this version."
   },
   "feedback": {

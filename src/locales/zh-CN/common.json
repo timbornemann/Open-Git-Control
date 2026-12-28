@@ -42,6 +42,7 @@
     "close": "关闭",
     "downloadProgress": "更新下载进度",
     "releaseNotes": "新增内容",
+    "releaseVersion": "版本 {version}",
     "noReleaseNotes": "此版本未提供发行说明。"
   },
   "feedback": {

@@ -1,6 +1,5 @@
 import { nativeText, NativeMessageError } from '../../src/shared/nativeTranslation';
 import { DEFAULT_LANGUAGE, type AppLanguage } from '../../src/shared/languages';
-import type { UpdateInfo } from 'electron-updater';
 
 export type PendingRelease = {
   version: string | null;
@@ -40,25 +39,6 @@ export const formatUpdaterError = (error: unknown, language: AppLanguage = DEFAU
     return nativeText(language, 'updater.retry');
   }
   return message;
-};
-
-export const normalizeReleaseNotes = (releaseNotes: UpdateInfo['releaseNotes']): string | null => {
-  if (!releaseNotes) return null;
-  if (typeof releaseNotes === 'string') {
-    const trimmed = releaseNotes.trim();
-    return trimmed || null;
-  }
-
-  const normalized = releaseNotes
-    .map((item) => {
-      if (item && typeof item.note === 'string') return item.note.trim();
-      return '';
-    })
-    .filter(Boolean)
-    .join('\n\n')
-    .trim();
-
-  return normalized || null;
 };
 
 export const withTimeout = <T>(operation: Promise<T>, timeoutMs: number, timeoutMessage: string, onTimeout?: () => void): Promise<T> => {

@@ -2,7 +2,7 @@ import { peekResource } from '@/data/clientCache';
 import React from 'react';
 import { Download } from 'lucide-react';
 import { DialogFrame } from '@/components/DialogFrame';
-import { ReleaseNotesContent } from '@/components/layout/ReleaseNotesContent';
+import { ReleaseNotesContent, releaseNotesForUpdate } from '@/components/layout/ReleaseNotesContent';
 import { useSettingsStore } from '@/contexts/AppStateContext';
 import { useAppToast } from '@/hooks/useAppToast';
 import { useI18n } from '@/i18n';
@@ -126,6 +126,7 @@ export const UpdateNotification: React.FC = () => {
 
   if ((!iconVisible && !dialogOpen) || !status) return null;
 
+  const releaseNotes = releaseNotesForUpdate(status);
   const iconLabel = releasePending
     ? t('updates.releasePendingIconLabel')
     : status.state === 'downloaded'
@@ -182,8 +183,8 @@ export const UpdateNotification: React.FC = () => {
             )}
             <section className="update-promotion-notes">
               <h4>{t('updates.releaseNotes')}</h4>
-              {status.releaseNotes ? (
-                <ReleaseNotesContent className="update-promotion-notes__content" releaseNotes={status.releaseNotes} />
+              {releaseNotes ? (
+                <ReleaseNotesContent className="update-promotion-notes__content" releaseNotes={releaseNotes} />
               ) : (
                 <p className="update-promotion-notes__empty">{t('updates.noReleaseNotes')}</p>
               )}

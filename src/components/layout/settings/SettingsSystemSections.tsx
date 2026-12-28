@@ -5,7 +5,7 @@ import { useI18n } from '@/i18n';
 import { formatReleaseGitFailure } from '../workflows/releaseWorkflowMessages';
 import { useState } from 'react';
 import { appClient } from '@/services/appClient';
-import { ReleaseNotesContent } from '../ReleaseNotesContent';
+import { ReleaseNotesContent, releaseNotesForUpdate } from '../ReleaseNotesContent';
 import type { SettingsAiUpdaterState } from '../hooks/useSettingsAiUpdater';
 import {
   actionRowClass,
@@ -26,6 +26,7 @@ export const SettingsUpdatesSection = ({
 }: SettingsSectionProps & { ai: SettingsAiUpdaterState; locale: string }) => {
   const { t } = useI18n();
   const [recoveryMessage, setRecoveryMessage] = useState('');
+  const releaseNotes = releaseNotesForUpdate(ai.updaterStatus);
   const [openingRecovery, setOpeningRecovery] = useState(false);
   const openRecovery = async () => {
     setOpeningRecovery(true);
@@ -87,13 +88,13 @@ export const SettingsUpdatesSection = ({
           })}
         </p>
       )}
-      {variant === 'sidebar' && ai.updaterStatus?.releaseNotes && (
+      {variant === 'sidebar' && releaseNotes && (
         <details>
           <summary style={{ cursor: 'pointer', fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
             {t('generated.components.layout.settingsmaincontent.release_notes_0b482d7f')}
           </summary>
           <div style={{ marginTop: '6px' }}>
-            <ReleaseNotesContent className="ssc-hint ssc-release-notes" releaseNotes={ai.updaterStatus.releaseNotes} />
+            <ReleaseNotesContent className="ssc-hint ssc-release-notes" releaseNotes={releaseNotes} />
           </div>
         </details>
       )}
@@ -149,8 +150,9 @@ export const SettingsUpdatesSection = ({
   );
 };
 
-export const SettingsReleaseNotesCard = ({ releaseNotes }: { releaseNotes: string | null | undefined }) => {
+export const SettingsReleaseNotesCard = ({ status }: { status: SettingsAiUpdaterState['updaterStatus'] }) => {
   const { t } = useI18n();
+  const releaseNotes = releaseNotesForUpdate(status);
   if (!releaseNotes) return null;
   return (
     <SettingsDisclosure title={t('generated.components.layout.settingsmaincontent.release_notes_0b482d7f')}>

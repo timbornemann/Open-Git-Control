@@ -50,6 +50,17 @@ describe('updater original-source policy', () => {
 
   it('blocks non-download HTTP methods', () => expect(isAllowedUpdaterRequest(cdn, 'POST')).toBe(false));
 
+  it('only allows public release-list GETs for the configured repository and fixed page format', () => {
+    const url = 'https://api.github.com/repos/timbornemann/Open-Git-Control/releases?per_page=30&page=2';
+    expect(isAllowedUpdaterRequest(url)).toBe(true);
+    expect(isAllowedUpdaterRequest(url, 'POST')).toBe(false);
+    expect(isAllowedUpdaterRequest(url, 'HEAD')).toBe(false);
+    expect(isAllowedUpdaterRequest(url.replace('timbornemann', 'another-owner'))).toBe(false);
+    expect(isAllowedUpdaterRequest(url.replace('api.github.com', 'other.example'))).toBe(false);
+    expect(isAllowedUpdaterRequest(url.replace('page=2', 'page=0'))).toBe(false);
+    expect(isAllowedUpdaterRequest(url + '&other=1')).toBe(false);
+  });
+
   it('rejects embedded blockmap fields on Windows installers', () => {
     const info = { ...fixtureManifest('windows'), tag: `v${fixtureVersion}` };
     info.files[0].blockMapSize = 1;
