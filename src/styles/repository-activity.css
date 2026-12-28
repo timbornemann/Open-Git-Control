@@ -65,6 +65,16 @@
   font-weight: 600;
 }
 
+.repository-activity-pin {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 1px;
+  border-radius: 3px;
+  color: var(--text-accent);
+  background: var(--bg-darker);
+}
+
 .repository-activity-count {
   position: absolute;
   top: 0;

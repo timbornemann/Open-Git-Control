@@ -22,6 +22,8 @@ describe('repository activity rail', () => {
   const toast = vi.fn();
   const render = () => act(async () => root.render(createElement(I18nProvider, { language: 'de', children: createElement(RepositoryActivityRail) })));
   const buttons = () => [...host.querySelectorAll<HTMLButtonElement>('button')];
+  const paths = () => buttons().map((button) => button.dataset.repositoryActivityPath);
+  const pinned = { pinned: true, lastOpened: 1, createdAt: 1 };
   const click = (index = 0) => act(async () => buttons()[index].click());
 
   beforeEach(() => {
@@ -50,12 +52,53 @@ describe('repository activity rail', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders nothing for unknown or clean repositories, including the active repository', async () => {
+  it('hides unpinned repositories with unknown or clean status, including the active repository', async () => {
     await render();
     expect(host.childElementCount).toBe(0);
     await act(async () => publishRepositoryActivity('/work/Alpha', 0));
     expect(host.childElementCount).toBe(0);
     expect(switchRepo).not.toHaveBeenCalled();
+  });
+
+  it('shows pins immediately during restoration and distinguishes an unknown count from a clean working tree', async () => {
+    repository.repoMeta = { '/work/Alpha': pinned, '/work/Closed': pinned };
+    await render();
+    expect(paths()).toEqual(['/work/Alpha']);
+    const [button] = buttons();
+    expect(button.title).toContain('Änderungsstatus unbekannt');
+    expect(button.getAttribute('aria-label')).toContain('Angeheftet');
+    expect(button.querySelector('.repository-activity-pin')).toBeTruthy();
+    expect(button.querySelector('.repository-activity-count')).toBeNull();
+    await act(async () => publishRepositoryActivity('/work/Alpha', 0));
+    expect(buttons()[0]).toBe(button);
+    expect(button.title).toContain('0 geänderte Dateien');
+    expect(button.querySelector('.repository-activity-count')).toBeNull();
+    await click();
+    expect(switchRepo).toHaveBeenCalledWith('/work/Alpha');
+    expect(openWorkspace).toHaveBeenCalledOnce();
+  });
+
+  it('keeps a single list ordered by changed files, then name and path, as counts and pins change', async () => {
+    repository.openRepos = ['/z/Beta', '/a/Beta', '/work/Alpha', '/work/Delta', '/work/Gamma'];
+    repository.repoMeta = { '/z/Beta': pinned, '/a/Beta': pinned, '/work/Delta': pinned };
+    repository.openRepos.forEach((path, index) => publishRepositoryActivity(path, [0, 0, 2, 2, 5][index]));
+    await render();
+    expect(paths()).toEqual(['/work/Gamma', '/work/Alpha', '/work/Delta', '/a/Beta', '/z/Beta']);
+    expect(buttons()[2].querySelector('.repository-activity-count')?.textContent).toBe('2');
+    expect(buttons()[2].querySelector('.repository-activity-pin')).toBeTruthy();
+    expect(buttons()[0].querySelector('.repository-activity-pin')).toBeNull();
+
+    await act(async () => publishRepositoryActivity('/z/Beta', 8));
+    expect(paths()).toEqual(['/z/Beta', '/work/Gamma', '/work/Alpha', '/work/Delta', '/a/Beta']);
+    await act(async () => publishRepositoryActivity('/z/Beta', 0));
+    expect(paths().at(-1)).toBe('/z/Beta');
+    repository.repoMeta = { '/a/Beta': pinned };
+    await render();
+    expect(paths()).toEqual(['/work/Gamma', '/work/Alpha', '/work/Delta', '/a/Beta']);
+    expect(buttons()[2].querySelector('.repository-activity-pin')).toBeNull();
+    repository.repoMeta = { '/z/Beta': pinned, '/a/Beta': pinned };
+    await render();
+    expect(paths().slice(-2)).toEqual(['/a/Beta', '/z/Beta']);
   });
 
   it.each([1, 5, 8])('renders all %i dirty repositories in the bounded scroll container', async (count) => {

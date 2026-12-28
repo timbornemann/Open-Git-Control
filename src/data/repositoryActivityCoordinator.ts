@@ -9,7 +9,7 @@ import { repositoryActivityDemand, type RepositoryActivityDemand } from './repos
 const POLL_MS = 15_000;
 const FAILURE_MS = 60_000;
 const MAX_POLL_MS = 300_000;
-export type RepositoryActivityMetadata = Readonly<Record<string, { lastOpened: number }>>;
+export type RepositoryActivityMetadata = Readonly<Record<string, { lastOpened: number; pinned?: boolean }>>;
 type Stability = { fingerprint: string; unchanged: number };
 
 /** A single lane for inactive repositories. The active workspace keeps its

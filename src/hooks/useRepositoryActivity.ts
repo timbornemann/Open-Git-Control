@@ -6,7 +6,14 @@ import { repositoryActivityKey, type RepositoryActivityResult } from '@/data/rep
 import { normalizeRepoPathKey } from '@/utils/repoPath';
 import { repoName } from '@/components/local-repositories/localRepositorySelectors';
 
-export type RepositoryActivityEntry = { path: string; name: string; changeCount: number; checkedAt: number; failed: boolean };
+export type RepositoryActivityEntry = {
+  path: string;
+  name: string;
+  pinned: boolean;
+  changeCount: number | null;
+  checkedAt: number | null;
+  failed: boolean;
+};
 const EMPTY_METADATA: RepositoryActivityMetadata = {};
 
 export function useRepositoryActivity(
@@ -29,14 +36,16 @@ export function useRepositoryActivity(
     .flatMap((path, index): RepositoryActivityEntry[] => {
       const query = queries[index];
       const result = query.data as RepositoryActivityResult | undefined;
-      if (
-        !result?.success ||
-        !Number.isSafeInteger(result.data.changeCount) ||
-        result.data.changeCount <= 0 ||
-        normalizeRepoPathKey(result.data.repoPath) !== normalizeRepoPathKey(path)
-      )
-        return [];
-      return [{ path, name: repoName(path), changeCount: result.data.changeCount, checkedAt: result.data.checkedAt, failed: query.isError }];
+      const pinned = metadata[path]?.pinned === true;
+      const summary =
+        result?.success &&
+        Number.isSafeInteger(result.data.changeCount) &&
+        result.data.changeCount >= 0 &&
+        normalizeRepoPathKey(result.data.repoPath) === normalizeRepoPathKey(path)
+          ? result.data
+          : null;
+      if (!pinned && !summary?.changeCount) return [];
+      return [{ path, name: repoName(path), pinned, changeCount: summary?.changeCount ?? null, checkedAt: summary?.checkedAt ?? null, failed: query.isError }];
     })
-    .sort((a, b) => b.changeCount - a.changeCount || a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
+    .sort((a, b) => (b.changeCount ?? 0) - (a.changeCount ?? 0) || a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
 }

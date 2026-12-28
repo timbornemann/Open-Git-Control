@@ -2288,7 +2288,8 @@
   },
   "repositoryActivityRail": {
     "couldNotOpenTheRepository": "无法打开仓库。",
-    "repositoriesWithChanges": "有更改的仓库",
+    "pinnedOrChangedRepositories": "已固定或有更改的仓库",
+    "unknownChanges": "已更改的文件数未知",
     "refreshFailedLastChecked": "刷新失败。上次检查：{date}",
     "activeRepository": "，活动仓库",
     "changedFiles": {

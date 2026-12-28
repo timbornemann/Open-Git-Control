@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Pin } from 'lucide-react';
 import { useGitStore } from '@/contexts/AppStateContext';
 import { useRepositoryActivity } from '@/hooks/useRepositoryActivity';
 import { useRepositoryActivityVisibility } from '@/hooks/useRepositoryActivityVisibility';
@@ -39,20 +40,28 @@ export function RepositoryActivityRail() {
 
   if (!entries.length) return null;
   return (
-    <div className="repository-activity-group" role="group" aria-label={t('ui.repositoryActivityRail.repositoriesWithChanges')}>
+    <div className="repository-activity-group" role="group" aria-label={t('ui.repositoryActivityRail.pinnedOrChangedRepositories')}>
       <div className="repository-activity-rail" ref={visibilityRef}>
         {entries.map((entry) => {
           const active = normalizeRepoPathKey(entry.path) === normalizeRepoPathKey(activeRepo || '');
-          const countLabel = t('ui.repositoryActivityRail.changedFiles', { count: entry.changeCount, value: entry.changeCount.toLocaleString(locale) });
-          const title = `${entry.name}\n${entry.path}\n${countLabel}${entry.failed ? `\n${t('ui.repositoryActivityRail.refreshFailedLastChecked', { date: new Date(entry.checkedAt).toLocaleString(locale) })}` : ''}`;
+          const count = entry.changeCount?.toLocaleString(locale);
+          const countLabel =
+            entry.changeCount === null
+              ? t('ui.repositoryActivityRail.unknownChanges')
+              : t('ui.repositoryActivityRail.changedFiles', { count: entry.changeCount, value: count });
+          const status = entry.pinned ? `${t('ui.localRepositoriesView.pinned')} · ${countLabel}` : countLabel;
+          const title = [entry.name, entry.path, status];
+          if (entry.failed && entry.checkedAt !== null) {
+            title.push(t('ui.repositoryActivityRail.refreshFailedLastChecked', { date: new Date(entry.checkedAt).toLocaleString(locale) }));
+          }
           return (
             <button
               type="button"
               key={normalizeRepoPathKey(entry.path)}
               data-repository-activity-path={entry.path}
               className={`icon-btn repository-activity-button${active ? ' active' : ''}`}
-              title={title}
-              aria-label={`${entry.name}: ${countLabel}${active ? t('ui.repositoryActivityRail.activeRepository') : ''}`}
+              title={title.join('\n')}
+              aria-label={`${entry.name}: ${status}${active ? t('ui.repositoryActivityRail.activeRepository') : ''}`}
               aria-current={active ? 'true' : undefined}
               aria-disabled={busy}
               onClick={() => void openRepository(entry.path)}
@@ -61,9 +70,12 @@ export function RepositoryActivityRail() {
               onFocus={(event) => event.currentTarget.scrollIntoView?.({ block: 'nearest' })}
             >
               <RepositoryIcon repoPath={entry.path} name={entry.name} />
-              <span className="repository-activity-count" aria-hidden="true">
-                {entry.changeCount.toLocaleString(locale)}
-              </span>
+              {entry.pinned && <Pin className="repository-activity-pin" size={13} aria-hidden="true" />}
+              {entry.changeCount !== null && entry.changeCount > 0 && (
+                <span className="repository-activity-count" aria-hidden="true">
+                  {count}
+                </span>
+              )}
             </button>
           );
         })}

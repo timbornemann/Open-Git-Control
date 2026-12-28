@@ -2288,7 +2288,8 @@
   },
   "repositoryActivityRail": {
     "couldNotOpenTheRepository": "No se pudo abrir el repositorio.",
-    "repositoriesWithChanges": "Repositorios con cambios",
+    "pinnedOrChangedRepositories": "Repositorios fijados y repositorios con cambios",
+    "unknownChanges": "Se desconoce el número de archivos modificados",
     "refreshFailedLastChecked": "No se pudo actualizar. Última comprobación: {date}",
     "activeRepository": ", repositorio activo",
     "changedFiles": {
