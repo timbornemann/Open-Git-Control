@@ -95,6 +95,7 @@ describe('ProjectPlannerProvider', () => {
       },
       unmount: () => act(() => root.unmount()),
       onToast,
+      onRepositorySelected,
       onRepositoryMaterialized,
       setConfirmDialog,
     };
@@ -109,6 +110,28 @@ describe('ProjectPlannerProvider', () => {
     expect(provider.current.loading).toBe(false);
     expect(provider.current.selectedProject?.id).toBe('prepared');
     expect(provider.current.selectedProjectId).toBe('prepared');
+    expect(provider.setConfirmDialog).not.toHaveBeenCalled();
+    provider.unmount();
+  });
+
+  it('returns from a manually selected plan to the matching active repository without switching or creating a project', () => {
+    const planned: PlannerProject = { ...createProject('planned', ''), kind: 'planned', repoPath: null };
+    const other = createProject('other', 'D:/repos/Alpha');
+    const active = createProject('active', 'C:/repos/Alpha');
+    queryClient.setQueryData(resourceKey('planner', 'getData'), {
+      success: true,
+      data: { version: 1, projects: [other, planned, active], items: [] },
+    });
+    vi.spyOn(plannerClient, 'isAvailable').mockReturnValue(true);
+    vi.spyOn(plannerClient, 'getData').mockImplementation(() => new Promise(() => {}));
+    const ensureProject = vi.spyOn(plannerClient, 'ensureRepositoryProject');
+    const provider = renderProvider('C:\\REPOS\\Alpha');
+    act(() => provider.current.selectProject(planned.id));
+    expect(provider.current.selectedProjectId).toBe(planned.id);
+    act(() => provider.current.selectActiveRepositoryProject());
+    expect(provider.current.selectedProjectId).toBe(active.id);
+    expect(provider.onRepositorySelected).not.toHaveBeenCalled();
+    expect(ensureProject).not.toHaveBeenCalled();
     expect(provider.setConfirmDialog).not.toHaveBeenCalled();
     provider.unmount();
   });

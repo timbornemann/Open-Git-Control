@@ -7,12 +7,15 @@ import type { RemotePreferences } from '@/types/remoteTransfers';
 import { HostingSidebar } from './HostingSidebar';
 import { useHostingState } from './hostingState';
 import { notifyRemoteSyncSuccess } from '@/data/remoteSyncEvents';
+import { appClient } from '@/services/appClient';
 
 const mocks = vi.hoisted(() => ({
   request: vi.fn<(operation: string, input?: unknown) => Promise<unknown>>(),
   transfer: vi.fn<(operation: string, input?: unknown) => Promise<unknown>>(),
   setTab: vi.fn(),
   openRemotes: vi.fn(),
+  remoteCollapsed: false,
+  toggleRemote: vi.fn(),
   toast: vi.fn(),
   activeTab: 'repo',
   session: 0,
@@ -22,9 +25,16 @@ vi.mock('@/services/hostingClient', () => ({
   transferClient: { request: mocks.transfer },
 }));
 vi.mock('@/contexts/AppStateContext', () => ({
+  useOptionalRepositoryContext: () => ({ onToast: mocks.toast }),
   useGitStore: (selector: (value: unknown) => unknown) => selector({ activeRepo: 'C:/Code/project', onToast: mocks.toast }),
   useUIStore: (selector: (value: unknown) => unknown) =>
-    selector({ activeTab: mocks.activeTab, setActiveTab: mocks.setTab, onOpenRemoteConfig: mocks.openRemotes }),
+    selector({
+      activeTab: mocks.activeTab,
+      setActiveTab: mocks.setTab,
+      onOpenRemoteConfig: mocks.openRemotes,
+      isRemotePanelCollapsed: mocks.remoteCollapsed,
+      onToggleRemotePanelCollapsed: mocks.toggleRemote,
+    }),
 }));
 
 const connection = (id: string, provider: HostingConnection['provider'], baseUrl: string): HostingConnection => ({
@@ -59,6 +69,7 @@ describe('hosting sidebar navigation', () => {
   let saveError: Error | undefined;
   const button = (label: string) => [...host.querySelectorAll<HTMLButtonElement>('button')].find((element) => element.textContent?.trim() === label)!;
   const render = (local = true) => act(async () => root.render(createElement(HostingSidebar, { local })));
+  const browserButton = () => host.querySelector<HTMLButtonElement>('button[aria-label="Open remote in browser"]');
   const accountReads = () => mocks.request.mock.calls.filter(([operation]) => operation === 'connections').length;
   const click = async (label: string) => {
     expect(button(label)).toBeTruthy();
@@ -84,6 +95,7 @@ describe('hosting sidebar navigation', () => {
     vi.clearAllMocks();
     mocks.setTab.mockImplementation((_tab: string, afterNavigation: () => void) => afterNavigation());
     mocks.activeTab = 'repo';
+    mocks.remoteCollapsed = false;
     mocks.session = 0;
     accounts = [connection('personal', 'github', 'https://github.com')];
     repos = accounts.map(repository);
@@ -142,6 +154,56 @@ describe('hosting sidebar navigation', () => {
     expect(mocks.openRemotes).toHaveBeenCalledOnce();
     expect(mocks.setTab).not.toHaveBeenCalled();
     expectNoTransfers();
+  });
+
+  it('opens the provider page externally without switching tabs and selects the local project only after navigation is confirmed', async () => {
+    const open = vi.spyOn(appClient, 'openExternalUrl').mockResolvedValue({ success: true });
+    repos[0].htmlUrl = 'https://github.com/team/renamed';
+    await render();
+    await act(async () => browserButton()!.click());
+    expect(open).toHaveBeenCalledExactlyOnceWith(repos[0].htmlUrl);
+    expect(mocks.setTab).not.toHaveBeenCalled();
+    mocks.setTab.mockImplementationOnce(() => {});
+    await click('Overview');
+    expect(mocks.setTab).toHaveBeenCalledExactlyOnceWith('hosting', expect.any(Function));
+    expect(useHostingState.getState().selected).toBeNull();
+    act(() => mocks.setTab.mock.calls[0][1]());
+    expect(useHostingState.getState().selected?.ref).toEqual(repos[0].ref);
+    expect(useHostingState.getState().section).toBe('overview');
+    expectNoTransfers();
+  });
+
+  it('allows opening a single remote without a hosting account and hides credentials', async () => {
+    const open = vi.spyOn(appClient, 'openExternalUrl').mockResolvedValue({ success: true });
+    accounts = [];
+    repos[0].cloneUrl = 'https://user:secret@forge.example:3443/git/team/project.git?token=secret';
+    await render();
+    expect(host.innerHTML).not.toContain('secret');
+    expect(button('Overview')).toBeUndefined();
+    await act(async () => browserButton()!.click());
+    expect(open).toHaveBeenCalledExactlyOnceWith('https://forge.example:3443/git/team/project');
+    expectNoTransfers();
+  });
+
+  it('recognizes HTTPS fetch and SSH push addresses for the same project without a hosting account', async () => {
+    accounts = [];
+    const request = mocks.transfer.getMockImplementation()!;
+    mocks.transfer.mockImplementation(async (op, input) =>
+      op === 'getRemotes'
+        ? {
+            remotes: [{ name: 'origin', fetchUrls: [repos[0].cloneUrl], pushUrls: ['git@github.com:team/project.git'] }],
+          }
+        : request(op, input),
+    );
+    await render();
+    expect(browserButton()?.title).toContain('https://github.com/team/project');
+  });
+
+  it('avoids guessing which remote to open without a hosting account', async () => {
+    accounts = [];
+    repos.push({ ...repos[0], cloneUrl: 'git@forge.example:team/mirror.git' });
+    await render();
+    expect(browserButton()).toBeNull();
   });
 
   it('shares one account read across mounted consumers on startup and each refresh', async () => {
@@ -270,6 +332,7 @@ describe('hosting sidebar navigation', () => {
   });
 
   it('keeps complete target identities across providers, servers and accounts with the same repository ID and namespace', async () => {
+    const open = vi.spyOn(appClient, 'openExternalUrl').mockResolvedValue({ success: true });
     accounts.push(connection('private', 'forgejo', 'https://forge.example:3443/git'), connection('company', 'gitlab', 'https://gitlab.example'));
     repos = accounts.map(repository);
     preferences = {
@@ -287,9 +350,16 @@ describe('hosting sidebar navigation', () => {
     expect(preferences.bindings).toHaveLength(3);
     expect(host.textContent).toContain('forge.example:3443/git');
     expect(host.textContent).toContain('@private');
+    await act(async () => browserButton()!.click());
+    expect(open).toHaveBeenCalledExactlyOnceWith('https://forge.example:3443/git/team/project');
+    await click('Overview');
+    expect(useHostingState.getState().selected?.ref).toEqual(repos[1].ref);
+    expect(useHostingState.getState().section).toBe('overview');
     await click('Forgejo Actions');
     expect(useHostingState.getState().selected?.ref).toEqual(repos[1].ref);
     await choose(2);
+    await act(async () => browserButton()!.click());
+    expect(open).toHaveBeenLastCalledWith('https://gitlab.example/team/project');
     expect(button('Merge Requests')).toBeTruthy();
     await click('Merge Requests');
     expect(useHostingState.getState().selected?.ref).toEqual(repos[2].ref);
@@ -302,6 +372,8 @@ describe('hosting sidebar navigation', () => {
     repos = accounts.map(repository);
     await render();
     expect(host.textContent).toContain('Choose a hosting target');
+    expect(browserButton()).toBeNull();
+    expect(button('Overview')).toBeUndefined();
     expect(button('Pull Requests')).toBeUndefined();
     await choose(0);
     expect(preferences.hostingRepository).toEqual(repos[0].ref);
@@ -313,10 +385,24 @@ describe('hosting sidebar navigation', () => {
     expectNoTransfers();
   });
 
+  it('respects the repository collapse preference without hiding global hosting', async () => {
+    mocks.remoteCollapsed = true;
+    await render();
+    expect(button('Hosting').getAttribute('aria-expanded')).toBe('false');
+    expect(browserButton()).toBeNull();
+    await click('Hosting');
+    expect(mocks.toggleRemote).toHaveBeenCalledOnce();
+    await render(false);
+    expect(button('Hosting').getAttribute('aria-expanded')).toBe('true');
+    expect(button('Accounts & servers')).toBeTruthy();
+  });
+
   it('uses the shared collapsible section and highlights the active global hosting destination', async () => {
     mocks.activeTab = 'hosting';
     useHostingState.setState({ section: 'connections' });
     await render(false);
+    expect(browserButton()).toBeNull();
+    expect(button('Overview')).toBeUndefined();
     expect(button('Accounts & servers').getAttribute('aria-current')).toBe('page');
     expect(button('Repository catalog').hasAttribute('aria-current')).toBe(false);
     await click('Hosting');

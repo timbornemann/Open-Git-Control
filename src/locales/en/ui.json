@@ -2303,6 +2303,7 @@
     "hosting": "Hosting"
   },
   "repoSidebarContainer": {
+    "quickAccess": "Quick access",
     "repositoryWorkspace": "Repository workspace",
     "openProjectFolder": "Open project folder",
     "publishRepository": "Publish repository"

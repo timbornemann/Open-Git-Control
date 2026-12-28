@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { BookOpen, ChevronRight, GitPullRequest, RefreshCw, Server, Settings2, Tag, Workflow, UploadCloud } from 'lucide-react';
+import { BookOpen, GitPullRequest, LayoutDashboard, RefreshCw, Server, Settings2, Tag, Workflow, UploadCloud } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useGitStore, useUIStore } from '@/contexts/AppStateContext';
 import { RepoCard, RepoCardContent, RepoCardHeader } from '@/components/sidebar/RepoCard';
-import { Button } from '@/components/ui/Button';
+import { RepoSidebarLink } from '@/components/sidebar/RepoSidebarLink';
 import { IconButton } from '@/components/ui/IconButton';
 import { useI18n } from '@/i18n';
 import { useHostingState, type HostingSection } from './hostingState';
@@ -24,11 +24,16 @@ export function HostingSidebar({ local = false }: { local?: boolean }) {
   const setActiveTab = useUIStore((s) => s.setActiveTab);
   const onOpenRemoteConfig = useUIStore((s) => s.onOpenRemoteConfig);
   const onPublish = useUIStore((s) => s.onOpenRepositoryPublication);
-  const [collapsed, setCollapsed] = useState(false);
+  const publishing = useUIStore((s) => s.isRepositoryPublicationOpen);
+  const configuringRemotes = useUIStore((s) => s.isRemoteConfigOpen);
+  const remoteCollapsed = useUIStore((s) => s.isRemotePanelCollapsed);
+  const toggleRemote = useUIStore((s) => s.onToggleRemotePanelCollapsed);
+  const [globalCollapsed, setGlobalCollapsed] = useState(false);
+  const collapsed = local ? remoteCollapsed : globalCollapsed;
   const target = useRepositoryHosting(activeRepo);
   const open = (section: HostingSection) => {
     setActiveTab('hosting', () => {
-      if (local) state.select(target.repository);
+      if (local && section !== 'repositories') state.select(target.repository);
       state.navigate(section);
     });
   };
@@ -44,24 +49,15 @@ export function HostingSidebar({ local = false }: { local?: boolean }) {
   );
   const connection = state.connections.find((candidate) => candidate.id === target.repository?.ref.connectionId);
   const labels = hostingRepositoryLabels(connection?.provider, target.repository?.capabilities, t);
-  const link = (section: HostingSection, label: string, icon: ReactNode, onClick = () => open(section)) => (
-    <Button
-      variant="ghost"
-      className="hosting-sidebar__link"
-      icon={icon}
-      aria-current={activeTab === 'hosting' && state.section === section ? 'page' : undefined}
-      onClick={onClick}
-    >
-      <span className="hosting-sidebar__link-label">{label}</span>
-      <ChevronRight size={12} aria-hidden="true" />
-    </Button>
+  const link = (section: HostingSection, label: string, icon: ReactNode) => (
+    <RepoSidebarLink label={label} icon={icon} current={activeTab === 'hosting' && state.section === section} onOpen={() => open(section)} />
   );
   return (
     <RepoCard className="hosting-sidebar">
       <RepoCardHeader
         title={t('ui.hostingSidebar.hosting')}
         collapsed={collapsed}
-        onToggleCollapsed={() => setCollapsed((value) => !value)}
+        onToggleCollapsed={local ? toggleRemote : () => setGlobalCollapsed((value) => !value)}
         toggleTitle={collapsed ? t('ui.hostingSidebar.expandHosting') : t('ui.hostingSidebar.collapseHosting')}
         actions={
           <IconButton
@@ -78,6 +74,7 @@ export function HostingSidebar({ local = false }: { local?: boolean }) {
           {local && (
             <HostingSidebarTarget
               repository={target.repository}
+              browserUrl={target.browserUrl}
               remoteName={target.remoteName}
               endpoints={unique}
               connections={state.connections}
@@ -87,16 +84,26 @@ export function HostingSidebar({ local = false }: { local?: boolean }) {
             />
           )}
           {local && target.repository && (
-            <nav className="hosting-sidebar__navigation" aria-label={t('ui.hostingSidebar.hostingFeaturesForThisRepository')}>
+            <nav className="repo-sidebar-links" aria-label={t('ui.hostingSidebar.hostingFeaturesForThisRepository')}>
+              {link('overview', t('ui.hostingRepositoryDetail.overview'), <LayoutDashboard size={14} />)}
               {link('changes', labels.changes, <GitPullRequest size={14} />)}
               {link('ci', labels.ci, <Workflow size={14} />)}
               {link('releases', labels.releases, <Tag size={14} />)}
             </nav>
           )}
-          <nav className="hosting-sidebar__navigation hosting-sidebar__management" aria-label={t('ui.hostingSidebar.hostingManagement')}>
+          <nav className="repo-sidebar-links hosting-sidebar__management" aria-label={t('ui.hostingSidebar.hostingManagement')}>
             <span className="hosting-sidebar__group-label">{t('ui.hostingSidebar.manage')}</span>
-            {activeRepo && link('repositories', t('ui.hostingSidebar.publishRepository'), <UploadCloud size={14} />, () => onPublish?.())}
-            {activeRepo && link('remotes', t('ui.hostingSidebar.remoteConfiguration'), <Settings2 size={14} />, () => onOpenRemoteConfig())}
+            {activeRepo && onPublish && (
+              <RepoSidebarLink label={t('ui.hostingSidebar.publishRepository')} icon={<UploadCloud size={14} />} onOpen={onPublish} current={publishing} />
+            )}
+            {activeRepo && (
+              <RepoSidebarLink
+                label={t('ui.hostingSidebar.remoteConfiguration')}
+                icon={<Settings2 size={14} />}
+                onOpen={onOpenRemoteConfig}
+                current={configuringRemotes}
+              />
+            )}
             {link('repositories', t('ui.hostingSidebar.repositoryCatalog'), <BookOpen size={14} />)}
             {!local && link('connections', t('ui.hostingSidebar.accountsServers'), <Server size={14} />)}
           </nav>

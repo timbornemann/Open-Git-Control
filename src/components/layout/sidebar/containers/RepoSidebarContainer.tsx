@@ -11,6 +11,7 @@ import { useOpenRepositoryPath } from '@/hooks/useOpenRepositoryPath';
 import { useI18n } from '@/i18n';
 import { requestRemoteTransfer } from '@/components/hosting/remoteTransferDialogState';
 import { BranchCleanupDialog } from '@/components/branch-cleanup/BranchCleanupDialog';
+import { RepositoryQuickAccess } from '../RepositoryQuickAccess';
 
 export const RepoSidebarContainer: React.FC = React.memo(() => {
   const ui = useUIContext();
@@ -20,6 +21,7 @@ export const RepoSidebarContainer: React.FC = React.memo(() => {
   const [cleanupRepo, setCleanupRepo] = useState<string | null>(null);
   useEffect(() => setCleanupRepo(null), [repository.activeRepo]);
   if (!repository.activeRepo) return null;
+  const openCleanup = () => setCleanupRepo(repository.activeRepo);
   return (
     <div className="repo-cockpit">
       <div className="repo-cockpit-header">
@@ -45,6 +47,7 @@ export const RepoSidebarContainer: React.FC = React.memo(() => {
           />
         </div>
       </div>
+      <RepositoryQuickAccess onOpenWorkspace={repository.onOpenRepoWorkspace} onCleanup={openCleanup} />
       <HostingSidebar local />
       <RepositoryLicensePanel repoPath={repository.activeRepo} />
       <BranchPanel
@@ -56,7 +59,7 @@ export const RepoSidebarContainer: React.FC = React.memo(() => {
         onSetBranchContextMenu={repository.onSetBranchContextMenu}
         collapsed={ui.isBranchPanelCollapsed}
         onToggleCollapsed={ui.onToggleBranchPanelCollapsed}
-        onCleanup={() => setCleanupRepo(repository.activeRepo)}
+        onCleanup={openCleanup}
       />
       <TagPanel
         tags={repository.tags}

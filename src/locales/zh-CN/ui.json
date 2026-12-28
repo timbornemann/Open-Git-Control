@@ -2307,6 +2307,7 @@
     "hosting": "托管"
   },
   "repoSidebarContainer": {
+    "quickAccess": "快捷入口",
     "repositoryWorkspace": "仓库工作区",
     "openProjectFolder": "打开项目文件夹",
     "publishRepository": "发布仓库"

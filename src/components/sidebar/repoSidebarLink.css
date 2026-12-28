@@ -1,0 +1,48 @@
+.repo-sidebar-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  min-width: 0;
+  padding-block: 4px;
+}
+
+.repo-card .repo-sidebar-link {
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  height: auto;
+  padding: 6px 16px 6px 14px;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+.repo-sidebar-link .ui-button__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+}
+
+.repo-sidebar-link .ui-button__label > span {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.repo-sidebar-link .ui-button__label > svg {
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+.repo-card .repo-sidebar-link[aria-current='page'] {
+  background: var(--accent-primary-soft);
+  color: var(--text-accent);
+  border-left-color: var(--accent-primary);
+}

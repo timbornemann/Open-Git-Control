@@ -33,6 +33,7 @@ type ProjectPlannerContextValue = {
   requestDeleteProject: (projectId: string) => void;
   requestDeleteItem: (itemId: string) => void;
   selectProject: (projectId: string) => void;
+  selectActiveRepositoryProject: () => void;
   createProject: (input: PlannerProjectInput) => Promise<PlannerProject | null>;
   createRepositoryProject: (repoPath: string) => Promise<PlannerProject | null>;
   updateProject: (projectId: string, input: Partial<PlannerProjectInput>) => Promise<boolean>;
@@ -448,6 +449,7 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
       requestDeleteProject,
       requestDeleteItem,
       selectProject,
+      selectActiveRepositoryProject: () => setSelectedProjectId(null),
       createProject,
       createRepositoryProject,
       updateProject,
@@ -485,6 +487,7 @@ export const ProjectPlannerProvider: React.FC<ProjectPlannerProviderProps> = ({
       selectedProject,
       selectedProjectId,
       selectProject,
+      setSelectedProjectId,
       updateItem,
       updateProject,
     ],

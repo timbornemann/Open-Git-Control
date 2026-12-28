@@ -3,6 +3,7 @@ import { hostingClient, transferClient } from '@/services/hostingClient';
 import type { HostedRepository, RepositoryEndpoint } from '@/types/hostingDtos';
 import { useHostingState } from './hostingState';
 import { subscribeRemoteSyncSuccess } from '@/data/remoteSyncEvents';
+import { repositoryBrowserUrl } from './repositoryBrowserUrl';
 
 /** Remote identity is adapter-owned; ambiguous accounts require an explicit selection. */
 export function useRepositoryHosting(repoPath: string | null) {
@@ -13,6 +14,7 @@ export function useRepositoryHosting(repoPath: string | null) {
   const [endpoints, setEndpoints] = useState<RepositoryEndpoint[]>([]);
   const [repository, setRepository] = useState<HostedRepository | null>(null);
   const [remoteName, setRemoteName] = useState('');
+  const [browserUrl, setBrowserUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   useEffect(() => {
@@ -25,6 +27,7 @@ export function useRepositoryHosting(repoPath: string | null) {
     let active = true;
     setRepository(null);
     setRemoteName('');
+    setBrowserUrl(null);
     setEndpoints([]);
     setError(null);
     if (!repoPath) {
@@ -75,11 +78,17 @@ export function useRepositoryHosting(repoPath: string | null) {
       );
       const selected = preferred ?? (distinct.length === 1 ? distinct[0] : null);
       if (selected?.repository) {
+        setBrowserUrl(repositoryBrowserUrl(selected.url));
         const resolved = await hostingClient.request('repository', { repository: selected.repository });
         if (active) {
           setRepository(resolved);
           setRemoteName(selected.remoteName);
+          setBrowserUrl(repositoryBrowserUrl(selected.url, resolved.htmlUrl));
         }
+      } else if (distinct.length === 0) {
+        const urls = snapshot.remotes.flatMap((remote) => [...remote.fetchUrls, ...remote.pushUrls]);
+        const pages = new Set(urls.map((url) => repositoryBrowserUrl(url)));
+        if (pages.size === 1) setBrowserUrl([...pages][0]);
       }
     })()
       .catch((reason: Error) => {
@@ -115,6 +124,7 @@ export function useRepositoryHosting(repoPath: string | null) {
     endpoints: resolved ? endpoints : [],
     repository: resolved ? repository : null,
     remoteName: resolved ? remoteName : '',
+    browserUrl: resolved ? browserUrl : null,
     loading: Boolean(repoPath) && (!resolved || loading),
     error: resolved ? error : null,
     choose,

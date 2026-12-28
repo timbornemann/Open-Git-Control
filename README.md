@@ -189,6 +189,8 @@ The bundled **OGC-Lernprojekt** runs in a separate, temporary practice environme
 - Pin repositories, close repositories, and switch between known repositories quickly.
 - The narrow bar on the left keeps pinned local repositories visible even when they have no changes. A small dot marks pinned repositories. Repositories with the most changed files appear first.
 - Right-click a repository in the sidebar or press `Shift+F10` while it has focus to pin or unpin it, open its folder, or copy its path.
+- Use **Current repository → Quick access** for analytics, project planning, run configuration, the secret-scan allowlist, release creation and branch cleanup. If a run is available, you can also open its console.
+- Choose **Hosting → Overview** to open the project in the app. The external link icon beside the repository name opens the selected remote in your browser. This also works without a connected account when the Git remotes identify a single HTTPS page.
 - Recover unavailable repositories with **Select new location** or **Recheck**, preserving repository settings, planning data and the active selection when a project moves.
 - Reveal a repository folder directly from Local Repositories or the active repository header.
 - Detect an existing `LICENSE`/`LICENCE` file and add or replace a license from bundled, auditable SPDX/Choose a License templates. Required copyright, program-name, program-description, and Apache/GNU notice fields are collected before writing.

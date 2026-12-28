@@ -2307,6 +2307,7 @@
     "hosting": "Alojamiento"
   },
   "repoSidebarContainer": {
+    "quickAccess": "Accesos rápidos",
     "repositoryWorkspace": "Espacio de trabajo del repositorio",
     "openProjectFolder": "Abrir la carpeta del proyecto",
     "publishRepository": "Publicar repositorio"

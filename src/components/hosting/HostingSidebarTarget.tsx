@@ -1,10 +1,13 @@
-import { ChevronDown, Globe, User } from 'lucide-react';
+import { ChevronDown, ExternalLink, Globe, User } from 'lucide-react';
+import { IconButton } from '@/components/ui/IconButton';
+import { useOpenExternalUrl } from '@/hooks/useOpenExternalUrl';
 import { useI18n } from '@/i18n';
 import type { HostedRepository, HostingConnection, RepositoryEndpoint } from '@/types/hostingDtos';
 import { providerLabels } from './hostingState';
 
 type Props = {
   repository: HostedRepository | null;
+  browserUrl: string | null;
   remoteName: string;
   endpoints: RepositoryEndpoint[];
   connections: HostingConnection[];
@@ -13,8 +16,10 @@ type Props = {
   choose: (endpoint: RepositoryEndpoint) => void;
 };
 
-export function HostingSidebarTarget({ repository, remoteName, endpoints, connections, loading, error, choose }: Props) {
+export function HostingSidebarTarget({ repository, browserUrl, remoteName, endpoints, connections, loading, error, choose }: Props) {
   const { t } = useI18n();
+  const openExternal = useOpenExternalUrl();
+  const browserLabel = t('ui.localRepositoryContextMenu.openRemoteInBrowser');
   const connection = connections.find((candidate) => candidate.id === repository?.ref.connectionId);
   const selected = endpoints.findIndex(
     (endpoint) =>
@@ -26,33 +31,44 @@ export function HostingSidebarTarget({ repository, remoteName, endpoints, connec
   return (
     <div className="hosting-sidebar__target">
       {repository ? (
-        <>
-          <div className="hosting-sidebar__provider">
-            <Globe size={13} aria-hidden="true" />
-            <span>{connection ? providerLabels[connection.provider] : t('ui.hostingSidebarTarget.hosting')}</span>
-            <span className="hosting-sidebar__remote" title={remoteName}>
-              {remoteName}
-            </span>
-          </div>
-          <strong className="hosting-sidebar__repository" title={repository.fullName}>
-            {repository.fullName}
-          </strong>
-          {connection && (
-            <>
-              <span className="hosting-sidebar__server" title={connection.baseUrl}>
-                {connection.baseUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}
-              </span>
-              <span className="hosting-sidebar__account" title={connection.label}>
-                <User size={12} aria-hidden="true" />
-                <span>{connection.username ? `@${connection.username}` : connection.label}</span>
-              </span>
-            </>
-          )}
-        </>
+        <div className="hosting-sidebar__provider">
+          <Globe size={13} aria-hidden="true" />
+          <span>{connection ? providerLabels[connection.provider] : t('ui.hostingSidebarTarget.hosting')}</span>
+          <span className="hosting-sidebar__remote" title={remoteName}>
+            {remoteName}
+          </span>
+        </div>
       ) : (
         <p className="hosting-sidebar__hint" role="status">
           {loading ? t('ui.hostingSidebarTarget.loadingHostingTarget') : t('ui.hostingSidebarTarget.chooseAHostingTargetForPrsCi')}
         </p>
+      )}
+      {(repository || browserUrl) && (
+        <div className="hosting-sidebar__repository-row">
+          <strong className="hosting-sidebar__repository" title={repository?.fullName ?? browserUrl ?? undefined}>
+            {repository?.fullName ?? browserUrl?.replace(/^https:\/\//, '')}
+          </strong>
+          {browserUrl && (
+            <IconButton
+              size="xs"
+              icon={<ExternalLink size={14} />}
+              aria-label={browserLabel}
+              title={`${browserLabel}\n${browserUrl}`}
+              onClick={() => void openExternal(browserUrl)}
+            />
+          )}
+        </div>
+      )}
+      {connection && (
+        <>
+          <span className="hosting-sidebar__server" title={connection.baseUrl}>
+            {connection.baseUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+          </span>
+          <span className="hosting-sidebar__account" title={connection.label}>
+            <User size={12} aria-hidden="true" />
+            <span>{connection.username ? `@${connection.username}` : connection.label}</span>
+          </span>
+        </>
       )}
       {(endpoints.length > 1 || (!repository && endpoints.length > 0)) && (
         <label className="hosting-sidebar__target-picker">
