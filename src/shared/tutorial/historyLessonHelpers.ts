@@ -8,6 +8,14 @@ export const hash = practiceCommitHash;
 export const graphRow = (number: number) => `.commit-row[data-commit-hash="${hash(number)}"]`;
 export const commitPanel = (number: number) => `.commit-details-panel[data-commit-hash="${hash(number)}"]`;
 export const commitFile = (path = 'README.md') => `[data-commit-file=${JSON.stringify(path)}]`;
+// Closing the viewer alone keeps the selected commit and its file list open.
+export const commitInspectorClosed: TutorialStep['completion'] = {
+  kind: 'all',
+  conditions: [
+    { kind: 'absent', selector: '.file-viewer' },
+    { kind: 'element', selector: c('open-files') },
+  ],
+};
 export const historyViewer = (source: 'unstaged' | 'staged' | number = 'unstaged', path = 'README.md') =>
   `.file-viewer[data-path=${JSON.stringify(path)}][data-source="${typeof source === 'number' ? 'commit' : source}"]${typeof source === 'number' ? `[data-commit-hash="${hash(source)}"]` : ''}`;
 export const historyEntry = (number: number, scope = '.file-viewer') => `${scope} [data-history-hash="${hash(number)}"]`;
@@ -37,6 +45,12 @@ type Options = {
   index?: HistoryExample;
   draft?: HistoryExample;
 };
+/** Restore the underlying tree too, so closing the commit returns to the same file rows after a restart. */
+export function historyRecipeFromTree(options: Options = {}) {
+  const setup = historyRecipe(options);
+  return options.commit ? { ...setup, actions: [...historyTreeRecipe().actions!, ...setup.actions!] } : setup;
+}
+
 /** Rebuild view navigation through the same controls a learner uses. */
 export function historyRecipe(options: Options = {}): NonNullable<TutorialStep['prepare']> {
   const { commit, file, source = 'unstaged', tab, sideTab } = options;

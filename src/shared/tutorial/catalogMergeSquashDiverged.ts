@@ -16,7 +16,7 @@ import {
   element,
   value,
 } from './mergeLessonHelpers';
-import { graphRow, commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
+import { commitInspectorClosed, graphRow, commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
 import { fileControl, fileRow } from './fileLessonHelpers';
 import { stagingRow } from './stagingLessonHelpers';
 const result = (options: Parameters<typeof seed>[0] = {}) => seed({ stage: 'result', ...options });
@@ -147,10 +147,16 @@ export const TUTORIAL_MERGE_SQUASH_DIVERGED: TutorialChapter = {
     s('read-diff', lessonText('mergeSquashDiverged', 'readDiffTitle'), lessonText('mergeSquashDiverged', 'readDiffDescription'), historyViewer(6, 'LICENSE'), {
       prepare: committed({ file: 'commit' }),
     }),
-    s('close-diff', lessonText('mergeSquashDiverged', 'closeDiffTitle'), lessonText('mergeSquashDiverged', 'closeDiffDescription'), fileControl('close-file'), {
-      prepare: committed({ file: 'commit' }),
-      completion: { kind: 'absent', selector: historyViewer(6, 'LICENSE') },
-    }),
+    s(
+      'close-diff',
+      lessonText('mergeSquashDiverged', 'closeDiffTitle'),
+      lessonText('mergeSquashDiverged', 'closeDiffDescription'),
+      fileControl('close-inspector'),
+      {
+        prepare: committed({ file: 'commit' }),
+        completion: commitInspectorClosed,
+      },
+    ),
     s('open-files', lessonText('mergeSquashDiverged', 'openFilesTitle'), lessonText('mergeSquashDiverged', 'openFilesDescription'), fileControl('open-files'), {
       prepare: committed(),
       completion: element(fileControl('open-files') + '[aria-pressed="true"]'),

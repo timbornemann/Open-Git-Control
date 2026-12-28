@@ -2,7 +2,7 @@ import { lessonText } from './messages';
 import type { TutorialStep } from './types';
 import type { RebaseLessonMode } from './rebaseLessonExamples';
 import { rebaseStep as s, rebaseRecipe as recipe, rebaseMenu } from './rebaseLessonHelpers';
-import { graphRow, commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
+import { commitInspectorClosed, graphRow, commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
 import { mergeHead, element } from './mergeLessonHelpers';
 import { fileControl } from './fileLessonHelpers';
 export function rebaseStartingSteps(mode: RebaseLessonMode): TutorialStep[] {
@@ -43,8 +43,8 @@ export function rebaseStartingSteps(mode: RebaseLessonMode): TutorialStep[] {
       'close-source',
       lessonText('rebaseStartingSteps', 'closeSourceTitle'),
       lessonText('rebaseStartingSteps', 'closeSourceDescription'),
-      fileControl('close-file'),
-      { prepare: recipe(mode, 'source-diff'), completion: { kind: 'absent', selector: '.file-viewer' } },
+      fileControl('close-inspector'),
+      { prepare: recipe(mode, 'source-diff'), completion: commitInspectorClosed },
     ),
     s('select-again', lessonText('rebaseStartingSteps', 'selectAgainTitle'), lessonText('rebaseStartingSteps', 'selectAgainDescription'), graphRow(3), {
       prepare: recipe(mode),

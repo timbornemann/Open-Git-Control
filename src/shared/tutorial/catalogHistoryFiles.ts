@@ -1,8 +1,9 @@
 import { lessonText, tutorialKeywords } from './messages';
 import type { TutorialChapter } from './types';
 import {
+  commitInspectorClosed,
   historyStep as s,
-  historyRecipe as seed,
+  historyRecipeFromTree as seed,
   historyTreeRecipe as tree,
   historyEntry as entry,
   historyList as list,
@@ -102,9 +103,9 @@ export const TUTORIAL_HISTORY_FILES: TutorialChapter = {
       prepare: seed({ commit: 2, file: 'README.md', tab: 'diff' }),
       completion: element(`${viewer(2)}[data-tab="text"] .cm-content`),
     }),
-    s('close-old', lessonText('historyFiles', 'closeOldTitle'), lessonText('historyFiles', 'closeOldDescription'), c('close-file'), {
+    s('close-old', lessonText('historyFiles', 'closeOldTitle'), lessonText('historyFiles', 'closeOldDescription'), c('close-inspector'), {
       prepare: seed({ commit: 2, file: 'README.md', tab: 'text' }),
-      completion: { kind: 'absent', selector: '.file-viewer' },
+      completion: commitInspectorClosed,
     }),
     s('code-folder', lessonText('historyFiles', 'codeFolderTitle'), lessonText('historyFiles', 'codeFolderDescription'), row('src'), {
       prepare: tree(),

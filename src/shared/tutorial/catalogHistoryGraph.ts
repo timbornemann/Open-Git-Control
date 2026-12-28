@@ -1,6 +1,7 @@
 import { lessonText, tutorialKeywords } from './messages';
 import type { TutorialChapter } from './types';
 import {
+  commitInspectorClosed,
   historyStep as s,
   historyRecipe as seed,
   graphRow as row,
@@ -78,7 +79,7 @@ export const TUTORIAL_HISTORY_GRAPH: TutorialChapter = {
     }),
     s('close-file', lessonText('historyGraph', 'closeFileTitle'), lessonText('historyGraph', 'closeFileDescription'), c('close-file'), {
       prepare: seed({ commit: 4, file: 'README.md', tab: 'text' }),
-      completion: { kind: 'absent', selector: '.file-viewer' },
+      completion: { kind: 'all', conditions: [{ kind: 'absent', selector: '.file-viewer' }, element(panel(4))] },
     }),
     s('root', lessonText('historyGraph', 'rootTitle'), lessonText('historyGraph', 'rootDescription'), `${row(1)} .commit-subject`, {
       prepare: seed(),
@@ -91,9 +92,9 @@ export const TUTORIAL_HISTORY_GRAPH: TutorialChapter = {
       prepare: seed({ commit: 1 }),
       completion: element(`${viewer(1)} .file-viewer-diff .add .diff-code`),
     }),
-    s('close-root', lessonText('historyGraph', 'closeRootTitle'), lessonText('historyGraph', 'closeRootDescription'), c('close-file'), {
+    s('close-root', lessonText('historyGraph', 'closeRootTitle'), lessonText('historyGraph', 'closeRootDescription'), c('close-inspector'), {
       prepare: seed({ commit: 1, file: 'README.md', tab: 'diff' }),
-      completion: { kind: 'absent', selector: '.file-viewer' },
+      completion: commitInspectorClosed,
     }),
     s('files', lessonText('historyGraph', 'filesTitle'), lessonText('historyGraph', 'filesDescription'), c('open-files'), {
       prepare: seed(),

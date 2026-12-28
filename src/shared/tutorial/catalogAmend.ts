@@ -11,7 +11,7 @@ import {
   AMEND_DESCRIPTION_ONLY,
 } from './amendLessonExamples';
 import { mergeHead, mergeField as field, element, value } from './mergeLessonHelpers';
-import { graphRow, commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
+import { commitInspectorClosed, graphRow, commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
 import { fileControl } from './fileLessonHelpers';
 import { stagingRow } from './stagingLessonHelpers';
 function amendLesson(files: boolean): TutorialChapter {
@@ -142,9 +142,9 @@ function amendLesson(files: boolean): TutorialChapter {
         historyViewer(5),
         { prepare: seed('file') },
       ),
-      s('close-result', lessonText('amend', 'closeResultTitle'), lessonText('amend', 'closeResultDescription'), fileControl('close-file'), {
+      s('close-result', lessonText('amend', 'closeResultTitle'), lessonText('amend', 'closeResultDescription'), fileControl('close-inspector'), {
         prepare: seed('file'),
-        completion: { kind: 'absent', selector: historyViewer(5) },
+        completion: commitInspectorClosed,
       }),
       s('amend-reset', lessonText('amend', 'amendResetTitle'), lessonText('amend', 'amendResetDescription'), field('amend'), { prepare: seed('result') }),
       s('finish', lessonText('amend', 'finishTitle'), lessonText('amend', 'finishDescription'), '[data-tutorial="graph"]', { prepare: seed('result') }),

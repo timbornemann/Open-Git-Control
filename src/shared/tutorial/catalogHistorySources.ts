@@ -2,6 +2,7 @@ import { lessonText, tutorialKeywords } from './messages';
 import { withTextViewSteps } from './fileTextViewSteps';
 import type { TutorialChapter, TutorialStep } from './types';
 import {
+  commitInspectorClosed,
   historyStep as s,
   historyRecipe as recipe,
   historySeed as versions,
@@ -136,9 +137,9 @@ export const TUTORIAL_HISTORY_SOURCES: TutorialChapter = {
       prepare: back(),
       completion: element(`${viewer(4)}[data-tab="diff"]`),
     }),
-    s('close-file', lessonText('historySources', 'closeFileTitle'), lessonText('historySources', 'closeFileDescription'), c('close-file'), {
+    s('close-file', lessonText('historySources', 'closeFileTitle'), lessonText('historySources', 'closeFileDescription'), c('close-inspector'), {
       prepare: seed({ commit: 4, file: 'README.md', tab: 'diff' }),
-      completion: { kind: 'absent', selector: '.file-viewer' },
+      completion: commitInspectorClosed,
     }),
     s('finish', lessonText('historySources', 'finishTitle'), lessonText('historySources', 'finishDescription'), c('staging'), { prepare: data() }),
   ].flatMap(withTextViewSteps({ 'open-working': 'README.md' })),

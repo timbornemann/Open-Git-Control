@@ -1,7 +1,7 @@
 import { lessonText, tutorialKeywords } from './messages';
 import type { TutorialChapter } from './types';
 import { replayStep as s, replayRecipe, replayMenu } from './replayLessonHelpers';
-import { graphRow, commitPanel, commitFile, historyViewer, fileRow, fileTab } from './historyLessonHelpers';
+import { commitInspectorClosed, graphRow, commitPanel, commitFile, historyViewer, fileRow, fileTab } from './historyLessonHelpers';
 import { mergeHead, element } from './mergeLessonHelpers';
 import { fileControl } from './fileLessonHelpers';
 const recipe = (stage: Parameters<typeof replayRecipe>[1] = 'start') => replayRecipe('cherry-pick', stage);
@@ -84,9 +84,9 @@ export const TUTORIAL_CHERRY_PICK: TutorialChapter = {
     s('result-diff', lessonText('cherryPick', 'resultDiffTitle'), lessonText('cherryPick', 'resultDiffDescription'), '.file-viewer-diff', {
       prepare: recipe('result-diff'),
     }),
-    s('close-result', lessonText('cherryPick', 'closeResultTitle'), lessonText('cherryPick', 'closeResultDescription'), fileControl('close-file'), {
+    s('close-result', lessonText('cherryPick', 'closeResultTitle'), lessonText('cherryPick', 'closeResultDescription'), fileControl('close-inspector'), {
       prepare: recipe('result-diff'),
-      completion: closed,
+      completion: commitInspectorClosed,
     }),
     s('working-area', lessonText('cherryPick', 'workingAreaTitle'), lessonText('cherryPick', 'workingAreaDescription'), '[data-tutorial="open-files"]', {
       prepare: recipe('working'),

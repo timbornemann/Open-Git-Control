@@ -8,7 +8,7 @@ import {
   mergeRevertConfirm as confirm,
   mergeRevertCancel as cancel,
 } from './mergeRevertLessonHelpers';
-import { graphRow, commitPanel, commitFile, historyViewer, fileRow, fileTab } from './historyLessonHelpers';
+import { commitInspectorClosed, graphRow, commitPanel, commitFile, historyViewer, fileRow, fileTab } from './historyLessonHelpers';
 import { mergeHead, element } from './mergeLessonHelpers';
 import { fileControl } from './fileLessonHelpers';
 const closed = { kind: 'absent' as const, selector: '.file-viewer' };
@@ -120,9 +120,9 @@ export const TUTORIAL_MERGE_REVERT: TutorialChapter = {
     s('result-diff', lessonText('mergeRevert', 'resultDiffTitle'), lessonText('mergeRevert', 'resultDiffDescription'), '.file-viewer-diff', {
       prepare: recipe('result-diff'),
     }),
-    s('close-result', lessonText('mergeRevert', 'closeResultTitle'), lessonText('mergeRevert', 'closeResultDescription'), fileControl('close-file'), {
+    s('close-result', lessonText('mergeRevert', 'closeResultTitle'), lessonText('mergeRevert', 'closeResultDescription'), fileControl('close-inspector'), {
       prepare: recipe('result-diff'),
-      completion: closed,
+      completion: commitInspectorClosed,
     }),
     s('working-area', lessonText('mergeRevert', 'workingAreaTitle'), lessonText('mergeRevert', 'workingAreaDescription'), fileControl('open-files'), {
       prepare: recipe('working'),

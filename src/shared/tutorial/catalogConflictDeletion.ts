@@ -3,7 +3,7 @@ import type { TutorialChapter } from './types';
 import { conflictStep as s, conflictControl as c } from './conflictLessonHelpers';
 import { conflictDeletionRecipe as seed, deletionResolved } from './conflictDeletionHelpers';
 import { mergeHead, element } from './mergeLessonHelpers';
-import { graphRow, commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
+import { commitInspectorClosed, graphRow, commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
 import { fileControl } from './fileLessonHelpers';
 import { stagingRow } from './stagingLessonHelpers';
 export const TUTORIAL_CONFLICT_DELETION: TutorialChapter = {
@@ -77,9 +77,9 @@ export const TUTORIAL_CONFLICT_DELETION: TutorialChapter = {
     s('read-diff', lessonText('conflictDeletion', 'readDiffTitle'), lessonText('conflictDeletion', 'readDiffDescription'), historyViewer(6, 'LICENSE'), {
       prepare: seed('diff'),
     }),
-    s('close-file', lessonText('conflictDeletion', 'closeFileTitle'), lessonText('conflictDeletion', 'closeFileDescription'), fileControl('close-file'), {
+    s('close-file', lessonText('conflictDeletion', 'closeFileTitle'), lessonText('conflictDeletion', 'closeFileDescription'), fileControl('close-inspector'), {
       prepare: seed('diff'),
-      completion: { kind: 'absent', selector: historyViewer(6, 'LICENSE') },
+      completion: commitInspectorClosed,
     }),
     s('open-tree', lessonText('conflictDeletion', 'openTreeTitle'), lessonText('conflictDeletion', 'openTreeDescription'), fileControl('open-files'), {
       prepare: seed('continued'),

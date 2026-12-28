@@ -2,8 +2,9 @@ import { lessonText, tutorialKeywords } from './messages';
 import { withTextViewSteps } from './fileTextViewSteps';
 import type { TutorialChapter } from './types';
 import {
+  commitInspectorClosed,
   historyStep as s,
-  historyRecipe as seed,
+  historyRecipeFromTree as seed,
   historyTreeRecipe as tree,
   historyContent as content,
   historyEntry as entry,
@@ -83,9 +84,9 @@ export const TUTORIAL_HISTORY_BLAME: TutorialChapter = {
       prepare: seed({ commit: 1, file: 'README.md', tab: 'diff' }),
       completion: element(`${viewer(1)}[data-tab="text"] .cm-content`),
     }),
-    s('close-origin', lessonText('historyBlame', 'closeOriginTitle'), lessonText('historyBlame', 'closeOriginDescription'), c('close-file'), {
+    s('close-origin', lessonText('historyBlame', 'closeOriginTitle'), lessonText('historyBlame', 'closeOriginDescription'), c('close-inspector'), {
       prepare: seed({ commit: 1, file: 'README.md', tab: 'text' }),
-      completion: { kind: 'absent', selector: '.file-viewer' },
+      completion: commitInspectorClosed,
     }),
     s('working-file', lessonText('historyBlame', 'workingFileTitle'), lessonText('historyBlame', 'workingFileDescription'), row(), {
       prepare: tree(),

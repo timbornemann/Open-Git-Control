@@ -10,6 +10,8 @@ import { writeDemoFile } from './demoFiles';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { TUTORIAL_FEEDBACK_EVENT } from '@/shared/tutorial/feedback';
+import { TUTORIAL_HISTORY_GRAPH } from '@/shared/tutorial/catalogHistoryGraph';
+import { practiceCommitHash } from '@/shared/tutorial/exampleGitIds';
 
 let root: Root, container: HTMLDivElement, workspace: HTMLDivElement;
 const step: TutorialStep = {
@@ -49,6 +51,23 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 const complete = () => container.textContent === 'true';
+it.each([
+  ['close-file', 'close-file', 4, true],
+  ['close-root', 'close-inspector', 1, false],
+] as const)('checks the inspector state after the history exercise %s', async (id, button, commit, keepDetails) => {
+  const exercise = TUTORIAL_HISTORY_GRAPH.steps.find((item) => item.id === id)!;
+  expect(exercise.target).toBe(`[data-tutorial="${button}"]`);
+  workspace.innerHTML = `<div class="file-viewer"></div><div class="commit-details-panel" data-commit-hash="${practiceCommitHash(commit)}"></div>`;
+  act(() => root.render(<Harness current={exercise} />));
+  expect(complete()).toBe(false);
+  await act(async () => workspace.querySelector('.file-viewer')!.remove());
+  expect(complete()).toBe(keepDetails);
+  await act(async () => {
+    workspace.innerHTML = '<button data-tutorial="open-files"></button>';
+  });
+  expect(complete()).toBe(!keepDetails);
+});
+
 it('recognizes a preview URL assigned to an existing iframe without another click or render', async () => {
   workspace.innerHTML = '<iframe class="preview"></iframe>';
   const frame = workspace.querySelector('iframe')!;

@@ -15,7 +15,7 @@ import {
   element,
   value,
 } from './mergeLessonHelpers';
-import { graphRow, commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
+import { commitInspectorClosed, graphRow, commitPanel, commitFile, historyViewer } from './historyLessonHelpers';
 import { fileControl, fileRow } from './fileLessonHelpers';
 const seed = (options: Parameters<typeof mergeRecipe>[0] = {}) => mergeRecipe({ diverged: true, ...options });
 const result = (options: Parameters<typeof mergeRecipe>[0] = {}) => seed({ stage: 'result', ...options });
@@ -87,9 +87,9 @@ export const TUTORIAL_MERGE_DIVERGED: TutorialChapter = {
     s('read-diff', lessonText('mergeDiverged', 'readDiffTitle'), lessonText('mergeDiverged', 'readDiffDescription'), historyViewer(6, 'LICENSE'), {
       prepare: result({ file: 'commit' }),
     }),
-    s('close-diff', lessonText('mergeDiverged', 'closeDiffTitle'), lessonText('mergeDiverged', 'closeDiffDescription'), fileControl('close-file'), {
+    s('close-diff', lessonText('mergeDiverged', 'closeDiffTitle'), lessonText('mergeDiverged', 'closeDiffDescription'), fileControl('close-inspector'), {
       prepare: result({ file: 'commit' }),
-      completion: { kind: 'absent', selector: historyViewer(6, 'LICENSE') },
+      completion: commitInspectorClosed,
     }),
     s('open-tree', lessonText('mergeDiverged', 'openTreeTitle'), lessonText('mergeDiverged', 'openTreeDescription'), fileControl('open-files'), {
       prepare: result(),
