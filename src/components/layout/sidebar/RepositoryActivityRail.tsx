@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { Pin } from 'lucide-react';
 import { useGitStore } from '@/contexts/AppStateContext';
 import { useRepositoryActivity } from '@/hooks/useRepositoryActivity';
 import { useRepositoryActivityVisibility } from '@/hooks/useRepositoryActivityVisibility';
@@ -7,7 +6,7 @@ import { useAppToast } from '@/hooks/useAppToast';
 import { normalizeRepoPathKey } from '@/utils/repoPath';
 import { useI18n } from '@/i18n';
 import { RepositoryIcon } from '@/components/repository-icon/RepositoryIcon';
-import { useRepositoryIconMenu } from '@/components/repository-icon/RepositoryIconMenu';
+import { useSidebarRepositoryMenu } from './useSidebarRepositoryMenu';
 
 export function RepositoryActivityRail() {
   const repositories = useGitStore((state) => state.openRepos);
@@ -22,14 +21,13 @@ export function RepositoryActivityRail() {
   const toast = useAppToast();
   const switching = useRef(false);
   const [busy, setBusy] = useState(false);
-  const logoMenu = useRepositoryIconMenu();
 
-  const openRepository = async (path: string) => {
+  const openRepository = async (path: string, view: () => void = openWorkspace) => {
     if (switching.current) return;
     switching.current = true;
     setBusy(true);
     try {
-      if (await switchRepo(path)) openWorkspace();
+      if (await switchRepo(path)) view();
     } catch (error) {
       toast(error instanceof Error ? error.message : t('ui.repositoryActivityRail.couldNotOpenTheRepository'), true);
     } finally {
@@ -38,6 +36,7 @@ export function RepositoryActivityRail() {
     }
   };
 
+  const contextMenu = useSidebarRepositoryMenu(openRepository, (path) => !busy && entries.some((entry) => entry.path === path));
   if (!entries.length) return null;
   return (
     <div className="repository-activity-group" role="group" aria-label={t('ui.repositoryActivityRail.pinnedOrChangedRepositories')}>
@@ -65,12 +64,14 @@ export function RepositoryActivityRail() {
               aria-current={active ? 'true' : undefined}
               aria-disabled={busy}
               onClick={() => void openRepository(entry.path)}
-              onContextMenu={(event) => logoMenu.open(event, entry.path)}
-              onKeyDown={(event) => logoMenu.keyboard(event, entry.path)}
+              aria-haspopup="menu"
+              aria-expanded={contextMenu.path === entry.path}
+              onContextMenu={(event) => contextMenu.open(event, entry.path)}
+              onKeyDown={(event) => contextMenu.keyboard(event, entry.path)}
               onFocus={(event) => event.currentTarget.scrollIntoView?.({ block: 'nearest' })}
             >
               <RepositoryIcon repoPath={entry.path} name={entry.name} />
-              {entry.pinned && <Pin className="repository-activity-pin" size={13} aria-hidden="true" />}
+              {entry.pinned && <span className="repository-activity-pin" aria-hidden="true" />}
               {entry.changeCount !== null && entry.changeCount > 0 && (
                 <span className="repository-activity-count" aria-hidden="true">
                   {count}
@@ -80,7 +81,7 @@ export function RepositoryActivityRail() {
           );
         })}
       </div>
-      {logoMenu.menu}
+      {contextMenu.menu}
     </div>
   );
 }

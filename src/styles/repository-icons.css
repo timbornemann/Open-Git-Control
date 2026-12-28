@@ -104,9 +104,6 @@
   font-size: 0.8rem;
   margin: 0;
 }
-.repository-icon-menu {
-  z-index: 1500;
-}
 @media (max-width: 500px) {
   .repository-icon-modes {
     flex-direction: column;

@@ -1583,6 +1583,7 @@ Die Inventur begann mit 2.698 versionierten Projektdateien. Mit diesem Prüfprot
 - [x] `src/components/layout/sidebar/containers/SidebarHeaderContainer.tsx` – Anwendungsquellcode
 - [x] `src/components/layout/sidebar/githubShared.ts` – Anwendungsquellcode
 - [x] `src/components/layout/sidebar/useGithubRepoOriginMap.ts` – Anwendungsquellcode
+- [x] `src/components/layout/sidebar/useSidebarRepositoryMenu.tsx` – Anwendungsquellcode
 - [x] `src/components/layout/state/appStateShared.test.ts` – Automatisierter Test
 - [x] `src/components/layout/state/appStateShared.ts` – Anwendungsquellcode
 - [x] `src/components/layout/state/usePrAndReleaseState.ts` – Anwendungsquellcode
@@ -1791,7 +1792,6 @@ Die Inventur begann mit 2.698 versionierten Projektdateien. Mit diesem Prüfprot
 - [x] `src/components/repository-icon/RepositoryIcon.tsx` – Anwendungsquellcode
 - [x] `src/components/repository-icon/RepositoryIconCandidate.tsx` – Anwendungsquellcode
 - [x] `src/components/repository-icon/RepositoryIconDialog.tsx` – Anwendungsquellcode
-- [x] `src/components/repository-icon/RepositoryIconMenu.tsx` – Anwendungsquellcode
 - [x] `src/components/repository-icon/repositoryIconDialogEvents.ts` – Anwendungsquellcode
 - [x] `src/components/repository-icon/useRepositoryIcon.ts` – Anwendungsquellcode
 - [x] `src/components/repository-publication/PublicationRefs.tsx` – Anwendungsquellcode

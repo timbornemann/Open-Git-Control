@@ -3,7 +3,7 @@ import { ChevronRight, Download, FolderPlus } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { Button } from '@/components/ui/Button';
 import { RepositoryIcon } from '@/components/repository-icon/RepositoryIcon';
-import { useRepositoryIconMenu } from '@/components/repository-icon/RepositoryIconMenu';
+import { useSidebarRepositoryMenu } from './useSidebarRepositoryMenu';
 
 type Props = {
   activeRepo: string | null;
@@ -16,7 +16,10 @@ type Props = {
 
 export const LocalReposSidebarContent: React.FC<Props> = ({ activeRepo, count, isRestoringRepos, onOpenRepoTab, onOpenFolder, onCloneByUrl }) => {
   const { t, locale } = useI18n();
-  const logoMenu = useRepositoryIconMenu();
+  const contextMenu = useSidebarRepositoryMenu(
+    (_, view = onOpenRepoTab) => view(),
+    (path) => path === activeRepo,
+  );
   const activeName = activeRepo?.split(/[\\/]/).filter(Boolean).pop() || activeRepo;
 
   return (
@@ -34,8 +37,10 @@ export const LocalReposSidebarContent: React.FC<Props> = ({ activeRepo, count, i
             icon={<RepositoryIcon repoPath={activeRepo} name={activeName || activeRepo} size={26} />}
             onClick={onOpenRepoTab}
             title={activeRepo}
-            onContextMenu={(event) => logoMenu.open(event, activeRepo)}
-            onKeyDown={(event) => logoMenu.keyboard(event, activeRepo)}
+            aria-haspopup="menu"
+            aria-expanded={contextMenu.path === activeRepo}
+            onContextMenu={(event) => contextMenu.open(event, activeRepo)}
+            onKeyDown={(event) => contextMenu.keyboard(event, activeRepo)}
           >
             <span className="local-repos-sidebar__active-label">
               <strong>{activeName}</strong>
@@ -58,7 +63,7 @@ export const LocalReposSidebarContent: React.FC<Props> = ({ activeRepo, count, i
           {t('ui.localReposSidebarContent.cloneFromUrl')}
         </Button>
       </nav>
-      {logoMenu.menu}
+      {contextMenu.menu}
     </div>
   );
 };

@@ -3388,9 +3388,6 @@
     "noMatchingLogoFoundYouCanChoose": "未找到匹配的徽标。可以从仓库中选择图片。",
     "showMoreImages": "显示更多图片"
   },
-  "repositoryIconMenu": {
-    "repositoryLogo": "仓库徽标…"
-  },
   "publicationRefs": {
     "mainBranch": "主分支",
     "chooseBranch": "选择分支",

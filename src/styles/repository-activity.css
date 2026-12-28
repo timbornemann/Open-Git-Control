@@ -67,12 +67,13 @@
 
 .repository-activity-pin {
   position: absolute;
-  bottom: 0;
-  right: 0;
-  padding: 1px;
-  border-radius: 3px;
-  color: var(--text-accent);
-  background: var(--bg-darker);
+  bottom: 2px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-accent);
+  box-shadow: 0 0 0 1px var(--bg-darker);
 }
 
 .repository-activity-count {

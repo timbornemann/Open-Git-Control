@@ -3380,9 +3380,6 @@
     "noMatchingLogoFoundYouCanChoose": "Kein passendes Logo gefunden. Du kannst eine Bilddatei aus dem Repository auswählen.",
     "showMoreImages": "Weitere Bilder anzeigen"
   },
-  "repositoryIconMenu": {
-    "repositoryLogo": "Repository-Logo …"
-  },
   "publicationRefs": {
     "mainBranch": "Hauptbranch",
     "chooseBranch": "Branch auswählen",

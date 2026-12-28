@@ -3388,9 +3388,6 @@
     "noMatchingLogoFoundYouCanChoose": "No se ha encontrado un logotipo que coincida. Puedes elegir una imagen del repositorio.",
     "showMoreImages": "Mostrar más imágenes"
   },
-  "repositoryIconMenu": {
-    "repositoryLogo": "Logotipo del repositorio…"
-  },
   "publicationRefs": {
     "mainBranch": "Rama principal",
     "chooseBranch": "Elegir rama",

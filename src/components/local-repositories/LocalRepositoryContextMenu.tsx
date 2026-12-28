@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpRight, BarChart3, Copy, FolderGit2, FolderOpen, Image, Pin, PinOff, Settings2, X } from 'lucide-react';
+import { ArrowUpRight, BarChart3, Copy, FolderGit2, FolderOpen, Image, Network, Pin, PinOff, ShieldCheck, Terminal, X } from 'lucide-react';
 import { useAppToast } from '@/hooks/useAppToast';
 import { useI18n } from '@/i18n';
 import { appClient } from '@/services/appClient';
@@ -12,6 +12,7 @@ import { openRepositoryIconDialog } from '@/components/repository-icon/repositor
 export type LocalRepositoryMenuState = { x: number; y: number; path: string };
 
 type Props = {
+  variant?: 'list' | 'sidebar';
   menu: LocalRepositoryMenuState;
   origin: string | null;
   pinned: boolean;
@@ -23,12 +24,13 @@ type Props = {
   onOpenRemoteConfig: (path: string) => void;
   onPublishRepository?: (path: string) => void;
   onTogglePin: (path: string) => void;
-  onRemove: (path: string) => void;
+  onRemove?: (path: string) => void;
 };
 
 const MENU_MARGIN = 8;
 
 export const LocalRepositoryContextMenu: React.FC<Props> = ({
+  variant = 'list',
   menu,
   origin,
   pinned,
@@ -55,8 +57,11 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
       left: Math.max(MENU_MARGIN, Math.min(menu.x, window.innerWidth - element.offsetWidth - MENU_MARGIN)),
       top: Math.max(MENU_MARGIN, Math.min(menu.y, window.innerHeight - element.offsetHeight - MENU_MARGIN)),
     });
-    element.querySelector<HTMLButtonElement>('button')?.focus();
   }, [menu, remoteUrl]);
+
+  useLayoutEffect(() => {
+    menuRef.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true });
+  }, [menu]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -73,6 +78,24 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
   const run = (action: () => void) => {
     onClose();
     action();
+  };
+
+  const navigate = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape' || (variant === 'sidebar' && event.key === 'Tab')) {
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+    if (!items.length) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const current = items.indexOf(document.activeElement as HTMLButtonElement);
+    const next =
+      event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (current + (event.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
+    items[next].focus();
   };
 
   const openFolder = async () => {
@@ -99,6 +122,18 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
     }
   };
 
+  const pinAction = (
+    <button
+      type="button"
+      role="menuitem"
+      data-tutorial="repo-action-pin"
+      className="repo-list-context-action"
+      onClick={() => run(() => onTogglePin(menu.path))}
+    >
+      {pinned ? <PinOff size={14} /> : <Pin size={14} />}
+      {pinned ? t('ui.localRepositoryContextMenu.removePin') : t('ui.localRepositoryContextMenu.pinRepository')}
+    </button>
+  );
   return createPortal(
     <div
       className="repo-list-context-backdrop"
@@ -113,13 +148,15 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
         className="repo-list-context-menu local-repository-context-menu"
         role="menu"
         aria-label={t('ui.localRepositoryContextMenu.actionsForPath', { path: repoName(menu.path) })}
-        style={{ left: placement?.left ?? menu.x, top: placement?.top ?? menu.y, visibility: placement ? 'visible' : 'hidden' }}
+        style={{ left: placement?.left ?? menu.x, top: placement?.top ?? menu.y }}
+        onKeyDown={navigate}
         onMouseDown={(event) => event.stopPropagation()}
         onContextMenu={(event) => event.preventDefault()}
       >
         <div className="repo-list-context-header" title={menu.path}>
           {repoName(menu.path)}
         </div>
+        {variant === 'sidebar' && pinAction}
         <button
           type="button"
           role="menuitem"
@@ -140,6 +177,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
             <BarChart3 size={14} /> {t('ui.localRepositoryContextMenu.statisticsAnalytics')}
           </button>
         )}
+        {variant === 'sidebar' && <div className="repo-list-context-separator" role="separator" />}
         <button
           type="button"
           role="menuitem"
@@ -147,7 +185,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
           className="repo-list-context-action"
           onClick={() => run(() => onOpenRunConfig(menu.path))}
         >
-          <Settings2 size={14} /> {t('ui.localRepositoryContextMenu.runConfiguration')}
+          <Terminal size={14} /> {t('ui.localRepositoryContextMenu.runConfiguration')}
         </button>
         <button
           type="button"
@@ -157,7 +195,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
           onClick={() => run(() => onOpenSecretScanAllowlist?.(menu.path))}
           disabled={!onOpenSecretScanAllowlist}
         >
-          <Settings2 size={14} /> {t('ui.localRepositoryContextMenu.secretScanAllowlist')}
+          <ShieldCheck size={14} /> {t('ui.localRepositoryContextMenu.secretScanAllowlist')}
         </button>
         <button
           type="button"
@@ -166,7 +204,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
           className="repo-list-context-action"
           onClick={() => run(() => onOpenRemoteConfig(menu.path))}
         >
-          <Settings2 size={14} /> {t('ui.localRepositoryContextMenu.remoteConfiguration')}
+          <Network size={14} /> {t('ui.localRepositoryContextMenu.remoteConfiguration')}
         </button>
         {onPublishRepository && (
           <button
@@ -179,6 +217,7 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
             <ArrowUpRight size={14} /> {t('ui.localRepositoryContextMenu.publishRepository')}
           </button>
         )}
+        {variant === 'sidebar' && <div className="repo-list-context-separator" role="separator" />}
         <button
           type="button"
           role="menuitem"
@@ -212,25 +251,18 @@ export const LocalRepositoryContextMenu: React.FC<Props> = ({
         >
           <Image size={14} /> {t('ui.localRepositoryContextMenu.repositoryLogo')}
         </button>
-        <button
-          type="button"
-          role="menuitem"
-          data-tutorial="repo-action-pin"
-          className="repo-list-context-action"
-          onClick={() => run(() => onTogglePin(menu.path))}
-        >
-          {pinned ? <PinOff size={14} /> : <Pin size={14} />}
-          {pinned ? t('ui.localRepositoryContextMenu.removePin') : t('ui.localRepositoryContextMenu.pinRepository')}
-        </button>
-        <button
-          type="button"
-          role="menuitem"
-          data-tutorial="repo-action-remove"
-          className="repo-list-context-action danger"
-          onClick={() => run(() => onRemove(menu.path))}
-        >
-          <X size={14} /> {t('ui.localRepositoryContextMenu.removeFromList')}
-        </button>
+        {variant === 'list' && pinAction}
+        {onRemove && (
+          <button
+            type="button"
+            role="menuitem"
+            data-tutorial="repo-action-remove"
+            className="repo-list-context-action danger"
+            onClick={() => run(() => onRemove(menu.path))}
+          >
+            <X size={14} /> {t('ui.localRepositoryContextMenu.removeFromList')}
+          </button>
+        )}
       </div>
     </div>,
     document.body,

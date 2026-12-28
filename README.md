@@ -187,7 +187,8 @@ The bundled **OGC-Lernprojekt** runs in a separate, temporary practice environme
 - Search and sort local repositories by last opened date, name, creation date, ascending, or descending order.
 - Recognize repositories by locally discovered icons and logos in the sidebar and repository list. Right-click a repository and choose **Repository logo** to select another image, use initials, or search again. Small thumbnails and preferences are cached locally across restarts; original images and repository configuration stay unchanged.
 - Pin repositories, close repositories, and switch between known repositories quickly.
-- The narrow bar on the left keeps pinned local repositories visible even when they have no changes. Repositories with the most changed files appear first.
+- The narrow bar on the left keeps pinned local repositories visible even when they have no changes. A small dot marks pinned repositories. Repositories with the most changed files appear first.
+- Right-click a repository in the sidebar or press `Shift+F10` while it has focus to pin or unpin it, open its folder, or copy its path.
 - Recover unavailable repositories with **Select new location** or **Recheck**, preserving repository settings, planning data and the active selection when a project moves.
 - Reveal a repository folder directly from Local Repositories or the active repository header.
 - Detect an existing `LICENSE`/`LICENCE` file and add or replace a license from bundled, auditable SPDX/Choose a License templates. Required copyright, program-name, program-description, and Apache/GNU notice fields are collected before writing.

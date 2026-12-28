@@ -187,7 +187,8 @@ Das integrierte **OGC-Lernprojekt** läuft in einer eigenen, temporären Übungs
 - Lokale Repositories suchen und nach zuletzt geoeffnet, Name, Erstellzeit, aufsteigend oder absteigend sortieren.
 - Repositories anhand lokal gefundener Icons und Logos in Seitenleiste und Repository-Liste erkennen. Über das Kontextmenü **Repository-Logo** lässt sich ein anderes Bild auswählen, auf Buchstaben umstellen oder erneut suchen. Kleine Vorschaubilder und Einstellungen bleiben lokal über Neustarts erhalten; Originalbilder und Repository-Konfiguration bleiben unverändert.
 - Repositories anpinnen, schliessen und schnell zwischen bekannten Repositories wechseln.
-- Die schmale Leiste links zeigt angepinnte lokale Repositories auch ohne Änderungen. Repositories mit den meisten geänderten Dateien stehen oben.
+- Die schmale Leiste links zeigt angeheftete lokale Repositories auch ohne Änderungen. Ein kleiner Punkt kennzeichnet Favoriten. Repositories mit den meisten geänderten Dateien stehen oben.
+- Per Rechtsklick auf ein Repo in der Seitenleiste oder mit `Umschalt+F10` öffnest du das Menü. Dort kannst du das Repo anheften, den Pin entfernen, den Ordner öffnen oder den Pfad kopieren.
 - Nicht verfügbare Repositories mit **Neuen Speicherort auswählen** oder **Erneut prüfen** wiederfinden. Bei verschobenen Projekten bleiben Repository-Einstellungen, Planungsdaten und aktive Auswahl erhalten.
 - Repository-Ordner direkt aus Local Repositories oder dem Header des aktiven Repositories im Dateisystem anzeigen.
 - Vorhandene `LICENSE`-/`LICENCE`-Datei erkennen sowie Lizenzen aus gebuendelten, nachvollziehbaren SPDX-/Choose-a-License-Vorlagen anlegen oder ersetzen. Benoetigte Copyright-, Programmname-, Programmbeschreibung- und Apache/GNU-Notice-Felder werden vor dem Schreiben abgefragt.
