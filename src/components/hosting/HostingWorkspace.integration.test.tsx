@@ -279,6 +279,8 @@ describe('multi-provider hosting acceptance', () => {
 
   it('opens a full detail subpage and returns to the same filtered catalog and scroll position', async () => {
     await render();
+    await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', cancelable: true })));
+    expect(document.activeElement).toMatchObject({ value: 'p' });
     await change(host.querySelector<HTMLInputElement>('input[aria-label="Search repositories"]')!, 'project');
     await change(host.querySelector<HTMLSelectElement>('select[aria-label="Filter provider"]')!, 'forgejo');
     await click(row('forgejo').querySelector('button[aria-label="Pin repository"]'));

@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRepositoryContext, useUIContext } from '@/contexts/AppStateContext';
 import { useCachedRepoOrigins } from '@/hooks/useRepoOrigins';
 import { useAppToast } from '@/hooks/useAppToast';
+import { beginShortcutCapture } from '@/hooks/keyboardShortcutRuntime';
 import type { RepositoryContextValue, UIContextValue } from '@/contexts/AppStateContext';
 import { appClient } from '@/services/appClient';
 import { gitClient } from '@/services/gitClient';
@@ -39,6 +40,14 @@ describe('LocalRepositoriesView', () => {
   const click = async (element: Element | null) => {
     expect(element).toBeTruthy();
     await act(async () => (element as HTMLElement).click());
+  };
+
+  const press = (key: string, options: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options });
+    act(() => {
+      document.activeElement!.dispatchEvent(event);
+    });
+    return event;
   };
 
   beforeEach(() => {
@@ -210,6 +219,56 @@ describe('LocalRepositoriesView', () => {
     expect(setActiveTab).toHaveBeenCalledWith('analytics');
     expect(onOpenRunConfig).not.toHaveBeenCalled();
     expect(onOpenRemoteConfig).not.toHaveBeenCalled();
+  });
+
+  it('focuses and filters on the first typed character, then leaves normal input to the search field', async () => {
+    await render();
+    const search = host.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const button = host.querySelector<HTMLButtonElement>('.local-repositories-view__hero-actions button')!;
+    button.focus();
+    expect(press('B', { shiftKey: true }).defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(search);
+    expect(search.value).toBe('B');
+    expect(host.querySelectorAll('.local-repositories-view__row')).toHaveLength(1);
+    expect(host.textContent).toContain('Beta');
+    expect(press('e').defaultPrevented).toBe(false);
+    expect(search.value).toBe('B');
+    button.focus();
+    press('e');
+    expect(search.value).toBe('Be');
+    expect(document.activeElement).toBe(search);
+  });
+
+  it('respects shortcuts, composition, navigation, controls, dialogs and menu interaction', async () => {
+    await render();
+    const search = host.querySelector<HTMLInputElement>('input[type="search"]')!;
+    for (const key of [' ', 'Enter', 'Tab', 'ArrowDown', 'Escape', 'Backspace']) expect(press(key).defaultPrevented).toBe(false);
+    for (const options of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }, { isComposing: true }]) {
+      expect(press('b', options).defaultPrevented).toBe(false);
+    }
+    document.addEventListener('keydown', (event) => event.preventDefault(), { once: true });
+    press('b');
+    const release = beginShortcutCapture();
+    try {
+      expect(press('b').defaultPrevented).toBe(false);
+    } finally {
+      release();
+    }
+    for (const role of ['dialog', 'menu']) {
+      const overlay = document.createElement('div');
+      overlay.setAttribute('role', role);
+      host.appendChild(overlay);
+      expect(press('b').defaultPrevented).toBe(false);
+      overlay.remove();
+    }
+    const select = host.querySelector('select')!;
+    select.focus();
+    expect(press('b').defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(select);
+    expect(search.value).toBe('');
+    select.blur();
+    press('Ä');
+    expect(search.value).toBe('Ä');
   });
 
   it('filters by path and pin, keeps sort persistence, and isolates row controls', async () => {

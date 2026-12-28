@@ -4,6 +4,7 @@ import { IconButton } from '@/components/ui/IconButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
+import { useRepositorySearchFocus } from '@/hooks/useRepositorySearchFocus';
 import { hostedRepositoryKey, providerLabels, useHostingState } from './hostingState';
 import type { useHostingCatalog } from './useHostingCatalog';
 import { localRepositoryKey } from './useLocalHostingRepositories';
@@ -13,6 +14,7 @@ import type { HostingProvider } from '@/types/hostingDtos';
 export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHostingCatalog> }) {
   const { t, locale } = useI18n();
   const state = useHostingState();
+  const searchRef = useRepositorySearchFocus(catalog.setSearch);
   const { activeRepo, repositories, connections, clones, task, pins, togglePin, activateLocal, clone, loadMore } = catalog;
   return (
     <>
@@ -20,6 +22,7 @@ export function HostingCatalog({ catalog }: { catalog: ReturnType<typeof useHost
         <label className="hosting-search">
           <Search size={16} aria-hidden="true" />
           <TextField
+            ref={searchRef}
             aria-label={t('ui.hostingCatalog.searchRepositories')}
             placeholder={t('ui.hostingCatalog.searchRepositories2')}
             value={catalog.search}

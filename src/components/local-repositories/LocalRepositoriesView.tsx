@@ -10,6 +10,7 @@ import { repoName, selectLocalRepositories } from './localRepositorySelectors';
 import { RepositoryIcon } from '@/components/repository-icon/RepositoryIcon';
 import { useRepositoryActivityVisibility } from '@/hooks/useRepositoryActivityVisibility';
 import { useCatalogResize } from '@/hooks/useCatalogResize';
+import { useRepositorySearchFocus } from '@/hooks/useRepositorySearchFocus';
 
 export const LocalRepositoriesView: React.FC = () => {
   const repository = useRepositoryContext();
@@ -18,6 +19,7 @@ export const LocalRepositoriesView: React.FC = () => {
   const lastOpenedFormat = useMemo(() => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }), [locale]);
   const showToast = useAppToast();
   const [search, setSearch] = useState('');
+  const searchRef = useRepositorySearchFocus(setSearch);
   const [pinnedOnly, setPinnedOnly] = useState(false);
   const [menu, setMenu] = useState<LocalRepositoryMenuState | null>(null);
   const [switchingPath, setSwitchingPath] = useState<string | null>(null);
@@ -78,6 +80,7 @@ export const LocalRepositoriesView: React.FC = () => {
         <label className="local-repositories-view__search">
           <Search size={16} />
           <input
+            ref={searchRef}
             type="search"
             data-tutorial="repo-search"
             aria-label={t('ui.localRepositoriesView.searchLocalRepositories')}
